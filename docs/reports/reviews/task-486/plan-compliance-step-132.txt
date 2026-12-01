@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T15:03:30.291Z file_sha256=292b576ab009f05140a21ac7b38590b3320fc9621e1ae74e2c90eab8f277b34d prompt_sha256=d206dd702d9dfb35d779ad70a731fd40ccfc9422fb1c836f9f55603b7c1aaa00
+🔍 Lens review of docs/reports/reviews/task-486/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — x-rulings.4 "each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`" — plan Commit 0 "The rulings RR-0619, 0628, 0632, 0652, 0654 and 0656 recorded verbatim as a dated note in docs/specs/01-pipeline/78_optimal_lot_configuration.md beside :1226 (DoD #5)." — the six rulings are transferred by hand into a spec note, with no decision log, no register rows and no `--check` coverage, which is the pattern this clause forbids — Commit 0 must commit `docs/reports/decisions/<date>-task-486.json` verbatim and run `decision-log.mjs --write` so each ruling becomes a register row citing `<log stem>#<decision id>`.
+
+BUG severity=HIGH — x-v3.2 "An operator decision found only in a plan or assessment (a pilot plan's rulings, an accepted deviation) is recorded as a register row before a step can cite it" — prereg "rules[]: only RULED, not OWED ids: FIT-a, FD-1 (a), ... Plus the RR-0654 note if gate.mjs accepts it." with "Whether gate.mjs accepts RR-ids in rules[]" listed UNVERIFIED — RR-0654 is cited before any register row exists and its resolvability is unknown, so x-rulings.1 "Cited ids must resolve" is unmet — record RR-0654 and RR-0656 items 1 and 2 as register rows first and cite the register ids in rules[].
+
+BUG severity=HIGH — task acceptance #1 "Every value in Options 1 and 2 is read from the stored field in the field table" with the description "sizes, From above, From the side, the size sheet and See details read stored rows" — field table "| Calculated date | parcel_maxbld_scenarios.computed_at | no source kind | stored, not declared |" and "| Sides | bylaw_resolution_results (detached_house, principal, side_setback_m) | no source kind (decision Q4) |" — two stored See details values (computed_at, layer2 table version) get no source kind in any commit, and Q4's default makes the bylaw tables conditional on an unverified task-484 fact whose alternative is "show not yet available" for stored values — make R2 one committed source-kind scope covering computed_at, the layer2 version, Sides, the step-back and the 29 by-law rows, with no conditional owner.
+
+DEFER severity=MED — by-law text "10.20.40.10(4)(A)-(B) RD, flat or shallow roof ... (B) additional main walls are permitted ... set back a minimum of 1.4 metres" — plan "wall_storeys_fit ... clauses: 800.50(820), 10.20.40.10(2), 10.20.40.10(4)(B), 10.10.40.10(11)" with expression "min(storeys_fit; wall_storeys)" — the row cites (4)(B) but neither expression nor test (c) reads or validates the 1.4 m set-back for additional main walls — add a read of the registered set-back variable with a refusal, or drop (4)(B) from the clause list.
+
+DEFER severity=MED — Spec 78 "It also says the fields \"stay off the ST-6 headline list (C20)\"" — plan risk "Binding the fitted fields into the customer record set may conflict with that. The ST-6 scope is UNVERIFIED; settle it at plan review" plus R4 "RECORD_SHAPE_SHA moves (named)" — a pasted clause that the plan itself says may be breached is left open into the landing commit — decide before R3 whether the fitted fields enter the record shape, or record the C20 deviation that permits it.
+
+DEFER severity=MED — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero" — test (b) "main_wall_height_fit_m = height_fit_m − lv(s1_parapet_m) − (storeys_fit − wall_storeys_fit) × 2.512 where computed" — 2.512 is the unregistered sum of `s1_ceiling_min_m` and `s1_floor_assembly_m` hardcoded inside a tool, so the identity goes stale when either variable is tuned — read `lv(s1_ceiling_min_m)` and `lv(s1_floor_assembly_m)` in the identity instead of 2.512.
+
+DEFER severity=MED — MCBYLAWS-QUEUE.md:109 "Pre-register the task's `rules[]` and expected moves (M-321, 69a:455), committed alone." — expected_repin "determinism 303 to 312 (UNVERIFIED)" and "The exact pin counts after the change (determinism +9? increment3 52 to 55?). The red run names them." — Commit 1 would pre-register guessed counts, which is not a pre-registered move — read the four pin files and put the exact counts in the prereg before Commit 1.
+
+DEFER severity=LOW — x-captures.3 "Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work." — plan "the 104 golden fingerprint lines" and "report-capture.ts and report-page-capture.ts for the fingerprint lines" — 104 fingerprints are re-pinned with the reason only in plan prose, no explained-diffs entry and no Defect Ledger id — add the explained-diffs entry (or state why this clause governs step goldens only) before R4.
+
+MET — core.6 — plan "if(regulated(main_wall_height_m) and ... ; refuse(fitted_main_wall_above_max); ...)" — the bound is a declared refusal plus an audit count holding at zero, not a silent clip (the C15 form).
+MET — RR-0654 item 2 "No - as per the bylaw we need to follow the bylaws validate" — plan "The expression contains no s1_parapet_m (the parapet lock, RR-0654 item 2), proven both directions".
+MET — task description "the rear distance of the fitted house (lot depth minus front setback used minus fitted depth)" — plan "lot_depth_m − front_setback_used_m − depth_fit_m" matches the ruled definition exactly.
+MET — RR-0646 "A value with no stored field shows not yet available, never a sample number" — plan "Cost: stays not yet available. No sample numbers." and "Costs pending 'not yet available'".
+MET — x-rulings.2 / MCBYLAWS-QUEUE.md:107 "Changing a test assertion, a floor, an oracle case or a worked example is a ruling" — plan operator step 2 "Approve the six worked examples as oracle lines. Adding an oracle case is a ruling" holds the six cases for the operator.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 7
+Rules met: core.6
+
+---
+⏱  69894ms (69.9s)
+📊 Tokens — total: 48964, input: 36690, output: 12274, reasoning: 10642

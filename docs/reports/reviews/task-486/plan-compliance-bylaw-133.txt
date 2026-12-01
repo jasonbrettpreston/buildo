@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T15:03:30.281Z file_sha256=1e743c4c6f0b8d0eb1bb7f8ae546f8ea3963e9a1c2d1f9f77d22831d7640cbe9 prompt_sha256=d0902f68251d107f30bea49c61c985e3958f193de6326e4875bc41438fde8f36
+🔍 Lens review of docs/reports/reviews/task-486/in-plan-compliance-bylaw-133.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — NONE, PLAN/OPERATOR QUESTIONS Q2 default reads "From above, From the side and the fitted size rows on Option 1 show not yet available" — Option 1 is one of the two options RR-0656 item 1 puts on this card, yet under the default none of its fitted values is read from a stored field, so AC #1 holds only for Option 2 and the deferral also contradicts pasted rulings m.465 ("height_m, main_wall_height_m and upper_storey_setback_m are stored for a flat or shallow roof and for a pitched roof") and lc.19 ("Both roof forms are computed and the larger is headlined") — put Q2 to the operator as an explicit amendment to m.465, m.457 and lc.19 before plan-lock, or build the pitched fitted rows here.
+
+BUG severity=HIGH — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — NONE, PLAN/FIELD TABLE reads "Sides | bylaw_resolution_results (detached_house, principal, side_setback_m) | no source kind (decision Q4) | stored in that table; not declarable today" — Sides, Option 2's upper-storey step-back and the 29 By-law rows are all stored in bylaw_resolution_results and bylaw_resolution_option_results, so AC #1 is satisfiable, but Q4 leaves them undeclarable and commit R2 is scoped "only if Q4 = build here" with a not-yet-available alternative — make the layer2 source kind (R2) unconditional in this card, or obtain the operator ruling that amends AC #1 for these three value sets.
+
+BUG severity=HIGH — m.431 "the step reads the stored permission word with its lot condition" — NONE, PLAN/FACTS states the live page binds "gfa_*, permitted, storeys_max (row.storeys), footprint_max_m2 and units_max", yet the field table that AC #1 and RR-0646 ("the report should be a schema and match to the existing database fields") make the card's first artefact has no row for the permission word — a value the page draws today has no entry naming its source, its stored status or whether this card changes it, so AC #1 cannot be checked against the field table for it — add a field-table row for the permission word together with its lot condition.
+
+DEFER severity=MED — m.478 "the wall limit is not binding and the walls are bounded by the height; disclosed main_wall_limit_above_height" — NONE, PLAN/ENGINE HALF row 3 declares only "input_flags: the storeys_from_minimum_ceiling flag on the three lv() inputs, as height_fit_m" — the new main_wall_height_fit_m row emits no main_wall_limit_above_height flag, and lot 173273 (walls 5.236 m against height_fit_m 5.536 m) is exactly the case the clause names — add the disclosure word to the row and to the size-sheet Main wall height entry, with a worked example that asserts it.
+
+DEFER severity=MED — m.481 "every result shows the confidence beside each reading it rests on" — NONE, PLAN/FIELD TABLE marks Confidence "missing (task-455)" while PLAN/COMMIT 1 places M-481 in rules[] — the prereg claims a rule the plan does not implement, and the three new values rest on reading:fitted_house_storey_rule (medium) with no confidence shown beside them — either drop M-481 from rules[] and name the card that shows it, or bind the reading's confidence beside the three new values.
+
+DEFER severity=MED — m.386 "no headline without its inputs' flags" — NONE, PLAN/ENGINE HALF row 1 gives rear_yard_fit_m no input_flags while its input front_setback_used_m is the FS-SB2a placeholder the field table's Front row flags "front_yard_needs_survey" — the Rear value (16.01 m on lot 173273) would be shown without the flag its own input carries — declare input_flags on rear_yard_fit_m and wall_storeys_fit and show the flag on the Rear and storeys values.
+
+DEFER severity=MED — Task Description "the existing tasks named below JOIN this card and their text that contradicts later rulings is corrected as they join" — NONE, PLAN/REPORT HALF only says it "waits for task-484's fold (the frame) and, for the phone files, task-480's fold" — no commit corrects the joining tasks' text (480, 484, 485, 487) that contradicts RR-0619 ("this should be the fitted house"), RR-0632 ("just state the total nbr of stories") or RR-0652 (f) — add a records step that lists each joining task's contradicting text and corrects it.
+
+DEFER severity=LOW — m.405 status line "RULED 2026-10-30 · OWED" — NONE, PLAN/COMMIT 1 reads "rules[]: only RULED, not OWED ids: ... M-404, M-405, M-425, M-459, M-72, M-413, M-321, R-MA, M-481" — the stated filter cannot be executed as written: the pasted register shows M-404, M-405, M-425, M-459, M-481 and M-321 each carrying "· OWED" — restate the inclusion test as m.343 gives it ("A register row whose status starts RULED is authority for --accept --ruling") and keep the list unchanged.
+
+MET — AC #2 "The three new rows are stored, with worked examples, and validated against the by-law text" — PLAN/TESTS FIRST — six worked examples plus test (c)'s by-law bounds on all golden 25 x 3 rows.
+MET — m.459 "Storeys under the main-wall limit use the S-1 floor-to-floor, with no parapet deducted." — PLAN/ENGINE HALF row 3 — the formula carries no parapet term, matching RR-0654 item 2 ("the parapet is NOT counted").
+MET — m.404 "S-1: storeys from height use cited logic variables" — PLAN/ENGINE HALF rows 2 and 3 — every constant is an lv() S-1 variable (ceiling 2.3 m plus floor assembly 0.212 m).
+MET — m.385 "Undecided never means zero (R3-01)." — PLAN/DESCRIPTION — "A value with no stored field shows not yet available, never a sample number".
+MET — m.339 "Every NOT_EVALUATED code the evaluator can emit has a test fixture that produces it." — PLAN/TESTS FIRST (d) — both new refuse words are produced through the rows.js seam.
+MET — m.495 "each row's building_type becomes a list" — PLAN/ENGINE HALF — building_type ["detached_house","detached_houseplex","house_with_secondary_suite"].
+MET — m.68 "Every non-law number a formula uses is an admin logic variable; nothing is hidden." — PLAN/FAILURE PATHS — "Never add a literal other than 0, 1 or 2".
+MET — lc.53 "Verified by named lock; no partial green." — PLAN/COMMIT E1 — every pin move is named and proven red on its parent first.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 8
+Rules met: m.459, m.404, m.385, m.339, m.495, m.68, lc.53, m.376
+
+---
+⏱  150044ms (150.0s)
+📊 Tokens — total: 96908, input: 68407, output: 28501, reasoning: 26764

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-01T15:03:30.320Z file_sha256=44ba9e72aaceea5c573c1aa55bb1af339106a21911c8e0cb499708d775c7f72d prompt_sha256=8d56c41a662e9b62e7c414cbc527184bdcc64891623b26e4ae6d1d417b1c8e8b
+🔍 Lens review of docs/reports/reviews/task-486/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan:ENGINE-HALF — "So the engine commit itself changes catalogue-fields.json, report-v2.decl.json and the generated docs/reference/maxbld-report-v2-*." — E1 lands the regenerated declaration naming three new fields while the row-labels entries for those fields sit in R1, which is gated behind task-484's fold, so between E1 and R1 the decl has fields with no label and the registry-empty problem "the renderer throws" fires for every lot — move the seven row-labels entries into E1 (they touch no report-page file) or make seed-report-v2 --check refuse a field with no label.
+
+BUG severity=HIGH — plan:DB-IMPACT — "Whether they are recomputed on read or need a refresh job is UNVERIFIED. Settle it at plan review before R3 lands." — R3 widens the bound field set so RECORD_SHAPE_SHA moves and every stored customer record is out of date, and the plan lands R3 with the refresh rule still open, so if no read-recompute exists every existing record fails closed and no report is served, with no job and no named test — name the read-recompute path or fold the refresh job into the same commit as R3, with one test that a shape-moved record serves after refresh.
+
+BUG severity=HIGH — plan:DB-IMPACT — "It checks the pre-registered value diff: 0 existing values moved, +9 rows per lot, audit counts 0." — the rehearsal and the dev run are accepted on a delta, so a second run of the same job reads 0 new rows and cannot be told apart from a job that never wrote, and a partial failure of the ~98 minute run leaves a mixed population of fresh and stale lots with no resume rule — assert the end state per lot (row present, sha equal, value equal) instead of the delta, and state that the job is safe to re-run to completion after a mid-run failure.
+
+BUG severity=HIGH — plan:DB-IMPACT — "Not run here: resolve_bylaws. Rows stamp the lot stamp's version (compute :394). The repo table_version move is a pin only." — if R2 exposes bylaw_resolution_results through a new layer2: source kind, the 29 By-law rows and the side setbacks come from a table whose freshness against the moved layer2 version is never compared, and the freshness check named for this change covers catalogue_sha and switchboard_sha only (project.ts:226-228), so a stale resolution is served as current — add the layer2 version to the out_of_date compare, or gate R2 on a resolve_bylaws rehearsal proving every cohort lot's stamp matches.
+
+DEFER severity=MED — plan:FAILURE-PATHS — "refused (not_evaluated with the reason), counted in audit_counts, never clipped" — the plan names no key for the refusal count, so a re-run over the same cohort counts the same refused (parcel, type, field) a second time and the count drifts from the population it claims to measure — key the count by (parcel_id, building_type, field_id) or recompute it from the stored rows each run.
+
+DEFER severity=MED — plan:OPERATOR-QUESTIONS — "If the A0179 rear edge (7.50 against 7.5) refuses on float noise, drop the rear bound rather than add a tolerance literal." — the shipped level of by-law validation of the rear row is decided at red-test time by a binary float comparison on one fixture, and dropping the bound leaves a row with no by-law validation while AC #2 still claims one — settle the rounding before commit 1 (compare rounded, or pre-register that rear_yard_fit_m carries no bound), so the outcome does not depend on noise.
+
+DEFER severity=LOW — plan:ENGINE-HALF — "lot_depth_m (parcels.depth_m)." — the rear row subtracts parcels.depth_m and no worked example or test covers a lot with a null or zero depth, so it is unstated whether that yields not_evaluated or a negative rear stored as a value — add one fixture with depth_m absent asserting the upstream not_evaluated reason.
+
+REJECT — migrations/309_parcel_maxbld_scenarios.sql:7 — "Long format: a new catalogue row needs no migration (M-377). The primary key is (parcel_id, building_type, field_id) (:28)." — a re-run or a second tab of the compute looks like a double-write of nine rows per lot — it is an upsert on that key, so the repeat is a no-op by construction.
+
+VERDICT: FAIL on error-path safety
+Paths walked: refusal (bound breached), upstream not_evaluated, empty (Q2 not yet available, labels owed, null depth), retry/re-run of the 98 minute compute job, retry of the rehearsal diff, double-submit of the same lot write, stale-dependency (layer2 resolution, out_of_date records), audit count dedup   Unguarded: 6
+
+---
+⏱  63369ms (63.4s)
+📊 Tokens — total: 48017, input: 37716, output: 10301, reasoning: 9206

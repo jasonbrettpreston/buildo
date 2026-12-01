@@ -1,0 +1,950 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:4b1c33ec85af2380c644cb7cf506ca69c1be85ca0929d521b33f3c4f0990c82e part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: Options 1 and 2 on one card (RR-0656 item 1): sizes, From above, From the side, the size sheet and See details read stored rows. From above and From the side describe the FITTED house, not by-law maximums (Spec 78 fitted-house definition; RR-0619, RR-0652 f). Three new catalogue rows built here (RR-0654 item 1): the rear distance of the fitted house (lot depth minus front setback used minus fitted depth), the fitted main wall height (the parapet is NOT counted; the row follows and is validated against the by-law's own main wall height definition, RR-0654 item 2), and the fitted storeys below the main walls. The size sheet's Storeys row reads the fitted storeys or is relabelled as a by-law capacity. No migration (long-format table); the compute job re-run on dev is the operator's typed GO after a rehearsal. Costs show not yet available until task-214 runs.
+
+Approach ruled by the operator (RR-0653, RR-0656, verbatim: "Build the shell of the report and then move along option to option to make it operational"; "I like this approach - take on the shell and then we move through by option"). One larger card (RR-0544); the existing tasks named below JOIN this card and their text that contradicts later rulings is corrected as they join. The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why (RR-0646: "the report should be a schema and match to the existing database fields"). A value with no stored field shows not yet available, never a sample number. The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 at ~/Buildo-scratch/lanes-20261201/BL-REPORTFILL/B-filled.html, FILL-REPORT.md). Draft card list and field tables (read-only drafter, not re-checked): ~/Buildo-scratch/lanes-20261201/REPORT-CARDS/CARD-LIST-draft1.md; research: RESEARCH-engine-fields.md and RESEARCH-neighbours-coa.md in the same folder. Rulings file: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md.
+Files: backlog/tasks/task-486 - McReport-card-3-Options-1-and-2-the-detached-house-pitched-and-flat-end-to-end-with-three-new-fitted-rows.md, .cursor/MCBYLAWS-QUEUE.md, .cursor/MCFRONTEND-QUEUE.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-113-1.json, scripts/seeds/bylaw/layer3-catalogue.json, scripts/seeds/bylaw/switchboard.json, src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json, src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json, scripts/surfaces/_schema/report-v2-seed/row-labels.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, src/lib/report-projection/format.ts, src/lib/report-projection/project.ts, src/lib/report-projection/read-stored.ts, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/reportScreens.golden.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/property/report-sqft-rounding.property.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-fields.infra.test.ts, docs/reports/panels/task-486.json, src/tests/fixtures/surfaces/report/ad_slot_absent.admin.json, src/tests/fixtures/surfaces/report/ad_slot_absent.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_absent.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_absent.web.json, src/tests/fixtures/surfaces/report/ad_slot_present.admin.json, src/tests/fixtures/surfaces/report/ad_slot_present.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_present.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_present.web.json, src/tests/fixtures/surfaces/report/at_least.admin.json, src/tests/fixtures/surfaces/report/at_least.mobile.json, src/tests/fixtures/surfaces/report/at_least.pdf.json, src/tests/fixtures/surfaces/report/at_least.web.json, src/tests/fixtures/surfaces/report/error.admin.json, src/tests/fixtures/surfaces/report/error.mobile.json, src/tests/fixtures/surfaces/report/error.pdf.json, src/tests/fixtures/surfaces/report/error.web.json, src/tests/fixtures/surfaces/report/images_empty.admin.json, src/tests/fixtures/surfaces/report/images_empty.mobile.json, src/tests/fixtures/surfaces/report/images_empty.pdf.json, src/tests/fixtures/surfaces/report/images_empty.web.json, src/tests/fixtures/surfaces/report/images_present.admin.json, src/tests/fixtures/surfaces/report/images_present.mobile.json, src/tests/fixtures/surfaces/report/images_present.pdf.json, src/tests/fixtures/surfaces/report/images_present.web.json, src/tests/fixtures/surfaces/report/loading_checked_gated.admin.json, src/tests/fixtures/surfaces/report/loading_checked_gated.mobile.json, src/tests/fixtures/surfaces/report/loading_checked_gated.pdf.json, src/tests/fixtures/surfaces/report/loading_checked_gated.web.json, src/tests/fixtures/surfaces/report/loading_checked.admin.json, src/tests/fixtures/surfaces/report/loading_checked.mobile.json, src/tests/fixtures/surfaces/report/loading_checked.pdf.json, src/tests/fixtures/surfaces/report/loading_checked.web.json, src/tests/fixtures/surfaces/report/loading.admin.json, src/tests/fixtures/surfaces/report/loading.mobile.json, src/tests/fixtures/surfaces/report/loading.pdf.json, src/tests/fixtures/surfaces/report/loading.web.json, src/tests/fixtures/surfaces/report/miss.admin.json, src/tests/fixtures/surfaces/report/miss.mobile.json, src/tests/fixtures/surfaces/report/miss.pdf.json, src/tests/fixtures/surfaces/report/miss.web.json, src/tests/fixtures/surfaces/report/not_buildable.admin.json, src/tests/fixtures/surfaces/report/not_buildable.mobile.json, src/tests/fixtures/surfaces/report/not_buildable.pdf.json, src/tests/fixtures/surfaces/report/not_buildable.web.json, src/tests/fixtures/surfaces/report/not_evaluated.admin.json, src/tests/fixtures/surfaces/report/not_evaluated.mobile.json, src/tests/fixtures/surfaces/report/not_evaluated.pdf.json, src/tests/fixtures/surfaces/report/not_evaluated.web.json, src/tests/fixtures/surfaces/report/not_modelled.admin.json, src/tests/fixtures/surfaces/report/not_modelled.mobile.json, src/tests/fixtures/surfaces/report/not_modelled.pdf.json, src/tests/fixtures/surfaces/report/not_modelled.web.json, src/tests/fixtures/surfaces/report/not_permitted.admin.json, src/tests/fixtures/surfaces/report/not_permitted.mobile.json, src/tests/fixtures/surfaces/report/not_permitted.pdf.json, src/tests/fixtures/surfaces/report/not_permitted.web.json, src/tests/fixtures/surfaces/report/permitted.admin.json, src/tests/fixtures/surfaces/report/permitted.mobile.json, src/tests/fixtures/surfaces/report/permitted.pdf.json, src/tests/fixtures/surfaces/report/permitted.web.json, src/tests/fixtures/surfaces/report/variant_flat.admin.json, src/tests/fixtures/surfaces/report/variant_flat.mobile.json, src/tests/fixtures/surfaces/report/variant_flat.pdf.json, src/tests/fixtures/surfaces/report/variant_flat.web.json, src/tests/fixtures/surfaces/report/variant_pitched_a.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_a.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_a.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_a.web.json, src/tests/fixtures/surfaces/report/variant_pitched_b.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_b.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_b.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_b.web.json, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json
+
+
+## Acceptance criteria
+- #1 Every value in Options 1 and 2 is read from the stored field in the field table
+- #2 The three new rows are stored, with worked examples, and validated against the by-law text
+- #3 The storeys label, the drawing and the stored fitted storeys agree
+
+
+## Implementation Plan
+PLAN: task-486 (McReport card 3: Options 1 and 2, the detached house, with three new fitted rows). Engine half first, report half second. I only read files. I wrote nothing, ran no tests, generators or hooks, touched no database and used no Python.
+
+Two findings decide the rest of the plan:
+- **Parapet.** The by-law text the repo holds settles the parapet only in RD. Clause 10.20.40.10(5) lets a parapet "exceed the permitted maximum main wall height ... by a maximum of 0.3 metres". The repo holds no such clause for R, RS or RM. Lot 173273 is in R. This is operator question Q1.
+- **Pitched.** The fitted rows are flat-roof only by ruled condition (Spec 78:1226, FD-2 and C7: "pitched keeps its shape"), and the table key is (parcel, building_type, field_id). Option 1 (pitched) therefore has no fitted field of its own. This is operator question Q2.
+
+=====================================================================
+#### RULES QUOTED
+=====================================================================
+
+#### Operator rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
+- **RR-0619 (:3179):** "The other issue is the main image shows 3 stories and the from the side shows 4 - this should be the fitted house." Also: "Option 2 ... (b) check the main wall hieght on the From the side - its doesnt go to the top".
+- **RR-0628 (:3218):** "the main images should reflect the typ of lot but also the size of the main building for the fitted structure - 2 stories vs 3 stories etc."
+- **RR-0632 (:3235):** "Option 2 says 3 storeys + top story = 4 stories - just state the total nbr of stories and it should match the main image".
+- **RR-0634 (:3243):** "After these changes to the reprot - and we confirm the exact renovation scenario - that increment is complete - then we can build and leave any chages until the after its built".
+- **RR-0646 (:3300):** "the report should be a schema and match to the existing database fields ... I want a match with the existing database tables".
+- **RR-0652 (:3336):**
+  - "(c) From above view - we need the rear field - how do we do this? do we want the database to house this field as well? Schema approach"
+  - "(d) From the side - the main image has 3 stories but the from the side view shows 3 stories but the label above says 2 Storeys"
+  - "(e) Main Wall Height this is for the fitted house - how to we get this field add to the database - schema's ?"
+  - "(f) Just to confirm From above and From the side viws are for the fitted house and not bylaw maximums."
+- **RR-0653 (:3340):** "Build the shell of the report and then move along option to option to make it operational."
+- **RR-0654 (:3344):** "Decisions 1. yes 2. No - as per the bylaw we need to follow the bylaws validate". The "Reading (mine)" line under it is not a ruling: item 1 = the three rows; item 2 = the parapet is not counted.
+- **RR-0656 (:3352):** "1. yes 2. yes ... I like this approach - take on the shell and then we move through by option". Reading: 1 = Options 1 and 2 on one card; 2 = costs show not yet available until the cost job runs.
+
+#### Repo rules
+- **Pre-registration (.cursor/MCBYLAWS-QUEUE.md:109):** "Plan with the tests in it (08:453). Pre-register the task's `rules[]` and expected moves (M-321, 69a:455), committed alone."
+- **Quote the rule first (.cursor/MCBYLAWS-QUEUE.md:107):** "Changing a test assertion, a floor, an oracle case or a worked example is a ruling."
+- **Rule 9 (docs/specs/00-architecture/137_mcqueue.md:122):** "The DB writer is ONE lane, runs on an operator go, and holds the DB lock. Every DB job is rehearsed on the local test stack first (MCINC-7: the real commit hooks run on the rehearsal), then runs under the operator's go."
+- **Spec 78:1226 (fitted house, FIT-a, FD-1..FD-6, C1-C21):**
+  - "`÷ 1 storeys` unit form (C1); `regulated(main_wall_height_m)` else not evaluated (C2); ... tagged `roof_form: flat_or_shallow_roof` reading `gfa_flat_m2`, pitched keeps its shape (FD-2, C7); ... the fitted house never changes main, suite or total GFA (C12); height from `lv(s1_*)` / `lv(s2_*)` with the `storeys_from_minimum_ceiling` flag (C14), an asserted bound with no silent clip at `height_max_m` (C15), confidence on a switchboard `reading:` row (C16), 9-place rounding (C17); label and presentation entries only (C21)."
+  - It also says the fields "stay off the ST-6 headline list (C20)".
+- **Spec 124 R-HM, as quoted in scripts/surfaces/_schema/seed-report-v2.mjs:1-3:** "A product report surface has one field declaration; every field names exactly one source; a generator --check gates names, types, presentation and pending states; its outputs are generated, never hand-edited".
+- **Long format, no migration (migrations/309_parcel_maxbld_scenarios.sql:7):** "Long format: a new catalogue row needs no migration (M-377)". The primary key is (parcel_id, building_type, field_id) (:28).
+- **Literals (scripts/lib/compute/maxbld/catalogue.js:10):** LITERALS = [0, 1, 2].
+
+#### By-law text the repo holds on main wall height (docs/reference/bylaw-provisions.md)
+- **:1550, 800.50(455):** "Main Wall means any exterior wall of a building or structure, including all structural members essential to the support of a roof over a fully or partly enclosed area."
+- **:558, 10.20.40.10(2) RD:** "the permitted maximum height of the exterior portion of main walls for a permitted residential building is the higher of 7.0 metres above established grade or 2.5 metres less than the permitted maximum height ..."
+- **:560, 10.20.40.10(4)(A)-(B) RD, flat or shallow roof:** "the permitted maximum height of all main walls is the higher of 7.2 metres above established grade or 2.5 metres less than the permitted maximum height ...; (B) additional main walls are permitted ... set back a minimum of 1.4 metres".
+- **:561, 10.20.40.10(5) RD:** "Exemption for Parapet on a Residential Building with a Flat or Shallow Roof A parapet on a residential building in the RD zone may exceed the permitted maximum main wall height in regulation 10.20.40.10(4) by a maximum of 0.3 metres."
+- **Other zones:** R is :468 10.10.40.10(2) and :477-478 (11)/(12); RS is :643 10.40.40.10(6); RM is :785 10.80.40.10(6). Each has the same "exterior portion of main walls ... above established grade" measure. The repo's text has no parapet exemption for any of them. A grep for "Exemption for Parapet" finds only :561.
+- **Vocab:** scripts/seeds/bylaw/vocab.json:94 main_wall_height_m concept: "maximum height of the exterior portion of main walls". vocab.json:240 parapet_projection_m: "(RD 10.20.40.10(5) over 10.20.40.10(4); Spec 69a M-255)".
+- **Engine settings:** scripts/seeds/logic_variables.json:10177-10184 s1_parapet_m 0.3: "CITE: 10.20.40.10(5); that regulation governs RD main wall height only, so its use for building height is a disclosed extension."
+
+**What this settles:**
+- The by-law measures a main wall from established grade to the top of the exterior wall portion.
+- In RD the text expressly lets a parapet (up to 0.3 m) stand above the main wall limit. So in RD the fitted main wall height without the parapet is the by-law measure.
+- For R, RS and RM the repo's text does not settle whether a parapet is part of "the exterior portion of main walls". That is operator question Q1, with the clause numbers.
+
+=====================================================================
+#### FACTS FOUND (file:line; UNVERIFIED where not opened)
+=====================================================================
+
+#### Engine rows
+- **scripts/seeds/bylaw/layer3-catalogue.json:**
+  - :148 lot_depth_m (parcels.depth_m).
+  - :218 front_setback_used_m.
+  - :219 depth_room_m = lot_depth_m − front_setback_used_m − l2(rear_setback_m) (the model row for the rear distance).
+  - :221 buildable_depth_m.
+  - :224 storeys_max.
+  - :228 wall_storeys = floor((l2(main_wall_height_m) − lv(s1_floor_assembly_m)) ÷ (lv(s1_ceiling_min_m)+lv(s1_floor_assembly_m))). It has no parapet and no s2. Its increment-3 houseplex revision falls back to storeys_max when main walls are unregulated.
+  - :229 storeys_above_wall. :230 setback_plate_m2.
+  - :272-276 storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m. All are increment "5", design_option {"roof_form":"flat_or_shallow_roof"} and on all three principal types.
+  - height_fit_m (:276) adds lv(s1_parapet_m) and has a refuse(fitted_height_above_max) bound. It is the model for the new main-wall row.
+- **Catalogue top-level keys:** refuse_reasons, audit_counts (3 entries: fitted_storeys_above_max, fitted_height_above_max, fitted_storeys_above_three), flag_words and others (read with node).
+- **Validator (scripts/lib/compute/maxbld/catalogue.js:169-203):** checks building_type list, switch present, reading row, audit counts, name spaces, design_option, literals, refs and the topological order (:109). Rows may be appended at the end of the list; order comes from the dependency sort.
+- **Switchboard (scripts/seeds/bylaw/switchboard.json):**
+  - :85 reading:fitted_house_storey_rule (confidence medium).
+  - :86-91 formula switches of the fitted rows (the model rows).
+  - 170 rows in all.
+- **Pins:**
+  - src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts:40 toHaveLength(170).
+  - The same file pins "one formula switch per catalogue row" and "the only off row is reading:shape_calibration". New switches must be on.
+  - src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts:32-59 PINNED_SHA (catalogue, switchboard, buildingTypes); :88 the hash check; :114 rows toHaveLength(128) and a position-indexed branch (:117 `i >= 107` renovation).
+  - determinism.logic.test.ts:76-77 toHaveLength(303).
+  - increment3-building-type.logic.test.ts:71 and :75 toHaveLength(52) detached_house rows.
+- **Oracle and worked examples:**
+  - src/tests/fixtures/layer3/increment-5/fitted-alone.json is the McProof key v2.1 oracle for the fitted rows.
+  - src/tests/steps/compute_maxbld_scenarios/increment5-fitted.logic.test.ts holds the worked examples A0175 and A0561 and the C15 refusal test (the injected height_max_m seam).
+- **Golden inputs (read with node):** src/tests/fixtures/layer3/golden-25/expected.jsonl gives depth and front:
+  - A0175 (parcels.id 173273, R): 33.57 / 4.37, rear 7.5.
+  - A0561 (R): 37.15 / 2.34, rear 7.5.
+  - A0097 (RD): 38.05 / 9.94, rear 9.5125.
+  - A0179 (RM): 27.41 / 6.38, rear 7.5.
+- **Stored dev values for lot 173273** (~/Buildo-scratch/lanes-20261201/BL-REPORTFILL/lot-173273.json, read 2026-12-01, rows computed 2026-11-16):
+  - depth_fit_m 13.188640275387263; depth_room_m 21.7; front_setback_used_m 4.37; footprint_fit_m2 76.626; front_rear_wall_width_m 5.81.
+  - storeys_fit 2; storeys_max 4; wall_storeys 3; storeys_above_wall 1; setback_plate_m2 82.502; height_max_m 11; gfa_flat_m2 153.252.
+  - parcels depth_m 33.57.
+  - Stored rows carry no roof-form column, which matches the 309 primary key.
+
+#### Population, DB and freshness
+- **Population:** golden-25 plus the parcel_maxbld_population cohort (scripts/lib/compute/compute-maxbld-sc…js:506-519). The migration-309 comment says about 1,921 lots (count today UNVERIFIED). The manifest entry is scripts/manifest.json:42 (supports_full false, supports_dry_run false).
+- **Layer 2 version stamp:** the compute stamps layer2_table_version from the lot stamp in the database (compute-maxbld-sc…js:394), not from the repo file. But the repo's docs/reference/bylaw-layer2-input.json table_version is a filesHash over every file under scripts/seeds/bylaw (scripts/generate-bylaw-layer2-input.mjs:12, :40). So a catalogue edit moves it. Prereg MB-27-52's expected_repin lists the chain:
+  - bylaw-layer2-input.json;
+  - maxbld-amendment-index.json;
+  - expected-172.json and expected-4d.json;
+  - MB-27L2-G-STOR.json;
+  - the catalogue PINNED_SHA;
+  - the decl provenance;
+  - the report golden fingerprints.
+- **Freshness (src/lib/report-projection/project.ts):**
+  - :226-228: every stored row whose catalogue_sha or switchboard_sha differs from the tree is "out_of_date". So once the engine commit is live, every lot's report is out of date until the dev re-run.
+  - :180 RECORD_SHAPE_SHA covers the bound catalogue fields, and :214 marks a record whose shape differs as moved. So binding new fields moves every customer record.
+
+#### Report side
+- **Generated declaration:** report-v2.decl.json and report-v2-seed/catalogue-fields.json are GENERATED by scripts/surfaces/_schema/seed-report-v2.mjs from every effective-ON catalogue row. Labels come from report-v2-seed/row-labels.json (4 entries today; the fitted rows are "labels owed").
+  - So the engine commit itself changes catalogue-fields.json, report-v2.decl.json and the generated docs/reference/maxbld-report-v2-*.
+  - Every report golden's fingerprint line pins the decl. Counted with ls: 72 under src/tests/fixtures/surfaces/report/ and 32 under src/tests/fixtures/report-page/.
+- **Today's page (scripts/surfaces/_schema/report-page.json, read with node):**
+  - o1 is detached_house/pitched and o2 is detached_house/flat_or_shallow_roof.
+  - They bind gfa_*, permitted, storeys_max (row.storeys), footprint_max_m2 and units_max.
+  - Height, front setback and depth are pending with "len1 owed server rule" (no length format rule: format.ts:14 PAGE_RULES has area and int rules only).
+  - Rear setback and main wall are pending with "no field".
+  - Side setbacks are pending with "no field".
+  - lotview.above is the MF-83 lot-shape drawing, not the house dimensions.
+  - There is no From the side part.
+- **Source kinds:** the projection accepts only catalogue:, parcels: and user_input: (project.ts:8-12). Declared sources counted: 128 catalogue, 30 parcels, 35 content, 4 ad_slot, 2 user_input. No layer2 or bylaw_resolution_results source kind exists, so Sides, the step-back and the 29 by-law rows have no declarable source today.
+- **Readers of the fitted rows:** no src, mobile or scripts/surfaces file reads storeys_fit, depth_fit_m or height_fit_m today (grep). Only the engine tests and the generated decl name them.
+- **Renderers:** web src/components/report/ReportPage.tsx (:120 size rows, :144 LotView). Phone mobile/src/components/surfaces/ReportBinding.tsx (:125 lotView, :178 size rows).
+- **Shared files:**
+  - task-480's Files line (backlog task file :46/:111) includes mobile/src/components/surfaces/ReportBinding.tsx, ReportPageHost.tsx, PageTableBinding.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/reportScreens.golden.test.ts, reportChecked.behaviour.test.tsx, reportScreen.mount.behaviour.test.tsx and src/tests/fixtures/report-page/props/*.mobile.json.
+  - task-484, 485 and 487 have no Files line yet (grep found none).
+- **Queue registration:** no queue row names task-486. Commit 97635adab added only the four backlog task files. The next free ids read are MB-112 (but ~/Buildo-scratch/ids/MB-112 already exists, so MB-113 is likely) and MF-105. The highest prereg round in the repo is 219. The ID ledger claim itself is UNVERIFIED.
+
+#### UNVERIFIED (not opened or not run)
+- Whether the step rounds comparisons at 9 places today. comparison-rounding.logic.test.ts says the runner passes `round9: (x) => x`, "held for an operator ruling".
+- The exact pin counts after the change (determinism +9? increment3 52 to 55?). The red run names them.
+- Whether golden-25.logic.test.ts or step-closure tests pin a row census that moves.
+- The wall_storeys of A0097 and A0179 (inferred 2 from upper_storey_depth_fit_m < depth_fit_m).
+- The front_setback_used_m of A0097, A0179 and A0561 (taken from expected.jsonl `front.v`; it matches the stored value for A0175 only).
+- Whether gate.mjs accepts RR-ids in rules[].
+- Whether example_ids are checked against a registry.
+- The exact command line for the compute job and the report-record refresh.
+- Whether parapet_projection_m resolves on R, RS or RM lots.
+- Spec 132, Spec 122 and 00_engineering_standards §11: skimmed by grep, not read whole.
+
+=====================================================================
+#### THE FIELD TABLE (Options 1 and 2, the option card inside)
+=====================================================================
+Columns: value drawn -> source -> schema path today or the declaration change -> stored or missing. **Bold** = new in this card.
+
+#### Card tiles
+| Value drawn | Source | Schema path today / change | Stored? |
+|---|---|---|---|
+| Max build size, Option 1 | detached_house/gfa_pitched_m2 | decl scenarios.cards[].gfa_pitched_m2; page o1 size.value | stored |
+| Max build size, Option 2 | detached_house/gfa_flat_m2 | decl scenarios.cards[].gfa_flat_m2; page o2 size.value | stored |
+| Cost to build, cost per sq ft | parcel_cost_menu scenario keys | page cost.value pending | missing: run waiting (task-214). Shows not yet available (RR-0656 item 2) |
+
+#### From above
+| Value drawn | Source | Schema path today / change | Stored? |
+|---|---|---|---|
+| Depth | detached_house/depth_fit_m | decl exists; page part to add | stored (13.19 m) |
+| Width | detached_house/front_rear_wall_width_m | decl exists; page part to add | stored (5.81 m) |
+| Front | detached_house/front_setback_used_m, flag front_yard_needs_survey | decl exists; page part to add | stored (4.37 m) |
+| Sides | bylaw_resolution_results (detached_house, principal, side_setback_m) | no source kind (decision Q4) | stored in that table; not declarable today |
+| **Rear** | **detached_house/rear_yard_fit_m** | catalogue row E1; decl generated; page part to add | missing today, stored after E1 plus the dev re-run (16.01 m) |
+| Footprint | detached_house/footprint_fit_m2 | decl exists; page part to add | stored (76.63 m²) |
+| Set-back storey depth | detached_house/upper_storey_depth_fit_m | decl exists; page part to add | stored |
+
+#### From the side
+| Value drawn | Source | Schema path today / change | Stored? |
+|---|---|---|---|
+| Storeys | detached_house/storeys_fit | decl exists; page part to add | stored (2) |
+| Height | detached_house/height_fit_m | decl exists; page part to add | stored (5.536 m) |
+| **Main wall height** | **detached_house/main_wall_height_fit_m** | catalogue row E1 | missing today, stored after the re-run (5.236 m) |
+| **Storeys below the main walls** | **detached_house/wall_storeys_fit** | catalogue row E1 | missing today, stored after the re-run (2) |
+| Upper-storey step-back (Option 2) | bylaw_resolution_option_results (flat_or_shallow_roof, upper_storey_setback_m) | no source kind (Q4) | stored in that table; not declarable today |
+
+#### Size sheet
+| Value drawn | Source | Schema path today / change | Stored? |
+|---|---|---|---|
+| Max build | gfa_pitched_m2 / gfa_flat_m2 | page row.max_build_size | stored |
+| Storeys | today storeys_max (4); this card storeys_fit (Q3) | page o1/o2 B9.2 field change | stored |
+| **Storeys below the main walls** | **wall_storeys_fit** | new row part | after the re-run |
+| Height | height_fit_m | page B9.3 (pending today) plus the length rule | stored |
+| Main wall height | **main_wall_height_fit_m** | page B9.18 (pending "no field") | after the re-run |
+| Footprint | footprint_fit_m2 (today footprint_max_m2) (Q3) | page B9.11 field change | stored |
+| Depth | depth_fit_m | page B9.17 (pending) | stored |
+| Front setback | front_setback_used_m | page B9.14 (pending) | stored |
+| Rear setback | **rear_yard_fit_m** | page B9.15 (pending "no field") | after the re-run |
+| Side setbacks | bylaw_resolution_results side_setback_m | B9.16 | not declarable (Q4) |
+| Homes | units_max | page B9.19 | stored |
+| Heritage, ravine, corner | parcels.is_heritage_designated, is_in_ravine_protection_area, is_corner_lot | declared parcels sources | stored |
+| Lot coverage, FSI | none per option | B9.12, B9.13 | missing (open item 5). Stays not yet available |
+
+#### See details
+| Value drawn | Source | Schema path today / change | Stored? |
+|---|---|---|---|
+| By-law rows (29) | bylaw_resolution_results, bylaw_resolution_option_results | no source kind (Q4) | stored in those tables; not declarable today |
+| Calculated date | parcel_maxbld_scenarios.computed_at | no source kind | stored, not declared |
+| By-law data version | layer2 table version | no source kind | stored, not declared |
+| Confidence | none | — | missing (task-455) |
+| Cost details (5) | parcel_cost_menu | — | missing, run waiting (task-214) |
+| Cost date | none | — | missing (B10) |
+
+#### Option 1 (pitched) under the default for Q2
+The fitted values have no pitched field: the rows are tagged flat and the primary key has no roof-form column. Default: From above, From the side and the fitted size rows on Option 1 show not yet available. Max build, Homes, parcels facts and costs behave as above.
+
+=====================================================================
+#### ENGINE HALF: the three rows
+=====================================================================
+All three are form "expr", increment "5", design_option {"roof_form":"flat_or_shallow_roof"} and building_type ["detached_house","detached_houseplex","house_with_secondary_suite"]. Each has its own switch, state on. They are appended after the last catalogue row; the topological order allows it.
+
+**1. rear_yard_fit_m** (unit m, envelope false)
+```
+if(regulated(rear_setback_m) and lot_depth_m − front_setback_used_m − depth_fit_m < l2(rear_setback_m); refuse(fitted_rear_below_min); lot_depth_m − front_setback_used_m − depth_fit_m)
+```
+- clauses: 800.50(440), 800.50(820), 10.20.40.70(1), 10.20.40.70(2).
+- rules: FIT-a, FD-1 (a), C3, M-72, M-413.
+- switch: formula:rear_yard_fit_m.
+
+**2. wall_storeys_fit** (unit storeys, envelope false)
+```
+min(storeys_fit; wall_storeys)
+```
+- clauses: 800.50(820), 10.20.40.10(2), 10.20.40.10(4)(B), 10.10.40.10(11).
+- rules: FIT-a, FD-1 (a), M-459, M-176(2).
+- switch: formula:wall_storeys_fit.
+
+**3. main_wall_height_fit_m** (unit m, envelope false). Parapet NOT counted (RR-0654 item 2).
+```
+if(regulated(main_wall_height_m) and lv(s2_first_floor_above_grade_m) + (wall_storeys_fit ÷ 1 storeys) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); lv(s2_first_floor_above_grade_m) + (wall_storeys_fit ÷ 1 storeys) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m))
+```
+- input_flags: the storeys_from_minimum_ceiling flag on the three lv() inputs, as height_fit_m.
+- clauses: 800.50(455), 10.20.40.10(2), 10.20.40.10(4)(A), 10.20.40.10(5), 10.10.40.10(2).
+- rules: FIT-a, FD-4 (a), C2, C14, C15, M-404, M-405, M-425, M-459.
+- switch: formula:main_wall_height_fit_m.
+- It matches wall_storeys' own arithmetic (no parapet). It adds s2 = 0 as height_fit_m does, measured "above established grade". So it can never exceed the limit wall_storeys was cut from. The bound validates that and is never a clip (the C15 form).
+- Use the C1 `÷ 1 storeys` form unless the validator accepts height_fit_m's bare `storeys ×` form.
+
+**Data additions:**
+- refuse_reasons +2: fitted_rear_below_min, fitted_main_wall_above_max.
+- audit_counts +2, kind "asserted", why "holds by construction; refused and counted, never shown".
+- switchboard +3 formula rows: ruling "M-378; FIT-a; RR-0654 (1)(2)", reason "increment 5 row <id>".
+- The three rows carry the medium confidence of reading:fitted_house_storey_rule through storeys_fit (rows.js readingSwitches). No new reading row.
+
+**Flat roof only:** yes. The rows read storeys_fit and depth_fit_m, which are flat-tagged (C7). In the database they are one value per type.
+
+**What Option 1 (pitched) shows for each new row:** default not yet available (Q2).
+
+**A pitched fitted form, if wanted, needs a Spec 78 ruling first** (FD-2 says "pitched keeps its shape"). It would take:
+- new field ids, because the primary key has no roof-form column. For example storeys_fit_pitched, eaves_height_fit_m, rear_yard_fit_pitched_m and ridge_height_fit_m;
+- tags of roof_form pitched;
+- reading gfa_pitched_m2 (which includes the counted attic);
+- an attic storey rule;
+- a ridge height from roof_slope_max and the rafter settings;
+- an oracle extension of the McProof key.
+
+That is about 5-7 rows and a new card. It is not built silently.
+
+**Size sheet Storeys row:** recommend storeys_fit (the fitted storeys), with the whole size sheet describing the fitted house. Sources: RR-0632 ("just state the total nbr of stories and it should match the main image"), RR-0619 ("this should be the fitted house"), RR-0652 (d) and AC #3. The alternative (relabel storeys_max as a by-law capacity) keeps two storey counts on one card. See Q3.
+
+#### Worked examples
+Computed by hand from the stored or fixture inputs; the red test asserts them.
+
+| Lot | Case | Inputs | rear_yard_fit_m | wall_storeys_fit | main_wall_height_fit_m |
+|---|---|---|---|---|---|
+| A0175, parcels.id 173273, R, detached_house | the operator's lot | storeys_fit 2, wall_storeys 3 | 33.57 − 4.37 − 13.188640 = **16.011360 m** (52.5 ft). The mock drew 13.0 | **2** | 0 + 2 × 2.512 + 0.212 = **5.236 m** (17.2 ft) |
+| A0175, detached_houseplex and house_with_secondary_suite | set-back | storeys_fit 4, depth 17 (fixture) | 33.57 − 4.37 − 17 = **12.20 m** | **3** | 3 × 2.512 + 0.212 = **7.748 m** |
+| A0561, R, detached_house | set-back storey exists | storeys_fit 4, depth 14.6587, upper 11.8587, height_fit 10.56 | 37.15 − 2.34 − 14.6587 = **20.1513 m** | **3** | **7.748 m**. The 4th storey sits above the main walls; height_fit_m 10.56 = 4 × 2.512 + 0.212 + 0.3 checks the arithmetic |
+| A0097, RD, detached_house | pitched headline; the value sits on the flat card | storeys_fit 3, depth 17, upper 14.2, wall_storeys 2 UNVERIFIED | 38.05 − 9.94 − 17 = **11.11 m** (≥ 9.5125) | **2** | **5.236 m** |
+| A0179, RM, detached_house | pitched headline, edge case | depth 13.53 = depth_room_m | 27.41 − 6.38 − 13.53 = **7.50 m**, exactly the 7.5 m rear setback | **2** | **5.236 m** |
+| A0179, detached_houseplex | RM houseplex, main walls unregulated (wall_storeys revision = storeys_max) | 4 storeys, no set-back | — | **4** | 4 × 2.512 + 0.212 = **10.26 m**. No bound (unregulated) |
+
+=====================================================================
+#### THE CHANGE IN BUILD ORDER (commits)
+=====================================================================
+Every code commit proves its new or changed tests red on its parent, then green, through the real hooks. The lane runs `node scripts/analysis/mcbylaws/gate.mjs --commit-msg <file>` at stage 1 (MCBYLAWS-QUEUE.md:108).
+
+**Commit 0 (records only):**
+- The task file: Files line, plan, references.
+- A McBylaws queue row in .cursor/MCBYLAWS-QUEUE.md (claim the next MB id in ~/Buildo-scratch/ids; MB-113 at reading, UNVERIFIED) for the engine half.
+- A McFrontend queue row in .cursor/MCFRONTEND-QUEUE.md (claim MF-105, UNVERIFIED) for the report half.
+- The rulings RR-0619, 0628, 0632, 0652, 0654 and 0656 recorded verbatim as a dated note in docs/specs/01-pipeline/78_optimal_lot_configuration.md beside :1226 (DoD #5).
+
+**Commit 1 (pre-registration, alone):** scripts/analysis/bylaw-validation/coa-expected/prereg-MB-113-1.json, round claimed in the ledger (220+).
+- **rules[]:** only RULED, not OWED ids: FIT-a, FD-1 (a), FD-4 (a), C2, C14, C15, M-404, M-405, M-425, M-459, M-72, M-413, M-321, R-MA, M-481. Plus the RR-0654 note if gate.mjs accepts it.
+- **expected_moves:** []. Totals equal before and after on the 172, 4d and cumulative sets (no Layer 1 or Layer 2 input moves).
+- **expected_unchanged:** every existing golden-25 line and every existing row value.
+- **expected_repin** (the MB-27-52 list, plus the new-field items):
+  - bylaw-layer2-input.json table_version;
+  - maxbld-amendment-index.json layer2_table_version;
+  - expected-172.json and expected-4d.json inputs.table_version;
+  - MB-27L2-G-STOR.json table_version;
+  - layer3-catalogue PINNED_SHA (catalogue and switchboard);
+  - switchboard length 170 to 173;
+  - catalogue length 128 to 131 and a new index branch;
+  - determinism 303 to 312 (UNVERIFIED);
+  - increment3-building-type 52 to 55;
+  - catalogue-fields.json and report-v2.decl.json (+3 fields, generated);
+  - docs/reference/maxbld-report-v2-* (generated);
+  - the 104 golden fingerprint lines.
+- **expected_value_changes for the dev re-run:**
+  - +9 rows per population lot (3 rows × 3 types);
+  - every existing row's catalogue_sha, switchboard_sha and content_sha move;
+  - 0 existing (parcel, type, field) values move;
+  - audit counts fitted_rear_below_min = 0 and fitted_main_wall_above_max = 0.
+
+**Commit E1 (engine, the main commit):**
+- New fixture src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json: the six worked examples above. fitted-alone.json stays unchanged.
+- New test src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts, written first and run red on the parent (no rows).
+- The three catalogue rows, the refuse words, audit_counts and the switches.
+- The named re-pins in layer3-catalogue, switchboard, determinism and increment3-building-type.
+- The regenerated chain:
+  - generate-bylaw-layer2-input --write;
+  - generate-amendment-index --write;
+  - coa-scorecard --pin for the expected-172 and expected-4d table_version;
+  - the G-STOR re-bind;
+  - seed-report-v2.mjs --write;
+  - report-schema.mjs --write;
+  - report-capture.ts and report-page-capture.ts for the fingerprint lines.
+- docs/reports/panels/task-486.json, the OUTPUT panel record (R-KM).
+
+**Rehearsal:** the compute job on the local test stack (MCINC-7), not a commit. See DB IMPACT.
+
+**Commit E2 (only if the rehearsal shows a defect):** fold, then a re-rehearsal.
+
+**Report half:** waits for task-484's fold (the frame) and, for the phone files, task-480's fold.
+- **R1, labels and length format:**
+  - row-labels.json entries for rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m, storeys_fit, height_fit_m, depth_fit_m and footprint_fit_m2 ("Rear", "Storeys below the main walls", "Main wall height" and so on, from the round 4 mock wording);
+  - seed-report-v2.mjs --write;
+  - an FE-05 length rule in src/lib/report-projection/format.ts (ft first, then m to 1 place, as "43.3 ft / 13.2 m"), only if task-484 has not built one;
+  - a property test.
+- **R2, source kind (only if Q4 = build here):** a declared `layer2:` source kind in project.ts and read-stored.ts, base and option tables, for Sides, the step-back and the By-law rows.
+- **R3, bindings:** in report-page.json o1/o2:
+  - From above parts (depth, width, front, sides, rear, footprint, set-back depth);
+  - From the side parts (storeys, height, main wall height, storeys below walls), with the drawing geometry built by the projection on the server (the lotview `drawing` pattern; no client maths, FE-05);
+  - size rows B9.2, B9.3, B9.11, B9.14, B9.15, B9.17, B9.18 bound per the field table;
+  - Option 1 parts per Q2;
+  - costs pending "not yet available".
+- **R4, renderers and goldens:**
+  - web ReportPage.tsx and phone ReportBinding.tsx draw the two views;
+  - goldens re-captured (102 web/pdf/admin/mobile files plus mobile/__tests__ goldens);
+  - RECORD_SHAPE_SHA moves (named);
+  - customer-record tests re-pinned.
+
+=====================================================================
+#### TESTS FIRST (red on the parent, then green)
+=====================================================================
+**increment5-fitted-walls.logic.test.ts:**
+- (a) The six worked examples above. Tolerance 0.001 m and 0 storeys.
+- (b) Identities on all golden 25 × 3 rows: rear_yard_fit_m = lot_depth_m − front_setback_used_m − depth_fit_m from the engine's own rows; wall_storeys_fit = min(storeys_fit, wall_storeys); main_wall_height_fit_m = height_fit_m − lv(s1_parapet_m) − (storeys_fit − wall_storeys_fit) × 2.512 where computed.
+- (c) By-law validation on all 25 × 3:
+  - main_wall_height_fit_m ≤ l2(main_wall_height_m) when regulated;
+  - rear_yard_fit_m ≥ l2(rear_setback_m);
+  - wall_storeys_fit ≤ storeys_fit;
+  - storeys_fit > wall_storeys_fit exactly when upper_storey_depth_fit_m < depth_fit_m.
+- (d) C15-style refusals through the rows.js seam (as increment5-fitted.logic.test.ts:111-118):
+  - injected l2 main wall 5 m gives not_evaluated / fitted_main_wall_above_max;
+  - injected depth_fit_m 30 m gives not_evaluated / fitted_rear_below_min.
+- (e) Tags: design_option flat, three types, no read of gfa_max_m2, flag storeys_from_minimum_ceiling and the medium reading carried.
+- (f) The expression contains no s1_parapet_m (the parapet lock, RR-0654 item 2), proven both directions: put the parapet in and the test goes red.
+- (g) validateCatalogue returns [] and refuses each new audit entry with a dead row.
+
+**Other suites:**
+- The pin tests above go red then green with named re-pin comments.
+- seed-report-v2 --check and report-schema --check go green after --write.
+
+**Report half (red first):**
+- report-page.logic.test.ts: a lot-173273-shaped StoredRow set projects o2 rear "52.5 ft / 16.0 m", main wall "17.2 ft / 5.2 m", storeys 2, Storeys row 2 (not 4); a not_evaluated fitted row projects as the dash; o1 per Q2.
+- format property test: the length rule.
+- report-page.ui.test.tsx and mobile reportScreens golden: the views render.
+- customer-report-read and report-record: shape moved means out of date, never served.
+
+=====================================================================
+#### FAILURE PATHS
+=====================================================================
+- **Upstream not evaluated:** wall_storeys not_evaluated (C2), or depth_fit_m / storeys_fit refused, makes every new row not_evaluated with the upstream reason. The page shows the dash or not yet available and the lineage names the reason.
+- **Bound breached:** refused (not_evaluated with the reason), counted in audit_counts, never clipped.
+- **Edge case A0179 (rear exactly 7.5 m):** if the step compares unrounded (comparison-rounding "held"), binary noise could refuse it. The red test shows it. STOP and raise to the operator. The default is to drop the rear bound, because it holds by construction (depth_fit ≤ buildable_depth ≤ depth_room). Never add a literal other than 0, 1 or 2.
+- **Unregulated main walls (houseplex RM):** no bound; the value is the full stack (A0179 houseplex 10.26 m).
+- **Generated-file drift:** if seed-report-v2 or report-schema is not re-run, --check fails pre-commit. That is intended.
+- **Freshness window:** between E1 landing on the board and the dev re-run, every lot's report reads out_of_date "catalogue" (project.ts:227). The re-run follows the landing in the same window.
+- **Cost:** stays not yet available. No sample numbers.
+
+=====================================================================
+#### DB IMPACT (jobs, rehearsal, GO)
+=====================================================================
+- **No migration.** The table is long format (309:7).
+- **Job 1, the scenarios compute job:**
+  - What runs: the step in scripts/manifest.json:42 over golden-25 plus the cohort.
+  - Rehearsal on the local test stack first, with the real hooks on the rehearsal (Rule 9, MCINC-7). It checks the pre-registered value diff: 0 existing values moved, +9 rows per lot, audit counts 0. It also checks lot 173273 rows: rear_yard_fit_m 16.01136, wall_storeys_fit 2, main_wall_height_fit_m 5.236.
+  - Then dev under the operator's typed GO, holding ~/Buildo-scratch/dblock/HELD.
+  - The exact command and runtime: UNVERIFIED. The 309 comment gives about 98 min without the index; measure on the rehearsal.
+- **Job 2:** customer records (parcel_report_records) go out of date when R3 widens the bound field set (shape). Whether they are recomputed on read or need a refresh job is UNVERIFIED. Settle it at plan review before R3 lands. It is a DB job only if a refresh is needed.
+- **Not run here:** resolve_bylaws. Rows stamp the lot stamp's version (compute :394). The repo table_version move is a pin only. The staleness of resolve_bylaws itself is UNVERIFIED.
+- **Not run here:** the cost run (task-214).
+
+=====================================================================
+#### OPERATOR STEPS AND THE WALK
+=====================================================================
+1. Answer Q1-Q5 (defaults below).
+2. Approve the six worked examples as oracle lines. Adding an oracle case is a ruling (MCBYLAWS-QUEUE.md:107).
+3. Approve the push of the engine commits (F-34 one-screen summary).
+4. Type GO for the dev re-run after the rehearsal report.
+5. The walk on dev, lot 173273 (306 Cranbrooke Ave):
+   - Option 2, From above: Rear 52.5 ft / 16.0 m; Depth 13.2 m; Front 4.4 m; Footprint 825 sq ft.
+   - Option 2, From the side: 2 storeys; height 18.2 ft / 5.5 m; main wall height 17.2 ft / 5.2 m, drawn to the top of the walls with the parapet above it; storeys below the main walls 2.
+   - Option 2, size sheet: Storeys 2, matching the drawing (AC #3).
+   - Option 1 per the Q2 answer.
+   - Costs read not yet available.
+   - Then the same on one set-back lot in the cohort if A0561 (parcel 461807) is on dev: walls 3 of 4 storeys, main wall 7.7 m.
+
+=====================================================================
+#### NOT BUILT HERE
+=====================================================================
+- The shell (frame, summary, header, footer, the heart, the not yet available rule): task-484.
+- Pictures and concept images: task-485.
+- CoA and neighbours: task-487.
+- Costs and the cost date: task-214 and B10.
+- Confidence: task-455.
+- A pitched fitted form (Q2 follow-on card).
+- Garden-suite house main wall and rear rows (Option 5, task-289).
+- Laneway (MB-107).
+- Lot coverage and FSI per option (open item 5).
+- Any change to wall_storeys.
+
+=====================================================================
+#### RISKS
+=====================================================================
+- **Generated-file collision with task-484:** report-v2.decl.json, catalogue-fields.json, docs/reference/maxbld-report-v2-*, report-page.json, report-presentation.json and all 104 goldens. Mitigation: E1 lands first; whichever lands second re-runs the generators (never a hand merge).
+- **Phone files shared with task-480:** ReportBinding.tsx, reportPage.ts and the mobile goldens. R3 and R4 wait for the 480 fold.
+- **R-zone parapet:** if the by-law counts the parapet in R, RS and RM, both the new row and the existing wall_storeys understate the main wall by 0.3 m. Q1.
+- **Spec 78 C20:** "fields stay off the ST-6 headline list". Binding the fitted fields into the customer record set may conflict with that. The ST-6 scope is UNVERIFIED; settle it at plan review.
+- **The B-filled mock read Option 1's From the side from the flat rows.** The Q2 default changes what the operator saw.
+
+=====================================================================
+Files: backlog/tasks/task-486 - McReport-card-3-Options-1-and-2-the-detached-house-pitched-and-flat-end-to-end-with-three-new-fitted-rows.md, .cursor/MCBYLAWS-QUEUE.md, .cursor/MCFRONTEND-QUEUE.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-113-1.json, scripts/seeds/bylaw/layer3-catalogue.json, scripts/seeds/bylaw/switchboard.json, src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json, src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json, scripts/surfaces/_schema/report-v2-seed/row-labels.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, src/lib/report-projection/format.ts, src/lib/report-projection/project.ts, src/lib/report-projection/read-stored.ts, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/reportScreens.golden.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/property/report-sqft-rounding.property.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-fields.infra.test.ts, docs/reports/panels/task-486.json, src/tests/fixtures/surfaces/report/ad_slot_absent.admin.json, src/tests/fixtures/surfaces/report/ad_slot_absent.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_absent.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_absent.web.json, src/tests/fixtures/surfaces/report/ad_slot_present.admin.json, src/tests/fixtures/surfaces/report/ad_slot_present.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_present.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_present.web.json, src/tests/fixtures/surfaces/report/at_least.admin.json, src/tests/fixtures/surfaces/report/at_least.mobile.json, src/tests/fixtures/surfaces/report/at_least.pdf.json, src/tests/fixtures/surfaces/report/at_least.web.json, src/tests/fixtures/surfaces/report/error.admin.json, src/tests/fixtures/surfaces/report/error.mobile.json, src/tests/fixtures/surfaces/report/error.pdf.json, src/tests/fixtures/surfaces/report/error.web.json, src/tests/fixtures/surfaces/report/images_empty.admin.json, src/tests/fixtures/surfaces/report/images_empty.mobile.json, src/tests/fixtures/surfaces/report/images_empty.pdf.json, src/tests/fixtures/surfaces/report/images_empty.web.json, src/tests/fixtures/surfaces/report/images_present.admin.json, src/tests/fixtures/surfaces/report/images_present.mobile.json, src/tests/fixtures/surfaces/report/images_present.pdf.json, src/tests/fixtures/surfaces/report/images_present.web.json, src/tests/fixtures/surfaces/report/loading_checked_gated.admin.json, src/tests/fixtures/surfaces/report/loading_checked_gated.mobile.json, src/tests/fixtures/surfaces/report/loading_checked_gated.pdf.json, src/tests/fixtures/surfaces/report/loading_checked_gated.web.json, src/tests/fixtures/surfaces/report/loading_checked.admin.json, src/tests/fixtures/surfaces/report/loading_checked.mobile.json, src/tests/fixtures/surfaces/report/loading_checked.pdf.json, src/tests/fixtures/surfaces/report/loading_checked.web.json, src/tests/fixtures/surfaces/report/loading.admin.json, src/tests/fixtures/surfaces/report/loading.mobile.json, src/tests/fixtures/surfaces/report/loading.pdf.json, src/tests/fixtures/surfaces/report/loading.web.json, src/tests/fixtures/surfaces/report/miss.admin.json, src/tests/fixtures/surfaces/report/miss.mobile.json, src/tests/fixtures/surfaces/report/miss.pdf.json, src/tests/fixtures/surfaces/report/miss.web.json, src/tests/fixtures/surfaces/report/not_buildable.admin.json, src/tests/fixtures/surfaces/report/not_buildable.mobile.json, src/tests/fixtures/surfaces/report/not_buildable.pdf.json, src/tests/fixtures/surfaces/report/not_buildable.web.json, src/tests/fixtures/surfaces/report/not_evaluated.admin.json, src/tests/fixtures/surfaces/report/not_evaluated.mobile.json, src/tests/fixtures/surfaces/report/not_evaluated.pdf.json, src/tests/fixtures/surfaces/report/not_evaluated.web.json, src/tests/fixtures/surfaces/report/not_modelled.admin.json, src/tests/fixtures/surfaces/report/not_modelled.mobile.json, src/tests/fixtures/surfaces/report/not_modelled.pdf.json, src/tests/fixtures/surfaces/report/not_modelled.web.json, src/tests/fixtures/surfaces/report/not_permitted.admin.json, src/tests/fixtures/surfaces/report/not_permitted.mobile.json, src/tests/fixtures/surfaces/report/not_permitted.pdf.json, src/tests/fixtures/surfaces/report/not_permitted.web.json, src/tests/fixtures/surfaces/report/permitted.admin.json, src/tests/fixtures/surfaces/report/permitted.mobile.json, src/tests/fixtures/surfaces/report/permitted.pdf.json, src/tests/fixtures/surfaces/report/permitted.web.json, src/tests/fixtures/surfaces/report/variant_flat.admin.json, src/tests/fixtures/surfaces/report/variant_flat.mobile.json, src/tests/fixtures/surfaces/report/variant_flat.pdf.json, src/tests/fixtures/surfaces/report/variant_flat.web.json, src/tests/fixtures/surfaces/report/variant_pitched_a.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_a.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_a.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_a.web.json, src/tests/fixtures/surfaces/report/variant_pitched_b.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_b.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_b.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_b.web.json, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json
+
+**Shared with task-480 (from its Files line):** mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/reportScreens.golden.test.ts. Commits R3 and R4 wait for the task-480 fold.
+
+**Shared with task-484 (expected; it has no Files line yet):** report-page.json, report-page.schema.json, report-presentation.json, page-text.json, report-v2.decl.json, catalogue-fields.json, docs/reference/maxbld-report-v2-*, project.ts, format.ts, ReportPage.tsx, ReportBinding.tsx and the 104 goldens. Commits R1-R4 wait for the task-484 fold. Commit E1 touches only the generated subset (decl, catalogue-fields, docs/reference outputs, golden fingerprints), and those are regenerated on whichever side lands second.
+
+The prereg file name and the MB/MF ids are pending ledger claims (UNVERIFIED).
+
+=====================================================================
+#### OPERATOR QUESTIONS (each with a recommended default)
+=====================================================================
+**Q1. Parapet outside RD.**
+- The repo holds a parapet exemption only for RD: 10.20.40.10(5) at bylaw-provisions.md:561.
+- For R (10.10.40.10(2), (11), (12)), RS (10.40.40.10(6)) and RM (10.80.40.10(6)), the text measures "the exterior portion of main walls ... above established grade". With 800.50(455), it does not say whether a parapet counts.
+- Default: the fitted main wall height leaves the parapet out in every zone, as RR-0654 item 2 reads.
+- Alternative: follow the by-law as data, through a switchable revision `if(regulated(parapet_projection_m); no parapet; add lv(s1_parapet_m))`. That counts the parapet in R, RS and RM. It also implies a follow-on check of the existing wall_storeys.
+
+**Q2. Option 1 (pitched) From above / From the side.** The fitted rows are flat-only by ruling (FD-2, C7).
+- Default: Option 1 shows not yet available for every fitted value (the three new rows, storeys_fit, height, footprint, depth, rear). Option 1 keeps Max build, Homes and the parcels facts. A pitched fitted form becomes its own card after a Spec 78 ruling (about 5-7 rows, see above).
+- Alternative: Option 1 reads the flat fitted rows. The B-filled mock did this, but the shape is not the pitched house.
+
+**Q3. Size sheet Storeys.**
+- Default: storeys_fit, with the whole size sheet describing the fitted house: footprint_fit_m2, depth_fit_m, height_fit_m, the new rows, and front_setback_used_m. This cites RR-0632, RR-0619 and RR-0652 (d) and AC #3.
+- Alternative: keep storeys_max relabelled "Storeys the by-law allows".
+
+**Q4. Sides, Option 2's step-back and the 29 By-law rows.** These are stored in bylaw_resolution_results and bylaw_resolution_option_results, but the report has no source kind for those tables.
+- Default: task-484's plan owns a declared `layer2:` source kind if it already has one. Otherwise this card adds it as commit R2.
+- Alternative: these show not yet available on this card and a separate card adds the source kind.
+
+**Q5. Oracle.** Approve the six worked examples (A0175 ×2 types, A0561, A0097, A0179 ×2 types) as the new oracle lines in fitted-walls-rear.json. Default: approve.
+- If the A0179 rear edge (7.50 against 7.5) refuses on float noise, drop the rear bound rather than add a tolerance literal. The bound holds by construction.
+
+OPEN ITEM (orchestrator, 2026-12-01): docs/reports/storage-gates/MB-27L2-G-STOR.json is taken OFF the Files line for the plan review, because no row of scripts/analysis/rule-lists.json covers docs/reports/storage-gates/ and plan-prep refuses a path with no row. The table_version re-pin of that file (expected_repin above) is still owed by the engine half; it needs a rule-list row first (a tooling change that needs the operator ruling on which lists govern storage-gate records) or the operator ruling that the file is re-pinned outside this card. The lane does not touch the file until that is settled.
+

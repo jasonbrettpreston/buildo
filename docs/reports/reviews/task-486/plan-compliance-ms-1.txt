@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T15:03:30.301Z file_sha256=20ae8f850d22b0da42c308988fde96efedc79cde8e6f455834786004ec37aa94 prompt_sha256=2ceac79c02a1349d7eb7a9f6389a6a91800dd3a4b91d3ade0e2dc9b82ee44350
+🔍 Lens review of docs/reports/reviews/task-486/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-486 AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan "Default: Option 1 shows not yet available for every fitted value (the three new rows, storeys_fit, height, footprint, depth, rear)." — on the Q2 default path Option 1 (pitched) reads no fitted value at all, so AC #1 is unmet for half the card the title calls "pitched and flat, end to end" — obtain the Q2 (Spec 78 FD-2) ruling before plan-lock and add pitched fitted rows if required; do not lock a default that leaves Option 1 empty.
+
+BUG severity=HIGH — pasted task description "the fitted main wall height (the parapet is NOT counted; the row follows and is validated against the by-law's own main wall height definition, RR-0654 item 2)" — plan "For R, RS and RM the repo's text does not settle whether a parapet is part of 'the exterior portion of main walls'. That is operator question Q1, with the clause numbers." — lot 173273 is in R, so the row the card says is validated against the by-law is on the one zone the plan admits the by-law text does not settle; the default is an assumption, not a validation — answer Q1 and record the clause basis in the row's clause list, or leave R/RS/RM not yet available until ruled.
+
+BUG severity=HIGH — task-486 AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan "| Calculated date | parcel_maxbld_scenarios.computed_at | no source kind | stored, not declared |" and "| By-law data version | layer2 table version | no source kind | stored, not declared |" — two See details values are stored yet no commit in the change set binds them, and Q4's scope is only Sides, the step-back and the 29 By-law rows — extend R2 (or task-484's declared source kind) to computed_at and the layer2 table version, or record the ruling that both stay not yet available.
+
+BUG severity=MED — task-486 AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan "R2, source kind (only if Q4 = build here)" — Sides, the Option 2 step-back and the 29 By-law rows are stored in bylaw_resolution_results and bylaw_resolution_option_results and stay unread on the Q4 alternative, so AC #1 is contingent on an unanswered question — make R2 unconditional in this plan or record the Q4 answer before plan-lock.
+
+BUG severity=MED — task-486 AC #3 "The storeys label, the drawing and the stored fitted storeys agree" — plan "Alternative: keep storeys_max relabelled \"Storeys the by-law allows\"." — with storeys_max 4 on the label and the drawing and storeys_fit at 2 for lot 173273, label, drawing and stored fitted storeys disagree; the pasted description permits relabelling but AC #3 does not — drop the alternative or require the operator to amend AC #3 before it is taken.
+
+BUG severity=MED — pasted task description "The size sheet's Storeys row reads the fitted storeys or is relabelled as a by-law capacity" — plan "| Footprint | footprint_fit_m2 (today footprint_max_m2) (Q3) | page B9.11 field change | stored |" — the plan rebinds the size sheet Footprint row from footprint_max_m2 to footprint_fit_m2, a change the pasted text does not name; it names only the Storeys row — keep footprint_max_m2 on B9.11 in this card or add the ruling that names the rebinding.
+
+BUG severity=MED — objective "finish a completed project, a database that works and is ready" — plan OPEN ITEM "The table_version re-pin of that file (expected_repin above) is still owed by the engine half; it needs a rule-list row first" — a re-pin the plan itself lists in expected_repin has no commit, no owner and is off the Files line, so the pinned chain this card moves will not be closed by it — add the rule-list row plus the G-STOR re-pin to commit E1 before plan-lock, or record the ruling that assigns them.
+
+BUG severity=MED — task-486 AC #2 "The three new rows are stored, with worked examples, and validated against the by-law text" — plan "| A0097, RD, detached_house | pitched headline; the value sits on the flat card | storeys_fit 3, depth 17, upper 14.2, wall_storeys 2 UNVERIFIED |" and "The front_setback_used_m of A0097, A0179 and A0561 (taken from expected.jsonl `front.v`; it matches the stored value for A0175 only)." — three of the six worked examples rest on inputs the plan marks UNVERIFIED, so the examples AC #2 requires are asserted, not established — open the stored rows and golden inputs for A0097, A0179 and A0561 before Q5 oracle lines are approved.
+
+MET — pasted "the rear distance of the fitted house (lot depth minus front setback used minus fitted depth)" — plan "lot_depth_m − front_setback_used_m − depth_fit_m" — row 1 is exactly the named formula.
+MET — pasted "the fitted main wall height (the parapet is NOT counted ...)" — plan "The expression contains no s1_parapet_m (the parapet lock, RR-0654 item 2), proven both directions" — parapet excluded by the expression and locked by a test.
+MET — pasted "Costs show not yet available until task-214 runs." — plan "Costs read not yet available."
+MET — pasted "A value with no stored field shows not yet available, never a sample number." — plan "| Lot coverage, FSI | none per option | B9.12, B9.13 | missing (open item 5). Stays not yet available |"
+MET — pasted "No migration (long-format table); the compute job re-run on dev is the operator's typed GO after a rehearsal." — plan "Rehearsal on the local test stack first ... Then dev under the operator's typed GO"
+MET — pasted "The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why" — plan "| Value drawn | Source | Schema path today / change | Stored? |"
+MET — pasted RR-0544 "we also creating larger cards/tasks" — plan "One larger card (RR-0544); the existing tasks named below JOIN this card"
+MET — pasted "Three new catalogue rows built here (RR-0654 item 1)" — plan "ENGINE HALF: the three rows"
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 8
+Rules met: none
+
+---
+⏱  82484ms (82.5s)
+📊 Tokens — total: 37980, input: 22818, output: 15162, reasoning: 13598

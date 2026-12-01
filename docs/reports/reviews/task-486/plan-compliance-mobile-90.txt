@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T15:03:30.280Z file_sha256=61d0d93b9b2bc14e68fdf91b321212b23ea332ce93142a4bc9b7f80d1cbbde37 prompt_sha256=907d99594a009bf6772ade07eee97023634b80c36faeb50d9ae091646ba012c0
+🔍 Lens review of docs/reports/reviews/task-486/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan: "**R2, source kind (only if Q4 = build here):** a declared `layer2:` source kind" — Sides, Option 2's step-back and the 29 by-law rows stay undeclared if Q4 goes the other way, so a binding acceptance criterion is left conditional on an unanswered question — make R2 unconditional in this card or get a written ruling that narrows AC #1.
+BUG severity=HIGH — AC #2 "The three new rows are stored, with worked examples, and validated against the by-law text" — plan: "The repo holds no such clause for R, RS or RM. Lot 173273 is in R." — the main-wall row ships on the operator's own R lot against a by-law measure the plan itself admits is unsettled there, so the by-law validation holds only in RD — answer Q1 before E1, or restrict the row's validation claim to RD on the task.
+BUG severity=HIGH — §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift." — plan Files line names mobile/src/components/surfaces/ReportBinding.tsx but never mobile/src/lib/schemas.ts, and R1 names only "seed-report-v2.mjs --write" and "report-schema.mjs --write" — three new field ids reach the phone with no named mobile Zod mirror or parse — add mobile/src/lib/schemas.ts to the Files line and a parse test for the three new ids in R1.
+DEFER severity=MED — §10 "Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing." — plan: "report-page.ui.test.tsx and mobile reportScreens golden: the views render" — the added From above, From the side and not-yet-available states have no Maestro flow, so their offline and empty rendering is unproven — add a Maestro YAML with toggleAirplaneMode as an R4 deliverable.
+DEFER severity=MED — §2 "UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — plan: "web ReportPage.tsx and phone ReportBinding.tsx draw the two views" with no breakpoint named anywhere — the two new views ship with no tablet layout rule — state the md: layout for From above and From the side in R3.
+DEFER severity=MED — RR-0653 "Build the shell of the report and then move along option to option to make it operational" — plan Q2 default: "Option 1 shows not yet available for every fitted value" — the card can close with one of the two options on it not operational, which is the very outcome RR-0653 and RR-0656 item 1 ask for — record the operator's Q2 answer as card scope in Commit 0, or build the pitched fitted rows here.
+REJECT — §2 "The app must natively support System Dark Mode. NativeWind `dark:` variants are required for all UI components." — accused: the two new phone views carry no dark: variants — not a real issue, the dated note MF-103 records "the MaxBLD phone app is Daylight only" and states that sentence "does not hold for MaxBLD pages".
+MET — §3 "It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting." — plan R3 "with the drawing geometry built by the projection on the server ... no client maths, FE-05" — the new drawing computes nothing on the phone.
+MET — RR-0656 "1. yes 2. yes" — field table "Max build size, Option 1 ... gfa_pitched_m2" and "Option 2 ... gfa_flat_m2" with "Cost: stays not yet available. No sample numbers." — both options sit on one card and cost is gated on task-214.
+MET — AC #3 "The storeys label, the drawing and the stored fitted storeys agree" — plan "Storeys row 2 (not 4)" with the Q3 default of storeys_fit — label, drawing and stored value come from the same fitted rows, not storeys_max.
+MET — §10 "Jest + React Native Testing Library for logic hooks." — plan "report-page.logic.test.ts ... format property test ... report-page.ui.test.tsx and mobile reportScreens golden" — logic and UI tests exist for the added parts.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 6
+Rules met: none
+
+---
+⏱  70184ms (70.2s)
+📊 Tokens — total: 38758, input: 26495, output: 12263, reasoning: 11226
