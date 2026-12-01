@@ -3,10 +3,11 @@ id: TASK-480
 title: >-
   McApp walk-fix card 1: the search page and semi page fixes from the 26 Nov
   phone walk (fourteen items, with the server change for the semi check lines)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:17:00Z'
+updated_date: '2026-12-01T14:19:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -20,6 +21,19 @@ references:
   - docs/reports/reviews/task-480/seat-integration-2.md
   - docs/reports/reviews/task-480/seat-reality-check-2.md
   - docs/reports/reviews/task-480/seat-regression-2.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 174210
 ---
@@ -560,4 +574,6 @@ RR-0650 (2026-12-01, operator, verbatim: "the web addition"): the second plan re
 RR-0651 (2026-12-01, operator, verbatim: "I'll accept your recommendations for questions 1-5 on task 480"): the five questions of docs/reports/reviews/task-480/QUESTIONS-RULED.md:29-53 are ruled at their defaults: 1 the placeholder and small grey lines use report-soft, not the mock's lighter grey; 2 the district line is left off this card; 3 the legal line is shortened on the search page only (A); 4 a wrong semi answer stays until sign-out; 5 the outside-Toronto message while typing covers the 42 listed cities and non-M postal codes only. This also settles W3 and W4 of the web addition; W1 (bar links) and W5 (footer classes) stay at their defaults unless he rules.
 
 RR-0652 (2026-12-01, operator, verbatim: "keep both."): W6 ruled: the web search page keeps both wordmarks (the Small Pages top bar and the centred lockup). Plan review round 3 (a full round on the whole plan, required by the launch gate after card 9 changed two rule lists) is folded in the Implementation Plan.
+
+2026-12-01 taken on the board at lane launch (lane mcapp480, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp480, branch wf2/mcapp480), RR-0240
 <!-- SECTION:NOTES:END -->
