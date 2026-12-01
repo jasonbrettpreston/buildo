@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T17:35:00Z'
-updated_date: '2026-12-01T20:09:00Z'
+updated_date: '2026-12-01T20:18:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -20,7 +20,7 @@ ordinal: 182210
 <!-- SECTION:DESCRIPTION:BEGIN -->
 The loop check's prereg-alone test (scripts/analysis/mcbylaws-loop/loop-prereg.mjs:96-97 and loop-door-authority.mjs:190-191) refuses every prereg commit made since the task-trailer hook (check-backlog-task.mjs, 3002ef51c) required the task file beside any scripts/ path. Operator ruling RR-0666 (backlog/decisions/decision-341): the loop check accepts a prereg commit that also holds the card's own task file, and nothing else; the trailer hook stays strict. Tests first. Blocks task-486's engine commit E1 at push.
 
-Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbylaws-loop/loop-prereg.mjs, scripts/analysis/mcbylaws-loop/loop-door-authority.mjs, scripts/analysis/mcbylaws-loop/loop-door-git.mjs, scripts/hooks/check-backlog-task.mjs, src/tests/mcbylaws-loop-prereg.logic.test.ts, src/tests/mcbylaws-loop-door-authority.logic.test.ts, src/tests/mcbylaws-loop-door-git.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, .cursor/MCBYLAWS-QUEUE.md
+Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbylaws-loop/loop-prereg.mjs, scripts/analysis/mcbylaws-loop/loop-door-authority.mjs, scripts/analysis/mcbylaws-loop/loop-door-git.mjs, src/tests/mcbylaws-loop-prereg.logic.test.ts, src/tests/mcbylaws-loop-door-authority.logic.test.ts, src/tests/mcbylaws-loop-door-git.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, .cursor/MCBYLAWS-QUEUE.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -40,6 +40,15 @@ Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbyl
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+## READ FIRST: what is void (plan review round 1, grounder Flint-Rule-K1)
+The round 1 folds at the end of this plan override the text above them. Void in the body:
+- THE CHANGE: the two bullets saying the hook's regex and task-file test are "moved here (not copied)"; Edits item 1 (check-backlog-task.mjs imports from the module). The hook scripts are NOT edited; the module holds its own copy and a parity test pins the copies equal (fold F1, F2).
+- "the 4 script edits" is now 3; scripts/hooks/check-backlog-task.mjs is off the Files line.
+- FACTS 1: "That copy is out of scope and is not touched" now reads: pinned by the parity test, not edited.
+- The paragraph "Known limit to state in the code: gitTemp does not set core.quotepath=false ..." is void: the flag is added (fold F3).
+- The orchestrator note that a future hook edit would prompt the operator at push is void.
+- "Must stay green, unchanged" for the hook tests stands, and now also proves the hooks are untouched.
+
 # PLAN-488-v1
 
 Scope: the loop check's prereg-alone test lets a prereg's first commit also hold the card's own task file, and nothing else. Everything was read-only. Line numbers are at board HEAD 3364f6bac.
@@ -173,7 +182,7 @@ Run all of these by name before the commit. The pre-commit `related` run will no
 6. **Push**: the operator answers y at the McBylaws prompt (R-KP). Then task-486 merges the board and pushes E1.
 
 ## FILE-LIST CHECK
-Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbylaws-loop/loop-prereg.mjs, scripts/analysis/mcbylaws-loop/loop-door-authority.mjs, scripts/analysis/mcbylaws-loop/loop-door-git.mjs, scripts/hooks/check-backlog-task.mjs, src/tests/mcbylaws-loop-prereg.logic.test.ts, src/tests/mcbylaws-loop-door-authority.logic.test.ts, src/tests/mcbylaws-loop-door-git.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, .cursor/MCBYLAWS-QUEUE.md
+Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbylaws-loop/loop-prereg.mjs, scripts/analysis/mcbylaws-loop/loop-door-authority.mjs, scripts/analysis/mcbylaws-loop/loop-door-git.mjs, src/tests/mcbylaws-loop-prereg.logic.test.ts, src/tests/mcbylaws-loop-door-authority.logic.test.ts, src/tests/mcbylaws-loop-door-git.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, .cursor/MCBYLAWS-QUEUE.md
 
 **Rule-list rows matched**
 - `lane-tools` matches scripts/analysis/** and scripts/hooks/** (its `not` only drops prereg-MF).
@@ -208,7 +217,7 @@ Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbyl
 5. The closing commit holds records only: no code, no hook, no spec.
 6. No bypassed hooks. Full suite at the station before the push. The operator answers the McBylaws push prompt himself.
 
-Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbylaws-loop/loop-prereg.mjs, scripts/analysis/mcbylaws-loop/loop-door-authority.mjs, scripts/analysis/mcbylaws-loop/loop-door-git.mjs, scripts/hooks/check-backlog-task.mjs, src/tests/mcbylaws-loop-prereg.logic.test.ts, src/tests/mcbylaws-loop-door-authority.logic.test.ts, src/tests/mcbylaws-loop-door-git.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, .cursor/MCBYLAWS-QUEUE.md
+Files: scripts/analysis/mcbylaws-loop/loop-task-file.mjs, scripts/analysis/mcbylaws-loop/loop-prereg.mjs, scripts/analysis/mcbylaws-loop/loop-door-authority.mjs, scripts/analysis/mcbylaws-loop/loop-door-git.mjs, src/tests/mcbylaws-loop-prereg.logic.test.ts, src/tests/mcbylaws-loop-door-authority.logic.test.ts, src/tests/mcbylaws-loop-door-git.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, .cursor/MCBYLAWS-QUEUE.md
 
 ## OPEN QUESTIONS FOR THE OPERATOR
 None.
@@ -223,4 +232,16 @@ Notes for the orchestrator, not questions:
 - /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws-loop/loop-door-git.mjs
 - /Users/brettpreston_macmini/Buildo-wt-board/scripts/hooks/check-backlog-task.mjs
 - /Users/brettpreston_macmini/Buildo-wt-board/src/tests/mcbylaws-loop-prereg.logic.test.ts
+
+## Round 1 folds (plan review round 1; grounder Flint-Rule-K1; these override the body where they differ)
+F1 (THE CHANGE, module bullets and Edits item 1; also COMMITS IN ORDER item 1 and FILE-LIST CHECK). The hook scripts are not edited and one parity test pins the three copies equal: check-backlog-task.mjs and check-task-files.mjs stay byte-identical, loop-task-file.mjs holds its own copy of the trailer regex and the task-file test, and no hook imports a file of the McBylaws-protected dir, so a module load error can never block a commit. The module's SPEC LINK header names RR-0666 and check-backlog-task.mjs:25-29 as the source it matches.
+Makes void: "`trailerTaskId(text)` holds the hook's :25 regex, moved here (not copied)"; "`isTaskFileOf(id, f)` holds the hook's :28-29 test, moved here"; Edits item 1 ("check-backlog-task.mjs:25-29 imports `trailerTaskId` and `isTaskFileOf` from the module. Behaviour and messages stay byte-identical..."); "the 4 script edits" (now 3); FACTS 1 "That copy is out of scope and is not touched" (now: pinned by the parity test, not edited); the Notes line "a future G3 hook edit to those two functions will also prompt the operator at push"; the Why-this-location line stays (it concerns the loop, not the hook).
+FILES - scripts/hooks/check-backlog-task.mjs
+
+F2 (TESTS FIRST, new describe for the module in src/tests/mcbylaws-loop-prereg.logic.test.ts). Add a parity test that reads loop-task-file.mjs, check-backlog-task.mjs and check-task-files.mjs as text and asserts each holds the same trailer regex source and the same task-file test (the startsWith id-dash or equals id.md form); the module part is RED, the two hook parts are green on the parent and must stay green. The hook tests under "Must stay green" remain as guards that the hooks are untouched.
+
+F3 (THE CHANGE, Edits items 2 and 4; TESTS FIRST twin repos and door-git T3 #4). Add -c core.quotepath=false to the two show --name-only reads (gitPreregHistory in loop-prereg.mjs, and preregHistory in loop-door-git.mjs, placed before the NRO option), as check-backlog-task.mjs:11 does. Add one non-ASCII twin to each of the two tests, with the own task file named like backlog/tasks/task-9 - card·A.md (U+00B7) and the Task: task-9 trailer; it gives [] and is RED on the parent.
+Makes void: the paragraph "Known limit to state in the code: gitTemp does not set `core.quotepath=false`, so a non-ASCII task file name comes back quoted and is refused. This fails closed."
+
+F4 (THE CHANGE, module header and test names). The module header states that own means the one backlog/tasks file named by the trailer, and that check-task-files.mjs makes the prereg path appear in that task's Files line at commit time; no test name or note text claims the file belongs to the prereg's card by any other proof. Draft trailers stay a stated refuse-closed limit (as the plan already says).
 <!-- SECTION:PLAN:END -->
