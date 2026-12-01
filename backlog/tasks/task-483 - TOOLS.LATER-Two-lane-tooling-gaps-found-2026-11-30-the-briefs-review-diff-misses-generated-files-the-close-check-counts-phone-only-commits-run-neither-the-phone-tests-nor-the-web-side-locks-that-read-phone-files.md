@@ -7,10 +7,12 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-01T20:08:00Z'
+updated_date: '2026-12-01T23:42:00Z'
 labels:
   - McFixV2
+milestone: m-1
 dependencies: []
+type: fix
 ordinal: 177210
 ---
 
@@ -21,7 +23,8 @@ Opened by the operator's ruling RR-0617 (~/Buildo-scratch/queues-20261113/MORNIN
 (2) The diff command the generated lane brief gives for the output review lists only Files-line paths, while scripts/hooks/check-lane-close.mjs counts every changed path of the task range except its exempt paths. A commit that regenerates docs/reports/generated/rule-lists-by-kind.md therefore closes with the refusal 'changed file(s) of the task range are in no chunk, so the review never saw them', after the review and the grounder have run (one chunk re-made, re-reviewed and re-ruled on task-479).
 (3) .husky/pre-commit runs related tests only for staged src/ and scripts/ files, and lint-staged has no mobile entry: a commit of mobile/ files alone runs no phone test and none of the web-side locks that read phone files (src/tests/surfaces/nav-by-route.logic.test.ts). On task-479 three fixes passed their commit hook and failed the push station (the NAV lock, then one phone test).
 No design is chosen here; the plan stage decides the smallest change for each.
-Files: scripts/analysis/backlog-brief.mjs, .husky/pre-commit
+Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mjs, docs/reports/generated/rule-lists-by-kind.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-lane.mjs, .husky/pre-commit, docs/reports/generated/precommit-budget.json, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/hooks-composition.infra.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
+2026-12-01 scope (operator rulings RR-0672, RR-0679, RR-0680, RR-0683): the card builds four items and one documentation item: one shared function for the brief's review diff and the close check, with the card's own task file out of the review binding; the grounder's file checked when written; phone tests at commit when phone files are staged; the rule-lists page no longer changes on every spec edit; and the lane practices and the large-review-file handling written into Spec 137, Spec 08 and the generated brief. The plan holds the detail.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -43,6 +46,241 @@ Files: scripts/analysis/backlog-brief.mjs, .husky/pre-commit
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+READ FIRST: what overrides the plan body (2026-12-01 evening)
+A. Decisions on the plan's three open questions (operator away; logged for him in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md under "Orchestrator decisions 2026-12-01 evening"):
+- Q1 is YES: the rule-lists page drops its characters column (the mechanism of approved item 4, RR-0680 "the rule-lists page stops going stale on every spec edit").
+- Q2 is YES: when phone files are staged the commit runs the WHOLE phone suite, not only related tests. In item 3's hook block drop "--findRelatedTests", "--passWithNoTests" and the path list (no sed, tr or xargs): the line is "npm --prefix mobile run test:ci -- --coverage=false --silent --maxWorkers=4 || exit 1". Test H2 pins that line; the behaviour proof is one run of it with its time recorded.
+- Q3 is NOT decided: CLAUDE.md is NOT edited by this card and is off the Files line. The lane records in its report that CLAUDE.md item 5 is owed one dated sentence, for the operator's yes or no.
+B. Item 5, added by the operator's instruction RR-0683 (MORNING-DECISIONS.md, verbatim: "Are your practices added to spec 08 or McLane - where do you keep these for reference? ... and details about large review files.  We should be updating these correct with the tooling file"): the lane practices and the large-review-file handling are written where lanes and the orchestrator read them, not kept in memory.
+- 5a. ONE dated note (M-246 form, short: RR-0429 keeps notes in Spec 08 and Spec 137 short) in docs/specs/00-architecture/137_mcqueue.md beside the lane rules, citing RR-0679 and RR-0683, with the three practices: (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder when the review inputs are committed, and the grounder file is checked (item 2's --outcomes) before the closing session; (3) a lane commits at a boundary and writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end.
+- 5b. The generated lane brief says the same three lines: backlog-lane.mjs prints them in the brief text it already builds (the planner of the build session finds the exact place next to line 193; no new file, no new check). Test first in src/tests/backlog/backlog-lane.logic.test.ts: L2 RED the brief holds the three practice lines.
+- 5c. Large review files, ONE dated note at docs/specs/00-architecture/08_agents.md:231 beside "one file alone over the room is refused naming it", citing RR-0390, RR-0550, RR-0564, RR-0678 and RR-0680: a file is never cut inside (refused 2026-11-20 and again RR-0678); a GENERATED file with a check that proves it may join the exempt list by a ruling (RR-0550, RR-0564); a HAND-WRITTEN file over the room is reviewed whole by raising the review size setting DEEPSEEK_REVIEW_MAX_CHARS for that round only, recorded as a decision naming the task, the file and the number (RR-0390 on Spec 135; RR-0680 for task-484). And the two refusal texts in scripts/analysis/rule-lists.mjs (:439, :450) end with what to do: "a generated file: ask for an exempt row; a hand-written file: the orchestrator raises DEEPSEEK_REVIEW_MAX_CHARS for this round by a recorded decision (Spec 08 note 2026-12-01)" in place of "report it to the orchestrator" alone. Tests first: the pins of those two messages (rule-lists.logic.test.ts :561, :579; backlog-lane.logic.test.ts :322, :326) are updated RED-first; the refusal itself is unchanged (guard: a file over the room is still refused at the default bound).
+- Item 5 adds no check and no copy of a rule: it is text in one spec note each, the brief, and two messages. It lands in commit 2 (5c with the 08 note already there) and commit 4 or a small commit 5 (5a, 5b). Whether the 5c standing form (the orchestrator may raise the setting by a recorded decision without asking each time) is what the operator wants is put to him in the morning; until he answers, the note says "by the operator's ruling or a recorded orchestrator decision under the six criteria (2026-11-08)".
+These lines override the plan body where they differ.
+
+# PLAN-483-v2
+
+Scope: the cut the operator approved in RR-0680, four items only. I read everything; I ran nothing that writes. Line numbers are at board HEAD 7a7df031c.
+
+Left out, as RR-0680 says: cutting inside a file, exempting the register, telling later rounds what was rejected, carrying a station pass over, loosening the citation gate. Also left out: the plan-time page note (item 4 replaces it) and the severity note.
+
+## RULES QUOTED
+- **RR-0680** (MORNING-DECISIONS.md:3480): operator, verbatim, "yes". What was put to him: "build one shared diff function for the brief and the close check with the card's own file out of the review binding; the grounder's file checked when written; phone tests at commit when phone files are staged (the phone half only); the rule-lists page stops going stale on every spec edit."
+- **RR-0672** (:3441), the condition: "1 yes as long as these dont circumvent the interntion of the rules".
+- **The whole-change rule:**
+- Spec 08 (08_agents.md:231, (2)): every file changed from L to HEAD that the Files line covers, minus the exempt paths, "is in exactly one chunk whose text equals what `git diff` (the pinned flag set `DIFF_ARGS`) prints for it".
+- Spec 137 (137_mcqueue.md:140): the close is refused "when a file changed from the task's launch commit that its Files line covers is not in a review chunk"; the closing commit may stage "task files".
+- **Grounder rulings:** Spec 08 §7 rule 4 (08_agents.md:351) "Every DeepSeek finding is adjudicated by a tool-..."; the close's verdict-line form is in the check-lane-close.mjs header (:33-37).
+- **R-AG** (124a:148): the full suite runs at pre-push; pre-commit runs cheap, scoped checks.
+- **R-EC** (precommit-budget.mjs:1-18): the budget evidence is keyed to the live hook's sha256, fast check #52.
+- **The page's stated purpose** (rule-lists.mjs:556): "A missing or shrunken document shows here as a changed row."
+- **Gate J** (gates/generated-docs.mjs:53): the page is "generated + checkable"; `page --check` exits 1 on drift.
+- **Same-commit rule** (00_engineering_standards.md:465): "A behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit".
+- **No rule copies** (SECOND-LOOK.md:47): "no change may add a copy of a rule. Make one function shared, or make one check give way."
+
+## FACTS FOUND
+1. **One rule kept in several places today.**
+ - The brief builds its review diff by hand at backlog-lane.mjs:193. It uses the launch Files line only, and `git log ... -S@lane-<lane>` for L.
+ - The close builds its own set at check-lane-close.mjs:903-937: L at :906, launch plus current Files at :931-934, diffOf at :937.
+ - outcomesCli works out L a third time (:1033-1039).
+2. **The task file in a chunk.** Chunks are compared per chunk against `git diff` of the chunk's own paths (:113-120). If the review diff still holds the card's task file, the round-line commit breaks chunk 1, whatever the expected set says (mcapp480 REPORT.md:132; the grounder's item G2 b). So the review diff itself must leave that file out.
+3. **--outcomes skips the citation checks.** grounderErrors (:352-391) runs only inside the close (:640, :729). The `--outcomes` mode (outcomesCli :1021-1046) does not call it, so lanes built scratch copies (grounder-lines-check.mjs).
+4. **The page.**
+ - renderPage (rule-lists.mjs:550-575) writes a characters column per list and in the total row (:562, :571, :573).
+ - `page --check` (:864-870) refuses any byte difference, and pre-commit runs it on every commit (.husky/pre-commit:44).
+ - Every dated note added to a list document changes the count, so the page goes stale. It changed in 11 commits since 2026-11-26 (git log). It cost mcauth476 s2 (refused-c3-rulelists.out) and parts of 486 s1 and 480 s2 (SECOND-LOOK §5).
+ - A missing file or a missing section heading makes listBlocks throw (rule-lists.mjs:102, :106), and that throw is outside renderPage's try (:567). So `page --check` fails on a missing document whatever the columns are.
+ - The test at rule-lists.logic.test.ts:488-503 pins "appending a line makes --check fail"; :482 pins the characters column.
+5. **How jest finds related phone tests** (mobile jest 30.5.2, read in node_modules).
+ - `findRelatedTestsFromPattern` resolves each path with `path.resolve(config.cwd, p)` (@jest/core build/index.js:543-546).
+ - So absolute paths work, and paths relative to mobile/ work. Repo-relative `mobile/...` paths would resolve wrongly.
+ - The walk follows reverse imports transitively and includes a changed test file itself (jest-resolve-dependencies build/index.js:103-151).
+ - `--findRelatedTests` cannot be combined with `--watchAll`, so the hook must use `test:ci` (`jest --coverage --ci`), not `test`.
+ - jest exits 1 when it finds no tests unless `--passWithNoTests` (jest-cli build/index.js:325), so the flag is needed for a phone file with no tests.
+ - Whether jest's dependency reader counts `jest.mock('<module>')` calls as imports is UNVERIFIED.
+6. **What the phone tests cost.** Station logs, the mobile-tests step measured as the gap between the two log files' write times:
+ - 884ce675b 11 s, e549652e2 8 s, 72ec9fa89 7 s, 8bfca734b 7 s, 22579e62d 7 s, bc0f6a0b3 8 s.
+ - jest prints "Test Suites: 80 passed ... Tests: 1279 passed ... Time: 5.717 s".
+ - A related run is at most that. The time is settled by reading; no measuring step is needed first.
+7. **Budget lock.** precommit-budget.mjs:81-82 refuses when `hook_sha256` differs from the live hook. That is fast check #52, which step-validate runs in `--staged --fast`, and pre-commit runs that (.husky/pre-commit:49). hookStages stops at the `RELATED_FILES=` line (:58). A block placed after that line leaves the timed stage list unchanged, but the hook's hash still moves.
+8. **The pre-commit composition test** refuses the strings `npm run test` and `vitest run` (hooks-composition.infra.test.ts:49-52). `npm --prefix mobile run test:ci` matches neither; pre-push uses the same form (pre-push-checks.sh:13).
+9. **McBylaws protected paths** (mcbylaws/protected-paths.json `protected`): `.husky/*`, `docs/reports/generated/precommit-budget.json` and `docs/specs/**/124a_step_standard_policy_appendix.md`. None of these is in `layer23`. Not protected: check-lane-close.mjs, rule-lists.mjs, backlog-lane.mjs, gates/generated-docs.mjs, 08, 137, CLAUDE.md.
+10. **Which task-484 station failures the phone half would have caught.** Commit file lists are from `git show --name-only`; import lines are from reading the tests.
+  - **Caught at commit (pending the jest.mock question in fact 5):**
+    - The phone failures of 884ce675b ("FAIL mobile-tests 7 suites / 66 tests", mcreport484 REPORT.md:98).
+    - reportScreens.golden imports `@/components/surfaces/SurfaceRenderer` and `@/constants/reportPage` (:18-19). Commit 3 (265e79167) staged ReportBinding.tsx, and commit 5 staged SurfaceRenderer.tsx and reportPage.ts.
+    - trackedScreens.golden imports TrackedBinding (:15), which commit 4 (d574dd410) staged.
+    - reportScreen.mount requires the `[parcelId]` route (:49), which commit 5 staged.
+    - The 1-test failure of e549652e2 (T2 line order): that commit staged the test itself.
+  - **NOT caught (all web tests, which this half does not run):**
+    - the four failures of 72ec9fa89: non-null-assertion-comment, search-parser-guard, surfaces/report-honest-k2, surfaces/surface-validate pin;
+    - site-footer.ui on 8bfca734b (which staged no phone file);
+    - admin-report-preview-live (484 s9);
+    - mcapp480 s2 (fix-tune and the surfaces tests).
+  - **Expected saving:** two station runs of about 15 min each, and the two fix rounds they used, in 484 s7. s7 would still have met the web failures. About half a session; confidence low to medium.
+
+## THE CHANGE
+
+### Item 1: one shared function for the review diff and the coverage set; the card's own task file out of the binding
+**Where the rule lives after the change.** check-lane-close.mjs keeps the one copy:
+1. Export `launchCommitOf({ ref, laneAssign, file })`, the body of :906. The close (:906) and outcomesCli (:1038) call it.
+2. Export `coverageOf({ L, end, launchTask, nowTask, exempt, ownFile })`, the body of :929-937 and :946. It returns `{expected, optional, diffOf}`:
+ - `expected` = the paths changed L..end that the launch or current Files line covers, minus the exempt paths, **minus `ownFile`** (the card's own task file, `boardFile ?? mv.f`);
+ - `optional` is unchanged (:935), and backlog/ already holds the own file;
+ - `diffOf` = the git call at :937, unchanged.
+
+ The close calls it at :929-937; task-470's `at(c)` (:946) calls it with `end = c`.
+3. A new CLI mode `check-lane-close.mjs --review-diff <task-N>`, beside `--outcomes` (:1047). It finds the board ref (BOARD_REFS :133), the board copy of the task file (as :890), the lane assignee (board copy, else HEAD copy, the close's order at :899), L by launchCommitOf, and the exempt list from the same board table the close reads (:818-864). It prints `diffOf(expected)` to stdout and writes nothing; the lane redirects it to its diff file. It refuses when L or the expected set is empty, with the close's own wording.
+4. backlog-lane.mjs:193: the hand-built `git -c core.quotepath=false diff ... $(git log ... -S@lane-...) ...` becomes `node scripts/hooks/check-lane-close.mjs --review-diff <task> > <diff file>`. The rest of the line is unchanged.
+5. In the same commit, dated notes (M-246 form) at 08:231 and 137:140: the review diff and the close come from one function, and the card's own task file is a record, not part of the reviewed work.
+
+- **Intention touched and how it is kept.** Spec 08:231 (2) and 137:140: every changed file of the work is reviewed, whole. The brief and the close now use one function, so the review sees exactly what the close demands, launch and current Files lines together. Only the card's own task file leaves, and it stays checked by its own rules: status, round lines, Files line, the launch copy (F8/F11 :902), and the closing-commit staging rule. Another card's file, and any code a lane adds to its Files line, stay demanded (the grounder's two refusal tests below).
+- **Copies of a rule:** removes two (the brief's set and outcomesCli's L). Adds none.
+- **Sessions it would have saved:** 1 (mcapp480 s7); 2 together with item 2 (s6). The grounder's table: HIGH.
+
+### Item 2: the grounder file's verdict lines checked when written
+- outcomesCli (:1021-1046) also calls the existing `grounderErrors` (:352) with:
+- `g`; the lensFiles it already reads;
+- `findings: [...findingsIn(lensFiles), ...seatFindings(seatLines(g, rd), '<lane dir>/')]`, the composition the close uses at :640;
+- `laneName` = the folder's basename; `assignees` from the HEAD copy of the task file named by TASK; `id` = task-N;
+- `readRepo` = the close's own index-then-HEAD reader, lifted from inside check() (:881) to module level so both call one function.
+- Its errors join `all` (:1043). No severity NOTE.
+- **Intention touched and how it is kept.** Spec 08 §7 rule 4 and the close's verdict-line form (header :33-37). The same function runs earlier; the close is unchanged.
+- **Copies of a rule:** none. This retires the scratch copy grounder-lines-check.mjs.
+- **Sessions it would have saved:** 1 (mcapp480 s8); it shortens s6. HIGH.
+
+### Item 3: phone tests at commit when phone files are staged (phone half only)
+.husky/pre-commit gets a block after the `RELATED_FILES=` line (inside the staged-dependent tail, so hookStages :58 is unchanged), after the web related run:
+
+```sh
+STAGED_MOBILE="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^mobile/' || true)" && \
+if [ -n "$STAGED_MOBILE" ]; then
+[ -e mobile/node_modules ] || { echo "pre-commit: phone files staged but mobile/node_modules is missing: link it (worktree-link-both-node-modules) and commit again"; exit 1; }
+printf '%s\n' "$STAGED_MOBILE" | sed "s#^#$PWD/#" | tr '\n' '\0' | xargs -0 npm --prefix mobile run test:ci -- --coverage=false --silent --passWithNoTests --maxWorkers=4 --findRelatedTests || exit 1
+fi
+```
+
+- jest's own import graph picks the tests. There is no list of tests in the hook.
+- Absolute paths, because of fact 5. `--maxWorkers=4` matches the pre-commit's 4 under R-CQ.
+- In the same commit:
+- `node scripts/analysis/precommit-budget.mjs --measure`, run with an empty index (precommit-budget.mjs:133), and the new docs/reports/generated/precommit-budget.json committed (fact 7);
+- a dated R-AG bullet in 124a (precedent 124a:229);
+- a dated sentence in CLAUDE.md item 5 (precedent "Dated 2026-11-24 (task-462 ...)", CLAUDE.md:34), only if Q3 is yes.
+- **Intention touched and how it is kept.** R-AG: commit-time checks stay scoped (related only, never the full suite), and the full phone suite still runs at push (pre-push-checks.sh:13). It adds a check and loosens none. R-EC: the budget is re-measured in the same commit.
+- **Copies of a rule:** none. Which phone tests run is decided by jest from imports; nothing hand-kept.
+- **Cost:** at most the whole phone suite, 7-11 s (fact 6), and only on commits that stage mobile/ files.
+- **Sessions it would have saved:** about 0.5 (484 s7: two station runs and two fix rounds). See fact 10 for what it does NOT catch. Confidence low to medium.
+
+### Item 4: the rule-lists page stops going stale on every spec edit
+**Change in rule-lists.mjs renderPage:**
+- Drop the characters column: the header at :562, the cell at :571, the `chars` sum and the total cell at :573. The `c` computation goes, but listBlocks is still called, so a missing file or section still throws.
+- Keep the list, document, selection and parts columns.
+- The sentence at :556 becomes: "Parts are the lens-input files for one list at a material of 30,000 characters. A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row."
+- gates/generated-docs.mjs:53 note: "with sizes and part counts" becomes "with part counts".
+- The page is regenerated in the same commit.
+
+**What the page can no longer detect:** a list document that grows or shrinks inside its kept sections without changing its part count.
+
+**What still detects that:**
+- (a) listBlocks throws on a missing file or section heading (rule-lists.mjs:102, :106), so `page --check` and every lens-input fail;
+- (b) a spec edit on a card's Files line is in the review diff, and the close demands it in a chunk (137:140);
+- (c) the close's whole-list recompute refuses committed inputs whose list parts differ from the list as it is now (check-lane-close.mjs:430);
+- (d) a change large enough to move a part count still changes the page.
+
+- **Intention touched and how it is kept.** Gate J (generated-docs.mjs): the page stays generated and `--check`ed. The page's purpose: it still shows what each kind of work receives and in how many parts; a missing document still refuses. Only the "shrunken" half becomes coarser (Q1).
+- **Copies of a rule:** none; it removes a column.
+- **Sessions it would have saved:** 1 (mcauth476 s2), plus parts of 486 s1 and 480 s2 (SECOND-LOOK §5). Medium.
+
+## TESTS FIRST
+Write these and run them on the launch commit. RED = must fail there. Guard = green there and green after. Save red-*.out and green-*.out in the lane folder under docs/reports/lanes/.
+
+**src/tests/backlog/rule-lists.logic.test.ts** (describe V2.LIST, :476)
+- P1 RED: in the fixture of :488, appending "one more rule line" to a list document leaves `page --check` at exit 0. The :499-502 expectation is rewritten.
+- P2 guard: deleting a whole-file list document → `page --check` exits non-zero, stderr contains "is missing".
+- P3 guard: removing a listed section heading → non-zero, stderr names the list.
+- P4 guard: a hand edit of the page → exit 1 naming rule-lists-by-kind.md.
+- P5 guard: a table change (a list added to the kind) → exit 1.
+- P6 RED: the real page has no "characters" header, and rows match `| <id> | <doc> | <selection> | <parts> |`. The :482 regex is rewritten.
+- Guard: the real page `--check` passes and the gate J lines (:477-486) stay.
+
+**src/tests/backlog/check-lane-close.logic.test.ts** (describe V2.WHOLE, :470)
+- W1 RED: `--review-diff task-N` on the default scenario prints exactly the material that :125 builds by hand.
+- W2 RED: the Files line widened after launch to docs/reports/generated/rule-lists-by-kind.md (a page regenerated in range) → `--review-diff` includes it, and the close is clean on inputs made from it (card AC #1).
+- W3 RED: the lane's Files line names its own task file; a round-line commit after the inputs changes that file → the close is clean, and the file is absent from `--review-diff`.
+- W4 guard (the grounder's first refusal test): the Files line names ANOTHER task's file, changed in range; inputs without it → refused "in no chunk".
+- W5 guard (the grounder's second refusal test): the lane widens its Files line after launch to a code file and changes it; inputs without it → refused "in no chunk", and `--review-diff` includes it.
+- W6 guard: `--review-diff` with no launch commit refuses with the close's wording and exits 1.
+- O1 RED: `--outcomes` on a lane whose GROUNDER.md quote is not on its cited line → prints the close's line "finding <id>: the quote is not on <file>:<line>", exit 1.
+- O2 RED: a cited line that occurs more than 3 times → refused.
+- O3 RED: a verdict citing docs/reports/lanes/... → refused.
+- O4 guard (no copy): on the same fixture, the `--outcomes` refusal line equals the close's refusal line byte for byte.
+- Guards: :698 (control: "checked 1 ids", exit 0), :797 (an unparsed verdict is refused), :501 (closing-commit paths), and the whole V2.WHOLE fix-round describe (:524+).
+
+**src/tests/backlog/backlog-lane.logic.test.ts**
+- L1 RED: the brief names `node scripts/hooks/check-lane-close.mjs --review-diff <task>` and no longer holds `-S@lane-`. The pins near :322 and :326 are kept or updated only where the diff wording moves.
+
+**src/tests/hooks-composition.infra.test.ts**
+- H1 RED: pre-commit sets `STAGED_MOBILE` from `git diff --cached --name-only --diff-filter=ACMR` filtered `^mobile/`, AFTER the `RELATED_FILES=` line.
+- H2 RED: it runs `npm --prefix mobile run test:ci -- --coverage=false --silent --passWithNoTests --maxWorkers=4 --findRelatedTests` on `$PWD/`-prefixed paths through `tr '\n' '\0' | xargs -0`.
+- H3 RED: it refuses with a line naming mobile/node_modules when the link is missing.
+- H4 RED: a copy of the hook with the block stripped is caught (the :239 pattern).
+- Guards:
+- invokesFullSuite is false;
+- `budget.hookStages(PRE_COMMIT)` equals the committed evidence's stage list (:406-411);
+- the live budget check passes after the re-measure (:400-404);
+- the related-run pins (:86-139);
+- J2 (:224-242);
+- `sh -n .husky/pre-commit` exits 0 (new guard).
+
+**Behaviour proof** (lane evidence, not a test file): run the exact jest command by hand on `$PWD/mobile/src/components/surfaces/ReportBinding.tsx`. Record the suites it selects and the time; reportScreens.golden is expected. Run it once more on a phone file with no tests: exit 0 (passWithNoTests).
+
+## COMMITS IN ORDER (two build sessions at most)
+0. **Launch** (orchestrator, board): task-483 RUNNING, the lane assignee, the Files line below, GROUNDER-PLAN.md.
+1. **Session 1, commit 1 (small): item 4.** rule-lists.mjs renderPage, generated-docs.mjs note, the page regenerated (`rule-lists.mjs page --write`), the rule-lists tests. It goes first so that the spec notes of the later commits no longer move the page.
+2. **Session 1, commit 2 (large): item 1.** check-lane-close.mjs (the two exports, `--review-diff`, the close calls), backlog-lane.mjs:193, the close and lane tests, the dated notes at 08:231 and 137:140. **Station run on this tip** (`station.sh suite`).
+3. **Session 2, commit 3 (small): item 2.** outcomesCli and the module-level readRepo, with the O tests.
+4. **Session 2, commit 4 (large): item 3.** .husky/pre-commit, precommit-budget.json re-measured in the same commit, the hooks-composition tests, the dated R-AG bullet in 124a, CLAUDE.md item 5 (only if Q3 is yes). **Station run on this tip.**
+5. **Review round 1 inputs**, made with `check-lane-close.mjs --review-diff task-483` (the new command proves itself). Then the separate grounder (`--outcomes` now reports citation faults first). Then the "Review round 1" line.
+6. **One closing commit:** BUILT, the final summary, the lane report. Records only, no protected path (self-edit rule :857).
+
+- **Every work commit:** trailer `Task: task-483`, and the task file in the same diff (G3 hook). The ruling is cited as `Operator-Ruling: RR-0680 (...)`.
+- **Regenerated:** rule-lists-by-kind.md (commit 1) and precommit-budget.json (commit 4).
+
+## FILE-LIST CHECK
+Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mjs, docs/reports/generated/rule-lists-by-kind.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-lane.mjs, .husky/pre-commit, docs/reports/generated/precommit-budget.json, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/hooks-composition.infra.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
+
+- CLAUDE.md comes off the line if Q3 is no.
+- Whether every path resolves to a rule-table row: UNVERIFIED. The plan gate's `rule-lists.mjs resolve` will say.
+
+## WHAT COULD LOCK THE REPO OUT FOR THE FOUR LIVE LANES, AND HOW IT IS AVOIDED
+- **The hook edit without a re-measure** would refuse EVERY later commit through check #52. Avoided: the re-measure is in the same commit (commit 4), and the live budget guard test runs before it.
+- **A syntax fault in .husky/pre-commit.** Each worktree runs its own checkout's hooks (core.hooksPath `.husky`), so it would hit each lane only after it merges the board. Avoided: the `sh -n` guard. The block does nothing unless mobile/ is staged; the board auto-commit stages only backlog/.
+- **Missing mobile/node_modules** refuses phone commits only. The station already demands the link (station.sh:32).
+- **check-lane-close.mjs runs in commit-msg on EVERY commit** (.husky/commit-msg:7). A load error would refuse everything. Avoided: the test files import it; the lane's own commits 3 and 4 pass through the real hooks before any fold; the refactor of commit 2 is guarded by the whole existing V2.WHOLE suite.
+- **Running lanes keep their launch brief and their inputs.** The own-file change only narrows `expected`. An old input that still holds its task file is compared exactly as today (backlog/ is optional at :935), so no new refusal can appear.
+- **The page after a lane merges the board.** If the page conflicts, regenerate it with `page --write` (it is generated).
+
+## PUSH
+The push asks the operator at the McBylaws prompt (R-KP), because commit 4 holds `.husky/pre-commit`, `docs/reports/generated/precommit-budget.json` and 124a, all in mcbylaws/protected-paths.json `protected`. None is in `layer23`, so there is no McBylaws-Task trailer, prereg or panel at commit (the same facts as task-488's fact 5). No other path on the Files line is protected.
+
+## OPEN QUESTIONS
+1. **Q1.** May the rule-lists page drop its characters column, so that a document that grows or shrinks inside its sections, without changing its part count, no longer shows on the page? Recommend YES.
+ - Grounds: the page went stale in 11 commits since 2026-11-26 and cost mcauth476 s2.
+ - A missing file or section still stops the page (rule-lists.mjs:102, :106).
+ - Spec edits are reviewed in the diff (137:140), and committed lens inputs are re-checked against the current list (check-lane-close.mjs:430).
+2. **Q2.** Should the commit run the WHOLE phone suite when phone files are staged, rather than only the related tests? Recommend YES.
+ - It costs 7-11 s (station logs; jest "Time: 5.717 s").
+ - It does not depend on jest finding imports: reportScreens.golden reads generated JSON with fs (reportScreens.golden.test.ts:24, :338), and whether `jest.mock` counts as an import is UNVERIFIED.
+ - The change is one edit: drop `--findRelatedTests` and the paths.
+3. **Q3.** May commit 4 add one dated sentence to CLAUDE.md item 5 naming the phone tests at commit? Recommend YES.
+ - CLAUDE.md item 5 states the pre-commit composition.
+ - The same-commit rule (00_engineering_standards.md:465) asks every cited document to move with the change.
+ - Precedent: CLAUDE.md:34 "Dated 2026-11-24 (task-462, RR-0462)".
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
