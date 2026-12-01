@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:8a332671260bec2fa7903954a961bb4d69316a622a52fe1333d1962259fde849 part 1 of 1 chunk 11 of 11
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:af8b76fa6d9415b00bce21b57c106429e678c4bd0281c28054601fcf5bb58dab part 1 of 1 chunk 11 of 11
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 11 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/web-landing.ui.test.tsx","src/tests/surfaces/web-subscribe.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx","tests/e2e/scenarios.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/surfaces/web-landing.ui.test.tsx b/src/tests/surfaces/web-landing.ui.test.tsx
-index cb32993a3e61f4c92214b7acfda45e107c538a47..a17ceac85ba370ff835f6d8884e992b16a9b4662 100644
+index cb32993a3e61f4c92214b7acfda45e107c538a47..f1108b3d8f3a47a410ca6d685eb3f9af9e0b2f28 100644
 --- a/src/tests/surfaces/web-landing.ui.test.tsx
 +++ b/src/tests/surfaces/web-landing.ui.test.tsx
 @@ -21,9 +21,12 @@ import { createElement as h, type ReactElement } from 'react';
@@ -752,7 +752,7 @@ index cb32993a3e61f4c92214b7acfda45e107c538a47..a17ceac85ba370ff835f6d8884e992b1
 +      const warm = [...s.matchAll(/fill="#([0-9a-f]{6})"/g)].map((m) => m[1] ?? '').filter((h) => h !== 'f59e0b' && parseInt(h.slice(0, 2), 16) - parseInt(h.slice(4, 6), 16) > 40);
 +      expect([n, warm]).toEqual([n, []]);
 +    }
-+    const defs = q('.lsa').querySelector(':scope > svg.lsa-defs');
++    const defs = q('.lsa').querySelector(':scope > svg.lsa-defs'); expect(defs).not.toBeNull();
 +    expect(defs?.querySelector('radialGradient#lsa-sage')).not.toBeNull();
 +    expect(defs?.querySelector('radialGradient#lsa-sph')).not.toBeNull();
 +    expect(defs?.querySelector('filter#lsa-soft')).not.toBeNull();
@@ -817,7 +817,7 @@ index cb32993a3e61f4c92214b7acfda45e107c538a47..a17ceac85ba370ff835f6d8884e992b1
 +  });
 +});
 diff --git a/src/tests/surfaces/web-subscribe.logic.test.ts b/src/tests/surfaces/web-subscribe.logic.test.ts
-index 92d30e8fea8f4942e3f3da7723f7b939538f5760..c0c328848819242d4d30d5ce9e4ec4af70b96bca 100644
+index 92d30e8fea8f4942e3f3da7723f7b939538f5760..5d653a877a29a7a476fd26170d60bf0fe7c17080 100644
 --- a/src/tests/surfaces/web-subscribe.logic.test.ts
 +++ b/src/tests/surfaces/web-subscribe.logic.test.ts
 @@ -102,6 +102,34 @@ describe('(b) the closed code table; the stored status wins', () => {
@@ -855,7 +855,20 @@ index 92d30e8fea8f4942e3f3da7723f7b939538f5760..c0c328848819242d4d30d5ce9e4ec4af
    it('a stored plan holder with ?error=ACCOUNT_PENDING_DELETION still reads hit; a stored pending deletion with ?error=TRY_AGAIN still reads unauthorized', async () => {
      usage.mockResolvedValue(ROW('active'));
      expect(served(await readPlans(db() as never, UID, 'ACCOUNT_PENDING_DELETION')).state).toBe('hit');
-@@ -208,7 +236,9 @@ describe('(e) the page after checkout', () => {
+@@ -175,7 +203,11 @@ describe('(d) the boxes: a missing amount, a missing price id', () => {
+   it('a missing Basic amount also drops the trial box line "Then Basic, ..." and keeps the trial box', async () => {
+     prices.mockResolvedValue({ basic: null, pro: '$14.99' });
+     const p = served(await readPlans(db() as never, UID, undefined));
+-    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'note', 'action']);
++    // task-474 MF-100 (dated 2026-11-30; station fail on 9f09ffd89; prior pin ['name', 'note', 'tick', 'note', 'action']): 29139c13c (session 16, Small Pages v8
++    // plans.html:265, :269) made plans.trial.card a tick and put plans.trial.email after the Then line, so the box is name, note, tick, tick, action, then, email; the
++    // roles alone no longer show which note went, so the Then line's absence and the email note's presence are pinned by content.
++    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'tick', 'action', 'note']);
++    expect([parts(p).some((x) => x.content === 'plans.trial.then'), parts(p).some((x) => x.content === 'plans.trial.email')]).toEqual([false, true]);
+   });
+   it('a plan with no price id loses its whole box (the trial box goes with Basic); both unset is degraded', async () => {
+     priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
+@@ -208,7 +240,9 @@ describe('(e) the page after checkout', () => {
      prices.mockResolvedValue({ basic: null, pro: null });
      const p = await readSuccess(db('basic') as never, UID);
      // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + nav.account, the header Account link. Prior pin: the list without it.
@@ -866,7 +879,7 @@ index 92d30e8fea8f4942e3f3da7723f7b939538f5760..c0c328848819242d4d30d5ce9e4ec4af
    });
    it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
      usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));
-@@ -249,14 +279,18 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
+@@ -249,14 +283,18 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
      };
      const hrefs = [...new Set(['web_plans', 'web_checkout_success', 'web_checkout_cancel'].flatMap((id) => Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string)))))].sort();
      // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + '/account' (the header Account link and Go to Account). Prior pin: the list without it.
@@ -888,7 +901,7 @@ index 92d30e8fea8f4942e3f3da7723f7b939538f5760..c0c328848819242d4d30d5ce9e4ec4af
        const text = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/subscribe', f), 'utf8');
        expect([f, /export const dynamic = 'force-dynamic';/.test(text), /const uid = await sessionUid\(\);\n\s*if \(!uid\) redirect\(/.test(text)]).toEqual([f, true, true]);
      }
-@@ -274,14 +308,16 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
+@@ -274,14 +312,16 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
  // which is not built.
  describe('task-468 the Account rows on the plans pages', () => {
    const pagesOf = (id: string): Array<[string, Json]> => Object.entries(TABLE.pages[id] as Json);

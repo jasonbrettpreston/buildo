@@ -1,21 +1,18 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:48:10.383Z file_sha256=e6556f77afee2dce87404f5c1b43acd11f8e03a7e1d14884fb5a8b35d9cf1a0f prompt_sha256=d5b4c1111555ca13d14858b2e753c358661a89c423606f886d8bdfc022be8876
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:08:55.595Z file_sha256=17fe33211ee834864e2b5e5dcc113ac2d862c28b36fef05078b2fe61c59f3cbc prompt_sha256=47b9b3c734327c432e1c5ded18f44f888571f1e54dbb38e37fd3f798aae08109
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/components/auth/LoginForm.tsx "if (variant.mode === 'signup' && !agreed) {" — the required-tick check runs only inside handleMaxbldSubmit, yet the signup screen also renders "onClick={handleMaxbldGoogle}", so a Google sign-up proceeds with the box unticked and never shows terms.required, an asymmetric gate on one screen — apply the same agreed check at the top of handleMaxbldGoogle, or disable that button until the box is ticked.
-
-DEFER severity=LOW — scripts/surfaces/report-page-capture.ts "if (p.kind !== 'ref') return { ...p, option: o.id };" — each rebuilt summary item keeps the first sized item's text for every part that is not a ref, so any per-option label, title or max held as plain text repeats the first option's words on all items and the later pending check does not catch it — resolve those roles from the option's own parts (as done for refs) or require them to be refs and throw.
-
-DEFER severity=LOW — scripts/surfaces/report-page-capture.ts "if (mustValues && p.kind === 'value')" — only value parts are required to be refilled on a clone, so a cloned option whose title or label text part has no illustrative fill silently keeps the source option's words, and the unused-key check cannot see it because it tests fill keys, not parts — require every cloned text part to be filled (or throw naming the part), as the comment promises every cloned part is refilled.
-
-DEFER severity=LOW — scripts/surfaces/report-page-capture.ts "if (text !== undefined) return { role: p.role, brief: p.brief, kind: 'content', text };" — a fill whose value is the empty string yields an empty content part and passes the pending check (which only looks for kind pending or the dash text), so a blank value lands in the captured sample with no error — treat '' as unfilled or add an empty-text arm to the left-part filter.
-
-DEFER severity=NIT — src/components/surfaces/web/LandingSampleAnimation.tsx "{LOT_STEPS.map((s, i) => <li key={`lot-${i}`}>" — the s parameter is declared and never read in the body, dead code the diff introduces — drop it or rename to _ so an unused-parameter rule cannot break the build later.
-
-DEFER severity=NIT — src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx "staticTitle('web_account_delete', 'unauthorized')" — the sibling delete page names the same surface through the imported constant "staticTitle(ACCOUNT_DELETE, 'static')", so this literal drifts if the id is renamed — import and use the same constant.
+```
+DEFER severity=MED — src/app/globals.css "@import \"../components/surfaces/web/landing-sample.css\";" — the sheet is imported outside any @layer, so its rules are unlayered and outrank every layered rule including Tailwind utilities, contradicting this file's own contract "so utilities still win" stated three lines above — write it as `@import "../components/surfaces/web/landing-sample.css" layer(components);` so utilities can still override the landing sheet.
+DEFER severity=LOW — scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline." — no 404 exists on this path: the pasted route turns the lib's outcome into 500 ("if (outcome === 'no_profile') { ... status: 500"), and a lib file cannot return an HTTP status, so the deviation describes a phantom error class — re-cite the route's 500 branch or drop the 404 deviation.
+DEFER severity=LOW — src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx "if (select && at >= 0) select.selectedIndex = at;" — the index is derived from data-topics, not from the rendered options, so any placeholder option or reordered option silently selects the wrong Topic — choose by value instead, `[...select.options].findIndex((o) => o.value === topic)`.
+NIT — src/components/surfaces/web/LandingSampleAnimation.tsx "{LOT_STEPS.map((s, i) => <li key={`lot-${i}`}>" — `s` is never read (the rows are filled by the engine by index), an unused parameter — use `LOT_STEPS.map((_, i) =>` so the placeholder intent is explicit.
+NIT — src/components/auth/LoginForm.tsx "const status = (title: string, body: string, href: string, link: string) => (" — the parameter `link` shadows the `link` class constant declared a few lines above in the same function, so a later `className={link}` would silently take the link text — rename the parameter to `linkText`.
+REJECT — scripts/surfaces/report-page-capture.ts "rendered_tree: applyIllustrative(buildPage(g.response_fixture, reportCtx), g.illustrative)," — looks like the new illustrative transform could shift the real report page goldens — capturePages is untouched and never calls applyIllustrative, so only the landing sample changes, as the comment states.
 
 VERDICT: PASS on code correctness
+```
 
 ---
-⏱  305433ms (305.4s)
-📊 Tokens — total: 120603, input: 59472, output: 61131, reasoning: 60514
+⏱  287672ms (287.7s)
+📊 Tokens — total: 92928, input: 61765, output: 31163, reasoning: 30567

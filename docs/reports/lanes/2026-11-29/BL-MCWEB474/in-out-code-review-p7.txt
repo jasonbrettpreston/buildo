@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:cd2f59c648c66604feef901ea0cf481d17d1423ee809f0261e085a06d51c31ee part 1 of 1 chunk 7 of 11
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c82b3abef13fd12a6ddba1d2d31de9688245cb8800e90cc4ae4d0525f9a0c785 part 1 of 1 chunk 7 of 11
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/surfaces/web/StaticBinding.tsx","src/components/surfaces/web/landing-sample.css"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/components/surfaces/web/StaticBinding.tsx b/src/components/surfaces/web/StaticBinding.tsx
-index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef985bd96486 100644
+index a61069d95363149b5002c3d5a1f67ff99160326c..e7d791a98d7ee60bb83c3bb2d4c89db7fa035998 100644
 --- a/src/components/surfaces/web/StaticBinding.tsx
 +++ b/src/components/surfaces/web/StaticBinding.tsx
 @@ -41,15 +41,46 @@
@@ -495,7 +495,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
    // task-468 (FE-60): exactly one of plan (a plans section) or act (a prose section) on an action; neither anywhere else.
    const actionOk = kind === 'plans' ? PLAN_KEYS.includes(p.plan as string) && p.act === undefined : ACTS.includes(p.act as string) && p.plan === undefined;
    if (p.role === 'action' ? !actionOk : p.plan !== undefined || p.act !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')} in a plans section or an act of ${ACTS.join(' | ')} in a prose section, exactly one; no other part has a plan key or an act`);
-@@ -259,11 +428,94 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
+@@ -259,11 +428,95 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
  const valued = (p: StaticPart, component: string, props: Json): StaticNode =>
    node(component, { ...props, ...(p.value === undefined ? {} : { value: derived(p.value) }) }, [txt(p)]);
  
@@ -562,8 +562,8 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
 +      if (p.role === 'heading' && i === 0) kids.push(textNode(p, { key, component: 'h2', className: L.secH }));
 +      else if (p.role === 'link') {
 +        const a = textLink(p, key, L.tocLink);
-+        a.props.place = toc.children.length + 1;
 +        toc.children.push(node('ListItem', { key: `${key}-li` }, [a]));
++        a.props.place = toc.children.length; // task-474 session 27 (RR-0647; FE-05): pushed first, so the place is the count, no maths
 +      }
 +      else fail(`${s.id}: Contents is its label, then links`);
 +    });
@@ -572,7 +572,8 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
 +  }
 +  // task-474 session 19 step 1: a focus section (the mark, or a FOCUS_SECTIONS id); its head is the title and the paragraphs right after it.
 +  const focus = FOCUS_SECTIONS.includes(s.id) || s.parts.some((q) => q.role === 'mark');
-+  const headLine = (i: number): boolean => { let j = i - 1; while (s.parts[j]?.role === 'paragraph') j--; return s.parts[j]?.role === 'title'; };
++  // session 27 (RR-0647; FE-05): the last part before i that is not a paragraph is the title (read back, no index maths).
++  const headLine = (i: number): boolean => s.parts.slice(0, i).findLast((q) => q.role !== 'paragraph')?.role === 'title';
    s.parts.forEach((p, i) => {
      const key = `${s.id}-${i}`;
 +    if (contactPart(s, p, key, kids, contact)) { list = null; facts = null; return; }
@@ -590,7 +591,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
      if (p.role === 'item') {
        if (list === null) { list = node('List', { key: `${key}-list`, className: L.list }); kids.push(list); }
        list.children.push(valued(p, 'ListItem', { key, className: L.item }));
-@@ -271,74 +523,119 @@ const proseNode = (s: StaticSection): StaticNode => {
+@@ -271,74 +524,119 @@ const proseNode = (s: StaticSection): StaticNode => {
      }
      list = null;
      if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
@@ -602,7 +603,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
 +    // the lead, 8 under the title (prior: 16, the section gap). Only the sections whose frame is checked; the held error pages and terms keep 16.
 +    // session 19 step 1 (checkout-return.html:68 .head, :79 .small, :266/:279): in a focus section the paragraphs right after the title are the head
 +    // (each 8 under the one before) and a paragraph that closes the section is the small line (13/18 t3), 32 below.
-+    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: focus ? (i === s.parts.length - 1 ? L.small : headLine(i) ? L.focusLead : L.paragraph) : LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
++    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: focus ? (s.parts.slice(i).length === 1 ? L.small : headLine(i) ? L.focusLead : L.paragraph) : LEAD_SECTIONS.includes(s.id) && s.parts.slice(0, i).at(-1)?.role === 'title' ? L.lead : L.paragraph })); // session 27 (RR-0647): the last part; the part before, by slice
 +    // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
 +    // session 17 step 2b: a link of a focus section is centred (L.focusLink; prior the left L.proseLink).
 +    else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : DANGER_HREFS.includes(p.href as string) ? L.dangerLink : FOCUS_SECTIONS.includes(s.id) ? L.focusLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
@@ -613,7 +614,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
 -      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
 -        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : 'default', color: quiet ? 'gray' : 'dark', className: quiet ? L.signOut : L.billingRow }, [txt(p)]),
 +      const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.planBtnP : L.billingRow; // task-474 (N5); session 16: Keep stays the plan button's amber primary (v8 .btn.p)
-+      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts[i - 1]?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
++      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts.slice(0, i).at(-1)?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
 +        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
        ]));
 -    } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
@@ -737,7 +738,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
      node('Group', { key: `${s.id}-grid`, className: L.heroGrid }, [
        node('Stack', { key: `${s.id}-copy`, className: L.heroCopy }, copy),
        node('Stack', { key: `${s.id}-media`, className: L.media }, media),
-@@ -346,6 +643,24 @@ const heroNode = (s: StaticSection): StaticNode => {
+@@ -346,6 +644,24 @@ const heroNode = (s: StaticSection): StaticNode => {
    ]);
  };
  
@@ -762,7 +763,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
  /** The head of a section (an h2 and a lede or intro); any other part before the body throws. */
  const headNode = (p: StaticPart, key: string): StaticNode =>
    (p.role === 'heading' ? textNode(p, { key, component: 'h2', className: L.h2 }) : textNode(p, { key, className: L.lede }));
-@@ -356,48 +671,90 @@ const figuresNode = (s: StaticSection): StaticNode => {
+@@ -356,48 +672,90 @@ const figuresNode = (s: StaticSection): StaticNode => {
    const list = node('List', { key: `${s.id}-list`, testID: 'landing-figures', className: L.figureList });
    s.parts.forEach((p, i) => {
      const key = `${s.id}-${i}`;
@@ -868,7 +869,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
    let before = '';
    const order = (role: string): void => {
      if (before === 'price' && role !== 'per') fail(`${s.id}: a price is followed by its per and tax parts`);
-@@ -409,50 +766,110 @@ const plansNode = (s: StaticSection): StaticNode => {
+@@ -409,50 +767,110 @@ const plansNode = (s: StaticSection): StaticNode => {
    s.parts.forEach((p, i) => {
      const key = `${s.id}-${i}`;
      order(p.role);
@@ -1006,7 +1007,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
    const sections = page.sections.map((s, i): StaticSection => {
      const at = `section ${i}`;
      if (!isObj(s)) return fail(`${at}: not an object`);
-@@ -462,12 +879,31 @@ function buildTree(page: StaticPage): StaticNode {
+@@ -462,12 +880,31 @@ function buildTree(page: StaticPage): StaticNode {
      if (!Array.isArray(s.parts) || s.parts.length === 0) fail(`${at}: no parts`);
      return { kind: s.kind, id: s.id, parts: (s.parts as unknown[]).map((p, j) => checkPart(p, s.kind as string, `${at} part ${j}`)) };
    });
@@ -1043,7 +1044,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
    ]);
  }
  
-@@ -482,11 +918,15 @@ export type StaticActions = {
+@@ -482,11 +919,15 @@ export type StaticActions = {
    managePlan: () => void | Promise<void>;
    paymentMethods: () => void | Promise<void>;
    invoices: () => void | Promise<void>;
@@ -1060,7 +1061,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
  type Ctx = { content: Record<string, string>; actions: Partial<StaticActions>; values: StaticValues; report: StaticReport };
  
  /** A server value by name; a missing value or one that is not a non-empty string throws (the server leaves out a part whose read failed). */
-@@ -540,15 +980,146 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
+@@ -540,15 +981,148 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
  
  const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('no footer text (the server leaves this part out)');
  
@@ -1109,8 +1110,10 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
 +const PLACED = /^(\d+)\.\s+(\S[\s\S]*)$/;
 +const placed = (c: ReactNode, place: unknown): ReactNode => {
 +  const m = typeof c === 'string' ? PLACED.exec(c) : null;
-+  if (m === null || Number(m[1]) !== place) return fail(`a Contents entry is numbered by its place (${JSON.stringify(c)} at ${String(place)})`);
-+  return m[2];
++  // session 27 (RR-0647; FE-05): the number is compared as written, as a string (named groups need ES2018; the target is ES2017, TS1503).
++  const [, num, rest] = m ?? [];
++  if (m === null || num !== String(place)) return fail(`a Contents entry is numbered by its place (${JSON.stringify(c)} at ${String(place)})`);
++  return rest;
 +};
 +const tmOf = (c: ReactNode, key: string): ReactNode[] => {
 +  if (typeof c !== 'string') return [c];
@@ -1208,7 +1211,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
        if (p.submit !== undefined) {
          // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
          // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
-@@ -570,14 +1141,22 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+@@ -570,14 +1144,22 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
      case 'Title':
        return <Title key={k} {...base}>{kids}</Title>;
      case 'Text':
@@ -1233,7 +1236,7 @@ index a61069d95363149b5002c3d5a1f67ff99160326c..15b929e67947d3198160cfee1b67ef98
        if (p.mailto !== undefined) {
          // A real mail link (126 §0b item 11): the server's inbox, the label as the encoded subject; the prefill island adds the body.
          const inbox = valueOf(isObj(p.mailto) ? p.mailto.derived : undefined, ctx.values);
-@@ -600,8 +1179,30 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+@@ -600,8 +1182,30 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
        const click = handler(p.onClick, ctx);
        return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
      }

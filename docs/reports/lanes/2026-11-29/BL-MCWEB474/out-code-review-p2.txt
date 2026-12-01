@@ -1,14 +1,21 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:44:37.849Z file_sha256=4f4e45a7947d94426be71ba78efab245b8c6e92d1e3233c2a869b2f8d6f9df17 prompt_sha256=efc42568175b62de216ce1c5c1fb461c84ceb11de8eaec699ccdd1daafaf0639
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:05:09.674Z file_sha256=4f4e45a7947d94426be71ba78efab245b8c6e92d1e3233c2a869b2f8d6f9df17 prompt_sha256=b03326c8a20b960885069678eaff9b807c19f8132a7e32abe3ca65a59e127f08
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — scripts/steps/_schema/src-sql-ledger.json "interpolated": 1, in the entry "src/app/api/user-profile/reactivate/route.ts" whose "statements": 0 and "fingerprints": [] — the entry is internally inconsistent (zero statements and no fingerprints yet class "interpolated" and interpolated 1), and the sibling delete/route.ts entry was removed outright once its SQL moved; cannot see the route to confirm the count is not a partial regeneration — regenerate and confirm whether PROFILE_SELECT_SQL is still one statement in that file or the entry should be dropped like delete/route.ts.
+```
+DEFER severity=LOW — mobile/__tests__/reportScreens.golden.test.ts "expect(REPORT_COLOURS).toHaveLength(40); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35" — the pinned Set is names matched anywhere in the config, so 40 counts 38 colours plus the shadow-only names report-small and report-deep; a later colour named report-small (or a colour deleted while a same-named shadow remains) keeps the pin at 40 and the missing-colour case passes — scope the regex to the colors block or rename the constant to REPORT_TOKENS and pin the colours and shadows separately
+DEFER severity=LOW — scripts/steps/_schema/src-sql-ledger.json "statements": 0, with "interpolated": 1, — the reactivate route now reports one interpolated string but zero statements and zero fingerprints, which cannot be checked against the route source from here; confirm the regenerated ledger is written by the generator and not hand-carried, since a 1 interpolated / 0 statements pair reads as a stale count
+DEFER severity=NIT — mobile/__tests__/accountScreens.golden.test.ts "expect(days).toBeDefined(); // a future move fails here, loudly, never as \"within undefined days\"" — a move of the constant to another path fails earlier and less clearly, at fs.readFileSync with ENOENT; the assertion only catches a reworded declaration in the same file, so the comment overstates it — say "a rewording of the constant fails here" instead
+DEFER severity=NIT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "| 128 §4 (closed lists, fail closed); FE-31 (library imports only); fe.46 (new part is an operator ruling); FE-60 |" — every other rule citation in this register uses the uppercase FE-nn form (FE-31, FE-59, FE-60 in the same cell), so fe.46 breaks the neighbour pattern and will not be read by an id-matching reader — write FE-46
+DEFER severity=NIT — scripts/surfaces/_schema/bindings.json "NativeSelect": ["lg", "xl"] — the same file's dated note says "touch_targets.web gains NativeSelect (lg, the input height of TextInput and Select)", which grants only lg while the value grants xl too — reword the note to (lg, xl, the input heights) or drop xl, so the data and its note cannot drift
+REJECT — scripts/steps/_schema/src-sql-ledger.json "-    \"src/app/api/user-profile/delete/route.ts\": {" — removing the delete route's ledger entry looks like lost coverage of a file that still exists — correct: all five of its fingerprints (3da120db82bb9dad, 9d72be8b087bbdfd, b07e0e8525ab4cf4, b3922286641fbc73, cb73261d3d59bd54) reappear under src/lib/auth/account-deletion.ts with statements 9, the union of the two moved bodies
+```
 
 VERDICT: PASS on code correctness
+
 Top 3 defects (if FAIL):
-- none
-</final>
+- none blocking; the two LOW items (the report-* name-collision pin and the reactivate ledger counts) are worth a grounder check before merge
 
 ---
-⏱  71049ms (71.0s)
-📊 Tokens — total: 67885, input: 54599, output: 13286, reasoning: 13125
+⏱  87081ms (87.1s)
+📊 Tokens — total: 69541, input: 55501, output: 14040, reasoning: 13277

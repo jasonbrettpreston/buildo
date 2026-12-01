@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:deee371d11b9c2315f2b6030ec2ca4a6446498109b809037757b879c05262d6e part 1 of 1 chunk 8 of 11
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/surfaces/web/sampleScene.ts","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/account-deletion.ts","src/lib/auth/host-policy.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts","src/lib/surfaces/maxbld-landing.ts","src/lib/surfaces/maxbld-static.ts","src/lib/surfaces/maxbld-subscribe.ts","src/lib/surfaces/web/theme.generated.json","src/tests/LoginForm.ui.test.tsx","src/tests/account-deletion.infra.test.ts","src/tests/choose-plan-action.infra.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ee99519e3e19e40510b9cd66b2cda772eee5c5ef5ba5a22a100b5ec1fe40a34b part 1 of 1 chunk 8 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/surfaces/web/sampleScene.ts","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/account-deletion.ts","src/lib/auth/host-policy.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts","src/lib/surfaces/maxbld-landing.ts","src/lib/surfaces/maxbld-static.ts","src/lib/surfaces/maxbld-subscribe.ts","src/lib/surfaces/web/theme.generated.json","src/tests/LoginForm.ui.test.tsx","src/tests/account-deletion.infra.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -1870,25 +1870,4 @@ index 0000000000000000000000000000000000000000..418901175b4ad6d1fd1aef48bcf10b1e
 +    expect(clientImporters([['x.tsx', "'use client';\nimport { keepAccount } from '@/lib/auth/account-deletion';\n"]])).toEqual(['x.tsx']);
 +  });
 +});
-diff --git a/src/tests/choose-plan-action.infra.test.ts b/src/tests/choose-plan-action.infra.test.ts
-index 2f4463497679b93bdb88b1e3c54b65b2b4d49829..4a29b6f49f96793ed77e623143539ccaece88bd8 100644
---- a/src/tests/choose-plan-action.infra.test.ts
-+++ b/src/tests/choose-plan-action.infra.test.ts
-@@ -37,10 +37,14 @@ describe('choosePlan', () => {
-       await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow(`NEXT_REDIRECT /subscribe?error=${code}`);
-     },
-   );
--  it('(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', async () => {
-+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public); orchestrator reading of the task plan line "plan buttons ... link to /signup?redirect=/subscribe when signed out" and RR-0587 "the web's
-+  // job now is that people can understand and buy": a signed-out plan button goes to create account with /subscribe as the return path. Prior
-+  // title and pin: '(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', NEXT_REDIRECT /login?redirect=/subscribe.
-+  it('(b) NOT_SIGNED_IN goes to create account with /subscribe as the return path; nothing is created', async () => {
-     createParcelCheckout.mockResolvedValue({ error: 'NOT_SIGNED_IN' });
-     const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
--    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
-+    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /signup?redirect=/subscribe');
-+    expect(redirect).toHaveBeenCalledTimes(1);
-   });
-   it('(b) a checkout url is the lib redirect (startParcelCheckout), never /subscribe', async () => {
-     createParcelCheckout.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test_x' });
 

@@ -1,8 +1,29 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ecf8ba4c653a337efeb582fd610629bf272ddb89e4cf17d2a031c7e0c7c15650 part 1 of 1 chunk 9 of 11
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/host-policy.logic.test.ts","src/tests/maxbld-account-actions.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/property/account-deletion-window.property.test.ts","src/tests/subscribe.security.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/lot-map-help-link.logic.test.ts","src/tests/surfaces/nav-by-route.logic.test.ts","src/tests/surfaces/nav-tab-switch.logic.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/report-no-maths.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/site-footer.logic.test.ts","src/tests/surfaces/static-page.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:24d069b0b8977c6c0870339873b394b268160ed5dd75f13430ac115b5c3cce64 part 1 of 1 chunk 9 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/choose-plan-action.infra.test.ts","src/tests/host-policy.logic.test.ts","src/tests/maxbld-account-actions.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/property/account-deletion-window.property.test.ts","src/tests/subscribe.security.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/contract-binding.logic.test.ts","src/tests/surfaces/lot-map-help-link.logic.test.ts","src/tests/surfaces/nav-by-route.logic.test.ts","src/tests/surfaces/nav-tab-switch.logic.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/report-no-maths.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/site-footer.logic.test.ts","src/tests/surfaces/static-page.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/choose-plan-action.infra.test.ts b/src/tests/choose-plan-action.infra.test.ts
+index 2f4463497679b93bdb88b1e3c54b65b2b4d49829..4a29b6f49f96793ed77e623143539ccaece88bd8 100644
+--- a/src/tests/choose-plan-action.infra.test.ts
++++ b/src/tests/choose-plan-action.infra.test.ts
+@@ -37,10 +37,14 @@ describe('choosePlan', () => {
+       await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow(`NEXT_REDIRECT /subscribe?error=${code}`);
+     },
+   );
+-  it('(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', async () => {
++  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public); orchestrator reading of the task plan line "plan buttons ... link to /signup?redirect=/subscribe when signed out" and RR-0587 "the web's
++  // job now is that people can understand and buy": a signed-out plan button goes to create account with /subscribe as the return path. Prior
++  // title and pin: '(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', NEXT_REDIRECT /login?redirect=/subscribe.
++  it('(b) NOT_SIGNED_IN goes to create account with /subscribe as the return path; nothing is created', async () => {
+     createParcelCheckout.mockResolvedValue({ error: 'NOT_SIGNED_IN' });
+     const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
+-    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
++    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /signup?redirect=/subscribe');
++    expect(redirect).toHaveBeenCalledTimes(1);
+   });
+   it('(b) a checkout url is the lib redirect (startParcelCheckout), never /subscribe', async () => {
+     createParcelCheckout.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test_x' });
 diff --git a/src/tests/host-policy.logic.test.ts b/src/tests/host-policy.logic.test.ts
 index 3b3a21aed2ff79d884f8849641d09952f16e2525..a5c55e162fb914119bb8f7028bc5c53e644dd41d 100644
 --- a/src/tests/host-policy.logic.test.ts
@@ -569,6 +590,22 @@ index 9482fa627945af494408c6fa1456d5886bfd242f..156bc90b3dc3ea6fa50b4bd40d879707
      for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
        const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
        for (const s of d.states) {
+diff --git a/src/tests/surfaces/contract-binding.logic.test.ts b/src/tests/surfaces/contract-binding.logic.test.ts
+index 2d5205fdac6e3bca6f27ac27f181f069f6075e6c..ebb9105bef21a3480560636674a2cbd6970b891c 100644
+--- a/src/tests/surfaces/contract-binding.logic.test.ts
++++ b/src/tests/surfaces/contract-binding.logic.test.ts
+@@ -39,7 +39,10 @@ describe('FE-32 (a) the contract kind is declared on both sides', () => {
+     // MF-53 (dated 2026-11-11; plan v4 §3): + 19 react-native-maps prop names that carry no display text (initialRegion ... height), appended after MF-48's three.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523; prior pin 81 and its last four ['numberOfLines', 'height', 'tabIndex', 'topic']): + onSubmitEditing at the end (the search field's Enter key, the action data {action: submit}, never text). 81 -> 82.
+     // task-271 McApp card 2 (dated 2026-11-26; RR-0525 "3 yes", MD:2718; plan grounder Cairn-Ground-P271; prior pin 82 and its last four ['height', 'tabIndex', 'topic', 'onSubmitEditing']): + page, keep and go at the end (the open_page action data and the target value names of Keep my account and Delete account, never text). 82 -> 85.
+-    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([85, ['option', 'panel', 'pressBehavior'], ['onSubmitEditing', 'page', 'keep', 'go']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
++    // task-474 MF-100 (dated 2026-11-30; station fail on 9f09ffd89; prior pin 85 and its last four ['onSubmitEditing', 'page', 'keep', 'go']): + topics (d96d83332, session 13: the
++    // Help select's topic ids, read by the prefill) and place, rightSectionPointerEvents (2b855f38c, session 15: a Contents entry's list place; the Topic chevron's Mantine pointer
++    // setting), each never text, each named in bindings.json's dated note 2026-11-30. 85 -> 88.
++    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([88, ['option', 'panel', 'pressBehavior'], ['go', 'topics', 'place', 'rightSectionPointerEvents']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
+     // MF-76 (dated 2026-11-11; plan v3 §3.4 WCAG 2.1.1): + tabIndex at the end (the landing sample region's keyboard stop, the number 0, never text).
+     // MF-83 group 2 (dated 2026-11-14; FE-42): + viewBox, width, points, fill, stroke, strokeDasharray, x1, y1, x2, y2 (the lot-view svg props: strings, never display text). 71 -> 81.
+     // MF-46 follow-up (dated 2026-11-12; Help & Support contact): + topic at the end (a mailto node's topic, a closed list, never text). 70 -> 71.
 diff --git a/src/tests/surfaces/lot-map-help-link.logic.test.ts b/src/tests/surfaces/lot-map-help-link.logic.test.ts
 index 631bbcacb716eb0a3708a7a0eb539a0133bff357..29c731e213baa719227189f1d372f6ec05555eba 100644
 --- a/src/tests/surfaces/lot-map-help-link.logic.test.ts

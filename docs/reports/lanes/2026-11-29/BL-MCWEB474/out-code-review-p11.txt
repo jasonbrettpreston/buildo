@@ -1,26 +1,25 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T23:18:36.488Z file_sha256=9f1cad9bcf9a993c0252eed3b69ac44e62879a90d31dc741eb8ed9b2638a2c95 prompt_sha256=48f2831edc92cdd1d22f90dfcc46ce44dbe25cb94b6ba488c24031263bd788f3
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:13:43.392Z file_sha256=93a8150926e53639613b0cd775827b7936ceca7d9d11b7d630b2fb3e828b41a1 prompt_sha256=8afef40c2cbbf57140f8079774a94f3b6310ab97869365177a2e34f5c44976fd
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p11.txt (model: deepseek-reasoner)
 
-DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:63 "the pre-existing /** The landing html of one state, with the server values and views of the fixture (static: every read healthy; degraded: no stored row). */ now sits above the new /** The visible text of an html string ... */ and const textOf" — the doc that described render now documents textOf, and render is left undocumented — move the old JSDoc back down to sit directly above "const render = async (state: 'static' | 'degraded')"
+BUG none — no CRIT or HIGH defect found in the pasted lines.
 
-DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx "const links = ns.filter((n) => String(n.props.testID ?? '').startsWith('static-link-') && n.props.testID !== 'static-link-/account/delete');" — the following loop over links proves nothing when the filter matches nothing, so the Keep-link-not-red check can never fail — add expect(links.length).toBeGreaterThan(0) before the loop
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "expect(css).toMatch(/\.landing-frame \[data-block=\"checked-open\"\] \{ display: none; \}/);" — the same test file now pins that no `data-block="checked` is drawn ("expect(html).not.toMatch(/data-block=\"checked/);") yet still asserts the globals.css rules that hide `checked-open` (and `checked-skip`, "expect(css).toMatch(/\.landing-frame \[data-block=\"checked-skip\"\] \{ display: none; \}/);"), so both rules are unreachable and these pins keep them unremovable — drop the two CSS regex pins (or delete the dead rules with them) once the loading view is gone from the frame.
 
-DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx "const slots = [...document.querySelectorAll<HTMLElement>('[data-thumb-option]')];" — the lookup runs on the whole document while every other node in this block is reached through q(), so any second or leaked mount changes the count behind toEqual(['o1','o2','o3','o2']) — have live() return r.container and query that instead
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "expect(html).toMatch(new RegExp(`<span[^>]*class=\"[^\"]*text-\\[48px\\][^\"]*\"[^>]*>${values.cost_sources}</span>...`));" — fixture values are interpolated into `new RegExp` unescaped here and in the trust tiles ("new RegExp(`text-\\[34px\\][^>]*>${values[`checked.citywide.${k}`]}</span>...`)"); a value carrying `$`, `.` or `(` would make the pattern never match (or match wrongly), the same class of silent drift the repo plants tests against — escape the value (or assert on `textOf(html)`/`includes` like the neighbouring checks do).
 
-DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "document.body.append(host);" — the clone is attached and the engine started outside any try/finally, so a failed assertion before "c.destroy(); host.remove();" leaves a second copy of the ids (lsa-rc-title among them) in document.body and the engine running — wrap start, asserts and teardown in try/finally and destroy then remove in the finally
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx "/** The landing html of one state, with the server values and views of the fixture (static: every read healthy; degraded: no stored row). */" — the new `textOf` doc and const were inserted between this comment and `const render = async (...)` ("const render = async (state: 'static' | 'degraded'): Promise<{ html: string; values: StaticValues }> => {"), leaving `render`'s doc dangling above `textOf`'s — move the orphaned comment back onto `render`.
 
-DEFER severity=NIT — src/tests/surfaces/web-subscribe.ui.test.tsx "expect(btns.filter((b) => /\bbg-report-amber\b/.test(String(b.props.className))).map(keyOf)).toEqual([[first]]);" — \b also matches before the hyphen of hover:bg-report-amber-hi, so a white button carrying that hover class would count as a second amber action — match the whole class token, for example /(^|\s)bg-report-amber(\s|$)/
+DEFER severity=NIT — src/tests/surfaces/web-subscribe.logic.test.ts "// roles alone no longer show which note went, so the Then line's absence and the email note's presence are pinned by content." — the comment above it enumerates seven roles ("the box is name, note, tick, tick, action, then, email") while the assertion pins six ("expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'tick', 'action', 'note']);"), so a reader cannot tell whether `then` should survive this state — say in the comment that the Then note is the one that dropped.
 
-DEFER severity=NIT — src/tests/surfaces/web-subscribe.ui.test.tsx "it('the pages without a focus section keep the 16 gap and the -mt-2 lead', () => {" — the body asserts only className toBe('gap-4') on static-plans and static-miss, so the -mt-2 lead the name promises is never checked — assert the lead paragraph's class on both pages or drop that half of the title
+REJECT — src/tests/surfaces/web-landing.ui.test.tsx "expect(defs?.querySelector('radialGradient#lsa-sage')).not.toBeNull();" — the optional chain reads as a check that passes on a missing `defs` — the preceding "expect(defs).not.toBeNull();" (the round-2 p11#1 fix) pins `defs`, so the two following `defs?` queries cannot pass vacuously.
 
-DEFER severity=NIT — src/tests/surfaces/web-subscribe.ui.test.tsx "delete p.sections[1].parts[2].value;" — the plant deletes whatever part sits at index 2 of the second section, so inserting or reordering a part makes it throw the wrong message or fail to throw at all — locate the part by role 'fact' and delete its value
-
-DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx "for (const piece of t.split('{value}')) expect([k, html.includes(piece) || textOf(html).includes(piece)]).toEqual([k, true]);" — textOf strips tags with no separator, so a piece split across two sibling blocks that the page renders apart still matches, weakening the pin — compare against the node's textContent (or insert a separator for block boundaries) instead of concatenating raw text
+REJECT — src/tests/surfaces/web-landing.ui.test.tsx "expect(html.indexOf('href=\"/signup\"')).toBeLessThan(html.indexOf('<h1'));" — `indexOf` returning -1 would make this pass with no signup link at all — the line above it already requires the link inside the bar ("expect(nav).toMatch(/<a (?=[^>]*href=\"\/signup\").../)"), so the href is guaranteed present.
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL): none, verdict is PASS
+Top 3 defects (if FAIL):
+- none blocking
 
 ---
-⏱  277090ms (277.1s)
-📊 Tokens — total: 93160, input: 56540, output: 36620, reasoning: 35769
+⏱  198914ms (198.9s)
+📊 Tokens — total: 81909, input: 57867, output: 24042, reasoning: 23163
