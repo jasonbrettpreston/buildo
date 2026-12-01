@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.368Z file_sha256=953faeafcb9f1f03a35d09904f0d1d8c6742a1c7c54d0527f3ec9df76cd01e37 prompt_sha256=e93e9b3b53b98ea8bd2a79b8b98f61e51545bec4dbc5dbfcedcdd41b8913cc8e
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-39: "Dated note 2026-12-01 ... the cost tiles show it until the cost run (RR-0656 item 2 ..." appears before "Dated note 2026-11-22 (M-246, prior text kept; FE-39 · McFrontend queue · lane BL-HB430" — the 2026-12-01 note is inserted mid-row ahead of the older 2026-11-22 note, while every other row in this diff (FE-06, FE-34, FE-41, FE-44) appends its 2026-12-01 note at the end — move the 2026-12-01 note to after the 2026-11-22 note so the row reads chronologically like its neighbours.
+
+DEFER severity=NIT — FE-06 new note: "the closed status words gain one pending text, `available`" versus FE-34 new note: "the closed `pending` list gains `available` (FE-06 note)" — the identical addition is named against two differently labelled lists ("closed status words" vs "closed `pending` list"), so a reader cannot tell whether one list changed or two — name the single list consistently in both notes.
+
+REJECT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:15 "**Next free id:** `FE-65`." — the value skips FE-63/FE-64 and looks like an off-by-one against the pre-change FE-63 — it is correct: the two 2026-12-01 notes above it record FE-63 (heart) and FE-64 (footer date) as taken, and the register's newest row below is FE-64, so FE-65 is the first free id the Spec 136 generator reads.
+
+REJECT — FE-63 row "lock landed with the task-484 commit 5 (red evidence `docs/reports/red-evidence/MF-106/heart-row-lock-red.txt`)" — a RULED row asserting a landed lock path can look unverifiable here — it is consistent: rule 5 only requires the lock path to exist for a RULED row, and whether the file exists is a tree fact for the grounder, not a defect in the register text.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  34898ms (34.9s)
+📊 Tokens — total: 43176, input: 36539, output: 6637, reasoning: 6111

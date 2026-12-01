@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.346Z file_sha256=89eaf635b69ee8fffac427ea8fd4f369f2ee1bd597140d6fda12f06c5acab970 prompt_sha256=a562aa08cfb1b5168fedb2885a93111e932f3e37c77deb9620e0bced8701cd16
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/report-schema.mjs "if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref))" — a source that names `table: "parcels"` is dropped from table_columns by the new filter "...filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels')..." yet still takes this branch, so every member of that source fails RS-1 with a false "is not a parcels migration column", fix: map parcels into table_columns as well, or branch on `src.table === 'parcels' ? pcols : table_columns[src.table]`.
+
+DEFER severity=LOW — mobile/src/lib/trackedLots.ts "return { ...list, lots: list.lots.map((l) => (l.parcelId === parcelId ? { ...l, favourite } : l)) };" — clearing the heart on a no-size row (optionId set, maxBuild null, favourite = optionId) leaves a cached lot that fails the same diff's refine "l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite" until the refetch lands, fix: leave the cache write as is but state that nothing re-parses the cache, or drop optionId when the clear leaves it sizeless.
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.json "kind": "option", "id": "o4", "scenario": "house_with_secondary_suite" — the o4 parts stop at cost.value, while o1, o2 and o3 each carry a following "role": "cost.rate" part, so the o4 card renders one row short of its siblings, fix: add the cost.rate part to o4 (and o5 to o8 if those frames carry it) or note why o4 has none.
+
+DEFER severity=NIT — mobile/src/hooks/useTrackedLots.ts "import type { HeartState } from '@/components/surfaces/ReportBinding';" — the hook now depends on a component module, inverting the direction of every neighbouring import (all `@/lib`, `@/store`, `@/hooks`) and inviting a cycle if ReportBinding ever imports this hook, fix: move HeartState into a shared types module or declare it in the hook and have ReportBinding import it.
+
+DEFER severity=NIT — mobile/src/hooks/useTrackedLots.ts "return list.isError && list.data === undefined ? { state: { favourite: null, busy: false, failed: null, unloaded: true }, onHeart } : null;" — this branch hardcodes busy false and failed null, so a press still in flight is reported idle if `tracked` flips false before it settles, fix: return the live `busy` and `failed` here.
+
+REJECT — mobile/src/hooks/useTrackedLots.ts ".catch(() => { setFailed(option); errorNotification(); })" — the argument-less catch looks like a swallowed error, but the `favourite` callback in useTrackedLotWrites catches the same throw, calls Sentry.captureException and rethrows before this handler, so logging happens and this catch only sets the failed option and the haptic.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  132897ms (132.9s)
+📊 Tokens — total: 63413, input: 38221, output: 25192, reasoning: 24460

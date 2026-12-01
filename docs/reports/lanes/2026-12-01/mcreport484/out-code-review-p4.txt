@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.347Z file_sha256=d7fa3089cac25225aee79d715294765d5cf4a6211ed6d4c79de12703e5f1e559 prompt_sha256=e302627f2203549d8924ccc5de70b268ba65f0f251d46e13d955ac81b70a7696
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/src/components/surfaces/TrackedBinding.tsx "vars: { n: lotRef(i, 'optionUnits') }" — the new favourite branch draws the name even when maxBuild is null, so a favourite whose name carries {n} (option_name_o3 "Houseplex ({n} Units)") with optionUnits null now fills the template with a null, a path the old `sized` gate never reached — guard the numbered name (NOT_EVALUATED, or the name without the number) when optionUnits is null, or make the schema require it.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' }" — heart.mark and heart.marked both carry {label}, so this fallback hands the screen reader "Mark as favourite, {label}" — use a no-label variant of the two texts, or throw so a missing label part is not hidden.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const allPending = idx.every((i) => isPending(s.parts[i]));" — a line of several parts with only one pending gets the value style, so a pending part is drawn without REPORT_PENDING, which is exactly what the pending lock (reportScreens.golden T2 pendingProblems) refuses — split a pending part into its own Text carrying the pending class, or refuse the mixed line.
+
+NIT severity=NIT — mobile/src/components/surfaces/ReportBinding.tsx "extra: Record<string, unknown> = {}" — neither new caller of line() passes extra (groupRows and the address section both pass three arguments), so the parameter and its spread are dead — remove it until a caller needs it.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)" — the test titled "outside the picture" only asserts the heart is somewhere inside the option frame, so the placement ruling (RR-0652, not on the main image) is not locked — assert that `report-${id}-picture` contains no `report-${id}-heart`.
+
+REJECT — mobile/src/components/surfaces/TrackedBinding.tsx "const favourite = lot.favourite != null && lot.favourite === lot.optionId;" — the `!= null` looks redundant next to the equality — it is required: with optionId null a null favourite would compare equal and the row would claim a favourite that does not exist.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "expect(renderHook(() => useHeart('PIN-777', { data: undefined, isError: true }, false), { wrapper }).result.current?.state.unloaded).toBe(true);" — the third argument (tracked, false here) is not consulted on the read-error path, so the hook returns a heart state for a lot it says is not tracked, and the test title itself reads "not tracked: no heart" — either return null when tracked is false or rename the case so the read-error fallback is stated as deliberate.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none, all findings are deferrable
+
+---
+⏱  240013ms (240.0s)
+📊 Tokens — total: 82461, input: 38102, output: 44359, reasoning: 43633

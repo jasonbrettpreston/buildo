@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.349Z file_sha256=646dd564caeabeb6f5c03396f7e02b0ed21ab72a3c36287b96bcfed8715105be prompt_sha256=2b8abe581ac3ce93ab49e40b263cf6fef0bea99fa7df2e5acdfc826bfe4a7163
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/report-honest-k2.logic.test.ts:35 "const why = (o.parts as Json[]).find((p) => p.role === 'size.panel.why') as Json;" — the new filter on line 32 accepts any part whose role merely starts with "size.panel", so an option carrying a panel part but no size.panel.why leaves why undefined and expect(why.content) throws a bare TypeError instead of a named failure — fix: filter on the exact role or assert expect(why, o.id).toBeDefined() before reading .content.
+
+DEFER severity=MED — src/tests/surfaces/surface-conformance.logic.test.ts:47 "'src/components/report/ReportPage.tsx': { 'C-2b': 94, 'C-8': 181 }," — the same file states the pin is "shrink-only" (line 39, "a fixed one turns it red until the pin is lowered"), yet this change raises it from {'C-2b': 92, 'C-8': 171}, which silences the red the pin exists to raise — fix: land the findings that keep the count at or under the prior pin, or amend the header rule so a disclosed re-measure raise is the stated contract.
+
+DEFER severity=LOW — src/tests/surfaces/report-mobile.logic.test.ts:74 "it('plan v1.1 F12: with every option hidden, buildPage still places the lot-size box and drops nothing else', () => {" — the body now hides only o1 to o4 and asserts o5 to o8 are drawn, so the name states the opposite of what the test proves — fix: rename to "with options 1 to 4 hidden".
+
+DEFER severity=LOW — src/tests/surfaces/report-honest-k2b.logic.test.ts:28 "it('the text rules are closed: yes_no and confidence; booleans and words only', () => {" — the closed list it guards is now ['confidence', 'text', 'yes_no'], so the name omits the new rule and still claims "booleans and words only" — fix: name the closed list as confidence, text, yes_no.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:270 "const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;" — the cast hides that find can return undefined, so sm.parts on the next line throws a TypeError rather than failing an assertion, and the same test passes a JSON-cloned context straight through ("planted as typeof reportCtx") with no check — fix: assert sm is defined first and keep the planted table in the page-table type.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.ui.test.tsx:213 "expect(found.filter((u) => u.textContent === '—').length).toBe(1);" — the null-value text is a content key in the same change ("expect(p.text, p.key).toBe(reportCtx.content.states.null_value);" in report-page.logic.test.ts), so the em dash is hardcoded here — fix: compare against reportCtx.content.states.null_value.
+
+DEFER severity=NIT — src/tests/surfaces/report-footer-date.logic.test.ts:59 "dateField(inp).source = `${KIND}:not_a_column`;" — dateField (line 32) ends in .find(...) and can return undefined, so the three RED tests dereference it and a missing declaration crashes as a TypeError instead of reporting the refusal — fix: make dateField throw a named error or assert it is defined before the assignment.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  190007ms (190.0s)
+📊 Tokens — total: 52035, input: 28741, output: 23294, reasoning: 22469

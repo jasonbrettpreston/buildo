@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.348Z file_sha256=16ef1980a63987b404cd52a820ccd5f7307e60451e7d168c049520b019b33689 prompt_sha256=730a6f3301bcd7c89bcda9c9971d10411de5b89603014f3b72b7a47ede7a6ad4
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md, MF-106 status line "Status: RUNNING · since 2026-12-01 · expires 2026-12-08 · next: Land commit 2 (the declaration) and commits 3 to 5; the heart row lands with its lock in commit 5" — the same change's task notes record "Commit 5 landed (2026-12-01, session 7): 884ce675b", the "Footer date commit build (session 8)" and the "Option 8 name commit (session 10)", so the row's next/status is stale against its own evidence and arm Q reads status lines — restate the status line to the actual remaining work in this change before merge.
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-55 note "The ★ (Most space) stays in its own card (task-129, now in MF-106)." — self-contradictory, the tag cannot both stay in its own card and be in MF-106, and the MF-106 row says "task-127, task-128, task-129 and task-455 join on the card" — drop the clause "stays in its own card".
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-55 status "Status: WAITS · since 2026-11-10 · expires when MF-51 lands" — the note on the same row states "'Wait for MF-51' no longer holds (MF-51 is built)", so the machine-read expires condition is already satisfied while the row still WAITS — replace the expires condition now, not when MF-106 is BUILT.
+
+DEFER severity=LOW — backlog/tasks/task-484 ...md, "a why comment on each of the two new non-null assertions in mobile/src/components/surfaces/ReportBinding.tsx groupRows (commit 3)" — two non-null assertions are added in groupRows and the file is not in this chunk, cannot see whether a real null is reachable there, so the comment may be documenting a masked null — grounder or the chunk holding ReportBinding.tsx to confirm each `!` is provably non-null rather than silenced.
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-61 note "now read \"the serving of\" the two ad elements" — the replacement wording is quoted as a fragment with no verb object, so the correction it records cannot be applied to task-216 as written — quote the full replacement sentence.
+
+REJECT — docs/reference/maxbld-report-field-inventory.json "\"sha256\": \"93259f5e5ce33dd6\"" — a 16-hex value next to files looks like a truncated/wrong sha256 — every neighbouring entry ("79277fd3c64dd57b", "bd29f9937bc2b135") uses the same 16-char digest, so this is the generator's own format, not a bad hash.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, this chunk carries queue and task records plus a generated hash inventory, no executable code
+
+---
+⏱  38656ms (38.7s)
+📊 Tokens — total: 45135, input: 38459, output: 6676, reasoning: 5975

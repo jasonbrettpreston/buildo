@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.356Z file_sha256=439b948b061ecfca15f9da9673d4cc70104c7a57c3859ede613db87c20e3361e prompt_sha256=54a5e04df1064625ff9ec07ee12fe3e55ddd390546ebb5b893915443fd4c9857
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/specs/01-pipeline/55_source_parcels.md:112 "src/lib/report-projection/read-stored.ts (table parcels: 9 columns)" — the count rises by 2 (7 to 9) while the same change names four newly read parcels columns "(frontage_m, depth_m, address_number, linear_name_full)" and the field table binds five parcels members (those four plus `parcels:zoning_zn_string`), so 9 reconciles with neither, one record is stale — re-run `npm run target-files` on the commit and reconcile the generated block against the field table; cannot see read-stored.ts to say which is wrong
+
+DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md:1176 "RR-0652, operator, verbatim: \"Is it possible, we can apply the rear suite to the garden suite option when it is relevant or the laneway suite when it is relevent\" (:3336)" — the same ruling id and the same MD line is quoted in this change as the heart location, docs/reports/panels/MF-106.json card 3 "Operator, verbatim (RR-0652, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3336): \"the favorite button location - It should be located on the option not on the mian image - top right corner\"", so one id carries two unrelated verbatim texts — give the rear-suite quote its own id, or state in the note that :3336 holds both
+
+DEFER severity=LOW — docs/reports/panels/MF-106.json:27 "CLOSED 2026-12-01 (RR-0664 ...); the footer date shows Not yet available until it lands" — a closed entry stays inside the \"blockers\" array and still asserts a state this same change falsifies (the chk3-binding-source ledger row lands here and the footer date build lands per the task notes), so an array-length reader sees an open blocker and a false claim — move the entry to \"notes\" or strike the clause after the semicolon
+
+DEFER severity=NIT — docs/reports/policy/policy-ledger.json:42 "\"item\": \"binding-sources.json\"" — a bare filename where the neighbouring row uses a repo path, line 36 "\"item\": \"mobile/src/components/surfaces/TrackedBinding.tsx\"", so a consumer that resolves the item to a file will miss it — use \"scripts/surfaces/_schema/binding-sources.json\"
+
+DEFER severity=NIT — docs/reference/maxbld-report-v2-schema.md "| Zone | `parcel.lot.zone_label` | text |  | live | rendered | `parcels:zoning_zn_string` | ... frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |" — the note is copied whole from the Frontage and Depth rows and carries a two-decimal rule that cannot apply to a text zone — trim it to the clause that governs this row, the zone string verbatim (RR-0661 Q7)
+
+VERDICT: PASS on code correctness
+
+---
+⏱  101820ms (101.8s)
+📊 Tokens — total: 38639, input: 20977, output: 17662, reasoning: 16956

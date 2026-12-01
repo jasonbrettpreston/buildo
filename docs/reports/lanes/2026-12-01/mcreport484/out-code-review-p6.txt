@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.357Z file_sha256=02461b937970c926a8cf49e786d2e41d76b669e4bdf6efb3dd12559d2a966624 prompt_sha256=8a935e72fac5dac7b42051036dd0aa66bb67b21bc04e4daa4486144243814031
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/components/report/ReportPage.tsx:26 "<input hidden readOnly name="favourite" value={on ? '' : s.id} />" — the clear press posts favourite="" but the route body is "favourite: z.string().min(1).max(OPTION_ID_MAX).nullable()" (src/app/api/parcels/tracked/types.ts:20), so "" is a 400, not a clear, and nothing in the diff translates it — coerce '' to null in the schema (z.preprocess) or post a sentinel, so a host action that forwards the FormData verbatim cannot silently 400 the clear.
+
+DEFER severity=LOW — src/app/api/parcels/tracked/types.ts:40 ".refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })" — with favourite optional, a lot carrying an optionId and no maxBuild and no favourite field now fails to parse, which contradicts the header's "optional in the type, so a lot without it still parses" — make favourite required in the schema or correct the comment.
+
+DEFER severity=LOW — src/lib/parcels/tracked.ts:243 "if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);" — an out-of-list option here surfaces as a 500 INTERNAL_ERROR while the route answers 400 INVALID_OPTION; the two guards share FAVOURITE_OPTIONS today so it is unreachable, but drift turns a client fault into a 500 — return a typed 'bad_option' and map it to 400 instead of throwing.
+
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:99 "if (x.kind === 'option' && cloneOf(id)) out.push(clone(cloneOf(id)!));" — cloneOf is scanned twice and the second result is coerced with "!", so the guard and the use can diverge if the finder ever changes (a clone whose id equals a page section that was dropped is also silently skipped at "!byId.has(o.id)") — bind it once, const c = cloneOf(id); if (x.kind === 'option' && c) out.push(clone(c));
+
+DEFER severity=LOW — src/components/surfaces/web/sampleScene.ts:57 "address: (sec('address')?.parts ?? []).filter((p) => p.role === 'address').map((p) => p.text).join('')," — cannot see PagePart.text; if a part can carry no text (a pending part), join('') emits the literal "undefined" into the cover, which the replaced textOf helper guarded against — map with "(p) => p.text ?? ''".
+
+DEFER severity=LOW — src/components/report/ReportPage.tsx:44 "const ofRow = (label: PagePart) => (v: PagePart): boolean => v.brief === label.brief || v.brief.startsWith(`${label.brief}.`);" — this dereferences v.brief as a string on every lot_facts value part; cannot see PagePart, if brief is optional on any part this throws during render of the report page — require brief on PagePart or guard with typeof v.brief === 'string'.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  308976ms (309.0s)
+📊 Tokens — total: 73497, input: 38483, output: 35014, reasoning: 34261

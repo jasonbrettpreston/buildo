@@ -1,0 +1,1410 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:15d35b5364267ef3e17b1633467cbd00673f36396c712dabb8cf11cb09423fa4 part 1 of 1 chunk 6 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json","scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json","scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json","scripts/surfaces/report-page-capture.ts","src/app/api/parcels/tracked/route.ts","src/app/api/parcels/tracked/types.ts","src/components/report/ReportPage.tsx","src/components/surfaces/web/sampleScene.ts","src/lib/parcels/tracked.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 251e861ce756111e0f1bfff86e2940cc4f376bf1..6d253c92d11cd6812d80b09ce6b7cd79d7b5eaae 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -56,6 +56,7 @@
+     "lot.ravine": "Ravine protection area",
+     "lot.corner": "Corner lot",
+     "legal.line": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
++    "footer.data_as_of": "Data as of {date}",
+     "footer.change": "By-laws and maps change and may not show recent amendments. For a formal answer, apply to Toronto Building for a Zoning Applicable Law Certificate.",
+     "sheet.h": "Add your lot size",
+     "sheet.p": "Use the lot width and depth from your survey. They replace the City lot record for this report, and every option is recalculated.",
+@@ -90,6 +91,28 @@
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+-    "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details"
++    "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details",
++    "pending.available": "Not yet available",
++    "option.o1.label": "Option 1",
++    "option.o1.title": "Detached House (Pitched Roof)",
++    "option.o2.label": "Option 2",
++    "option.o2.title": "Detached House (Flat Roof)",
++    "option.o3.label": "Option 3",
++    "option.o3.title": "Houseplex",
++    "option.o4.label": "Option 4",
++    "option.o4.title": "House with a Secondary Suite",
++    "option.o5.label": "Option 5",
++    "option.o5.title": "Garden Suite + Detached house",
++    "option.o6.label": "Option 6",
++    "option.o6.title": "Laneway Suite",
++    "option.o7.label": "Option 7",
++    "option.o7.title": "Renovation (Expand Envelope)",
++    "option.o8.label": "Option 8",
++    "option.o8.title": "Houseplex (6 Units)",
++    "address.city": ", Toronto",
++    "lot.fd.sep": " × ",
++    "lot.laneway": "Backs onto a laneway",
++    "tag.most_space": "Most space",
++    "address.sep": " "
+   }
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index df7e8da00004481d9e4fca7a907a5e6f2ac94198..f9e802c1b6874a7b273c7f18353afcf660b36e9f 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "e9c6f5069f9eb668"
++    "inputs_sha256_16": "64ece579be5e7195"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -46,6 +46,36 @@
+           "source": "parcels:parcel_id",
+           "render": "rendered",
+           "note": "S-001 whitelist"
++        },
++        {
++          "path": "parcel.address.address_number",
++          "name": "address_number",
++          "label": "Street number",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:address_number",
++          "render": "rendered",
++          "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
++        },
++        {
++          "path": "parcel.address.linear_name_full",
++          "name": "linear_name_full",
++          "label": "Street name",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:linear_name_full",
++          "render": "rendered",
++          "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
++        },
++        {
++          "path": "parcel.bylaw_results.resolved_at",
++          "name": "resolved_at",
++          "label": "Data as of",
++          "type": "text",
++          "status": "live",
++          "source": "bylaw_resolution_lots:resolved_at",
++          "render": "rendered",
++          "note": "MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value"
+         }
+       ]
+     },
+@@ -147,6 +177,38 @@
+           "source": "parcels:is_corner_lot",
+           "render": "rendered",
+           "note": "K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5"
++        },
++        {
++          "path": "parcel.lot.frontage_m",
++          "name": "frontage_m",
++          "label": "Frontage",
++          "type": "number",
++          "unit": "m",
++          "status": "live",
++          "source": "parcels:frontage_m",
++          "render": "rendered",
++          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
++        },
++        {
++          "path": "parcel.lot.depth_m",
++          "name": "depth_m",
++          "label": "Depth",
++          "type": "number",
++          "unit": "m",
++          "status": "live",
++          "source": "parcels:depth_m",
++          "render": "rendered",
++          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
++        },
++        {
++          "path": "parcel.lot.zone_label",
++          "name": "zone_label",
++          "label": "Zone",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:zoning_zn_string",
++          "render": "rendered",
++          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
+         }
+       ]
+     },
+@@ -2089,7 +2151,9 @@
+       "basis": "Lot facts measured read-only (REVIEW §5.3 A, parcels.id 5059565). Only paths with a source in the closed binding set are shown (D-3 b, MF-10 D-6+ a): no card, headline or renovation values until their catalogue rows land.",
+       "values": {
+         "parcel.areas.lot_size_sqm": 329,
+-        "parcel.areas.max_buildable_gfa_sqm": 197.5
++        "parcel.areas.max_buildable_gfa_sqm": 197.5,
++        "parcel.lot.zone_label": "RM (f18.0; a665; u4)",
++        "parcel.lot.frontage_m": 9.48
+       },
+       "cards": [],
+       "renovations": [],
+diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
+index 69467f26c39ec08c616087ae90f5656d31ec968d..e3bb291d2640bf9b1b42fb89effa8b37043d7f82 100644
+--- a/scripts/surfaces/_schema/seed-report-v2.mjs
++++ b/scripts/surfaces/_schema/seed-report-v2.mjs
+@@ -474,6 +474,19 @@ const lotSec = out.find((x) => x.id === 'lot');
+ for (const [name, label, col] of [['is_heritage_designated', 'Heritage designated', 'is_heritage_designated'], ['is_in_ravine_protection_area', 'In a ravine protection area', 'is_in_ravine_protection_area'], ['is_corner_lot', 'Corner lot', 'is_corner_lot']]) {
+   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type: 'boolean', status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5' });
+ }
++// MF-106 (task-484 commit 2; RR-0646 "the report should be a schema and match to the existing database fields"; RR-0661 Q7 two decimals): the report
++// shell's address parts (header and top bar) and the About this lot frontage, depth and zone bind the bare parcels columns the page producer selects
++// (src/lib/report-projection/read-stored.ts PARCEL_SQL). Each path is on the S-001 field_whitelist (RS-2) and each column is in the migrations (RS-3).
++const idSec = out.find((x) => x.id === 'identity');
++for (const [name, label] of [['address_number', 'Street number'], ['linear_name_full', 'Street name']]) {
++  idSec.fields.push({ path: `parcel.address.${name}`, name, label, type: 'text', status: 'live', source: `parcels:${name}`, render: 'rendered', note: 'MF-106: the report address, number and street drawn as two parts; the city is content' });
++}
++// MF-106 (task-484, the footer date commit; RR-0661 Q2, RR-0664; register row FE-64): the footer's Data as of date binds the lot's by-law results row
++// (bylaw_resolution_lots.resolved_at, the date the loading screen shows as By-law results dated), the one source of its kind in binding-sources.json.
++idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at', label: 'Data as of', type: 'text', status: 'live', source: 'bylaw_resolution_lots:resolved_at', render: 'rendered', note: 'MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value' });
++for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number', 'm', 'frontage_m'], ['depth_m', 'Depth', 'number', 'm', 'depth_m'], ['zone_label', 'Zone', 'text', null, 'zoning_zn_string']]) {
++  lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
++}
+ // MF-20 (Spec 126 11a.10, FE-23): one declared field per ad slot of the ad contract, bound ad_slot:<slot id>. The two Q-8 slots are fields named by their id;
+ // the per-scenario slot is one field per scenario key (AD.scenario_fields), all bound ad_slot:scenario_card. Generated from the contract, never hand-edited.
+ const adSec = out.find((x) => x.id === 'ads');
+diff --git a/scripts/surfaces/_schema/surface-rule-map.json b/scripts/surfaces/_schema/surface-rule-map.json
+index 88de229b6fbbec5f2fb1b32be1e776c5bd0d2fd5..07e650ece57962d3a333613175f33ce3b9d10e36 100644
+--- a/scripts/surfaces/_schema/surface-rule-map.json
++++ b/scripts/surfaces/_schema/surface-rule-map.json
+@@ -275,6 +275,14 @@
+     {
+       "id": "fe.62",
+       "section": "rules"
++    },
++    {
++      "id": "fe.63",
++      "section": "rules"
++    },
++    {
++      "id": "fe.64",
++      "section": "rules"
+     }
+   ],
+   "rules": [
+@@ -959,6 +967,28 @@
+         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+         "anchor": "FE-62"
+       }
++    },
++    {
++      "id": "FE-63",
++      "kind": "fe-row",
++      "status": "active",
++      "handbook_line": "fe.63",
++      "source": {
++        "register": true,
++        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
++        "anchor": "FE-63"
++      }
++    },
++    {
++      "id": "FE-64",
++      "kind": "fe-row",
++      "status": "active",
++      "handbook_line": "fe.64",
++      "source": {
++        "register": true,
++        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
++        "anchor": "FE-64"
++      }
+     }
+   ]
+ }
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 0adf8922ea996115fd0db87c6bfa52821140f43f..c7b98a7cf5a20b23c45e13149b08db1213e32454 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -6,5 +6,9 @@
+   "checks.label": "Checks for this lot",
+   "track.text": "Track this lot",
+   "tracked.text": "Tracked",
+-  "track.failed": "We couldn't track this lot. Try again."
++  "track.failed": "We couldn't track this lot. Try again.",
++  "heart.mark": "Mark as favourite, {label}",
++  "heart.marked": "Your favourite, {label}",
++  "heart.failed": "We couldn't save your favourite. Try again.",
++  "heart.unloaded": "Your saved choice could not be loaded."
+ }
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
+index 4a6dc24813c94f7b0d7774c5274eee606b0e847e..50fb7c9526a7e63492db9a342d0c61abb2e78e97 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
+@@ -86,6 +86,11 @@
+       "parcel.lot.is_heritage_designated",
+       "parcel.lot.is_in_ravine_protection_area",
+       "parcel.lot.is_corner_lot",
++      "parcel.lot.frontage_m",
++      "parcel.lot.depth_m",
++      "parcel.lot.zone_label",
++      "parcel.address.address_number",
++      "parcel.address.linear_name_full",
+       "parcel.areas.lot_size_sqft",
+       "parcel.areas.max_buildable_gfa_sqm",
+       "parcel.areas.max_buildable_footprint_sqm",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index ddc1b4d1c574cb57997782bf0c1ce02379e69a4b..1229e211bd75fb81243b585121e13de707cd27ca 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -5,19 +5,18 @@
+   "address": "24 Sample Avenue",
+   "illustrative": {
+     "why": "RR-0602, RR-0603, RR-0604, RR-0609 (2026-11-30): the landing sample is the full report, eight options in the operator's order, illustrative throughout (no pending, no coming-soon section); the artifact's own values where it has them (landing-v11/index.html:36-48: Option 2 1,650, Option 3 4,137, the alert 3,122), plain illustrative values elsewhere. Landing-only: applied by captureLandingSample after buildPage; the real report page never reads it.",
+-    "drop": [
+-      "soon"
+-    ],
+     "alert": "o2",
+     "sections": {
+       "summary": {
+         "heading": "8 options"
+       },
+       "address": {
+-        "address": "24 Sample Avenue, Toronto"
++        "address#A2": "24",
++        "address#A2.2": "Sample Avenue"
+       },
+       "lot": {
+-        "row.value#F3": "10.0 m × 28.4 m",
++        "row.value#F3.1": "10.0 m",
++        "row.value#F3.3": "28.4 m",
+         "row.value#F4": "RD",
+         "row.value#F5": "No",
+         "row.value#F6": "No",
+@@ -298,7 +297,10 @@
+     },
+     "not_evaluated": [
+       "o1"
+-    ]
++    ],
++    "flags": {
++      "most_space_o2": true
++    }
+   },
+   "rendered_tree": {
+     "page": "v21",
+@@ -324,7 +326,27 @@
+             "role": "address",
+             "brief": "A2",
+             "kind": "content",
+-            "text": "24 Sample Avenue, Toronto"
++            "text": "24"
++          },
++          {
++            "role": "address",
++            "brief": "A2.1",
++            "kind": "content",
++            "content": "address.sep",
++            "text": " "
++          },
++          {
++            "role": "address",
++            "brief": "A2.2",
++            "kind": "content",
++            "text": "Sample Avenue"
++          },
++          {
++            "role": "address",
++            "brief": "A2.3",
++            "kind": "content",
++            "content": "address.city",
++            "text": ", Toronto"
+           }
+         ]
+       },
+@@ -4512,9 +4534,22 @@
+           },
+           {
+             "role": "row.value",
+-            "brief": "F3",
++            "brief": "F3.1",
++            "kind": "content",
++            "text": "10.0 m"
++          },
++          {
++            "role": "row.value",
++            "brief": "F3.2",
++            "kind": "content",
++            "content": "lot.fd.sep",
++            "text": " × "
++          },
++          {
++            "role": "row.value",
++            "brief": "F3.3",
+             "kind": "content",
+-            "text": "10.0 m × 28.4 m"
++            "text": "28.4 m"
+           },
+           {
+             "role": "row.label",
+@@ -4623,15 +4658,15 @@
+     ]
+   },
+   "fingerprint": {
+-    "response_fixture": "e4d12e852a3ddbb9",
++    "response_fixture": "5fadb4ec1bc3594c",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+-      "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",
+-      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
++      "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
++      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "e94420473d0b7861",
+-      "scripts/surfaces/_schema/report-page.json": "5831e85c75fed373",
+-      "scripts/surfaces/_schema/report-page.schema.json": "e76a40a88ad58031"
++      "scripts/surfaces/_schema/report-v2.decl.json": "8228814968b9699a",
++      "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
++      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+   }
+ }
+diff --git a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
+index 9af8160432e92c2b562c1de2514867ce8f98ba36..8679f338ef02e1c86debd7c3cb848272b077276b 100644
+--- a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
++++ b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
+@@ -3,8 +3,8 @@
+   "status": "exists",
+   "docs": {
+     "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
+-    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters.",
+-    "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a)."
++    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters.",
++    "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite."
+   },
+   "evidence": {
+     "files": [
+@@ -13,11 +13,11 @@
+       "src/lib/parcels/tracked.ts:1"
+     ],
+     "contracts": [
+-      "src/app/api/parcels/tracked/route.ts:64 (GET export)",
++      "src/app/api/parcels/tracked/route.ts:76 (GET export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
+-      "src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)",
++      "src/lib/parcels/tracked.ts:74-89 (TRACKED_LIST_SQL)",
+       "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
+       "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
+       "migrations/335_user_tracked_lots.sql",
+@@ -25,14 +25,14 @@
+     ],
+     "gate": [
+       "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+-      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:35"
++      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41"
+     ],
+     "states": [
+       "hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)",
+       "empty: a caller with no rows (count 0, lots [])",
+-      "unauthorized: src/app/api/parcels/tracked/route.ts:35",
+-      "rate_limited: src/app/api/parcels/tracked/route.ts:47",
+-      "error: src/app/api/parcels/tracked/route.ts:72"
++      "unauthorized: src/app/api/parcels/tracked/route.ts:41",
++      "rate_limited: src/app/api/parcels/tracked/route.ts:53",
++      "error: src/app/api/parcels/tracked/route.ts:84"
+     ],
+     "emits": [
+       "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -70,7 +70,7 @@
+     "answer": "app_outputs",
+     "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
+     "evidence": [
+-      "src/lib/parcels/tracked.ts:55-70",
++      "src/lib/parcels/tracked.ts:74-89",
+       "src/lib/report-projection/read-stored.ts:60-73",
+       "src/lib/entitlements/index.ts:622",
+       "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
+@@ -88,6 +88,7 @@
+       "maxBuild",
+       "maxCoaBuild",
+       "nearbyCoa",
++      "favourite",
+       "status",
+       "date",
+       "count",
+@@ -224,7 +225,7 @@
+     "answer": "server_only",
+     "why": "A CONTRACT holds no client state: every value is resolved per request on the server.",
+     "evidence": [
+-      "src/app/api/parcels/tracked/route.ts:64 (GET export)"
++      "src/app/api/parcels/tracked/route.ts:76 (GET export)"
+     ],
+     "fields": []
+   },
+@@ -242,9 +243,9 @@
+       "why": "classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.",
+       "evidence": [
+         "src/lib/auth/route-guard.ts:127",
+-        "src/app/api/parcels/tracked/route.ts:34 (FIRST await)",
+-        "src/app/api/parcels/tracked/route.ts:35 (401)",
+-        "src/app/api/parcels/tracked/route.ts:41 (403)"
++        "src/app/api/parcels/tracked/route.ts:40 (FIRST await)",
++        "src/app/api/parcels/tracked/route.ts:41 (401)",
++        "src/app/api/parcels/tracked/route.ts:47 (403)"
+       ]
+     },
+     "rls_class": {
+@@ -269,7 +270,7 @@
+     },
+     "flag": "none",
+     "permission": "none",
+-    "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:43-44); a bucket of its own, never parcels-entitlement"
++    "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:49); a bucket of its own, never parcels-entitlement"
+   },
+   "render": {
+     "targets": [
+@@ -286,7 +287,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
++      "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
+     },
+     {
+       "id": "contract_parcels_tracked__error_envelope",
+@@ -350,27 +351,27 @@
+     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
+     "evidence": [
+       "src/lib/api/with-api-envelope.ts:27-52",
+-      "src/app/api/parcels/tracked/route.ts:35",
+       "src/app/api/parcels/tracked/route.ts:41",
+       "src/app/api/parcels/tracked/route.ts:47",
+-      "src/app/api/parcels/tracked/route.ts:72"
++      "src/app/api/parcels/tracked/route.ts:53",
++      "src/app/api/parcels/tracked/route.ts:84"
+     ],
+     "classes": [
+       {
+         "class": "401",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:35 (code UNAUTHORIZED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:41 (code UNAUTHORIZED)"
+       },
+       {
+         "class": "403",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:41 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:47 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
+       },
+       {
+         "class": "429",
+-        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:47 (code RATE_LIMITED)"
++        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:53 (code RATE_LIMITED)"
+       },
+       {
+         "class": "500",
+-        "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:72 (code INTERNAL_ERROR)"
++        "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:84 (code INTERNAL_ERROR)"
+       }
+     ]
+   },
+@@ -404,7 +405,7 @@
+     "answer": "logic_variables",
+     "why": "One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500.",
+     "evidence": [
+-      "src/app/api/parcels/tracked/route.ts:43",
++      "src/app/api/parcels/tracked/route.ts:49",
+       "scripts/seeds/logic_variables.json parcel_entitlement_read_per_min"
+     ],
+     "logic_variables": [
+@@ -452,7 +453,7 @@
+     }
+   ],
+   "interpretation": "none",
+-  "notes": "MF-51 (task-269, McApp card 3, \"saving a lot\"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and \"Your favourite\" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot).",
++  "notes": "MF-51 (task-269, McApp card 3, \"saving a lot\"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and \"Your favourite\" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the heart is built (MF-106; the write is contract_parcels_tracked_favourite) and the list sends favourite_scenario_key as favourite.",
+   "x-draft": {
+     "shard": "contracts",
+     "files": [
+diff --git a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee5ece7b570c68bd93af3b295db88770c449c20a
+--- /dev/null
++++ b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json
+@@ -0,0 +1,369 @@
++{
++  "kind": "CONTRACT",
++  "status": "exists",
++  "docs": {
++    "purpose": "Sets or clears the signed-in MaxBLD user's favourite option on a lot they track: the heart on an option of the report (top right of the option card, RR-0652), which the Tracked Lots row then shows as Your favourite.",
++    "data_story": "It updates the caller's own `user_tracked_lots` row for the lot, setting `favourite_scenario_key` (migration 335) to the page option id (o1 to o8) or to null, with one UPDATE ... RETURNING keyed by the session uid and the parcel id; no row returned means the caller does not track the lot and the answer is 404 (the heart is drawn on a saved lot only). A same-value write returns the row and answers 200. The option must be one of the server's closed list (every option section of the page table, src/lib/parcels/tracked.ts:56 FAVOURITE_OPTIONS); any other value is 400. Nothing else is read or written: no report, no record, never usage_events. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9).",
++    "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is its own .strict() TrackedFavouriteBodySchema { parcel_id, favourite } (src/app/api/parcels/tracked/types.ts); the response is the .strict() TrackedFavouriteResponseSchema { parcel_id, favourite } in the ok() envelope. The favourite is the caller's own Class B data and never enters the shared page response or the stored record. The report meter is never touched. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9)."
++  },
++  "evidence": {
++    "files": [
++      "src/app/api/parcels/tracked/route.ts:1",
++      "src/app/api/parcels/tracked/types.ts:1",
++      "src/lib/parcels/tracked.ts:1"
++    ],
++    "contracts": [
++      "src/app/api/parcels/tracked/route.ts:138 (PATCH export)",
++      "src/lib/api/with-api-envelope.ts:27-52"
++    ],
++    "tables": [
++      "src/lib/parcels/tracked.ts:94 (FAVOURITE_SQL)",
++      "src/lib/parcels/tracked.ts:261-266 (setFavourite)",
++      "migrations/335_user_tracked_lots.sql"
++    ],
++    "gate": [
++      "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
++      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41"
++    ],
++    "states": [
++      "hit: src/app/api/parcels/tracked/route.ts:153",
++      "unauthorized: src/app/api/parcels/tracked/route.ts:41",
++      "error: src/app/api/parcels/tracked/route.ts:155"
++    ],
++    "emits": [
++      "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb PATCH, outcome set, cleared, not_found or bad_request, duration_ms); no Sentry breadcrumb, no analytics capture and no ledger INSERT"
++    ]
++  },
++  "identity": {
++    "id": "contract_parcels_tracked_favourite",
++    "route": "/api/parcels/tracked",
++    "archetype": "MUTATION",
++    "platforms": [
++      "mobile"
++    ],
++    "owns": {
++      "components": []
++    },
++    "owner": "Cross-Domain (CLAUDE.md §Domain Rules: an API route consumed by the Expo app)",
++    "spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++    "spec_refs": [
++      "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)",
++      "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route)",
++      "docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39",
++      "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-63 (the favourite heart)"
++    ],
++    "spec_version": "0-draft",
++    "versioning": {
++      "answer": "additive_only",
++      "why": "Its consumer is the installed Expo app, which does not redeploy with the server, so a removed or retyped field would break shipped clients; the client parse is strict, so an added key ships in step with a client release.",
++      "evidence": [
++        "src/app/api/parcels/tracked/types.ts:1",
++        "mobile/app.json:5"
++      ]
++    },
++    "ref": "C-074"
++  },
++  "inputs": {
++    "answer": "app_outputs",
++    "why": "It writes the caller's own user_tracked_lots row; it reads nothing else (the closed option list is the page table in code).",
++    "evidence": [
++      "src/lib/parcels/tracked.ts:94",
++      "src/lib/parcels/tracked.ts:261-266"
++    ],
++    "contract_ref": [],
++    "query_key": [],
++    "field_whitelist": [
++      "parcel_id",
++      "favourite"
++    ],
++    "tables": []
++  },
++  "outputs": {
++    "answer": "direct_db",
++    "why": "One UPDATE ... RETURNING of the caller's (user_id, parcel_id) row, column favourite_scenario_key only; never a report, never a record, never usage_events.",
++    "evidence": [
++      "src/lib/parcels/tracked.ts:94",
++      "src/lib/parcels/tracked.ts:261-266"
++    ],
++    "contract_ref": [],
++    "tables": [
++      {
++        "table": "user_tracked_lots",
++        "columns": [
++          "favourite_scenario_key"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++        "evidence": [
++          "src/lib/parcels/tracked.ts:94",
++          "src/lib/parcels/tracked.ts:261-266",
++          "migrations/335_user_tracked_lots.sql"
++        ]
++      }
++    ]
++  },
++  "state": {
++    "answer": "server_only",
++    "why": "A CONTRACT holds no client state.",
++    "evidence": [
++      "src/app/api/parcels/tracked/route.ts:1"
++    ],
++    "fields": []
++  },
++  "staleness": {
++    "answer": "live",
++    "why": "One statement against the base table per request.",
++    "evidence": [
++      "src/lib/parcels/tracked.ts:94"
++    ],
++    "offline": "blocked"
++  },
++  "guards": {
++    "session": {
++      "answer": "authenticated",
++      "why": "classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.",
++      "evidence": [
++        "src/lib/auth/route-guard.ts:127",
++        "src/app/api/parcels/tracked/route.ts:40 (FIRST await)",
++        "src/app/api/parcels/tracked/route.ts:41 (401)",
++        "src/app/api/parcels/tracked/route.ts:47 (403)"
++      ]
++    },
++    "rls_class": {
++      "answer": "B",
++      "why": "user_tracked_lots is Class B (RLS on, no policy; Spec 114 §2, the parcel_user_inputs precedent of migration 305): the route reads and writes through the owner connection and every statement is bound to the session uid.",
++      "evidence": [
++        "migrations/335_user_tracked_lots.sql",
++        "supabase/tests/rls_class_b.test.sql (user_tracked_lots: zero rows for authenticated, no policy)",
++        "docs/specs/00-architecture/114_rls_policy_catalog.md §2"
++      ]
++    },
++    "disclosure": "none",
++    "entitlement": {
++      "product": "parcel_tool",
++      "statuses": [
++        "trial",
++        "active",
++        "past_due",
++        "admin_managed"
++      ],
++      "on_missing": "403"
++    },
++    "flag": "none",
++    "permission": "none",
++    "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:49); the same bucket as the other verbs of the route, never parcels-entitlement"
++  },
++  "render": {
++    "targets": [
++      "screen"
++    ],
++    "projection": "none",
++    "breakpoints": "none",
++    "export": "none"
++  },
++  "checks": [
++    {
++      "id": "contract_parcels_tracked_favourite__auth_class_parity",
++      "kind": "auth_class_parity",
++      "severity": "FAIL",
++      "blocking": true,
++      "when": "pre",
++      "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (MF-106)."
++    },
++    {
++      "id": "contract_parcels_tracked_favourite__error_envelope",
++      "kind": "error_state",
++      "severity": "FAIL",
++      "blocking": false,
++      "when": "post",
++      "why": "Every declared error class returns the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4 (withApiEnvelope + the shared error-mapping helpers); a 500 carries no raw error text (parcel-routes.security.test.ts)."
++    },
++    {
++      "id": "contract_parcels_tracked_favourite__owner_only",
++      "kind": "auth_class_parity",
++      "severity": "FAIL",
++      "blocking": true,
++      "when": "pre",
++      "why": "The UPDATE binds user_id = $1 to the session uid and parcel_id = $2: only the caller's own row can change, and a lot the caller does not track is 404 with no write (parcels-tracked.infra.test.ts H; user-tracked-lots.db.test.ts (f))."
++    },
++    {
++      "id": "contract_parcels_tracked_favourite__closed_option_list",
++      "kind": "contract_parse",
++      "severity": "FAIL",
++      "blocking": true,
++      "when": "pre",
++      "why": "The favourite is an option section id of the page table (FAVOURITE_OPTIONS) or null; any other value, an extra key or a missing field is 400 before any write (parcels-tracked.infra.test.ts H; parcel-routes.security.test.ts)."
++    }
++  ],
++  "invariants": "none",
++  "plausibility": "none",
++  "states": [
++    {
++      "name": "hit",
++      "golden": "none"
++    },
++    {
++      "name": "unauthorized",
++      "golden": "none"
++    },
++    {
++      "name": "rate_limited",
++      "golden": "none"
++    },
++    {
++      "name": "error",
++      "golden": "none"
++    }
++  ],
++  "errors": {
++    "answer": "envelope",
++    "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
++    "evidence": [
++      "src/lib/api/with-api-envelope.ts:27-52",
++      "src/app/api/parcels/tracked/route.ts:41",
++      "src/app/api/parcels/tracked/route.ts:47",
++      "src/app/api/parcels/tracked/route.ts:53",
++      "src/app/api/parcels/tracked/route.ts:155"
++    ],
++    "classes": [
++      {
++        "class": "401",
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:41 (code UNAUTHORIZED)"
++      },
++      {
++        "class": "403",
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:47 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
++      },
++      {
++        "class": "400",
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/parcels/tracked/route.ts:63 (INVALID_JSON), src/app/api/parcels/tracked/route.ts:132 (the strict body { parcel_id, favourite }) and src/app/api/parcels/tracked/route.ts:134 (INVALID_OPTION: not an option of the report)"
++      },
++      {
++        "class": "404",
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:71 — src/app/api/parcels/tracked/route.ts:150 (code NOT_FOUND: the caller does not track the lot)"
++      },
++      {
++        "class": "429",
++        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:53 (code RATE_LIMITED)"
++      },
++      {
++        "class": "500",
++        "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:155 (code INTERNAL_ERROR)"
++      }
++    ]
++  },
++  "emits": {
++    "answer": "none",
++    "why": "A write of one column with no analytics, breadcrumb or ledger write; one log line per call.",
++    "evidence": [
++      "src/app/api/parcels/tracked/route.ts — read in full"
++    ],
++    "analytics": [],
++    "ledger_events": [],
++    "breadcrumbs": []
++  },
++  "offers": {
++    "answer": "none",
++    "why": "A data route renders no sponsored content.",
++    "evidence": [
++      "src/app/api/parcels/tracked/route.ts — read in full"
++    ]
++  },
++  "metering": {
++    "answer": "none",
++    "product": "parcel_tool",
++    "why": "Setting or clearing a favourite is not a report and is never counted (parcel-routes.security.test.ts: the PATCH leaves usage_events unchanged; parcels-tracked.infra.test.ts H).",
++    "evidence": [
++      "src/tests/parcel-routes.security.test.ts (task-269 T3)"
++    ]
++  },
++  "config": {
++    "answer": "logic_variables",
++    "why": "One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500.",
++    "evidence": [
++      "src/app/api/parcels/tracked/route.ts:49",
++      "scripts/seeds/logic_variables.json parcel_entitlement_read_per_min"
++    ],
++    "logic_variables": [
++      {
++        "name": "parcel_entitlement_read_per_min",
++        "min": 1,
++        "max": 300,
++        "on_invalid": "fail",
++        "why": "readSearchSettings (src/lib/admin/parcel-lookup.ts) reads it with the other search settings in one read; a missing row, a value that is not a whole number or one outside min and max throws and the route answers the generic 500."
++      }
++    ],
++    "retired": []
++  },
++  "sharing": {
++    "answer": "sole",
++    "why": "The heart on an option of the report page (mobile_parcel_detail), drawn from the Tracked Lots list (the favourite comes back in GET /api/parcels/tracked); the phone binding lands in the next commit of task-484.",
++    "evidence": [
++      "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-63"
++    ],
++    "surfaces": [
++      "mobile_parcel_detail"
++    ]
++  },
++  "a11y": {
++    "touch_target_min_px": "UNRESEARCHED",
++    "labels": "none",
++    "dark_mode": "none",
++    "reduced_motion": "none",
++    "i18n": "none",
++    "safe_area": "none"
++  },
++  "deviations": [
++    {
++      "from": "Spec 126 R-01 / Spec 116 §5 OD5 amendment: a parcel_tool surface is gated on the parcel_tool entitlement",
++      "why": "The route admits the transitional lead_gen status through the one parcel-tool gate (parcelToolAccess, src/lib/parcels/tool-gate.ts), as the lookup and lot-size routes do; a lead_gen-only user is served unmetered. Removed by MF-50 with the lookup arm.",
++      "adjudicated_by": "operator 2026-11-11, MF-45 D-4 (a) (\"all five a\"; record ~/Buildo-scratch/mcfrontend/MF-45/DECISIONS.md); queue row MF-45 (the transitional OR, removed by MF-50)",
++      "date": "2026-11-11"
++    }
++  ],
++  "limitations": [
++    {
++      "what": "a11y.touch_target_min_px has no legal answer for a CONTRACT",
++      "measured": "The schema allows only UNRESEARCHED or an integer >= 44; a JSON endpoint has no touch target and the vocabulary has no \"n/a\". Left UNRESEARCHED and escalated per Spec 128 §4 rather than invented (the contract_parcels_lookup precedent).",
++      "check_id": "contract_parcels_tracked_favourite__auth_class_parity"
++    }
++  ],
++  "interpretation": "none",
++  "notes": "MF-106 (task-484, McReport card 1; MF-55 joins for the heart). RR-0641 (the heart on the option the user likes best), RR-0652 (top right of the option, not on the main image), RR-0661 A1 (approved, built like Track this lot), RR-0662 item 1 (waits for the server, no offline queue). The hearted option is not moved to the top on this card (RR-0661 Q1). Built 2026-12-01.",
++  "x-draft": {
++    "shard": "contracts",
++    "files": [
++      "src/app/api/parcels/tracked/route.ts",
++      "src/app/api/parcels/tracked/types.ts",
++      "src/lib/parcels/tracked.ts"
++    ],
++    "loc": 0,
++    "methods": [
++      "PATCH"
++    ],
++    "consumers": [
++      "mobile_parcel_detail"
++    ],
++    "writes_audit_row": false,
++    "consumers_verified": [],
++    "auth_class_executed": "authenticated",
++    "locking_tests": [
++      "src/tests/parcels-tracked.infra.test.ts",
++      "src/tests/parcel-routes.security.test.ts",
++      "src/tests/db/user-tracked-lots.db.test.ts"
++    ]
++  },
++  "programme": {
++    "scope": "parcel_product",
++    "phase": "B2",
++    "feature": "F17",
++    "build_order": 1172,
++    "why": "The heart: the caller's favourite option on a tracked lot.",
++    "leakage": "none",
++    "product_questions": "none",
++    "review": {
++      "status": "unreviewed"
++    }
++  }
++}
+diff --git a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+index 08da32b409447b067e567f02343c068607448a7a..0fb25db4385199d27977e3cf1ef1eef2b2580ff4 100644
+--- a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
++++ b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+@@ -10,9 +10,15 @@
+   "tracked.max_coa": "Max CoA build {v}",
+   "tracked.not_evaluated": "Not yet evaluated",
+   "tracked.largest": "Largest option: {v}",
++  "tracked.favourite": "Your favourite: {v}",
+   "tracked.option_name_o1": "Detached House (Pitched Roof)",
+   "tracked.option_name_o2": "Detached House (Flat Roof)",
+   "tracked.option_name_o3": "Houseplex ({n} Units)",
++  "tracked.option_name_o4": "House with a Secondary Suite",
++  "tracked.option_name_o5": "Garden Suite + Detached house",
++  "tracked.option_name_o6": "Laneway Suite",
++  "tracked.option_name_o7": "Renovation (Expand Envelope)",
++  "tracked.option_name_o8": "Houseplex (6 Units)",
+   "tracked.nearby_label": "Latest nearby CoA approval",
+   "tracked.nearby_found": "{address} · {date}",
+   "tracked.nearby_none": "None on record",
+diff --git a/scripts/surfaces/report-page-capture.ts b/scripts/surfaces/report-page-capture.ts
+index 180ca607eecf328d0352ad539c9e356978ccc2ba..f26462433fb4dbf8e5ebee800788b93f667ab1c6 100644
+--- a/scripts/surfaces/report-page-capture.ts
++++ b/scripts/surfaces/report-page-capture.ts
+@@ -95,13 +95,17 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
+   };
+   const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
+   const out: Json[] = [];
++  // task-484 (MF-106): the page table now has all eight option sections (o4 to o8 draw only their frame), so a cloned option whose id is a built
++  // section takes that section's place; one whose id is not built still follows the last option. Every landing word and value is kept.
++  const cloneOf = (id: string): (typeof options)[number] | undefined => options.find((o) => o.id === id && o.from !== undefined);
+   for (const x of src) {
+     const id = String(x.id);
+     if (drop.has(id)) { used.add(`drop.${id}`); continue; }
+-    if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
++    if (x.kind === 'option' && cloneOf(id)) out.push(clone(cloneOf(id)!));
++    else if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
+     else if (named[id] !== undefined) out.push(filled(x, named[id], {}, used, false));
+     else out.push(x);
+-    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined).map(clone));
++    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined && !byId.has(o.id)).map(clone));
+   }
+   // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
+   const opts = out.filter((x) => x.kind === 'option');
+diff --git a/src/app/api/parcels/tracked/route.ts b/src/app/api/parcels/tracked/route.ts
+index ed31937e3f420e0696c4f0677292af822a1d55b0..060be9d0290f3808f4aa211bc374505173ead6c7 100644
+--- a/src/app/api/parcels/tracked/route.ts
++++ b/src/app/api/parcels/tracked/route.ts
+@@ -10,6 +10,10 @@
+ // ST.P1 (task-265, trigger 2): after a POST adds or finds the row, storeTrackedRecord makes the lot's record current, only for a lot already counted in the
+ //   caller's report window while the live switch is on (src/lib/parcels/tracked.ts); a failed store is logged and the POST still answers.
+ // POST and DELETE never touch the report meter. POST twice is one row; POST of an unknown lot is 404; DELETE of an absent row is 200.
++// PATCH (MF-106, task-484 commit 4, fold 9; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1): the heart. The same steps 1 to 3, then the strict body
++//   { parcel_id, favourite } (TrackedFavouriteBodySchema), the option checked against the server's closed list FAVOURITE_OPTIONS (every option section
++//   of the page table; 400 otherwise), then setFavourite: one UPDATE ... RETURNING scoped by the session uid; 404 when the caller does not track the
++//   lot; 200 { parcel_id, favourite }. It never meters and computes nothing.
+ // Each handler sits in one try-catch that answers 500 without the raw error text (internalError logs it); one logInfo per call with uid, verb,
+ // outcome and duration_ms (never a lot list).
+ import type { NextRequest, NextResponse } from 'next/server';
+@@ -22,13 +26,13 @@ import { badRequestZod, forbiddenSubscription, internalError, notFound, rateLimi
+ import { readSearchSettings } from '@/lib/admin/parcel-lookup';
+ import { logInfo } from '@/lib/logger';
+ import { parcelToolAccess, type ParcelToolAccess } from '@/lib/parcels/tool-gate';
+-import { addTrackedLot, listTrackedLots, removeTrackedLot, storeTrackedRecord } from '@/lib/parcels/tracked';
+-import { TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
++import { addTrackedLot, FAVOURITE_OPTIONS, listTrackedLots, removeTrackedLot, setFavourite, storeTrackedRecord } from '@/lib/parcels/tracked';
++import { TrackedFavouriteBodySchema, TrackedFavouriteResponseSchema, TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
+ 
+ const TAG = '[api/parcels-tracked]';
+ const RATE_WINDOW_SEC = 60; // "a minute"; the count is the setting parcel_entitlement_read_per_min
+ 
+-type Verb = 'GET' | 'POST' | 'DELETE';
++type Verb = 'GET' | 'POST' | 'DELETE' | 'PATCH';
+ type Gate = { ok: true; uid: string; access: ParcelToolAccess; done: (outcome: string, extra?: Record<string, unknown>) => void } | { ok: false; res: NextResponse };
+ 
+ /** Steps 1 to 3, in order. */
+@@ -51,14 +55,20 @@ async function gate(request: NextRequest, verb: Verb): Promise<Gate> {
+   return { ok: true, uid: ctx.uid, access, done };
+ }
+ 
+-/** The strict body { parcel_id }. */
+-async function parcelIdOf(request: NextRequest): Promise<{ ok: true; parcelId: string } | { ok: false; res: NextResponse }> {
+-  let raw: unknown;
++/** The request body as JSON, or the 400 answer. */
++async function jsonOf(request: NextRequest): Promise<{ ok: true; raw: unknown } | { ok: false; res: NextResponse }> {
+   try {
+-    raw = await request.json();
++    return { ok: true, raw: await request.json() };
+   } catch {
+     return { ok: false, res: err('INVALID_JSON', 'Request body is not valid JSON', 400) };
+   }
++}
++
++/** The strict body { parcel_id }. */
++async function parcelIdOf(request: NextRequest): Promise<{ ok: true; parcelId: string } | { ok: false; res: NextResponse }> {
++  const body = await jsonOf(request);
++  if (!body.ok) return body;
++  const raw = body.raw;
+   const parsed = TrackedLotBodySchema.safeParse(raw);
+   return parsed.success ? { ok: true, parcelId: parsed.data.parcel_id } : { ok: false, res: badRequestZod(parsed.error) };
+ }
+@@ -113,3 +123,35 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
+     return internalError(cause, { route: 'DELETE /api/parcels/tracked' });
+   }
+ });
++
++/** MF-106: the strict body { parcel_id, favourite }, the favourite an option of the closed list or null. */
++async function favouriteOf(request: NextRequest): Promise<{ ok: true; parcelId: string; favourite: string | null } | { ok: false; res: NextResponse }> {
++  const body = await jsonOf(request);
++  if (!body.ok) return body;
++  const parsed = TrackedFavouriteBodySchema.safeParse(body.raw);
++  if (!parsed.success) return { ok: false, res: badRequestZod(parsed.error) };
++  const { parcel_id, favourite } = parsed.data;
++  if (favourite !== null && !FAVOURITE_OPTIONS.includes(favourite)) return { ok: false, res: err('INVALID_OPTION', 'favourite is not an option of the report', 400) };
++  return { ok: true, parcelId: parcel_id, favourite };
++}
++
++export const PATCH = withApiEnvelope(async function PATCH(request: NextRequest) {
++  try {
++    const g = await gate(request, 'PATCH');
++    if (!g.ok) return g.res;
++    const body = await favouriteOf(request);
++    if (!body.ok) {
++      g.done('bad_request');
++      return body.res;
++    }
++    const outcome = await setFavourite(pool, g.uid, body.parcelId, body.favourite);
++    if (outcome === 'not_found') {
++      g.done(outcome);
++      return notFound('Lot not tracked');
++    }
++    g.done(outcome.favourite === null ? 'cleared' : 'set');
++    return ok(TrackedFavouriteResponseSchema.parse({ parcel_id: outcome.parcelId, favourite: outcome.favourite }));
++  } catch (cause) {
++    return internalError(cause, { route: 'PATCH /api/parcels/tracked' });
++  }
++});
+diff --git a/src/app/api/parcels/tracked/types.ts b/src/app/api/parcels/tracked/types.ts
+index ebdd399029034c7e3f3a279516da4de22875ddd1..7af4dbcfac3a53a1c013d9351de5964011a64be0 100644
+--- a/src/app/api/parcels/tracked/types.ts
++++ b/src/app/api/parcels/tracked/types.ts
+@@ -3,6 +3,10 @@
+ // MF-51 (task-269, PLAN-269-v6 S2) · request and response contract of GET, POST and DELETE /api/parcels/tracked (the sibling-route pattern of
+ // /api/parcels/lot-size/types.ts). The bodies are .strict(): the parcel id only (no jurisdiction, no scenario key, no user id from a client).
+ // The response is an explicit whitelist: no legacy size column (fe.38, EI-D1) and no key of the admin lineage ever leaves the server.
++// MF-106 (task-484 commit 4, fold 9): PATCH, the heart. Its body is its own .strict() TrackedFavouriteBodySchema { parcel_id, favourite } (the option
++// id or null; checked against the server's closed list in the route); TrackedLotBodySchema is unchanged. Its 200 body is { parcel_id, favourite }.
++// Each listed lot gains `favourite` (optional in the type, so a lot without it still parses; the server always sends it). A row may now carry an
++// option id with no size: the caller's favourite with no stored size (fold 8), never any other option.
+ import { z } from 'zod';
+ 
+ /** parcels.parcel_id is VARCHAR(20) (migration 011). */
+@@ -11,6 +15,15 @@ const PARCEL_ID_MAX = 20;
+ export const TrackedLotBodySchema = z.object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX) }).strict();
+ export type TrackedLotBody = z.infer<typeof TrackedLotBodySchema>;
+ 
++/** The longest page option id the body accepts (the ids are o1 to o8; the closed list is checked in the route). */
++const OPTION_ID_MAX = 16;
++export const TrackedFavouriteBodySchema = z
++  .object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX), favourite: z.string().min(1).max(OPTION_ID_MAX).nullable() })
++  .strict();
++export type TrackedFavouriteBody = z.infer<typeof TrackedFavouriteBodySchema>;
++export const TrackedFavouriteResponseSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
++export type TrackedFavouriteResponse = z.infer<typeof TrackedFavouriteResponseSchema>;
++
+ export const NearbyCoaSchema = z
+   .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
+   .strict();
+@@ -23,9 +36,11 @@ export const TrackedLotSchema = z
+     maxBuild: z.string().min(1).nullable(),
+     maxCoaBuild: z.null(),
+     nearbyCoa: NearbyCoaSchema,
++    favourite: z.string().min(1).nullable().optional(),
+   })
+   .strict()
+-  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
++  .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
++  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
+   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+ export const TrackedListResponseSchema = z
+   .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index 1d8fa8e74246d978c18acde9b56ec25ce307868c..ef9fecd6f4896a683e41d903b9788adf9809b50b 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -7,19 +7,45 @@
+ // (`details: collapsed`) or open without them (`expanded`). Every text is a part's text as built on the server; a pending part shows the ruled
+ // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
+ // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
++// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
++// `favourite` to the server action the mount passes; the option id, or empty on the favourite to clear it). No prop: nothing drawn (admin preview and the
++// landing stay as they are; the live web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the
++// phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
+ import Link from 'next/link';
+-import type { ReactElement } from 'react';
++import { Fragment, type ReactElement } from 'react';
+ import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
+ import { ReportPageToggles } from './ReportPageToggles';
+ import { Picture } from './ReportView';
+ import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
+ 
+ type Part = PagePart | undefined;
++/** MF-106: the host's heart (the caller's favourite option id or null, the server action, the two names with {label}). */
++export type ReportHeart = { favourite: string | null; action: (form: FormData) => void | Promise<void>; mark: string; marked: string };
++const HEART_PATH = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
++const Heart = ({ s, heart }: { s: PageSection; heart: ReportHeart }): ReactElement => {
++  const on = heart.favourite === s.id;
++  const name = (on ? heart.marked : heart.mark).replace('{label}', one(s, 'label')?.text ?? '');
++  return (
++    <form action={heart.action} className="flex justify-end">
++      <input hidden readOnly name="favourite" value={on ? '' : s.id} />
++      <button type="submit" data-heart={s.id} aria-pressed={on} aria-label={name} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-report-button-border bg-report-button text-report-muted aria-pressed:text-report-amber-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-ink">
++        <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-[22px] stroke-current ${on ? 'fill-current' : 'fill-none'}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={HEART_PATH} /></svg>
++      </button>
++    </form>
++  );
++};
+ // Important (trailing !): in Tailwind 4 the stylesheet order, not the class order, decides, so the slot's own type would otherwise win (design seat fold 1).
+ const PENDING = 'text-[14px]/[20px]! font-normal! text-report-quiet! normal-case! tracking-normal!';
+ const all = (s: PageSection, role: string): PagePart[] => s.parts.filter((p) => p.role === role);
+ const one = (s: PageSection, role: string): Part => s.parts.find((p) => p.role === role);
+ const pending = (p: Part): boolean => p?.kind === 'pending';
++// task-484 (MF-106): one element drawn from several parts (the address: number, street, city; Frontage × depth: frontage, "×", depth) is one line of
++// those parts in table order, joined with nothing of its own (the spaces, the comma and the "×" are page texts). The parts of one About this lot row
++// are the value parts whose brief is the row label's element id or a sub-id of it (F3 -> F3.1, F3.2, F3.3).
++const ofRow = (label: PagePart) => (v: PagePart): boolean => v.brief === label.brief || v.brief.startsWith(`${label.brief}.`);
++const Line = ({ ps }: { ps: PagePart[] }): ReactElement => (
++  <>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>
++);
+ 
+ const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string; as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'dt' | 'dd' | 'li'; id?: string }): ReactElement | null => {
+   if (!p) return null;
+@@ -84,7 +110,7 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
+   </dialog>
+ );
+ 
+-const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
++const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
+   <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
+     <Badge p={one(s, `${pre}.badge`)} />
+     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
+@@ -160,12 +186,13 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
+   );
+ };
+ 
+-const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean }): ReactElement => {
++const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
+   const id = (x: string): string => `${s.id}-${x}`;
+   const how = one(s, 'bigger.how');
+   return (
+     <article id={s.id} data-section="option" data-scenario={s.scenario} aria-labelledby={id('t')} className="grid gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-3 shadow-report-card">
+       <div className="grid gap-3 pb-[14px]">
++        {heart ? <Heart s={s} heart={heart} /> : null}
+         {/* MF-38 follow-up (operator 2026-11-11): the option's one image is the reused ReportView figure filling this box; with no signed URL yet
+             (MF-44 / MF-22) nothing is drawn in it: no figure, no caption (the ruled empty state). */}
+         <div data-picture className="relative h-60 overflow-hidden rounded-[14px] bg-[linear-gradient(0deg,var(--color-report-line)_0_20%,var(--color-report-sky)_20%)]">
+@@ -180,22 +207,25 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
+         <LotView s={s} />
+         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
+         <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
+-          <Tile s={s} pre="size" panelId={id('size')} open={open} sheet={sheet} />
+-          <Tile s={s} pre="cost" panelId={id('cost')} open={open} sheet={sheet} />
++          {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
++          <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
++          <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
+           {one(s, 'unit.value') ? <Tile s={s} pre="unit" open={open} wide /> : null}
+         </div>
+         {sheet ? (
+           <>
+-            <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail>
+-            <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail>
++            {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
++            {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
+           </>
+         ) : (
+           <>
+-            <SizePanel s={s} id={id('size')} open={open} />
+-            <CostPanel s={s} id={id('cost')} open={open} />
++            {one(s, 'size.button') ? <SizePanel s={s} id={id('size')} open={open} /> : null}
++            {one(s, 'cost.button') ? <CostPanel s={s} id={id('cost')} open={open} /> : null}
+           </>
+         )}
+       </div>
++      {/* task-484: the variances block belongs to an option card that carries it (Options 1 to 3 today). */}
++      {one(s, 'var_label') ? (
+       <div className="grid gap-5 border-t border-report-outer-border px-[2px] pb-[2px] pt-4">
+         <T p={one(s, 'var_label')} as="div" className="mb-1 text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
+         <QA labelId={id('q')}>
+@@ -226,6 +256,7 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
+           </QA>
+         ) : null}
+       </div>
++      ) : null}
+     </article>
+   );
+ };
+@@ -268,12 +299,12 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
+   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
+ };
+ 
+-const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText }): ReactElement | null => {
++const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
+   switch (s.kind) {
+     case 'title':
+       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
+     case 'address':
+-      return <div data-section="address" className="-mt-4"><T p={one(s, 'address')} as="div" className="text-[18px]/[24px] font-semibold" /></div>;
++      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
+     case 'summary': {
+       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
+       const ids = [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
+@@ -300,7 +331,7 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
+       );
+     }
+     case 'option':
+-      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} />;
++      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
+     case 'lot_size':
+       return (
+         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
+@@ -342,10 +373,10 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
+         <section data-section="lot_facts" aria-labelledby="report-lot">
+           <H2 p={one(s, 'heading')} id="report-lot" />
+           <div className="rounded-[14px] bg-report-card px-6 py-1">
+-            {ls.map((l, i) => (
++            {ls.map((l) => (
+               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
+                 <T p={l} className="text-report-muted" />
+-                <T p={vs[i]} className="text-right font-semibold" />
++                <span className="text-right font-semibold"><Line ps={vs.filter(ofRow(l))} /></span>
+               </div>
+             ))}
+           </div>
+@@ -402,14 +433,14 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
+   }
+ };
+ 
+-export function ReportPage({ view, footer }: { view: PageView; footer: FooterText }): ReactElement {
++export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
+   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
+   const open = view.layout.details === 'expanded';
+   const sheet = view.layout.details_view === 'sheet' && !open; // MF-83 (FE-43): the layout row decides; an expanded row prints every panel open
+   return (
+     <ReportPageToggles>
+       <div data-report-page data-target={view.target} data-details={view.layout.details} className="mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink">
+-        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} />)}
++        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
+       </div>
+     </ReportPageToggles>
+   );
+diff --git a/src/components/surfaces/web/sampleScene.ts b/src/components/surfaces/web/sampleScene.ts
+index 3f555a6edc7d4fceb7c870363c6dba292ccce4fc..0155a9f02dc2d738c516b330c219c47874dad120 100644
+--- a/src/components/surfaces/web/sampleScene.ts
++++ b/src/components/surfaces/web/sampleScene.ts
+@@ -54,7 +54,7 @@ export function sceneCoverOf(view: PageView | undefined): SceneCover {
+     return { id, n: i + 1, label: at('item.label'), name: at('item.title'), max: at('item.max'), value: at('item.value'), unit: at('item.unit') };
+   });
+   const title = textOf('title', 'title'), sp = title.lastIndexOf(' ');
+-  return { titleHead: title.slice(0, sp + 1), titleLast: title.slice(sp + 1), address: textOf('address', 'address'), heading: textOf('summary', 'heading'), cells };
++  return { titleHead: title.slice(0, sp + 1), titleLast: title.slice(sp + 1), address: (sec('address')?.parts ?? []).filter((p) => p.role === 'address').map((p) => p.text).join('') /* task-484: number, space, street, city */, heading: textOf('summary', 'heading'), cells };
+ }
+ 
+ /* ---------- the artifact's scene engine (index.html :690-1335), typed ---------- */
+diff --git a/src/lib/parcels/tracked.ts b/src/lib/parcels/tracked.ts
+index 96d18384eb372fa7f58a82443a6bfdda396345f4..6f722a0448839f47e4ddb2fcb12ff160b29078e3 100644
+--- a/src/lib/parcels/tracked.ts
++++ b/src/lib/parcels/tracked.ts
+@@ -22,6 +22,13 @@
+ // report window (the list's own test; the unmetered arm as in the lookup route) and only while the live switch is on; any other lot is inserted and
+ // nothing is computed or stored, so the POST cannot be looped over lot ids to force records or compute. It never throws (a failed store is logged).
+ // Prior text: "The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now."
++// MF-106 (task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9): the heart. setFavourite writes the caller's
++// favourite_scenario_key (migration 335; the page option id, from the closed list FAVOURITE_OPTIONS = every option section of the page table) with one
++// UPDATE ... RETURNING keyed by the session uid and the lot; no row returned = the caller does not track the lot ('not_found'). It never meters.
++// The list sends each lot's favourite (null when unset or not a page option). The row's option (fold 8, RR-0539 Q-A, RR-0542): a favourite that is
++// still drawn (any option the lineage does not mark hidden) is the row's option, with its stored size when the report formatter accepts it, else its
++// id with no size (the row reads Not yet evaluated); a favourite on a later-hidden option falls back to the largest. The favourite is the caller's own
++// Class B data: it is never put into the shared page response or the stored record.
+ import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
+ import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
+ import { logError, logWarn } from '@/lib/logger';
+@@ -31,7 +38,7 @@ import { ensureLotRecord, type RecordOutcome } from '@/lib/parcels/report-record
+ import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
+ import { lotAddress } from '@/lib/parcels/what-we-checked';
+ import { formatPageRule } from '@/lib/report-projection/format';
+-import { pageBindings, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
++import { pageBindings, pageOptionIds, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
+ import { readStoredRecord } from '@/lib/report-projection/read-stored';
+ import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
+ import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+@@ -45,6 +52,9 @@ const COMPUTED = 'computed';
+ const SHOWN = 'shown';
+ /** The approved decision words, normalised (lifecycle-phase.ts), passed to the SQL as one array parameter. */
+ export const APPROVED_DECISIONS: readonly string[] = Object.freeze([...NORMALIZED_APPROVED_DECISIONS, ...NORMALIZED_FINAL_AND_BINDING_DECISIONS]);
++/** MF-106: the closed list a favourite may name: every option section id of the page table, in page order. */
++export const FAVOURITE_OPTIONS: readonly string[] = Object.freeze(pageOptionIds());
++const HIDDEN = 'hidden';
+ 
+ export interface NearbyCoa { status: 'found' | 'none' | 'not_evaluated'; address: string | null; date: string | null }
+ export interface TrackedLot {
+@@ -55,6 +65,8 @@ export interface TrackedLot {
+   maxBuild: string | null;
+   maxCoaBuild: null;
+   nearbyCoa: NearbyCoa;
++  /** MF-106: the caller's favourite option id, or null. */
++  favourite: string | null;
+ }
+ export interface TrackedList { lots: TrackedLot[]; count: number; jurisdiction: string | null }
+ 
+@@ -78,6 +90,8 @@ export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite
+ const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
+ const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
+ const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
++/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
++export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key';
+ 
+ interface ListRow {
+   parcel_id: string;
+@@ -110,8 +124,31 @@ const computedValue = (lineage: Lineage, buildingType: string, fieldId: string):
+   return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
+ };
+ 
+-/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero. */
+-export function pickRowOption(lineage: Lineage, parcelId: string): Pick {
++/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks the largest). */
++function favouritePick(lineage: Lineage, parcelId: string, favourite: string | null): Pick | null {
++  if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
++  const state = lineage.options[favourite]?.shown_as;
++  if (state === HIDDEN) return null;
++  const nameOnly: Pick = { optionId: favourite, optionUnits: null, maxBuild: null };
++  const o = OPTION_SIZES.find((x) => x.id === favourite);
++  if (!o || state !== SHOWN) return nameOnly; // an option with no stored rows (Options 5 to 8) or not evaluated: the name, no size
++  const m2 = computedValue(lineage, o.building_type, o.sizeField);
++  const text = m2 === null ? undefined : formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
++  if (!text) return nameOnly;
++  if (o.unitsField === null) return { optionId: o.id, optionUnits: null, maxBuild: text };
++  const units = computedValue(lineage, o.building_type, o.unitsField);
++  if (units === null || !Number.isInteger(units) || units <= 0) {
++    logWarn(TAG, 'favourite option has no usable unit count; row shows no size', { parcel_id: parcelId, option: o.id, units });
++    return nameOnly;
++  }
++  return { optionId: o.id, optionUnits: units, maxBuild: text };
++}
++
++/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero.
++ *  MF-106: a favourite that is still drawn wins (favouritePick); else the largest. */
++export function pickRowOption(lineage: Lineage, parcelId: string, favourite: string | null = null): Pick {
++  const fav = favouritePick(lineage, parcelId, favourite);
++  if (fav !== null) return fav;
+   let best: { o: OptionSize; m2: number; text: string } | null = null;
+   for (const o of OPTION_SIZES) {
+     if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
+@@ -139,11 +176,14 @@ const nearbyOf = (r: ListRow): NearbyCoa => {
+   return { status: 'found', address: address === '' ? null : address, date: formatDateDmyFixed(new Date(`${r.coa_date}T12:00:00Z`)) };
+ };
+ 
++/** MF-106: a stored favourite key that is a page option id, else null (a key no page option carries is never sent). */
++const favouriteOf = (key: string | null): string | null => (key !== null && FAVOURITE_OPTIONS.includes(key) ? key : null);
++
+ /** One lot's size from its stored record, or no size (a miss, a stale record, or a gated lot). */
+-async function storedSize(db: Queryable, parcelId: string, settingsSha: string): Promise<Pick> {
++async function storedSize(db: Queryable, parcelId: string, settingsSha: string, favourite: string | null): Promise<Pick> {
+   const stored = await readStoredRecord(db, parcelId, settingsSha);
+   if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
+-  return pickRowOption(stored.lineage, parcelId);
++  return pickRowOption(stored.lineage, parcelId, favourite);
+ }
+ 
+ /**
+@@ -164,15 +204,16 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
+   }
+   const lots: TrackedLot[] = [];
+   for (const r of rows) {
++    const favourite = favouriteOf(r.favourite_scenario_key);
+     let size: Pick = { ...NO_SIZE };
+     if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
+       try {
+-        size = await storedSize(db, r.parcel_id, settingsSha);
++        size = await storedSize(db, r.parcel_id, settingsSha, favourite);
+       } catch (cause) {
+         logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
+       }
+     }
+-    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r) });
++    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r), favourite });
+   }
+   return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
+ }
+@@ -211,3 +252,15 @@ export async function removeTrackedLot(db: Queryable, uid: string, parcelId: str
+   const r = await db.query(REMOVE_SQL, [uid, parcelId]);
+   return (r.rowCount ?? 0) > 0 ? 'removed' : 'absent';
+ }
++
++/**
++ * MF-106: set (an option id) or clear (null) the caller's favourite on a lot they track. One UPDATE ... RETURNING keyed by the session uid and the lot,
++ * so only the caller's own row can change; no row returned = 'not_found' (the lot is not tracked by the caller). A same-value write returns the row.
++ * The option must be in FAVOURITE_OPTIONS (the route checks it first; checked again here so no other caller can store a key outside the list).
++ */
++export async function setFavourite(db: Queryable, uid: string, parcelId: string, option: string | null): Promise<{ parcelId: string; favourite: string | null } | 'not_found'> {
++  if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);
++  const r = await db.query<{ parcel_id: string; favourite_scenario_key: string | null }>(FAVOURITE_SQL, [uid, parcelId, option]);
++  const row = r.rows[0];
++  return row ? { parcelId: row.parcel_id, favourite: row.favourite_scenario_key } : 'not_found';
++}
+
