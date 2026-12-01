@@ -32,7 +32,7 @@ import { logError } from '@/lib/logger';
 import { RECOVERY_WINDOW_S, fromRecovery } from '@/lib/auth/maxbld-recovery';
 import { TERMS_READ_SQL, TERMS_WRITE_SQL, acceptTerms, termsAccepted } from '@/lib/auth/maxbld-terms';
 import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
-import { AUTH_TEXT } from '@/lib/surfaces/maxbld-auth';
+import { AUTH_TEXT, CONFIRMED_CONTINUE_TARGET, initialAuthState, type AuthInitial } from '@/lib/surfaces/maxbld-auth';
 import { LoginForm, type LoginVariant } from '@/components/auth/LoginForm';
 import { MAXBLD_ROUTES } from '@/lib/auth/host-policy';
 
@@ -377,6 +377,66 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
     expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);
     for (const m2 of ['login', 'reset', 'set'] as const) expect([m2, h === html(m2) || html(m2).includes('mx-terms')]).toEqual([m2, false]);
+  });
+});
+
+// task-476 commit 2 (MF-105; PLAN-476-v1 section 3 and section 5 commit 2, folds 14, 16, 18 and 19; RR-0661 Q1, Q2; RR-0662 items 2 and b;
+// Small Pages v8 login.html state 4 (the banner, :222 .banner), create-account.html states 3 to 5 and reset-password.html states 4 and 5
+// (the ok-mark, :225 .ok-mark)): the route `state` param is read by one closed parser; each state draws its frame from the report-* tokens
+// (the mock fills #fbeceb and #e3f0e7 become report-no-fill and report-ok-fill, a dated departure, fold 19); every link is a host-table path;
+// nothing is fixed wider than the 430 column (375 px).
+describe('task-476 commit 2: the sign-in email states', () => {
+  const html = (mode: LoginVariant['mode'], initial?: AuthInitial): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool', ...(initial === undefined ? {} : { initial }) } }));
+  const set = (x: string): string => x.split(/\s+/).filter(Boolean).sort().join(' ');
+  const STATES: [LoginVariant['mode'], AuthInitial][] = [['login', 'unconfirmed'], ['signup', 'confirmed'], ['signup', 'expired'], ['reset', 'expired']];
+
+  it('one closed parser: a state the mode does not draw, a list or none opens the form; confirmed needs a session', () => {
+    expect(initialAuthState('login', 'unconfirmed', false)).toBe('unconfirmed');
+    expect(initialAuthState('signup', 'confirmed', true)).toBe('confirmed');
+    expect(initialAuthState('signup', 'confirmed', false)).toBeUndefined();
+    expect(initialAuthState('signup', 'expired', false)).toBe('expired');
+    expect(initialAuthState('reset', 'expired', false)).toBe('expired');
+    for (const [mode, raw] of [['login', 'confirmed'], ['login', 'expired'], ['signup', 'unconfirmed'], ['reset', 'confirmed'], ['set', 'expired'], ['login', 'junk'], ['signup', '']] as const) {
+      expect([mode, raw, initialAuthState(mode, raw, true)]).toEqual([mode, raw, undefined]);
+    }
+    expect(initialAuthState('signup', ['confirmed'], true)).toBeUndefined();
+    expect(initialAuthState('signup', undefined, true)).toBeUndefined();
+    expect(CONFIRMED_CONTINUE_TARGET).toBe('/terms-accept?redirect=/subscribe');
+  });
+  it('the new words are the mock words', () => {
+    expect([AUTH_TEXT['resend.link'], AUTH_TEXT['confirmed.title'], AUTH_TEXT['confirmed.body'], AUTH_TEXT['confirmed.continue'], AUTH_TEXT['signup.sent.body']]).toEqual([
+      'Resend link', 'Email confirmed', 'Your account is ready.', 'Continue', 'We sent a link to {email}. Open it on this device to finish.',
+    ]);
+  });
+  it('the banner: report-no fill and ring, 12 round, 16 by 12 inside, 14/20; Resend is an inline 44 px link in the sentence', () => {
+    const h = html('login', 'unconfirmed');
+    const m = /<div role="alert" class="([^"]+)"><span>Confirm your email first\. <button type="button"[^>]*class="([^"]+)"[^>]*>Resend link<\/button><\/span><\/div>/.exec(h);
+    expect(set(m?.[1] ?? '')).toBe(set('flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink'));
+    expect(set(m?.[2] ?? '').includes('min-h-[44px]')).toBe(true);
+    expect(h.indexOf('role="alert"') < h.indexOf('id="mx-email"')).toBe(true);
+  });
+  it('the ok-mark: 48 round, report-ok on report-ok-fill, the tick, on Email confirmed only among the route states', () => {
+    const ok = (h: string): string => set(/<div class="([^"]+)"><svg[^>]*data-icon="tick"/.exec(h)?.[1] ?? '');
+    expect(ok(html('signup', 'confirmed'))).toBe(set('grid h-12 w-12 place-items-center rounded-full bg-report-ok-fill text-report-ok'));
+    expect([ok(html('signup', 'expired')), ok(html('reset', 'expired')), ok(html('login', 'unconfirmed'))]).toEqual(['', '', '']);
+  });
+  it('every link a state renders is a maxbld.ca host-table path, and every state is Daylight', () => {
+    const tablePaths = new Set(MAXBLD_ROUTES.map((r) => r.path));
+    for (const [mode, initial] of STATES) {
+      const h = html(mode, initial);
+      for (const href of [...h.matchAll(/href="([^"]+)"/g)].map((x) => (x[1] as string).replace(/&amp;/g, '&'))) {
+        expect([mode, initial, href, tablePaths.has(new URL(href, 'https://maxbld.ca').pathname)]).toEqual([mode, initial, href, true]);
+      }
+      expect([mode, initial, /zinc-|amber-500|text-white|bg-black|red-400/.test(h)]).toEqual([mode, initial, false]);
+    }
+  });
+  it('375 px: no state has a fixed or minimum width over 343 px (375 less the 16 px gutters); the column is max-w-[430px]', () => {
+    for (const [mode, initial] of STATES) {
+      const h = html(mode, initial);
+      const wide = [...h.matchAll(/(?:^|[\s"])((?:min-)?w-\[(\d+)px\])/g)].filter((x) => Number(x[2]) > 343).map((x) => x[1]);
+      expect([mode, initial, wide, h.includes('max-w-[430px]')]).toEqual([mode, initial, [], true]);
+    }
   });
 });
 
