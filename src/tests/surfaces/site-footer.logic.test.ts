@@ -79,7 +79,8 @@ describe('T3 the legal sentence once on the web page, once on the mobile page', 
     for (const f of GOLDENS) {
       const web = rj(`${SEARCH_DIR}/${f}`).props as Json;
       expect([f, countRef(web, 'search.legal')]).toEqual([f, 1]);
-      const column = (web.children[0] as Json);
+      const column = nodesOf(web).find((n) => n.props.testID === 'parcel-search-column') as Json; // task-480 commit 6a (dated 2026-12-01): by testID; the web bar is now first (prior: web.children[0])
+      expect([f, column === undefined]).toEqual([f, false]);
       expect(nodesOf(column).map((n) => n.props.testID)).not.toContain('parcel-search-legal');
       const m = rj(`${SEARCH_DIR}/${f.replace('.web.', '.mobile.')}`).props as Json;
       expect([f, countRef(m, 'search.legal')]).toEqual([f, 1]);

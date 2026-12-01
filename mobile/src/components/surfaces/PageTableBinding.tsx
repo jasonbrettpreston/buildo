@@ -16,7 +16,9 @@ export type PageNode = { component: string; props: Record<string, unknown>; chil
 type PageChild = PageNode | Ref | Template;
 
 type Gate = { when?: string; platforms?: ReadonlyArray<'web' | 'mobile'> };
-type BarPart = { role: 'back'; icon: string; content: string; action: string };
+// task-480 commit 2 (item 9; RR-0516 "1 y"): a bar part is Back or the title: one value name, drawn after Back as a derived ref (the value never enters the
+// tree as text, FE-18), only while the value is a non-empty string (no title node at all otherwise, as the report bar).
+type BarPart = { role: 'back'; icon: string; content: string; action: string } | { role: 'title'; value: string };
 // task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): an optional page (help, terms, privacy) the open_page action carries.
 type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
 type NoticePart = ({ role: 'text' | 'title' | 'small'; content: string; vars?: Record<string, string> } | ({ role: 'button'; id: string } & Omit<ButtonRow, 'idle' | 'target' | 'busy'>)) & { when?: string };
@@ -33,6 +35,8 @@ export type PageValues = Record<string, string | readonly string[] | null>;
 export type PageStyles = {
   screen: string; scroll: string; column: string; bottomPadding: number; maxWidth: number;
   bar: string; back: string; backIconSize: number; iconColor: string;
+  /** task-480: the class of a bar title part; a table that leaves it unset cannot draw one (the builder throws). */
+  barTitle?: string;
   status: string; heading: string;
   /** task-452 (RR-0466): `title` and `small` are the classes of a notice text part with that role; a table that leaves them unset draws every part with `text`. */
   notice: Record<'error' | 'neutral', { box: string; icon: string; text: string; title?: string; small?: string }>;
@@ -88,10 +92,18 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
   const section = (s: PageSection): PageNode[] => {
     switch (s.kind) {
       case 'bar':
-        return [node('View', { key: s.id, className: styles.bar }, s.parts.map((p) => node('Button', {
-          key: p.role, testID: testID(p.role), variant: 'ghost', size: 'icon', className: styles.back, accessibilityRole: 'button',
-          accessibilityLabel: content(p.content), onPress: { action: p.action },
-        }, [node('Icon', { key: `${p.role}-icon`, icon: p.icon, size: styles.backIconSize, color: styles.iconColor })])))];
+        return [node('View', { key: s.id, className: styles.bar }, s.parts.flatMap((p): PageNode[] => {
+          if (p.role === 'title') {
+            const v = str(p.value);
+            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class'); // round 1 p3#1: checked before the empty return
+            if (v === null || v === '') return [];
+            return [node('Text', { key: 'title', testID: testID('title'), className: styles.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: p.value }])];
+          }
+          return [node('Button', {
+            key: p.role, testID: testID(p.role), variant: 'ghost', size: 'icon', className: styles.back, accessibilityRole: 'button',
+            accessibilityLabel: content(p.content), onPress: { action: p.action },
+          }, [node('Icon', { key: `${p.role}-icon`, icon: p.icon, size: styles.backIconSize, color: styles.iconColor })])];
+        }))];
       case 'status':
         return [node('Text', { key: `${s.id}-text`, testID: testID(s.id), className: styles.status, role: 'status' }, [content(s.content)])];
       case 'text':

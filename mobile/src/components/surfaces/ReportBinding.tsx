@@ -381,20 +381,40 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): { 
  * MF-48 Stage B (operator 2026-11-12 "Ball y", B-4 b; DECISIONS L-2): the error state adds Retry, its text the approved "Try again" (the label is the
  * text, so no accessibilityLabel of its own). */
 export function lifecycleProps(state: LifecycleState): PropsNode {
+  if (state === 'miss') return missProps();
   return node('View', { key: 'report-lifecycle', testID: `report-${state}`, className: L.lifecycle }, [
     ...(state === 'loading' ? [node('ActivityIndicator', { key: 'spinner', testID: 'report-spinner', size: 'small', color: H.amber })] : []),
     node('Text', { key: 'message', className: L.lifecycleText, accessibilityRole: 'text' }, [{ content: `states.lifecycle.${state}` }]),
     ...(state === 'error' ? [retryButton()] : []),
-    // task-317 LOAD.4 (RR-0490 "4 B - no report screen"; the approved mock, screen 5): the no-report state carries Back to search (the `back` action).
-    ...(state === 'miss' ? [backToSearchButton()] : []),
   ]);
 }
 
+/**
+ * task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2, MORNING-DECISIONS.md:2677, "1 y 2 y ...": the no-report screen is a centred message with no
+ * check lines, replacing RR-0492 item 2 for a miss; the accepted mock screen 4, RR-0517 :2681, with the button at the bottom above the navigation bar). Prior
+ * shape kept as text: the lifecycle View with the message and Back to search under it (task-317 LOAD.4, RR-0490 "4 B - no report screen"), and a miss after
+ * lines drew the lines, the label and the miss end area (checkedProps). Every miss now draws this one tree: the 56 px tile with the document glyph (mock
+ * i-doc: the page and two lines, drawn with the Svg kinds as the tick is), the heading (states.lifecycle.miss), the note (miss.note), and Back to search.
+ */
+const missProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-miss', className: L.missScreen }, [
+  node('View', { key: 'miss-centre', className: L.missCentre }, [
+    node('View', { key: 'miss-tile', className: L.missTile }, [
+      node('Svg', { key: 'miss-glyph', viewBox: '0 0 24 24', width: '26', height: '26' }, [
+        node('SvgPolygon', { key: 'miss-page', points: '7,3.5 14,3.5 18,7.5 18,20.5 7,20.5', fill: 'none', stroke: H.field, strokeWidth: '1.8' }),
+        node('SvgLine', { key: 'miss-line-a', x1: '9.5', y1: '13', x2: '14.5', y2: '13', stroke: H.field, strokeWidth: '1.8' }),
+        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.8' }),
+      ]),
+    ]),
+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
+    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
+  ]),
+  node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+    node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
+  ]),
+]);
+
 const retryButton = (): PropsNode => node('Button', { key: 'retry', testID: 'report-retry', className: L.retry, accessibilityRole: 'button', onPress: { action: 'retry' } }, [
   node('Text', { key: 'retry-label', className: L.retryText }, [{ content: 'retry.text' }]),
-]);
-const backToSearchButton = (): PropsNode => node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.retry, accessibilityRole: 'button', onPress: { action: 'back' } }, [
-  node('Text', { key: 'back-to-search-label', className: L.retryText }, [{ content: 'back_to_search.text' }]),
 ]);
 
 /**
@@ -411,7 +431,11 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
   node('SvgLine', { key: 'tick-b', x1: '9.5', y1: '17', x2: '19', y2: '7.5', stroke: H.ok, strokeWidth: '2.25' }),
 ]);
 
+/** task-480 commit 7 (dated 2026-12-01; items 12 and 13; prior shape kept as text: one View holding the label, the lines, the dates line once its delay came,
+ *  then the end area): a miss draws the centred no-report screen (missProps, no lines). Otherwise the label and the lines scroll and the end area is pinned
+ *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
 export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>): PropsNode {
+  if (screen === 'miss') return missProps();
   const lines: PropsNode[] = [];
   checked.groups.forEach((g, gi) => g.lines.forEach((l, li) => {
     if (lineElapsedMs < l.delay_ms) return;
@@ -421,7 +445,7 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
       ? [tick(), node('Text', { key: 'text', className: L.checkText }, [{ derived: `${at}.text` }])]
       : [node('ActivityIndicator', { key: 'wait', size: 'small', color: H.amber }), node('Text', { key: 'text', className: L.checkWait }, [{ derived: `${at}.verb` }])]));
   }));
-  const dates = checked.dates && lineElapsedMs >= checked.dates.delay_ms ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];
+  const dates = checked.dates ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];
   const end: PropsNode[] = screen === 'ready'
     ? [node('View', { key: 'end', testID: 'report-ready', className: L.checkEnd }, [
         node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, [{ derived: 'checked.ready.text' }]),
@@ -429,22 +453,26 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
         node('Button', { key: 'open', testID: 'report-open', className: L.open, accessibilityRole: 'button', onPress: { action: 'submit' } }, [
           node('Text', { key: 'open-label', className: L.openText }, [{ derived: 'checked.open.text' }]),
         ]),
+        ...dates,
       ])]
     : screen === 'holding'
       ? [node('View', { key: 'end', testID: 'report-holding', className: L.checkHold }, [
           node('ActivityIndicator', { key: 'spinner', testID: 'report-spinner', size: 'small', color: H.amber }),
           node('Text', { key: 'message', className: L.checkHoldText, accessibilityRole: 'text' }, [{ content: 'states.lifecycle.loading' }]),
         ])]
-      : screen === 'error' || screen === 'miss'
-        ? [node('View', { key: 'end', testID: `report-${screen}`, className: L.checkEnd }, [
-            node('Text', { key: 'message', className: L.checkEndText, accessibilityRole: 'text' }, [{ content: `states.lifecycle.${screen}` }]),
-            screen === 'error' ? retryButton() : backToSearchButton(),
+      : screen === 'error'
+        ? [node('View', { key: 'end', testID: 'report-error', className: L.checkEnd }, [
+            node('Text', { key: 'message', className: L.checkEndText, accessibilityRole: 'text' }, [{ content: 'states.lifecycle.error' }]),
+            retryButton(),
           ])]
         : [];
-  return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.check }, [
-    node('Text', { key: 'label', className: L.checkLabel, role: 'heading' }, [{ content: 'checks.label' }]),
-    node('View', { key: 'lines', className: L.checkLines }, lines),
-    ...dates,
+  return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.checkHost }, [
+    node('ScrollView', { key: 'checked-scroll', testID: 'checked-scroll', className: L.checkScroll }, [
+      node('View', { key: 'checked-body', className: L.check }, [
+        node('Text', { key: 'label', className: L.checkLabel, role: 'heading' }, [{ content: 'checks.label' }]),
+        node('View', { key: 'lines', className: L.checkLines }, lines),
+      ]),
+    ]),
     ...end,
   ]);
 }
@@ -481,7 +509,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed'];
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note']; // task-480 commit 7: + miss.note (item 12)
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

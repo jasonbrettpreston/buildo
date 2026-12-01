@@ -7,6 +7,9 @@
 // the search glass :503, the chevron :463), drawn in currentColor so the caller's report-* text class colours them. Every icon is decorative
 // (aria-hidden): its meaning is the text beside it. A page row never carries an svg; the binding names an icon from this list and an unknown name
 // throws (nothing is skipped silently). This module is the one place a static-page svg is drawn (the binding itself renders listed parts only, C-8).
+// task-480 commit 6 (dated 2026-12-01; RR-0575 "clock icon yes", MORNING-DECISIONS.md:2969; RR-0587 D2 "glass right and clock rows as on the phone"): the
+// web SEARCH binding is a second reader (the glass at the right of the bar and the clock of each recent search row); + clock, the accepted search mock's own
+// shape (~/Buildo-scratch/mcfrontend/search-loading-v2/index.html:123, circle r 8.5 drawn as a path, and the hands), used by the search page only.
 import type { ReactElement } from 'react';
 
 const PATHS = {
@@ -17,6 +20,7 @@ const PATHS = {
   search: { box: '0 0 24 24', width: 1.75, d: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-3.5-3.5'], rect: false },
   chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
   skip: { box: '0 0 16 16', width: 1.75, d: ['M3 3l6 5-6 5zM12 3v10'], rect: false }, // task-474 walk fix step 2b: the frame bar's Skip (src.html:433)
+  clock: { box: '0 0 24 24', width: 1.8, d: ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 7.5V12l3 2'], rect: false }, // task-480: the recent search rows (search page only)
 } as const;
 
 export type StaticIconName = keyof typeof PATHS;

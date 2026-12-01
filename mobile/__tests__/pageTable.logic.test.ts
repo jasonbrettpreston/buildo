@@ -145,3 +145,34 @@ describe('task-271 the page field of a button row (open_page)', () => {
     expect(column(pageProps(scr, {}, { route: 'x' }, S))[0]!.props.onPress).toEqual({ action: 'open_page', page: 'help', route: 'x' });
   });
 });
+
+// task-480 commit 2 (item 9; PLAN-v2 "New bar part role title"): a bar part with role title names a value; the builder draws one Text after Back with
+// that value as a derived ref (the value itself is never written into the tree, FE-18), only when the value is a non-empty string.
+describe('B7 the bar title part', () => {
+  const TITLED: PageScreen = {
+    prefix: 't', contract: 'c1', binding: 'mobile/src/components/surfaces/X.tsx', platforms: ['mobile'],
+    sections: [{ kind: 'bar', id: 'header', parts: [{ role: 'back', icon: 'ChevronLeft', content: 'back.label', action: 'back' }, { role: 'title', value: 'address' }] }],
+  };
+  const ST: PageStyles = { ...S, barTitle: 'bt' };
+  it('a set value: Back, then the title Text with the derived ref, the bar class and a heading role', () => {
+    const bar = pageProps(TITLED, {}, { address: '5 Elm St' }, ST).children[0] as N;
+    const [back, title] = bar.children as N[];
+    expect(back!.props.testID).toBe('t-back');
+    expect(title!.component).toBe('Text');
+    expect(title!.props).toMatchObject({ key: 'title', testID: 't-title', className: 'bt', numberOfLines: 1, role: 'heading' });
+    expect(title!.children).toEqual([{ derived: 'address' }]);
+  });
+  it('a null or empty value: no title node, Back alone', () => {
+    for (const v of [null, '']) {
+      const bar = pageProps(TITLED, {}, { address: v }, ST).children[0] as N;
+      expect((bar.children as N[]).map((n) => n.props.testID)).toEqual(['t-back']);
+    }
+  });
+  it('RED: a title value no value supplies throws by name; a style table with no barTitle throws', () => {
+    expect(() => pageProps(TITLED, {}, {}, ST)).toThrow('page table: the value address is not supplied');
+    expect(() => pageProps(TITLED, {}, { address: 'x' }, S)).toThrow('page table: a bar title needs the barTitle class');
+  });
+  it('RED: a style table with no barTitle throws even while the value is null or empty (round 1 p3#1)', () => {
+    for (const v of [null, '']) expect(() => pageProps(TITLED, {}, { address: v }, S)).toThrow('page table: a bar title needs the barTitle class');
+  });
+});

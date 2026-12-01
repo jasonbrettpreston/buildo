@@ -1,0 +1,563 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:baec434bdab07d0d2c0755d205392d0f615d83d21e52307b801c2d70d43122b8 part 1 of 1 chunk 6 of 7
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json","scripts/surfaces/screen-checks.mjs","src/app/api/parcels/lookup/types.ts","src/components/surfaces/web/SearchBinding.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/surfaces/maxbld-web.ts","src/tests/parcel-lookup-gate.infra.test.ts","src/tests/search-routing.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json
+index 2c40a7161db424a40483044520b05bedd7c102bf..9ef41fce10e72342abd357fd71340523aa9bdc82 100644
+--- a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json
++++ b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "A search box where someone types a Toronto street address and gets back the lot. Typing pauses briefly before searching so exploratory typing does not hammer the server, and at least three characters are required. Lots are only available in Toronto: an address in another municipality is refused on the spot, before any request is sent, and told so plainly. What happens after that is decided by the MATCH TYPE, never by how many rows came back: one lot opens straight away; several text matches show a short list with the differing part of each address highlighted, and past ten it asks for a house number instead; an address linked to several lots, an address with no lot, and an intersection all hand off to the map surface. Being rate-limited, being out of subscription, and finding nothing are three different things on screen, and it says which one happened. Dated 2026-11-24 (task-450 SEARCHFIX.2, RR-0443 c, QUESTIONS-RULED.md Q8.1 B and Q8.2; prior text kept): \"past ten it asks for a house number instead\" no longer says what the page does: the list stays, and the line \"Add a house number to narrow it down.\" shows below it at the cap and for a street typed with no house number. Dated 2026-11-25 (task-465 McFixV2.1; RR-0483 MORNING-DECISIONS.md:2523, RR-0485 :2533, RR-0487 :2543; prior text kept): nothing opens while typing any more. While typing, the matching addresses drop under the box as rows; a tap on a row opens that lot (or the map page). Enter runs the typed search: one lot opens; several matches keep the rows with the line \"More than one address matches. Tap the one you mean.\"; nothing found shows \"No lot found for <address>\" under the box; an address outside Toronto shows \"Outside Toronto\" under the box, not a red banner. There is no Select button and no list title. The list clears on the first delete, and the box is empty when the user comes back from a page it opened. The typing state is declared as `partial` with the golden `suggest` (the state names are a closed list; plan grounder round 1 addendum, O8).",
++    "purpose": "A search box where someone types a Toronto street address and gets back the lot. Typing pauses briefly before searching so exploratory typing does not hammer the server, and at least three characters are required. Lots are only available in Toronto: an address in another municipality is refused on the spot, before any request is sent, and told so plainly. What happens after that is decided by the MATCH TYPE, never by how many rows came back: one lot opens straight away; several text matches show a short list with the differing part of each address highlighted, and past ten it asks for a house number instead; an address linked to several lots, an address with no lot, and an intersection all hand off to the map surface. Being rate-limited, being out of subscription, and finding nothing are three different things on screen, and it says which one happened. Dated 2026-11-24 (task-450 SEARCHFIX.2, RR-0443 c, QUESTIONS-RULED.md Q8.1 B and Q8.2; prior text kept): \"past ten it asks for a house number instead\" no longer says what the page does: the list stays, and the line \"Add a house number to narrow it down.\" shows below it at the cap and for a street typed with no house number. Dated 2026-11-25 (task-465 McFixV2.1; RR-0483 MORNING-DECISIONS.md:2523, RR-0485 :2533, RR-0487 :2543; prior text kept): nothing opens while typing any more. While typing, the matching addresses drop under the box as rows; a tap on a row opens that lot (or the map page). Enter runs the typed search: one lot opens; several matches keep the rows with the line \"More than one address matches. Tap the one you mean.\"; nothing found shows \"No lot found for <address>\" under the box; an address outside Toronto shows \"Outside Toronto\" under the box, not a red banner. There is no Select button and no list title. The list clears on the first delete, and the box is empty when the user comes back from a page it opened. The typing state is declared as `partial` with the golden `suggest` (the state names are a closed list; plan grounder round 1 addendum, O8). Dated 2026-12-01 (task-480 commit 5, MF-102; RR-0516, operator, verbatim: \"1 y 2 y 3 on enter and when the city is typed.\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2677); RR-0577, verbatim: \"Question 2 - The mock draws - approved.\" (:2982); prior text kept): the outside-Toronto line reads MaxBLD covers Toronto addresses only. and shows while typing once a listed city follows a comma or a non-M postal code is typed (the rows are hidden then), and after Enter; the search page's legal line reads This is an estimate, not 100% accurate. (the search pages only; the footer line of the other web pages is unchanged).",
+     "data_story": "It reads nothing from the database directly. Every value arrives through one contract: `/api/parcels/lookup`. Behind that contract, the data comes from `address_points`, `parcel_address_points` and `parcels` — the lot corpus — plus `entitlements` for the access check. It holds no client store at all: the query text and its debounce live in component state, and the Toronto-only rule is computed from the typed address. It emits **no analytics event**, so nothing it does is currently countable. Dated 2026-11-24 (task-450 SEARCHFIX.2, R2; prior text kept): \"It holds no client store at all\" is no longer true: the recent searches are kept on the phone in the Layer 4a store mobile/src/store/recentSearchesStore.ts (MF-35, P35-D16 a).",
+     "under_126": "**RE-PROJECT** — it no longer holds ANY Layer-3 state: the cross-product filter-store read is deleted (operator ruling 2026-09-16 (b), recorded in notes), so the only client state left is the query text and its debounce, which a server-driven projection absorbs without an argument. That is a downgrade from REBUILD, and it is the direct result of removing that read. It renders through the SEARCH renderer, whose two declared tunables are closed rather than unresearched: `config.debounce_ms` 400 and `config.min_query_len` 3, both externalised in `mobile/src/constants/parcelSearch.ts`. It reads by reference: `/api/parcels/lookup`. It owns no component of its own, so its `owns.components[]` is an empty array — a legal answer, written down. The branch logic and the Toronto-only rule live in `mobile/src/lib/parcelSearchMatch.ts`, a pure module. Dated 2026-11-24 (task-450 SEARCHFIX.2, R2; prior text kept): the page also keeps the recent searches on the phone, in the Layer 4a store mobile/src/store/recentSearchesStore.ts (MF-35, P35-D16 a)."
+   },
+@@ -170,7 +170,7 @@
+   },
+   "state": {
+     "answer": "mmkv",
+-    "why": "MF-35 (P35-D16 a): the recent searches are kept on the phone by recentSearchesStore (Zustand persisted to MMKV, Layer 4a), shown as the chips under the search bar and cleared at sign-out. The query text, its debounce and the checked address card live in component useState.",
++    "why": "MF-35 (P35-D16 a): the recent searches are kept on the phone by recentSearchesStore (Zustand persisted to MMKV, Layer 4a), shown as the Recent searches rows under the search box (task-480, dated 2026-12-01: a titled list with a clock on each row; prior text: the chips under the search bar) and cleared at sign-out. The query text, its debounce and the checked address card live in component useState.",
+     "evidence": [
+       "mobile/src/store/recentSearchesStore.ts — useRecentSearchesStore (add, reset)",
+       "mobile/src/store/authStore.ts — clearLocalSessionState calls useRecentSearchesStore.getState().reset()",
+@@ -287,7 +287,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "Every interactive element on the screen carries an accessibilityRole and an accessibilityLabel (the field, each suggestion chip, each candidate row, the retry button) and a 44px minimum target. This closes the limitation that recorded zero of either."
++      "why": "Every interactive element on the screen carries an accessibilityRole and an accessibilityLabel (the field, each recent search row (task-480; prior text: each suggestion chip), each candidate row, the retry button) and a 44px minimum target. This closes the limitation that recorded zero of either."
+     },
+     {
+       "id": "parcelsearch_entitlement_state",
+@@ -488,7 +488,7 @@
+         "min": 0,
+         "max": 10,
+         "on_invalid": "clamp",
+-        "why": "Registered logic variable maxbld_page_recent_max (scripts/seeds/logic_variables.json); min and max mirror the row and the generator refuses a difference. value 3 from MF-35 P35-D16 a (\"max 3\"); range 0 to 10 has NO SOURCE (the range of maxbld_page_lookup_retry_max); 0 keeps no chips. A value outside the bounds reads as the nearest bound on the phone, with a warning naming the key."
++        "why": "Registered logic variable maxbld_page_recent_max (scripts/seeds/logic_variables.json); min and max mirror the row and the generator refuses a difference. value 3 from MF-35 P35-D16 a (\"max 3\"); range 0 to 10 has NO SOURCE (the range of maxbld_page_lookup_retry_max); 0 keeps no recent search rows (task-480; prior text: no chips). A value outside the bounds reads as the nearest bound on the phone, with a warning naming the key."
+       }
+     ],
+     "retired": [],
+@@ -555,7 +555,7 @@
+     }
+   ],
+   "interpretation": "none",
+-  "notes": "HOME-BASE LEAKAGE — RESOLVED AND CLOSED (operator ruling 2026-09-16 (b)). This surface used to read the LEAD-FEED filter store (useFilterStore((s) => s.homeBaseLocation)) to decide whether to show a \"Toronto only\" coverage note, while its own header claimed it was \"NOT coupled to leads\". The ruling: MaxBLD has NO home-base concept and the owner’s location does not matter. The store read, the import and the hint are DELETED, so `programme.leakage` is now `none` — not a disposition, an absence. (The closed disposition vocabulary — move-to-owner, duplicate-locally, keep-and-declare, needs-ruling — has no value for \"was here, is gone\", so the history is recorded here.) Its replacement is the Toronto-only rule on the searched ADDRESS. Removing the store read is also what moved this surface from REBUILD to RE-PROJECT.\n\nENTITLEMENT vs OD5. `guards.entitlement.product` is `lead_gen` — not a description choice but a measured constraint: migration 228’s `chk_entitlements_product` permits only `lead_gen` and `flight_center`, and the route gates on the global `subscription_status`. Recording anything else here would make this descriptor lie. Under Spec 116 OD5 — MaxBLD is its own product; nothing in scope `parcel_product` may reference a lead-gen concept, that IS the finding: MaxBLD needs its own entitlement product, which is a migration plus a route change in the Backend domain. Raised as `programme.product_questions[0]`, not silently rewritten.\n\nMATCH-TYPE RULING (operator ruling 2026-09-16). The SEARCH surface branches on one of five types: unique (open the lot directly), text_candidates (capped list, differing part highlighted, ask for a house number past the cap), multi_parcel (map, every linked polygon tappable), unlinked (map, pin + faint surrounding parcels + a visible \"no lot is linked\" state, never a silent nearest-polygon pick), intersection (map, corner lots highlighted, no list). The map cases are their own surface, S-071, because they read parcel GEOMETRY, which this surface does not. The enum is declared on contract C-001. Three types are derivable client-side today; the other two are recorded in limitations as blocked on the API.\n\nTORONTO-ONLY RULE (operator ruling 2026-09-16 (b)). Lots are only available in Toronto. `isInsideToronto` / `TORONTO_BOUNDS` (mobile/src/lib/onboarding/snapCoord.ts) could NOT be reused for two reasons: they take a lat/lng and a SEARCH surface has an ungeocoded string, and they live in the lead-gen onboarding module, so importing them would be fresh scope-A leakage. The replacement is string-shaped and lives in the parcel product: a non-`M` postal FSA anywhere (Toronto is the only Canadian city on M), or a known non-Toronto municipality in the CITY position after the first comma. City-position-only is deliberate — Markham, Milton and Hamilton are also Toronto street names.\n\nBRAND. Spec 117 §6.1 is this surface’s brand application. The shades used are surface-scoped deepenings of the §3.2 roles rather than new brand tokens, expressed as NativeWind arbitrary-value classes in `mobile/src/constants/parcelSearch.ts` so §7's both-files-same-commit brand-token rule is not triggered. The amber primary is #f59e0b, unchanged.\n\nMF-35 2026-11-10 (the binding standard, Spec 126 §11b.2 dated note 2026-11-10): CONVERTED (status generated). The page renders through the mobile binding on React Native Reusables to the operator layout (Spec 117 §6.1 dated note 2026-11-10): the wordmark, the tagline, the pill search bar with the account button, the recent-search chips (P35-D16 a), and for text_candidates the inline address list as radio cards with SELECT (P35-D17 a; no area line, P35-D15 b; the \"Report incorrect address match\" link waits for MF-46, P35-D18 a). States: hit is renamed redirect (the screen navigates, it renders no hit); static is the idle page (nothing typed: the prompt and the chips) so every content key is used by a golden (the prompt and the outside-Toronto notice can never render together); empty is an outside-Toronto address with three recent searches (covers parcelsearch_toronto_only). Device run: OWED, UNVERIFIED on device (operator 2026-11-10: \"teh phone check isnt possible - continue with MF-35\"). Dated 2026-11-24 (task-450 SEARCHFIX.2, R2; prior text kept): the two product_questions below are closed: the entitlement product by MF-45 D-4 (a) (the parcel_tool product, the deviation entry above; removed by MF-50), and the two unreachable branches by MF-53 (the server names multi_parcel and unlinked in `resolution`).",
++  "notes": "HOME-BASE LEAKAGE — RESOLVED AND CLOSED (operator ruling 2026-09-16 (b)). This surface used to read the LEAD-FEED filter store (useFilterStore((s) => s.homeBaseLocation)) to decide whether to show a \"Toronto only\" coverage note, while its own header claimed it was \"NOT coupled to leads\". The ruling: MaxBLD has NO home-base concept and the owner’s location does not matter. The store read, the import and the hint are DELETED, so `programme.leakage` is now `none` — not a disposition, an absence. (The closed disposition vocabulary — move-to-owner, duplicate-locally, keep-and-declare, needs-ruling — has no value for \"was here, is gone\", so the history is recorded here.) Its replacement is the Toronto-only rule on the searched ADDRESS. Removing the store read is also what moved this surface from REBUILD to RE-PROJECT.\n\nENTITLEMENT vs OD5. `guards.entitlement.product` is `lead_gen` — not a description choice but a measured constraint: migration 228’s `chk_entitlements_product` permits only `lead_gen` and `flight_center`, and the route gates on the global `subscription_status`. Recording anything else here would make this descriptor lie. Under Spec 116 OD5 — MaxBLD is its own product; nothing in scope `parcel_product` may reference a lead-gen concept, that IS the finding: MaxBLD needs its own entitlement product, which is a migration plus a route change in the Backend domain. Raised as `programme.product_questions[0]`, not silently rewritten.\n\nMATCH-TYPE RULING (operator ruling 2026-09-16). The SEARCH surface branches on one of five types: unique (open the lot directly), text_candidates (capped list, differing part highlighted, ask for a house number past the cap), multi_parcel (map, every linked polygon tappable), unlinked (map, pin + faint surrounding parcels + a visible \"no lot is linked\" state, never a silent nearest-polygon pick), intersection (map, corner lots highlighted, no list). The map cases are their own surface, S-071, because they read parcel GEOMETRY, which this surface does not. The enum is declared on contract C-001. Three types are derivable client-side today; the other two are recorded in limitations as blocked on the API.\n\nTORONTO-ONLY RULE (operator ruling 2026-09-16 (b)). Lots are only available in Toronto. `isInsideToronto` / `TORONTO_BOUNDS` (mobile/src/lib/onboarding/snapCoord.ts) could NOT be reused for two reasons: they take a lat/lng and a SEARCH surface has an ungeocoded string, and they live in the lead-gen onboarding module, so importing them would be fresh scope-A leakage. The replacement is string-shaped and lives in the parcel product: a non-`M` postal FSA anywhere (Toronto is the only Canadian city on M), or a known non-Toronto municipality in the CITY position after the first comma. City-position-only is deliberate — Markham, Milton and Hamilton are also Toronto street names.\n\nBRAND. Spec 117 §6.1 is this surface’s brand application. The shades used are surface-scoped deepenings of the §3.2 roles rather than new brand tokens, expressed as NativeWind arbitrary-value classes in `mobile/src/constants/parcelSearch.ts` so §7's both-files-same-commit brand-token rule is not triggered. The amber primary is #f59e0b, unchanged.\n\nMF-35 2026-11-10 (the binding standard, Spec 126 §11b.2 dated note 2026-11-10): CONVERTED (status generated). The page renders through the mobile binding on React Native Reusables to the operator layout (Spec 117 §6.1 dated note 2026-11-10): the wordmark, the tagline, the pill search bar with the account button, the recent-search chips (P35-D16 a), and for text_candidates the inline address list as radio cards with SELECT (P35-D17 a; no area line, P35-D15 b; the \"Report incorrect address match\" link waits for MF-46, P35-D18 a). States: hit is renamed redirect (the screen navigates, it renders no hit); static is the idle page (nothing typed: the prompt and the chips) so every content key is used by a golden (the prompt and the outside-Toronto notice can never render together); empty is an outside-Toronto address with three recent searches (covers parcelsearch_toronto_only). Device run: OWED, UNVERIFIED on device (operator 2026-11-10: \"teh phone check isnt possible - continue with MF-35\"). Dated 2026-11-24 (task-450 SEARCHFIX.2, R2; prior text kept): the two product_questions below are closed: the entitlement product by MF-45 D-4 (a) (the parcel_tool product, the deviation entry above; removed by MF-50), and the two unreachable branches by MF-53 (the server names multi_parcel and unlinked in `resolution`). Dated 2026-12-01 (task-480 commit 5; RR-0577; prior text kept): the shown outside-Toronto sentence is now MaxBLD covers Toronto addresses only.; the rule is unchanged.",
+   "x-draft": {
+     "shard": "mobile-product",
+     "files": [
+diff --git a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json
+index b93c56761086c1a19bd9b21e713b461f1c93e086..a21c7c758fdc41fe9a098116c43b01aafff268da 100644
+--- a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json
++++ b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json
+@@ -4,9 +4,6 @@
+   "answer.yes": "Yes",
+   "answer.no": "No",
+   "answer.not_sure": "Not sure",
+-  "select.none": "Choose an answer",
+-  "select.go": "Continue",
+-  "select.label": "Open the report with this answer",
+   "state.loading": "Searching",
+   "state.error": "Couldn’t reach the lot service. Check your connection and try again.",
+   "state.schema_drift": "We couldn’t read the response for that address. This is our problem, not yours — it has been reported.",
+diff --git a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json
+index ccc3539eb9a5b3ad5dc324eaa218122b4d4b5cd0..d3c990b1dbaa720678448652551f6f7603cbc5f6 100644
+--- a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json
++++ b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json
+@@ -2,9 +2,9 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The one-question page before the report (SEMI-B; operator \"semi ask a\", 2026-11-13). When the detector is unsure whether a lot is half of a semi (the doubt band of Spec 78 O-4: a footprint over 3 parcels, or a weak or small shared boundary), the app asks one question before the report shows: \"Is this house one half of a semi-detached pair?\" with three answers: \"Yes, it's one half of a semi\" (semi view, renovations only), \"No, it's detached\" (the full report), \"Not sure\" (the semi view, with \"This isn't a semi\" still offered in the report). Clear semis and clear detached lots never see this page. Nothing is selected when the page opens; Continue is disabled until an answer is chosen. Dated 2026-11-25 (task-465 McFixV2.1; RR-0485 MORNING-DECISIONS.md:2533 \"1 inside\", RR-0487 :2543; prior text kept): the question reads \"Is this a semi?\" and the answers read Yes, No and Not sure (the approved mock, state 7); the question is the largest text on the page and the answers are smaller and lighter.",
++    "purpose": "The one-question page before the report (SEMI-B; operator \"semi ask a\", 2026-11-13). When the detector is unsure whether a lot is half of a semi (the doubt band of Spec 78 O-4: a footprint over 3 parcels, or a weak or small shared boundary), the app asks one question before the report shows: \"Is this house one half of a semi-detached pair?\" with three answers: \"Yes, it's one half of a semi\" (semi view, renovations only), \"No, it's detached\" (the full report), \"Not sure\" (the semi view, with \"This isn't a semi\" still offered in the report). Clear semis and clear detached lots never see this page. Nothing is selected when the page opens; Continue is disabled until an answer is chosen. Dated 2026-11-25 (task-465 McFixV2.1; RR-0485 MORNING-DECISIONS.md:2533 \"1 inside\", RR-0487 :2543; prior text kept): the question reads \"Is this a semi?\" and the answers read Yes, No and Not sure (the approved mock, state 7); the question is the largest text on the page and the answers are smaller and lighter. Dated 2026-12-01 (task-480 commit 2, MF-102; RR-0516, operator, verbatim: \"1 y 2 y 3 on enter and when the city is typed.\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2677); prior text kept): there is no Continue. A tap on an answer selects it and runs the answered lookup at once (the fast answered read, fast=1 with semi=answered, task-480 item 14); a second tap while it runs is ignored; a failed lookup shows the built error state with Try again, which shows the question again. The top bar names the lot (the lookup match address, a derived ref) beside Back.",
+     "data_story": "It reads one contract, GET /api/parcels/lookup?parcelId= (C-001), through the same query the report reads (['parcel-lookup', parcelId]), so it makes no extra request. The server names the lot's form from the view parcel_lot_form (migration 320): lotForm.detected, lotForm.basis and lotForm.unsure; the page asks only when unsure is true. The answer is the owner's input lot_form_user_override (Spec 78): yes writes semi_half, no writes detached, not sure writes nothing. It is carried to the report as a route param and applied there through the shared pure function lotFormEffective (O-12: the pipeline never reads it; there is no server store). It emits **no analytics event**.",
+-    "under_126": "**CONVERTED (SEMI-B)** — LIST (three radio cards and a Continue button), rendered by the shared mobile binding (SemiQuestionBinding.tsx props, SurfaceRenderer.tsx parts) from this descriptor and its content file, on the MF-53 pattern. It owns no component. Dated 2026-11-24 (task-450 SEARCHFIX.2, R4; GROUNDER-H D6; prior text kept): render.projection stays none beside a populated render.list because the repo schema requires render.list.columns for a generated LIST with projection list (surface.schema.json, \"/render/list must have required property 'columns'\") and three answer cards have no columns; the busy overlay is the busy flag of the ask state (SemiQuestionBinding.tsx SEMI_QUESTION_FLAG_NAMES), not a state name: the closed state list has no busy state."
++    "under_126": "**CONVERTED (SEMI-B)** — LIST (three radio cards and a Continue button), rendered by the shared mobile binding (SemiQuestionBinding.tsx props, SurfaceRenderer.tsx parts) from this descriptor and its content file, on the MF-53 pattern. It owns no component. Dated 2026-11-24 (task-450 SEARCHFIX.2, R4; GROUNDER-H D6; prior text kept): render.projection stays none beside a populated render.list because the repo schema requires render.list.columns for a generated LIST with projection list (surface.schema.json, \"/render/list must have required property 'columns'\") and three answer cards have no columns; the busy overlay is the busy flag of the ask state (SemiQuestionBinding.tsx SEMI_QUESTION_FLAG_NAMES), not a state name: the closed state list has no busy state. Dated 2026-12-01 (task-480 commit 2, MF-102; RR-0516 item 1; prior text kept): LIST of three radio cards and no Continue button (the button row left static-page.json); the bar gains the title part (static-page.schema.json screen_bar)."
+   },
+   "evidence": {
+     "files": [
+@@ -187,7 +187,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "The MF-53 rule (parceldisambig_nothing_preselected) applied to this page: no answer is selected when it opens and Continue is disabled until a tap; an answer is the owner's choice, never a default. Locked by mobile/__tests__/semiQuestionScreens.golden.test.ts."
++      "why": "The MF-53 rule (parceldisambig_nothing_preselected) applied to this page: no answer is selected when it opens and Continue is disabled until a tap; an answer is the owner's choice, never a default. Locked by mobile/__tests__/semiQuestionScreens.golden.test.ts. Dated 2026-12-01 (task-480 commit 2; RR-0516 item 1; prior text kept): with no Continue, nothing is selected at open and the first tap is the answer; locked by mobile/__tests__/semiQuestionScreens.golden.test.ts (a Continue button is drawn is a problem) and mobile/__tests__/semiQuestionPage.behaviour.test.tsx."
+     }
+   ],
+   "invariants": "none",
+@@ -277,7 +277,7 @@
+   },
+   "config": {
+     "answer": "logic_variables",
+-    "why": "The detector's cuts are admin-editable logic variables read by the view parcel_lot_form (migration 320); the page reads the unsure flag and one declared tunable, config.continue_wait_ms (how long Continue waits for the answered lookup; 60 s, an open operator timeframe, moved here unchanged by FIX.TUNE task-378). FIX.CONFIG-BOUNDS (task-395; operator, verbatim, 2026-11-20: \"yes follow the rules register them.\", MORNING-DECISIONS.md:1494): continue_wait_ms is the registered logic variable maxbld_page_continue_wait_ms, declared in config.logic_variables and resolved from its seed row by the generator; only the phone applies its bounds at run time. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): maxbld_page_continue_wait_ms has a second reader: the report screen's give-up (60 s from the pick, RR-0493), read as REPORT_GIVE_UP_MS = SEMI_CONTINUE_WAIT_MS (mobile/src/hooks/useParcelLookup.ts); the semi wait and the report give-up share one value until a later card gives the report its own row (RR-0477).",
++    "why": "The detector's cuts are admin-editable logic variables read by the view parcel_lot_form (migration 320); the page reads the unsure flag and one declared tunable, config.continue_wait_ms (how long Continue waits for the answered lookup; 60 s, an open operator timeframe, moved here unchanged by FIX.TUNE task-378). FIX.CONFIG-BOUNDS (task-395; operator, verbatim, 2026-11-20: \"yes follow the rules register them.\", MORNING-DECISIONS.md:1494): continue_wait_ms is the registered logic variable maxbld_page_continue_wait_ms, declared in config.logic_variables and resolved from its seed row by the generator; only the phone applies its bounds at run time. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): maxbld_page_continue_wait_ms has a second reader: the report screen's give-up (60 s from the pick, RR-0493), read as REPORT_GIVE_UP_MS = SEMI_CONTINUE_WAIT_MS (mobile/src/hooks/useParcelLookup.ts); the semi wait and the report give-up share one value until a later card gives the report its own row (RR-0477). Dated 2026-12-01 (task-480 commit 2; prior text kept): config.continue_wait_ms now bounds the answered lookup the tap runs (there is no Continue); the value and the row are unchanged.",
+     "evidence": [
+       "migrations/320_parcel_lot_form_view.sql",
+       "migrations/323_semi_o4_zone_and_wall_asks.sql",
+@@ -380,7 +380,7 @@
+     }
+   ],
+   "interpretation": "none",
+-  "notes": "SEMI-B (operator \"semi all y\" and \"semi ask a\", 2026-11-13). The mini page of the address-lookup flow, modelled on S-071 (MF-53). The report mount [parcelId].tsx replaces itself with this page once, on the first settled data, when lotForm.unsure is true and the route has no `semi` param; Continue replaces this page with the report carrying semi=answered (and lotFormOverride for yes and no). Archetype LIST: radio cards and one Continue, like the lot cards.",
++  "notes": "SEMI-B (operator \"semi all y\" and \"semi ask a\", 2026-11-13). The mini page of the address-lookup flow, modelled on S-071 (MF-53). The report mount [parcelId].tsx replaces itself with this page once, on the first settled data, when lotForm.unsure is true and the route has no `semi` param; Continue replaces this page with the report carrying semi=answered (and lotFormOverride for yes and no). Archetype LIST: radio cards and one Continue, like the lot cards. Dated 2026-12-01 (task-480 commit 2; RR-0516 item 1; prior text kept): the tap on an answer replaces this page with the report carrying semi=answered (and lotFormOverride for yes and no); there is no Continue.",
+   "x-draft": {
+     "shard": "mobile-product",
+     "files": [
+diff --git a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json
+index a1a1a7bbd4896ebdc7e8a25387fe83e504566a1c..ef42997f8221d9d4d7d2565ad2d6f340888e29d7 100644
+--- a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json
+@@ -361,11 +361,11 @@
+     "answer": "sole",
+     "why": "Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). Its web tree is inert until MAXBLD_WEB_LIVE flips (LS.12); MF-52 (Account) and MF-49 bind to it when they build.",
+     "evidence": [
+-      "mobile/src/hooks/useParcelLookup.ts:303",
++      "mobile/src/hooks/useParcelLookup.ts:321",
+       ".cursor/MCFRONTEND-QUEUE.md MF-45 row (dated note 2026-11-11)"
+     ],
+     "surfaces": [
+-      "mobile/src/hooks/useParcelLookup.ts:303"
++      "mobile/src/hooks/useParcelLookup.ts:321"
+     ]
+   },
+   "a11y": {
+@@ -401,7 +401,7 @@
+     ],
+     "writes_audit_row": false,
+     "consumers_verified": [
+-      "mobile/src/hooks/useParcelLookup.ts:303"
++      "mobile/src/hooks/useParcelLookup.ts:321"
+     ],
+     "auth_class_executed": "authenticated",
+     "locking_tests": [
+diff --git a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json
+index 706ae61dabfb0c0a5477336a9c1283f24fffeaa7..36c73c91b291401586eca22a9c47683f4e9eecf5 100644
+--- a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json
+@@ -3,7 +3,7 @@
+   "status": "exists",
+   "docs": {
+     "purpose": "Lets a paying subscriber search for a property by address, or pick a specific close match, and see the estimated construction costs and nearby neighbourhood build activity for that property.",
+-    "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only, never with semi; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
++    "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only; with semi=answered too since task-480 (RR-0532 W6 B), so the semi page plays the check lines of a lot not yet stored; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
+     "under_126": "Becomes a **CONTRACT descriptor** of archetype `QUERY`. It declares its `database.reads[]` with named columns, its response projection as an explicit whitelist, its auth class, its rate bucket and its staleness — and `outputs.writes` is forced to `\"none\"`. Its `consumers[]` becomes the edge list of the fan-out graph — the join nothing in this estate holds today."
+   },
+   "evidence": {
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 60e66887fe5918573eb3c371efda88c095662ac2..0adf8922ea996115fd0db87c6bfa52821140f43f 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -2,6 +2,7 @@
+   "retry.text": "Try again",
+   "back.text": "Back",
+   "back_to_search.text": "Back to search",
++  "miss.note": "This lot is not counted against your reports.",
+   "checks.label": "Checks for this lot",
+   "track.text": "Track this lot",
+   "tracked.text": "Tracked",
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json
+index 46d102c62d70af1a7f29a54616d5d76d1520cc84..35a1a06b5ffbfb4db9c3a4a4640c51ddd043cab1 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "new",
+   "docs": {
+-    "purpose": "The one web SEARCH binding: SearchBinding.tsx maps a SEARCH situation to a props tree (refs only; the same blocks, refs and actions as the mobile binding) and renders it with the mapped Mantine parts (bindings.json mapping.web.SEARCH). It holds no display text of its own.",
++    "purpose": "The one web SEARCH binding: SearchBinding.tsx maps a SEARCH situation to a props tree (refs only; the same blocks, refs and actions as the mobile binding) and renders it with the mapped Mantine parts (bindings.json mapping.web.SEARCH). It holds no display text of its own. task-480 commit 6 (dated 2026-12-01; RR-0587 D2): it also renders StaticIcon from staticIcons.tsx (the closed icon list, FE-62 N1) for the glass at the right of the bar and the clock of each recent search row, the one named C-8 exception of SEARCH (SHARED_REPORT_RENDERERS.SEARCH in surface-conformance.logic.test.ts).",
+     "data_story": "It reads nothing itself: the mount file passes the situation, the content strings and the bound data.",
+     "under_126": "**PROMOTED BINDING ENTRY** (P42-D9 a; Spec 126 §11b.5, the first web consumer of SEARCH; MF-44 plan v2 §1 P1-P3): a platform_shared census entry that owns the binding module, so R-13 totality holds while the converted surfaces own no component."
+   },
+diff --git a/scripts/surfaces/screen-checks.mjs b/scripts/surfaces/screen-checks.mjs
+index b318009dc39efdf52186d5acc5bfe1e7855a0aaa..ca4c6714a6979952ca2197cad8631633abb8b751 100644
+--- a/scripts/surfaces/screen-checks.mjs
++++ b/scripts/surfaces/screen-checks.mjs
+@@ -446,6 +446,7 @@ export function pageProblems(id, screen, supplied, content, contractIds) {
+     }
+     for (const p of Array.isArray(s.parts) ? s.parts : []) {
+       flag(s, p.when);
++      value(s, p.value); // task-480 commit 2: a bar title part names a value the binding supplies
+       leaf(s, p.content); leaf(s, p.label);
+       for (const v of Object.values(p.vars ?? {})) if (!supplied.vars.includes(v)) out.push(`${at(s)}: vars path ${v} is not in the binding's var list`);
+     }
+diff --git a/src/app/api/parcels/lookup/types.ts b/src/app/api/parcels/lookup/types.ts
+index 5fb03c88de6aec847549fdb40422baeb8d9e7a90..c8bc5cea6b7ef235cefca665d37227f848871362 100644
+--- a/src/app/api/parcels/lookup/types.ts
++++ b/src/app/api/parcels/lookup/types.ts
+@@ -44,7 +44,9 @@ export const ConsumerParcelLookupQuerySchema = z
+     // SRCH.SEMI stage 2 (task-319, MF-93; RR-0278): the semi question page sets this on its Continue fetch, so an unsure lot counts like any lot once it is answered.
+     semi: z.literal('answered').optional(),
+     // task-267 LOAD.2 (PLAN-267-v2 step 2, O1-A2; RR-0497 Q-e A; the semi=answered precedent): the fast read the report screen sends first, at the pick. It
+-    // returns the stored page or the What we checked view (whatWeChecked) and runs no compute. It belongs to parcelId and is never sent with semi.
++    // returns the stored page or the What we checked view (whatWeChecked) and runs no compute. It belongs to parcelId. task-480 (item 14; RR-0532 W6 B,
++    // RR-0575): it may carry semi=answered, so the semi page's tap plays the check lines of a lot not yet stored before the report (prior text: "and is
++    // never sent with semi"); the flow's hold reads semi (lookup-flow.ts), so an answered fast read is not held.
+     fast: z.literal('1').optional(),
+   })
+   .superRefine((v, ctx) => {
+@@ -54,8 +56,8 @@ export const ConsumerParcelLookupQuerySchema = z
+     if (v.semi !== undefined && !v.parcelId) {
+       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'semi belongs to a known lot: send it with parcelId' });
+     }
+-    if (v.fast !== undefined && (!v.parcelId || v.semi !== undefined)) {
+-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fast belongs to a known lot: send it with parcelId and without semi' });
++    if (v.fast !== undefined && !v.parcelId) {
++      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fast belongs to a known lot: send it with parcelId' });
+     }
+   });
+ export type ConsumerParcelLookupQuery = z.infer<typeof ConsumerParcelLookupQuerySchema>;
+diff --git a/src/components/surfaces/web/SearchBinding.tsx b/src/components/surfaces/web/SearchBinding.tsx
+index f8d82981b3f375e027ddd59ada812e298c52c151..fbbb866bd42740e2d9fdf02ec3bdf32ba026e18b 100644
+--- a/src/components/surfaces/web/SearchBinding.tsx
++++ b/src/components/surfaces/web/SearchBinding.tsx
+@@ -21,11 +21,18 @@
+ // Dated 2026-11-25 (task-465 McFixV2.1; RR-0483, RR-0487, RR-0445 "mobile first ... it works onthe web", FE-07 parity; prior text kept): the tree
+ // mirrors the phone's new box: the field and its drop-down (the lines after Enter, the rows as links that open their page, the one line under the
+ // rows, the help link); the radio cards, SELECT, the list title and the count badge are gone. Enter fires the action `submit`.
++// Dated 2026-12-01 (task-480 commit 6; RR-0584, RR-0585 the phone walk changes apply to the web; RR-0587 D1 A and D2 "glass right and clock rows as on the
++// phone"; the accepted mock screens 1 and 2, RR-0517 MD:2681): items 1 to 7 on the web search page: the placeholder in report-soft, one slot at the right of
++// the bar (the glass at rest, the Loader while fetching), the mock's lockup sizes (higher with the drop-down open), the reports-left line, Recent searches
++// as a title and clock rows, and the drop-down's air. The glass and the clock are StaticIcon (FE-62 N1, the one place a web page svg is drawn), the one
++// named C-8 exception of SEARCH (surface-conformance.logic.test.ts SHARED_REPORT_RENDERERS). The footer keeps its own classes (W5 default, RR-0651).
+ 'use client';
+ import type { ReactNode } from 'react';
+ import Link from 'next/link';
+ import { Alert, Button, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+ import { footerNode, type FooterLayout, type FooterSection } from './footerNode';
++import { StaticIcon } from '@/components/surfaces/web/staticIcons';
++import { WEB_STATIC_LAYOUT as W } from './StaticBinding';
+ import { diffCandidateAddress, parcelSearchPath, reportsLeftShown, type AddressSegment, type EntitlementLine, type SearchOutcome } from '../../../../mobile/src/lib/parcelSearchCore';
+ // task-450 L5: the minimum length is the setting the phone reads (the generated slice's config.min_query_len, held to its bounds by sliceNumber).
+ import { sliceNumber } from '../../../../mobile/src/lib/sliceConfig';
+@@ -70,24 +77,36 @@ export const WEB_BASE = '/parcel-tool';
+  * key, word or structure moves. */
+ export const WEB_SEARCH_LAYOUT = {
+   screen: 'min-h-screen w-full bg-report-page',
+-  column: 'mx-auto w-full max-w-md px-4 pb-24',
+-  header: 'items-center pt-10 pb-6',
+-  wordmark: 'text-2xl font-bold tracking-tight text-report-ink',
+-  wordmarkAccent: 'text-2xl font-bold tracking-tight text-report-amber-ink',
+-  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
++  // task-480 commit 6 (dated 2026-12-01; items 3, 4, 5 and 7; MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :31-63). Prior values kept as
++  // text: column px-4; header 'items-center pt-10 pb-6'; wordmark and accent 'text-2xl font-bold tracking-tight' (accent report-amber-ink); tagline 'mt-1
++  // font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft'; bar 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1'; drop with no padding;
++  // rows 'px-4 py-2'; msg 'px-4 py-3'; allowance 'mt-3' 13/18; the recent searches as pills (chipRow 'mt-3 gap-2', chip 'rounded-full font-mono text-xs').
++  column: 'mx-auto w-full max-w-md px-5 pb-24',
++  /** The lockup (mock .wm): 96 above, 36 below, gap 6; with the drop-down open 44 above and 24 below (mock :163), keyed on showCount as the phone. */
++  header: 'items-center gap-1.5 pt-24 pb-9',
++  headerOpen: 'items-center gap-1.5 pt-11 pb-6',
++  /** 800 40/44, tracking -0.035em (mock .wm .w; Inter 800 is loaded by the root layout). BLD in report-wordmark, the bar's token, so the page shows one amber
++   *  (Small Pages search.html:85 --amber-wm; round 3 fold 13, RR-0652 "keep both."). */
++  wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
++  wordmarkAccent: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-wordmark',
++  tagline: 'text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft',
+   pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
+   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
+   box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
+-  bar: 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1',
+-  drop: 'w-full gap-0 border-t border-report-line',
+-  row: 'h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2',
++  bar: 'min-h-[52px] flex-nowrap items-center gap-2 py-1 pl-5 pr-1.5',
++  /** task-480 item 2 (mock .go): the one 44 px slot at the right of the bar; the glass at 20 px in report-muted (decoration, aria-hidden by StaticIcon). */
++  go: 'h-11 w-11 flex-none items-center justify-center',
++  glass: 'h-5 w-5 text-report-muted',
++  drop: 'w-full gap-0 border-t border-report-line pt-2.5 pb-1.5',
++  row: 'h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5',
+   rowText: 'text-[15px] font-medium text-report-ink',
+-  msg: 'w-full gap-0 px-4 py-3',
++  msg: 'w-full gap-0 px-5 pt-3.5 pb-3',
+   msgTitle: 'text-[15px] font-normal text-report-ink',
+   msgSub: 'text-[13px] font-normal text-report-soft',
+   hint: 'border-t border-report-line px-4 pt-2 pb-2 text-[12px] font-normal text-report-soft',
+   /** ph-no-capture: the analytics client never records the typed address (Spec 100 §2.8; MF-44 security S-7). */
+-  input: 'flex-1 ph-no-capture',
++  /** task-480 item 1 (RR-0651 item 1): the placeholder in report-soft, aimed at the inner input (the typed text keeps the input's own ink). */
++  input: 'flex-1 ph-no-capture [&_input]:placeholder:text-report-soft',
+   // MF-91 (RR-0270): the legal sentence is in the footer, once (v8 .wfoot: the sentence, the links, the copyright); the line under the input is gone on the web.
+   footer: 'mt-auto w-full gap-3 border-t border-report-line px-4 py-6',
+   footerLinks: 'gap-2',
+@@ -95,9 +114,15 @@ export const WEB_SEARCH_LAYOUT = {
+   footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
+   footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
+   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
+-  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft',
+-  chipRow: 'mt-3 gap-2',
+-  chip: 'rounded-full font-mono text-xs font-normal',
++  allowance: 'mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft',
++  /** task-480 item 5 (mock .recent, .rrow; RR-0575): the title 600 11/15 uppercase, 40 above; each row a 46 px Button, the clock (18 px, report-field), gap
++   *  12, the address 14/20 in report-muted, a hairline above every row but the first. */
++  recent: 'mt-10 w-full gap-0',
++  recentTitle: 'mb-1 text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-report-soft',
++  recentRowFirst: 'h-auto min-h-[46px] w-full justify-start rounded-none px-0',
++  recentRow: 'h-auto min-h-[46px] w-full justify-start rounded-none border-t border-report-line px-0',
++  recentIcon: 'mr-3 h-[18px] w-[18px] flex-none text-report-field',
++  recentText: 'text-[14px] leading-[20px] font-normal text-report-muted',
+   notice: 'mt-3 rounded-xl',
+   noticeText: 'text-xs font-normal text-report-no',
+   noticeTextNeutral: 'text-xs font-normal text-report-muted',
+@@ -129,8 +154,29 @@ const entitlement = (field: string): Ref => ({ contract: `${ENTITLEMENT}.${field
+ const derived = (name: string): Ref => ({ derived: name });
+ const node = (component: string, props: Record<string, unknown>, children: WebNode['children'] = []): WebNode => ({ component, props, children });
+ 
+-const header = (): WebNode =>
+-  node('Stack', { key: 'header', className: L.header }, [
++/**
++ * task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar"; RR-0652, operator, verbatim: "keep both."; W1
++ * default, RR-0651: the wordmark and Account): the Small Pages top bar, the screen's first child. A deliberate second builder: barNode (StaticBinding.tsx)
++ * reads a static page's section parts and the search page has none; its classes are read from WEB_STATIC_LAYOUT, never copied. The wordmark is a link to
++ * / (BLD in report-wordmark, as the lockup below, so the page shows one amber), Account a link to /account (nav.account, web only). The two links are not
++ * controls of the search form: the live switch does not disable them (the Account link is live while MAXBLD_WEB_LIVE is false). The parity lock names the
++ * bar as its third ruled difference (search-parity.golden.test.ts WEB_BAR_REFS).
++ */
++const bar = (): WebNode =>
++  node('Group', { key: 'top-bar', testID: 'parcel-search-bar', component: 'header', className: W.bar }, [
++    node('Group', { key: 'top-bar-c', component: 'nav', className: `${W.container} ${W.barInner}` }, [
++      node('Text', { key: 'bar-wordmark', href: '/', className: W.wordmark }, [
++        content('search.wordmark.max'),
++        node('Text', { key: 'bar-wordmark-bld', component: 'span', inherit: true, className: W.wordmarkBld }, [content('search.wordmark.bld')]),
++      ]),
++      node('Group', { key: 'top-bar-links', className: W.navLinks }, [
++        node('Text', { key: 'bar-account', href: '/account', className: W.navLink }, [content('nav.account')]),
++      ]),
++    ]),
++  ]);
++
++const header = (s: WebSituation): WebNode =>
++  node('Stack', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [
+     node('Title', { key: 'wordmark', className: L.wordmark }, [
+       content('search.wordmark.max'),
+       node('Text', { key: 'wordmark-accent', component: 'span', className: L.wordmarkAccent }, [content('search.wordmark.bld')]),
+@@ -138,7 +184,8 @@ const header = (): WebNode =>
+     node('Text', { key: 'tagline', className: L.tagline }, [content('search.tagline')]),
+   ]);
+ 
+-/** task-465: the box: the bar (the field, Enter fires `submit`; the spinner) and the drop-down, as the phone's box (SearchBinding.tsx box()). */
++/** task-465: the box: the bar (the field, Enter fires `submit`; the spinner) and the drop-down, as the phone's box (SearchBinding.tsx box()).
++ *  task-480 item 2 (prior shape kept as text: the Loader after the field only while fetching): one slot at the right, the glass or the Loader. */
+ const box = (s: WebSituation): WebNode =>
+   node('Stack', { key: 'box', testID: 'parcel-search-box', className: L.box }, [
+     node('Group', { key: 'bar', className: L.bar }, [
+@@ -156,7 +203,11 @@ const box = (s: WebSituation): WebNode =>
+         ariaDescription: { text: content('search.input.hint'), vars: { min: derived('min_query_len') } }, // task-450 L5
+         autoComplete: 'off',
+       }),
+-      ...(s.isFetching ? [node('Loader', { key: 'spinner', testID: 'parcel-search-spinner', size: 'sm', color: 'yellow', ariaLabel: content('search.searching') })] : []),
++      node('Group', { key: 'go', className: L.go }, [
++        s.isFetching
++          ? node('Loader', { key: 'spinner', testID: 'parcel-search-spinner', size: 'sm', color: 'yellow', ariaLabel: content('search.searching') })
++          : node('Icon', { key: 'search-icon', name: 'search', className: L.glass }),
++      ]),
+     ]),
+     ...drop(s),
+   ]);
+@@ -185,19 +236,27 @@ const reportsLeft = (s: WebSituation): WebNode[] =>
+     }])]
+     : [];
+ 
++/** task-480 item 5 (prior shape kept as text: outline pills in a Group, no title): the title, then one clock row per recent search in the stored order
++ *  (newest first); the testIDs, labels and set_input are the phone's. Title and rows share one condition. */
+ const chips = (s: WebSituation): WebNode[] =>
+   s.recent.length === 0 || !s.showChips
+     ? []
+-    : [node('Group', { key: 'chips', className: L.chipRow }, s.recent.map((q, i) => node('Button', {
+-      key: `chip-${q}`,
+-      testID: `parcel-search-suggestion-${q}`,
+-      size: 'lg',
+-      variant: 'outline',
+-      color: 'gray',
+-      className: L.chip,
+-      ariaLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
+-      onClick: { action: 'set_input', value: derived(`recent.${i}`) },
+-    }, [derived(`recent.${i}`)])))];
++    : [node('Stack', { key: 'recent', className: L.recent }, [
++      node('Text', { key: 'recent-title', testID: 'parcel-search-recent-title', className: L.recentTitle }, [content('search.recent.title')]),
++      ...s.recent.map((q, i) => node('Button', {
++        key: `chip-${q}`,
++        testID: `parcel-search-suggestion-${q}`,
++        size: 'lg',
++        variant: 'subtle',
++        color: 'gray',
++        className: i === 0 ? L.recentRowFirst : L.recentRow,
++        ariaLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
++        onClick: { action: 'set_input', value: derived(`recent.${i}`) },
++      }, [
++        node('Icon', { key: 'recent-icon', name: 'clock', className: L.recentIcon }),
++        node('Text', { key: 'recent-text', component: 'span', className: L.recentText }, [derived(`recent.${i}`)]),
++      ])),
++    ])];
+ 
+ const notice = (key: string, testID: string, color: string, textClassName: string, text: Ref | Template, extra: WebNode[] = []): WebNode =>
+   node('Alert', { key, testID, color, variant: 'light', className: L.notice }, [
+@@ -279,11 +338,13 @@ const drop = (s: WebSituation): WebNode[] => {
+   return lines.length === 0 ? [] : [node('Stack', { key: 'drop', testID: 'parcel-search-drop', className: L.drop }, lines)];
+ };
+ 
+-/** The props tree of one render. Block order is the mobile binding's (MF-35 must-survive row 17) without the legal line, which is in the footer (last child, MF-91). */
++/** The props tree of one render. Block order is the mobile binding's (MF-35 must-survive row 17) without the legal line, which is in the footer (last child, MF-91).
++ *  task-480 commit 6a: the Small Pages top bar is the first child (the parity lock's third ruled difference). */
+ export function searchWebTree(s: WebSituation): WebNode {
+   return node('Stack', { key: 'screen', testID: 'parcel-search-screen', className: L.screen }, [
++    bar(),
+     node('Stack', { key: 'column', testID: 'parcel-search-column', className: L.column }, [
+-      header(),
++      header(s),
+       box(s),
+       ...reportsLeft(s),
+       ...chips(s),
+@@ -392,11 +453,17 @@ function renderWebNode(n: WebNode, ctx: Ctx): ReactNode {
+     case 'Stack':
+       return <Stack key={k} {...base} {...defined({ component: p.component })}>{kids}</Stack>;
+     case 'Group':
+-      return <Group key={k} {...base}>{kids}</Group>;
++      return <Group key={k} {...base} {...defined({ component: p.component })}>{kids}</Group>; // task-480 commit 6a: the bar is a header and a nav, as Stack takes component
+     case 'Title':
+       return <Title key={k} {...base}>{kids}</Title>;
+     case 'Text':
+-      return <Text key={k} {...base} {...defined({ component: p.component })}>{kids}</Text>;
++      // task-480 commit 6a (RR-0583, the StaticBinding rule): a text link is a Text drawn as the Next Link, a same-origin path only; the live switch does not
++      // disable it (the WSB Button link rule). A span may take the font of its line (inherit), as the bar wordmark's BLD does.
++      if (p.href !== undefined) {
++        if (typeof p.href !== 'string' || !/^\/(?!\/)/.test(p.href)) throw new Error(`SearchBinding: href ${JSON.stringify(p.href)} is not a same-origin path`);
++        return <Text key={k} {...base} component={Link} href={p.href}>{kids}</Text>;
++      }
++      return <Text key={k} {...base} {...defined({ component: p.component, inherit: p.inherit === true ? true : undefined })}>{kids}</Text>;
+     case 'TextInput':
+       return (
+         <TextInput key={k} {...base}
+@@ -410,6 +477,8 @@ function renderWebNode(n: WebNode, ctx: Ctx): ReactNode {
+           disabled={off}
+         />
+       );
++    case 'Icon': // task-480: the closed icon list (FE-62 N1); an unknown name throws there
++      return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;
+     case 'Loader':
+       return <Loader key={k} {...base} {...defined({ size: p.size, color: p.color, 'aria-label': text(p.ariaLabel, ctx) })} />;
+     case 'Alert':
+diff --git a/src/components/surfaces/web/staticIcons.tsx b/src/components/surfaces/web/staticIcons.tsx
+index e40d05428ac93780ef589c3d470fb158340df5a9..207d5f8a1392d6927e28bc7740cc3453da52910c 100644
+--- a/src/components/surfaces/web/staticIcons.tsx
++++ b/src/components/surfaces/web/staticIcons.tsx
+@@ -7,6 +7,9 @@
+ // the search glass :503, the chevron :463), drawn in currentColor so the caller's report-* text class colours them. Every icon is decorative
+ // (aria-hidden): its meaning is the text beside it. A page row never carries an svg; the binding names an icon from this list and an unknown name
+ // throws (nothing is skipped silently). This module is the one place a static-page svg is drawn (the binding itself renders listed parts only, C-8).
++// task-480 commit 6 (dated 2026-12-01; RR-0575 "clock icon yes", MORNING-DECISIONS.md:2969; RR-0587 D2 "glass right and clock rows as on the phone"): the
++// web SEARCH binding is a second reader (the glass at the right of the bar and the clock of each recent search row); + clock, the accepted search mock's own
++// shape (~/Buildo-scratch/mcfrontend/search-loading-v2/index.html:123, circle r 8.5 drawn as a path, and the hands), used by the search page only.
+ import type { ReactElement } from 'react';
+ 
+ const PATHS = {
+@@ -17,6 +20,7 @@ const PATHS = {
+   search: { box: '0 0 24 24', width: 1.75, d: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-3.5-3.5'], rect: false },
+   chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
+   skip: { box: '0 0 16 16', width: 1.75, d: ['M3 3l6 5-6 5zM12 3v10'], rect: false }, // task-474 walk fix step 2b: the frame bar's Skip (src.html:433)
++  clock: { box: '0 0 24 24', width: 1.8, d: ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 7.5V12l3 2'], rect: false }, // task-480: the recent search rows (search page only)
+ } as const;
+ 
+ export type StaticIconName = keyof typeof PATHS;
+diff --git a/src/lib/surfaces/maxbld-web.ts b/src/lib/surfaces/maxbld-web.ts
+index 38b5003bde85ee792fbac12afd1359cb758fe219..bd67b9486df88ac067fb208edc8f941918f2d2c3 100644
+--- a/src/lib/surfaces/maxbld-web.ts
++++ b/src/lib/surfaces/maxbld-web.ts
+@@ -15,6 +15,9 @@ import type { WebSituation } from '@/components/surfaces/web/SearchBinding';
+  * the cookie path (PLAN security S-5); the web page's lookup shares the `parcels-lookup:{uid}` rate bucket (S-6); the web never navigates to the
+  * core's `disambiguate?q=` path (the map page is MF-53, and `q` never goes in a URL, S-7); the mount passes its action callbacks (until then every
+  * control renders disabled).
++ * Dated 2026-12-01 (task-480 commit 6; RR-0587 D1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, the web half is the search page items 1 to 7 only):
++ * also owed by the row that flips it: items 8 to 13 of task-480 on the web (outside Toronto while typing, the semi page, the remembered answer, the bar
++ * title as typed, the no-report and loading screens), and the phone's addr route param never goes in a web URL (S-7; the lot row href stays /parcel-tool/<id>).
+  */
+ export const MAXBLD_WEB_LIVE: boolean = false; // typed boolean so the guarded branches stay reachable to the type checker (OUTPUT panel, DeepSeek F13)
+ 
+diff --git a/src/tests/parcel-lookup-gate.infra.test.ts b/src/tests/parcel-lookup-gate.infra.test.ts
+index 42d9dc5484a53088ab2138bae6ecb6d6a30809a4..5fe6d6c8db9ad8c6af23e12bccf7b6abb9ceda57 100644
+--- a/src/tests/parcel-lookup-gate.infra.test.ts
++++ b/src/tests/parcel-lookup-gate.infra.test.ts
+@@ -607,14 +607,64 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+       expect(producers.computed).toHaveBeenCalledTimes(1);
+       expect(inserts()).toHaveLength(1);
+     });
+-    it('the flag is validated: fast with q, fast with semi, fast with no parcel and any value but 1 are 400 with nothing read or counted', async () => {
+-      for (const qs of [`q=${encodeURIComponent('5 elm st')}&fast=1`, 'parcelId=P-45&fast=1&semi=answered', 'fast=1', 'parcelId=P-45&fast=yes']) {
++    // task-480 commit 1 (item 14; RR-0532 W6 B, RR-0575): fast=1 with semi=answered is legal, so the semi page's tap can play the check lines before the
++    // report. Prior title (kept here): "the flag is validated: fast with q, fast with semi, fast with no parcel and any value but 1 are 400 with nothing read
++    // or counted"; the case 'parcelId=P-45&fast=1&semi=answered' left the 400 list. The flow (lookup-flow.ts) needed no change: the hold reads semi, the
++    // fast read skips the compute, and the checked view is read for a lot that is not held and has no stored page; the cases below run the route through it.
++    it('the flag is validated: fast with q, fast with no parcel and any value but 1 are 400 with nothing read or counted', async () => {
++      for (const qs of [`q=${encodeURIComponent('5 elm st')}&fast=1`, 'fast=1', 'parcelId=P-45&fast=yes', 'parcelId=P-45&fast=1&semi=yes']) {
+         const r = await call(qs);
+         expect([qs, r.status]).toEqual([qs, 400]);
+       }
+       expect(vi.mocked(fetchParcelById)).not.toHaveBeenCalled();
+       expect(meterCalls()).toBe(0);
+     });
++    it('task-480: fast with semi=answered on an unsure lot not yet stored returns the check lines, page null, no compute, meter not_produced', async () => {
++      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
++      producers.stored.mockResolvedValue(null);
++      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
++      const r = await call('parcelId=P-45&fast=1&semi=answered');
++      expect(r.status).toBe(200);
++      expect(r.body.data?.page).toBeNull();
++      expect((r.body.data?.whatWeChecked as { groups: unknown[] } | null)?.groups).toHaveLength(2);
++      expect(producers.computed).not.toHaveBeenCalled();
++      expect(inserts()).toHaveLength(0);
++      expect(meterLog()).toMatchObject({ meter: 'not_produced', fast: true, semi_answered: true, page: false });
++    });
++    it('task-480: fast with semi=answered on a stored unsure lot opens the page at once and counts it once; a repeat (Try again) counts nothing more', async () => {
++      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
++      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
++      const r = await call('parcelId=P-45&fast=1&semi=answered');
++      expect(r.status).toBe(200);
++      expect(r.body.data?.page).not.toBeNull();
++      expect(r.body.data?.whatWeChecked).toBeNull();
++      expect(inserts()).toHaveLength(1);
++      expect(meterLog()).toMatchObject({ meter: 'counted', page_source: 'stored', fast: true, semi_answered: true });
++      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
++      meter({ used: 1, already: true });
++      const again = await call('parcelId=P-45&fast=1&semi=answered');
++      expect(again.body.data?.page).not.toBeNull();
++      expect(inserts()).toHaveLength(1);
++      expect(logInfo.mock.calls.filter((c) => c[1] === 'consumer parcel lookup').at(-1)?.[2]).toMatchObject({ meter: 'already_counted' });
++    });
++    it('task-480: fast alone on an unsure lot stays held (no page, no lines, nothing counted)', async () => {
++      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
++      producers.stored.mockResolvedValue(null);
++      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
++      const r = await call('parcelId=P-45&fast=1');
++      expect(r.body.data?.page).toBeNull();
++      expect(r.body.data?.whatWeChecked).toBeNull();
++      expect(meterLog()).toMatchObject({ meter: 'semi_pending', semi_answered: false });
++    });
++    it('task-480: a throw in the flow on a fast answered read is the generic 500 with no raw error text, nothing counted', async () => {
++      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
++      producers.stored.mockRejectedValueOnce(new Error('boom: secret row text'));
++      const r = await call('parcelId=P-45&fast=1&semi=answered');
++      expect(r.status).toBe(500);
++      expect(r.body.data).toBeNull();
++      expect(JSON.stringify(r.body)).not.toContain('secret row text');
++      expect(inserts()).toHaveLength(0);
++    });
+     it('a malformed checked view gives whatWeChecked null, not a 500, and is logged', async () => {
+       producers.stored.mockResolvedValue(null);
+       vi.mocked(readWhatWeChecked).mockResolvedValue({ groups: 'not a list' } as never);
+diff --git a/src/tests/search-routing.logic.test.ts b/src/tests/search-routing.logic.test.ts
+index 52cf769b29a8d1bc5e2349d5cab52aac2a06bfeb..842a1193db93bcecb2f0e0cc51d19252b9c0b399 100644
+--- a/src/tests/search-routing.logic.test.ts
++++ b/src/tests/search-routing.logic.test.ts
+@@ -147,7 +147,8 @@ describe('SRCH.ROUTE: one route per case', () => {
+     // the report mount sends an unsure lot to the question page once: its source holds the decision and the target
+     const mount = fs.readFileSync(MOUNT, 'utf8');
+     expect(mount).toContain('needsSemiQuestion(data');
+-    expect(mount).toContain('useSettledRedirect(ask && parcelId ? semiQuestionRoute(parcelId) : null, isFetching)'); // task-381: the shared hook does the one router.replace
++    // task-480 commit 4 (item 11): the redirect carries the addr param (prior pin: semiQuestionRoute(parcelId)).
++    expect(mount).toContain('useSettledRedirect(ask && parcelId ? semiQuestionRoute(parcelId, addrParam) : null, isFetching)'); // task-381: the shared hook does the one router.replace
+   });
+ 
+   it('an absent view (the lot has no parcel_lot_form row: lotForm null) never asks the semi question', async () => {
+

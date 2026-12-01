@@ -10,19 +10,99 @@
     "props": {
       "key": "report-lifecycle",
       "testID": "report-miss",
-      "className": "flex-1 items-center justify-center gap-[12px] bg-report-page px-[16px] py-[56px]"
+      "className": "flex-1 bg-report-page px-[20px] pb-[16px]"
     },
     "children": [
       {
-        "component": "Text",
+        "component": "View",
         "props": {
-          "key": "message",
-          "className": "text-center text-[16px] leading-[24px] font-normal text-report-muted",
-          "accessibilityRole": "text"
+          "key": "miss-centre",
+          "className": "flex-1 items-center justify-center gap-[10px] px-[8px]"
         },
         "children": [
           {
-            "content": "states.lifecycle.miss"
+            "component": "View",
+            "props": {
+              "key": "miss-tile",
+              "className": "h-[56px] w-[56px] items-center justify-center rounded-full bg-report-card"
+            },
+            "children": [
+              {
+                "component": "Svg",
+                "props": {
+                  "key": "miss-glyph",
+                  "viewBox": "0 0 24 24",
+                  "width": "26",
+                  "height": "26"
+                },
+                "children": [
+                  {
+                    "component": "SvgPolygon",
+                    "props": {
+                      "key": "miss-page",
+                      "points": "7,3.5 14,3.5 18,7.5 18,20.5 7,20.5",
+                      "fill": "none",
+                      "stroke": "#8a8172",
+                      "strokeWidth": "1.8"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "SvgLine",
+                    "props": {
+                      "key": "miss-line-a",
+                      "x1": "9.5",
+                      "y1": "13",
+                      "x2": "14.5",
+                      "y2": "13",
+                      "stroke": "#8a8172",
+                      "strokeWidth": "1.8"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "SvgLine",
+                    "props": {
+                      "key": "miss-line-b",
+                      "x1": "9.5",
+                      "y1": "16.5",
+                      "x2": "12.5",
+                      "y2": "16.5",
+                      "stroke": "#8a8172",
+                      "strokeWidth": "1.8"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "key": "message",
+              "className": "mt-[6px] text-center text-[20px] leading-[26px] font-bold tracking-[-0.01em] text-report-ink",
+              "accessibilityRole": "text",
+              "role": "heading"
+            },
+            "children": [
+              {
+                "content": "states.lifecycle.miss"
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "key": "miss-note",
+              "className": "max-w-[260px] text-center text-[14px] leading-[20px] font-normal text-report-soft",
+              "accessibilityRole": "text"
+            },
+            "children": [
+              {
+                "content": "miss.note"
+              }
+            ]
           }
         ]
       },
@@ -31,7 +111,7 @@
         "props": {
           "key": "back-to-search",
           "testID": "report-back-to-search",
-          "className": "min-h-[44px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line",
+          "className": "min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line",
           "accessibilityRole": "button",
           "onPress": {
             "action": "back"

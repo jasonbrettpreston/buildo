@@ -57,7 +57,8 @@ export function layoutProblems(t: PropsNode, darkChains: { outline: string[]; in
     const tk = tokens(n);
     if (n.component === 'Text') {
       if (!tk.some((x) => /^text-(xs|sm|base|lg|xl|2xl|\[\d+px\])$/.test(x))) out.push(`${at}: Text without a size`);
-      if (!tk.some((x) => /^font-(normal|medium|semibold|bold)$/.test(x))) out.push(`${at}: Text without a weight`);
+      // task-480 commit 6 (dated 2026-12-01; item 3, MD:2681, the accepted mock .wm .w "font:800"): extrabold joins the weights (the wordmark); prior list normal|medium|semibold|bold.
+      if (!tk.some((x) => /^font-(normal|medium|semibold|bold|extrabold)$/.test(x))) out.push(`${at}: Text without a weight`);
       if (!tk.some((x) => /^text-(zinc-\d+|red-\d+|report-[a-z-]+|\[#[0-9a-f]{6}\])$/.test(x))) out.push(`${at}: Text without a colour`);
     }
     if (touch[n.component]) {
@@ -122,7 +123,8 @@ describe('mobile_parcel_search goldens (FE-31; plan v3 §7)', () => {
     const used = new Set([...Object.values(goldens).map((g) => g.props), ...webGoldenProps].flatMap((p) => refs(p, 'content')));
     // Review r1 fold (task-354): the keys no MOBILE golden uses are exactly the four web-only footer keys (RR-0270), so a mobile-only key dropping out of the mobile goldens still fails.
     const usedByMobile = new Set(Object.values(goldens).flatMap((g) => refs(g.props, 'content')));
-    expect(Object.keys(SEARCH_SLICE.content).filter((k) => !usedByMobile.has(k))).toEqual(['footer.copyright', 'footer.help', 'footer.privacy', 'footer.terms']);
+    // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account, the web top bar's Account link (web only, as the footer keys); prior list the four footer keys.
+    expect(Object.keys(SEARCH_SLICE.content).filter((k) => !usedByMobile.has(k))).toEqual(['footer.copyright', 'footer.help', 'footer.privacy', 'footer.terms', 'nav.account']);
     expect(Object.keys(SEARCH_SLICE.content).filter((k) => !used.has(k))).toEqual([]);
     expect([...used].filter((k) => !(k in SEARCH_SLICE.content))).toEqual([]);
   });
@@ -191,10 +193,51 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
     expect(ids(at('outside_toronto'))).toEqual(expect.arrayContaining(['parcel-search-drop', 'parcel-search-outside-toronto']));
     expect(nodes(at('outside_toronto')).some((n) => n.component === 'Alert')).toBe(false);
   });
-  it('no recent searches: no chip row; three: three chips with the legacy testIDs and labels; the chips hide once anything is typed (task-465 O7)', () => {
-    expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips')).toBe(false);
-    expect(ids(at('static')).filter((x) => x.startsWith('parcel-search-suggestion-'))).toEqual(['parcel-search-suggestion-Queen & Spadina', 'parcel-search-suggestion-26 Hurlingham Cres', 'parcel-search-suggestion-Bathurst St']);
-    expect(nodes(at('empty')).some((n) => n.props.key === 'chips')).toBe(false);
+  // Dated 2026-12-01 (task-480 commit 6, item 5; RR-0575 "clock icon yes", MD:2681 the accepted mock .recent/.rrow; prior title kept: "no recent searches: no
+  // chip row; three: three chips with the legacy testIDs and labels; the chips hide once anything is typed (task-465 O7)"): the pills become a titled list.
+  it('no recent searches: no list and no title; three: the title, then three clock rows newest first with the legacy testIDs, a hairline above every row but the first; hidden once anything is typed', () => {
+    expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);
+    const t = at('static');
+    expect(ids(t).filter((x) => x.startsWith('parcel-search-suggestion-') || x === 'parcel-search-recent-title')).toEqual(['parcel-search-recent-title', 'parcel-search-suggestion-Queen & Spadina', 'parcel-search-suggestion-26 Hurlingham Cres', 'parcel-search-suggestion-Bathurst St']);
+    expect((byTestID(t, 'parcel-search-recent-title') as PropsNode).children).toEqual([{ content: 'search.recent.title' }]);
+    expect(SEARCH_SLICE.content['search.recent.title']).toBe('Recent searches');
+    const rows = (situations.static as SearchSituation).recent.map((q) => byTestID(t, `parcel-search-suggestion-${q}`) as PropsNode);
+    expect(rows.map((r) => tokens(r).includes('border-t'))).toEqual([false, true, true]);
+    expect(rows.map((r) => (r.children[0] as PropsNode).props.icon)).toEqual(['Clock', 'Clock', 'Clock']);
+    expect(rows.map((r) => r.props.onPress)).toEqual([0, 1, 2].map((i) => ({ action: 'set_input', value: { derived: `recent.${i}` } })));
+    expect(nodes(at('empty')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);
+  });
+  // task-480 commit 6 (dated 2026-12-01; items 1 to 7, the phone walk PHONE-WALK-FINDINGS-20261126.md:4 and the accepted mock screens 1 and 2, RR-0517 MD:2681, the mock .wm/.bar/.go/.count/.drop/.rowi/.msg/.legal; RR-0651 item 1 report-soft).
+  it('task-480 items 1 to 7: the placeholder colour, one 44 px slot at the right (the glass at rest, the spinner while fetching), the header at rest and open, the sizes', () => {
+    for (const k of [...Object.values(goldens).map((g) => g.situation as string), ...NAMED_CASES]) {
+      const s = situations[k] as SearchSituation;
+      const t = at(k);
+      const bar = nodes(t).find((n) => n.props.key === 'bar') as PropsNode;
+      const kids = bar.children as PropsNode[];
+      expect([k, kids.map((c) => c.props.key)]).toEqual([k, ['input', 'go']]);
+      const go = kids[1] as PropsNode;
+      expect([k, tokens(go).includes('h-[44px]') && tokens(go).includes('w-[44px]'), go.children.length]).toEqual([k, true, 1]);
+      const inGo = go.children[0] as PropsNode;
+      expect([k, inGo.component, inGo.component === 'Icon' ? inGo.props.icon : inGo.props.testID]).toEqual(s.isFetching ? [k, 'ActivityIndicator', 'parcel-search-spinner'] : [k, 'Icon', 'Search']);
+      expect([k, (byTestID(t, 'parcel-search-input') as PropsNode).props.placeholderTextColor]).toEqual([k, '#655f55']);
+      const header = nodes(t).find((n) => n.props.key === 'header') as PropsNode;
+      expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[6px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[6px]', 'pt-[44px]', 'pb-[24px]']]);
+      expect([k, tokens(byTestID(t, 'parcel-search-box') as PropsNode).includes('shadow-report-card')]).toEqual([k, !s.showCount]);
+    }
+    const st = at('reports_left');
+    const wm = nodes(st).find((n) => n.props.key === 'wordmark') as PropsNode;
+    expect(tokens(wm)).toEqual(expect.arrayContaining(['text-[40px]', 'leading-[44px]', 'font-extrabold', 'tracking-[-0.035em]']));
+    expect(tokens(nodes(st).find((n) => n.props.key === 'tagline') as PropsNode)).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
+    expect(tokens(nodes(st).find((n) => n.props.key === 'column') as PropsNode)).toContain('px-[20px]');
+    expect(tokens(nodes(st).find((n) => n.props.key === 'bar') as PropsNode)).toContain('pl-[20px]');
+    expect(tokens(byTestID(st, 'parcel-search-reports-left') as PropsNode)).toEqual(expect.arrayContaining(['mt-[28px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+    expect(tokens(nodes(at('static')).find((n) => n.props.key === 'recent') as PropsNode)).toContain('mt-[40px]');
+    expect(tokens(byTestID(at('static'), 'parcel-search-recent-title') as PropsNode)).toEqual(expect.arrayContaining(['text-[11px]', 'leading-[15px]', 'font-semibold', 'uppercase', 'tracking-[0.1em]', 'text-report-soft']));
+    const sug = at('suggest');
+    expect(tokens(byTestID(sug, 'parcel-search-drop') as PropsNode)).toEqual(expect.arrayContaining(['pt-[10px]', 'pb-[6px]']));
+    expect(tokens(byTestID(sug, 'parcel-candidate-100102') as PropsNode)).toEqual(expect.arrayContaining(['py-[16px]', 'px-[20px]']));
+    expect(tokens(nodes(at('miss')).find((n) => n.props.key === 'miss') as PropsNode)).toEqual(expect.arrayContaining(['px-[20px]', 'pt-[14px]', 'pb-[12px]']));
+    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).toEqual(expect.arrayContaining(['pt-[16px]', 'pb-[12px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
   });
   it('the field shows the raw input at once while everything else reads the debounced query (row 22); Enter fires submit (task-465)', () => {
     const input = byTestID(at('typing_ahead'), 'parcel-search-input') as PropsNode;
@@ -213,7 +256,8 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
   // Dated 2026-11-25 (task-465; prior title kept: "a candidate tap selects (no route); SELECT pushes the selected lot by the legacy route string").
   it('a row tap pushes its lot by the legacy route string; no Select; the typing list keeps the cap and the refine line; the first delete draws no rows', () => {
     const t = at('ambiguous');
-    expect((byTestID(t, 'parcel-candidate-100181') as PropsNode).props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/100181' });
+    // task-480 commit 4 (item 11): the row's route carries the tapped address (addr); prior pin '/(app)/parcel-tool/100181'.
+    expect((byTestID(t, 'parcel-candidate-100181') as PropsNode).props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/100181?addr=18%20Preston%20Pl' });
     expect(byTestID(t, 'parcel-search-select')).toBeUndefined();
     const s = at('suggest');
     expect(ids(s).filter((x) => x.startsWith('parcel-candidate-'))).toHaveLength(SEARCH_CANDIDATE_LIMIT);
@@ -259,25 +303,34 @@ describe('shape lock (rows 19-20; RG-11, RG-17)', () => {
 // or collapsible. Lawyer check before launch." (the lawyer check is owed before launch, recorded on the queue row; it does not block the build)).
 // Dated 2026-11-11 (MF-62 follow-up; operator D-1 a, verbatim "3 y", on the Landing v9 R2 short disclaimer, verbatim "2. add not legal advice as
 // well"): the short line supersedes wording ruling 2026-11-10 item 5 here and on the report page; the lawyer check (MF-72) now covers the short line.
-const LEGAL_TEXT = 'This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.';
+// Dated 2026-12-01 (task-480 commit 5; RR-0577, operator, verbatim: "Question 2 - The mock draws - approved." (MORNING-DECISIONS.md:2982); RR-0651 item 3,
+// :3327, the search page only): the search page's line is the accepted mock's shorter line. It departs from the D-1 a line ("Not legal advice. Confirm with
+// a lot survey and the City." is dropped here; the 2026-11-11 words "add not legal advice as well" quoted above are superseded for the search pages only)
+// and from the MF-72 lawyer check of the short line, which now owes a recheck of this line (recorded on the queue row). Prior pin: the D-1 a line.
+const LEGAL_TEXT = 'This is an estimate, not 100% accurate.';
 
 describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 and 5)', () => {
   const column = (t: PropsNode): PropsNode => (t.children[0] as PropsNode).children[0] as PropsNode;
   const keys = (t: PropsNode): unknown[] => column(t).children.map((c) => (isNode(c) ? c.props.key : null));
+  const screenKeys = (t: PropsNode): unknown[] => t.children.map((c) => (isNode(c) ? c.props.key : null));
   it('the content key search.legal holds the ruled text verbatim', () => {
     expect(SEARCH_SLICE.content['search.legal']).toBe(LEGAL_TEXT);
   });
   // Dated 2026-11-20 (task-389; operator, verbatim: "1 a 2 b 3 a 4 a 5 c 6 accept" (C3 b); timing: orchestrator recommendation item 5 ("Do the legal-line move (389) now as a small code change", MORNING-DECISIONS.md:1421), approved by the operator with "approved [the five items pasted] - remember the app is not beign used - we are in development" (:1422); v8 search.html:267-269): the legal line is the LAST
   // block of the column, after the chips, notices, address list and the tail; it replaces the 2026-11-10 placement under the input. The reports-left line stays right after the input.
-  it('in every golden and every named case the line is the last column child, drawn once', () => {
+  // Dated 2026-12-01 (task-480 commit 6, item 6; walk item 6, PHONE-WALK-FINDINGS-20261126.md, MD:2681 the accepted mock .legal "margin:auto 0 12px"; prior
+  // title kept: "in every golden and every named case the line is the last column child, drawn once"): the line is pinned above the navigation bar, the last
+  // child of the screen after the scroll, so it shows in every state, the open drop-down included (still never in a modal or collapsible, ruling 2026-11-10).
+  it('in every golden and every named case the line is the last child of the screen, outside the scroll, drawn once', () => {
     for (const k of [...Object.values(goldens).map((g) => g.situation as string), ...NAMED_CASES]) {
       const t = searchProps(situations[k] as SearchSituation);
       const ks = keys(t);
-      expect([k, ks.filter((x) => x === 'legal').length]).toEqual([k, 1]);
-      expect([k, ks[ks.length - 1]]).toEqual([k, 'legal']);
+      const sk = screenKeys(t);
+      expect([k, nodes(t).filter((n) => n.props.key === 'legal').length, ks.includes('legal')]).toEqual([k, 1, false]);
+      expect([k, sk]).toEqual([k, ['scroll', 'legal']]);
       expect([k, ks.includes('reports-left')]).toEqual([k, k === 'reports_left']); // only the reports_left situation carries an entitlement
       if (ks.includes('reports-left')) expect([k, ks[ks.indexOf('box') + 1]]).toEqual([k, 'reports-left']); // task-465: the pill is now the box
-      const legal = column(t).children.find((c) => isNode(c) && c.props.key === 'legal') as PropsNode;
+      const legal = t.children.find((c) => isNode(c) && c.props.key === 'legal') as PropsNode;
       expect([k, legal.component, legal.props.testID, legal.children]).toEqual([k, 'Text', 'parcel-search-legal', [{ content: 'search.legal' }]]);
     }
   });
@@ -288,8 +341,10 @@ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 an
 // the MF-35 search binding reads the key; the generated slice carries it.
 // Dated note 2026-11-19 (RR-0313, MORNING-DECISIONS.md:1216, operator verbatim: "c. can't we put in the search box. Enter a Toronto address"; task-356):
 // the placeholder now reads "Enter a Toronto address", replacing the 2026-11-11 wording (note above, kept). The outside-Toronto notice stays (RR-0314, "yes.").
-describe('the search placeholder (RR-0313; was small pages v7.1 item 9)', () => {
+// Dated 2026-12-01 (task-480 commit 6, item 1; the phone walk of 2026-11-26, PHONE-WALK-FINDINGS-20261126.md:4 verbatim "(5) The Text in the Search box
+// should read "Search Toronto Addresses""; the accepted mock screen 1, RR-0517 MD:2681 "Okay the search screen looks great"; RR-0651 item 1 the colour report-soft): RR-0313 ("Enter a Toronto address", note above, kept) is replaced by the walk's wording. Prior pin: 'Enter a Toronto address'.
+describe('the search placeholder (task-480 item 1; replaces RR-0313; was small pages v7.1 item 9)', () => {
   it('the content key search.input.placeholder holds the ruled text verbatim', () => {
-    expect(SEARCH_SLICE.content['search.input.placeholder']).toBe('Enter a Toronto address');
+    expect(SEARCH_SLICE.content['search.input.placeholder']).toBe('Search Toronto Addresses');
   });
 });

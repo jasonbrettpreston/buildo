@@ -607,13 +607,63 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(producers.computed).toHaveBeenCalledTimes(1);
       expect(inserts()).toHaveLength(1);
     });
-    it('the flag is validated: fast with q, fast with semi, fast with no parcel and any value but 1 are 400 with nothing read or counted', async () => {
-      for (const qs of [`q=${encodeURIComponent('5 elm st')}&fast=1`, 'parcelId=P-45&fast=1&semi=answered', 'fast=1', 'parcelId=P-45&fast=yes']) {
+    // task-480 commit 1 (item 14; RR-0532 W6 B, RR-0575): fast=1 with semi=answered is legal, so the semi page's tap can play the check lines before the
+    // report. Prior title (kept here): "the flag is validated: fast with q, fast with semi, fast with no parcel and any value but 1 are 400 with nothing read
+    // or counted"; the case 'parcelId=P-45&fast=1&semi=answered' left the 400 list. The flow (lookup-flow.ts) needed no change: the hold reads semi, the
+    // fast read skips the compute, and the checked view is read for a lot that is not held and has no stored page; the cases below run the route through it.
+    it('the flag is validated: fast with q, fast with no parcel and any value but 1 are 400 with nothing read or counted', async () => {
+      for (const qs of [`q=${encodeURIComponent('5 elm st')}&fast=1`, 'fast=1', 'parcelId=P-45&fast=yes', 'parcelId=P-45&fast=1&semi=yes']) {
         const r = await call(qs);
         expect([qs, r.status]).toEqual([qs, 400]);
       }
       expect(vi.mocked(fetchParcelById)).not.toHaveBeenCalled();
       expect(meterCalls()).toBe(0);
+    });
+    it('task-480: fast with semi=answered on an unsure lot not yet stored returns the check lines, page null, no compute, meter not_produced', async () => {
+      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+      producers.stored.mockResolvedValue(null);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      const r = await call('parcelId=P-45&fast=1&semi=answered');
+      expect(r.status).toBe(200);
+      expect(r.body.data?.page).toBeNull();
+      expect((r.body.data?.whatWeChecked as { groups: unknown[] } | null)?.groups).toHaveLength(2);
+      expect(producers.computed).not.toHaveBeenCalled();
+      expect(inserts()).toHaveLength(0);
+      expect(meterLog()).toMatchObject({ meter: 'not_produced', fast: true, semi_answered: true, page: false });
+    });
+    it('task-480: fast with semi=answered on a stored unsure lot opens the page at once and counts it once; a repeat (Try again) counts nothing more', async () => {
+      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      const r = await call('parcelId=P-45&fast=1&semi=answered');
+      expect(r.status).toBe(200);
+      expect(r.body.data?.page).not.toBeNull();
+      expect(r.body.data?.whatWeChecked).toBeNull();
+      expect(inserts()).toHaveLength(1);
+      expect(meterLog()).toMatchObject({ meter: 'counted', page_source: 'stored', fast: true, semi_answered: true });
+      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+      meter({ used: 1, already: true });
+      const again = await call('parcelId=P-45&fast=1&semi=answered');
+      expect(again.body.data?.page).not.toBeNull();
+      expect(inserts()).toHaveLength(1);
+      expect(logInfo.mock.calls.filter((c) => c[1] === 'consumer parcel lookup').at(-1)?.[2]).toMatchObject({ meter: 'already_counted' });
+    });
+    it('task-480: fast alone on an unsure lot stays held (no page, no lines, nothing counted)', async () => {
+      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+      producers.stored.mockResolvedValue(null);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      const r = await call('parcelId=P-45&fast=1');
+      expect(r.body.data?.page).toBeNull();
+      expect(r.body.data?.whatWeChecked).toBeNull();
+      expect(meterLog()).toMatchObject({ meter: 'semi_pending', semi_answered: false });
+    });
+    it('task-480: a throw in the flow on a fast answered read is the generic 500 with no raw error text, nothing counted', async () => {
+      vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+      producers.stored.mockRejectedValueOnce(new Error('boom: secret row text'));
+      const r = await call('parcelId=P-45&fast=1&semi=answered');
+      expect(r.status).toBe(500);
+      expect(r.body.data).toBeNull();
+      expect(JSON.stringify(r.body)).not.toContain('secret row text');
+      expect(inserts()).toHaveLength(0);
     });
     it('a malformed checked view gives whatWeChecked null, not a 500, and is logged', async () => {
       producers.stored.mockResolvedValue(null);

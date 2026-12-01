@@ -15,6 +15,9 @@ import type { WebSituation } from '@/components/surfaces/web/SearchBinding';
  * the cookie path (PLAN security S-5); the web page's lookup shares the `parcels-lookup:{uid}` rate bucket (S-6); the web never navigates to the
  * core's `disambiguate?q=` path (the map page is MF-53, and `q` never goes in a URL, S-7); the mount passes its action callbacks (until then every
  * control renders disabled).
+ * Dated 2026-12-01 (task-480 commit 6; RR-0587 D1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, the web half is the search page items 1 to 7 only):
+ * also owed by the row that flips it: items 8 to 13 of task-480 on the web (outside Toronto while typing, the semi page, the remembered answer, the bar
+ * title as typed, the no-report and loading screens), and the phone's addr route param never goes in a web URL (S-7; the lot row href stays /parcel-tool/<id>).
  */
 export const MAXBLD_WEB_LIVE: boolean = false; // typed boolean so the guarded branches stay reachable to the type checker (OUTPUT panel, DeepSeek F13)
 

@@ -45,6 +45,8 @@ export const LOT_MAP_LAYOUT = {
   // .card[role=radio], .btn.p, .btn.s). Semi-only: the shared card, heading and select keys above stay as the lot map and search page read them.
   semiTop: 'min-h-[56px] w-full flex-row items-center border-b border-report-line bg-report-page px-4',
   semiBack: 'min-h-[44px] min-w-[44px] -ml-3 rounded-xl',
+  // task-480 commit 2 (item 9): the lot address beside Back, the report bar's title look (reportPage.ts barTitle).
+  semiBarTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink dark:text-report-ink',
   semiHeading: 'mt-6 w-full text-lg font-bold leading-6 text-report-ink',
   semiCard:
     'mt-3 h-auto sm:h-auto min-h-[44px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-4 bg-report-card dark:bg-report-card border-report-line dark:border-report-line active:bg-report-sky dark:active:bg-report-sky',
@@ -57,7 +59,8 @@ export const LOT_MAP_LAYOUT = {
   // task-465 (McFixV2.1; RR-0485 "1 inside", finding 19, the approved mock state 7 .semi h3 / .ans div): the question is the focus, 26/32 bold; the
   // answers are smaller and lighter, 15/20 at 48 px. New keys, because the report-limit wall (WallBinding.tsx) reads semiHeading, semiCard,
   // semiCardChecked and semiCardText and has no ruling for a new look.
-  semiQuestionHeading: 'mt-6 w-full text-[26px] leading-[32px] font-bold text-report-ink',
+  // task-480 commit 2 (item 9; RR-0577 Q3 "proposed - accepted", 24 px): mb-3 under the question plus the card's mt-3 is 24 px to the first answer; 12 between answers.
+  semiQuestionHeading: 'mt-6 mb-3 w-full text-[26px] leading-[32px] font-bold text-report-ink',
   semiAnswerCard:
     'mt-3 h-auto sm:h-auto min-h-[48px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-3 bg-report-card dark:bg-report-card border-report-line dark:border-report-line active:bg-report-sky dark:active:bg-report-sky',
   semiAnswerCardChecked:

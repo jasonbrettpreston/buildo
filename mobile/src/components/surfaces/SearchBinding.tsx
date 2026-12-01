@@ -50,7 +50,8 @@ export type Child = PropsNode | Ref | Template;
 export const DERIVED_NAMES = [/^input$/, /^min_query_len$/, /^recent\.(0|[1-9][0-9]*)$/, /^label\.(0|[1-9][0-9]*)$/, /^segments\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.text$/];
 
 /** SRCH.DAYLIGHT (task-322): the prop colours are the report's Daylight hexes (reportPage.ts REPORT_HEX, twins of the report-* keys of mobile/tailwind.config.js); the dark PARCEL_SEARCH_HEX stays for the Account screen and the shelf. */
-const H = { primary: R.amber, onPrimary: R.ink, check: R.ink, textMuted: R.muted, placeholder: R.muted } as const;
+// task-480 commit 6 (dated 2026-12-01; item 1, RR-0651 item 1 report-soft; item 5, the clock in report-field, mock .rrow svg): prior placeholder R.muted.
+const H = { primary: R.amber, onPrimary: R.ink, check: R.ink, textMuted: R.muted, placeholder: R.soft, clock: R.field } as const;
 
 const CONTRACT = 'contract_parcels_lookup';
 const ENTITLEMENT = 'contract_parcels_entitlement';
@@ -60,8 +61,9 @@ const entitlement = (field: string): Ref => ({ contract: `${ENTITLEMENT}.${field
 const derived = (name: string): Ref => ({ derived: name });
 const node = (component: string, props: Record<string, unknown>, children: Child[] = []): PropsNode => ({ component, props, children });
 
-const header = (): PropsNode =>
-  node('View', { key: 'header', className: L.header }, [
+/** task-480 item 3: the lockup; with the drop-down open (showCount false) it sits higher (mock :163). */
+const header = (s: SearchSituation): PropsNode =>
+  node('View', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [
     node('Text', { key: 'wordmark', className: L.wordmark, role: 'header' }, [
       content('search.wordmark.max'),
       node('Text', { key: 'wordmark-accent', className: L.wordmarkAccent }, [content('search.wordmark.bld')]),
@@ -73,11 +75,13 @@ const header = (): PropsNode =>
  * task-465 (McFixV2.1; RR-0483 MORNING-DECISIONS.md:2523, RR-0487 :2543, the approved mock MOCK-465-approved.html): the box is one object, the bar
  * (search icon, the field, the spinner slot at the right edge) and, when there is an answer, the drop-down under a thin grey line. Enter runs the
  * search (onSubmitEditing, action `submit`); nothing opens while typing. Prior shape (kept as text): a pill holding the icon, the field and the spinner.
+ * task-480 commit 6 (dated 2026-12-01; item 2, the walk "the magnifying glass should move to the right hand side", mock .go; prior shape kept as text: the
+ * glass first in the bar, the spinner slot last only while fetching): one 44 px slot at the right, always; the glass at rest (decoration, no button, no
+ * label), the spinner while fetching. The open box carries the card shadow (mock .box.open).
  */
 const box = (s: SearchSituation): PropsNode =>
-  node('View', { key: 'box', testID: 'parcel-search-box', className: L.box }, [
+  node('View', { key: 'box', testID: 'parcel-search-box', className: s.showCount ? L.box : L.boxOpen }, [
     node('View', { key: 'bar', className: L.bar }, [
-      node('Icon', { key: 'search-icon', icon: 'Search', size: I.field, color: H.textMuted }),
       node('Input', {
         key: 'input',
         testID: 'parcel-search-input',
@@ -93,11 +97,11 @@ const box = (s: SearchSituation): PropsNode =>
         accessibilityLabel: content('search.input.label'),
         accessibilityHint: { text: content('search.input.hint'), vars: { min: derived('min_query_len') } }, // task-450 L5: the setting fills {min}
       }),
-      ...(s.isFetching
-        ? [node('View', { key: 'spinner-slot', className: L.spinnerSlot }, [
-          node('ActivityIndicator', { key: 'spinner', testID: 'parcel-search-spinner', size: 'small', color: H.primary, accessibilityLabel: content('search.searching') }),
-        ])]
-        : []),
+      node('View', { key: 'go', className: L.spinnerSlot }, [
+        s.isFetching
+          ? node('ActivityIndicator', { key: 'spinner', testID: 'parcel-search-spinner', size: 'small', color: H.primary, accessibilityLabel: content('search.searching') })
+          : node('Icon', { key: 'search-icon', icon: 'Search', size: I.glass, color: H.textMuted, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }),
+      ]),
     ]),
     ...drop(s),
   ]);
@@ -118,19 +122,28 @@ const reportsLeft = (s: SearchSituation): PropsNode[] =>
     }])]
     : [];
 
-/** task-465 (O7, O16; mock .chip): the recent searches show at rest only, as small plain pills; a tap runs that address (set_input submits it). */
+/** task-465 (O7, O16; mock .chip): the recent searches show at rest only; a tap runs that address (set_input submits it).
+ *  task-480 commit 6 (dated 2026-12-01; item 5; the walk "a title and then the recent searches ... icon - search - thin line"; RR-0575 "clock icon yes";
+ *  mock .recent/.rrow; prior shape kept as text: small plain pills in a wrapped row, no title): a title, then one row per recent search in the stored
+ *  order (newest first), each a clock and the address, a hairline above every row but the first. The testIDs, labels and set_input are kept. */
 const chips = (s: SearchSituation): PropsNode[] =>
   s.recent.length === 0 || !s.showChips
     ? []
-    : [node('View', { key: 'chips', className: L.chipRow }, s.recent.map((q, i) => node('Button', {
-      key: `chip-${q}`,
-      testID: `parcel-search-suggestion-${q}`,
-      variant: 'ghost',
-      className: L.chip,
-      accessibilityRole: 'button',
-      accessibilityLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
-      onPress: { action: 'set_input', value: derived(`recent.${i}`) },
-    }, [node('View', { key: 'chip-pill', className: L.chipPill }, [node('Text', { key: 'chip-text', className: L.chipText }, [derived(`recent.${i}`)])])])))];
+    : [node('View', { key: 'recent', className: L.recent }, [
+      node('Text', { key: 'recent-title', testID: 'parcel-search-recent-title', className: L.recentTitle, role: 'header' }, [content('search.recent.title')]),
+      ...s.recent.map((q, i) => node('Button', {
+        key: `chip-${q}`,
+        testID: `parcel-search-suggestion-${q}`,
+        variant: 'ghost',
+        className: i === 0 ? L.recentRowFirst : L.recentRow,
+        accessibilityRole: 'button',
+        accessibilityLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
+        onPress: { action: 'set_input', value: derived(`recent.${i}`) },
+      }, [
+        node('Icon', { key: 'recent-icon', icon: 'Clock', size: I.recent, color: H.clock }),
+        node('Text', { key: 'recent-text', className: L.recentText }, [derived(`recent.${i}`)]),
+      ])),
+    ])];
 
 const notice = (key: string, testID: string, icon: string, iconClassName: string, textClassName: string, text: Child, extra: PropsNode[] = [], className: string = L.notice): PropsNode =>
   node('Alert', { key, testID, icon, iconClassName, className }, [
@@ -229,7 +242,10 @@ const drop = (s: SearchSituation): PropsNode[] => {
 };
 
 /** The props tree of one render. Block order: the header, the box (with its drop-down), the count line, the chips, the notices, the legal line last
- *  (task-465; prior order, must-survive row 17: pill, count, chips, notices, list, tail, legal). A navigable outcome adds `navigate` (the effect pushes it). */
+ *  (task-465; prior order, must-survive row 17: pill, count, chips, notices, list, tail, legal). A navigable outcome adds `navigate` (the effect pushes it).
+ *  task-480 commit 6 (dated 2026-12-01; item 6; the walk "at the bottom of the screen just above the navigational shell"; mock .legal; prior placement kept
+ *  as text: the last child of the scroll column): the legal line is the screen's last child, after the scroll, so it is pinned above the shelf in every
+ *  state, the open drop-down included (never in a modal or collapsible, ruling 2026-11-10). */
 export function searchProps(s: SearchSituation): PropsNode {
   return node('SafeAreaView', { className: L.screen, edges: { top: 'additive' }, testID: 'parcel-search-screen', ...(s.route ? { navigate: s.route } : {}) }, [
     node('ScrollView', {
@@ -237,14 +253,14 @@ export function searchProps(s: SearchSituation): PropsNode {
       className: L.scroll,
       contentContainerStyle: { paddingBottom: SEARCH_BOTTOM_PADDING, alignItems: 'center' },
       keyboardShouldPersistTaps: 'handled',
-    }, [node('View', { key: 'column', testID: 'parcel-search-column', className: L.column, style: { maxWidth: SEARCH_MAX_WIDTH } }, [
-      header(),
+    }, [node('View', { key: 'column', testID: 'parcel-search-column', className: L.searchColumn, style: { maxWidth: SEARCH_MAX_WIDTH } }, [
+      header(s),
       box(s),
       ...reportsLeft(s),
       ...chips(s),
       ...notices(s),
-      legal(),
     ])]),
+    legal(),
   ]);
 }
 

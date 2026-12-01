@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.892Z file_sha256=6393ebb7fc86afd4c1c0eb5d8fa994dec50ad90467569151df6a4eaf90fc7616 prompt_sha256=52f906d28f16a9351c4ca9d3570f5eb5abbf5e7ac99d4ff4aaf28e12e9effe6b
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/__tests__/fixtures/parcelSearch.situations.json:~244 "\"parcelId\": \"100114\"," — this row is the trailing context of the hunk that re-addressed every other row of the same list, so its route stays "/(app)/parcel-tool/100114" while parcelSearchRoute always appends addr for a unique lot, and the drop-down row for that lot now pins a route the builder cannot produce — set it to "/(app)/parcel-tool/100114?addr=114%20Bathurst%20St" and re-capture the suggest golden.
+
+DEFER severity=LOW — mobile/__tests__/parcelScreens.golden.test.ts:~200 "expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);" — the 'chips' key is retired by this same diff (the list is keyed 'recent' and the title 'recent-title'), so half the condition is dead and the case no longer proves no row is drawn — also assert the 'parcel-search-suggestion-' testIDs are absent.
+
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx:~393 "useSemiAnswersStore.getState().reset();" — the cleanup sits at the end of the test body, so any failing assertion above leaves PIN-777 answered in the module-level store for every later case in the file — move the reset into an afterEach or a finally.
+
+DEFER severity=NIT — mobile/__tests__/reportScreen.mount.behaviour.test.tsx:~198 "expect(mockSemi.every((v) => v === undefined)).toBe(true);" — every() is vacuously true on an empty array, so the case can pass without the hook having been called once — assert mockSemi.length > 0 before the every().
+
+DEFER severity=NIT — mobile/__tests__/reportChecked.behaviour.test.tsx:~163 "await act(async () => { await jest.advanceTimersByTimeAsync(1); });" — mount() comes after this line, so the advance flushes no screen work and only nudges the fake clock 1 ms before timing-sensitive assertions — drop it, or move it after mount() if it was meant to flush the seeded cache.
+
+DEFER severity=NIT — mobile/__tests__/parcelScreens.golden.test.ts:~205 "expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[6px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[6px]', 'pt-[44px]', 'pb-[24px]']]);" — this pins the order of class tokens in the implementation string, so reordering equivalent classes breaks a correct screen — compare a sorted list or use expect.arrayContaining for the same three tokens.
+
+DEFER severity=LOW — docs/specs/02-web-admin/136_mcfrontend_handbook.md:218 "Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note" — this is the only change to the file in the chunk and no dated note is added to the FE-62 entry anywhere in it, so the marker references a note that is not in this document — add the note to the FE-62 entry or name the document that carries it.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  232629ms (232.6s)
+📊 Tokens — total: 80357, input: 34319, output: 46038, reasoning: 45249

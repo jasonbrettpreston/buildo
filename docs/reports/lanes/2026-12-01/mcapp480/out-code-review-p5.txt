@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.891Z file_sha256=9f8b6b591b5b92654878d99b2c24265239ae076b5817d2679d49cfb4149645de prompt_sha256=f3071ef853c9db0eff3b0950439ae6e0b336bdb57250e84b416709c347351854
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json "on out-of-window lots the reason not_in_engine_population becomes lot_size_implausible ... about 6,200 lots at most" — expected_other_moves predicts real by-law evaluation moves copied from prereg-MF-104-1 while the same file's comment says "no by-law, cost or engine path is touched" and "expected_moves": [] — replace this copied lot-size block with a single no-move line for MF-102 (the withheld p5-1 patch does exactly this); the key has no machine reader so it misleads only the human reading it, but on an oracle path it should not describe another card's moves.
+
+REJECT — scripts/surfaces/_schema/static-page.json "(select.label, select.go, select.none leave the content file)" — deleting the Continue button looks like it orphans three content keys with no consumer — they are dropped in the same change, corroborated by the Implementation Notes "string pins re-measured 669 -> 666", exactly three keys, so no dead content is introduced.
+
+REJECT — scripts/surfaces/_schema/static-page.schema.json ""oneOf": [" — wrapping the bar item in a union looks like it could reject the back-only bars of web_help, web_terms and the other plain pages — the back branch keeps additionalProperties:false and the identical required list (role, icon, content, action), so every existing back part still matches exactly one branch and no other page's bar moves.
+
+VERDICT: PASS on code correctness
+
+No CRIT or HIGH defects in this chunk: it is descriptor, schema and content JSON with no executed branch, no error path, no type cast and no dead code introduced; the schema union is sound and the removed button's content keys are gone (pin count 669 -> 666). The one open item is the low-severity copy-paste in the prereg's expected_other_moves, inert because no reader validates that key.
+
+---
+⏱  93462ms (93.5s)
+📊 Tokens — total: 49666, input: 32837, output: 16829, reasoning: 16387

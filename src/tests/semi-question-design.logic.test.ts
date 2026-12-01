@@ -8,7 +8,7 @@
 // mobile/__tests__ (not run by the commit hook: UNVERIFIED unless run by hand).
 //   the question heading is 18/24 bold and spans the same column as the cards (no narrower measure of its own);
 //   each answer is a radio card with a dot first, no check icon, text weight 400; the chosen card has the ink dot ring;
-//   Continue is 48 px, radius 12; the top bar is 56 px with a hairline and a chevron, outside the scroll column;
+//   (task-480: no Continue; prior: Continue is 48 px, radius 12); the top bar is 56 px with a hairline and a chevron, outside the scroll column, and names the lot;
 //   the entitlement notice has the info icon, Try again is the secondary button, loading is a status line with no spinner;
 //   NO shared key moved: the lot map cards, the search button and the notices keep their classes (the shared table is byte-pinned below).
 import { describe, it, expect } from 'vitest';
@@ -81,9 +81,24 @@ describe('task-465: the question is the focus (RR-0485 "1 inside"; the approved 
   });
 });
 
-describe('Continue, the top bar and the states', () => {
-  it('Continue is 48 px with radius 12', () => {
-    expect(classes(byKey(ask, 'continue'))).toEqual(expect.arrayContaining(['min-h-[48px]', 'w-full', 'rounded-xl']));
+// task-480 commit 2 (item 9; RR-0516 "1 y", RR-0577 Q3 "proposed - accepted"): prior describe "Continue, the top bar and the states" and its first case
+// "Continue is 48 px with radius 12". There is no Continue; the gap between the question and the first answer is 24 px (the question's 12 px below plus
+// the card's 12 px above) and 12 px between answers (each card's 12 px above); the bar carries the address beside Back.
+describe('no Continue, the gaps, the top bar and the states', () => {
+  it('no Continue node in any golden', () => {
+    for (const n of ['ask', 'answered', 'loading', 'error', 'redirect']) expect([n, byKey(golden(n).props, 'continue')]).toEqual([n, undefined]);
+  });
+  it('24 px between the question and the first answer, 12 px between answers', () => {
+    expect(classes(byKey(ask, 'question'))).toEqual(expect.arrayContaining(['mb-3']));
+    for (const c of cards(ask)) expect(classes(c)).toEqual(expect.arrayContaining(['mt-3']));
+  });
+  it('the bar title is the derived address after Back, one line, bold ink, filling the bar', () => {
+    const bar = byKey(ask, 'header')!;
+    const kids = bar.children.filter(isNode);
+    expect(kids.map((n) => n.props.key)).toEqual(['back', 'title']);
+    expect(kids[1]!.children).toEqual([{ derived: 'address' }]);
+    expect(kids[1]!.props.numberOfLines).toBe(1);
+    expect(classes(kids[1])).toEqual(expect.arrayContaining(['flex-1', 'font-bold', 'text-report-ink']));
   });
   it('the top bar is 56 px with a hairline, the first child of the screen before the scroll view, with the back chevron', () => {
     const bar = byKey(ask, 'header')!;
