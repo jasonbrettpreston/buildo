@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T12:43:43.815Z file_sha256=5868c950ea4c8bafc0eb69d2aa4851e384a2f180da1f0e42b9d80d0b1912c104 prompt_sha256=e341ba056679839ff9bea16836095b037e9a45abcbc92a81caccf1f5e64d19c4
+🔍 Lens review of docs/reports/reviews/task-480/in-plan2-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §5 step 3 "anything already ruled recorded not asked (search quoted)" — PLAN-ADDITION-web-v2 §5 "**W3. Q3 (one legal line or two).** Still carried in QUESTIONS-RULED.md." and "**W4. Q1 (placeholder grey).** Still carried." — W3 and W4 are put to the operator again although RR-0651 already ruled them ("This also settles W3 and W4 of the web addition; W1 (bar links) and W5 (footer classes) stay at their defaults unless he rules."), and items 1 and 6 still rest on "Q1 carried" and "Q3 carried (W3)" — record RR-0651 against items 1 and 6 with its verbatim words and delete W3 and W4 from §5.
+
+BUG severity=HIGH — plan-protocol §4 item 3 "3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)." — PLAN-ADDITION-web-v2 §2 "Commit 6 (items 1 to 7 and Clock; phone and web together, forced by PAR:69-75):" — every commit entry gives files and red-first tests only, with no suite command, no gates, no commit-msg trailers, no ids, no operator tty step and no PASS lines, so the push review the clause requires is absent — add per-commit suite, gates, trailers, ids and tty step plus PASS lines to §2 before plan-lock.
+
+BUG severity=HIGH — plan-protocol §2 step D "Build pass | Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — PLAN-ADDITION-web-v2 §2 commit 5 "SC changes, so all twelve .web.json files are rebuilt (fingerprint only) by the surface-goldens writer." — SC is the shared content file behind the phone goldens too, so commit 5 leaves mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json stale and red until commit 6a rewrites them, so the artifact list for commit 5 is wrong — add the phone golden rewrite (search-golden-capture.ts --write) to commit 5.
+
+DEFER severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — PLAN-ADDITION-web-v2 §5 "**W1. Links in the search page's top bar.**" and "**W5. Search footer classes.**" — W1 and W5 ask for a ruling while citing only RR-0587 and "no ruling names it" and quote no search of the record, although RR-0651 says both stay at their defaults — quote the search that establishes no ruling, or record the RR-0651 default and drop the question.
+
+DEFER severity=MED — task-480 card item 5 "the address, a thin line, newest first" — PLAN-ADDITION-web-v2 §1 item 5 "rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template" — the plan neither states nor red-first pins the newest-first order the card names for the web rows — name where the newest-first order comes from and assert it in WUI (f2).
+
+DEFER severity=LOW — plan-protocol §0 bullet 3 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added." — PLAN-ADDITION-web-v2 §1 "New keys: search.recent.title (both targets); nav.account (web only)." with "Rests on: RR-0577, RR-0587 D1." — nav.account is sourced only to open question W1 and to two rulings that name no Account link — cite RR-0587 D2 plus the bar row it comes from, or hold the key until W1 is ruled.
+
+REJECT — card item 6 and RR-0270 — the change keeps the estimate line in the footer instead of "pinned above the navigation bar" — RR-0270 "1. once  -approved" rules the web search footer once and a web page has no bottom navigation bar to pin above.
+
+MET — RR-0587 D1 — PLAN-ADDITION-web-v2 §0 "The web half covers items 1 to 7 and the shared strings. Items 8 to 13 are owed by the card that switches the web lookup on." — scope matches the ruling.
+MET — RR-0587 D2 (top bar) — §1 item 3 "the bar, built as the first child of the screen with testID `parcel-search-bar`" — the bar is built here, as the ruling requires.
+MET — RR-0587 D2 (glass right) — §1 item 2 "one right-hand slot, a Group `go` sized h-11 w-11" — glass on the right.
+MET — RR-0575 (clock) — §1 item 5 "One Icon entry, `clock`, from MOCK:123" — clock added to the closed icon list as ruled.
+MET — RR-0651 item 1 (placeholder grey) — §1 item 1 "`[&_input]:placeholder:text-report-soft`" — report-soft, as ruled.
+MET — RR-0587 order — §0 "Card 9 (task-474) is folded here (1c2a4b20c)" — the web addition follows card 9's fix.
+MET — RR-0532 W5 A with card item 4 — §1 item 4 "Text unchanged,\"until {reset}\" kept (RR-0532 W5 A)." — the reports-left text is kept as ruled.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 6
+Rules met: none
+
+---
+⏱  219752ms (219.8s)
+📊 Tokens — total: 37845, input: 12503, output: 25342, reasoning: 24040

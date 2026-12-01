@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-01T12:43:43.832Z file_sha256=e9ac7160e5982758ff48bfe6e99fde594645ad6050e6eb2f869c09e444a4e88d prompt_sha256=339e5a4dca4c5786730051f4a6a8a975a8b82fa4007b190ebdeb67fb35f99e5e
+🔍 Lens review of docs/reports/reviews/task-480/PLAN-ADDITION-web-v2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-ADDITION-web-v2 item 6 "Change: the text only, through `search.legal` (SC:15). Position and size do not change" vs design "the estimate line reads This is an estimate, not 100% accurate." and "3 the legal line is shortened on the search page only (A)" — the plan never writes the sentence a person actually reads, so the approved estimate wording can be shortened away on the one page where they decide whether to trust the tool — state the exact final SC:15 value for the search page beside item 6 before plan-lock.
+
+BUG severity=HIGH — PLAN-ADDITION-web-v2 item 2 "It holds the Loader while fetching, otherwise `Icon search` (h-5 w-5, text-report-muted, aria-hidden by ICO:31)" vs design "2 magnifying glass on the right" — a 44px glyph sits exactly where a person taps to search, it is aria-hidden, a Group and not a button, and WUI (f) checks only which child is present, so tapping it does nothing and a screen reader user is told nothing is there — either make the slot a labelled submit that does what Enter does, or record that the phone's glass is decorative and match that.
+
+DEFER severity=MED — PLAN-ADDITION-web-v2 item 5 "a title Text from the new key search.recent.title" vs "page.tsx:23 mounts WEB_STATIC_SITUATION (MW:27-30), which has no recents." — the first view every person gets shows a Recent searches heading with no rows beneath it, which reads as a broken page — hide the title when the list is empty, or confirm the phone hides it too, since PAR:74 compares block order.
+
+DEFER severity=MED — PLAN-ADDITION-web-v2 item 1 "Change: the text arrives through the shared key (SC:14, PLAN-v2 commit 6)." vs design "1 placeholder Search Toronto Addresses, lighter" — no target string is written anywhere, so the person can keep reading "Enter a Toronto address" (SC:14) where the approved card gives different copy — write the exact new SC:14 value in item 1.
+
+DEFER severity=MED — PLAN-ADDITION-web-v2 item 5 "rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template" vs design "the address, a thin line, newest first" — nothing in item 5 states the order, so the person can open the page and find the oldest address at the top under a title that promises recent searches — name the order and pin it in a WUI case.
+
+DEFER severity=MED — PLAN-ADDITION-web-v2 item 3 "the wordmark links to `/`" together with "wordmark 800, 40/44, tracking -0.035em, accent report-amber-ink (MOCK:39)" — the person sees MaxBLD twice within one screen, a small linked wordmark in the bar and a 40px lockup directly below it; cannot see the mock, so I cannot confirm it shows both — confirm the approved mock carries the bar wordmark and the lockup together, or drop one.
+
+DEFER severity=LOW — PLAN-ADDITION-web-v2 W5 "the search footer uses its own layout (WSB:92-96, :176); the other pages use SB9's footer classes" vs RR-0546 "Every web or app page is in Dayligtht - no confusion" — this one page keeps a footer built from its own classes, so a person moving between web pages can meet a foot that does not match its neighbours — classes only, and card 9 :841 already advises the static FooterLayout, so worth taking rather than leaving at W5's default.
+
+REJECT — task-480 card "6 estimate line pinned above the navigation bar" vs PLAN-ADDITION-web-v2 item 6 "RR-0270 (PAR:50-54) puts it in the footer" — the line reads at the foot of the page rather than pinned above a bar — the web has no navigation bar and RR-0270 ruled "1. once -approved", so the footer is where this person meets it.
+
+VERDICT: FAIL on the person's experience
+States checked: first view (static, no recents), disabled/switched-off page, loading, suggest, empty, miss, ambiguous, redirect, reports left, error, rate limited, schema drift, unauthorized, repeat visit, back via bar, open drop-down header — all twelve web states exist only as goldens, none is reachable in the browser at this tip   Dead ends found: 1
+
+---
+⏱  110411ms (110.4s)
+📊 Tokens — total: 21919, input: 9895, output: 12024, reasoning: 11022

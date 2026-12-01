@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T12:43:43.833Z file_sha256=62a81680a01dba3e7bf051729394b7d6704aac115bf2abf1aaa3d30faf1c8935 prompt_sha256=dde25ddfb311d9f0932a4add80ce6aa6eb236ea417b68c8b4780b713938f7d73
+🔍 Lens review of docs/reports/reviews/task-480/in-plan2-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-480 item 5 "each row a clock icon (new entry in the closed icon list, ruled yes RR-0575), the address, a thin line, newest first" — plan §1 item 5 "rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template" — no plan step or red test fixes the recents order, item 5 keeps whatever order the source yields and WUI (f2) asserts title, rows, icons and testIDs only — add "newest first" to item 5 and assert row order in WUI (f2) against the recents source
+DEFER severity=MED — task-480 item 6 "estimate line pinned above the navigation bar" — plan §1 item 6 "Position and size do not change: RR-0270 (PAR:50-54) puts it in the footer" with §6 "Whether the sticky bar and the screen's min-h-screen overflow by 64 px at 1440" — leaving the mt-auto footer and the screen min-h-screen alone with a new 64 px bar does not show the line pinned, and no red test checks it — subtract the bar height from the screen min-h and add a WUI case that the footer's bottom edge sits above the bar at 1440
+DEFER severity=MED — RR-0651 "This also settles W3 and W4 of the web addition; W1 (bar links) and W5 (footer classes) stay at their defaults unless he rules." — plan §5 "W4. Q1 (placeholder grey). Still carried. One answer serves both targets." and §5 "W3. Q3 (one legal line or two). Still carried in QUESTIONS-RULED.md." — the plan keeps W3 and W4 open after they were ruled, and cites Spec 117 §3.5 and RR-0577 where the ruling is RR-0651 — mark W3 = A and W4 = report-soft as ruled at RR-0651, delete both questions, cite RR-0651 at items 1 and 6
+DEFER severity=LOW — RR-0577 "the outside-Toronto line reads MaxBLD covers Toronto addresses only. (both replace ruled strings; the plan revises its section 7 Q2 and the pinned tests)" — plan §1 shared strings "search.legal (SC:15) and search.outside_toronto (SC:18) ... They change in SC only" — the web half owns the shared strings under D1 but never states the new value of SC:15 or SC:18, so RR-0577 reaches the web only by reference — write both new strings in the shared strings section and name the pinned test that reds on each
+DEFER severity=LOW — RR-0651 "2 the district line is left off this card" — plan §1 item 7 "drop pt-2.5 pb-1.5; rows min-h-[52px] px-5 py-1.5; message px-5 pt-3.5 pb-3" — the web suggestion row is only restyled, with no line saying the district line is not drawn — add "no district line in the web row" to item 7 so the ruling has a line in the web half
+DEFER severity=LOW — task-480 "Starts from: the accepted search mock v2, screens 1, 2 and 4 (artifact link in the content source; the planner confirms the file before planning, RR-0533)" — plan "Short names are PLAN-v2's, plus these:" (MOCK is not in that list) — the mock file every MOCK:38-63 size comes from is never named in this material, so RR-0533's confirmation cannot be checked — define MOCK in the short-name list as the search-loading-v2 index.html with its sha256
+REJECT — RR-0587 D2 "Web search page keeps the Small Pages top bar" — accused of dropping the Lookup and Tracked Lots links that SPV8:315 draws — not a real issue, RR-0651 leaves W1 at its default and the plan's default is the wordmark plus Account
+MET — RR-0587 D1 — plan §0.A "The web half covers items 1 to 7 and the shared strings. Items 8 to 13 are owed by the card that switches the web lookup on." — scope option A honoured and items 8 to 13 recorded as owed
+MET — RR-0575 — plan §1 item 5 "One Icon entry, clock, from MOCK:123 ... added to ICO:12-20 as a path" — the clock joins the closed icon list as ruled
+MET — RR-0651 #1 — plan §1 item 1 "[&_input]:placeholder:text-report-soft" — the placeholder uses report-soft, not the mock's lighter grey
+MET — RR-0270 — plan §1 item 6 "the web footer stays the same as every other web footer" — the web search footer stays single
+MET — RR-0546 — plan §3 "web-daylight.logic.test.ts:49, :73: every new class is a report-* token at globals.css :94-129" — new classes stay Daylight tokens
+MET — task-480 item 4 "reports-left line smaller and farther" — plan §1 item 4 "mt-7, 11/15, report-soft (MOCK:48)" — smaller and farther both landed with the text unchanged
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 6
+Rules met: none
+
+---
+⏱  130670ms (130.7s)
+📊 Tokens — total: 34287, input: 10537, output: 23750, reasoning: 22530

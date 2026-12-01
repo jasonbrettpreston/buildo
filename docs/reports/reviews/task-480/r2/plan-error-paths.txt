@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-01T12:43:43.826Z file_sha256=e9ac7160e5982758ff48bfe6e99fde594645ad6050e6eb2f869c09e444a4e88d prompt_sha256=9716bac3fdb443c793d4f7e5a3dc54fa5817b9a76a32b14200f4de341a8f57f5
+🔍 Lens review of docs/reports/reviews/task-480/PLAN-ADDITION-web-v2.md (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — PLAN-ADDITION-web-v2 item 5 "a title Text from the new key search.recent.title, with the phone's testID, 600 11/15 uppercase, tracking .1em, report-soft, 40 above;" — zero-recents path: fact B "page.tsx:23 mounts WEB_STATIC_SITUATION (MW:27-30), which has no recents", so the only state that can render shows the RECENT SEARCHES heading with no rows under it, and WUI (f2) "one row per recent" is vacuous at zero rows so the red cannot catch it — render the title only when the recents list is non-empty and add a WUI case asserting the title is absent on the static situation.
+DEFER severity=MED — PLAN-ADDITION-web-v2 UNVERIFIED "Whether `[&_input]:placeholder:` beats Mantine's placeholder colour inside @layer mantine (Spec 126 §11b.4)." — if the arbitrary variant loses to the mantine layer the placeholder stays Mantine grey and WUI (h) still passes because it only checks "the input class holds the placeholder token", so the degrade is silent — assert the resolved colour (or the classNames fallback path) in the red, not the class string.
+DEFER severity=MED — PLAN-ADDITION-web-v2 commit 6a "plus `isWebBar` removed before the comparison; the bar must be the first child; one RED case." — double-render path: if the bar node is emitted twice, both copies are stripped before comparison and both satisfy "first child", so the single RED case (removed, or extra ref) cannot detect a duplicated bar — add one assertion that exactly one `parcel-search-bar` is present and that its ref set appears once.
+DEFER severity=LOW — PLAN-ADDITION-web-v2 item 5 "rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template;" — dedup path: two recents with the same address give two rows with identical testIDs, and WUI:156 fires `set_input` by testID, so a repeat becomes an ambiguous/duplicate-key lookup; the plan names no dedup key — name the dedup (by address, newest wins) or derive testIDs from position.
+DEFER severity=LOW — PLAN-ADDITION-web-v2 item 2 "a renderer case `Icon` returning `<StaticIcon/>` in WSB:391-439;" — empty/missing-name path: the case names no behaviour for a name absent from the closed list (ICO:12-20), so a bad name renders an empty h-5 w-5 slot instead of reddening; whether the descriptor schema rejects it at build time is cannot see — state the unknown-name fallback and, if the schema does not police it, make the case throw in test builds.
+REJECT — PLAN-ADDITION-web-v2 fact E "T7 (src/tests/surfaces/admin-media.golden.test.ts:34-44) pins all 93 web goldens byte for byte." — a missed or half-run golden rebuild after the SC edit looks like a silent stale-fixture hazard — it fails closed: the fingerprint covers SC (screen-checks.mjs:232-236) and T7 reds before the rebuild, so a skipped writer cannot land quietly.
+REJECT — PLAN-ADDITION-web-v2 item 2 "WUI (f), exactly one slot child: the icon at rest, the Loader when fetching, never both." — the glass slot looks exposed to a double-render (icon and Loader at once) while a fetch settles — the red pins exactly one child in both states, so the two-children path cannot pass unnoticed.
+REJECT — PLAN-ADDITION-web-v2 item 14 "No web caller sends fast or semi. Nothing to change." — the web half looks like it introduces no retry, time-out or double-submit surface — the web writes nothing at all: every control is disabled (SearchPageClient.tsx:17) and MAXBLD_WEB_LIVE is false (MW:19), so this change adds no call, no write and no counted event to duplicate.
+```
+
+VERDICT: FAIL on error-path safety
+Paths walked: empty recents on the only mounted state, empty icon name, duplicate bar render, duplicate recent row, placeholder degrade, golden staleness after SC edit, icon-vs-Loader double render, retry/time-out/double-submit on web calls (none added)
+Unguarded: 5
+
+---
+⏱  39117ms (39.1s)
+📊 Tokens — total: 16093, input: 9896, output: 6197, reasoning: 5217

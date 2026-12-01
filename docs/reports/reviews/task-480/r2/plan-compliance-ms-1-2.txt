@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T12:43:43.867Z file_sha256=06c90e90330b5e26fd2903e1d974e139b572367572d65c077c8339c335c34f26 prompt_sha256=6acbf1570b728086a1bcd85f07ff801347e866648c86820ba995cd425d336364
+🔍 Lens review of docs/reports/reviews/task-480/in-plan2-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0577 "the estimate line reads This is an estimate, not 100% accurate. and the outside-Toronto line reads MaxBLD covers Toronto addresses only. (both replace ruled strings; the plan revises its section 7 Q2 and the pinned tests)" — Item 6 "Change: the text only, through `search.legal` (SC:15). Position and size do not change" — neither ruled string is written anywhere in the web addition; §1 shared strings only lists refs (SC:14, :15, :18) with no text and defers wording to PLAN-v2 commit 5/6, which is not in the material under review, so nothing pasted shows the ruled wording will land — write both strings verbatim in item 6 and in the shared-strings list, naming the SC line each replaces and the web pin each reds.
+
+BUG severity=HIGH — Task Description item 5 "5 Recent searches title, each row a clock icon (new entry in the closed icon list, ruled yes RR-0575), the address, a thin line, newest first" — Item 5 "rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template" — "newest first" is named by no step and pinned by no test; WUI (f2) checks only "one row per recent each with `data-icon=\"clock\"`", so the order clause can ship unmet — add an ordering step (sort the recents by recency in the binding) and assert the rendered order in WUI (f2).
+
+BUG severity=MED — Task Description item 1 "1 placeholder Search Toronto Addresses, lighter" — Item 1 "Today: the ref `search.input.placeholder` (WSB:154) reads \"Enter a Toronto address\" (SC:14)" with change "Add to L.input a placeholder colour aimed at the inner input, `[&_input]:placeholder:text-report-soft`" — the web half changes only the grey and delegates the ruled text to a commit not under review, so the wording half of the clause has no step here — state in item 1 that SC:14 becomes "Search Toronto Addresses" and pin it in the red test.
+
+BUG severity=MED — RR-0651 "This also settles W3 and W4 of the web addition; W1 (bar links) and W5 (footer classes) stay at their defaults unless he rules." — §5 "W3. Q3 (one legal line or two). Still carried in QUESTIONS-RULED.md." and "W4. Q1 (placeholder grey). Still carried." — two questions the operator already ruled at their defaults are re-opened and re-offered as defaults, so items 1 and 6 rest on "carried" rather than on the ruling — delete W3 and W4, cite RR-0651 at item 1 (report-soft) and item 6 (option A).
+
+BUG severity=MED — RR-0587 "Web search page keeps the Small Pages top bar; glass right and clock rows as on the phone." — W1 "Recommend: the wordmark and Account, as the signed-in pages draw them" with "Default if he does not answer: wordmark and Account" — the default ships a bar with one of the three links the Small Pages bar draws (the plan's own citation, SPV8:315, has Lookup, Tracked Lots and Account), dropping Lookup and Tracked Lots on no ruling, while the increment objective pastes "MF-51 and MF-59 live" — rule W1 before plan-lock, or draw the bar with the links the Small Pages bar draws and defer only their targets.
+
+DEFER severity=LOW — RR-0270 "1. once -approved" — Item 6 "the web footer stays the same as every other web footer" against W5 "the search footer uses its own layout (WSB:92-96, :176); the other pages use SB9's footer classes" — the two statements cannot both be true of the current tree, so item 6's "Position and size do not change" is unestablished — measure WSB:92-96 against SB9:174 before lock and state which footer the search page will use.
+
+MET — RR-0587 D1 — §1 items 8 to 13 "No web code" — the web half stays on items 1 to 7 and the shared strings, with the rest recorded as owed to the lookup-switch card.
+MET — RR-0575 — Item 5 "One Icon entry, `clock`, from MOCK:123 ... added to ICO:12-20 as a path" — the ruled new closed-icon-list entry is built, not deferred.
+MET — RR-0587 D2 — Item 2 "one right-hand slot, a Group `go` sized h-11 w-11. It holds the Loader while fetching, otherwise `Icon search`" — the glass on the right is planned with a red test.
+MET — RR-0270 — Item 6 "Position and size do not change" — the estimate line stays in the single web footer the ruling approved.
+MET — RR-0546 "Every web or app page is in Dayligtht" — §3 "every new class is a report-* token at globals.css :94-129" — the new classes are Daylight tokens.
+MET — RR-0532 "W5 A" / item 4 "still until {date}" — Item 4 "Text unchanged, \"until {reset}\" kept (RR-0532 W5 A)".
+MET — RR-0516 "on enter and when the city is typed" — Items 8 to 13 "No web code. The outside line follows showOutside (WSB:260-263), so its string arrives with commit 5" — the message behaviour is owed to the lookup-switch card, only the shared string moves here.
+
+REJECT — RR-0584/RR-0585 "Plan addition for the web search and semi pages owed" — the addition omits the web semi page — RR-0587 D1 narrows the web half to "the web search page only (items 1 to 7 and the shared strings)" and puts items 8 to 13 on the lookup-switch card, a later ruling.
+REJECT — Item 6 "6 estimate line pinned above the navigation bar" — the plan leaves the line in the web footer rather than pinned above a bar — the web search page has no navigation bar and RR-0270 rules the web search footer once, which is where item 6 keeps it.
+REJECT — keep it simple, no scope creep — commit 6a edits search-parity.golden.test.ts to add a third named difference and remove `isWebBar` before comparison — RR-0587 D2 requires a web-only bar that no phone block carries, so the third difference is the consequence of the ruling, and PAR's two-difference cap is not in the pasted clauses.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 5
+Rules met: none
+
+---
+⏱  84007ms (84.0s)
+📊 Tokens — total: 26040, input: 10773, output: 15267, reasoning: 13743

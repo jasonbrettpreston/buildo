@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T12:43:43.821Z file_sha256=50479c77522b3f2826dc46c14658b0c2f64651d2e75258d90d5ef840014008ef prompt_sha256=5923317608217c0e0ac778aef16954a5a1f08cbc2e9961108840a28e200ab39e
+🔍 Lens review of docs/reports/reviews/task-480/in-plan2-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0651 "3 the legal line is shortened on the search page only (A)" — plan §0.G "the T3 equality \"footer.legal equals search.legal\" is now at static-page.logic.test.ts:166" read against plan §3 "static-page.logic.test.ts: its web side is unchanged under Q3 A" — shortening search.legal alone breaks the T3 equality the plan itself cites, and the plan lists that reader as untouched — restate T3 against the shortened string in the same commit and list static-page.logic.test.ts:166 as an edited file with its own red-first run.
+BUG severity=MED — fe.31 "The web footer is one shared component, footerNode.ts." — plan §5 W5 "Recommend: the static footer classes ... Default: unchanged, because no ruling names it" — the plan edits the search page's legal text while defaulting to leaving WSB's own footer markup (WSB:92-96, :176) as a second web footer — adopt the shared footer component on the search page in commit 6 and keep the class change, not the second footer.
+BUG severity=MED — fe.62 "N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron ... )" — plan §2 commit 6 "Spec 135: FE-62 dated note (clock joins N1; the web search binding is a second reader)" with §3 "Add only if its generator --check moves: 136_mcfrontend_handbook.md" — the closed list is amended in the register while the rule text in the generated handbook stays at six icons and 136 is only conditional — make the fe.62 dated note in 136 a required edit of commit 6 and list 136 unconditionally on the Files line.
+BUG severity=MED — card item "5 Recent searches title, each row a clock icon ... the address, a thin line, newest first" — plan item 5 "rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template" — no step or check states or asserts the newest-first order the Done-when item names — add a WUI assertion on row order and name the ordering source in item 5.
+DEFER severity=MED — RR-0651 "This also settles W3 and W4 of the web addition; W1 (bar links) and W5 (footer classes) stay at their defaults unless he rules" — plan §5 W3 "Still carried in QUESTIONS-RULED.md" and W4 "Still carried" — four questions the operator has closed at their defaults are presented as open — restate W1, W3, W4 and W5 as ruled at their defaults and drop the open-question framing.
+DEFER severity=MED — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — plan preamble "The grounder files were read: GROUNDER-PLAN.md, QUESTIONS-RULED.md" — no record of reading §11b.3 or §11b.7 for the web search page, while the plan edits §11b.3 with a dated note — add both headings and the search page row's ruled content to the plan's read list before lock.
+DEFER severity=MED — fe.61 "the static page binding and the web search binding each hold one table" — plan item 3 "classes come from WEB_STATIC_LAYOUT (bar, container, barInner, navLinks, wordmark, wordmarkBld, navLink), never copied" with §6 "Whether any lock forbids one binding module importing another binding's class table" — the plan imports the static binding's table and admits it has not resolved whether that satisfies "each hold one table" — settle the reading before lock and state whether the search binding holds the shared table or its own slice of it.
+
+MET — fe.33 — plan "New keys: search.recent.title (both targets); nav.account (web only)" — every new displayed string arrives from content, none typed in a component.
+MET — fe.36 — plan item 3 "the wordmark links to `/` ... as SB9:1150 does" — the bar moves the user by route, not local state.
+MET — fe.46 — plan item 2 "the Icon entry `search`, which already exists (ICO:17)" — no new library or hand-built standard component is added; Mantine parts are reused.
+MET — fe.56 — plan item 2 "Red first: WUI (f), exactly one slot child" and item 3 "PAR: new RED case, the bar removed or given an extra ref is reported" — each new lock has a named red-first fixture.
+MET — fe.57 — plan item 2 "a Group `go` sized h-11 w-11" and item 5 "min-h-[46px]" — the 44 px touch-target floor is met on the converted web controls.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 7
+Rules met: fe.33, fe.36, fe.46, fe.56, fe.57
+
+---
+⏱  99485ms (99.5s)
+📊 Tokens — total: 36437, input: 18957, output: 17480, reasoning: 16343
