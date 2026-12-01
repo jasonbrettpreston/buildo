@@ -1,23 +1,23 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:31:04.119Z file_sha256=66ccb86d0c1855236c364330a14da296cd99778bcd9a4de6724b54f56b3626f6 prompt_sha256=9ccf5f1a90f61873d0c8fc473ad0b9701e33974106c0a67fcf376840c54b4645
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.892Z file_sha256=6393ebb7fc86afd4c1c0eb5d8fa994dec50ad90467569151df6a4eaf90fc7616 prompt_sha256=52f906d28f16a9351c4ca9d3570f5eb5abbf5e7ac99d4ff4aaf28e12e9effe6b
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — mobile/__tests__/fixtures/parcelSearch.situations.json "        \"parcelId\": \"100114\"," — the refine situation's tenth row is the only row in the changed block whose `route` takes no `addr` (the hunk ends three context lines after the last edit, so its route line did not change), unlike the nine rows above it, so one fixture route disagrees with the addr rule the other rows pin — regenerate the situation or set it to `/(app)/parcel-tool/100114?addr=114%20Bathurst%20St`.
+DEFER severity=MED — mobile/__tests__/fixtures/parcelSearch.situations.json:~244 "\"parcelId\": \"100114\"," — this row is the trailing context of the hunk that re-addressed every other row of the same list, so its route stays "/(app)/parcel-tool/100114" while parcelSearchRoute always appends addr for a unique lot, and the drop-down row for that lot now pins a route the builder cannot produce — set it to "/(app)/parcel-tool/100114?addr=114%20Bathurst%20St" and re-capture the suggest golden.
 
-DEFER severity=LOW — mobile/__tests__/reportScreen.mount.behaviour.test.tsx "expect(mockSemi.every((v) => v === undefined)).toBe(true);" — `every` over an empty `mockSemi` is vacuously true, so this case still passes if the screen never calls `useReportScreen` at all, which is the regression it names — add `expect(mockSemi.length).toBeGreaterThan(0)` (or pin the array itself) before the `every`.
+DEFER severity=LOW — mobile/__tests__/parcelScreens.golden.test.ts:~200 "expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);" — the 'chips' key is retired by this same diff (the list is keyed 'recent' and the title 'recent-title'), so half the condition is dead and the case no longer proves no row is drawn — also assert the 'parcel-search-suggestion-' testIDs are absent.
 
-DEFER severity=LOW — mobile/__tests__/parcelScreens.golden.test.ts "expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);" — `chips` is a dead key now that the pills are a titled list (the sibling line "nodes(at('static')).find((n) => n.props.key === 'recent')" shows the container is keyed `recent`), and the container key is not checked, so a list container drawn with no title slips — check `'recent'` and drop `'chips'` (same for the `empty` line).
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx:~393 "useSemiAnswersStore.getState().reset();" — the cleanup sits at the end of the test body, so any failing assertion above leaves PIN-777 answered in the module-level store for every later case in the file — move the reset into an afterEach or a finally.
 
-DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "const DATES = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { dates: { text: string; delay_ms: number } }).dates;" — an unchecked `as` cast over fixture JSON, a missing `dates` member makes C2b throw `Cannot read properties of undefined` at module load instead of failing by name — read the fixture members with a presence assertion (`expect(DATES).toBeDefined()`) or a typed fixture loader.
+DEFER severity=NIT — mobile/__tests__/reportScreen.mount.behaviour.test.tsx:~198 "expect(mockSemi.every((v) => v === undefined)).toBe(true);" — every() is vacuously true on an empty array, so the case can pass without the hook having been called once — assert mockSemi.length > 0 before the every().
 
-DEFER severity=NIT — mobile/__tests__/reportChecked.behaviour.test.tsx "expect(screen.getByText(OWN[\"checks.label\"]!)).toBeTruthy();" — double quotes break the single-quote style the same record uses two lines down (OWN['miss.note']) and in the rest of the file — write OWN['checks.label'].
+DEFER severity=NIT — mobile/__tests__/reportChecked.behaviour.test.tsx:~163 "await act(async () => { await jest.advanceTimersByTimeAsync(1); });" — mount() comes after this line, so the advance flushes no screen work and only nudges the fake clock 1 ms before timing-sensitive assertions — drop it, or move it after mount() if it was meant to flush the seeded cache.
 
-REJECT — mobile/__tests__/lotForm.test.ts "expect(semiQuestionRoute('PCL 1', a)).toBe(`/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=${'a'.repeat(119)}`);" — the 119 looks like an off-by-one against the 120 cap — the cut keeps 119 'a' plus a lone high surrogate which is dropped before encoding, so 119 is the correct encoded length.
+DEFER severity=NIT — mobile/__tests__/parcelScreens.golden.test.ts:~205 "expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[6px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[6px]', 'pt-[44px]', 'pb-[24px]']]);" — this pins the order of class tokens in the implementation string, so reordering equivalent classes breaks a correct screen — compare a sorted list or use expect.arrayContaining for the same three tokens.
 
-REJECT — mobile/__tests__/reportScreen.mount.behaviour.test.tsx "jest.mock('@/store/semiAnswersStore', () => ({ useSemiAnswersStore: (sel: (s: { answers: Record<string, string> }) => unknown) => sel({ answers: mockAnswers }) }));" — a hoisted `jest.mock` factory closing over the `let mockAnswers` declared just above looks like a TDZ error — the factory body only runs when the screen requires the store, after `let mockAnswers = {}` has executed.
+DEFER severity=LOW — docs/specs/02-web-admin/136_mcfrontend_handbook.md:218 "Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note" — this is the only change to the file in the chunk and no dated note is added to the FE-62 entry anywhere in it, so the marker references a note that is not in this document — add the note to the FE-62 entry or name the document that carries it.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  138631ms (138.6s)
-📊 Tokens — total: 60544, input: 33807, output: 26737, reasoning: 25908
+⏱  232629ms (232.6s)
+📊 Tokens — total: 80357, input: 34319, output: 46038, reasoning: 45249

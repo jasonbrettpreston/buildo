@@ -1,21 +1,29 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:31:04.120Z file_sha256=90d4f69aa8955e15d880e1126db4fbf55757e10ae359fecd333dccb1034b8787 prompt_sha256=7976802139d4a3fa0ff77ab7041ad648f594883b2d018941879774f358801c82
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.891Z file_sha256=5a171a679fe244f919cb3c46512f949d326928d3a9d70e7ff1d91236fa1a22fb prompt_sha256=027b92c578641ae75d396060c26442e69719f835a898e4d14009fe0614eb2b76
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — docs/specs/02-web-admin/136_mcfrontend_handbook.md "Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note" — "+1 dated note" names no note and no note was added to this file (the 2026-12-01 note landed in Spec 135 FE-62), and the enforced-by file no longer matches the lock that note names (the web search render test, cases f and f2), so this line is dead text that points at nothing — add the dated note to this entry, or name it and its lock, e.g. "Spec 135 FE-62 dated note 2026-12-01; lock src/tests/surfaces/search-web-binding.ui.test.tsx f, f2".
+BUG severity=<none applicable> — chunk is documentation and JSON only, no code file in this chunk, so no correctness, typing, error-handling or dead-code defect is visible here.
 
-DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "Status: RUNNING · since 2026-12-01 · expires 2026-12-08 · next: lane mcapp480 builds PLAN-v2 commits 1 to 7 with 6a (red tests first), then the output review and its separate grounder (task-480)" — the next line still says the commits are to be built, while the task Notes in the same change record commit 7 green ("green-c7-phone.out (1265 passed)") and the session 3 fix and session 4 round 1 fix commits, so the row's status is older than the work it carries — move next to the output review stage and record the fix commits.
+DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md "The parity lock is unchanged." — this same-date note (commit 6) sits two lines above the commit 6a note that says the parity lock "now names three ruled differences", so a reader of section 11b.3 gets opposite statements about the same lock, fix: qualify the commit 6 line "at commit 6, before the web bar; changed at 6a below" — rationale: the lock test is the enforcement point the two notes describe.
 
-DEFER severity=LOW — docs/reports/panels/MF-102.json "\"blockers\": []" and "\"notes\": []" — the panel record is empty while the task Notes record three accepted deviations (the node_modules link, the lazy MMKV load, the store written by storeAnsweredLookup) and a withheld prereg edit awaiting an orchestrator decision (p5#1), so a reader of the panel alone sees nothing open — put the three deviations in notes and the withheld prereg in followups or blockers.
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "Lock: the web search render test, cases (f) and (f2) (task-480 commit 6)." — the FE-62 cell already carried "Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx`", so the row now holds two "Lock:" declarations and the second names a test by description, not by path, fix: name the file path and mark it the second lock — rationale: a row that does not resolve to exactly one lock file cannot be checked mechanically.
 
-DEFER severity=NIT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "RR-0575, operator, verbatim: \"1. yes 2. yes 3. yes ...\"" — an ellipsis sits inside a string labelled verbatim, and the same ruling is quoted without it in docs/reports/panels/MF-102.json ("Operator, verbatim (RR-0575, MD:2971): \"1. yes 2. yes 3. yes\".") and in the MF-102 queue row, so the three cites of one ruling disagree — quote the ruling whole or drop the ellipsis.
+DEFER severity=LOW — backlog/tasks/task-480 ...md "- docs/reports/lanes/2026-12-01/mcapp480/GROUNDER.md" — the same round-1 grounder output is cited here under docs/reports, but the notes and Final Summary cite "~/Buildo-scratch/lanes-20261201/mcapp480/grounder-r1/GROUNDER.md", so one of the two paths is stale and the reference may point at a file not yet written, fix: reference the path that exists, or add GROUNDER/TRIAGE/REPORT each when filed — rationale: a dangling references entry reads as evidence that is not there.
 
-REJECT — docs/reports/generated/rule-lists-by-kind.md "| total | 9 lists | | 231,908 | 10 |" — the phone total moving by 2,154 looks like it does not follow the row deltas — it does: mobile-99 91,857 to 93,995 (+2,138) plus surface-136 31,926 to 31,942 (+16) is +2,154, and 229,754 + 2,154 = 231,908; the web table likewise checks (31,926 to 31,942, total 162,439 to 162,455).
+DEFER severity=LOW — docs/reports/panels/MF-102.json "\"head\": \"prereg 1 (round 220); commits 1 to 7 with 6a\"" — the lane has later commits recorded in the notes (the session 3 fix, "merged as 89c0402b7", and the session 4 fix) and one withheld edit, yet head stops at commit 7/6a and "\"blockers\": []" is empty, fix: move head to the lane tip and record the withheld prereg edit as blocker or followup — rationale: the panel record is the one place a reader checks lane state at a glance.
+
+DEFER severity=LOW — backlog/tasks/task-480 ...md "Review round 1: 4 fixed, 1 task, 0 ruling, 0 wontfix, 0 pile" — the correction two paragraphs above says p5#1 "is NOT in this fix commit" and "The edit is withheld ... the orchestrator decides", so the round reads closed while one of the five is undecided, fix: state "1 withheld (prereg p5#1), orchestrator decision owed" — rationale: the count is the summary a later reader trusts.
+
+DEFER severity=LOW — docs/reports/generated/rule-lists-by-kind.md "| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |" — the value is updated in the two tables shown here; cannot see whether a third section also lists surface-136 at the old 31,926, fix: run the generator with --check and land any remaining table — rationale: this file is generated, and one stale table makes it fail its own check.
+
+REJECT — docs/reports/generated/rule-lists-by-kind.md "| total | 6 lists | | 162,455 | 6 |" — the totals look inconsistent with a 16 character edit — they are correct: 46,613 + 31,942 + 47,779 + 8,825 + 24,787 + 2,509 = 162,455, and the phone total 231,908 likewise sums the nine rows.
+
+REJECT — docs/reports/panels/MF-102.json "\"cards\": [" — the nested escaped quotes in the verbatim operator lines look unbalanced — they parse; the file is valid JSON with all quotes escaped.
 
 VERDICT: PASS on code correctness
-
-Note: this chunk holds no source code (queue row, task card, generated rule list, panel record and three spec files), so type, error-handling and dead-code findings on the fourteen items cannot be made here; the arithmetic of the regenerated report and the Files-line additions check out.
+Top 3 defects (if FAIL):
+- none: this chunk contains no code, only queue, task, spec, panel and generated report text
 
 ---
-⏱  49260ms (49.3s)
-📊 Tokens — total: 43799, input: 34714, output: 9085, reasoning: 8272
+⏱  67874ms (67.9s)
+📊 Tokens — total: 46801, input: 34479, output: 12322, reasoning: 11315

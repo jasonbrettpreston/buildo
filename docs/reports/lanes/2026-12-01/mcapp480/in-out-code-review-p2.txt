@@ -1,8 +1,21 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:96d017af752739362114fbbf73f03070bb4b385f7ef9a11bf741868030729fb2 part 1 of 1 chunk 2 of 7
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/fixtures/parcelSearch.situations.json","mobile/__tests__/lotForm.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/__tests__/parcelSearchMatch.test.ts","mobile/__tests__/parcelSearchScreen.behaviour.test.tsx","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:767e63bc68d69f248497b92aa33abf6e0cac4f4bbeeaf520218275b7405fc3c5 part 1 of 1 chunk 2 of 7
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/fixtures/parcelSearch.situations.json","mobile/__tests__/lotForm.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/__tests__/parcelSearchMatch.test.ts","mobile/__tests__/parcelSearchScreen.behaviour.test.tsx","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 0bdad666d6c66e47c60d6a361712e663034e2fb3..e4d4c9f51b18ded99e88a79b8fb0fed1a75f9bea 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -215,7 +215,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
+ 
+ - **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
+-  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+ 
+ ## 3. History
+ 
 diff --git a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
 index 30c4bcc8157572a5b247ea8bb0e79410cd97bf21..0bcc6295bf71a88dfc2a9059de324fd2a9fa4f10 100644
 --- a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md

@@ -1,19 +1,17 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:35:01.478Z file_sha256=9f8b6b591b5b92654878d99b2c24265239ae076b5817d2679d49cfb4149645de prompt_sha256=f3071ef853c9db0eff3b0950439ae6e0b336bdb57250e84b416709c347351854
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.891Z file_sha256=9f8b6b591b5b92654878d99b2c24265239ae076b5817d2679d49cfb4149645de prompt_sha256=f3071ef853c9db0eff3b0950439ae6e0b336bdb57250e84b416709c347351854
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json:45 "report-presentation.json gains one status_text line; the 105 goldens that carry its fingerprint are restamped by the capture tools, fingerprint only (other changes: 0), after task-474 folds" — expected_other_moves (and its lot_size_implausible line at :41, plus the :42 near-identical "on out-of-window lots" line) declares by-law option moves and 105 restamped goldens, contradicting this same file's $comment "no by-law, cost or engine path is touched" and expected_unchanged "the Layer 2 table_version and every golden and oracle file", an internal contradiction in the committed pre-registration — rationale: the lane notes record that no reader validates the key, so the blast radius is a human reading the prereg as this card's expectation, and the withheld p5#1 edit already replaces the copied block with the single no-move line, apply it or drop the key.
+DEFER severity=LOW — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json "on out-of-window lots the reason not_in_engine_population becomes lot_size_implausible ... about 6,200 lots at most" — expected_other_moves predicts real by-law evaluation moves copied from prereg-MF-104-1 while the same file's comment says "no by-law, cost or engine path is touched" and "expected_moves": [] — replace this copied lot-size block with a single no-move line for MF-102 (the withheld p5-1 patch does exactly this); the key has no machine reader so it misleads only the human reading it, but on an oracle path it should not describe another card's moves.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/mobile-product.json:7914 "each recent search row (task-480; prior text: each suggestion chip)" — the chips are now rows, so the content key retained at mobile_parcel_search.content.json:10 (search.chip.label) may now be read by nothing — cannot see SearchBinding or the content-key checks in this chunk; confirm it is still read (for example as the row accessibility label), else delete it so the string pins do not carry an orphan.
+REJECT — scripts/surfaces/_schema/static-page.json "(select.label, select.go, select.none leave the content file)" — deleting the Continue button looks like it orphans three content keys with no consumer — they are dropped in the same change, corroborated by the Implementation Notes "string pins re-measured 669 -> 666", exactly three keys, so no dead content is introduced.
 
-DEFER severity=LOW — scripts/surfaces/_schema/static-page.schema.json:864 ""oneOf": [" — the new title branch leaves the bar valid with no back part and with two title parts (minItems 1, no contains constraint), although the $comment describes the title as drawn as a derived ref after Back — if that order is meant to be typed, add a contains on the back role and cap the title at one, else say in the comment that ordering is the binding's job and not the schema's.
-
-DEFER severity=LOW — scripts/surfaces/_schema/census/mobile-product.json:7394 "Locked by mobile/__tests__/semiQuestionScreens.golden.test.ts." — the prereg's expected_tests (13 entries) omits this locking golden test and pageTable.logic.test.ts, both listed red at commit 2 in the lane notes — add both to expected_tests or state in the $comment why they are excluded, so the pre-registered test set matches the tests this change moves.
-
-REJECT — scripts/surfaces/_schema/static-page.schema.json:864 "oneOf" — the new second branch (role title, value via $ref #/$defs/id) looks wrong because it does not name a content key like the back branch — it is correct as far as this chunk shows: the title value is a binding-supplied value name, not a content string, and the id definition is the one the page table's other identifiers (for example the removed "id": "continue") already use.
+REJECT — scripts/surfaces/_schema/static-page.schema.json ""oneOf": [" — wrapping the bar item in a union looks like it could reject the back-only bars of web_help, web_terms and the other plain pages — the back branch keeps additionalProperties:false and the identical required list (role, icon, content, action), so every existing back part still matches exactly one branch and no other page's bar moves.
 
 VERDICT: PASS on code correctness
 
+No CRIT or HIGH defects in this chunk: it is descriptor, schema and content JSON with no executed branch, no error path, no type cast and no dead code introduced; the schema union is sound and the removed button's content keys are gone (pin count 669 -> 666). The one open item is the low-severity copy-paste in the prereg's expected_other_moves, inert because no reader validates that key.
+
 ---
-⏱  124354ms (124.4s)
-📊 Tokens — total: 56218, input: 32837, output: 23381, reasoning: 22701
+⏱  93462ms (93.5s)
+📊 Tokens — total: 49666, input: 32837, output: 16829, reasoning: 16387
