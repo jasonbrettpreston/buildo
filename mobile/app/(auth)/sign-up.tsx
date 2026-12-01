@@ -21,7 +21,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { supabase } from '@/lib/supabase';
 import { mapSupabaseError } from '@/lib/supabaseErrors';
-import { resendSignupConfirmation } from '@/lib/confirmEmail';
+import { EMAIL_CONFIRM_REDIRECT, resendSignupConfirmation } from '@/lib/confirmEmail';
 import { PHONE_AUTH_ENABLED, resolveSignUpMethod, type SignUpMethod } from '@/lib/featureFlags';
 import { track } from '@/lib/analytics';
 import { PhoneInputField } from '@/components/auth/PhoneInputField';
@@ -40,7 +40,7 @@ type PhoneStage = 'input' | 'otp' | 'backup-email';
 // before this ships; zero installed users means no in-flight link under the
 // old scheme). The deep-link catch is app/(auth)/confirm.tsx via the root
 // layout's EmailConfirmLinkCatcher (P2-F3.4 resolution — see confirmEmail.ts).
-const EMAIL_CONFIRM_REDIRECT = 'maxbld://auth/confirm';
+// task-476 (fold 9): EMAIL_CONFIRM_REDIRECT is the one constant exported by confirmEmail.ts, shared with the resend (it was defined here).
 
 export default function SignUpScreen() {
   const router = useRouter();

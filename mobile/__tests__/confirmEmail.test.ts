@@ -28,7 +28,10 @@ import {
   classifyConfirmError,
   parseConfirmDeepLink,
   resendSignupConfirmation,
+  EMAIL_CONFIRM_REDIRECT,
+  RESEND_WAIT_S,
 } from '@/lib/confirmEmail';
+import { CONTRACTS } from '@/constants/contracts';
 
 beforeEach(() => {
   mockExchangeCodeForSession.mockReset();
@@ -150,23 +153,52 @@ describe('parseConfirmDeepLink — root-layout catcher URL matcher (P2-F3.4)', (
   });
 });
 
+// task-476 commit 3 (MF-105; PLAN-476-v1 folds 9 and 12, READ FIRST item 3; RR-0661 Q3 and Q8). The proven cause of the broken phone resend:
+// it sent no emailRedirectTo, so a resent link landed on the project Site URL (the local-stack probe, PROBE-RESULTS.md and RR-0664, saw
+// the stack's site URL in redirect_to; whether resend carries an allow-listed emailRedirectTo stays UNVERIFIED, so the call shape is pinned
+// here). Every GoTrue answer for an address reads ok with the spam line (one outcome, no enumeration); a rate limit is reported with tags only;
+// a transport or 5xx failure keeps the mapped text and ok false (no hold, no spam line). Prior pins, kept as text: the bare call
+// { type: 'signup', email }, and a rate limit that read ok false with "Too many attempts. Try again in a few minutes." (f1473bc95, never ruled).
 describe('resendSignupConfirmation — [verify-pass fold] resend affordance', () => {
-  it('calls supabase.auth.resend({ type: "signup", email }) and reports success', async () => {
+  const SPAM = 'Not there? Check your spam folder.';
+  it('calls resend with the typed address and the confirm deep link, and reports ok with the spam line', async () => {
     mockResend.mockResolvedValueOnce({ data: {}, error: null });
     const result = await resendSignupConfirmation('new-user@example.com');
-    expect(mockResend).toHaveBeenCalledWith({ type: 'signup', email: 'new-user@example.com' });
-    expect(result.ok).toBe(true);
-    expect(result.message.length).toBeGreaterThan(0);
+    expect(mockResend).toHaveBeenCalledWith({ type: 'signup', email: 'new-user@example.com', options: { emailRedirectTo: 'maxbld://auth/confirm' } });
+    expect(EMAIL_CONFIRM_REDIRECT).toBe('maxbld://auth/confirm');
+    expect(result).toEqual({ ok: true, message: SPAM });
   });
 
-  it('maps a rate-limit failure through mapSupabaseError copy', async () => {
+  it('a rate limit (429 over_email_send_rate_limit) reads ok, reported with tags only and no address', async () => {
     mockResend.mockResolvedValueOnce({
       data: {},
-      error: Object.assign(new Error('rate limit'), { code: 'over_email_send_rate_limit' }),
+      error: Object.assign(new Error('For security purposes, you can only request this after 0 seconds.'), { code: 'over_email_send_rate_limit', status: 429 }),
     });
     const result = await resendSignupConfirmation('new-user@example.com');
-    expect(result.ok).toBe(false);
-    expect(result.message).toBe('Too many attempts. Try again in a few minutes.');
+    expect(result).toEqual({ ok: true, message: SPAM });
+    expect(mockCaptureException).toHaveBeenCalledTimes(1);
+    const [, hint] = mockCaptureException.mock.calls[0] as [Error, { tags: Record<string, string> }];
+    expect(hint.tags).toEqual({ layer: 'auth', op: 'resendSignupConfirmation', outcome: 'rate-limited' });
+    expect(JSON.stringify(mockCaptureException.mock.calls)).not.toContain('new-user@example.com');
+  });
+
+  it('any other 4xx answer for an address also reads ok', async () => {
+    mockResend.mockResolvedValueOnce({ data: {}, error: Object.assign(new Error('invalid'), { code: 'validation_failed', status: 400 }) });
+    expect(await resendSignupConfirmation('new-user@example.com')).toEqual({ ok: true, message: SPAM });
+  });
+
+  it('a 5xx, a transport failure (status 0) or a throw reads ok false with the mapped text', async () => {
+    mockResend.mockResolvedValueOnce({ data: {}, error: Object.assign(new Error('Error sending confirmation email'), { code: 'unexpected_failure', status: 500 }) });
+    expect(await resendSignupConfirmation('new-user@example.com')).toEqual({ ok: false, message: 'Sign-in failed. Please try again.' });
+    mockResend.mockResolvedValueOnce({ data: {}, error: Object.assign(new Error('Failed to fetch'), { status: 0 }) });
+    expect((await resendSignupConfirmation('new-user@example.com')).ok).toBe(false);
+    mockResend.mockRejectedValueOnce(new Error('network down'));
+    expect((await resendSignupConfirmation('new-user@example.com')).ok).toBe(false);
+  });
+
+  it('the hold is the one shared setting (CONTRACTS.auth.email_resend_wait_sec, 30 s)', () => {
+    expect(RESEND_WAIT_S).toBe(CONTRACTS.auth.email_resend_wait_sec);
+    expect(RESEND_WAIT_S).toBe(30);
   });
 });
 
@@ -179,9 +211,12 @@ describe('sign-up.tsx confirmations-ON wiring (source lock — P2-D4)', () => {
   const path = require('path') as typeof import('path');
   const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf-8');
 
+  // task-476 commit 3 (fold 9): the one EMAIL_CONFIRM_REDIRECT is exported by confirmEmail.ts and imported by sign-up.tsx. Prior pin, kept
+  // as text: the constant was defined in sign-up.tsx (/EMAIL_CONFIRM_REDIRECT\s*=\s*'maxbld:\/\/auth\/confirm'/ on its source).
   it('signUp() is called with emailRedirectTo maxbld://auth/confirm (post-rename scheme, day one)', () => {
     expect(src).toMatch(/emailRedirectTo:\s*EMAIL_CONFIRM_REDIRECT/);
-    expect(src).toMatch(/EMAIL_CONFIRM_REDIRECT\s*=\s*'maxbld:\/\/auth\/confirm'/);
+    expect(src).toMatch(/import \{[^}]*\bEMAIL_CONFIRM_REDIRECT\b[^}]*\} from '@\/lib\/confirmEmail'/);
+    expect(src).not.toMatch(/EMAIL_CONFIRM_REDIRECT\s*=/);
   });
 
   it('renders the "check your email" state when signUp resolves with session: null (UX HIGH — no stranding)', () => {

@@ -15,6 +15,10 @@ export function mapSupabaseError(code: string | undefined): string {
   switch (code) {
     case 'invalid_credentials':
       return 'Wrong email or password. Try again or reset your password.';
+    // task-476 (MF-105; Small Pages v8 login.html state 4; the web login.unconfirmed words): GoTrue answers this only for the right password
+    // (the local-stack probe, PROBE-RESULTS.md, RR-0664), so it names no account to a stranger. Before task-476 it fell to the generic line.
+    case 'email_not_confirmed':
+      return 'Confirm your email first.';
     case 'user_not_found':
       return 'No account found with that email.';
     case 'email_exists':

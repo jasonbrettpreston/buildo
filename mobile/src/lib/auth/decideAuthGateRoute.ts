@@ -83,6 +83,9 @@ export function decideAuthGateRoute(input: AuthGateInput): AuthGateDecision {
       return { kind: 'navigate', to: '/(auth)/sign-in', branch: 'maxbld-sign-in' };
     }
     if (input.segments[0] === '(app)') return { kind: 'wait' };
+    // task-476 (Spec 99 §5.3 dated note 2026-12-01): a signed-in person on the Confirm screen waits, so Email confirmed is drawn; its Continue
+    // replaces to the Lookup (the one named exception to AuthGate owning (auth) to (app), Spec 99 §5.1). Every other (auth) screen navigates.
+    if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };
     return { kind: 'navigate', to: MAXBLD_LOOKUP_ROUTE, branch: 'maxbld-lookup' };
   }
 

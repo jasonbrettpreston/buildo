@@ -70,7 +70,8 @@ const mockTrack = jest.fn();
 jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
 const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));
 const mockExchange = jest.fn();
-jest.mock('@/lib/confirmEmail', () => ({ resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
+// task-476 commit 3 (fold 9): the confirm deep link and the wait are the real constants of confirmEmail.ts (sign-up.tsx imports them now).
+jest.mock('@/lib/confirmEmail', () => ({ ...jest.requireActual<Record<string, unknown>>('@/lib/confirmEmail'), resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
 const mockOpenPage = jest.fn(async () => undefined);
 jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: jest.fn() }));
 jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));

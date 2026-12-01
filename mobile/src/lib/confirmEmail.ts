@@ -24,6 +24,13 @@
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
 import { mapSupabaseError } from '@/lib/supabaseErrors';
+import { CONTRACTS } from '@/constants/contracts';
+
+/** The confirm deep link every confirm email opens (sign-up and Resend; the redirect allow-list holds it, supabase/config.toml). */
+export const EMAIL_CONFIRM_REDIRECT = 'maxbld://auth/confirm';
+
+/** task-476 (RR-0661 Q8): the seconds Resend is held after each send, the one shared setting (docs/specs/_contracts.json auth). */
+export const RESEND_WAIT_S = CONTRACTS.auth.email_resend_wait_sec;
 
 export type ConfirmFailureReason = 'same-device' | 'invalid';
 
@@ -110,16 +117,32 @@ export interface ResendResult {
   message: string;
 }
 
+/** The spam line shown after every send (RR-0661 Q3; the web signup.sent.spam words). */
+const SENT_LINE = 'Not there? Check your spam folder.';
+
 /**
  * "Resend confirmation email" action for the sign-up post-submit state
  * ([verify-pass fold]: mitigates mail-provider security scanners prefetching
  * and consuming the one-time PKCE code before the user's real tap).
+ *
+ * task-476 (MF-105; PLAN-476-v1 folds 9 and 12; dated 2026-12-01): the resend now carries the confirm deep link (without it a resent link
+ * landed on the project Site URL), and every GoTrue answer for an address (any 4xx, the 429 rate limit among them) reads ok with the spam
+ * line, as the web does, so nothing is enumerated; a rate limit is reported with tags only. A transport failure, a 5xx or a throw keeps the
+ * mapped text and ok false. The old words ("Confirmation email sent — check your inbox.", "Too many attempts…" for a rate limit) were never
+ * ruled (f1473bc95).
  */
 export async function resendSignupConfirmation(email: string): Promise<ResendResult> {
   try {
-    const { error } = await supabase.auth.resend({ type: 'signup', email });
-    if (error) throw error;
-    return { ok: true, message: 'Confirmation email sent — check your inbox.' };
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: EMAIL_CONFIRM_REDIRECT } });
+    if (!error) return { ok: true, message: SENT_LINE };
+    const status = (error as { status?: unknown }).status;
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)), {
+        tags: { layer: 'auth', op: 'resendSignupConfirmation', outcome: status === 429 ? 'rate-limited' : 'refused' },
+      });
+      return { ok: true, message: SENT_LINE };
+    }
+    throw error;
   } catch (err) {
     // Code/message only — never a session/token object (none exists here).
     Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
