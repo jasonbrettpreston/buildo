@@ -33,7 +33,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-search-column",
-              "className": "w-full px-4",
+              "className": "w-full px-[20px]",
               "style": {
                 "maxWidth": 448
               }
@@ -43,14 +43,14 @@
                 "component": "View",
                 "props": {
                   "key": "header",
-                  "className": "items-center pt-10 pb-6"
+                  "className": "items-center gap-[6px] pt-[96px] pb-[36px]"
                 },
                 "children": [
                   {
                     "component": "Text",
                     "props": {
                       "key": "wordmark",
-                      "className": "text-2xl font-bold tracking-tight text-report-ink",
+                      "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink",
                       "role": "header"
                     },
                     "children": [
@@ -61,7 +61,7 @@
                         "component": "Text",
                         "props": {
                           "key": "wordmark-accent",
-                          "className": "text-2xl font-bold tracking-tight text-report-amber-ink"
+                          "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-amber-ink"
                         },
                         "children": [
                           {
@@ -75,7 +75,7 @@
                     "component": "Text",
                     "props": {
                       "key": "tagline",
-                      "className": "mt-1 text-[12px] font-semibold uppercase tracking-widest text-report-muted"
+                      "className": "text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft"
                     },
                     "children": [
                       {
@@ -97,19 +97,9 @@
                     "component": "View",
                     "props": {
                       "key": "bar",
-                      "className": "min-h-[52px] flex-row items-center gap-2 py-1 pl-4 pr-[6px]"
+                      "className": "min-h-[52px] flex-row items-center gap-2 py-1 pl-[20px] pr-[6px]"
                     },
                     "children": [
-                      {
-                        "component": "Icon",
-                        "props": {
-                          "key": "search-icon",
-                          "icon": "Search",
-                          "size": 18,
-                          "color": "#4d4841"
-                        },
-                        "children": []
-                      },
                       {
                         "component": "Input",
                         "props": {
@@ -128,7 +118,7 @@
                           "placeholder": {
                             "content": "search.input.placeholder"
                           },
-                          "placeholderTextColor": "#4d4841",
+                          "placeholderTextColor": "#655f55",
                           "autoCapitalize": "none",
                           "autoCorrect": false,
                           "returnKeyType": "search",
@@ -147,6 +137,27 @@
                           }
                         },
                         "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "go",
+                          "className": "h-[44px] w-[44px] items-center justify-center"
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "search-icon",
+                              "icon": "Search",
+                              "size": 20,
+                              "color": "#4d4841",
+                              "accessibilityElementsHidden": true,
+                              "importantForAccessibility": "no-hide-descendants"
+                            },
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   }
@@ -155,17 +166,31 @@
               {
                 "component": "View",
                 "props": {
-                  "key": "chips",
-                  "className": "mt-2 flex-row flex-wrap justify-center gap-[6px]"
+                  "key": "recent",
+                  "className": "mt-[40px] w-full"
                 },
                 "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "recent-title",
+                      "testID": "parcel-search-recent-title",
+                      "className": "mb-[4px] text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-report-soft",
+                      "role": "header"
+                    },
+                    "children": [
+                      {
+                        "content": "search.recent.title"
+                      }
+                    ]
+                  },
                   {
                     "component": "Button",
                     "props": {
                       "key": "chip-Queen & Spadina",
                       "testID": "parcel-search-suggestion-Queen & Spadina",
                       "variant": "ghost",
-                      "className": "h-auto sm:h-auto min-h-[44px] px-0 bg-transparent dark:bg-transparent active:bg-transparent dark:active:bg-transparent",
+                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-center justify-start gap-3 rounded-none px-0 py-[13px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                       "accessibilityRole": "button",
                       "accessibilityLabel": {
                         "text": {
@@ -186,23 +211,24 @@
                     },
                     "children": [
                       {
-                        "component": "View",
+                        "component": "Icon",
                         "props": {
-                          "key": "chip-pill",
-                          "className": "min-h-[32px] flex-row items-center rounded-full border border-report-button-border px-3"
+                          "key": "recent-icon",
+                          "icon": "Clock",
+                          "size": 18,
+                          "color": "#8a8172"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "recent-text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                         },
                         "children": [
                           {
-                            "component": "Text",
-                            "props": {
-                              "key": "chip-text",
-                              "className": "text-[13px] leading-[18px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "derived": "recent.0"
-                              }
-                            ]
+                            "derived": "recent.0"
                           }
                         ]
                       }
@@ -214,7 +240,7 @@
                       "key": "chip-26 Hurlingham Cres",
                       "testID": "parcel-search-suggestion-26 Hurlingham Cres",
                       "variant": "ghost",
-                      "className": "h-auto sm:h-auto min-h-[44px] px-0 bg-transparent dark:bg-transparent active:bg-transparent dark:active:bg-transparent",
+                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-0 py-[13px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                       "accessibilityRole": "button",
                       "accessibilityLabel": {
                         "text": {
@@ -235,23 +261,24 @@
                     },
                     "children": [
                       {
-                        "component": "View",
+                        "component": "Icon",
                         "props": {
-                          "key": "chip-pill",
-                          "className": "min-h-[32px] flex-row items-center rounded-full border border-report-button-border px-3"
+                          "key": "recent-icon",
+                          "icon": "Clock",
+                          "size": 18,
+                          "color": "#8a8172"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "recent-text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                         },
                         "children": [
                           {
-                            "component": "Text",
-                            "props": {
-                              "key": "chip-text",
-                              "className": "text-[13px] leading-[18px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "derived": "recent.1"
-                              }
-                            ]
+                            "derived": "recent.1"
                           }
                         ]
                       }
@@ -263,7 +290,7 @@
                       "key": "chip-Bathurst St",
                       "testID": "parcel-search-suggestion-Bathurst St",
                       "variant": "ghost",
-                      "className": "h-auto sm:h-auto min-h-[44px] px-0 bg-transparent dark:bg-transparent active:bg-transparent dark:active:bg-transparent",
+                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-0 py-[13px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                       "accessibilityRole": "button",
                       "accessibilityLabel": {
                         "text": {
@@ -284,44 +311,45 @@
                     },
                     "children": [
                       {
-                        "component": "View",
+                        "component": "Icon",
                         "props": {
-                          "key": "chip-pill",
-                          "className": "min-h-[32px] flex-row items-center rounded-full border border-report-button-border px-3"
+                          "key": "recent-icon",
+                          "icon": "Clock",
+                          "size": 18,
+                          "color": "#8a8172"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "recent-text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                         },
                         "children": [
                           {
-                            "component": "Text",
-                            "props": {
-                              "key": "chip-text",
-                              "className": "text-[13px] leading-[18px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "derived": "recent.2"
-                              }
-                            ]
+                            "derived": "recent.2"
                           }
                         ]
                       }
                     ]
                   }
                 ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "legal",
-                  "testID": "parcel-search-legal",
-                  "className": "mt-6 text-center text-[11px] leading-[15px] font-normal text-report-soft"
-                },
-                "children": [
-                  {
-                    "content": "search.legal"
-                  }
-                ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Text",
+        "props": {
+          "key": "legal",
+          "testID": "parcel-search-legal",
+          "className": "pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft"
+        },
+        "children": [
+          {
+            "content": "search.legal"
           }
         ]
       }
@@ -329,8 +357,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "247e0e6950344768",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "eda1c7e36687a907"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "5111576aa0abd7c1",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "a9d3dd8ea90351ab"
     }
   }
 }

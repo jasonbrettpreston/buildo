@@ -11,6 +11,9 @@
 //   Dated 2026-11-25 (task-465 McFixV2.1, RR-0487, RR-0495; prior text kept): a row tap pushes the web route of its lot and Enter fires submit; there
 //   is no SELECT, no radio card, no count badge and no prompt line.
 //   (d) RED: an unknown component, a missing content key, an unresolved ref and an unknown action each throw.
+//   task-480 commit 6 (dated 2026-12-01; items 1 to 7 of the phone walk on the web, RR-0584, RR-0585, RR-0587 D2 "glass right and clock rows as on the
+//   phone"; the accepted mock screens 1 and 2, RR-0517 MD:2681): (f) the glass slot at the right, (f2) the titled clock rows, (g) the 375 px class case,
+//   (h) the classes of items 1, 3, 4 and 7.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -221,5 +224,88 @@ describe("(e) the reports-left line renders the v8 copy from the served fields o
     cleanup();
     const none = render(provided(bind(SITUATIONS.static as WebSituation)));
     expect(none.container.textContent).not.toContain("reports left");
+  });
+});
+
+// task-480 commit 6 (dated 2026-12-01; RR-0587 D2; MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :38-63; RR-0651 item 1 report-soft).
+describe('(f) task-480 item 2: one slot at the right of the bar, the glass at rest and the Loader while fetching, never both', () => {
+  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+  it('every golden: the bar is the input then the slot; the slot holds exactly one child', () => {
+    for (const g of GOLDENS) {
+      const s = SITUATIONS[g.situation] as WebSituation;
+      const bar = nodesOf(g.props).find((n) => n.props.key === 'bar') as Json;
+      expect([g.state, bar.children.map((c: Json) => c.props.key)]).toEqual([g.state, ['input', 'go']]);
+      const go = bar.children[1] as Json;
+      expect([g.state, go.props.className, go.children.length]).toEqual([g.state, 'h-11 w-11 flex-none items-center justify-center', 1]);
+      const one = go.children[0] as Json;
+      expect([g.state, one.component, one.props.name ?? one.props.testID]).toEqual(s.isFetching ? [g.state, 'Loader', 'parcel-search-spinner'] : [g.state, 'Icon', 'search']);
+      if (!s.isFetching) expect([g.state, one.props.className]).toEqual([g.state, 'h-5 w-5 text-report-muted']);
+    }
+  });
+  it('the glass renders as the closed-list icon, hidden from screen readers', () => {
+    const html = renderToStaticMarkup(provided(bind(WEB_STATIC_SITUATION)));
+    expect(html).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-icon="search"/);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('(f2) task-480 item 5: Recent searches, a title then one clock row per recent search, newest first', () => {
+  it('three recent searches: the title ref, the rows in order with their testIDs and a clock each, a hairline above every row but the first; set_input still fires', () => {
+    const st = SITUATIONS.static as WebSituation;
+    const tree = searchWebTree(st);
+    const recent = (tree.children[0] as WebNode).children.find((c) => (c as WebNode).props?.key === 'recent') as WebNode;
+    const [title, ...rows] = recent.children as WebNode[];
+    expect([title!.props.testID, title!.children]).toEqual(['parcel-search-recent-title', [{ content: 'search.recent.title' }]]);
+    expect(C['search.recent.title']).toBe('Recent searches');
+    expect(rows.map((r) => r.props.testID)).toEqual(st.recent.map((q) => `parcel-search-suggestion-${q}`));
+    expect(rows.map((r) => String(r.props.className).split(' ').includes('border-t'))).toEqual([false, true, true]);
+    const set_input = vi.fn();
+    const { container } = render(provided(bind(st, { actions: { set_input } })));
+    expect(container.querySelectorAll('[data-testid^="parcel-search-suggestion-"] svg[data-icon="clock"]')).toHaveLength(3);
+    fireEvent.click(screen.getByTestId(`parcel-search-suggestion-${st.recent[2] as string}`));
+    expect(set_input).toHaveBeenCalledWith(st.recent[2]);
+  });
+  it('no recent searches (the mounted static page): no title and no rows', () => {
+    const html = renderToStaticMarkup(provided(bind(WEB_STATIC_SITUATION)));
+    expect([html.includes('parcel-search-recent-title'), html.includes('parcel-search-suggestion-')]).toEqual([false, false]);
+  });
+});
+
+describe('(g) task-480: the 375 px class case', () => {
+  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+  const FIXED = /^(min-|max-)?w-(\d|\[)/;
+  it('no fixed width on the lockup, the bar, the drop-down or a clock row; the column stays w-full max-w-md px-5', () => {
+    for (const g of GOLDENS) {
+      const col = nodesOf(g.props).find((n) => n.props.testID === 'parcel-search-column') as Json;
+      expect([g.state, col.props.className]).toEqual([g.state, 'mx-auto w-full max-w-md px-5 pb-24']);
+      for (const n of nodesOf(g.props).filter((x) => ['header', 'wordmark', 'tagline', 'box', 'bar', 'drop', 'recent'].includes(x.props.key) || String(x.props.testID ?? '').startsWith('parcel-search-suggestion-'))) {
+        expect([g.state, n.props.key, String(n.props.className).split(' ').filter((x) => FIXED.test(x))]).toEqual([g.state, n.props.key, []]);
+      }
+    }
+  });
+});
+
+describe('(h) task-480 items 1, 3, 4 and 7: the classes', () => {
+  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+  const cls = (t: WebNode, pick: (n: Json) => boolean): string[] => String((nodesOf(t as unknown as Json).find(pick) as Json).props.className).split(' ');
+  it('the placeholder colour; the lockup at rest and open; the reports-left line; the drop-down, its rows and its lines', () => {
+    expect(cls(searchWebTree(WEB_STATIC_SITUATION), (n) => n.props.testID === 'parcel-search-input')).toEqual(expect.arrayContaining(['ph-no-capture', '[&_input]:placeholder:text-report-soft']));
+    expect(C['search.input.placeholder']).toBe('Search Toronto Addresses');
+    for (const g of GOLDENS) {
+      const s = SITUATIONS[g.situation] as WebSituation;
+      const h0 = cls(g.props as WebNode, (n) => n.props.key === 'header').filter((x) => /^(pt|pb|gap)-/.test(x));
+      expect([g.state, h0]).toEqual([g.state, s.showCount ? ['gap-1.5', 'pt-24', 'pb-9'] : ['gap-1.5', 'pt-11', 'pb-6']]);
+    }
+    const st = searchWebTree(SITUATIONS.reports_left as WebSituation);
+    expect(cls(st, (n) => n.props.key === 'wordmark')).toEqual(expect.arrayContaining(['text-[40px]', 'leading-[44px]', 'font-extrabold', 'tracking-[-0.035em]']));
+    expect(cls(st, (n) => n.props.key === 'tagline')).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
+    expect(cls(st, (n) => n.props.key === 'tagline')).not.toContain('font-mono');
+    expect(cls(st, (n) => n.props.key === 'bar')).toEqual(expect.arrayContaining(['min-h-[52px]', 'pl-5', 'pr-1.5']));
+    expect(cls(st, (n) => n.props.testID === 'parcel-search-reports-left')).toEqual(expect.arrayContaining(['mt-7', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+    expect(cls(searchWebTree(SITUATIONS.static as WebSituation), (n) => n.props.key === 'recent')).toContain('mt-10');
+    const sug = searchWebTree(SITUATIONS.suggest as WebSituation);
+    expect(cls(sug, (n) => n.props.testID === 'parcel-search-drop')).toEqual(expect.arrayContaining(['pt-2.5', 'pb-1.5']));
+    expect(cls(sug, (n) => n.props.testID === 'parcel-candidate-100102')).toEqual(expect.arrayContaining(['min-h-[52px]', 'px-5', 'py-1.5']));
+    expect(cls(searchWebTree(SITUATIONS.miss as WebSituation), (n) => n.props.key === 'miss')).toEqual(expect.arrayContaining(['px-5', 'pt-3.5', 'pb-3']));
   });
 });

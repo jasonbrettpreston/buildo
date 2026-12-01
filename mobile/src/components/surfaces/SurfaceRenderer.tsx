@@ -19,7 +19,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Polygon } from 'react-native-maps';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon } from 'react-native-svg';
-import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Clock, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
 import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
 import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
@@ -28,7 +28,8 @@ import { Text } from '@/vendor/rnr/components/ui/text';
 
 export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine };
 /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2 };
+/** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
+export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock };
 
 type Json = Record<string, unknown>;
 export type SurfaceActions = {

@@ -25,6 +25,9 @@ export const REPORT_HEX = {
   sky: '#efe9df',
   // task-267 (approved mock MOCK-LOADING-ENDINGS-v3 .tick, RR-0491): the done line tick stroke, the twin of report-ok in mobile/tailwind.config.js
   ok: '#1a7340',
+  // task-480 commit 6 (dated 2026-12-01; RR-0651 item 1, RR-0575): the search placeholder (report-soft) and the clock rows' icon (report-field), twins of mobile/tailwind.config.js
+  soft: '#655f55',
+  field: '#8a8172',
 } as const;
 
 export const REPORT_PAGE_LAYOUT = {

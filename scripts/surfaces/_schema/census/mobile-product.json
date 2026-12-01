@@ -7794,7 +7794,7 @@
     },
     "state": {
       "answer": "mmkv",
-      "why": "MF-35 (P35-D16 a): the recent searches are kept on the phone by recentSearchesStore (Zustand persisted to MMKV, Layer 4a), shown as the chips under the search bar and cleared at sign-out. The query text, its debounce and the checked address card live in component useState.",
+      "why": "MF-35 (P35-D16 a): the recent searches are kept on the phone by recentSearchesStore (Zustand persisted to MMKV, Layer 4a), shown as the Recent searches rows under the search box (task-480, dated 2026-12-01: a titled list with a clock on each row; prior text: the chips under the search bar) and cleared at sign-out. The query text, its debounce and the checked address card live in component useState.",
       "evidence": [
         "mobile/src/store/recentSearchesStore.ts — useRecentSearchesStore (add, reset)",
         "mobile/src/store/authStore.ts — clearLocalSessionState calls useRecentSearchesStore.getState().reset()",
@@ -7911,7 +7911,7 @@
         "severity": "FAIL",
         "blocking": false,
         "when": "post",
-        "why": "Every interactive element on the screen carries an accessibilityRole and an accessibilityLabel (the field, each suggestion chip, each candidate row, the retry button) and a 44px minimum target. This closes the limitation that recorded zero of either."
+        "why": "Every interactive element on the screen carries an accessibilityRole and an accessibilityLabel (the field, each recent search row (task-480; prior text: each suggestion chip), each candidate row, the retry button) and a 44px minimum target. This closes the limitation that recorded zero of either."
       },
       {
         "id": "parcelsearch_entitlement_state",
@@ -8112,7 +8112,7 @@
           "min": 0,
           "max": 10,
           "on_invalid": "clamp",
-          "why": "Registered logic variable maxbld_page_recent_max (scripts/seeds/logic_variables.json); min and max mirror the row and the generator refuses a difference. value 3 from MF-35 P35-D16 a (\"max 3\"); range 0 to 10 has NO SOURCE (the range of maxbld_page_lookup_retry_max); 0 keeps no chips. A value outside the bounds reads as the nearest bound on the phone, with a warning naming the key."
+          "why": "Registered logic variable maxbld_page_recent_max (scripts/seeds/logic_variables.json); min and max mirror the row and the generator refuses a difference. value 3 from MF-35 P35-D16 a (\"max 3\"); range 0 to 10 has NO SOURCE (the range of maxbld_page_lookup_retry_max); 0 keeps no recent search rows (task-480; prior text: no chips). A value outside the bounds reads as the nearest bound on the phone, with a warning naming the key."
         }
       ],
       "retired": [],

@@ -171,6 +171,14 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect([a.toggle_manage.mock.calls.length, a.dismiss_notice.mock.calls.length, a.save_lot.mock.calls.length]).toEqual([1, 1, 1]);
     expect(a.remove_lot.mock.calls).toEqual([['P-17']]);
   });
+  // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575 "clock icon yes"): Clock joins the closed icon table; the static search page draws the titled
+  // list of recent searches, each row a Clock, through the one renderer.
+  it('task-480: the static search page renders its Clock icons and shows the Recent searches title and its clock rows', () => {
+    const st = S.static as SearchSituation;
+    render(<SurfaceRenderer tree={searchProps(st) as SurfaceTree} content={SEARCH_SLICE.content} data={searchData(st)} actions={actions()} />);
+    expect(screen.getByTestId('parcel-search-recent-title').props.children).toEqual(['Recent searches']);
+    for (const q of st.recent) expect(within(screen.getByTestId(`parcel-search-suggestion-${q}`)).getByText(q)).toBeTruthy();
+  });
   it('task-269 RED: a tree naming a Tracked Lots action the host did not pass throws', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const data = searchData(S.static as SearchSituation);

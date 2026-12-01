@@ -4830,7 +4830,7 @@ Registry detail: [`S-082`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The one web SEARCH binding: SearchBinding.tsx maps a SEARCH situation to a props tree (refs only; the same blocks, refs and actions as the mobile binding) and renders it with the mapped Mantine parts (bindings.json mapping.web.SEARCH). It holds no display text of its own.
+The one web SEARCH binding: SearchBinding.tsx maps a SEARCH situation to a props tree (refs only; the same blocks, refs and actions as the mobile binding) and renders it with the mapped Mantine parts (bindings.json mapping.web.SEARCH). It holds no display text of its own. task-480 commit 6 (dated 2026-12-01; RR-0587 D2): it also renders StaticIcon from staticIcons.tsx (the closed icon list, FE-62 N1) for the glass at the right of the bar and the clock of each recent search row, the one named C-8 exception of SEARCH (SHARED_REPORT_RENDERERS.SEARCH in surface-conformance.logic.test.ts).
 
 **2. Which tables and columns, produced by which step?**
 

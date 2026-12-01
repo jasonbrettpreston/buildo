@@ -19,21 +19,21 @@
         "props": {
           "key": "column",
           "testID": "parcel-search-column",
-          "className": "mx-auto w-full max-w-md px-4 pb-24"
+          "className": "mx-auto w-full max-w-md px-5 pb-24"
         },
         "children": [
           {
             "component": "Stack",
             "props": {
               "key": "header",
-              "className": "items-center pt-10 pb-6"
+              "className": "items-center gap-1.5 pt-11 pb-6"
             },
             "children": [
               {
                 "component": "Title",
                 "props": {
                   "key": "wordmark",
-                  "className": "text-2xl font-bold tracking-tight text-report-ink"
+                  "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink"
                 },
                 "children": [
                   {
@@ -44,7 +44,7 @@
                     "props": {
                       "key": "wordmark-accent",
                       "component": "span",
-                      "className": "text-2xl font-bold tracking-tight text-report-amber-ink"
+                      "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-wordmark"
                     },
                     "children": [
                       {
@@ -58,7 +58,7 @@
                 "component": "Text",
                 "props": {
                   "key": "tagline",
-                  "className": "mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft"
+                  "className": "text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft"
                 },
                 "children": [
                   {
@@ -80,7 +80,7 @@
                 "component": "Group",
                 "props": {
                   "key": "bar",
-                  "className": "flex-nowrap items-center gap-2 py-1 pl-4 pr-1"
+                  "className": "min-h-[52px] flex-nowrap items-center gap-2 py-1 pl-5 pr-1.5"
                 },
                 "children": [
                   {
@@ -88,7 +88,7 @@
                     "props": {
                       "key": "input",
                       "testID": "parcel-search-input",
-                      "className": "flex-1 ph-no-capture",
+                      "className": "flex-1 ph-no-capture [&_input]:placeholder:text-report-soft",
                       "size": "lg",
                       "variant": "unstyled",
                       "value": {
@@ -119,6 +119,24 @@
                       "autoComplete": "off"
                     },
                     "children": []
+                  },
+                  {
+                    "component": "Group",
+                    "props": {
+                      "key": "go",
+                      "className": "h-11 w-11 flex-none items-center justify-center"
+                    },
+                    "children": [
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "key": "search-icon",
+                          "name": "search",
+                          "className": "h-5 w-5 text-report-muted"
+                        },
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               },
@@ -127,7 +145,7 @@
                 "props": {
                   "key": "drop",
                   "testID": "parcel-search-drop",
-                  "className": "w-full gap-0 border-t border-report-line"
+                  "className": "w-full gap-0 border-t border-report-line pt-2.5 pb-1.5"
                 },
                 "children": [
                   {
@@ -138,7 +156,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.0"
                       },
@@ -234,7 +252,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.1"
                       },
@@ -330,7 +348,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.2"
                       },
@@ -426,7 +444,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.3"
                       },
@@ -522,7 +540,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.4"
                       },
@@ -618,7 +636,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.5"
                       },
@@ -714,7 +732,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.6"
                       },
@@ -810,7 +828,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.7"
                       },
@@ -906,7 +924,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.8"
                       },
@@ -1002,7 +1020,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2",
+                      "className": "h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5",
                       "ariaLabel": {
                         "derived": "label.9"
                       },
@@ -1181,8 +1199,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "247e0e6950344768",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "eda1c7e36687a907"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "5111576aa0abd7c1",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "a9d3dd8ea90351ab"
     }
   }
 }
