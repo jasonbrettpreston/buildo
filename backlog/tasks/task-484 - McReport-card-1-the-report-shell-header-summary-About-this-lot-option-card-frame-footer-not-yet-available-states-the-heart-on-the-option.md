@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T17:35:00Z'
+updated_date: '2026-12-01T20:10:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -619,4 +619,8 @@ Commit 0 (2026-12-01, lane mcreport484, session 1; plan fold 3): the MF-106 row 
 2026-12-01 Files line gains two paths. docs/specs/03-mobile/90_mobile_engineering_protocol.md: operator ruling RR-0662 item 1 (the heart follows the Track-this-lot pattern as a dated exception to Spec 90 sections 7 and 14; the note is written there in commit 1). docs/reports/generated/rule-lists-by-kind.md: orchestrator decision on basis RR-0570; the page is regenerated when Spec 136 section 2 or Spec 99 gain a row or a note (the same refusal task-480 met). Order: commits 1 and 2 edit files task-480 also changes (Specs 126, 135, 136, 100, 99; the census file and the 127 registry pages), so the lane resumes after task-480's fold is on the board and merges the board first.
 
 Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-484 · Backlog; operator, verbatim: "why is this protected? What are you talking about. approved")
+
+Commit 1 (2026-12-01, lane mcreport484, session 3; plan section 4 commit 1 with folds 1, 9, 10, 14, 15, 16): Spec 135 row FE-63 (the favourite heart, OWED, lock src/tests/surfaces/report-favourite.logic.test.ts, lands with commit 5; id claimed in ~/Buildo-scratch/ids/FE-63) and dated notes on FE-06, FE-34, FE-39, FE-41 and FE-44 (Not yet available, eight options, Most space flags, soon retired, two-decimal lengths); Next free id FE-64 (FE-64 claimed for the footer date source row, its own commit with binding-sources.json, fold 2). Dated notes, prior text kept: Spec 126 report sub-note (items 1 and 2 superseded; RR-0613, RR-0614, RR-0652, RR-0653, RR-0654, RR-0661), Spec 100 section 3.2 (five whitelist paths, the tracked PATCH and favourite), Spec 99 parcel-tracked row (favourite; cache write on 200), Spec 90 sections 7 and 14 (RR-0662 exception for the heart). MF-106 FE rows line and status line. Regenerated: Spec 136, surface-rule-map.json, rule-lists-by-kind.md.
+
+Dated note 2026-12-01 (M-246, prior text kept; lane mcreport484, session 4; RR-0672, operator, verbatim: "2. yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, block RR-0672)): commit 1 is re-shaped. The note above describes the session 3 staging, which the McBylaws gate arm C refused. Commit 1 now carries only the dated notes on rows that already exist (Spec 135 FE-06, FE-34, FE-39, FE-41, FE-44; Spec 126, 100, 99, 90; the MF-106 lines) and the regenerated pages; the Next free id line does not move. The heart row (FE-63) lands in commit 5 with its lock src/tests/surfaces/report-favourite.logic.test.ts and a red-evidence file under docs/reports/red-evidence/; the footer date source row (FE-64) lands in the commit after commit 5 with its lock src/tests/surfaces/report-footer-date.logic.test.ts, the binding-sources.json row, the policy-ledger row and a red-evidence file. FE-64 follows FE-63 because the Spec 136 generator refuses a gap in the FE numbering (scripts/surfaces/generate-surface-handbook.mjs:133).
 <!-- SECTION:NOTES:END -->
