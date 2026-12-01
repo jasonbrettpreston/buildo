@@ -3,10 +3,11 @@ id: TASK-488
 title: >-
   McBylaws loop check: a prereg commit may also hold the card's own task file
   (RR-0666)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctool488'
 created_date: '2026-12-01T17:35:00Z'
-updated_date: '2026-12-01T20:24:00Z'
+updated_date: '2026-12-01T20:26:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -17,6 +18,12 @@ references:
   - docs/reports/reviews/task-488/seat-integration-1.md
   - docs/reports/reviews/task-488/seat-regression-1.md
   - docs/reports/reviews/task-488/seat-reality-check-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
+  - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
 type: fix
 ordinal: 182210
 ---
@@ -256,3 +263,9 @@ integration#2 MED folded Add -c core.quotepat
 regression#1 MED folded Add -c core.quotepat
 regression#4 MED folded no hook imports a fi
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01 taken on the board at lane launch (lane mctool488, worktree /Users/brettpreston_macmini/Buildo-wt-mctool488, branch wf2/mctool488), RR-0240
+<!-- SECTION:NOTES:END -->
