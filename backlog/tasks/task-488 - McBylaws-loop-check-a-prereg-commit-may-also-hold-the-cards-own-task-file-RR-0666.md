@@ -6,9 +6,12 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T17:35:00Z'
-updated_date: '2026-12-01T20:08:00Z'
-labels: []
+updated_date: '2026-12-01T20:09:00Z'
+labels:
+  - McFixV2
+milestone: m-1
 dependencies: []
+type: fix
 ordinal: 182210
 ---
 
