@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T15:24:00Z'
+updated_date: '2026-12-01T15:25:00Z'
 labels:
   - McWeb
   - McApp
@@ -434,4 +434,6 @@ QA. Terms step on web Email confirmed (RR-0661 Q4 approved it; RR-0588 said no a
 QB. Password saved button (RR-0661 Q6 keeps Search an address; RR-0544 1A lands on Account while the web lookup is off). Built meanwhile: label Search an address, target MAXBLD_POST_LOGIN (Account now, /parcel-tool when the lookup switches on). Option: target /parcel-tool as built.
 QC. The mock's banner and ok-mark fills (#fbeceb and #e3f0e7) are not tokens. Built meanwhile: report-no-fill and report-ok-fill, recorded as a dated departure. Option: add the two exact fills as tokens (web and phone).
 QD. The new unauthenticated resend has only the 30 s client hold and GoTrue's own limits as bounds. Built meanwhile: no server counter, rate-limited sends logged. Option: a per-address and per-IP counter in the action.
+
+Plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 15 pile; grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; triage docs/reports/reviews/task-476/TRIAGE-PLAN.md
 <!-- SECTION:PLAN:END -->
