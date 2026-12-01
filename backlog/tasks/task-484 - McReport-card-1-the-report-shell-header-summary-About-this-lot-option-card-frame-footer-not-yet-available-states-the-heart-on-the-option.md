@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T21:22:00Z'
+updated_date: '2026-12-01T21:23:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -649,4 +649,6 @@ Commit 5 (2026-12-01, lane mcreport484, session 7; plan section 4 commit 5 with 
 2026-12-01 Files line gains four phone tests (lane mcreport484 session 7; basis RR-0570, found by the station run on 884ce675b, run 884ce675b-20261201-161957 mobile-tests.log): mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/semiQuestionPage.behaviour.test.tsx and mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx mock the tracked-lots hook module, which now also exports useHeart (the report route calls it); each mock gains useHeart returning null (no heart in those tests; the heart is tested in reportPage.behaviour T9).
 
 Commit 5 landed (2026-12-01, session 7): 884ce675b. The heart (fold 10): ReportBinding.tsx draws one heart Button per option frame in a row above the picture from the host's heart state (reportProps third argument; none without it), selected on the favourite, busy and disabled while a press runs, named heart.mark / heart.marked with the option's label part, the closed heart action with the option id; heart.failed on the frame of a failed press, heart.unloaded where the heart would be when the Tracked Lots read failed. SurfaceRenderer.tsx: action heart and icon Heart. ReportPageHost.tsx plumbs it. useTrackedLots.ts: writeFavourite (PATCH), useTrackedLotWrites.favourite (withFavourite on 200, then the logged refetch), useHeart (one press at a time, ref cleared in finally, busy, haptics, failure keeps the prior state, a press on the favourite clears it). [parcelId].tsx passes it. Web ReportPage.tsx: the same heart from an optional prop (a form posting favourite); no prop draws nothing. Spec 135 gains the heart row (ruled, its lock src/tests/surfaces/report-favourite.logic.test.ts and red evidence docs/reports/red-evidence/MF-106/heart-row-lock-red.txt in the same commit; message names no row id, RR-0672) and the Next free id moves to FE-64 by dated note; regenerated Spec 136, surface-rule-map.json, rule-lists-by-kind.md, the system map, the phone content slice, the report field inventory. Pins (surface-conformance, fold 6): ReportPage.tsx C-2b 91 -> 94, C-8 175 -> 181 (the web heart's form, input, button, svg and path). Station on 884ce675b: mobile-tests failed (7 suites, 66 tests): the four route tests' tracked-lots mocks lacked useHeart; SCREEN_CONTENT_KEYS lacked the heart keys; and two failures latent since earlier commits (reportScreens.golden T2 RED planted the o1 title, a page text since commit 3; trackedScreens.golden T5 forbade Your favourite, drawn since commit 4). Fixed in the next commit.
+
+2026-12-01 (session 7): station on e549652e2 (run e549652e2-20261201-162254): 1 phone test failed, the re-planted T2 RED in reportScreens.golden expected its two lines in the wrong order (the size tile comes before the cost tile in the tree); fixed in the next commit (test only).
 <!-- SECTION:NOTES:END -->

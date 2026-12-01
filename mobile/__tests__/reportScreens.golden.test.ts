@@ -225,7 +225,7 @@ describe('MF-48 mobile REPORT props goldens', () => {
     cost.props.className = String(cost.props.className).replace(REPORT_PENDING, '').trim();
     const value = nodes(t).find((x) => x.props.key === 'o1-size-value')!;
     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
-    expect(pendingProblems(t, v)).toEqual([expect.stringMatching(/^o1-cost-value: pending part o1\.\d+\.cost\.value without the pending style last$/), 'o1-size-value: value part o1.5.size.value in the pending style']);
+    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.5.size.value in the pending style', 'o1-cost-value: pending part o1.13.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {
