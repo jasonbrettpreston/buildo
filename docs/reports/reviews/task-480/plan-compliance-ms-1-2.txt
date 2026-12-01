@@ -1,25 +1,26 @@
 ◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T15:13:13.500Z file_sha256=f8df22ee5c04246c4ad61c9eff1758e73880af6041c6d0dde442c7f0e3e2dfad prompt_sha256=37ce2c182d12166ffe50b85ae9bc9ff18ab3ade06fde9dcbe36edb8fc2da7813
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T12:55:42.652Z file_sha256=7ab2cdc7edc8e455de4b2fa3620a27f2a664c3a0c9aad4cc3135641abf472023 prompt_sha256=507e0008b1d18606be3a39b742850bc88074cf50073049ed7ea25c6c74f2e0eb
 🔍 Lens review of docs/reports/reviews/task-480/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — task-480 Description item 1 "1 placeholder Search Toronto Addresses, lighter" — plan §2 item 1 "colour per Q1"; Implementation Notes "Q1 (placeholder grey) not answered." — the "lighter" half of the Done-when item has no decision, it waits on a question the pasted notes record as unanswered, so commit 6 cannot close item 1 — decide it now, either the mock grey #a39a8b as a dated Spec 117 exception or the existing token #8a8172, and drop Q1
-DEFER severity=MED — task-480 Description item 12 "no-report screen: centred message, no check lines, address beside Back, button at the bottom above the navigation bar" — plan §2 item 12 "new key miss.note; accepted screen 4, MD:2681" — the card names one centred message, the plan adds a second line and a 56 px glyph tile whose only authority is the mock and MD:2681, neither pasted — cite the accepted screen 4 wording as a ruled string in the plan, or drop the note and keep the screen to the card's words
-DEFER severity=MED — task-480 Description item 13 "View report always reachable above the navigation bar, the lines scroll" — plan §2 item 13 "on ready a pinned block holding the ready line, View report and the dates line at 10/14" — the pin is described only for the ready state, so during checking the plan does not show the button "always reachable", and its own UNVERIFIED admits the content may overflow — state that View report sits outside the ScrollView in every loading state and assert the checking state
-DEFER severity=MED — task-480 Description item 14 "(server change: lookup types and lookup flow)" — plan §2 item 14 "Correction to the content source: lookup-flow.ts needs no logic change (:130, :134 and :142 already do the right thing once semi=answered arrives with fast)." — the card names the lookup flow as part of the server change, the plan reduces it to comments while still listing the file in Files, so the parenthetical is unmet even if the Done-when outcome holds — ask the operator to amend the card's parenthetical, or land the one-line change plus a test at lookup-flow.ts:142
-DEFER severity=LOW — task-480 Description item 12 "address beside Back" — plan §2 item 12 "Back to search 48 px, radius 14, 16 from the bottom." — the item 12 step never mentions the address beside Back on the no-report screen; it appears to rely silently on item 11's bar title — say so in commit 7 and list the title part on the miss state
-REJECT — RR-0527 "Semi lots get their own loading animation; interior renovation zooms inside by a cut-away" — accused of not being covered by the plan — not a real issue: the pasted Description puts the loading animation on walk-fix card 2 ("Not here: the loading animation and branding (walk-fix card 2)") and the cut-away is not this surface
+BUG severity=HIGH — none pasted — NONE — none — no unmet clause found, see DEFER lines
+DEFER severity=MED — RR-0517 "loading keeps the approved animation, the wheel of checks and the late button" — plan item 13 "The rolling wheel of check lines in the mock's screen 3 is task-481's" — the loading screen this card lands carries a plain list, and the ruling's wheel is only promised to a card whose plan is not pasted — name the wheel as an owed item in acceptance with task-481 and its red test
+DEFER severity=MED — RR-0587 "Web search page keeps the Small Pages top bar" — plan fact C "Card 9 also held the header's Lookup and Tracked Lots links for task-480 (task-474 card :1083, :1085)" — the bar does not exist today ("searchWebTree is header, box, reports-left, chips, notices, then footer (WSB:283-293). There is no bar."), so a new bar with nav.account and a third PAR difference rests on a handover not pasted — record the build authority in the lane note that reads RR-0587 126:963 and 126:1032 before lock
+DEFER severity=LOW — RR-0533 "Card 3: the earlier Tracked Lots mock is the design; the cut-down sketch is rejected" — task text "the planner confirms the file before planning, RR-0533" — the pasted RR-0533 is about the Tracked Lots mock, so the search mock confirmation rests on the 2026-11-30 Implementation Note and the MOCK line cites, not on this ruling — re-cite the mock confirmation to the Implementation Note
+DEFER severity=LOW — RR-0492 "if the it fails then the user should know right away" — plan item 12 "RR-0516 item 2 replaces RR-0492 item 2 for a miss" — the pasted RR-0492 shows item 3, and the replaced clause's text is not in the pasted context — quote the replaced clause verbatim in the Spec 100 note
+DEFER severity=LOW — RR-0651 "This also settles W3 and W4 of the web addition" — web half §5 "W3. Q3 (one legal line or two). Still carried in QUESTIONS-RULED.md." — the document still lists ruled questions as open, contrary to round 2 fold 11 "Delete W3 and W4 (ruled, RR-0651)" — delete the W3 and W4 lines
+MET — RR-0651 "1 the placeholder and small grey lines use report-soft, not the mock's lighter grey" — plan item 1 "report-soft #655f55" and web item 1 "[&_input]:placeholder:text-report-soft" — both targets build report-soft
+MET — RR-0577 "the estimate line reads This is an estimate, not 100% accurate." — plan item 6 "Text becomes \"This is an estimate, not 100% accurate.\"" — the string changes once in search.legal for both targets
+MET — RR-0516 "outside-Toronto message on Enter and when the city is typed" — plan item 8 "also shown when isOutsideToronto(input) while typing" — both triggers kept, Enter unchanged
+MET — RR-0516 "no Continue on the semi question" — plan item 9 "delete the Continue row and its three content keys" — Continue removed and a tap moves on
+MET — RR-0576 "the by-law date line appears only with View report" — plan item 13 "The dates line shows only with View report (RR-0576)." — dates line gated on the button
+MET — RR-0577 "Q3: 24 px between the semi question and the first answer, accepted" — plan item 9 "Gap 24 px between question and first answer, 12 between answers" — gap built as ruled
+MET — RR-0575 "clock icon yes" — plan item 5 "Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575)" — clock added to the closed icon list
+MET — RR-0270 "1. once  -approved" — web item 6 "Position and size do not change: RR-0270 (PAR:50-54) puts it in the footer" — web estimate line stays in the single footer
 
-MET — RR-0516 "1 y 2 y 3 on enter and when the city is typed." — plan §2 items 8, 9 and 12 — Continue row deleted, message on Enter and while a city is typed, no-report screen centred without checks
-MET — RR-0577 "the estimate line reads This is an estimate, not 100% accurate." — plan §2 item 6 — the string is replaced in search.legal and the pinned tests are named in commit 5
-MET — task-480 Description item 5 "each row a clock icon (new entry in the closed icon list, ruled yes RR-0575)" — plan §2 item 5 "Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575)" — the closed icon list gains the entry
-MET — task-480 Description item 14 "a stored lot opens at once" — plan §2 item 14 "A stored lot opens at once (UPL:177)" — the stored-lot path is stated and tested in commit 1
-MET — RR-0576 "Q4 (the by-law date line appears only with View report) and Q5 (the heading fix covers the bar title" — plan §2 items 11 and 13 — bar title only, body line untouched, dates line shown only with View report
-MET — Project objectives "we need one plan - we can only execute one plan" — plan §1 and §3 — a single PLAN-v2 with one ordered commit list
-
-VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 31   Unmet: 3
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 25   Unmet: 0
 Rules met: none
 
 ---
-⏱  83460ms (83.5s)
-📊 Tokens — total: 28233, input: 13174, output: 15059, reasoning: 14029
+⏱  107673ms (107.7s)
+📊 Tokens — total: 44342, input: 24528, output: 19814, reasoning: 18825

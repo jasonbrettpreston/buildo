@@ -1,4 +1,4 @@
-LIST mobile-90 sha256:5ae55e7d5f67be3f580e4d71de3f35f565539b8bbe7f5886a3703e20d50dbd9f material sha256:370cde886e753b4f99ab6678c064ef5644f97629d0d18e15077f23e0a3774f05 part 1 of 1
+LIST mobile-90 sha256:76d88b1d054de5722e0c5920907d01fe49cda4b8790e7804dbea8f725bf709ff material sha256:ac89536fb1ab0f743b98f5ac86b1f8b36072b5a72c635ee49b99e831cb93e329 part 1 of 1
 RULE LIST mobile-90 (docs/specs/03-mobile/90_mobile_engineering_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
 
 # Spec 90 — Mobile Engineering Protocol & Architecture (The Pivot)
@@ -22,6 +22,8 @@ This single Expo codebase targets three environments (Minimum OS requirements: i
 **Theme Constraint:** The app must natively support System Dark Mode. NativeWind `dark:` variants are required for all UI components.
 
 > Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): measured at `ffb6b0610`, no `.tsx` file under `mobile/src` or `mobile/app` uses a `dark:` class, and the brand-primary surfaces are dark-mode-only (Spec 117 §3.4). How the React Native Reusables components carry their dark values is MF-35's to rule (coordinator direction, pending operator confirmation). Measured fact only; no rule changes.
+
+> Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0546, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`, operator, verbatim: "Every web or app page is in Dayligtht - no confusion"): the MaxBLD phone app is Daylight only. `mobile/app.json` sets `userInterfaceStyle` to `light` and the status bar is dark on the light ground; the library theme carries the same Daylight values under `:root` and `.dark:root` (Spec 117 section 7 note of the same date). The `dark:` twins in class strings stay, inert, as in `mobile/src/constants/lotMap.ts`; "must natively support System Dark Mode" above does not hold for MaxBLD pages.
 
 ## 3. The Prime Directive: "Dumb Glass" Architecture
 You are an expert React Native / Expo developer. You are operating strictly in the **Mobile Domain**. 
@@ -122,7 +124,7 @@ We do not npm-install generic UI components. We use **React Native Reusables** (
 ## Description
 Why: the operator's phone walk of 2026-11-26 (~/Buildo-scratch/lanes-20261126/PHONE-WALK-FINDINGS-20261126.md:4, :15) and his rulings RR-0516, RR-0527, RR-0528, RR-0532; put on the board by RR-0575 (2026-11-30: two larger cards; item 14 stays on this card; clock icon yes; content yes). Content source: draft Card A, ~/Buildo-scratch/lanes-20261128/walk-fix/WALK-FIX-CARDS-v2-20261128.txt:41-63, all fourteen Done-when items: 1 placeholder Search Toronto Addresses, lighter; 2 magnifying glass on the right; 3 logo larger, Lot Intelligence smaller, more space around the box; 4 reports-left line smaller and farther, still until {date}; 5 Recent searches title, each row a clock icon (new entry in the closed icon list, ruled yes RR-0575), the address, a thin line, newest first; 6 estimate line pinned above the navigation bar; 7 more space between the typed entry and the suggestions; 8 outside-Toronto message once a city is typed after a comma, and on Enter; 9 semi page: bigger gap, the address beside Back, no Continue, a tap moves on, a failed tap still offers Try again; 10 an answered lot reopened on the same phone is not asked again; 11 the report heading shows the address typed or tapped; 12 no-report screen: centred message, no check lines, address beside Back, button at the bottom above the navigation bar; 13 loading screen: View report always reachable above the navigation bar, the lines scroll, the by-law date line much smaller and under the button; 14 after a semi answer on a lot not yet stored the check lines play before the report, a stored lot opens at once (server change: lookup types and lookup flow). Not here: the loading animation and branding (walk-fix card 2); the reports counter (task-343); account-wide semi memory (increment 7). Starts from: the accepted search mock v2, screens 1, 2 and 4 (artifact link in the content source; the planner confirms the file before planning, RR-0533). Plan: PLAN-v2 (planner draft of 2026-11-30, in the plan section; plan review owed before any lane).
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json, docs/reports/panels/MF-102.json, .cursor/MCFRONTEND-QUEUE.md, src/app/api/parcels/lookup/types.ts, src/app/api/parcels/lookup/route.ts, src/lib/parcels/lookup-flow.ts, src/tests/parcel-lookup-gate.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/screen-checks.mjs, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_search.json, mobile/src/generated/surfaces/mobile_parcel_semi_question.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/app/(app)/parcel-tool/semi-question.tsx, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/semiQuestion.ts, mobile/src/lib/lotForm.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/store/semiAnswersStore.ts, mobile/src/store/authStore.ts, mobile/src/components/surfaces/SearchBinding.tsx, mobile/src/components/surfaces/SemiQuestionBinding.tsx, mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/parcelSearch.ts, mobile/src/constants/lotMap.ts, mobile/src/constants/reportPage.ts, mobile/__tests__/semiAnswersStore.test.ts, mobile/__tests__/semiQuestionPage.behaviour.test.tsx, mobile/__tests__/semiQuestionScreens.golden.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/lotForm.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/parcelSearchScreen.behaviour.test.tsx, mobile/__tests__/parcelScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/storeReset.coverage.test.ts, mobile/__tests__/fixtures/parcelSearch.situations.json, mobile/__tests__/fixtures/semiQuestion.situations.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json, src/tests/semi-question-design.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/fixtures/surfaces/mobile_parcel_search/ambiguous.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/empty.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/miss.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/reports_left.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/static.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/suggest.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/unauthorized.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/answered.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/ask.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/unauthorized.mobile.json, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/00-architecture/117_maxbld_brand.md, backlog/tasks/task-480 - McApp-walk-fix-card-1-the-search-page-and-semi-page-fixes-from-the-26-Nov-phone-walk-fourteen-items-with-the-server-change-for-the-semi-check-lines.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json, docs/reports/panels/MF-102.json, .cursor/MCFRONTEND-QUEUE.md, src/app/api/parcels/lookup/types.ts, src/app/api/parcels/lookup/route.ts, src/lib/parcels/lookup-flow.ts, src/tests/parcel-lookup-gate.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/screen-checks.mjs, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_search.json, mobile/src/generated/surfaces/mobile_parcel_semi_question.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/app/(app)/parcel-tool/semi-question.tsx, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/semiQuestion.ts, mobile/src/lib/lotForm.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/store/semiAnswersStore.ts, mobile/src/store/authStore.ts, mobile/src/components/surfaces/SearchBinding.tsx, mobile/src/components/surfaces/SemiQuestionBinding.tsx, mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/parcelSearch.ts, mobile/src/constants/lotMap.ts, mobile/src/constants/reportPage.ts, mobile/__tests__/semiAnswersStore.test.ts, mobile/__tests__/semiQuestionPage.behaviour.test.tsx, mobile/__tests__/semiQuestionScreens.golden.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/lotForm.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/parcelSearchScreen.behaviour.test.tsx, mobile/__tests__/parcelScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/storeReset.coverage.test.ts, mobile/__tests__/fixtures/parcelSearch.situations.json, mobile/__tests__/fixtures/semiQuestion.situations.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json, src/tests/semi-question-design.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/fixtures/surfaces/mobile_parcel_search/ambiguous.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/empty.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/miss.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/reports_left.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/static.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/suggest.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/unauthorized.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/answered.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/ask.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/unauthorized.mobile.json, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/00-architecture/117_maxbld_brand.md, backlog/tasks/task-480 - McApp-walk-fix-card-1-the-search-page-and-semi-page-fixes-from-the-26-Nov-phone-walk-fourteen-items-with-the-server-change-for-the-semi-check-lines.md, src/components/surfaces/web/SearchBinding.tsx, src/tests/fixtures/surfaces/mobile_parcel_search/ambiguous.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/empty.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/error.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/loading.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/miss.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/rate_limited.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/redirect.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/reports_left.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/schema_drift.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/static.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/suggest.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/unauthorized.web.json, src/tests/search-routing.logic.test.ts, src/components/surfaces/web/staticIcons.tsx, src/lib/surfaces/maxbld-web.ts, src/tests/surfaces/search-web-binding.ui.test.tsx, src/tests/surfaces/search-parity.golden.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json, scripts/surfaces/_schema/census/web-product.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/generated/127-surface-registry.md
 
 
 ## Acceptance criteria
@@ -145,40 +147,42 @@ The fold changed one line in each of four parcel-tool files, all a route cast: S
 
 Stale line numbers in the content source (substance holds): PS wordmark :252, tagline :254, header :251, reports-left :280, legal :278, drop :262; SP semi bar :3068-3077, Continue :3160-3171; HOST lines-on-miss :78; RB ready branch :425-432; lookup-flow hold :130, lines :142, address :146.
 
-1. Placeholder. Now "Enter a Toronto address" (mobile_parcel_search.content.json:14); colour #4d4841 (SB:53, SB:89). Change: "Search Toronto Addresses"; colour per Q1. Typed text stays ink (PS:275).
-2. Icon. Now first in the bar (SB:80); spinner slot last, only while fetching (SB:96-100). Change: one 44 by 44 slot at the right always (MOCK:46): spinner while fetching, else Search at 20 px, muted.
-3. Sizes. Now header pt-10 pb-6 (PS:251), wordmark text-2xl (PS:252), tagline 12 px (PS:254), column px-4 (PS:250). Change to MOCK:38-40: 96 above, 36 below, gap 6; wordmark 800 40/44, tracking -0.035em; tagline 600 9/12, tracking 0.18em; sides 20 (MOCK:31); bar left pad 20 (MOCK:43). With the drop-down open: 44 above, 24 below (MOCK:163), a second class keyed on showCount (PSM:413).
+1. Placeholder. Now "Enter a Toronto address" (mobile_parcel_search.content.json:14); colour #4d4841 (SB:53, SB:89). Change: "Search Toronto Addresses"; colour report-soft #655f55 (5.61 to 1 on the page, 6.32 on white, and lighter than the present #4d4841; the mock's #a39a8b is 2.8 to 1 and is not used; Q1 stays carried). Typed text stays ink (PS:275).
+2. Icon. Now first in the bar (SB:80); spinner slot last, only while fetching (SB:96-100). Change: one 44 by 44 slot at the right always (MOCK:46): spinner while fetching, else Search at 20 px in report-muted (the mock's --t2), decoration only (the mock draws a span, not a button), hidden from screen readers.
+3. Sizes. Now header pt-10 pb-6 (PS:251), wordmark text-2xl (PS:252), tagline 12 px (PS:254), column px-4 (PS:250). Change to MOCK:38-40: 96 above, 36 below, gap 6; wordmark 800 40/44 (the system face: no font load exists in app or src, so 800 shows on iPhone and falls to bold elsewhere; no load step), tracking -0.035em; tagline 600 9/12, tracking 0.18em; sides 20 (MOCK:31); bar left pad 20 (MOCK:43). With the drop-down open: 44 above, 24 below (MOCK:163), a second class keyed on showCount (PSM:413).
 4. Reports-left. Now mt-4, 12/16 (PS:280). Change: 28 above, 11/15 (MOCK:48). Text unchanged, "until {reset}" kept (RR-0532 W5 A).
-5. Recent searches. Now pills, no title (SB:122-133); newest first holds (recentSearchesStore.ts:58). Change: 40 above; title 600 11/15 uppercase, tracking 0.1em (MOCK:49-50); rows with Clock 18 px, 14/20 muted, gap 12, a hairline above every row but the first (MOCK:51-53). The 46 px row is reached with padding on a min-h-[44px] Button, since the layout rule allows only 44 or 48 (PS:242). testIDs and set_input stay. New key search.recent.title. Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575).
-6. Estimate line. Now last child of the scroll column (SB:246), reading the long line. Change: a sibling after the ScrollView, pinned; 16 above, 12 below, 11/15 (MOCK:54). The shelf is in normal flow (_layout.tsx:54-66), so no offset is needed. Text becomes "This is an estimate, not 100% accurate." (RR-0577, MD:2980). See Q3 for the footer tie.
+5. Recent searches. Now pills, no title (SB:122-133); newest first holds (recentSearchesStore.ts:58). Change: 40 above; title 600 11/15 uppercase, tracking 0.1em (MOCK:49-50); rows with Clock 18 px in report-field (the mock's --soft; an icon needs 3 to 1 and report-field is 3.4 to 1), 14/20 in report-muted, gap 12, a hairline above every row but the first (MOCK:51-53); the title in report-soft (MOCK:50, --t3). The 46 px row is reached with padding on a min-h-[44px] Button, since the layout rule allows only 44 or 48 (PS:242). testIDs and set_input stay. New key search.recent.title. Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575).
+6. Estimate line. Now last child of the scroll column (SB:246), reading the long line. Change: a sibling after the ScrollView, pinned; 16 above, 12 below, 11/15 in report-soft (MOCK:54); a red test shows it outside the scroll in every search state, the open drop-down included (the 2026-11-10 ruling: never only in a modal or collapsible; it moves from under the box to pinned by the walk item 6). The shelf is in normal flow (_layout.tsx:54-66), so no offset is needed. Text becomes "This is an estimate, not 100% accurate." (RR-0577, MD:2980). See Q3 for the footer tie.
 7. Suggestions gap. Now no padding (PS:262), rows 48 (PS:264). Change: 10 above, 6 below (MOCK:57); rows 52 by padding, sides 20, gap 12 (MOCK:58); message row 14/20/12 (MOCK:63).
-8. Outside Toronto. Holds: needs Enter (PSM:393). Change: also shown when isOutsideToronto(input) while typing; rows hidden then. The sub line becomes "MaxBLD covers Toronto addresses only." (RR-0577).
-9. Semi page. Holds: Continue row (SP:3160-3171), Back-only bar (SP:3068-3077; PTB:19), tap only selects (SEMI:91-93), Continue runs the answered lookup (SEMI:63-83), Try again (SEMI:89). Change: delete the Continue row and its three content keys; a tap sets the answer and runs the lookup; the latch (SEMI:65) ignores a second tap; a failure shows the built error with Try again. New bar part role title: PTB, SP, the schema (static-page.schema.json:768-778 allows only back) and the checker (screen-checks.mjs:435-450). Gap 24 px between question and first answer, 12 between answers (RR-0577; lotMap.ts:61 gives 12 today).
-10. Remembered answer. Holds: needsSemiQuestion reads only the route param (lotForm.ts:29-31). Change: new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts. Named reason: the answer must outlive the 60 s stale time and the route, is keyed by lot, and the recent list drops entries at 3 (RR-0532 W1 A). Reset at sign-out (authStore.ts:125 pattern; Spec 99:171).
-11. Bar title. Holds: it is the stored address (UPL:234, lookup-flow.ts:146). Change: PSM appends an addr route param to lot routes (PSM:378-387); semiQuestionRoute and reportRouteAfterAnswer (lotForm.ts:26, :39) carry it; useReportScreen prefers it. Precedent: the map route carries q (parcelSearchCore.ts:31). Bar title only (RR-0576, MD:2975); the body line (RB:256-257) is untouched. parcelSearchCore.ts is not touched.
-12. No report. Holds: a miss with lines draws checkedProps (HOST:78, RB:438-442); the centred branch puts the button under the text (RB:383-391). Change: a miss always draws lifecycleProps, redrawn to MOCK:108-112 and :250: a 56 px round white tile with the document glyph at 26 px, drawn with existing Svg kinds as the tick is (RB:407-412); heading 700 20/26; second line 14/20 "This lot is not counted against your reports." (new key miss.note; accepted screen 4, MD:2681); Back to search 48 px, radius 14, 16 from the bottom.
-13. Loading. Holds: a plain View (RB:444, reportPage.ts:54); dates above the end (RB:447-448), 13/18 (reportPage.ts:60). Change: label and lines in a ScrollView; on ready a pinned block holding the ready line, View report and the dates line at 10/14 (MOCK:94-95: pad 10/20/12, hairline, gap 6). The dates line shows only with View report (RR-0576).
-14. Lines after a semi answer. Holds: types.ts:57-58 refuses fast with semi; the phone sends no fast read with an answer (UPL:178). Correction to the content source: lookup-flow.ts needs no logic change (:130, :134 and :142 already do the right thing once semi=answered arrives with fast). The server change is the refusal at types.ts:57 plus comments. Phone: the tap's lookup becomes the fast answered read; the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159). A stored lot opens at once (UPL:177). The meter is unchanged (route.ts:125-131).
+8. Outside Toronto. Holds: needs Enter (PSM:393). Change: also shown when isOutsideToronto(input) while typing; rows hidden then. It names the 42 cities of PSM:81-88 after a comma, and a postal code not starting with M; no comma, or a city not on the list, shows nothing until Enter (Q5 carried). The sub line becomes "MaxBLD covers Toronto addresses only." (RR-0577).
+9. Semi page. Holds: Continue row (SP:3160-3171), Back-only bar (SP:3068-3077; PTB:19), tap only selects (SEMI:91-93), Continue runs the answered lookup (SEMI:63-83), Try again (SEMI:89). Change: delete the Continue row and its three content keys; a tap sets the answer and runs the lookup; the latch (SEMI:65) ignores a second tap; a failure shows the built error with Try again; the latch clears in the finally block (SEMI:74-75), Try again clears the error and shows the question, and the person taps again. The tapped row shows selected (the existing selected flag) and the rows ignore taps while the lookup runs; no spinner part is added. New bar part role title: PTB, SP, the schema (static-page.schema.json:768-778 allows only back) and the checker (screen-checks.mjs:435-450). The title part reads the situation's address name (a derived value, as the report address does), filled from the addr route param that semiQuestionRoute carries; no new source kind. Gap 24 px between question and first answer, 12 between answers (RR-0577; lotMap.ts:61 gives 12 today).
+10. Remembered answer. Holds: needsSemiQuestion reads only the route param (lotForm.ts:29-31). Change: new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts. Three reads take the route value first and the store second: needsSemiQuestion, the fast read and the report read all take semi=answered and the override from the store when the route lacks them, because without semi=answered the server holds an unsure lot's page (lookup-flow.ts:130) and useParcelLookup.ts:181 reads semi from the route alone today; the override is read nowhere yet (lotForm.ts:8). A stray value elsewhere still asks (lotForm.ts:30). Red test: reopen an answered unsure lot with no route param and expect a page and no redirect. Named reason: the answer must outlive the 60 s stale time and the route, is keyed by lot, and the recent list drops entries at 3 (RR-0532 W1 A). Reset at sign-out (authStore.ts:125 pattern, which sits inside clearLocalSessionState, so a forced sign-out clears it too; Spec 99:171). Persisted like recentSearchesStore (MMKV, so a relaunch still remembers), keyed by parcel id, holding the answer only and no address, with no cap (one small entry per answered lot, so no registered limit is needed and no lot is asked twice). Written only when the answered read comes back, so a failed tap writes nothing. Reads use a selector (routerHygiene.lint.test.ts and spec99.mandates.lint.test.ts stay green). Commit 3's Spec 99 dated note adds the semiAnswersStore row to the section 3.4c table (writer, readers, MMKV, sign-out reset; the answer is not server-known, so no mirror). A wrong tap is final on this phone until sign-out and no control to change it is built (Q4 carried).
+11. Bar title. Holds: it is the stored address (UPL:234, lookup-flow.ts:146). Change: PSM appends an addr route param to lot routes (PSM:378-387); semiQuestionRoute and reportRouteAfterAnswer (lotForm.ts:26, :39) carry it; useReportScreen prefers it. Precedent: the map route carries q (parcelSearchCore.ts:31). addr is the address as typed or tapped (RR-0532 W2 A): a tapped row carries that row's address; a typed Enter and a recent chip tap carry the typed text (a chip re-runs the search); the map page and the semi redirect carry none and keep the stored address. It is added in the parcelSearchRoute wrapper of PSM, so the lot map routes and lotMapPage.behaviour.test.tsx do not move; it is capped at 120 characters and drawn as plain text. The title reads addr on every report state, a miss included, so the no-report bar shows it. Red tests in commit 4: a tapped row shows what was tapped even when the server matches another lot (the 83 Ulster case), and the miss title. Bar title only (RR-0576, MD:2975); the body line (RB:256-257) is untouched and moves to a later card not yet cut (RR-0576). parcelSearchCore.ts is not touched.
+12. No report. Holds: a miss with lines draws checkedProps (HOST:78, RB:438-442); the centred branch puts the button under the text (RB:383-391). Change: a miss always draws lifecycleProps, redrawn to MOCK:108-112 and :250: a 56 px round white tile with the document glyph at 26 px, drawn with existing Svg kinds as the tick is (RB:407-412); heading 700 20/26; second line 14/20 "This lot is not counted against your reports." (new key miss.note; accepted screen 4, MD:2681); Back to search 48 px, radius 14, in the mock's ghost look (transparent, 1 px report-field border), 16 from the bottom of the screen above the shelf; the bar carries the address of item 11 (the top of the mock's screen 4); the second line is capped at 260 px (the mock's 28 ch); the tile is a View on report-card with the glyph in Svg, no new kind. An error read keeps its own branch (error_lines with Try again), unchanged: only a miss is redrawn, and RR-0516 item 2 replaces RR-0492 item 2 for a miss, with a dated Spec 100 note.
+13. Loading. Holds: a plain View (RB:444, reportPage.ts:54); dates above the end (RB:447-448), 13/18 (reportPage.ts:60). Change: label and lines in a ScrollView; on ready a pinned block holding the ready line, View report and the dates line at 10/14 (MOCK:94-95: pad 10/20/12, hairline, gap 6). The dates line shows only with View report (RR-0576). While the lines play nothing is pinned: View report appears only when the checks are complete (RR-0517, RR-0518), so the block is absent then; on an error ending the pinned block holds the error line and Try again; the lines scroll above it. The rolling wheel of check lines in the mock's screen 3 is task-481's (its PLAN-v1 item 3: the wheel replaces the plain list inside this card's scroll area); this card builds the plain scrolling list.
+14. Lines after a semi answer. Holds: types.ts:57-58 refuses fast with semi; the phone sends no fast read with an answer (UPL:178). Correction to the content source: lookup-flow.ts needs no logic change (:130, :134 and :142 already do the right thing once semi=answered arrives with fast). The server change is the refusal at types.ts:57 plus comments. Phone: the tap's lookup becomes the fast answered read; the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159). A stored lot opens at once (UPL:177). The meter is unchanged (route.ts:125-131): openReport keys the open by user and lot, so a repeat of the answered read (Try again) reads already_counted and counts nothing, and a red test says so. The lookup key is ['parcel-lookup', id] with no flag in it by design (UPL:108 says semi changes the request, not the key); a held page null left in the cache is refetched once by the report screen's kick effect, and a red test reads held then answered for one lot.
+
+Colours and classes, all items. Existing report tokens only, none new: the placeholder, reports-left, estimate, dates and other small lines use report-soft (the mock's --t3; its --soft #8a8172 is 3.4 to 1 on the page and is kept only for the Clock icons as report-field); the Search icon and the Recent rows use report-muted (--t2); the no-report tile is report-card. Every colour class is written with its dark: twin on the same Daylight token, as lotMap.ts:62 and PS:243 do; no dark look is drawn (RR-0546). The new screens sit above the shelf, which owns the bottom inset (ParcelShelf.tsx:87), so the pinned block, the estimate line and Back to search carry no inset of their own. Mock details: the 26 px box with its report-field border exists (PS box); the matched part of a suggestion in 700 exists (PS:305); the outside-Toronto title 15/20 over a 13/18 line exists (PS msgTitle and msgSub); built here: shadow-report-card on the open box (the closed shadow is 6 percent in the mock and is not drawn).
 
 #### 3. Commits in order
-Each carries its dated spec note and the task file update (137_mcqueue.md:84).
-1. Server, item 14. Red first: parcel-lookup-gate.infra.test.ts:610-611 flipped, plus: unsure lot, fast and answered, returns lines, page null, no compute, meter not_produced; a stored one returns the page, counted once; fast alone stays held. Rests on RR-0532 W6 B, RR-0575.
-2. Items 9 and 14, phone. Red first: semiQuestionPage.behaviour, useParcelLookup.test.ts:111-119 and :232, reportChecked.behaviour, pageTable.logic, page-arm.logic.test.ts:45-52 (its planted cases use the Continue row), semi-question-design.logic.test.ts:85-88, semi goldens. Rests on WALK:4, MD:2677, RR-0577.
-3. Item 10. Red first: new semiAnswersStore.test.ts, lotForm.test.ts, reportScreen.mount.behaviour, storeReset.coverage. Rests on RR-0532 W1 A.
+Each carries its dated spec note and the task file update (137_mcqueue.md:84), and a PASS or FAIL list from the governing spec section, written before its tests run (eng-all 11). The lane records in its first note that it read the Spec 126 section 11b.3 row of each of the four screens and the section 11b.7 amendments (fe.53). Order against other work: task-474 card 9 folds first if it is ready, then this card, then task-481 (it assumes this card's loading screen, props goldens and lookup contract), with task-479's phone half after this card; the cards that touch PageTableBinding, static-page.json and its schema must not run side by side. Acceptance: each of the fourteen items by its red-first test below, and the FE-15 canaries (src/tests/surfaces/mcfront-proof.infra.test.ts) run unedited and green. RR-0532 W3, W4 B, W7 and W8 A (the animation) are task-481's and W9 is the split into two cards (RR-0575); none lands here. The behaviour tests of commits 6 and 7 render inside a 375 px wide View, as flightCardSwipe.ui.test.tsx does.
+1. Server, item 14. Red first: parcel-lookup-gate.infra.test.ts:610-611 flipped, plus: unsure lot, fast and answered, returns lines, page null, no compute, meter not_produced; a stored one returns the page, counted once; fast alone stays held. Rests on RR-0532 W6 B, RR-0575. Its dated note on this task records that the card's lookup flow clause is met by reading (lookup-flow.ts:130, :134 and :142 need no change) and that the red case runs the route through the flow.
+2. Items 9 and 14, phone. Red first: semiQuestionPage.behaviour, useParcelLookup.test.ts:111-119 and :232, reportChecked.behaviour, pageTable.logic, page-arm.logic.test.ts:45-52 (its planted cases use the Continue row), semi-question-design.logic.test.ts:85-88, static-page.logic.test.ts:72-75 (its planted action case uses sections[7], the Continue row; retarget it to sections[6]), semi goldens, and a case where a seeded checking read alone drives the lines with no second fast read (the disabled query returns its cache). Rests on WALK:4, MD:2677, RR-0577.
+3. Item 10. Red first: new semiAnswersStore.test.ts, lotForm.test.ts, reportScreen.mount.behaviour, storeReset.coverage (a forced sign-out clears the store), search-routing.logic.test.ts:150 (it pins the semiQuestionRoute call text of [parcelId].tsx; now on the Files line), a failed tap leaves the store empty, and user A's answer is gone for user B after clearLocalSessionState. Rests on RR-0532 W1 A.
 4. Item 11. Red first: parcelSearchMatch.test.ts, lotForm.test.ts:49, reportScreen.mount.behaviour:227, search goldens. Rests on RR-0532 W2 A, RR-0576.
 5. Item 8 and the two ruled strings. Red first: parcelSearchMatch.test.ts:467, parcelSearchScreen.behaviour.test.tsx:94, parcelScreens.golden.test.ts:262 and :268, static-page.logic.test.ts:153-154. Rests on MD:2677, RR-0577.
-6. Items 1 to 7 and Clock. Red first: parcelScreens.golden.test.ts:293, :272, :194; surfaceRenderer.smoke. Rests on MD:2681.
+6. Items 1 to 7 and Clock. Red first: parcelScreens.golden.test.ts:293, :272, :194; surfaceRenderer.smoke, the web tree (searchWebTree in WSB gets the same title node) and the twelve web goldens; search-parity.golden.test.ts and search-web-binding.ui.test.tsx stay green unedited. Rests on MD:2681.
 7. Items 12 and 13. Red first: reportChecked.behaviour.test.tsx:187 and :121, reportScreens.golden, the report-page props goldens. Rests on MD:2681, RR-0576.
 
 #### 4. Files
 The first three paths are the card's commit 0 paths (queue row MF-102, its pre-registration and panel record; id claimed 2026-11-30 in ~/Buildo-scratch/ids/MF-102).
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json, docs/reports/panels/MF-102.json, .cursor/MCFRONTEND-QUEUE.md, src/app/api/parcels/lookup/types.ts, src/app/api/parcels/lookup/route.ts, src/lib/parcels/lookup-flow.ts, src/tests/parcel-lookup-gate.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/screen-checks.mjs, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_search.json, mobile/src/generated/surfaces/mobile_parcel_semi_question.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/app/(app)/parcel-tool/semi-question.tsx, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/semiQuestion.ts, mobile/src/lib/lotForm.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/store/semiAnswersStore.ts, mobile/src/store/authStore.ts, mobile/src/components/surfaces/SearchBinding.tsx, mobile/src/components/surfaces/SemiQuestionBinding.tsx, mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/parcelSearch.ts, mobile/src/constants/lotMap.ts, mobile/src/constants/reportPage.ts, mobile/__tests__/semiAnswersStore.test.ts, mobile/__tests__/semiQuestionPage.behaviour.test.tsx, mobile/__tests__/semiQuestionScreens.golden.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/lotForm.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/parcelSearchScreen.behaviour.test.tsx, mobile/__tests__/parcelScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/storeReset.coverage.test.ts, mobile/__tests__/fixtures/parcelSearch.situations.json, mobile/__tests__/fixtures/semiQuestion.situations.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json, src/tests/semi-question-design.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/fixtures/surfaces/mobile_parcel_search/ambiguous.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/empty.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/miss.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/reports_left.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/static.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/suggest.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/unauthorized.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/answered.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/ask.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/unauthorized.mobile.json, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/00-architecture/117_maxbld_brand.md, backlog/tasks/task-480 - McApp-walk-fix-card-1-the-search-page-and-semi-page-fixes-from-the-26-Nov-phone-walk-fourteen-items-with-the-server-change-for-the-semi-check-lines.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json, docs/reports/panels/MF-102.json, .cursor/MCFRONTEND-QUEUE.md, src/app/api/parcels/lookup/types.ts, src/app/api/parcels/lookup/route.ts, src/lib/parcels/lookup-flow.ts, src/tests/parcel-lookup-gate.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/screen-checks.mjs, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_search.json, mobile/src/generated/surfaces/mobile_parcel_semi_question.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/app/(app)/parcel-tool/semi-question.tsx, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/semiQuestion.ts, mobile/src/lib/lotForm.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/store/semiAnswersStore.ts, mobile/src/store/authStore.ts, mobile/src/components/surfaces/SearchBinding.tsx, mobile/src/components/surfaces/SemiQuestionBinding.tsx, mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/parcelSearch.ts, mobile/src/constants/lotMap.ts, mobile/src/constants/reportPage.ts, mobile/__tests__/semiAnswersStore.test.ts, mobile/__tests__/semiQuestionPage.behaviour.test.tsx, mobile/__tests__/semiQuestionScreens.golden.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/lotForm.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/parcelSearchScreen.behaviour.test.tsx, mobile/__tests__/parcelScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/storeReset.coverage.test.ts, mobile/__tests__/fixtures/parcelSearch.situations.json, mobile/__tests__/fixtures/semiQuestion.situations.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json, src/tests/semi-question-design.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/fixtures/surfaces/mobile_parcel_search/ambiguous.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/empty.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/miss.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/reports_left.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/static.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/suggest.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_search/unauthorized.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/answered.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/ask.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/rate_limited.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/redirect.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/schema_drift.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_semi_question/unauthorized.mobile.json, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/00-architecture/117_maxbld_brand.md, backlog/tasks/task-480 - McApp-walk-fix-card-1-the-search-page-and-semi-page-fixes-from-the-26-Nov-phone-walk-fourteen-items-with-the-server-change-for-the-semi-check-lines.md, src/components/surfaces/web/SearchBinding.tsx, src/tests/fixtures/surfaces/mobile_parcel_search/ambiguous.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/empty.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/error.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/loading.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/miss.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/rate_limited.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/redirect.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/reports_left.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/schema_drift.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/static.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/suggest.web.json, src/tests/fixtures/surfaces/mobile_parcel_search/unauthorized.web.json, src/tests/search-routing.logic.test.ts, src/components/surfaces/web/staticIcons.tsx, src/lib/surfaces/maxbld-web.ts, src/tests/surfaces/search-web-binding.ui.test.tsx, src/tests/surfaces/search-parity.golden.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json, scripts/surfaces/_schema/census/web-product.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/generated/127-surface-registry.md
 
-miss_lines.mobile.json is redrawn, not deleted: it stays as the state "a miss that arrives after lines were shown" and now holds the centred screen, so no file count moves.
+miss_lines.mobile.json is redrawn, not deleted: it stays as the state "a miss that arrives after lines were shown" and now holds the centred screen, so no file count moves. The props member of the six report-page props goldens is carried over unchanged by report-page-capture.ts:101, so the lane rewrites it with one uncommitted node call of the binding and report-page-capture.ts --check must stay green; task-481 edits the same four goldens after this card.
 
 The three v1 conditionals, resolved by reading:
 - scripts/surfaces/surface-validate.mjs: OFF. It holds none of the page-row names. The checker is scripts/surfaces/screen-checks.mjs (pageProblems, :426-450), which is ON, with static-page.schema.json (:768-778).
-- src/tests/surfaces/static-page.logic.test.ts: ON, for :153-154 (see Q3). Its T9 screen checks (:114-137) need no edit.
+- src/tests/surfaces/static-page.logic.test.ts: ON, for :153-154 (see Q3). Its T9 screen checks (:114-137) need no edit, but its planted action case at :75 uses sections[7], the Continue row (commit 2).
 - src/tests/surfaces/page-arm.logic.test.ts: ON. Lines :45, :48 and :52 plant defects on the Continue row this card deletes.
 
 Where the two old strings are pinned, and whether each is on the line:
@@ -187,11 +191,11 @@ Where the two old strings are pinned, and whether each is on the line:
 - src/tests/surfaces/static-page.logic.test.ts:154: ON.
 - mobile_parcel_search.descriptor.json:5 and :558 (prose) and their copies at census/mobile-product.json:7629, :8182: ON.
 - docs/specs/03-mobile/100_mobile_parcel_cost_tool.md:169, :171: ON (history kept, dated note added).
-- The search web and phone goldens hold key refs, not text. Web goldens: OFF. Phone goldens: ON for layout.
+- The search web and phone goldens hold key refs, not text. Phone goldens: ON for layout (search-golden-capture.ts --write). Web goldens: ON, corrected after the seats: search-parity.golden.test.ts needs the web tree to carry every ref and the same block order as the phone tree, so the new title node is added to searchWebTree (WSB, now ON) and the twelve .web.json files change (props for static and reports_left, and the content and descriptor fingerprint in all twelve, which SV-SCREEN checks at screen-checks.mjs:295). No script writes them (search-golden-capture.ts writes target mobile only): the lane writes each file's props from searchWebTree(situation) and its two hashes with one uncommitted node call, and search-web-binding.ui.test.tsx (props equal searchWebTree) is the check.
 - search-web-binding.ui.test.tsx:71 and site-footer.ui.test.tsx:53 read the key live: OFF. site-footer.logic.test.ts:77-84 counts the ref once per phone golden and stays true with the pinned line: OFF.
 - web-landing.logic.test.ts:57, web-landing.ui.test.tsx:33, static-page.logic.test.ts:39, the nine web content files and report-presentation.json:337 pin the long line for footer.legal and the report, not for search.legal: OFF under Q3 option A.
 
-Other readers, all OFF: WSB (:32, :150, :165, :257-258) and src/lib/surfaces/maxbld-web.ts:6; surface-conformance.logic.test.ts:1096; fix-tune.logic.test.ts:85; search-parity.golden.test.ts:52 (ref names only); daylightSearchPages, lotMapScreens and wallScreens golden tests and spec99.mandates.lint (must stay green unedited; wall goldens byte-identical since PTB is shared); the three capture scripts and emit-mobile-surfaces.mjs (run, not edited); .claude/review-templates/packs/mobile-100-p2.md and fe-126-p7.md (mirror spec text; no script or test names that folder).
+Other readers, all OFF except WSB (ON for the title node, above); no Maestro flow in mobile/maestro names the search, semi or report screens (grep run): WSB (:32, :150, :165, :257-258) and src/lib/surfaces/maxbld-web.ts:6; surface-conformance.logic.test.ts:1096; fix-tune.logic.test.ts:85; search-parity.golden.test.ts:52 (ref names only); daylightSearchPages, lotMapScreens and wallScreens golden tests and spec99.mandates.lint (must stay green unedited; wall goldens byte-identical since PTB is shared); the three capture scripts and emit-mobile-surfaces.mjs (run, not edited); .claude/review-templates/packs/mobile-100-p2.md and fe-126-p7.md (mirror spec text; no script or test names that folder).
 
 #### 5. Web impact
 - search.legal: the web search page draws it in its footer (WSB:165). It will read "This is an estimate, not 100% accurate." there too.
@@ -206,29 +210,30 @@ Other readers, all OFF: WSB (:32, :150, :165, :257-258) and src/lib/surfaces/max
 None. The server change is request validation only.
 
 #### 7. Open questions for the operator
-Q1. Placeholder grey (still open). MOCK:45 #a39a8b on white is about 2.8 to 1 by hand arithmetic, under the 4.5 guide (Spec 117:150-154). The mock's own table says so (MOCK:267). Recommend the mock's grey as a dated exception in Spec 117, since the field keeps its spoken label (SB:93). Other way: report-field #8a8172, about 3.9 to 1, an existing token.
+Q1. Placeholder grey (carried; built now as report-soft, item 1). MOCK:45 #a39a8b on white is about 2.8 to 1 by hand arithmetic, under the 4.5 guide (Spec 117:150-154). The mock's own table says so (MOCK:267). Built now: report-soft #655f55 (5.61 to 1 on the page; the guide asks 4.5), the colour PS:277 already chose for the small lines, with no Spec 117 exception. Other ways: report-field #8a8172 (3.4 to 1 on the page, 3.8 on white) or the mock's #a39a8b (2.8 to 1); either needs his dated exception in Spec 117 (the file stays on the Files line for that answer).
 
 Q2. District line under each suggestion (MOCK:166). The data cannot supply "North York" today. A suggestion is only {parcelId, address} (src/app/api/admin/parcels/lookup/types.ts:128); both suggest queries select only those (src/lib/admin/parcel-lookup.ts:385-391, :454-455). address_points has no municipality column (migrations/162_address_points_expanded_fields_and_parcel_bridge.sql:17-28); the loaders name none. The nearest stored thing is a neighbourhood: parcels.neighbourhood_id (src/lib/db/generated/schema.ts:1004) joined to neighbourhoods.name (:1134-1137), null for some lots.
 - Cost on this card, as a neighbourhood name: one more commit; the two queries, the candidate shape on server and phone, the contract descriptor, the gate test, both search bindings and both sets of search goldens; the ruling "no area line" (PS:263, P35-D15 b) reversed. The server change stops being validation only.
 - Cost as a true former municipality: new data (a boundary layer, a load, a migration). Not possible on this card.
 - Cost of a later card: none here; rows are drawn at 52 px with the address alone.
-Recommend a later card, after he chooses neighbourhood or former municipality.
+Recommend a later card, after he chooses neighbourhood or former municipality. Built now: no district line, as RR-0577 repeats; the question stays carried.
 
-Q3. One legal line or two. A test requires every web page footer line to equal search.legal (static-page.logic.test.ts:154), and nine web content files plus the report carry the long line. RR-0577 was shown the search page only. A (recommended, and what the Files line assumes): change search.legal only and retire the equality at :154 with a dated note; the web search footer then reads shorter than every other web footer. B: shorten every footer too (nine content files, static-page.logic.test.ts:39, web-landing tests :57 and :33, web_landing.sample.json). His 2026-11-11 words "add not legal advice as well" are quoted at parcelScreens.golden.test.ts:260-261, so A drops that phrase from the search pages only.
+Q3. One legal line or two. A test requires every web page footer line to equal search.legal (static-page.logic.test.ts:154), and nine web content files plus the report carry the long line. RR-0577 was shown the search page only. A (recommended, built now, and what the Files line assumes): change search.legal only; :153 (footer.legal equals the long short line) stays and :154 is replaced by an exact pinned search.legal string with a dated note that names the dropped 2026-11-11 phrase; the eight F06 web descriptors and census/web-product.json keep their sentence that the legal line equals the search page's search.legal as history, since editing them would move eight sets of web golden fingerprints (a later card, with his answer); the web search footer then reads shorter than every other web footer. B: shorten every footer too (nine content files, static-page.logic.test.ts:39, web-landing tests :57 and :33, web_landing.sample.json). His 2026-11-11 words "add not legal advice as well" are quoted at parcelScreens.golden.test.ts:260-261, so A drops that phrase from the search pages only.
 
-Carried, no question: item 8 needs a comma or a non-M postal code (PSM:106-111); "108 yonge ottawa" will not trigger. The card says "after a comma" and PSM:63-68 gives the reason.
+Q4. A remembered semi answer cannot be changed on this phone until sign-out, so a wrong tap is final; no control is built. Built now as that; carried. Q5. Item 8 covers the 42 listed cities after a comma and postal codes not starting with M (PSM:81-88, PSM:106-111); PSM:63-68 gives the reason: a broader match would refuse real Toronto addresses. "108 yonge ottawa" and any unlisted city show nothing until Enter. His walk words were "ottawa or any city" (PHONE-WALK-FINDINGS-20261126.md) and RR-0516 says when the city is typed, so the list is carried as a question; built now as the list.
 
 #### 8. UNVERIFIED
-- Whether the loading content overflows on his phone. Ten lines (src/lib/parcels/what-we-checked.ts:105-129) nearly fill an 844 px screen by arithmetic; not measured. The pinned button fixes it either way.
+- Whether the loading content overflows on his phone. Ten lines (src/lib/parcels/what-we-checked.ts:105-129) come to about 335 px at 14/20 (the seat's arithmetic), so they overflow only at large text sizes; not measured; a test at font scale 2 asserts the pinned block sits outside the ScrollView. The pinned button fixes it either way.
 - No test was run. Readers of the report-page props folder (report-mobile.logic, parcels-lookup-page.logic, mctest sweep, rule-lists-table.logic) were not opened; they should not move since no file is added or removed there.
 - Whether a closed flag list must have every flag used; item 9 leaves busy (SemiQuestionBinding.tsx:32) with no row.
 - What neighbourhoods.name holds and how many lots have none (no database access).
 - Whether the two review-template packs are regenerated by hand.
 - Specs 90, 99, 100, 128 and 136 were searched, not read whole.
 - Daylight gap seen, not on this card: the shelf is dark (PS:217-226; _layout.tsx:54). Task-479 part 3 looks like its home.
-- Whether the phone font carries weight 800.
+- Weight 800 on the system face: iPhone yes by the OS, Android falls to bold; not measured on his phone.
 - That a disabled query returns seeded data on the report screen (item 14).
 - What the server match address reads for "83 ulster st".
+- No script writes the twelve search web goldens or the props member of the six report-page props goldens; the one-off node calls named in section 4 are not written or run yet.
 
 #### Critical Files for Implementation
 - /Users/brettpreston_macmini/Buildo-wt-board/mobile/src/components/surfaces/SearchBinding.tsx
@@ -236,4 +241,323 @@ Carried, no question: item 8 needs a comma or a non-M postal code (PSM:106-111);
 - /Users/brettpreston_macmini/Buildo-wt-board/mobile/app/(app)/parcel-tool/semi-question.tsx
 - /Users/brettpreston_macmini/Buildo-wt-board/mobile/src/hooks/useParcelLookup.ts
 - /Users/brettpreston_macmini/Buildo-wt-board/src/app/api/parcels/lookup/types.ts
+
+Plan review round 1: 76 folded, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-480/GROUNDER-PLAN.md; triage docs/reports/reviews/task-480/TRIAGE-PLAN.md
+plan-compliance-inc-1-2#1 HIGH folded report-soft #655f55
+plan-compliance-inc-1-2#2 HIGH folded a miss included, so
+plan-compliance-mobile-90#1 MED folded Every colour class i
+plan-compliance-mobile-90#4 MED folded Existing report toke
+plan-compliance-mobile-90#5 MED folded RR-0532 W3, W4 B, W7
+plan-compliance-mobile-90#6 MED folded carry no inset of th
+plan-compliance-mobile-98#1 HIGH folded The title part reads
+plan-compliance-mobile-98#2 HIGH folded a miss included, so
+plan-compliance-mobile-98#4 MED folded A (recommended, buil
+plan-compliance-mobile-98#5 MED folded RR-0532 W3, W4 B, W7
+plan-compliance-mobile-99-p1#1 HIGH folded adds the semiAnswers
+plan-compliance-mobile-99-p1#3 MED folded a seeded checking re
+plan-compliance-mobile-99-p1#4 MED folded RR-0532 W3, W4 B, W7
+plan-compliance-mobile-99-p2#3 MED folded Reads use a selector
+plan-compliance-mobile-99-p2#4 MED folded holding the answer o
+plan-compliance-mobile-99-p2#5 MED folded report-soft #655f55
+plan-compliance-ms-1-2#1 HIGH folded report-soft #655f55
+plan-compliance-ms-1-2#4 MED folded the card's lookup fl
+plan-compliance-plan-protocol#1 MED folded report-soft #655f55
+plan-compliance-plan-protocol#2 MED folded a miss included, so
+plan-compliance-plan-protocol#4 MED folded the card's lookup fl
+plan-compliance-plan-protocol#5 MED folded A (recommended, buil
+plan-compliance-plan-protocol#7 MED folded Persisted like recen
+plan-compliance-step-132#1 MED folded A (recommended, buil
+plan-compliance-step-132#2 MED folded RR-0532 W3, W4 B, W7
+plan-compliance-step-132#3 MED folded the card's lookup fl
+plan-compliance-step-132#4 MED folded report-soft #655f55
+plan-compliance-surface-136#1 MED folded the FE-15 canaries (
+plan-compliance-surface-136#4 MED folded The title part reads
+plan-compliance-surface-136#6 MED folded A (recommended, buil
+plan-engineering-eng-all#4 MED folded render inside a 375
+plan-engineering-eng-all#5 MED folded a PASS or FAIL list
+plan-engineering-eng-all#6 MED folded Every colour class i
+plan-error-paths#2 HIGH folded Written only when th
+plan-error-paths#5 MED folded openReport keys the
+plan-error-paths#6 MED folded While the lines play
+plan-error-paths#7 MED folded with no cap (one sma
+plan-ux#1 MED folded A wrong tap is final
+plan-ux#2 MED folded Persisted like recen
+plan-ux#3 MED folded Q5. Item 8 covers th
+plan-ux#4 MED folded report-soft #655f55
+plan-ux#5 MED folded carry no inset of th
+integration#1 HIGH folded static-page.logic.te
+integration#2 HIGH folded Web goldens: ON, cor
+integration#3 MED folded search-routing.logic
+integration#4 MED folded the eight F06 web de
+integration#5 MED folded The props member of
+integration#6 MED folded addr is the address
+integration#7 MED folded Order against other
+reality-check#1 HIGH folded take semi=answered a
+reality-check#2 MED folded a tapped row shows w
+reality-check#3 MED folded The tapped row shows
+reality-check#4 MED folded Existing report toke
+reality-check#5 MED folded It names the 42 citi
+reality-check#6 MED folded The rolling wheel of
+reality-check#7 MED folded Mock details: the 26
+regression#1 HIGH folded take semi=answered a
+regression#2 MED folded A wrong tap is final
+regression#4 MED folded A (recommended, buil
+
+---
+
+#### Web half (plan addition v2, 2026-12-01; RR-0584, RR-0585, RR-0587; reviewed alone per RR-0650)
+
+PLAN ADDITION (web half) v2, task-480. Read-only: nothing was written and no test was run.
+
+Tip read: 1c2a4b20c, wf2/board. Card 9 (task-474) is folded here. Rulings were read at their headings in MD: RR-0575, RR-0576, RR-0577, RR-0583, RR-0584, RR-0585, RR-0587, RR-0638, RR-0639. The grounder files were read: GROUNDER-PLAN.md, QUESTIONS-RULED.md.
+
+Short names are PLAN-v2's, plus these:
+- WSB = src/components/surfaces/web/SearchBinding.tsx
+- MW = src/lib/surfaces/maxbld-web.ts
+- SB9 = src/components/surfaces/web/StaticBinding.tsx
+- ICO = src/components/surfaces/web/staticIcons.tsx
+- PAR = src/tests/surfaces/search-parity.golden.test.ts
+- WUI = src/tests/surfaces/search-web-binding.ui.test.tsx
+- CON = src/tests/surfaces/surface-conformance.logic.test.ts
+- SC = scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json
+- SPV8 = ~/Buildo-scratch/mcfrontend/small-pages-v8/search.html
+
+#### 0. Facts that shape the web half (this tip)
+
+A. Scope is ruled (RR-0587 D1 = A). The web half covers items 1 to 7 and the shared strings. Items 8 to 13 are owed by the card that switches the web lookup on.
+
+B. The page is switched off.
+- MAXBLD_WEB_LIVE is false (MW:19).
+- page.tsx:23 mounts WEB_STATIC_SITUATION (MW:27-30), which has no recents.
+- Every control is disabled (SearchPageClient.tsx:17).
+- After sign-in a person lands on /account (host-policy.ts:139).
+- The other states exist only as goldens and tests.
+
+C. Card 9 did not give the search page a top bar.
+- searchWebTree is header, box, reports-left, chips, notices, then footer (WSB:283-293). There is no bar.
+- The shared bar is the private `barNode` (SB9:649-663), with classes in WEB_STATIC_LAYOUT (SB9:173-181, exported).
+- Card 9's own handover, task-474 card :841, says: "task-480 (the web search page) should draw the same header builder ... Card 9 leaves SearchBinding unchanged".
+- Card 9 also held the header's Lookup and Tracked Lots links for task-480 (task-474 card :1083, :1085).
+- So "keep the Small Pages top bar" (RR-0587 D2) means building it here.
+
+D. PAR allows exactly two ruled differences: the web footer and the phone legal line (PAR:50-77). A web bar reds it on refs and on block order unless PAR names a third difference. v1's "PAR green unedited" no longer holds.
+
+E. The web goldens do have a writer. This corrects GROUNDER Point 3 ("No script writes them").
+- buildGoldens in src/tests/surfaces/surface-goldens.ts:95 calls searchWebTree. Its header (:8-9) says a one-line `npx tsx` caller rewrites the goldens.
+- T7 (src/tests/surfaces/admin-media.golden.test.ts:34-44) pins all 93 web goldens byte for byte.
+- The fingerprint covers the descriptor and the content file (screen-checks.mjs:232-236). So every commit that edits SC or mobile_parcel_search.descriptor.json rebuilds all twelve .web.json files with that writer.
+- Point 3 also stands, and is wider now: the title node is forced by PAR, and with items 1 to 7 every one of the twelve props changes, not two.
+
+F. The glass is already in the closed icon list as `search` (ICO:17, the same path as SPV8:318). There is no `clock`. The web search binding renders no icon today. The C-8 exception table lists StaticIcon for STATIC only (CON:578).
+
+G. Line drift in PLAN-v2: the T3 equality "footer.legal equals search.legal" is now at static-page.logic.test.ts:166 (PLAN-v2 cites :154).
+
+#### 1. Items on the web search page
+
+**Item 1. Placeholder**
+- Today: the ref `search.input.placeholder` (WSB:154) reads "Enter a Toronto address" (SC:14). No placeholder colour is set: the input class is `flex-1 ph-no-capture` (WSB:90).
+- Change: the text arrives through the shared key (SC:14, PLAN-v2 commit 6). Add to L.input a placeholder colour aimed at the inner input, `[&_input]:placeholder:text-report-soft` (Q1's built default, same as the phone).
+- Done by: the existing TextInput. No renderer change.
+- Red first: WUI new case (h), the input class holds the placeholder token.
+- Rests on: MD:2677 item 1; Q1 carried.
+
+**Item 2. Glass on the right**
+- Today: the bar holds the TextInput, then a Loader only while fetching (WSB:144-160). There is no glass.
+- Change: one right-hand slot, a Group `go` sized h-11 w-11. It holds the Loader while fetching, otherwise `Icon search` (h-5 w-5, text-report-muted, aria-hidden by ICO:31). Bar padding becomes pl-5 pr-1.5, min-h-[52px] (MOCK:43).
+- Done by:
+  - the Icon entry `search`, which already exists (ICO:17);
+  - a renderer case `Icon` returning `<StaticIcon/>` in WSB:391-439;
+  - a CON:578 entry `SEARCH: { StaticIcon: '@/components/surfaces/web/staticIcons' }`. The import must use that exact module path.
+- Red first: WUI (f), exactly one slot child: the icon at rest, the Loader when fetching, never both. CON's C-8 run reds until the exception exists.
+- Rests on: RR-0587 D2, MD:2677 item 2.
+
+**Item 3. Logo and spacing, under the Small Pages top bar**
+- Today: header `pt-10 pb-6`, wordmark text-2xl bold, tagline mono 11 px (WSB:74-77). Column px-4 (WSB:73). No bar (fact C).
+- Change, the centred lockup to the MOCK sizes:
+  - 96 above, 36 below, gap 6 (MOCK:38);
+  - with the drop-down open, 44 above and 24 below (MOCK:163); header() takes the situation and keys on showCount, as the phone does;
+  - wordmark 800, 40/44, tracking -0.035em, accent report-amber-ink (MOCK:39; Inter 800 is loaded at layout.tsx:24);
+  - tagline 600 9/12, tracking .18em, report-soft, not mono (MOCK:40);
+  - column px-5 (MOCK:31).
+- Change, the bar, built as the first child of the screen with testID `parcel-search-bar`:
+  - the wordmark links to `/` (refs search.wordmark.max and .bld, which already exist);
+  - one link, "Account", to `/account`, new key nav.account (default; see W1);
+  - classes come from WEB_STATIC_LAYOUT (bar, container, barInner, navLinks, wordmark, wordmarkBld, navLink), never copied.
+- Done by: existing Mantine Text drawn as the Next Link, as SB9:1150 does. This is one renderer line in the WSB Text case (WSB:398-399). The Group case gains `component`, as Stack has at WSB:393. Links are not disabled by the live switch (the WSB:418 rule).
+- Red first:
+  - WUI (g): the bar is first; its links' hrefs; its classes equal WEB_STATIC_LAYOUT's; its links stay enabled with runtime.disabled.
+  - WUI (h): header class at rest and open.
+  - PAR: new RED case, the bar removed or given an extra ref is reported.
+- Rests on: RR-0587 D2, RR-0583 ("modularize the build"), MD:2681.
+
+**Item 4. Reports-left line**
+- Today: `mt-3` 13/18 (WSB:98).
+- Change: `mt-7`, 11/15, report-soft (MOCK:48). Text unchanged, "until {reset}" kept (RR-0532 W5 A).
+- Done by: class only.
+- Red first: WUI (h).
+- Rests on: MD:2677 item 4.
+
+**Item 5. Recent searches**
+- Today: pills in a Group with no title (WSB:188-200). WUI:131-147 counts at least 3 buttons; WUI:156 fires `set_input` by testID.
+- Change:
+  - a title Text from the new key search.recent.title, with the phone's testID, 600 11/15 uppercase, tracking .1em, report-soft, 40 above;
+  - rows stay Buttons (lg, subtle) with the same testIDs, set_input and aria template;
+  - each row holds `Icon clock` (18 px, report-field) and the address at 14/20 report-muted, min-h-[46px], gap 12, a hairline above every row but the first (MOCK:49-53);
+  - the chip row becomes a Stack.
+- Done by: the existing Button, Text and Stack. One Icon entry, `clock`, from MOCK:123 (circle r8.5 and 'M12 7.5V12l3 2', stroke 1.8), added to ICO:12-20 as a path. Named reason: RR-0575 put the clock in the closed icon list and RR-0587 D2 asks for clock rows on the web.
+- Red first: WUI (f2) on the static golden: the title ref, one row per recent each with `data-icon="clock"`, testIDs unchanged, set_input still fires. PAR reds without the title (fact D).
+- Rests on: RR-0575, RR-0584, RR-0587 D2.
+
+**Item 6. Estimate line**
+- Today: in the footer, last (WSB:169, :176). The footer is `mt-auto` (WSB:92) and its legal class is 13/18 report-soft (WSB:95), the same as the static footer's `legal` class (SB9:174).
+- Change: the text only, through `search.legal` (SC:15). Position and size do not change: RR-0270 (PAR:50-54) puts it in the footer, and the web footer stays the same as every other web footer.
+- Done by: nothing new.
+- Red first: none new. WUI:72 reads the key live.
+- Rests on: RR-0577, RR-0270; Q3 carried (W3).
+
+**Item 7. Space between the entry and the suggestions**
+- Today: drop has no padding (WSB:82); rows `px-4 py-2` (WSB:83); message `px-4 py-3` (WSB:85).
+- Change: drop `pt-2.5 pb-1.5`; rows `min-h-[52px] px-5 py-1.5`; message `px-5 pt-3.5 pb-3` (MOCK:57, :58, :63).
+- Done by: classes only.
+- Red first: WUI (h).
+- Rests on: MD:2677 item 7.
+
+**Shared strings**
+- search.input.placeholder (SC:14), search.legal (SC:15) and search.outside_toronto (SC:18) are drawn by the web at WSB:154, :169 and :262. They change in SC only.
+- New keys:
+  - search.recent.title (both targets);
+  - nav.account (web only). Precedent: the four web-only footer.* keys at SC:2-5, listed at parcelScreens.golden.test.ts:122.
+- Rests on: RR-0577, RR-0587 D1.
+
+**Items 8 to 13**
+- No web code. The outside line follows showOutside (WSB:260-263), so its string arrives with commit 5.
+- Recorded as owed, as RR-0587 D1 asks: the MW:14-17 comment block gains "items 8 to 13 of task-480, and the addr route param never goes in a web URL (S-7)". WUI:163 already pins a lot row's href to exactly /parcel-tool/<id>, so v1's extra S-7 case is not needed.
+
+**Item 14**
+- No web caller sends fast or semi. Nothing to change.
+
+#### 2. Commits (PLAN-v2 order)
+
+- Commits 1, 2, 3 and 7: no web file.
+- Commit 4: the web goldens are rebuilt only if it edits SC or the search descriptor (T7). UNVERIFIED which files it edits.
+- Commit 5 (strings):
+  - SC changes, so all twelve .web.json files are rebuilt (fingerprint only) by the surface-goldens writer.
+  - Red: T7 (admin-media.golden.test.ts:43) reds on the stale fingerprint before the rebuild. No test edit.
+- Commit 6 (items 1 to 7 and Clock; phone and web together, forced by PAR:69-75):
+  - WSB, ICO, CON (:578 exception; :282 string pin re-measured), WUI (f, f2, h), SC, the twelve web goldens.
+  - binding_web_search.descriptor.json and its census copy: prose (the icon, the recent rows).
+  - MW comment.
+  - Spec 135: FE-62 dated note (clock joins N1; the web search binding is a second reader).
+  - Spec 126 §11b.3 dated note.
+  - PAR stays green unedited in this commit.
+- Commit 6a (new, web only; directly after 6): the top bar.
+  - WSB, SC (+nav.account), the generated slice.
+  - The phone goldens (fingerprint only; search-golden-capture.ts --write) and the twelve web goldens.
+  - PAR: a third named difference, WEB_BAR_REFS = nav.account, search.wordmark.bld, search.wordmark.max, plus `isWebBar` removed before the comparison; the bar must be the first child; one RED case.
+  - parcelScreens.golden.test.ts:122 list (+nav.account); CON:282 pin +1; WUI (g).
+  - Spec 126 note naming the third difference (RR-0587 D2).
+  - Reason for a separate commit: it is the only commit that edits PAR, and it reviews on its own.
+
+#### 3. Web paths for the Files line
+
+Already on the line: WSB, the twelve .web.json files, SC, the generated slice, parcelScreens.golden.test.ts, the .mobile.json files.
+
+Add:
+- src/components/surfaces/web/staticIcons.tsx
+- src/lib/surfaces/maxbld-web.ts
+- src/tests/surfaces/search-web-binding.ui.test.tsx
+- src/tests/surfaces/search-parity.golden.test.ts
+- src/tests/surfaces/surface-conformance.logic.test.ts
+- scripts/surfaces/platform_shared/F14/surfaces/binding_web_search.descriptor.json
+- scripts/surfaces/_schema/census/web-product.json
+- docs/specs/02-web-admin/126_maxbld_surface_standard.md
+- docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+
+Add only if its generator --check moves:
+- docs/specs/02-web-admin/136_mcfrontend_handbook.md
+- docs/reports/generated/127-surface-registry.md
+
+Readers checked and left unchanged:
+- src/tests/surfaces/surface-goldens.ts: run, not edited.
+- admin-media.golden.test.ts: the count stays 93.
+- site-footer.logic.test.ts:61 and site-footer.ui and site-footer-route.ui: the footer is unchanged.
+- web-daylight.logic.test.ts:49, :73: every new class is a report-* token at globals.css :94-129.
+- search-reports-left.logic.test.ts:147.
+- nav-by-route.logic.test.ts:388.
+- maxbld-web-pages.logic.test.ts:182.
+- web-landing.ui.test.tsx:258.
+- bindings.json: the mapping and exports do not change; Icon is admitted by the CON exception, as on STATIC.
+- SB9: WEB_STATIC_LAYOUT is already exported (SB9:134).
+- page.tsx, SearchPageClient.tsx, error.tsx, not-found.tsx.
+- static-page.logic.test.ts: its web side is unchanged under Q3 A.
+
+#### 4. Dropped from v1, and why
+
+- W0: ruled A (RR-0587 D1).
+- W1 and W2: ruled yes (RR-0587 D2). Replaced by the narrower W1 below.
+- The 474 collision section: card 9 is folded (1c2a4b20c) and closed (RR-0639).
+- "WSB shifts by four lines": stale.
+- "PAR OFF, green unedited": reversed by fact D, for commit 6a only.
+- The commit 4 S-7 test: WUI:163 already pins it.
+- The commit 2 MW comment: moved to commit 6.
+- The rule-list section: not re-run at this tip.
+- "Items 9 to 13 have no page": restated as owed, per the ruling.
+
+#### 5. Open questions
+
+**W1. Links in the search page's top bar.**
+- The question: SPV8:315 draws Lookup, Tracked Lots and Account. Tracked Lots has no web page and no host row (host-policy.ts:40-73), so the link would be refused. Lookup is this page, and it is not where sign-in lands while the switch is off (host-policy.ts:139).
+- Recommend: the wordmark and Account, as the signed-in pages draw them (static-page.json:1769-1779). Lookup and Tracked Lots go with the card that switches the lookup on.
+- Rule: RR-0587 D2 and D1.
+- Default if he does not answer: wordmark and Account.
+
+**W3. Q3 (one legal line or two).** Still carried in QUESTIONS-RULED.md.
+- Recommend: A.
+- Rule: RR-0577.
+- Default: A. The web search footer then reads shorter than the other web footers.
+
+**W4. Q1 (placeholder grey).** Still carried. One answer serves both targets.
+- Recommend: report-soft.
+- Rule: Spec 117 §3.5.
+- Default: report-soft.
+
+**W5. Search footer classes.**
+- The question: the search footer uses its own layout (WSB:92-96, :176); the other pages use SB9's footer classes. Card 9 :841 advises the static FooterLayout.
+- Recommend: the static footer classes, for one look (RR-0583).
+- Default: unchanged, because no ruling names it. Cost if yes: classes only, site-footer.logic.test.ts:61, goldens already rebuilding.
+
+#### 6. UNVERIFIED
+
+- No test, generator or render was run, and the web page was not pictured.
+- Whether `[&_input]:placeholder:` beats Mantine's placeholder colour inside @layer mantine (Spec 126 §11b.4). The fallback is a classNames prop in the TextInput case (WSB:400-411).
+- Whether the phone's title node and glass slot carry testIDs. The web must copy them, because PAR:74 compares block order.
+- The new value of the CON:282 string pin (669 today). It must be measured.
+- Whether any lock forbids one binding module importing another binding's class table, and how much client bundle the WEB_STATIC_LAYOUT import adds.
+- Whether SV-SBIND reads an Icon node's `name` in a search golden. It passes on static goldens.
+- Whether commit 4 edits SC or the search descriptor.
+- Whether the 135 note regenerates 136 or 127.
+- Whether the sticky bar and the screen's min-h-screen overflow by 64 px at 1440.
+
+#### Critical Files for Implementation
+- /Users/brettpreston_macmini/Buildo-wt-board/src/components/surfaces/web/SearchBinding.tsx
+- /Users/brettpreston_macmini/Buildo-wt-board/src/tests/surfaces/search-parity.golden.test.ts
+- /Users/brettpreston_macmini/Buildo-wt-board/src/tests/surfaces/search-web-binding.ui.test.tsx
+- /Users/brettpreston_macmini/Buildo-wt-board/src/components/surfaces/web/staticIcons.tsx
+- /Users/brettpreston_macmini/Buildo-wt-board/src/tests/surfaces/surface-goldens.ts
+
+#### Web half: round 2 folds (grounder docs/reports/reviews/task-480/r2/GROUNDER-PLAN.md; these change the web half above and win where they differ)
+
+1. **Preamble.** Add 126:963 (§11b.3) and 126:1032 (§11b.7) to the read list, and record the reading before lock.
+2. **Item 1.** Rests on RR-0651 (report-soft). SC:14 becomes "Search Toronto Addresses" and is pinned in the red.
+3. **Item 5.** Title and rows share one conditional, hidden when `s.recent` is empty. Rows keep `s.recent` order (the source is newest first). WUI (f2) seeds three recents and asserts that row order. It also asserts the title is absent on the static golden.
+4. **Item 6.** Reword to "position and size unchanged; the footer keeps its own classes (W5 default)". Cite RR-0651 and RR-0577. SC:15 becomes "This is an estimate, not 100% accurate."
+5. **Item 7.** Add "no district line (RR-0651)".
+6. **Shared strings.** Write SC:14, SC:15 and SC:18 verbatim (SC:18 "MaxBLD covers Toronto addresses only."). Name the reds: T7 (admin-media.golden.test.ts:43), the CON:282 pin, the parcelScreens pins, and the static-page pin.
+7. **Commit 5.** Also run `search-golden-capture.ts --write` then `emit-mobile-surfaces.mjs --write` (phone fingerprints). Add static-page.logic.test.ts: replace the :166 equality with an exact pin of the new search.legal plus a dated note naming the dropped phrase, keep :165, and make it red first.
+8. **Commit 6.** Run the 136 and 127 generator `--check` and include whichever moves. List the Spec 135 FE-62 note as required. Add WUI (g) a 375 px class case: no fixed width on the bar, lockup, clock row or drop, and the column stays `w-full max-w-md px-5`.
+9. **Commit 6a.** One PAR assertion: exactly one `parcel-search-bar` node, and its refs appear once.
+10. **§3 Files.** Remove "static-page.logic.test.ts: its web side is unchanged under Q3 A". List it as edited. List 136 as required if its `--check` moves.
+11. **§5.** Delete W3 and W4 (ruled, RR-0651). Keep W1 and W5 as stated defaults (RR-0651: they "stay at their defaults").
+
+Plan review round 2 (the web addition only, RR-0650): 26 folded, 0 task, 0 ruling, 0 wontfix, 3 pile, 13 rejected with the ruling or file:line named; grounder docs/reports/reviews/task-480/r2/GROUNDER-PLAN.md; findings docs/reports/reviews/task-480/r2/FINDINGS-PLAN.md
 

@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T15:13:13.475Z file_sha256=444d68e45553672a75bfc50678400e80f69cc4ebf8062ee4e6e8861c3dadd0eb prompt_sha256=50c394a0700f6564f204371a38abd2b8c9e8811d2bec4c5080f7fdd8f163ad4d
+🔍 Lens review of docs/reports/reviews/task-480/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria." — "## Acceptance criteria" (empty in the task file and in the plan; the plan has no acceptance-criteria section at all) — clause unmet: the plan carries no acceptance criteria, so canaries a-f are not in them — add an acceptance-criteria section listing canaries a-f executable against a temp copy (non-zero on planted defect, zero on clean) before plan-lock.
+
+BUG severity=HIGH — fe.31 "Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first" — "New bar part role title: PTB, SP, the schema (static-page.schema.json:768-778 allows only back) and the checker (screen-checks.mjs:435-450)." — clause unmet: a new role is added to a closed bar-part schema and checker, and no pasted ruling names it, while the plan raises Q1 to Q3 but never raises this — obtain the operator ruling (or keep the bar Back-only and state the address elsewhere) before building.
+
+BUG severity=HIGH — fe.34 "The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json ... the sections of the page table scripts/surfaces/_schema/report-page.json in screen order" — "Change: label and lines in a ScrollView; on ready a pinned block holding the ready line, View report and the dates line at 10/14" — clause unmet: item 13 moves the dates line under View report, a change of page order, yet neither report-page.json nor report-page.schema.json appears in the Files list — add both contract files to the Files list and commits, or show the section order is unchanged.
+
+DEFER severity=MED — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot" — "PSM appends an addr route param to lot routes (PSM:378-387); semiQuestionRoute and reportRouteAfterAnswer (lotForm.ts:26, :39) carry it; useReportScreen prefers it." — the new title part's value is a phone-appended route param, and no binding source is declared for it in SP, the schema or content — declare the address as an explicit user_input binding on the title part, or keep the stored server address as today.
+
+DEFER severity=MED — fe.40 "The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status" — Files list contains no tests/e2e/scenarios.json, and item 10 adds "new store M/src/store/semiAnswersStore.ts" — no catalogue row names task-480 for the tap-to-continue, remembered-answer, typing-time outside line or miss screen — add WAITS rows naming task-480 for each new phone behaviour.
+
+DEFER severity=MED — fe.31 "The web footer is one shared component, footerNode.ts." — "A (recommended, and what the Files line assumes): change search.legal only and retire the equality at :154 with a dated note; the web search footer then reads shorter than every other web footer." — the plan retires an existing equality lock and diverges the shared web footer while Q3 is unanswered and RR-0577 was shown the search page only — hold Q3 to the operator and do not retire static-page.logic.test.ts:154 in the plan.
+
+DEFER severity=LOW — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — NONE — the plan changes four MaxBLD pages and cites many spec lines but never the §11b.3 rows or §11b.7 amendments for them — cite the rows read in section 2 of the plan.
+
+DEFER severity=LOW — fe.46 "No hand-built standard component." (126:925) — "a 56 px round white tile with the document glyph at 26 px, drawn with existing Svg kinds as the tick is (RB:407-412)" — a new presentational tile is hand-built inside ReportBinding rather than declared as a part or taken from the library set — state which declared part or existing archetype supplies the tile, or put it to the operator as a part kind.
+
+MET — fe.35 — "a miss always draws lifecycleProps" — the miss stops drawing check lines, matching "never on miss, error or a reading tree".
+
+MET — fe.56 — "Red first: parcel-lookup-gate.infra.test.ts:610-611 flipped" — every commit names the test it flips red before the fix.
+
+MET — fe.57 — "one 44 by 44 slot at the right always (MOCK:46)" and "padding on a min-h-[44px] Button" — the 44 px tappable floor is held on the new icon slot and recent rows.
+
+MET — fe.33 — "search.legal: the web search page draws it in its footer ... It will read \"This is an estimate, not 100% accurate.\"" — the changed strings stay in content keys (search.legal, search.outside_toronto, new miss.note).
+
+MET — fe.54 — "a failure shows the built error with Try again" — the semi page keeps a declared failure state after the Continue row is removed.
+
+MET — fe.38 — "The meter is unchanged (route.ts:125-131)" and "a stored one returns the page, counted once" — the new fast answered path does not touch the allowance accounting.
+
+MET — fe.36 — "a tap sets the answer and runs the lookup" — the tap navigates through the existing router call, no local-state view swap.
+
+MET — fe.39 — "fast and answered, returns lines, page null, no compute" — the stored record is still computed on first open and not on the fast read.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 8
+Rules met: fe.33, fe.35, fe.36, fe.38, fe.39, fe.54, fe.56, fe.57
+
+---
+⏱  138667ms (138.7s)
+📊 Tokens — total: 45273, input: 20951, output: 24322, reasoning: 22934

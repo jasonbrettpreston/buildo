@@ -1,18 +1,22 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-30T15:13:13.521Z file_sha256=06ddc45cbb910832e004a8451514224e3237d7517266220667eacf988d17b7d9 prompt_sha256=4cfaca4ebf948f9ed41ddcb3f8f66e8baf11062729d814b937d78513814c7618
-🔍 Lens review of docs/reports/reviews/task-480/context-r1.md (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-01T12:55:42.680Z file_sha256=8f7be14e755563fccd883fb9c301bfd0e959ca31cf67ad2b8e4b6051a563a155 prompt_sha256=1380fc192d800fb8a9c8215bb33cdd1c481e4d83bb280aa8b97b28803c34c8a5
+🔍 Lens review of docs/reports/reviews/task-480/context-r4.md (model: deepseek-reasoner)
 
-Surfaces touched: entitlements (the report meter on the lookup route) and a client-supplied address in a route param (PII-adjacent).
+Surfaces touched: auth, PII (client-supplied lookup flags and a persisted client store, plus user-typed address text carried in route params).
 
-DEFER severity=LOW — PLAN-v2 §2 item 11 "PSM appends an addr route param to lot routes (PSM:378-387) ... useReportScreen prefers it" — anyone can craft a lot link with an arbitrary addr, so the report bar title shows a street address that does not belong to the report's parcel, and a shared link or screenshot then presents the wrong address for that lot — resolve the page address from the stored lookup for that parcelId and use the route param only when it matches, otherwise fall back to the stored address.
+DEFER severity=MED — mobile/src/lib/lotForm.ts "The title reads addr on every report state, a miss included, so the no-report bar shows it" — anyone who can put an addr value into the route (in-app navigation from a crafted link, deep link reachability cannot see) makes a real lot's numbers display under an attacker-chosen address heading, and the semi page title is filled the same way, "filled from the addr route param that semiQuestionRoute carries" — when the route param arrives from outside the search flow, compare it with the identified lot's stored match address and drop it on mismatch, or accept addr only from the PSM-built routes.
 
-REJECT — PLAN-v2 §2 item 14 "types.ts:57-58 refuses fast with semi" — relaxing the refusal so a client may itself send fast=1&semi=answered looks like a client flag unlocking server work and possibly the report meter — not exploitable: commit 1's red list pins an unsure lot to "returns lines, page null, no compute, meter not_produced" and a stored lot to "counted once", so the flag buys no produced page and no un-metered report.
+REJECT — src/app/api/parcels/lookup/types.ts "unsure lot, fast and answered, returns lines, page null, no compute, meter not_produced" — semi=answered looks like an unearned client flag unlocking a held page — the answer is the person's own input to the ask, and the newly legal read returns no page, triggers no compute and writes no meter count, so sending it earns nothing.
 
-REJECT — PLAN-v2 §2 item 10 "Reset at sign-out (authStore.ts:125 pattern; Spec 99:171)" — a second user on the same phone could read the previous user's remembered semi answer — not exploitable: the value is a per-lot house-type answer, not personal data, an entitlement or a report, and the reset runs on sign-out with them.
+REJECT — src/app/api/parcels/lookup/route.ts "openReport keys the open by user and lot, so a repeat of the answered read (Try again) reads already_counted and counts nothing" — resending the answered read looks like a replay to count twice — the count is keyed server-side by user and lot, so a re-send reads already_counted.
+
+REJECT — mobile/src/store/semiAnswersStore.ts "Reset at sign-out (authStore.ts:125 pattern, which sits inside clearLocalSessionState, so a forced sign-out clears it too)" — a store keyed by parcel id only looks like cross-account carry on a shared phone — every sign-out path clears it, and commit 3 pins "user A's answer is gone for user B after clearLocalSessionState".
+
+REJECT — src/components/surfaces/web/SearchBinding.tsx "the addr route param never goes in a web URL (S-7)" — typed address text looks like PII reaching URLs, logs or referrers — the web never carries it, and the phone store holds "the answer only and no address" with the value drawn as plain text capped at 120 characters.
 
 VERDICT: PASS on exploitability
-Surfaces touched: entitlements, PII
+Surfaces touched: auth, PII
 
 ---
-⏱  35023ms (35.0s)
-📊 Tokens — total: 32606, input: 27485, output: 5121, reasoning: 4761
+⏱  45625ms (45.6s)
+📊 Tokens — total: 46905, input: 40185, output: 6720, reasoning: 6192

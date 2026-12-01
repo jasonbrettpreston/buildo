@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T15:13:13.508Z file_sha256=b458b635d48321132e7d89a1001a85b699dffae1a9569e8919e241ee3a35ea1d prompt_sha256=999381fc2d52e1dd2042148c666cdfc687fadd8db8b3f0c16dc8aec1cb5f9061
+🔍 Lens review of docs/reports/reviews/task-480/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — item 1 "1 placeholder Search Toronto Addresses, lighter" — plan step 1 "Change: "Search Toronto Addresses"; colour per Q1." plus section 7 "Q1. Placeholder grey (still open)." and the pasted note "Q1 (placeholder grey) not answered." — the "lighter" half of a Done-when item is unmet, the plan commits to no colour and rests on an unanswered operator question — get Q1 answered before plan-lock, or commit in the plan to the existing token #8a8172 as the fallback, so a colour ships with the string.
+BUG severity=HIGH — item 12 "no-report screen: centred message, no check lines, address beside Back, button at the bottom above the navigation bar" — NONE, step 12 names "Back to search 48 px, radius 14, 16 from the bottom" but no address beside Back, and the only address carrier is step 11's "PSM appends an addr route param to lot routes" which cannot exist on a miss with no lot — the "address beside Back" third of item 12 has no step — add a step that sets the no-report bar title from the typed address and a test for it in commit 7.
+BUG severity=MED — "Not here: the loading animation and branding (walk-fix card 2); the reports counter (task-343); account-wide semi memory (increment 7)." — plan step 12 "second line 14/20 "This lot is not counted against your reports." (new key miss.note; accepted screen 4, MD:2681)" — a new user-facing string that no pasted clause names, cited to MD:2681 which pasted context reads "1 y 2 y 3 on enter and when the city is typed.", and it speaks to report counting the card excludes — get the string ruled or drop the second line from step 12 and its key.
+DEFER severity=LOW — item 14 "a stored lot opens at once (server change: lookup types and lookup flow)" — plan step 14 "Correction to the content source: lookup-flow.ts needs no logic change (:130, :134 and :142 already do the right thing once semi=answered arrives with fast). The server change is the refusal at types.ts:57 plus comments." — the flow half of the named server change is dropped on a reading of the live tree not visible here, so the card's named scope and the plan disagree — keep the plan's line-level justification in the card and the commit note so the deviation is recorded, or keep a flow edit.
+DEFER severity=LOW — item 10 "an answered lot reopened on the same phone is not asked again" — plan step 10 "new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts" — nowhere states the answer outlives an app restart, so "reopened on the same phone" is shown only within a session — say in the plan whether the store persists and add the persistence if "reopened" includes a relaunch.
+MET — item 9 "no Continue, a tap moves on, a failed tap still offers Try again" — plan step 9 "delete the Continue row and its three content keys; a tap sets the answer and runs the lookup; the latch (SEMI:65) ignores a second tap; a failure shows the built error with Try again."
+MET — RR-0577 Q2 "the outside-Toronto line reads MaxBLD covers Toronto addresses only." — plan step 8 "The sub line becomes "MaxBLD covers Toronto addresses only." (RR-0577)."
+MET — RR-0576 Q4 "Q4 (the by-law date line appears only with View report)" — plan step 13 "The dates line shows only with View report (RR-0576)."
+MET — item 6 "estimate line pinned above the navigation bar" — plan step 6 "a sibling after the ScrollView, pinned" with the RR-0577 wording.
+MET — item 11 "the report heading shows the address typed or tapped" — plan step 11 "Bar title only (RR-0576, MD:2975); the body line (RB:256-257) is untouched."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 3
+Rules met: none
+
+---
+⏱  60177ms (60.2s)
+📊 Tokens — total: 23645, input: 12938, output: 10707, reasoning: 9765
