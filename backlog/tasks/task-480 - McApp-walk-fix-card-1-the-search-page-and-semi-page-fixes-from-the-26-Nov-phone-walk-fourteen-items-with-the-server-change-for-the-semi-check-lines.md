@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:15:00Z'
+updated_date: '2026-12-01T14:16:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -505,7 +505,43 @@ Order of writing. "Web" means the web half; "item N" is PLAN-v2.
 
 W6 RULED (RR-0652, operator, verbatim: keep both.): the web search page keeps both wordmarks, the Small Pages top bar and the centred lockup, in one amber (fold 13). W1 (bar links: the wordmark and Account) and W5 (the search footer keeps its own classes) stay at their defaults (RR-0651).
 
-Plan review round 3: 44 folded, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/reviews/task-480/GROUNDER-PLAN.md; triage docs/reports/reviews/task-480/TRIAGE-PLAN.md
+The full round on the whole plan (called round 3 in the notes: round 1 the phone plan, an addition-only round kept under r2/, then this one) is the round the gate counts as review round 2. Its outcome block:
+
+Review round 2: 45 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-480/GROUNDER-PLAN.md; triage docs/reports/reviews/task-480/TRIAGE-PLAN.md
+plan-compliance-mobile-90#1 MED folded WUI (g) also asserts
+plan-compliance-mobile-90#2 MED folded the tap calls lightI
+plan-compliance-mobile-90#5 MED folded mobile/src/lib/schem
+plan-compliance-mobile-98#2 MED folded two commits of one a
+plan-compliance-mobile-99#1 HIGH folded the one writer of se
+plan-compliance-mobile-99#2 MED folded two commits of one a
+plan-compliance-mobile-99#3 HIGH folded reportRouteAfterAnsw
+plan-compliance-mobile-99#4 MED folded toggling isFetching
+plan-compliance-plan-protocol#2 MED folded Q1 to Q5 are ruled a
+plan-compliance-plan-protocol#3 MED folded run with the Allowed
+plan-compliance-step-132#1 HIGH folded Q1 to Q5 are ruled a
+plan-compliance-step-132#2 MED folded reportRouteAfterAnsw
+plan-engineering-eng-all#2 HIGH folded a throw in the flow
+plan-engineering-eng-all#3 MED folded the tap calls lightI
+plan-engineering-eng-all#4 MED folded a corrupt stored pay
+plan-error-paths#1 HIGH folded the 60 s give-up (RE
+plan-error-paths#2 MED folded the 60 s give-up (RE
+plan-ux#1 HIGH folded reportRouteAfterAnsw
+integration#1 HIGH folded the string-count pin
+integration#2 HIGH folded 127-surface-review-q
+integration#3 MED folded surface-conformance.
+integration#4 MED folded search-parity.golden
+integration#5 MED folded the miss uses new mi
+integration#6 MED folded reportPage.ts adds n
+integration#7 MED folded every size lives in
+reality-check#1 MED folded the bar subtree hold
+regression#1 HIGH folded search-parity.golden
+regression#2 HIGH folded the lockup's BLD is
+regression#3 MED folded names D-1 a and the
+regression#4 MED folded exact sorted ref lis
+regression#5 MED folded WUI asserts the sear
+regression#6 MED folded the bar links are ex
+regression#7 MED folded re-measured at 2d799
+regression#8 MED folded SC:14 changes in com
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
