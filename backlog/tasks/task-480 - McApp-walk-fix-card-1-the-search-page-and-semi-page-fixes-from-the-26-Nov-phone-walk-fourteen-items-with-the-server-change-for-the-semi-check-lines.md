@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:19:00Z'
+updated_date: '2026-12-01T14:22:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -576,4 +576,6 @@ RR-0651 (2026-12-01, operator, verbatim: "I'll accept your recommendations for q
 RR-0652 (2026-12-01, operator, verbatim: "keep both."): W6 ruled: the web search page keeps both wordmarks (the Small Pages top bar and the centred lockup). Plan review round 3 (a full round on the whole plan, required by the launch gate after card 9 changed two rule lists) is folded in the Implementation Plan.
 
 2026-12-01 taken on the board at lane launch (lane mcapp480, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp480, branch wf2/mcapp480), RR-0240
+
+2026-12-01 commit 0 (lane mcapp480): the MF-102 queue row (RUNNING; FE rows owned: none; the Next free id line already reads MF-105, so it does not move), prereg-MF-102-1.json (round 220, claimed in ~/Buildo-scratch/ids/round-220; no by-law path, nothing moves; rules[] FE-05, FE-18, FE-31, FE-36; totals copied from prereg-MF-104-1.json, the newest prereg on the branch) and the panel record docs/reports/panels/MF-102.json. The launch context file context-r5.md lands with it. fe.53 first: the Spec 126 section 11b.3 rows read are mobile_parcel_search (126:973, SEARCH, MF-35, MF-44) and mobile_parcel_detail (126:971, REPORT: the report, loading and no-report screens); mobile_parcel_semi_question has no 11b.3 row (grep of Spec 126 finds the name nowhere); the section 11b.7 rows read are A2 Search (126:1066), A4 Report (126:1068), W4 Search (126:1085) and W6 Report (126:1087), and the amendments read are the 2026-11-26 note of task-271, the 2026-11-28 notes of task-269, MF-86 and MF-52, and the 2026-11-29 ST.P1 note; none of them changes a row this card draws, so no section 11b.7 amendment applies to this card beyond the dated notes it writes itself.
 <!-- SECTION:NOTES:END -->
