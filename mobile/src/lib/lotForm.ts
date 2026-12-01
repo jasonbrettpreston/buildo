@@ -29,7 +29,10 @@ export const ADDR_PARAM = 'addr';
 export const ADDR_MAX_CHARS = 120;
 /** `&addr=<encoded>` (or `?addr=` as the first param) for a non-blank address, else nothing. */
 export function addrParam(addr: string | null | undefined, first = false): string {
-  const a = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);
+  const cut = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);
+  // round 1 p4#2: slice counts UTF-16 units; a lone high surrogate left by the cut would make encodeURIComponent throw, so it is dropped
+  const last = cut.charCodeAt(cut.length - 1);
+  const a = last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
   return a === '' ? '' : `${first ? '?' : '&'}${ADDR_PARAM}=${encodeURIComponent(a)}`;
 }
 

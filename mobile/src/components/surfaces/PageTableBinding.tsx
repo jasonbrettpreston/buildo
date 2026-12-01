@@ -95,8 +95,8 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
         return [node('View', { key: s.id, className: styles.bar }, s.parts.flatMap((p): PageNode[] => {
           if (p.role === 'title') {
             const v = str(p.value);
+            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class'); // round 1 p3#1: checked before the empty return
             if (v === null || v === '') return [];
-            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class');
             return [node('Text', { key: 'title', testID: testID('title'), className: styles.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: p.value }])];
           }
           return [node('Button', {

@@ -371,6 +371,7 @@ describe('C12 the lot opened after a semi answer', () => {
     expect(calls).toEqual({ fast: 0, report: 0 });
     expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
     expect(screen.queryByTestId('report-open')).toBeNull();
+    expect(screen.getByTestId('report-page')).toBeTruthy(); // round 1 p2#3: the page is drawn, not an empty screen
   });
 });
 

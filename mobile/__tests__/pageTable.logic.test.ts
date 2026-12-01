@@ -172,4 +172,7 @@ describe('B7 the bar title part', () => {
     expect(() => pageProps(TITLED, {}, {}, ST)).toThrow('page table: the value address is not supplied');
     expect(() => pageProps(TITLED, {}, { address: 'x' }, S)).toThrow('page table: a bar title needs the barTitle class');
   });
+  it('RED: a style table with no barTitle throws even while the value is null or empty (round 1 p3#1)', () => {
+    for (const v of [null, '']) expect(() => pageProps(TITLED, {}, { address: v }, S)).toThrow('page table: a bar title needs the barTitle class');
+  });
 });

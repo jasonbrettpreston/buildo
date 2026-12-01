@@ -103,4 +103,9 @@ describe('task-480 addr through the semi detour', () => {
     expect(reportRouteAfterAnswer('PCL-S1', 'not_sure', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&addr=83%20Ulster%20St');
     expect(reportRouteAfterAnswer('PCL-S1', 'no')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached');
   });
+  it('RED: an emoji cut in half at the 120 cap does not throw; the 119 characters before it are kept (round 1 p4#2)', () => {
+    const a = 'a'.repeat(119) + '\u{1F3E0}';
+    expect(() => semiQuestionRoute('PCL 1', a)).not.toThrow();
+    expect(semiQuestionRoute('PCL 1', a)).toBe(`/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=${'a'.repeat(119)}`);
+  });
 });

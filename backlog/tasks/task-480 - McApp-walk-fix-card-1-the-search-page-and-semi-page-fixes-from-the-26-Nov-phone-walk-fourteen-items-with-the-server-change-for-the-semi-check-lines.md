@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T15:46:00Z'
+updated_date: '2026-12-01T16:15:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -616,4 +616,8 @@ RR-0652 (2026-12-01, operator, verbatim: "keep both."): W6 ruled: the web search
 2026-12-01 orchestrator decision (basis RR-0570, the file-list check): the Files line gains scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json (its three cites of useParcelLookup.ts:303 moved to :321 with commit 3) and src/tests/surfaces/parcel-legacy-oracle.logic.test.ts (search.outside_toronto changed by RR-0577 in commit 5). Both are readers of what the plan moves; the station suite failed on them at 1a80bf54f.
 
 2026-12-01 session 3 fix commit (orchestrator decision of 2026-12-01, basis RR-0570, board 16e8a005d, merged as 89c0402b7; PASS or FAIL list written before the run): (a) the entitlement contract descriptor names useParcelLookup.ts:321, the line of useParcelEntitlement (FAIL at 1a80bf54f: three cites of :303, fix-tune.logic.test.ts D15 and search-reports-left.logic.test.ts A.6 (e) red); (b) the census contracts copy equals the descriptor and the surface registry is regenerated (one line, :303 to :321); (c) the legacy oracle lists "Lots are only available in Toronto." as a ruled change naming RR-0577 and RR-0651 (FAIL at 1a80bf54f: two oracle cases red, the planted RED case gaining a fourth line). Red: red-s3fix.out (the station's own suite output on 1a80bf54f, 4 failed in 3 files; a named-file run from the session is refused by lane-guard B6). Green: this commit's hook run and the station suite on the tip. Nothing else changed in these files.
+
+Session 4 (2026-12-01): round 1 fix of the five findings the separate grounder confirmed (grounder-r1, Granite-Check-Q1: 5 CONFIRMED, 24 REJECTED). p3#1 PageTableBinding: the barTitle guard runs before the empty-value return (red case B7 in pageTable.logic.test.ts). p4#2 lotForm addrParam: a lone high surrogate left by the 120-unit cut is dropped before encoding (red case in lotForm.test.ts; it threw URIError). p2#3 reportChecked C12 stored case pins report-page (shown real by a mutation: the page testID renamed, the case fails 'Unable to find an element with testID: report-page'). p1#3 Spec 135 FE-62 verbatim cite MORNING-DECISIONS.md:2969 -> :2971. p5#1 prereg-MF-102-1 expected_other_moves: the copied lot-size block becomes one no-move line (no reader validates the key). Code changed, so a whole-range round 2 follows.
+
+Session 4 correction: p5#1 is NOT in this fix commit. The commit with the prereg edit was refused by the McBylaws loop gate (loop: FAIL record_missing; a modified prereg is an oracle path and needs a loop record, loop-oracle.mjs:130-139, :144). The edit is withheld (lane dir p5-1-prereg-withheld.patch); the orchestrator decides.
 <!-- SECTION:NOTES:END -->
