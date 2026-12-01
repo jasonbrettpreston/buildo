@@ -66,7 +66,8 @@ export interface Lineage {
   layer3: { increments: string[]; catalogue_sha: string[]; switchboard_sha: string[]; settings_sha: string[]; rows: number };
   freshness: Freshness;
   lot_size_implausible: boolean;
-  /** `reason` is set only for the closed reason this producer itself decides (MB-94 (c): `not_in_engine_population`); a stored row's own reason stays in `fields`. */
+  /** `reason` is set only for the closed reasons this producer itself decides (MB-94 (c): `not_in_engine_population`; task-74: `lot_size_implausible`,
+   *  which wins); a stored row's own reason stays in `fields`. */
   options: Record<string, { building_type: string; stored_status: string | null; shown_as: 'shown' | 'hidden' | 'not_evaluated'; reason: string | null }>;
   unbound_types: string[];
   /** D-46: the page fields with a user_input source, projected as not evaluated (never a value). */
@@ -84,7 +85,9 @@ type Json = Record<string, unknown>;
 type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'user_input'; member: string };
 export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
 
-/** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the banner flags it.
+/** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
+ *  shows every option that would show as Not yet evaluated with the reason LOT_SIZE_IMPLAUSIBLE and no number, the lot size included (task-74; RR-0612
+ *  2a, 2b), and the admin lineage keeps the flag lot_size_implausible.
  *  FIX.PROJ (task-372, D9; core.8): two registered pinned logic variables, read from the seed by pinnedSetting. */
 export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown as Record<string, unknown>, 'maxbld_report_lot_size_implausible_min_sqm', 'maxbld_report_lot_size_implausible_max_sqm'));
 /** Square feet per square metre: the pinned logic variable parcels_sqm_to_sqft (D2, fe.44, core.8), read once here and passed to the formatter. */
@@ -155,6 +158,9 @@ const PERMITTED_FIELD = 'permitted';
 const NOT_EVALUATED = 'not_evaluated';
 /** MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 (R-2): the reason of every option on a lot with no stored Layer 3 rows (never stored; the producer decides it). */
 export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
+/** task-74 (ONE-13 a, decision-37; RR-0612 2b), Spec 126 11a.3 dated note 2026-11-30: the reason of every option that would show on a lot whose stored size
+ *  is outside LOT_SIZE_PLAUSIBLE_M2 (never stored; the producer decides it, and it wins over any other reason). */
+export const LOT_SIZE_IMPLAUSIBLE = 'lot_size_implausible';
 const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, string> }).status_text;
 const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
 /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
@@ -234,6 +240,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   // R-2 literal: per LOT, whatever its stamp or gate (the freshness verdict keeps naming those); a lot with some rows keeps per-option states
   const noEngineRows = stored.length === 0;
   const rowOf = (bt: string, field: string): StoredRow | undefined => stored.find((r) => r.building_type === bt && r.field_id === field);
+  // task-74: one window test for the whole lot (inclusive; a lot with no recorded size is not implausible, default v)
+  const lotSize = num(lot.columns[LOT_SIZE_COLUMN]);
+  const implausible = lotSize !== null && (lotSize < LOT_SIZE_PLAUSIBLE_M2.min || lotSize > LOT_SIZE_PLAUSIBLE_M2.max);
 
   const hidden: string[] = [];
   const notEvaluated: string[] = [];
@@ -244,15 +253,18 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     let shownAs: 'shown' | 'hidden' | 'not_evaluated' = 'not_evaluated';
     if (!gated && status !== null && HIDDEN_STATES.includes(status)) shownAs = 'hidden';
     else if (!gated && status === PERMITTED) shownAs = 'shown';
+    if (implausible && shownAs === 'shown') shownAs = 'not_evaluated'; // task-74: gated, then hidden (stays hidden, default i), then the lot-size rule
     if (shownAs === 'hidden') hidden.push(o.id);
     if (shownAs === 'not_evaluated') notEvaluated.push(o.id);
     if (shownAs === 'shown') shownPermitted.add(o.id);
-    options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason: shownAs === 'not_evaluated' && noEngineRows ? NOT_IN_ENGINE_POPULATION : null };
+    const reason = shownAs !== 'not_evaluated' ? null : implausible ? LOT_SIZE_IMPLAUSIBLE : noEngineRows ? NOT_IN_ENGINE_POPULATION : null; // RR-0612 2b: lot size wins
+    options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason };
   }
 
   const values: Record<string, string> = {};
   for (const b of BINDINGS) {
     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
+    if (implausible && b.source.kind === 'parcels' && b.source.column === LOT_SIZE_COLUMN) continue; // task-74, RR-0612 2a: no lot size number either
     if (b.rule === 'reason_text') {
       // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
       const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
@@ -284,7 +296,6 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     if (typeof text === 'string' && text !== '') values[b.key] = text;
   }
 
-  const lotSize = num(lot.columns[LOT_SIZE_COLUMN]);
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
     parcels_id: lot.id,
@@ -301,7 +312,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       rows: stored.length,
     },
     freshness: freshnessOf(stamp, rows, current, record),
-    lot_size_implausible: lotSize !== null && (lotSize < LOT_SIZE_PLAUSIBLE_M2.min || lotSize > LOT_SIZE_PLAUSIBLE_M2.max),
+    lot_size_implausible: implausible,
     options,
     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),
     user_inputs_not_evaluated: distinct(BINDINGS.map((b) => (b.source.kind === 'user_input' ? b.field : null))),
