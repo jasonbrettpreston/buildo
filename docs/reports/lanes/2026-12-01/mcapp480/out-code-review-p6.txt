@@ -1,17 +1,14 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:02:07.867Z file_sha256=9cbbb09cf4507a72520557d5d6bbeeac74a8b898b7ccf7a01784599b0b77cc84 prompt_sha256=3319893ba9f2cfb4d95db7fffeba9d319a69b6efe8cca81c5775e7c1b81b4db4
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:31:04.123Z file_sha256=9cbbb09cf4507a72520557d5d6bbeeac74a8b898b7ccf7a01784599b0b77cc84 prompt_sha256=5f479f8818f8345dcfa29da0c530b779819deea17f677d556f7f3d9ad16adabd
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — src/components/surfaces/web/SearchBinding.tsx "node('Stack', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [" — the ternary is inverted: `L.header` is the resting lockup (pt-24 pb-9 = 96/36) and `L.headerOpen` is the open one (pt-11 pb-6 = 44/24), per the JSDoc "with the drop-down open 44 above and 24 below", so an open drop-down gets the large resting spacing and rest gets the small open spacing — swap to `s.showCount ? L.headerOpen : L.header`.
-
-DEFER severity=NIT — src/components/surfaces/web/SearchBinding.tsx "return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;" — `String(p.name)` coerces an absent/non-string name to "undefined"/"null" before StaticIcon throws its unknown-name error, so the failure will not name the part key — guard with `typeof p.name === 'string'` and throw naming `k` so the offending node is identifiable.
+BUG severity=HIGH — src/components/surfaces/web/SearchBinding.tsx:185 "node('Stack', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [" — the ternary picks the rest spacing when the drop-down is open: L.header is pt-24 pb-9 (96/36) and L.headerOpen is pt-11 pb-6 (44/24), while the layout comment two hunks up says "with the drop-down open 44 above and 24 below (mock :163), keyed on showCount as the phone", so showCount truthy must select headerOpen — swap the branches to "s.showCount ? L.headerOpen : L.header".
+REJECT — src/tests/parcel-lookup-gate.infra.test.ts:612 "for (const qs of [`q=${encodeURIComponent('5 elm st')}&fast=1`, 'fast=1', 'parcelId=P-45&fast=yes', 'parcelId=P-45&fast=1&semi=yes']) {" — it reads as if the fast-with-semi 400 coverage was silently dropped when 'parcelId=P-45&fast=1&semi=answered' left the list — it is still covered: semi=yes fails the z.literal('answered') branch of ConsumerParcelLookupQuerySchema, so the request is 400 on the same no-read/no-meter path the test asserts.
 
 VERDICT: FAIL on code correctness
 Top 3 defects (if FAIL):
-- SearchBinding header spacing condition is inverted: the open drop-down renders the resting 96/36 padding and the resting state renders the open 44/24 padding, contradicting the design note for item 3 (fix: `s.showCount ? L.headerOpen : L.header`).
-- (secondary, NIT) `String(p.name)` in the Icon case masks a missing name as the literal "undefined" rather than failing with the offending node key.
-- Cannot see: the `value()` helper's undefined handling and StaticIcon's `name` prop type are outside the pasted diff; the grounder should confirm `value(s, p.value)` tolerates an absent `p.value` like `flag`/`leaf` do.
+- the web search header chooses the rest lockup spacing (pt-24 pb-9) when the drop-down is open and the open spacing (pt-11 pb-6) at rest, the inverse of the layout comment and item 3 of the card
 
 ---
-⏱  131316ms (131.3s)
-📊 Tokens — total: 56291, input: 33719, output: 22572, reasoning: 22144
+⏱  181302ms (181.3s)
+📊 Tokens — total: 54622, input: 34046, output: 20576, reasoning: 20196

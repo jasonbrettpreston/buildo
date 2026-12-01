@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3e018d1b3e66dc99939b820ade880f46fad2d525f3234062a093efc5f518b3b6 part 1 of 1 chunk 3 of 7
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:173efd791c2c33665729affef970a2aba58ddf82065d288953eeee89e8ea255b part 1 of 1 chunk 3 of 7
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/semiAnswersStore.test.ts","mobile/__tests__/semiQuestionPage.behaviour.test.tsx","mobile/__tests__/semiQuestionScreens.golden.test.ts","mobile/__tests__/storeReset.coverage.test.ts","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/useAnswerParcelLookup.hook.test.tsx","mobile/__tests__/useParcelLookup.test.ts","mobile/app/(app)/parcel-tool/[parcelId].tsx","mobile/app/(app)/parcel-tool/semi-question.tsx","mobile/src/components/surfaces/PageTableBinding.tsx"]
 
 
@@ -866,7 +866,7 @@ index 42a31bd86fef499afcf04f290cc1dbe010609e4c..71ac396e376b32af888a8065a8b642f6
  
    return (
 diff --git a/mobile/src/components/surfaces/PageTableBinding.tsx b/mobile/src/components/surfaces/PageTableBinding.tsx
-index a87428d3d97bf0c510466fe93c1ac94c4cdbf71e..d6711c357d679da64d949c112499e6b58eef6b2e 100644
+index a87428d3d97bf0c510466fe93c1ac94c4cdbf71e..d788187bafc8716067d7fbecbbde29816924938b 100644
 --- a/mobile/src/components/surfaces/PageTableBinding.tsx
 +++ b/mobile/src/components/surfaces/PageTableBinding.tsx
 @@ -16,7 +16,9 @@ export type PageNode = { component: string; props: Record<string, unknown>; chil
@@ -900,8 +900,8 @@ index a87428d3d97bf0c510466fe93c1ac94c4cdbf71e..d6711c357d679da64d949c112499e6b5
 +        return [node('View', { key: s.id, className: styles.bar }, s.parts.flatMap((p): PageNode[] => {
 +          if (p.role === 'title') {
 +            const v = str(p.value);
++            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class'); // round 1 p3#1: checked before the empty return
 +            if (v === null || v === '') return [];
-+            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class');
 +            return [node('Text', { key: 'title', testID: testID('title'), className: styles.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: p.value }])];
 +          }
 +          return [node('Button', {

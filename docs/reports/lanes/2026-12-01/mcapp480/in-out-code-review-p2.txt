@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0b6f00789b35391d18c2dc55cd42a15c6763f153a0feba5de53f3c9921f27d3e part 1 of 1 chunk 2 of 7
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:96d017af752739362114fbbf73f03070bb4b385f7ef9a11bf741868030729fb2 part 1 of 1 chunk 2 of 7
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/fixtures/parcelSearch.situations.json","mobile/__tests__/lotForm.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/__tests__/parcelSearchMatch.test.ts","mobile/__tests__/parcelSearchScreen.behaviour.test.tsx","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx"]
 
 
@@ -174,7 +174,7 @@ index b2b4316c9e562c1286553975a9a3b1971173d29a..e6aab4a940d2f98fae3f3d783bdf5c42
      ],
      "hint": null,
 diff --git a/mobile/__tests__/lotForm.test.ts b/mobile/__tests__/lotForm.test.ts
-index 461d4dd3765731636b43bac9059db622d317797a..55986c2e8c57c171d126d65d395cf06a7e70627a 100644
+index 461d4dd3765731636b43bac9059db622d317797a..d064bfd81e8b0903c073d1ae331787a7a0a23452 100644
 --- a/mobile/__tests__/lotForm.test.ts
 +++ b/mobile/__tests__/lotForm.test.ts
 @@ -13,6 +13,7 @@ import {
@@ -185,7 +185,7 @@ index 461d4dd3765731636b43bac9059db622d317797a..55986c2e8c57c171d126d65d395cf06a
  } from '@/lib/lotForm';
  
  const base = { match: null, candidates: [], warnings: [], parcel: null };
-@@ -71,3 +72,35 @@ describe('the mobile mirror of the lookup block', () => {
+@@ -71,3 +72,40 @@ describe('the mobile mirror of the lookup block', () => {
      expect(ConsumerParcelLookupResultSchema.safeParse({ ...base, lotForm: { detected: 'semi_half', basis: 'x', unsure: false } }).success).toBe(false);
    });
  });
@@ -220,12 +220,17 @@ index 461d4dd3765731636b43bac9059db622d317797a..55986c2e8c57c171d126d65d395cf06a
 +    expect(reportRouteAfterAnswer('PCL-S1', 'not_sure', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&addr=83%20Ulster%20St');
 +    expect(reportRouteAfterAnswer('PCL-S1', 'no')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached');
 +  });
++  it('RED: an emoji cut in half at the 120 cap does not throw; the 119 characters before it are kept (round 1 p4#2)', () => {
++    const a = 'a'.repeat(119) + '\u{1F3E0}';
++    expect(() => semiQuestionRoute('PCL 1', a)).not.toThrow();
++    expect(semiQuestionRoute('PCL 1', a)).toBe(`/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=${'a'.repeat(119)}`);
++  });
 +});
 diff --git a/mobile/__tests__/pageTable.logic.test.ts b/mobile/__tests__/pageTable.logic.test.ts
-index 2c03757a0f2c85827db978e17a2f1df1aaa1937b..751f8c8408324c12579793879a1cdc1a402db9d4 100644
+index 2c03757a0f2c85827db978e17a2f1df1aaa1937b..167f6b3a30c50ba7e2300ec74dbc67a147bac661 100644
 --- a/mobile/__tests__/pageTable.logic.test.ts
 +++ b/mobile/__tests__/pageTable.logic.test.ts
-@@ -145,3 +145,31 @@ describe('task-271 the page field of a button row (open_page)', () => {
+@@ -145,3 +145,34 @@ describe('task-271 the page field of a button row (open_page)', () => {
      expect(column(pageProps(scr, {}, { route: 'x' }, S))[0]!.props.onPress).toEqual({ action: 'open_page', page: 'help', route: 'x' });
    });
  });
@@ -255,6 +260,9 @@ index 2c03757a0f2c85827db978e17a2f1df1aaa1937b..751f8c8408324c12579793879a1cdc1a
 +  it('RED: a title value no value supplies throws by name; a style table with no barTitle throws', () => {
 +    expect(() => pageProps(TITLED, {}, {}, ST)).toThrow('page table: the value address is not supplied');
 +    expect(() => pageProps(TITLED, {}, { address: 'x' }, S)).toThrow('page table: a bar title needs the barTitle class');
++  });
++  it('RED: a style table with no barTitle throws even while the value is null or empty (round 1 p3#1)', () => {
++    for (const v of [null, '']) expect(() => pageProps(TITLED, {}, { address: v }, S)).toThrow('page table: a bar title needs the barTitle class');
 +  });
 +});
 diff --git a/mobile/__tests__/parcelScreens.golden.test.ts b/mobile/__tests__/parcelScreens.golden.test.ts
@@ -537,7 +545,7 @@ index 03c5a619a3148623fa07ac06caa2609835610f65..1de10ccacf40c5cc3a026c264dcc6001
    });
    it('T14 a blank Enter does nothing', () => {
 diff --git a/mobile/__tests__/reportChecked.behaviour.test.tsx b/mobile/__tests__/reportChecked.behaviour.test.tsx
-index ff9792371b35d4343dc9ceb8ea7740e513787db5..e0f5cce2fe2860c5e3f887f12f164d8b74779afc 100644
+index ff9792371b35d4343dc9ceb8ea7740e513787db5..001ca3a44880d57b147efced36ec8720df3797f6 100644
 --- a/mobile/__tests__/reportChecked.behaviour.test.tsx
 +++ b/mobile/__tests__/reportChecked.behaviour.test.tsx
 @@ -12,28 +12,32 @@ require('react-native-css-interop/test');
@@ -660,7 +668,7 @@ index ff9792371b35d4343dc9ceb8ea7740e513787db5..e0f5cce2fe2860c5e3f887f12f164d8b
  describe('C7 Try again after the give-up', () => {
    it('a late page after the give-up: Try again shows it with no new read', async () => {
      report = () => after(70000, PAGE);
-@@ -277,3 +338,58 @@ describe('C11 a refused report read shows the wall, not the failure screen', ()
+@@ -277,3 +338,59 @@ describe('C11 a refused report read shows the wall, not the failure screen', ()
      expect(screen.queryByText(LIFE.error!)).toBeNull();
    });
  });
@@ -697,6 +705,7 @@ index ff9792371b35d4343dc9ceb8ea7740e513787db5..e0f5cce2fe2860c5e3f887f12f164d8b
 +    expect(calls).toEqual({ fast: 0, report: 0 });
 +    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
 +    expect(screen.queryByTestId('report-open')).toBeNull();
++    expect(screen.getByTestId('report-page')).toBeTruthy(); // round 1 p2#3: the page is drawn, not an empty screen
 +  });
 +});
 +

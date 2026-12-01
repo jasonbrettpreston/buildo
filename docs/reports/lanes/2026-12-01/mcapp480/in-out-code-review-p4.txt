@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:be9bded073fe16e92e1cc98901a1dae03a911e2b54aedcb6715fb3c9224f17ad part 1 of 1 chunk 4 of 7
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3bf4cc78063767e7e5dcedfa8faafc62d69881d3391b2a22b1f0fb752aa8c4b7 part 1 of 1 chunk 4 of 7
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/SearchBinding.tsx","mobile/src/components/surfaces/SemiQuestionBinding.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/lotMap.ts","mobile/src/constants/parcelSearch.ts","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_parcel_search.json","mobile/src/generated/surfaces/mobile_parcel_semi_question.json","mobile/src/hooks/useParcelLookup.ts","mobile/src/lib/lotForm.ts","mobile/src/lib/parcelSearchMatch.ts","mobile/src/lib/semiQuestion.ts","mobile/src/store/authStore.ts","mobile/src/store/semiAnswersStore.ts"]
 
 
@@ -735,7 +735,7 @@ index 7af729a11ad345950bfe0d13c6c10ff684ac133d..378dd4942fbd5ebf686c5b1cd5d8cab6
  
  /**
 diff --git a/mobile/src/lib/lotForm.ts b/mobile/src/lib/lotForm.ts
-index c79b8c9d2e6c266a7ce514e9bf41b1b1616c71cf..38723d38f3cc9d3c8cb9e725342cf51b44f4952a 100644
+index c79b8c9d2e6c266a7ce514e9bf41b1b1616c71cf..9d05e2ea39515e2a3b776d2ed928fe9ffc2248f2 100644
 --- a/mobile/src/lib/lotForm.ts
 +++ b/mobile/src/lib/lotForm.ts
 @@ -5,7 +5,7 @@
@@ -747,7 +747,7 @@ index c79b8c9d2e6c266a7ce514e9bf41b1b1616c71cf..38723d38f3cc9d3c8cb9e725342cf51b
  // (P5.7); the effect is the semi calculation of 7.25 (task-209). "Not sure" writes nothing: the semi view is the
  // detected form, and the post-report "This isn't a semi" correction stays.
  import type { ConsumerParcelLookupResult, ParcelLotForm } from '@/lib/schemas';
-@@ -23,22 +23,41 @@ export const SEMI_ANSWERED = 'answered';
+@@ -23,22 +23,44 @@ export const SEMI_ANSWERED = 'answered';
  /** The report route param carrying lot_form_user_override. */
  export const OVERRIDE_PARAM = 'lotFormOverride';
  
@@ -758,7 +758,10 @@ index c79b8c9d2e6c266a7ce514e9bf41b1b1616c71cf..38723d38f3cc9d3c8cb9e725342cf51b
 +export const ADDR_MAX_CHARS = 120;
 +/** `&addr=<encoded>` (or `?addr=` as the first param) for a non-blank address, else nothing. */
 +export function addrParam(addr: string | null | undefined, first = false): string {
-+  const a = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);
++  const cut = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);
++  // round 1 p4#2: slice counts UTF-16 units; a lone high surrogate left by the cut would make encodeURIComponent throw, so it is dropped
++  const last = cut.charCodeAt(cut.length - 1);
++  const a = last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
 +  return a === '' ? '' : `${first ? '?' : '&'}${ADDR_PARAM}=${encodeURIComponent(a)}`;
 +}
 +
