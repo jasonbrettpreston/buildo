@@ -236,7 +236,7 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
     const wired = (s: string) => /^[ \t]*node scripts\/analysis\/rule-lists\.mjs page --check\b/m.test(s);
     expect(wired(hook)).toBe(true);
     expect(wired(hook.replace('rule-lists.mjs page --check', 'rule-lists.mjs page --write'))).toBe(false);
-    expect(wired(hook.replace(/^([ \t]*)node scripts\/analysis\/rule-lists/m, '$1# node scripts/analysis/rule-lists'))).toBe(false);
+    expect(wired(hook.replace(/^([ \t]*)(node scripts\/analysis\/rule-lists\.mjs page --check)/m, '$1# $2'))).toBe(false);
   });
   // task-469 (RR-0502, MORNING-DECISIONS.md:2613 "465 a"): the phone picture copies are exempt because emit-mobile-surfaces.mjs --check rebuilds each copy from its
   // sources and compares it byte for byte. Proven both ways on a tmp copy of what the generator reads (the same set as emitCopy, surface-conformance.logic.test.ts).
