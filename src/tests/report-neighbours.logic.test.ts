@@ -2,24 +2,33 @@
 //            decision text only: approved `approv|conditional|condition|modified`, refused `refus`); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
 //            FE-05 (server counts), FE-06 (a line with no stored source is left off).
 //
-// MF-110 (task-487, Phase A part A2a; plan folds F2, F6, F7, F8, F13, F15, F16): selectNeighbours over planted rows. Every rule is data planted here:
-// the families (Option 7's family and the houseplex secondary-suite exclusion are test data, pending operator Questions 1 and 3), the patterns as
-// S126 item 12 words them, reach_m per family, distance_m per row. Rulings: RR-0655 items 1 and 2, RR-0657. Test (e) is A2b and test (i) is A3.
+// MF-110 (task-487, Phase A parts A2a and A2b; plan folds F2, F6, F7, F8, F11, F13, F15, F16): selectNeighbours over planted rows and neighbourSettings
+// over planted setting rows. Every rule is data planted here: the families, the patterns, reach_m per family, distance_m per row. Rulings: RR-0655
+// items 1 and 2, RR-0657; the operator's answers of 2026-12-02: Option 7's family (RR-0685 Q1), the since date as a number and cards_max bounded
+// (RR-0686 Q2), the houseplex and secondary-suite families for the neighbours only (RR-0685 and RR-0686 Q3), Not Approved and Disapproved are refusals
+// (RR-0685 and RR-0686 Q4), up to 10 cards (RR-0685 and RR-0686 Q5). Test (i), the key names and bounds against the seed, lands in A3.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { selectNeighbours, type NeighbourFamily, type NeighbourFamilyResult, type NeighbourInput, type NeighbourRow, type NeighbourVariance } from '@/lib/report-projection/neighbours';
+import {
+  selectNeighbours, neighbourSettings, NEIGHBOUR_SETTING_KEYS, NEIGHBOUR_SETTING_BOUNDS,
+  type NeighbourFamily, type NeighbourFamilyResult, type NeighbourInput, type NeighbourRow, type NeighbourVariance, type NeighbourSettingRow,
+} from '@/lib/report-projection/neighbours';
 import { DECIDED_COA_PATTERN } from '@/lib/parcels/what-we-checked';
 
 const ROOT = path.resolve(__dirname, '../..');
-// S126 item 12, as worded (docs/specs/02-web-admin/126_maxbld_surface_standard.md:1196).
+// S126 item 12's approved pattern, as worded (docs/specs/02-web-admin/126_maxbld_surface_standard.md:1196).
 const APPROVED = 'approv|conditional|condition|modified';
-const REFUSED = 'refus';
+// RR-0686 Q4 ("Q4 approved"; RR-0685 Q4 "disapproved and refused are the same thing different from approved"): S126's refus, plus Disapproved and Not Approved.
+const REFUSED = 'refus|disapprov|not\\s+approv';
 
+// RR-0685 Q3 ("Houseplex is 3 or 4 Units ... the two 2 unit detached should be classified as a detached house iwth a secondary suite") and RR-0686 Q3
+// ("yes neighbors only"): houseplex is 3+ Unit - Detached (the classifier's 3 or 4 units; 5 or more is Multiple Unit Building); secondary_suite is
+// the secondary-suite tag OR 2 Unit - Detached. RR-0685 Q1 ("Q1 y"): Option 7 is the addition tag on a residential application, any project_type.
 const FAM = {
   detached: { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 },
-  houseplex: { id: 'houseplex', include: [{ field: 'structure_type', anyOf: ['2 Unit - Detached', '3+ Unit - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 1000 },
-  secondary_suite: { id: 'secondary_suite', include: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], exclude: [], reach_m: 400 },
+  houseplex: { id: 'houseplex', include: [{ field: 'structure_type', anyOf: ['3+ Unit - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 1000 },
+  secondary_suite: { id: 'secondary_suite', include: [], includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached'] }], exclude: [], reach_m: 400 },
   rear_suite: { id: 'rear_suite', include: [{ field: 'structure_type', anyOf: ['Laneway / Rear Yard Suite'] }], exclude: [], reach_m: 750 },
   renovation_expand: { id: 'renovation_expand', include: [{ field: 'scope_tags', anyOf: ['addition'] }, { field: 'coa_type_class', anyOf: ['residential'] }], exclude: [], reach_m: 400 },
 } satisfies Record<string, NeighbourFamily>;
@@ -45,7 +54,7 @@ function fam(res: ReturnType<typeof selectNeighbours>, id: string): NeighbourFam
   return r;
 }
 
-describe('MF-110 selectNeighbours (task-487 A2a)', () => {
+describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', () => {
   it('(a) three decided detached rows in reach: approved 2, refused 1, three cards newest first, the cards\' classes equal the counts (AC #1)', () => {
     const rows = [
       row({ decision: 'Approved', decision_date: '2024-03-01' }),
@@ -68,6 +77,10 @@ describe('MF-110 selectNeighbours (task-487 A2a)', () => {
     const ids = new Set(rows.map((x) => x.application_number));
     for (const c of r.cards) expect(ids.has(c.application_number)).toBe(true);
     expect(r.cards.map((c) => c.decision_date)).toEqual(['2025-07-01', '2025-06-01', '2025-05-01', '2025-04-01', '2025-03-01']);
+    // RR-0686 Q5 ("Q5 approved"): up to 10 cards; the summary keeps the full count.
+    const twelve = Array.from({ length: 12 }, (_, i) => row({ decision: i < 9 ? 'Approved' : 'Refused', decision_date: `2024-${String(i + 1).padStart(2, '0')}-01` }));
+    const r12 = fam(selectNeighbours(input(twelve, { cardsMax: 10 })), 'detached');
+    expect([r12.approved, r12.refused, r12.cards.length]).toEqual([9, 3, 10]);
   });
 
   it('(c) an undecided row (Deferred, null, Withdrawn) is neither counted nor carded (RR-0655 item 1)', () => {
@@ -132,25 +145,50 @@ describe('MF-110 selectNeighbours (task-487 A2a)', () => {
     expect(selectNeighbours(input(rows, { cardsMax: 0 })).detached).toEqual({ bad: ['cards_max'] });
   });
 
-  it('(k) a secondary-suite row with structure_type 2 Unit - Detached counts under secondary_suite only (F7)', () => {
-    const rows = [row({ structure_type: '2 Unit - Detached', scope_tags: ['secondary-suite'] })];
+  it('(k) a 2 Unit - Detached row, tagged secondary-suite or not, counts under secondary_suite only (F7; RR-0685 and RR-0686 Q3)', () => {
+    const rows = [row({ structure_type: '2 Unit - Detached', scope_tags: ['secondary-suite'] }), row({ structure_type: '2 Unit - Detached', scope_tags: null })];
     const res = selectNeighbours(input(rows));
-    expect(fam(res, 'secondary_suite').approved).toBe(1);
+    expect(fam(res, 'secondary_suite').approved).toBe(2);
     expect(fam(res, 'houseplex').approved).toBe(0);
     expect(fam(res, 'detached').approved).toBe(0);
   });
 
-  it('the patterns are data, matched case-insensitively, with no negation guard (F8: Not Approved classes approved until Question 4)', () => {
-    const rows = [row({ decision: 'APPROVED', decision_date: '2025-03-01' }), row({ decision: 'refused', decision_date: '2025-02-01' }), row({ decision: 'Not Approved', decision_date: '2025-01-01' }), row({ decision: 'Modified', decision_date: '2024-12-01' })];
-    const r = fam(selectNeighbours(input(rows)), 'detached');
-    expect([r.approved, r.refused]).toEqual([3, 1]);
-    const narrow = fam(selectNeighbours(input(rows, { approved: 'approv' })), 'detached');
-    expect([narrow.approved, narrow.refused]).toEqual([2, 1]);
+  it('Q3: houseplex is 3+ Unit - Detached (3 or 4 units) only; a Multiple Unit Building row is in no family; a tagged 3+ Unit row is a secondary suite', () => {
+    const rows = [row({ structure_type: '3+ Unit - Detached' }), row({ structure_type: 'Multiple Unit Building' }), row({ structure_type: '3+ Unit - Detached', scope_tags: ['secondary-suite'] })];
+    const res = selectNeighbours(input(rows));
+    expect(fam(res, 'houseplex').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
+    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([rows[2]?.application_number]);
+    for (const id of ['detached', 'rear_suite', 'renovation_expand']) expect(fam(res, id).approved + fam(res, id).refused).toBe(0);
   });
 
-  it('Option 7\'s family is planted data: an addition-tagged residential row counts, project_type alone does not (F6)', () => {
+  it('includeAny: with no includeAny every row passing include and exclude belongs; with one, at least one of its conditions must match', () => {
+    const rows = [row({ structure_type: 'SFD - Detached', scope_tags: ['garage'] }), row({ structure_type: 'SFD - Detached', scope_tags: ['basement'] })];
+    const any: NeighbourFamily = { id: 'any', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], includeAny: [{ field: 'scope_tags', anyOf: ['garage'] }], exclude: [], reach_m: 400 };
+    const none: NeighbourFamily = { ...any, id: 'none', includeAny: [] };
+    const res = selectNeighbours(input(rows, { families: [any, none] }));
+    expect(fam(res, 'any').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
+    expect(fam(res, 'none').cards).toHaveLength(2);
+  });
+
+  it('Q4: the exact strings in mixed letter case: Not Approved, Disapproved and Refused class refused; Approved and Approved with Conditions class approved (RR-0686)', () => {
+    const decisions = ['not APPROVED', 'Not Approved', 'DisApproved', 'disapproved', 'REFUSED', 'Refused', 'approved', 'APPROVED', 'Approved With CONDITIONS', 'approved with conditions'];
+    const want = ['refused', 'refused', 'refused', 'refused', 'refused', 'refused', 'approved', 'approved', 'approved', 'approved'];
+    const rows = decisions.map((d, i) => row({ decision: d, decision_date: `2025-01-${String(20 - i).padStart(2, '0')}` }));
+    const r = fam(selectNeighbours(input(rows, { cardsMax: 10 })), 'detached');
+    expect(r.cards.map((c) => c.decision_class)).toEqual(want);
+    expect([r.approved, r.refused]).toEqual([4, 6]);
+    // The refused pattern is tested before the approved one: Not Approved and Disapproved also match the approved pattern.
+    for (const d of decisions.slice(0, 4)) expect(new RegExp(APPROVED, 'i').test(d), d).toBe(true);
+    // The patterns stay data: S126's bare refus would class them approved.
+    const bare = fam(selectNeighbours(input(rows, { cardsMax: 10, refused: 'refus' })), 'detached');
+    expect([bare.approved, bare.refused]).toEqual([8, 2]);
+  });
+
+  it('Option 7\'s family (RR-0685 Q1): an addition-tagged residential row counts, mixed project types included; project_type alone does not (F6)', () => {
     const rows = [row({ structure_type: null, scope_tags: ['addition'], coa_type_class: 'residential' }), row({ structure_type: null, scope_tags: [], project_type: 'Addition' }), row({ structure_type: null, scope_tags: ['addition'], coa_type_class: 'commercial' })];
     expect(fam(selectNeighbours(input(rows)), 'renovation_expand').approved).toBe(1);
+    const mixed = [row({ structure_type: null, scope_tags: ['addition', 'demolition'], project_type: 'Mixed', coa_type_class: 'residential' })];
+    expect(fam(selectNeighbours(input(mixed)), 'renovation_expand').approved).toBe(1);
     const alt = selectNeighbours(input(rows, { families: [{ id: 'renovation_expand', include: [{ field: 'project_type', anyOf: ['Addition'] }], exclude: [], reach_m: 400 }] }));
     expect(fam(alt, 'renovation_expand').approved).toBe(1);
   });
@@ -159,6 +197,50 @@ describe('MF-110 selectNeighbours (task-487 A2a)', () => {
     const rows = [row({ decision_date: '2020-01-01' }), row({ decision_date: '2024-06-30' }), row({ decision_date: '2024-07-01' }), row({ decision_date: null })];
     expect(fam(selectNeighbours(input(rows, { since: '2024-07-01' })), 'detached').approved).toBe(1);
     expect(fam(selectNeighbours(input(rows)), 'detached').approved).toBe(4);
+  });
+
+  it('(e) neighbourSettings: a missing setting, a reach outside 50 to 3,000, a since date that is not a real date or is after today, a cards_max outside 1 to 10, or no centroid each give bad naming the reason; no throw', () => {
+    const K = NEIGHBOUR_SETTING_KEYS;
+    const good: Record<string, number | string | null> = {
+      [K.reachDetached]: 400, [K.reachSecondarySuite]: '400', [K.reachRearSuite]: 750, [K.reachHouseplex]: 1000, [K.reachRenovationExpand]: 400, [K.sinceDate]: 0, [K.cardsMax]: 10,
+    };
+    const rows = (o: Record<string, number | string | null | undefined> = {}): NeighbourSettingRow[] =>
+      Object.entries({ ...good, ...o }).filter(([, v]) => v !== undefined).map(([variable_key, variable_value]) => ({ variable_key, variable_value: variable_value as number | string | null }));
+    const ctx = { today: '2026-12-02', centroid: { lat: 43.65, lng: -79.38 } };
+    expect(neighbourSettings(rows(), ctx)).toEqual({ reach: { detached: 400, secondary_suite: 400, rear_suite: 750, houseplex: 1000, renovation_expand: 400 }, since: null, cardsMax: 10 });
+    expect(neighbourSettings(rows({ [K.sinceDate]: 20240701, [K.cardsMax]: 1, [K.reachDetached]: 50, [K.reachHouseplex]: 3000 }), ctx)).toMatchObject({ since: '2024-07-01', cardsMax: 1, reach: { detached: 50, houseplex: 3000 } });
+    expect(neighbourSettings(rows({ [K.sinceDate]: 20261202 }), ctx)).toMatchObject({ since: '2026-12-02' });
+    const bad = (o: Record<string, number | string | null | undefined>, c: typeof ctx | { today: string; centroid: null } = ctx): string[] => {
+      const r = neighbourSettings(rows(o), c);
+      return 'bad' in r ? r.bad : [];
+    };
+    expect(bad({ [K.reachRearSuite]: undefined })).toEqual([`${K.reachRearSuite}:missing`]);
+    expect(bad({ [K.reachDetached]: 49 })).toEqual([`${K.reachDetached}:out_of_bounds`]);
+    expect(bad({ [K.reachHouseplex]: 3001 })).toEqual([`${K.reachHouseplex}:out_of_bounds`]);
+    expect(bad({ [K.reachSecondarySuite]: 400.5 })).toEqual([`${K.reachSecondarySuite}:not_whole`]);
+    expect(bad({ [K.reachRenovationExpand]: null })).toEqual([`${K.reachRenovationExpand}:not_whole`]);
+    expect(bad({ [K.reachDetached]: 'abc' })).toEqual([`${K.reachDetached}:not_whole`]);
+    expect(bad({ [K.sinceDate]: 20230229 })).toEqual([`${K.sinceDate}:not_a_date`]);
+    expect(bad({ [K.sinceDate]: 2024071 })).toEqual([`${K.sinceDate}:not_a_date`]);
+    expect(bad({ [K.sinceDate]: 20241301 })).toEqual([`${K.sinceDate}:not_a_date`]);
+    expect(bad({ [K.sinceDate]: 20261203 })).toEqual([`${K.sinceDate}:after_today`]);
+    expect(bad({ [K.sinceDate]: 100000000 })).toEqual([`${K.sinceDate}:out_of_bounds`]);
+    expect(bad({ [K.cardsMax]: 0 })).toEqual([`${K.cardsMax}:out_of_bounds`]);
+    expect(bad({ [K.cardsMax]: 11 })).toEqual([`${K.cardsMax}:out_of_bounds`]);
+    expect(bad({}, { today: '2026-12-02', centroid: null })).toEqual(['centroid:missing']);
+    expect(bad({}, { today: '2026-12-02', centroid: { lat: Number.NaN, lng: -79.38 } })).toEqual(['centroid:missing']);
+    expect(bad({}, { today: '2026-02-30', centroid: ctx.centroid })).toEqual(['today:not_a_date']);
+    expect(bad({ [K.cardsMax]: 11, [K.reachDetached]: undefined })).toEqual([`${K.reachDetached}:missing`, `${K.cardsMax}:out_of_bounds`]);
+    expect(() => neighbourSettings([], { today: 'x', centroid: null })).not.toThrow();
+  });
+
+  it('F11: the bounds are exported constants (reach 50 to 3,000 m; since 0 or YYYYMMDD up to 99991231; cards_max 1 to 10, RR-0686 Q5)', () => {
+    const K = NEIGHBOUR_SETTING_KEYS;
+    expect(Object.values(K)).toHaveLength(7);
+    for (const k of [K.reachDetached, K.reachSecondarySuite, K.reachRearSuite, K.reachHouseplex, K.reachRenovationExpand]) expect(NEIGHBOUR_SETTING_BOUNDS[k]).toEqual({ min: 50, max: 3000 });
+    expect(NEIGHBOUR_SETTING_BOUNDS[K.sinceDate]).toEqual({ min: 0, max: 99991231 });
+    expect(NEIGHBOUR_SETTING_BOUNDS[K.cardsMax]).toEqual({ min: 1, max: 10 });
+    expect(Object.keys(NEIGHBOUR_SETTING_BOUNDS).sort()).toEqual(Object.values(K).sort());
   });
 
   it('F15: S126 item 12\'s decided set (approved or refused) is a superset of the report\'s decided pattern, and its approved pattern covers approv', () => {

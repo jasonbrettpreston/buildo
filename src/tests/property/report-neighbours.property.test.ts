@@ -1,14 +1,15 @@
 // SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md items 9 and 12 (the summary and the cards use the same per-scenario set;
 //            decided keyed on the decision text); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (server counts).
 //
-// MF-110 (task-487, Phase A part A2a): over random planted rows, approved + refused = the decided kept rows; the cards are a subset of the rows; the
+// MF-110 (task-487, Phase A part A2a; A2b: the refused pattern of RR-0686 Q4): over random planted rows, approved + refused = the decided kept rows; the cards are a subset of the rows; the
 // card count is min(kept rows, cardsMax); the cards are newest first; no application_number appears twice. Rules are planted data (S126 item 12 patterns).
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { selectNeighbours, type NeighbourFamily, type NeighbourRow } from '@/lib/report-projection/neighbours';
 
 const APPROVED = 'approv|conditional|condition|modified';
-const REFUSED = 'refus';
+// RR-0686 Q4 ("Q4 approved"; RR-0685 Q4): a decision reading Not Approved or Disapproved is a refusal; the refused pattern is tested first.
+const REFUSED = 'refus|disapprov|not\\s+approv';
 const FAMILY: NeighbourFamily = { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 };
 
 const dateArb = fc.option(fc.integer({ min: 0, max: 3650 }).map((d) => new Date(Date.UTC(2016, 0, 1) + d * 86_400_000).toISOString().slice(0, 10)), { nil: null });
@@ -16,7 +17,7 @@ const rowArb: fc.Arbitrary<NeighbourRow> = fc.record({
   application_number: fc.integer({ min: 1, max: 40 }).map((i) => `A${i}`),
   address: fc.constant('1 Planted St'),
   description: fc.constant(null),
-  decision: fc.constantFrom('Approved', 'Approved with conditions', 'Refused', 'Deferred', 'Withdrawn', null, 'Modified'),
+  decision: fc.constantFrom('Approved', 'Approved with conditions', 'Refused', 'Deferred', 'Withdrawn', null, 'Modified', 'Not Approved', 'Disapproved'),
   decision_date: dateArb,
   hearing_date: dateArb,
   structure_type: fc.constantFrom('SFD - Detached', '2 Unit - Detached', null),

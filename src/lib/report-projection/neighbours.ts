@@ -2,13 +2,16 @@
 //            cards use the same per-scenario set; "Decided" is keyed on the classified decision text only, never on decision_date);
 //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (counts are server counts), FE-06 (a line with no stored source is left off).
 //
-// MF-110 (task-487, Phase A part A2a) · the pure neighbour selection of McReport card 4. It reads no database, formats nothing and holds no policy
-// literal: every rule comes in as data (the families with their filters and reach_m, the approved and refused patterns exactly as S126 item 12 words
-// them, the since date, cardsMax and the subject lot's id), and each row carries its own distance_m. Rulings: decided applications only (RR-0655 item 1);
-// the variance asked and allowed line only when a notice variance is stored (RR-0655 item 2); the floor area only from a linked City permit (RR-0657).
-// The patterns are matched case-insensitively with no negation guard of its own (plan fold F8, pending operator Question 4). The report's citywide count
-// uses a different, narrower definition of decided (src/lib/parcels/what-we-checked.ts DECIDED_COA_PATTERN), which this module does not import (F15).
-// It imports nothing and writes nothing (the report-projection fence, customer-report-read.logic.test.ts T6).
+// MF-110 (task-487, Phase A parts A2a and A2b) · the pure neighbour selection of McReport card 4. It reads no database, formats nothing and holds no
+// policy literal: every rule comes in as data (the families with their filters and reach_m, the approved and refused patterns, the since date,
+// cardsMax and the subject lot's id), and each row carries its own distance_m. Rulings: decided applications only (RR-0655 item 1); the variance
+// asked and allowed line only when a notice variance is stored (RR-0655 item 2); the floor area only from a linked City permit (RR-0657).
+// The patterns are matched case-insensitively and the refused pattern is tested first, so a refused pattern that names Not Approved and Disapproved
+// classes them refused (RR-0686 Q4, "Q4 approved"); the module adds no negation guard of its own (F8). A family may hold includeAny (at least one
+// condition matches), so an OR across fields stays data (RR-0685 and RR-0686 Q3: the secondary-suite family is the tag OR 2 Unit - Detached).
+// The report's citywide count uses a different, narrower definition of decided (src/lib/parcels/what-we-checked.ts DECIDED_COA_PATTERN), which this
+// module does not import (F15). It imports nothing and writes nothing (the report-projection fence, customer-report-read.logic.test.ts T6).
+// A2b: the seven setting key names, their bounds (F11, mirroring the seed rows that migration 338 inserts) and neighbourSettings, the bounds check.
 
 /** One coa_applications row as the neighbours read hands it over, with the distance from the subject lot's centroid and its linked evidence. */
 export interface NeighbourRow {
@@ -48,8 +51,9 @@ export interface NeighbourPermit { permit_num: string; residential_sqm: number |
 export type NeighbourFilterField = 'structure_type' | 'scope_tags' | 'project_type' | 'coa_type_class';
 export interface NeighbourCondition { field: NeighbourFilterField; anyOf: string[] }
 
-/** One family (data): a row belongs when every `include` condition matches and no `exclude` condition does; reach_m is the family's setting. */
-export interface NeighbourFamily { id: string; include: NeighbourCondition[]; exclude: NeighbourCondition[]; reach_m: number | null | undefined }
+/** One family (data): a row belongs when every `include` condition matches, at least one `includeAny` condition matches (when it holds any) and
+ *  no `exclude` condition does; reach_m is the family's setting. */
+export interface NeighbourFamily { id: string; include: NeighbourCondition[]; includeAny?: NeighbourCondition[]; exclude: NeighbourCondition[]; reach_m: number | null | undefined }
 
 export interface NeighbourInput {
   rows: NeighbourRow[];
@@ -93,7 +97,8 @@ function matches(row: NeighbourRow, c: NeighbourCondition): boolean {
 }
 
 function inFamily(row: NeighbourRow, f: NeighbourFamily): boolean {
-  return f.include.every((c) => matches(row, c)) && !f.exclude.some((c) => matches(row, c));
+  const any = f.includeAny ?? [];
+  return f.include.every((c) => matches(row, c)) && (any.length === 0 || any.some((c) => matches(row, c))) && !f.exclude.some((c) => matches(row, c));
 }
 
 /** Newest decision_date first, then newest hearing_date, then application_number; nulls last. For ordering only, never to decide a row. */
@@ -178,4 +183,93 @@ export function selectNeighbours(input: NeighbourInput): NeighbourResult {
     };
   }
   return out;
+}
+
+/** The seven settings of the neighbours (scripts/seeds/logic_variables.json, admin group "MaxBLD Report"; inserted by migration 338). */
+export const NEIGHBOUR_SETTING_KEYS = {
+  reachDetached: 'nearby_coa_reach_m_detached',
+  reachSecondarySuite: 'nearby_coa_reach_m_secondary_suite',
+  reachRearSuite: 'nearby_coa_reach_m_rear_suite',
+  reachHouseplex: 'nearby_coa_reach_m_houseplex',
+  reachRenovationExpand: 'nearby_coa_reach_m_renovation_expand',
+  sinceDate: 'nearby_coa_since_date',
+  cardsMax: 'nearby_coa_cards_max',
+} as const;
+
+/** Each family id and the key of its reach, in the order the bad list names them. */
+export const NEIGHBOUR_REACH_KEYS: Record<string, string> = {
+  detached: NEIGHBOUR_SETTING_KEYS.reachDetached,
+  secondary_suite: NEIGHBOUR_SETTING_KEYS.reachSecondarySuite,
+  rear_suite: NEIGHBOUR_SETTING_KEYS.reachRearSuite,
+  houseplex: NEIGHBOUR_SETTING_KEYS.reachHouseplex,
+  renovation_expand: NEIGHBOUR_SETTING_KEYS.reachRenovationExpand,
+};
+
+/** Mirrors scripts/seeds/logic_variables.json min/max for the seven keys (pinned equal by report-neighbours.logic.test.ts test (i); F11, the
+ *  REPORT_CHECK_BOUNDS form). The since date is a number written YYYYMMDD, 0 = all years (RR-0686 Q2); cards_max 1 to 10 (RR-0686 Q5). */
+export const NEIGHBOUR_SETTING_BOUNDS: Record<string, { min: number; max: number }> = {
+  nearby_coa_reach_m_detached: { min: 50, max: 3000 },
+  nearby_coa_reach_m_secondary_suite: { min: 50, max: 3000 },
+  nearby_coa_reach_m_rear_suite: { min: 50, max: 3000 },
+  nearby_coa_reach_m_houseplex: { min: 50, max: 3000 },
+  nearby_coa_reach_m_renovation_expand: { min: 50, max: 3000 },
+  nearby_coa_since_date: { min: 0, max: 99991231 },
+  nearby_coa_cards_max: { min: 1, max: 10 },
+};
+
+/** One logic_variables row as read (variable_value is numeric; the driver may hand it over as text). */
+export interface NeighbourSettingRow { variable_key: string; variable_value: string | number | null }
+export interface NeighbourCentroid { lat: number | null; lng: number | null }
+export interface NeighbourSettings { reach: Record<string, number>; since: string | null; cardsMax: number }
+
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** The ISO date (YYYY-MM-DD) of a whole number written YYYYMMDD when it names a real calendar day, else null. */
+function isoOfNumber(n: number): string | null {
+  if (n < 10000101 || n > 99991231) return null;
+  const y = Math.floor(n / 10000);
+  const m = Math.floor(n / 100) % 100;
+  const d = n % 100;
+  const t = new Date(Date.UTC(y, m - 1, d));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return null;
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
+
+/** True when s is an ISO date (YYYY-MM-DD) naming a real calendar day. */
+function isIsoDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  return isoOfNumber(Number(s.replace(/-/g, ''))) === s;
+}
+
+/**
+ * The bounds check of the seven settings before the neighbours read: each reach a whole number of metres within its bounds, the since date 0 (all
+ * years) or a real YYYYMMDD date not after `today` (ISO), cards_max within its bounds, and a finite centroid for the subject lot. A missing or bad
+ * value is reported back as `key:reason` (missing, not_whole, out_of_bounds, not_a_date, after_today; centroid:missing; today:not_a_date), never thrown.
+ */
+export function neighbourSettings(rows: NeighbourSettingRow[], ctx: { today: string; centroid: NeighbourCentroid | null }): NeighbourSettings | { bad: string[] } {
+  const byKey = new Map(rows.map((r) => [r.variable_key, r.variable_value === null ? Number.NaN : Number(r.variable_value)]));
+  const bad: string[] = [];
+  const read = (k: string): number => {
+    const v = byKey.get(k);
+    const b = NEIGHBOUR_SETTING_BOUNDS[k];
+    if (v === undefined) { bad.push(`${k}:missing`); return Number.NaN; }
+    if (!Number.isInteger(v)) { bad.push(`${k}:not_whole`); return Number.NaN; }
+    if (!b || v < b.min || v > b.max) { bad.push(`${k}:out_of_bounds`); return Number.NaN; }
+    return v;
+  };
+  const reach: Record<string, number> = {};
+  for (const [id, k] of Object.entries(NEIGHBOUR_REACH_KEYS)) reach[id] = read(k);
+  const todayOk = isIsoDate(ctx.today);
+  const sinceNum = read(NEIGHBOUR_SETTING_KEYS.sinceDate);
+  let since: string | null = null;
+  if (Number.isInteger(sinceNum) && sinceNum !== 0) {
+    since = isoOfNumber(sinceNum);
+    if (since === null) bad.push(`${NEIGHBOUR_SETTING_KEYS.sinceDate}:not_a_date`);
+    else if (todayOk && since > ctx.today) bad.push(`${NEIGHBOUR_SETTING_KEYS.sinceDate}:after_today`);
+  }
+  const cardsMax = read(NEIGHBOUR_SETTING_KEYS.cardsMax);
+  const c = ctx.centroid;
+  if (c === null || c.lat === null || c.lng === null || !Number.isFinite(c.lat) || !Number.isFinite(c.lng)) bad.push('centroid:missing');
+  if (!todayOk) bad.push('today:not_a_date');
+  return bad.length ? { bad } : { reach, since, cardsMax };
 }
