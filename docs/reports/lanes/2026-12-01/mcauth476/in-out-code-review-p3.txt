@@ -1,0 +1,1223 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ce1d8545feb270bb957bc5a55cda1fad61d0789000f3675d81f3dcae7e639cec part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/lib/confirmEmail.ts","mobile/src/lib/supabaseErrors.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx","src/app/(maxbld)/parcel-tool/login/page.tsx","src/app/(maxbld)/parcel-tool/reset-password/page.tsx","src/app/(maxbld)/parcel-tool/signup/page.tsx","src/app/auth/callback/route.ts","src/components/auth/LoginForm.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/maxbld-recovery.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-auth.ts","src/tests/LoginForm.ui.test.tsx","src/tests/contracts.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-resend.infra.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/lib/confirmEmail.ts b/mobile/src/lib/confirmEmail.ts
+index 8b947527399016099fd3ab69f4e757ecf4fadb09..cdfa54f38eafc324fda3964b451fec0fb414a152 100644
+--- a/mobile/src/lib/confirmEmail.ts
++++ b/mobile/src/lib/confirmEmail.ts
+@@ -24,6 +24,13 @@
+ import * as Sentry from '@sentry/react-native';
+ import { supabase } from '@/lib/supabase';
+ import { mapSupabaseError } from '@/lib/supabaseErrors';
++import { CONTRACTS } from '@/constants/contracts';
++
++/** The confirm deep link every confirm email opens (sign-up and Resend; the redirect allow-list holds it, supabase/config.toml). */
++export const EMAIL_CONFIRM_REDIRECT = 'maxbld://auth/confirm';
++
++/** task-476 (RR-0661 Q8): the seconds Resend is held after each send, the one shared setting (docs/specs/_contracts.json auth). */
++export const RESEND_WAIT_S = CONTRACTS.auth.email_resend_wait_sec;
+ 
+ export type ConfirmFailureReason = 'same-device' | 'invalid';
+ 
+@@ -110,16 +117,32 @@ export interface ResendResult {
+   message: string;
+ }
+ 
++/** The spam line shown after every send (RR-0661 Q3; the web signup.sent.spam words). */
++const SENT_LINE = 'Not there? Check your spam folder.';
++
+ /**
+  * "Resend confirmation email" action for the sign-up post-submit state
+  * ([verify-pass fold]: mitigates mail-provider security scanners prefetching
+  * and consuming the one-time PKCE code before the user's real tap).
++ *
++ * task-476 (MF-105; PLAN-476-v1 folds 9 and 12; dated 2026-12-01): the resend now carries the confirm deep link (without it a resent link
++ * landed on the project Site URL), and every GoTrue answer for an address (any 4xx, the 429 rate limit among them) reads ok with the spam
++ * line, as the web does, so nothing is enumerated; a rate limit is reported with tags only. A transport failure, a 5xx or a throw keeps the
++ * mapped text and ok false. The old words ("Confirmation email sent — check your inbox.", "Too many attempts…" for a rate limit) were never
++ * ruled (f1473bc95).
+  */
+ export async function resendSignupConfirmation(email: string): Promise<ResendResult> {
+   try {
+-    const { error } = await supabase.auth.resend({ type: 'signup', email });
+-    if (error) throw error;
+-    return { ok: true, message: 'Confirmation email sent — check your inbox.' };
++    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: EMAIL_CONFIRM_REDIRECT } });
++    if (!error) return { ok: true, message: SENT_LINE };
++    const status = (error as { status?: unknown }).status;
++    if (typeof status === 'number' && status >= 400 && status < 500) {
++      Sentry.captureException(error instanceof Error ? error : new Error(String(error)), {
++        tags: { layer: 'auth', op: 'resendSignupConfirmation', outcome: status === 429 ? 'rate-limited' : 'refused' },
++      });
++      return { ok: true, message: SENT_LINE };
++    }
++    throw error;
+   } catch (err) {
+     // Code/message only — never a session/token object (none exists here).
+     Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
+diff --git a/mobile/src/lib/supabaseErrors.ts b/mobile/src/lib/supabaseErrors.ts
+index c673c1eeebe7558c7bf71870e2279bccbf4e0a1f..9ad93c93c10fb32d9da09dbbca53e15c01defe6f 100644
+--- a/mobile/src/lib/supabaseErrors.ts
++++ b/mobile/src/lib/supabaseErrors.ts
+@@ -15,6 +15,10 @@ export function mapSupabaseError(code: string | undefined): string {
+   switch (code) {
+     case 'invalid_credentials':
+       return 'Wrong email or password. Try again or reset your password.';
++    // task-476 (MF-105; Small Pages v8 login.html state 4; the web login.unconfirmed words): GoTrue answers this only for the right password
++    // (the local-stack probe, PROBE-RESULTS.md, RR-0664), so it names no account to a stranger. Before task-476 it fell to the generic line.
++    case 'email_not_confirmed':
++      return 'Confirm your email first.';
+     case 'user_not_found':
+       return 'No account found with that email.';
+     case 'email_exists':
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4feccf0b4a35c19ed70a7232b1e231930b74be1a
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json
+@@ -0,0 +1,114 @@
++{
++ "$comment": "Pre-registration, task MF-105 (sign-in email states, web and phone: the Resend link, \"Confirm your email first.\", \"Email confirmed\", \"Link expired\" and \"Password saved\", the named later card of RR-0548 Q2 B; task-476; lane mcauth476), prereg 1, committed alone and first with the MF-105 queue row and the panel record, before the work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is copied from prereg-MF-104-1.json, the newest prereg on this branch (equal to prereg-MF-103-1.json). rules[] holds RULED register rows only (Spec 135): FE-18 (every displayed field binds to a source; the new words come from web_login.content.json), FE-31 (existing components and bindings), FE-36 (navigation is a route; the sent, done and expired outcomes kept as local state are a recorded deviation, plan fold 18), FE-54 (a visible state for every failure: every expired or failed link gets a drawn page), FE-61 (every MaxBLD web page is Daylight), FE-62 (the closed web icon list; the warning triangle joins it, RR-0661 O1). The operator rulings the plan rests on are listed in rulings (PLAN-476-v1 section 1, the round 1 folds and the RR-0662 block); the expected test names are listed in expected_tests (plan section 5 and folds 11 to 13). In-file round 221 (claimed in ~/Buildo-scratch/ids/round-221).",
++ "schema": "coa-round-prereg-v1",
++ "round": 221,
++ "task": "MF-105",
++ "rules": [
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-54",
++  "FE-61",
++  "FE-62"
++ ],
++ "rulings": [
++  "RR-0546 (MD:2824 \"Every web or app page is in Dayligtht - no confusion\")",
++  "RR-0548 Q2 B (MD:2835 \"Q1b Q2B Q3A\"; Q2 B: \"the rest go to a named later card\", MD:2837)",
++  "RR-0557 (MD:2880 \"A - aligned with web\"; MD:2883 \"aligned with web and phone\")",
++  "RR-0558 (MD:2887 \"2. There are no dark pages - stop creating them - there is only daylight  1. Fine but let's try to limit scope creep in the future - we just want to get this working first\")",
++  "RR-0582 (MD:3006 \"They should follow or be exactly the same are the MAxBLD Small Pages\")",
++  "RR-0661 (MD:3376 \"All recommendations are approved for these\")",
++  "RR-0662 (MD:3385 \"1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved\")"
++ ],
++ "plan_ref": "backlog task-476 Implementation Plan (PLAN-476-v1 with the READ FIRST list, the Operator ruling RR-0662 block and the Round 1 folds, which win where they differ); docs/reports/reviews/task-476/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/maxbld-auth.logic.test.ts",
++  "src/tests/safe-redirect.logic.test.ts",
++  "src/tests/contracts.infra.test.ts",
++  "src/tests/maxbld-resend.infra.test.ts (new)",
++  "src/tests/LoginForm.ui.test.tsx",
++  "src/tests/surfaces/static-web-binding.ui.test.tsx",
++  "src/tests/surfaces/web-landing.ui.test.tsx",
++  "mobile/__tests__/useAuth.test.ts",
++  "mobile/__tests__/confirmEmail.test.ts",
++  "mobile/__tests__/authGate.test.ts",
++  "mobile/__tests__/signIn.behaviour.test.tsx",
++  "mobile/__tests__/signUp.behaviour.test.tsx",
++  "mobile/__tests__/confirmScreen.behaviour.test.tsx (new)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json b/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+index f755ebc2c948c39bcf17dc2387c98ed5650e8ac0..a547fdf58d251644ab3ab01eb66180acaac76866 100644
+--- a/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
++++ b/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0548, operator, verbatim: \"Q1b Q2B Q3A\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835), read as Q2 B: Show on passwords, the hint line, the busy label; prior text kept): Show password is now ruled and built (password.show, password.show.label, Small Pages v8 login.html:267), and the hint password.hint \"At least 6 characters.\" (create-account.html:268, reset-password.html:289) names the GoTrue minimum, which is supabase/config.toml minimum_password_length = 6: the one digit in this file, pinned to that setting by src/tests/maxbld-auth.logic.test.ts. The confirm hint reuses set.mismatch. Resend stays out (task-476). Dated 2026-11-30 (task-474 session 12 step 5b, RR-0582 \"must match Small Pages v8 exactly\"): field.email.placeholder \"you@example.com\" (login.html:266, create-account.html:267, reset-password.html:266), the one value with an @ (an example address, not a real one); the password boxes show their own label as the placeholder, as every frame draws it. Step 5c (RR-0582, RR-0586): field.name.placeholder \"Your name or team\" (create-account.html:266); the Create account terms box reuses the terms.agree.* and terms.required keys.",
++  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0548, operator, verbatim: \"Q1b Q2B Q3A\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835), read as Q2 B: Show on passwords, the hint line, the busy label; prior text kept): Show password is now ruled and built (password.show, password.show.label, Small Pages v8 login.html:267), and the hint password.hint \"At least 6 characters.\" (create-account.html:268, reset-password.html:289) names the GoTrue minimum, which is supabase/config.toml minimum_password_length = 6: the one digit in this file, pinned to that setting by src/tests/maxbld-auth.logic.test.ts. The confirm hint reuses set.mismatch. Resend stays out (task-476). Dated 2026-11-30 (task-474 session 12 step 5b, RR-0582 \"must match Small Pages v8 exactly\"): field.email.placeholder \"you@example.com\" (login.html:266, create-account.html:267, reset-password.html:266), the one value with an @ (an example address, not a real one); the password boxes show their own label as the placeholder, as every frame draws it. Step 5c (RR-0582, RR-0586): field.name.placeholder \"Your name or team\" (create-account.html:266); the Create account terms box reuses the terms.agree.* and terms.required keys. Dated 2026-12-01 (task-476, MF-105 · sign-in email states; RR-0661, operator, verbatim: \"All recommendations are approved for these\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376); RR-0662 item 2 (:3385); prior text kept): Resend is now ruled and built (resend.link \"Resend link\", the drawn label of login.html state 4, create-account.html state 3 and reset-password.html state 2); while sending it reads reset.busy and after a send signup.sent.spam shows (Q3). signup.sent.body is the mock wording on web and phone (Q2; create-account.html state 3), with {email} replaced by the typed address on screen; it read \"If the address can be used, we sent a link to confirm it. Open it on this device to finish.\" before this note. Email confirmed (create-account.html state 4): confirmed.title, confirmed.body, confirmed.continue. Link expired and Password saved reuse set.expired.* and set.done.*.",
+   "wordmark.max": "Max",
+   "wordmark.bld": "BLD",
+   "tagline": "Lot Intelligence",
+@@ -29,8 +29,12 @@
+   "signup.login.prompt": "Already have an account?",
+   "signup.login.link": "Log in",
+   "signup.sent.title": "Check your email",
+-  "signup.sent.body": "If the address can be used, we sent a link to confirm it. Open it on this device to finish.",
++  "signup.sent.body": "We sent a link to {email}. Open it on this device to finish.",
+   "signup.sent.spam": "Not there? Check your spam folder.",
++  "resend.link": "Resend link",
++  "confirmed.title": "Email confirmed",
++  "confirmed.body": "Your account is ready.",
++  "confirmed.continue": "Continue",
+   "reset.title": "Reset your password",
+   "reset.lead": "Enter your MaxBLD email. We’ll send a link to set a new password.",
+   "reset.submit": "Send reset link",
+diff --git a/src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx b/src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx
+index 9bce2a7c2beffbc21f786f2077eebd175019daf4..d391390738c423571d0f3f7aaf9f95eb7363f1ad 100644
+--- a/src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx
++++ b/src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx
+@@ -3,11 +3,13 @@
+ //            (navigation is a route: a completed sign-in moves by router.push after the action).
+ //
+ // MF-46 · the client mount of the MaxBLD sign-in routes: the shared LoginForm with its MaxBLD variant (content from maxbld-auth.ts).
++// task-476 (MF-105; dated 2026-12-01): the route state (initialAuthState) is passed on; the form is keyed by mode and state, so a move between
++// /reset-password?state=expired and /reset-password starts a fresh form.
+ import { useRouter } from 'next/navigation';
+ import { LoginForm, type LoginVariant } from '@/components/auth/LoginForm';
+-import { AUTH_TEXT } from '@/lib/surfaces/maxbld-auth';
++import { AUTH_TEXT, type AuthInitial } from '@/lib/surfaces/maxbld-auth';
+ 
+-export function MaxbldAuthClient({ mode, afterSignIn }: { mode: LoginVariant['mode']; afterSignIn: string }) {
++export function MaxbldAuthClient({ mode, afterSignIn, initial }: { mode: LoginVariant['mode']; afterSignIn: string; initial?: AuthInitial | undefined }) {
+   const router = useRouter();
+-  return <LoginForm variant={{ mode, text: AUTH_TEXT, afterSignIn }} onSuccess={() => router.push(afterSignIn)} />;
++  return <LoginForm key={`${mode}:${initial ?? ''}`} variant={{ mode, text: AUTH_TEXT, afterSignIn, initial }} onSuccess={() => router.push(afterSignIn)} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/login/page.tsx b/src/app/(maxbld)/parcel-tool/login/page.tsx
+index fe504e9b6dccbcd5d849dc574d7ced0f5a48437a..b7384ae36943965b6d8c5a82c940c16907827237 100644
+--- a/src/app/(maxbld)/parcel-tool/login/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/login/page.tsx
+@@ -2,11 +2,13 @@
+ //
+ // MF-46 · maxbld.ca /login (host table row; the visitor never sees this internal path). The shared sign-in screen, MaxBLD variant, mode "login".
+ import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
++import { initialAuthState } from '@/lib/surfaces/maxbld-auth';
+ import { MaxbldAuthClient } from '../MaxbldAuthClient';
+ 
+ export const dynamic = 'force-dynamic';
+ 
+ export default async function MaxbldAuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+-  const { redirect } = await searchParams;
+-  return <MaxbldAuthClient mode="login" afterSignIn={maxbldAfterSignIn(redirect)} />;
++  const { redirect, state } = await searchParams;
++  // task-476: /login?state=unconfirmed opens with the "Confirm your email first." banner (Send a new link on Link expired, RR-0661 Q1).
++  return <MaxbldAuthClient mode="login" afterSignIn={maxbldAfterSignIn(redirect)} initial={initialAuthState('login', state, false)} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/reset-password/page.tsx b/src/app/(maxbld)/parcel-tool/reset-password/page.tsx
+index 194f35c11ba198b616941939a44b9ed7938c9bd6..8dc3612e76f1571642f23a238f0a315124699184 100644
+--- a/src/app/(maxbld)/parcel-tool/reset-password/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/reset-password/page.tsx
+@@ -2,11 +2,13 @@
+ //
+ // MF-46 · maxbld.ca /reset-password (host table row; the visitor never sees this internal path). The shared sign-in screen, MaxBLD variant, mode "reset".
+ import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
++import { initialAuthState } from '@/lib/surfaces/maxbld-auth';
+ import { MaxbldAuthClient } from '../MaxbldAuthClient';
+ 
+ export const dynamic = 'force-dynamic';
+ 
+ export default async function MaxbldAuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+-  const { redirect } = await searchParams;
+-  return <MaxbldAuthClient mode="reset" afterSignIn={maxbldAfterSignIn(redirect)} />;
++  const { redirect, state } = await searchParams;
++  // task-476: /reset-password?state=expired is Link expired for a reset link (the callback's exact-target branch).
++  return <MaxbldAuthClient mode="reset" afterSignIn={maxbldAfterSignIn(redirect)} initial={initialAuthState('reset', state, false)} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/signup/page.tsx b/src/app/(maxbld)/parcel-tool/signup/page.tsx
+index d11380e76c5a70708730e64174e5897c2dd32f13..803e972ac888c941f70bb615673e70c3c7f9b380 100644
+--- a/src/app/(maxbld)/parcel-tool/signup/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/signup/page.tsx
+@@ -2,11 +2,28 @@
+ //
+ // MF-46 · maxbld.ca /signup (host table row; the visitor never sees this internal path). The shared sign-in screen, MaxBLD variant, mode "signup".
+ import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
++import { initialAuthState } from '@/lib/surfaces/maxbld-auth';
++import { createClient } from '@/lib/supabase/server';
++import { logError } from '@/lib/logger';
+ import { MaxbldAuthClient } from '../MaxbldAuthClient';
+ 
++/** task-476 (fold 16): Email confirmed is shown only with a session; the page reads it only for that state (getUser, revocation-checked). */
++async function signedIn(): Promise<boolean> {
++  try {
++    const supabase = await createClient();
++    const { data, error } = await supabase.auth.getUser();
++    return !error && data.user !== null;
++  } catch (err) {
++    logError('[maxbld/signup-page]', err, { stage: 'session' });
++    return false;
++  }
++}
++
+ export const dynamic = 'force-dynamic';
+ 
+ export default async function MaxbldAuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+-  const { redirect } = await searchParams;
+-  return <MaxbldAuthClient mode="signup" afterSignIn={maxbldAfterSignIn(redirect)} />;
++  const { redirect, state } = await searchParams;
++  // task-476: /signup?state=confirmed (the confirm link, with a session) is Email confirmed; /signup?state=expired is Link expired.
++  const initial = initialAuthState('signup', state, state === 'confirmed' && (await signedIn()));
++  return <MaxbldAuthClient mode="signup" afterSignIn={maxbldAfterSignIn(redirect)} initial={initial} />;
+ }
+diff --git a/src/app/auth/callback/route.ts b/src/app/auth/callback/route.ts
+index 8d389417de8f26b63ec1e9691a7f59278d7e1f17..49387f3aa3a26abc84d95a1905ece63f1d767ac3 100644
+--- a/src/app/auth/callback/route.ts
++++ b/src/app/auth/callback/route.ts
+@@ -22,6 +22,17 @@ import { createClient } from '@/lib/supabase/server';
+ import { logError } from '@/lib/logger';
+ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+ import { MAXBLD_HOST, normalizeHost } from '@/lib/auth/host-policy';
++import { expiredLinkTarget } from '@/lib/auth/maxbld-recovery';
++
++/**
++ * task-476 (MF-105; PLAN-476-v1 fold 11; dated 2026-12-01): true when the request carries an OAuth error (a Google failure), which keeps the
++ * login error page. The one GoTrue email-link error that does not count is error_code=otp_expired: the local-stack probe (task-476
++ * PROBE-RESULTS.md, RR-0664) showed an expired or superseded confirm link reaches this route with error=access_denied&error_code=otp_expired.
++ */
++function oauthError(params: URLSearchParams): boolean {
++  if (params.get('error_code') === 'otp_expired') return false;
++  return params.has('error') || params.has('error_description') || params.has('error_code');
++}
+ 
+ export async function GET(request: NextRequest) {
+   const { searchParams, origin } = request.nextUrl;
+@@ -46,5 +57,11 @@ export async function GET(request: NextRequest) {
+     }
+   }
+ 
++  // task-476: on maxbld.ca an email link that cannot sign in (no code, a failed exchange, or GoTrue's otp_expired) opens its drawn Link
++  // expired page, only on an exact link target; everything else keeps the login error page (Buildo unchanged).
++  if (maxbld && !oauthError(searchParams)) {
++    const expired = expiredLinkTarget(redirectTo);
++    if (expired !== null) return NextResponse.redirect(`${origin}${expired}`);
++  }
+   return NextResponse.redirect(`${origin}/login?error=oauth_callback_failed`);
+ }
+diff --git a/src/components/auth/LoginForm.tsx b/src/components/auth/LoginForm.tsx
+index 572b7639378f099b69d0f3a476d3841cbe477c5f..f028f65941d24cbf9dcb440a3a2b82d9d441142a 100644
+--- a/src/components/auth/LoginForm.tsx
++++ b/src/components/auth/LoginForm.tsx
+@@ -34,11 +34,23 @@
+ // MaxBLD actions (src/lib/supabase/maxbld-actions.ts). Without it the Buildo screen below renders exactly as before. The MaxBLD screen
+ // has one fixed mode per route (/login, /signup, /reset-password, /set-password): every move between them is a real link (Spec 126 §0b
+ // item 11), the order is email, password, Forgot password, Log in, then Google, and no persona or account type is shown or written.
+-import { useState } from 'react';
++//
++// task-476 (MF-105 · sign-in email states; PLAN-476-v1 commit 2 with folds 14 to 16, 18 and 19; RR-0661 Q1 to Q3; RR-0662 items 2 and b; dated
++// 2026-12-01; Small Pages v8 login.html state 4, create-account.html states 3 to 5, reset-password.html states 2, 4 and 5): the MaxBLD screen
++// draws the email states. An unconfirmed sign-in answer (or /login?state=unconfirmed) shows the banner with an inline Resend link instead of the
++// red line. Resend (the banner, Check your email, the reset Link sent) goes to the typed address only, reads Sending… while sending, is held
++// RESEND_WAIT_S seconds after every send with the spam line under it; a failed send shows the generic line and starts no hold. A route state
++// (variant.initial, read by initialAuthState) opens Email confirmed or Link expired; Password saved, Link expired and Check your email are drawn
++// with the ok-mark, the primary link and the text button. The sent, done and expired outcomes stay local state (a recorded deviation from
++// fe.36, fold 18); the new states are routes. The mock fills are report-no-fill and report-ok-fill (fold 19).
++import { useEffect, useRef, useState } from 'react';
++import type { ReactNode } from 'react';
+ import Link from 'next/link';
+ import { signInAction, signUpAction, mfaChallengeAction, mfaVerifyAction } from '@/lib/supabase/actions';
+-import { maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
+-import type { AuthKey, AuthText } from '@/lib/surfaces/maxbld-auth';
++import { maxbldResendAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
++import { CONFIRMED_CONTINUE_TARGET, RESEND_WAIT_S, type AuthInitial, type AuthKey, type AuthText } from '@/lib/surfaces/maxbld-auth';
++import { MAXBLD_POST_LOGIN } from '@/lib/auth/host-policy';
++import { StaticIcon } from '@/components/surfaces/web/staticIcons';
+ import { createClient } from '@/lib/supabase/browser';
+ import type { AccountType } from '@/lib/auth/types';
+ 
+@@ -48,6 +60,8 @@ export interface LoginVariant {
+   text: AuthText;
+   /** Where a completed sign-in goes (the terms step first, then the MaxBLD target). */
+   afterSignIn: string;
++  /** task-476: the drawn email state the route opens on (the `state` param through initialAuthState), else the form. */
++  initial?: AuthInitial | undefined;
+ }
+ 
+ interface LoginFormProps {
+@@ -134,6 +148,39 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+   const [outcome, setOutcome] = useState<'' | 'sent' | 'done' | 'expired'>('');
+   // task-474 step 5c (RR-0586, RR-0605 item 5): the Create account terms box; unticked, the button stays enabled and names the box.
+   const [agreed, setAgreed] = useState(false);
++  // task-476: the unconfirmed banner (from the sign-in answer) and the Resend state (sending, held after a send, sent once, failed).
++  const [unconfirmed, setUnconfirmed] = useState(false);
++  const [resendBusy, setResendBusy] = useState(false);
++  const [resendHeld, setResendHeld] = useState(false);
++  const [resendSent, setResendSent] = useState(false);
++  const [resendFailed, setResendFailed] = useState(false);
++  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
++  useEffect(() => () => {
++    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
++  }, []);
++
++  /** After every send: the spam line shows and Resend is held RESEND_WAIT_S seconds (label unchanged, no countdown digits). */
++  function afterSend() {
++    setResendSent(true);
++    setResendHeld(true);
++    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
++    holdTimer.current = setTimeout(() => setResendHeld(false), RESEND_WAIT_S * 1000);
++  }
++
++  async function handleResend() {
++    if (!variant || email.trim() === '' || resendBusy || resendHeld) return;
++    setResendBusy(true);
++    setResendFailed(false);
++    try {
++      const result = variant.mode === 'reset' ? await maxbldResetAction(email) : await maxbldResendAction(email);
++      if (result.code === 'sent') afterSend();
++      else setResendFailed(true);
++    } catch {
++      setResendFailed(true);
++    } finally {
++      setResendBusy(false);
++    }
++  }
+ 
+   async function handleMaxbldSubmit(e: React.FormEvent) {
+     e.preventDefault();
+@@ -153,7 +200,10 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+       if (variant.mode === 'login') {
+         const result = await signInAction(email, password);
+         if (result.error) {
+-          setError(/confirm/i.test(result.error) ? t['login.unconfirmed'] : t['login.error']);
++          // task-476: the unconfirmed answer shows the banner, never the red line (the probe, RR-0664: only the right password reads it).
++          const notConfirmed = /confirm/i.test(result.error);
++          setUnconfirmed(notConfirmed);
++          if (!notConfirmed) setError(t['login.error']);
+           return;
+         }
+         if (result.mfaRequired && result.factorId) {
+@@ -171,7 +221,10 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+           : await maxbldSetPasswordAction(password);
+       if (result.code === 'short') setError(t['signup.short']);
+       else if (result.code === 'generic') setError(t['error.generic']);
+-      else if (result.code === 'sent' || result.code === 'done' || result.code === 'expired') setOutcome(result.code);
++      else if (result.code === 'sent' || result.code === 'done' || result.code === 'expired') {
++        setOutcome(result.code);
++        if (result.code === 'sent') afterSend();
++      }
+     } catch {
+       setError(t['error.generic']);
+     } finally {
+@@ -215,7 +268,6 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+     const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60';
+     const inlineLink = 'font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink'; // a link inside a sentence (.link)
+     const link = 'inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink';
+-    const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
+     const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
+     // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
+     // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
+@@ -236,18 +288,44 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+       set: { title: 'set.title', submit: 'set.submit', busy: 'set.busy' },
+     };
+     const k = KEYS[v.mode];
+-    const status = (title: string, body: string, href: string, link: string) => (
+-      <section aria-live="polite">
+-        <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{title}</h1>
+-        <p className="mt-2 text-report-muted">{body}</p>
+-        <Link className={quiet} href={href}>{link}</Link>
++    // task-476 (create-account.html :128-131, :138, :79, :222, :225): the secondary button (.btn.s, as Google), the text button (.btn.g), the
++    // small line, the banner and the ok-mark. The primary link is the primary button drawn as a link.
++    const secondary = 'w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-[16px]/[24px] text-report-ink font-semibold shadow-report-small hover:bg-report-tile disabled:opacity-60';
++    const textButton = 'inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink';
++    const primaryLink = `${primary} inline-flex items-center justify-center`;
++    const small = 'text-[13px]/[18px] text-report-soft';
++    const resendLabel = resendBusy ? t['reset.busy'] : t['resend.link'];
++    const resendOff = resendBusy || resendHeld || email.trim() === '';
++    const resendFailedLine = resendFailed && <p role="alert" className="text-sm text-report-no">{t['error.generic']}</p>;
++    const spamLine = resendSent && <p className={small}>{t['signup.sent.spam']}</p>;
++    const status = (o: { title: string; body: ReactNode; ok?: boolean; go?: { href: string; label: string }; resend?: boolean; back?: boolean }) => (
++      <section aria-live="polite" className="grid gap-6">
++        {o.ok === true && <div className="grid h-12 w-12 place-items-center rounded-full bg-report-ok-fill text-report-ok"><StaticIcon name="tick" className="h-6 w-6" /></div>}
++        <div className="grid gap-2">
++          <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{o.title}</h1>
++          <p className="text-[16px]/[24px] text-report-muted">{o.body}</p>
++        </div>
++        {(o.go !== undefined || o.resend === true || o.back === true) && (
++          <div className="grid gap-3">
++            {o.go !== undefined && <Link className={primaryLink} href={o.go.href}>{o.go.label}</Link>}
++            {o.resend === true && <button type="button" onClick={handleResend} disabled={resendOff} className={secondary}>{resendLabel}</button>}
++            {o.back === true && <Link className={textButton} href="/login">{t['back.login']}</Link>}
++          </div>
++        )}
++        {o.resend === true && spamLine}
++        {o.resend === true && resendFailedLine}
+       </section>
+     );
++    const expiredPage = (sendNew: string) => status({ title: t['set.expired.title'], body: t['set.expired.body'], go: { href: sendNew, label: t['set.expired.link'] }, back: true });
++    const showBanner = v.mode === 'login' && (unconfirmed || (v.initial === 'unconfirmed' && !error));
+     let body;
+-    if (outcome === 'sent' && v.mode === 'signup') body = status(t['signup.sent.title'], `${t['signup.sent.body']} ${t['signup.sent.spam']}`, '/login', t['back.login']);
+-    else if (outcome === 'sent' && v.mode === 'reset') body = status(t['reset.sent.title'], t['reset.sent.body'], '/login', t['back.login']);
+-    else if (outcome === 'done') body = status(t['set.done.title'], t['set.done.body'], '/parcel-tool', t['set.done.link']);
+-    else if (outcome === 'expired') body = status(t['set.expired.title'], t['set.expired.body'], '/reset-password', t['set.expired.link']);
++    if (outcome === 'sent' && v.mode === 'signup') body = status({ title: t['signup.sent.title'], body: t['signup.sent.body'].replace('{email}', email), resend: true, back: true });
++    else if (outcome === 'sent' && v.mode === 'reset') body = status({ title: t['reset.sent.title'], body: t['reset.sent.body'], resend: true, back: true });
++    else if (outcome === 'done') body = status({ title: t['set.done.title'], body: t['set.done.body'], ok: true, go: { href: MAXBLD_POST_LOGIN, label: t['set.done.link'] } });
++    else if (outcome === 'expired') body = expiredPage('/reset-password');
++    else if (v.mode === 'signup' && v.initial === 'confirmed') body = status({ title: t['confirmed.title'], body: t['confirmed.body'], ok: true, go: { href: CONFIRMED_CONTINUE_TARGET, label: t['confirmed.continue'] } });
++    else if (v.mode === 'signup' && v.initial === 'expired') body = expiredPage('/login?state=unconfirmed');
++    else if (v.mode === 'reset' && v.initial === 'expired') body = expiredPage('/reset-password');
+     else
+       body = (
+         <>
+@@ -257,6 +335,15 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+             {v.mode === 'reset' && <p className="text-report-muted">{t['reset.lead']}</p>}
+           </div>
+           <form onSubmit={handleMaxbldSubmit} className="grid gap-4">
++            {showBanner && (
++              // task-476 (login.html state 4, :222 .banner): the sentence with Resend inline; it replaces the red line, never sits with it.
++              <div role="alert" className="flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink">
++                <StaticIcon name="warning" className="mt-[2px] h-[18px] w-[18px] flex-none text-report-no" />
++                <span>{t['login.unconfirmed']} <button type="button" onClick={handleResend} disabled={resendOff} className={`${link} disabled:opacity-60`}>{resendLabel}</button></span>
++              </div>
++            )}
++            {showBanner && spamLine}
++            {showBanner && resendFailedLine}
+             {v.mode === 'signup' && (
+               <div className="grid gap-2">
+                 <label htmlFor="mx-name" className={label}>{t['field.name']}</label>
+@@ -266,7 +353,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+             {v.mode !== 'set' && (
+               <div className="grid gap-2">
+                 <label htmlFor="mx-email" className={label}>{t['field.email']}</label>
+-                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
++                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" autoFocus={showBanner && email === ''} required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+               </div>
+             )}
+             {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
+@@ -284,7 +371,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+               {loading ? t[k.busy] : t[k.submit]}
+             </button>
+             {/* task-474 step 5d (reset-password.html:268, .btn.g :129, :131): Back to log in, the text button under Send reset link. */}
+-            {v.mode === 'reset' && <Link className="inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink" href="/login">{t['back.login']}</Link>}
++            {v.mode === 'reset' && <Link className={textButton} href="/login">{t['back.login']}</Link>}
+           </form>
+           {(v.mode === 'login' || v.mode === 'signup') && (
+             <>
+diff --git a/src/components/surfaces/web/staticIcons.tsx b/src/components/surfaces/web/staticIcons.tsx
+index 207d5f8a1392d6927e28bc7740cc3453da52910c..8ab8d6551ca8f68d259513930d682fe639029c01 100644
+--- a/src/components/surfaces/web/staticIcons.tsx
++++ b/src/components/surfaces/web/staticIcons.tsx
+@@ -10,6 +10,8 @@
+ // task-480 commit 6 (dated 2026-12-01; RR-0575 "clock icon yes", MORNING-DECISIONS.md:2969; RR-0587 D2 "glass right and clock rows as on the phone"): the
+ // web SEARCH binding is a second reader (the glass at the right of the bar and the clock of each recent search row); + clock, the accepted search mock's own
+ // shape (~/Buildo-scratch/mcfrontend/search-loading-v2/index.html:123, circle r 8.5 drawn as a path, and the hands), used by the search page only.
++// task-476 commit 2b (dated 2026-12-01; RR-0661 O1 "All recommendations are approved for these", MORNING-DECISIONS.md:3376; plan fold 14): + warning, the
++// Small Pages v8 banner triangle (~/Buildo-scratch/mcfrontend/small-pages-v8/login.html:318), drawn by the MaxBLD Log in banner (LoginForm.tsx) only.
+ import type { ReactElement } from 'react';
+ 
+ const PATHS = {
+@@ -21,6 +23,7 @@ const PATHS = {
+   chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
+   skip: { box: '0 0 16 16', width: 1.75, d: ['M3 3l6 5-6 5zM12 3v10'], rect: false }, // task-474 walk fix step 2b: the frame bar's Skip (src.html:433)
+   clock: { box: '0 0 24 24', width: 1.8, d: ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 7.5V12l3 2'], rect: false }, // task-480: the recent search rows (search page only)
++  warning: { box: '0 0 24 24', width: 1.75, d: ['M12 3L2 21h20zM12 10v5M12 18v.01'], rect: false }, // task-476: the Log in banner (login.html:318)
+ } as const;
+ 
+ export type StaticIconName = keyof typeof PATHS;
+diff --git a/src/lib/auth/maxbld-recovery.ts b/src/lib/auth/maxbld-recovery.ts
+index 4ef09708fd7ae2cca3688f72134cc10b6a403042..ed16d834fe2327d662a1be1fd72510d3c2aaf765 100644
+--- a/src/lib/auth/maxbld-recovery.ts
++++ b/src/lib/auth/maxbld-recovery.ts
+@@ -10,6 +10,29 @@
+  */
+ export const RECOVERY_WINDOW_S = 3600;
+ 
++// task-476 (MF-105 · sign-in email states; PLAN-476-v1 commit 1 and fold 11; RR-0661 Q1; dated 2026-12-01): where each MaxBLD email link opens,
++// and the drawn Link expired page for a link that cannot sign in (Small Pages v8 create-account.html state 5, reset-password.html state 5). Pure
++// constants, out of the 'use server' module (src/tests/use-server-exports.logic.test.ts).
++
++/** The confirm link (sign-up and Resend) opens Email confirmed. */
++export const CONFIRM_LINK_TARGET = '/signup?state=confirmed';
++/** The target of confirm emails sent before task-476 (success still lands there; only its failure is read as Link expired). */
++export const LEGACY_CONFIRM_LINK_TARGET = '/terms-accept';
++/** The reset link opens Set a new password. */
++export const RESET_LINK_TARGET = '/set-password';
++export const CONFIRM_EXPIRED_TARGET = '/signup?state=expired';
++export const RESET_EXPIRED_TARGET = '/reset-password?state=expired';
++
++/**
++ * The Link expired page for an email link that cannot sign in, or null. `redirect` is the value AFTER the shared guard (safeRedirectPath), and
++ * only an exact match counts (fold 11): a crafted query, another path or a Google target (which carries ?redirect=) is never read as expired.
++ */
++export function expiredLinkTarget(redirect: string): string | null {
++  if (redirect === CONFIRM_LINK_TARGET || redirect === LEGACY_CONFIRM_LINK_TARGET) return CONFIRM_EXPIRED_TARGET;
++  if (redirect === RESET_LINK_TARGET) return RESET_EXPIRED_TARGET;
++  return null;
++}
++
+ /** True when the session came from a recovery link (GoTrue sets `amr` method `recovery`, models.Recovery) within the window. */
+ export function fromRecovery(claims: Record<string, unknown> | undefined, nowS: number = Math.floor(Date.now() / 1000)): boolean {
+   const amr = claims?.amr;
+diff --git a/src/lib/supabase/maxbld-actions.ts b/src/lib/supabase/maxbld-actions.ts
+index ffdcc29452f34f2a0c0b8b1d2e97bc1131e094da..1134ce44d3bf4938ff9a50eac2673bf3b9156cae 100644
+--- a/src/lib/supabase/maxbld-actions.ts
++++ b/src/lib/supabase/maxbld-actions.ts
+@@ -24,6 +24,11 @@
+ // Spec 96 section 10 forbids only a forced sign-out), then lands on the public /account/deleted. Keep calls the same lib with the uid alone and
+ // lands on /account (past the window the lib changes nothing). A failure returns a closed code: DELETE_FAILED to /account/delete, KEEP_FAILED
+ // to /account; logged with { uid, stage } only. Each redirect is last and outside any try/catch.
++// task-476 (MF-105 · sign-in email states; PLAN-476-v1 commit 1, folds 9, 11 and 12, READ FIRST item 3; RR-0661; dated 2026-12-01): the sign-up
++// confirm link now opens Email confirmed (CONFIRM_LINK_TARGET, src/lib/auth/maxbld-recovery.ts), and maxbldResendAction sends the Confirm signup
++// mail again to the typed address with the same link (the local-stack probe, PROBE-RESULTS.md and RR-0664: resend() with the PKCE client yields
++// ?code= at the callback and kills the earlier link). Every GoTrue answer for an address reads "sent" (no enumeration; a rate limit is logged
++// with its code and status, never the address); a transport failure, a 5xx or a throw reads "error" (no hold, no spam line on the page).
+ import { revalidatePath } from 'next/cache';
+ import { redirect } from 'next/navigation';
+ import type { SupabaseClient } from '@supabase/supabase-js';
+@@ -33,7 +38,7 @@ import { pool } from '@/lib/db/client';
+ import { MAXBLD_ORIGIN } from '@/lib/auth/host-policy';
+ import { acceptTerms } from '@/lib/auth/maxbld-terms';
+ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+-import { fromRecovery } from '@/lib/auth/maxbld-recovery';
++import { CONFIRM_LINK_TARGET, RESET_LINK_TARGET, fromRecovery } from '@/lib/auth/maxbld-recovery';
+ import { keepAccount, requestAccountDeletion } from '@/lib/auth/account-deletion';
+ import { isUuid } from '@/lib/entitlements';
+ 
+@@ -47,7 +52,7 @@ const DELETE_FAILED_PATH = '/account/delete?error=DELETE_FAILED';
+ const ACCOUNT_PATH = '/account';
+ const KEEP_FAILED_PATH = '/account?error=KEEP_FAILED';
+ 
+-export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
++export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done' | 'error';
+ export interface MaxbldActionResult {
+   code: MaxbldCode;
+   /** On `done`: the same-origin MaxBLD path the page moves to (router.push after the action). */
+@@ -66,7 +71,7 @@ export async function maxbldSignUpAction(email: string, password: string, displa
+     const { error } = await supabase.auth.signUp({
+       email,
+       password,
+-      options: { emailRedirectTo: linkTo('/terms-accept'), data: { display_name: displayName } },
++      options: { emailRedirectTo: linkTo(CONFIRM_LINK_TARGET), data: { display_name: displayName } },
+     });
+     if (isWeak(error)) return { code: 'short' };
+     if (error) logError(TAG, error, { stage: 'sign-up' });
+@@ -80,7 +85,7 @@ export async function maxbldSignUpAction(email: string, password: string, displa
+ export async function maxbldResetAction(email: string): Promise<MaxbldActionResult> {
+   try {
+     const supabase = await createClient();
+-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: linkTo('/set-password') });
++    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: linkTo(RESET_LINK_TARGET) });
+     if (error) logError(TAG, error, { stage: 'reset' });
+   } catch (err) {
+     logError(TAG, err, { stage: 'reset' });
+@@ -88,6 +93,27 @@ export async function maxbldResetAction(email: string): Promise<MaxbldActionResu
+   return { code: 'sent' };
+ }
+ 
++/** A GoTrue answer about the address (any 4xx, the 429 rate limit among them), as against a transport failure (status 0 or none) or a 5xx. */
++const answeredForAddress = (e: { status?: number | undefined }): boolean => typeof e.status === 'number' && e.status >= 400 && e.status < 500;
++
++export async function maxbldResendAction(email: string): Promise<MaxbldActionResult> {
++  try {
++    const supabase = await createClient();
++    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: linkTo(CONFIRM_LINK_TARGET) } });
++    if (!error) return { code: 'sent' };
++    const e = error as { code?: string | undefined; status?: number | undefined };
++    if (answeredForAddress(e)) {
++      logError(TAG, error, { stage: 'resend', code: e.code, status: e.status });
++      return { code: 'sent' };
++    }
++    logError(TAG, error, { stage: 'resend' });
++    return { code: 'error' };
++  } catch (err) {
++    logError(TAG, err, { stage: 'resend' });
++    return { code: 'error' };
++  }
++}
++
+ export async function maxbldSetPasswordAction(password: string): Promise<MaxbldActionResult> {
+   try {
+     const supabase = await createClient();
+diff --git a/src/lib/surfaces/maxbld-auth.ts b/src/lib/surfaces/maxbld-auth.ts
+index 0c334d653ee9b6de79d86d4cabece4c13c8feee7..b4ff0fc8e1424ab6e698382b1c56995049e1dedd 100644
+--- a/src/lib/surfaces/maxbld-auth.ts
++++ b/src/lib/surfaces/maxbld-auth.ts
+@@ -8,5 +8,37 @@ import content from '../../../scripts/surfaces/platform_shared/F16/surfaces/web_
+ export type AuthKey = Exclude<keyof typeof content, '$comment'>;
+ export type AuthText = Readonly<Record<AuthKey, string>>;
+ 
++/**
++ * task-476 (MF-105; RR-0661 Q8 "one shared setting"; Spec 93:295 "Resend disabled for 30s after initial send"): the seconds Resend is held
++ * after each send, web and phone; docs/specs/_contracts.json auth.email_resend_wait_sec (pinned by src/tests/contracts.infra.test.ts).
++ */
++export const RESEND_WAIT_S = 30;
++
+ /** Every MaxBLD auth string by key (the file's $comment is not a string the screen shows). */
+ export const AUTH_TEXT: AuthText = Object.fromEntries(Object.entries(content).filter(([k]) => k !== '$comment')) as AuthText;
++
++/** The sign-in route modes of the shared form (LoginVariant['mode'] in src/components/auth/LoginForm.tsx). */
++export type AuthMode = 'login' | 'signup' | 'reset' | 'set';
++/** task-476: the drawn email states a route opens on (Small Pages v8 login.html state 4, create-account.html states 4 and 5, reset-password.html state 5). */
++export type AuthInitial = 'confirmed' | 'expired' | 'unconfirmed';
++
++const INITIAL_BY_MODE: Readonly<Record<AuthMode, readonly AuthInitial[]>> = {
++  login: ['unconfirmed'],
++  signup: ['confirmed', 'expired'],
++  reset: ['expired'],
++  set: [],
++};
++
++/**
++ * task-476 (PLAN-476-v1 commit 2, fold 16): the one closed parser of the `state` route param. A value the mode does not draw, a list or no value
++ * opens the form; "confirmed" opens Email confirmed only with a session (a crafted link without one shows the form).
++ */
++export function initialAuthState(mode: AuthMode, raw: string | string[] | undefined, signedIn: boolean): AuthInitial | undefined {
++  if (typeof raw !== 'string') return undefined;
++  const state = INITIAL_BY_MODE[mode].find((s) => s === raw);
++  if (state === undefined || (state === 'confirmed' && !signedIn)) return undefined;
++  return state;
++}
++
++/** task-476 (RR-0662 item 2): Email confirmed's Continue goes to the plans page through the terms step, until the RR-0594 server check exists. */
++export const CONFIRMED_CONTINUE_TARGET = '/terms-accept?redirect=/subscribe';
+diff --git a/src/tests/LoginForm.ui.test.tsx b/src/tests/LoginForm.ui.test.tsx
+index b54984ccaf4cf07a8a49a87e06dc9cbb96c553b0..2ae1fb9c72c64b824d52e9bac680c2051c18e019 100644
+--- a/src/tests/LoginForm.ui.test.tsx
++++ b/src/tests/LoginForm.ui.test.tsx
+@@ -11,8 +11,8 @@
+ // password form, (3) the plain (no-MFA) success path is unchanged, (4) a
+ // hard failure on the password step itself always resets the loading state.
+ 
+-import { describe, it, expect, vi, beforeEach } from 'vitest';
+-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
+ import React from 'react';
+ 
+ const mockSignInAction = vi.fn();
+@@ -29,10 +29,15 @@ vi.mock('@/lib/supabase/actions', () => ({
+ 
+ // task-474 step 5c: the MaxBLD actions are mocked so the terms box test can see that an unticked box sends nothing.
+ const mockMaxbldSignUp = vi.fn();
++// task-476 commit 2: reset, set and the new resend are mocked too, so the email-state tests can drive each answer.
++const mockMaxbldReset = vi.fn();
++const mockMaxbldSetPassword = vi.fn();
++const mockMaxbldResend = vi.fn();
+ vi.mock('@/lib/supabase/maxbld-actions', () => ({
+   maxbldSignUpAction: (...a: unknown[]) => mockMaxbldSignUp(...a),
+-  maxbldResetAction: vi.fn(),
+-  maxbldSetPasswordAction: vi.fn(),
++  maxbldResetAction: (...a: unknown[]) => mockMaxbldReset(...a),
++  maxbldSetPasswordAction: (...a: unknown[]) => mockMaxbldSetPassword(...a),
++  maxbldResendAction: (...a: unknown[]) => mockMaxbldResend(...a),
+ }));
+ 
+ vi.mock('@/lib/supabase/browser', () => ({
+@@ -41,8 +46,8 @@ vi.mock('@/lib/supabase/browser', () => ({
+   }),
+ }));
+ 
+-import { LoginForm } from '@/components/auth/LoginForm';
+-import { AUTH_TEXT } from '@/lib/surfaces/maxbld-auth';
++import { LoginForm, type LoginVariant } from '@/components/auth/LoginForm';
++import { AUTH_TEXT, RESEND_WAIT_S, type AuthInitial } from '@/lib/surfaces/maxbld-auth';
+ 
+ // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T6; RR-0548 Q2 B): the MaxBLD Show control toggles its own password box only, between
+ // hidden and shown, and says so (aria-pressed); the submit and the other box are untouched.
+@@ -80,6 +85,178 @@ describe('<LoginForm> MaxBLD variant: the terms box on Create account', () => {
+   });
+ });
+ 
++// task-476 commit 2 (MF-105; PLAN-476-v1 section 3 rows 1 to 6 and R1 to R6, folds 14 to 16; RR-0661 Q1 to Q3; RR-0662 items 2 and b;
++// Small Pages v8 login.html state 4, create-account.html states 3 to 5, reset-password.html states 2, 4 and 5): the sign-in email states of
++// the MaxBLD variant. The unconfirmed answer shows the banner (never with the red line); Resend sends to the typed address only, reads
++// Sending… while sending, then is held RESEND_WAIT_S seconds with the spam line; a failed send shows the generic line and starts no hold;
++// each route state draws its frame; every new control is at least 44 px high.
++describe('<LoginForm> MaxBLD variant: the sign-in email states (task-476)', () => {
++  const v = (mode: LoginVariant['mode'], initial?: AuthInitial): LoginVariant => ({ mode, text: AUTH_TEXT, afterSignIn: '/terms-accept?redirect=%2Faccount', ...(initial === undefined ? {} : { initial }) });
++  const type = (id: string, value: string) => fireEvent.change(document.getElementById(id)!, { target: { value } });
++  const resendBtn = (): HTMLElement => screen.getByRole('button', { name: AUTH_TEXT['resend.link'] });
++  const disabled = (el: HTMLElement): boolean => el.hasAttribute('disabled');
++  const tall = (el: HTMLElement): boolean => /(^|\s)min-h-\[(4[4-9]|[5-9]\d)px\](\s|$)/.test(el.className);
++  const submit = () => fireEvent.submit(document.getElementById(document.getElementById('mx-password') ? 'mx-password' : 'mx-email')!.closest('form')!);
++  beforeEach(() => {
++    mockSignInAction.mockReset();
++    mockMaxbldSignUp.mockReset();
++    mockMaxbldReset.mockReset();
++    mockMaxbldSetPassword.mockReset();
++    mockMaxbldResend.mockReset();
++  });
++  afterEach(() => {
++    vi.useRealTimers();
++  });
++
++  it('the one shared wait is 30 seconds', () => {
++    expect(RESEND_WAIT_S).toBe(30);
++  });
++  it('an unconfirmed sign-in shows the banner with Resend, replacing the red error line', async () => {
++    mockSignInAction.mockResolvedValue({ error: 'Email not confirmed' });
++    render(<LoginForm variant={v('login')} />);
++    type('mx-email', 'a@b.test');
++    type('mx-password', 'secret12');
++    submit();
++    const banner = await screen.findByRole('alert');
++    expect(banner.textContent).toContain(AUTH_TEXT['login.unconfirmed']);
++    expect(screen.getAllByRole('alert')).toHaveLength(1);
++    expect(within(banner).getByRole('button', { name: AUTH_TEXT['resend.link'] })).toBeTruthy();
++    expect(screen.queryByText(AUTH_TEXT['login.error'])).toBeNull();
++    // task-476 commit 2b (fold 14, RR-0661 O1; login.html:318): the warning triangle comes first, decorative, in the error colour.
++    const icon = banner.firstElementChild;
++    expect(icon?.getAttribute('data-icon')).toBe('warning');
++    expect(icon?.getAttribute('aria-hidden')).toBe('true');
++    expect(icon?.getAttribute('class')).toContain('text-report-no');
++    expect(icon?.getAttribute('viewBox')).toBe('0 0 24 24');
++    expect(icon?.querySelector('path')?.getAttribute('d')).toBe('M12 3L2 21h20zM12 10v5M12 18v.01');
++  });
++  it('a wrong password keeps the red error line and shows no banner', async () => {
++    mockSignInAction.mockResolvedValue({ error: 'Invalid login credentials' });
++    render(<LoginForm variant={v('login', 'unconfirmed')} />);
++    type('mx-email', 'a@b.test');
++    type('mx-password', 'wrong');
++    submit();
++    await screen.findByText(AUTH_TEXT['login.error']);
++    expect(screen.getAllByRole('alert').map((a) => a.textContent)).toEqual([AUTH_TEXT['login.error']]);
++    expect(screen.queryByRole('button', { name: AUTH_TEXT['resend.link'] })).toBeNull();
++  });
++  it('Resend waits for an address: the email box takes focus and Resend is disabled while it is empty', async () => {
++    mockMaxbldResend.mockResolvedValue({ code: 'sent' });
++    render(<LoginForm variant={v('login', 'unconfirmed')} />);
++    expect(screen.getByRole('alert').textContent).toContain(AUTH_TEXT['login.unconfirmed']);
++    expect(document.activeElement?.id).toBe('mx-email');
++    expect(disabled(resendBtn())).toBe(true);
++    type('mx-email', 'a@b.test');
++    expect(disabled(resendBtn())).toBe(false);
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(mockMaxbldResend).toHaveBeenCalledWith('a@b.test');
++  });
++  it('Resend reads Sending… while sending, then holds RESEND_WAIT_S seconds and shows the spam line', async () => {
++    vi.useFakeTimers();
++    let answer: (x: unknown) => void = () => {};
++    mockMaxbldResend.mockImplementation(() => new Promise((r) => { answer = r; }));
++    render(<LoginForm variant={v('login', 'unconfirmed')} />);
++    type('mx-email', 'a@b.test');
++    fireEvent.click(resendBtn());
++    expect(mockMaxbldResend).toHaveBeenCalledTimes(1);
++    expect(disabled(screen.getByRole('button', { name: AUTH_TEXT['reset.busy'] }))).toBe(true);
++    await act(async () => { answer({ code: 'sent' }); });
++    expect(disabled(resendBtn())).toBe(true);
++    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
++    fireEvent.click(resendBtn());
++    expect(mockMaxbldResend).toHaveBeenCalledTimes(1);
++    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000 - 1); });
++    expect(disabled(resendBtn())).toBe(true);
++    act(() => { vi.advanceTimersByTime(1); });
++    expect(disabled(resendBtn())).toBe(false);
++  });
++  it('a failed resend shows the generic line, starts no hold and shows no spam line', async () => {
++    mockMaxbldResend.mockResolvedValue({ code: 'error' });
++    render(<LoginForm variant={v('login', 'unconfirmed')} />);
++    type('mx-email', 'a@b.test');
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(screen.getByText(AUTH_TEXT['error.generic'])).toBeTruthy();
++    expect(screen.queryByText(AUTH_TEXT['signup.sent.spam'])).toBeNull();
++    expect(disabled(resendBtn())).toBe(false);
++  });
++  it('Check your email: the mock wording with the typed address, Resend above Back to log in, held from the sign-up send', async () => {
++    vi.useFakeTimers();
++    mockMaxbldSignUp.mockResolvedValue({ code: 'sent' });
++    mockMaxbldResend.mockResolvedValue({ code: 'sent' });
++    render(<LoginForm variant={v('signup')} />);
++    type('mx-name', 'A');
++    type('mx-email', 'a@b.test');
++    type('mx-password', 'abcdefg');
++    fireEvent.click(document.getElementById('mx-terms')!);
++    await act(async () => { submit(); });
++    expect(screen.getByText('We sent a link to a@b.test. Open it on this device to finish.')).toBeTruthy();
++    const back = screen.getByRole('link', { name: AUTH_TEXT['back.login'] });
++    expect(back.getAttribute('href')).toBe('/login');
++    expect(resendBtn().compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
++    expect(disabled(resendBtn())).toBe(true);
++    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000); });
++    expect(disabled(resendBtn())).toBe(false);
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(mockMaxbldResend).toHaveBeenCalledWith('a@b.test');
++    expect(disabled(resendBtn())).toBe(true);
++    expect([tall(resendBtn()), tall(back)]).toEqual([true, true]);
++  });
++  it('reset Link sent: Resend sends the reset link again to the typed address, held, with the spam line', async () => {
++    vi.useFakeTimers();
++    mockMaxbldReset.mockResolvedValue({ code: 'sent' });
++    render(<LoginForm variant={v('reset')} />);
++    type('mx-email', 'a@b.test');
++    await act(async () => { submit(); });
++    expect(screen.getByText(AUTH_TEXT['reset.sent.body'])).toBeTruthy();
++    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
++    expect(disabled(resendBtn())).toBe(true);
++    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000); });
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(mockMaxbldReset.mock.calls).toEqual([['a@b.test'], ['a@b.test']]);
++    expect(mockMaxbldResend).not.toHaveBeenCalled();
++    expect(disabled(resendBtn())).toBe(true);
++  });
++  it('Email confirmed: the ok-mark, the words and Continue through the terms step to the plans page (RR-0662 item 2)', () => {
++    render(<LoginForm variant={v('signup', 'confirmed')} />);
++    expect(screen.getByRole('heading', { name: AUTH_TEXT['confirmed.title'] })).toBeTruthy();
++    expect(screen.getByText(AUTH_TEXT['confirmed.body'])).toBeTruthy();
++    expect(document.querySelector('[data-icon="tick"]')).not.toBeNull();
++    const cont = screen.getByRole('link', { name: AUTH_TEXT['confirmed.continue'] });
++    expect([cont.getAttribute('href'), tall(cont)]).toEqual(['/terms-accept?redirect=/subscribe', true]);
++    expect(document.getElementById('mx-email')).toBeNull();
++  });
++  it('Link expired: the confirm link sends to Log in in the unconfirmed state (RR-0661 Q1); the reset link to Reset your password', () => {
++    const links = (): string[] => [AUTH_TEXT['set.expired.link'], AUTH_TEXT['back.login']].map((n) => {
++      const a = screen.getByRole('link', { name: n });
++      return `${a.getAttribute('href')}|${tall(a)}`;
++    });
++    const { unmount } = render(<LoginForm variant={v('signup', 'expired')} />);
++    expect(screen.getByRole('heading', { name: AUTH_TEXT['set.expired.title'] })).toBeTruthy();
++    expect(links()).toEqual(['/login?state=unconfirmed|true', '/login|true']);
++    unmount();
++    render(<LoginForm variant={v('reset', 'expired')} />);
++    expect(screen.getByText(AUTH_TEXT['set.expired.body'])).toBeTruthy();
++    expect(links()).toEqual(['/reset-password|true', '/login|true']);
++  });
++  it('Password saved: the ok-mark, "You’re logged in." and Search an address to Account (MAXBLD_POST_LOGIN, RR-0662 item b)', async () => {
++    mockMaxbldSetPassword.mockResolvedValue({ code: 'done', next: '/parcel-tool' });
++    render(<LoginForm variant={v('set')} />);
++    type('mx-password', 'abcdefg');
++    type('mx-confirm', 'abcdefg');
++    await act(async () => { submit(); });
++    expect(screen.getByRole('heading', { name: AUTH_TEXT['set.done.title'] })).toBeTruthy();
++    expect(screen.getByText(AUTH_TEXT['set.done.body'])).toBeTruthy();
++    expect(document.querySelector('[data-icon="tick"]')).not.toBeNull();
++    const go = screen.getByRole('link', { name: AUTH_TEXT['set.done.link'] });
++    expect([go.getAttribute('href'), tall(go)]).toEqual(['/account', true]);
++  });
++  it('the banner Resend is at least 44 px high', () => {
++    render(<LoginForm variant={v('login', 'unconfirmed')} />);
++    expect(tall(resendBtn())).toBe(true);
++  });
++});
++
+ async function fillAndSubmitPassword() {
+   fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: 'admin@example.com' } });
+   fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: 'MaxBLD-local-2026!' } });
+diff --git a/src/tests/contracts.infra.test.ts b/src/tests/contracts.infra.test.ts
+index b3cd3696ea058cfc610fd8a87499318d8b35f91e..56e7d5e032cc5c65b043f7de13b672024ea9379f 100644
+--- a/src/tests/contracts.infra.test.ts
++++ b/src/tests/contracts.infra.test.ts
+@@ -123,6 +123,8 @@ interface Contracts {
+     mean_warn: number;
+     mean_fail: number;
+   };
++  // task-476 (MF-105; RR-0661 Q8): the one resend wait of the sign-in email states, web and phone.
++  auth: { email_resend_wait_sec: number };
+ }
+ 
+ const REPO_ROOT = path.resolve(__dirname, '..', '..');
+@@ -584,6 +586,19 @@ const rules: Rule[] = [
+     file: 'scripts/classify-permits.js',
+     pattern: new RegExp(`INFERENCE_MEAN_FAIL\\s*=\\s*${contracts.p16_gate.mean_fail}\\b`),
+   },
++  // ---- sign-in email resend wait (task-476, MF-105; RR-0661 Q8: one shared setting, web and phone; Spec 93:295 the 30 s wait) ----
++  {
++    name: 'auth.email_resend_wait_sec → web RESEND_WAIT_S constant',
++    value: contracts.auth.email_resend_wait_sec,
++    file: 'src/lib/surfaces/maxbld-auth.ts',
++    pattern: new RegExp(`RESEND_WAIT_S\\s*=\\s*${contracts.auth.email_resend_wait_sec}\\b`),
++  },
++  {
++    name: 'auth.email_resend_wait_sec → phone CONTRACTS mirror',
++    value: contracts.auth.email_resend_wait_sec,
++    file: 'mobile/src/constants/contracts.ts',
++    pattern: new RegExp(`email_resend_wait_sec:\\s*${contracts.auth.email_resend_wait_sec}\\b`),
++  },
+   // ---- engine health threshold family (Spec 26 §3.4 / POST-B1-2) ----
+   // Two consumers per value: the seed the STEP ships with, and the admin's
+   // missing-row fallback. They diverged silently before POST-B1-2; this makes
+@@ -623,6 +638,7 @@ describe('contracts.json — drift enforcement across spec/SQL/Zod/migration', (
+     expect(contracts.parcel_cost_model).toBeDefined();
+     expect(contracts.engine_health).toBeDefined();
+     expect(contracts.parcels_geom_change_tolerance_deg).toBeDefined();
++    expect(contracts.auth).toBeDefined();
+   });
+ 
+   it('permit pillar maxes sum to permit_total_max (spec 70 §4 invariant)', () => {
+diff --git a/src/tests/maxbld-auth.logic.test.ts b/src/tests/maxbld-auth.logic.test.ts
+index 2738326a9ac3008a45e501f5637f7ea174a71723..074b2877655bfa378440a7f29de0643fd4acade0 100644
+--- a/src/tests/maxbld-auth.logic.test.ts
++++ b/src/tests/maxbld-auth.logic.test.ts
+@@ -19,6 +19,7 @@ const sb = vi.hoisted(() => ({
+   resetPasswordForEmail: vi.fn(),
+   updateUser: vi.fn(),
+   getClaims: vi.fn(),
++  resend: vi.fn(),
+ }));
+ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: sb }) }));
+ const pg = vi.hoisted(() => ({ query: vi.fn() }));
+@@ -26,11 +27,12 @@ vi.mock('@/lib/db/client', () => ({ pool: pg }));
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
+ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+ 
+-import { maxbldAcceptTermsAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
++import { maxbldAcceptTermsAction, maxbldResendAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
++import { logError } from '@/lib/logger';
+ import { RECOVERY_WINDOW_S, fromRecovery } from '@/lib/auth/maxbld-recovery';
+ import { TERMS_READ_SQL, TERMS_WRITE_SQL, acceptTerms, termsAccepted } from '@/lib/auth/maxbld-terms';
+ import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
+-import { AUTH_TEXT } from '@/lib/surfaces/maxbld-auth';
++import { AUTH_TEXT, CONFIRMED_CONTINUE_TARGET, initialAuthState, type AuthInitial } from '@/lib/surfaces/maxbld-auth';
+ import { LoginForm, type LoginVariant } from '@/components/auth/LoginForm';
+ import { MAXBLD_ROUTES } from '@/lib/auth/host-policy';
+ 
+@@ -41,11 +43,14 @@ beforeEach(() => {
+ });
+ 
+ describe('sign-up', () => {
+-  it('the confirm link is built from the MaxBLD origin and opens the terms step; no account type is written', async () => {
++  // task-476 commit 1 (MF-105; PLAN-476-v1 section 4 commit 1, plan section 5; Small Pages v8 create-account.html state 4): the confirm link now
++  // opens Email confirmed (/signup?state=confirmed), whose Continue goes through the terms step (RR-0662 item 2). Prior pin, kept as text:
++  // 'https://maxbld.ca/auth/callback?redirect=%2Fterms-accept' (the terms step straight from the link).
++  it('the confirm link is built from the MaxBLD origin and opens Email confirmed; no account type is written', async () => {
+     sb.signUp.mockResolvedValue({ error: null });
+     expect(await maxbldSignUpAction('a@b.test', 'secret12', 'A Name')).toEqual({ code: 'sent' });
+     const arg = sb.signUp.mock.calls[0]?.[0] as { options: { emailRedirectTo: string; data: Record<string, unknown> } };
+-    expect(arg.options.emailRedirectTo).toBe('https://maxbld.ca/auth/callback?redirect=%2Fterms-accept');
++    expect(arg.options.emailRedirectTo).toBe('https://maxbld.ca/auth/callback?redirect=%2Fsignup%3Fstate%3Dconfirmed');
+     expect(arg.options.data).toEqual({ display_name: 'A Name' });
+   });
+   it('one outcome for every address: an error other than a weak password still reads "sent"', async () => {
+@@ -82,11 +87,15 @@ describe('reset and set a new password', () => {
+     const ok = (u: string): boolean => list.some((g) => glob(g).test(u));
+     sb.signUp.mockResolvedValue({ error: null });
+     sb.resetPasswordForEmail.mockResolvedValue({ error: null });
++    sb.resend.mockResolvedValue({ error: null });
+     await maxbldSignUpAction('a@b.test', 'secret12', '');
+     await maxbldResetAction('a@b.test');
++    await maxbldResendAction('a@b.test');
+     const links = [
+       (sb.signUp.mock.calls[0]?.[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo,
+       (sb.resetPasswordForEmail.mock.calls[0]?.[1] as { redirectTo: string }).redirectTo,
++      // task-476 commit 1: the resent confirm link (the same target as the sign-up link).
++      (sb.resend.mock.calls[0]?.[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo,
+       `https://maxbld.ca/auth/callback?redirect=${encodeURIComponent('/terms-accept?redirect=%2Fparcel-tool')}`,
+     ];
+     for (const l of links) expect([l, ok(l)]).toEqual([l, true]);
+@@ -108,6 +117,34 @@ describe('reset and set a new password', () => {
+   });
+ });
+ 
++// task-476 commit 1 (MF-105; PLAN-476-v1 section 3 R1 and R5, folds 9 and 12, READ FIRST item 3; RR-0661 Q3; probe PROBE-RESULTS.md, RR-0664):
++// Resend sends the Confirm signup mail again to the typed address, with the same confirm link as sign-up (the local-stack probe showed the
++// PKCE client's resend() yields ?code= at the callback). Every GoTrue answer for an address reads "sent" (one outcome, no enumeration: the
++// probe showed an already confirmed address answers no error and sends no mail, and an immediate second send answers 429
++// over_email_send_rate_limit); a rate limit is logged with its code and status, never the address. Transport and 5xx failures read "error"
++// (src/tests/maxbld-resend.infra.test.ts).
++describe('resend the confirm email (task-476)', () => {
++  const ctx = (): Record<string, unknown>[] => vi.mocked(logError).mock.calls.map((c) => (c[2] ?? {}) as Record<string, unknown>);
++  beforeEach(() => vi.mocked(logError).mockClear());
++  it('calls resend type signup for the typed address with the confirm link, and reads "sent"', async () => {
++    sb.resend.mockResolvedValue({ data: {}, error: null });
++    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
++    expect(sb.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@b.test', options: { emailRedirectTo: 'https://maxbld.ca/auth/callback?redirect=%2Fsignup%3Fstate%3Dconfirmed' } });
++    expect(logError).not.toHaveBeenCalled();
++  });
++  it('a rate limit (429 over_email_send_rate_limit) reads "sent" and is logged with code and status, no address', async () => {
++    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 429, code: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 0 seconds.' } });
++    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
++    expect(ctx()).toEqual([{ stage: 'resend', code: 'over_email_send_rate_limit', status: 429 }]);
++    expect(JSON.stringify(ctx())).not.toContain('@');
++  });
++  it('any other GoTrue answer for an address (a 4xx) also reads "sent"', async () => {
++    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 400, code: 'validation_failed', message: 'Unable to validate email address: invalid format' } });
++    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
++    expect(JSON.stringify(ctx())).not.toContain('@');
++  });
++});
++
+ describe('the terms record (D-2 b)', () => {
+   it('writes only tos_accepted_at, server time, only while empty; never onboarding_complete', () => {
+     expect(TERMS_WRITE_SQL).toContain('tos_accepted_at = NOW()');
+@@ -343,6 +380,68 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
+   });
+ });
+ 
++// task-476 commit 2 (MF-105; PLAN-476-v1 section 3 and section 5 commit 2, folds 14, 16, 18 and 19; RR-0661 Q1, Q2; RR-0662 items 2 and b;
++// Small Pages v8 login.html state 4 (the banner, :222 .banner), create-account.html states 3 to 5 and reset-password.html states 4 and 5
++// (the ok-mark, :225 .ok-mark)): the route `state` param is read by one closed parser; each state draws its frame from the report-* tokens
++// (the mock fills #fbeceb and #e3f0e7 become report-no-fill and report-ok-fill, a dated departure, fold 19); every link is a host-table path;
++// nothing is fixed wider than the 430 column (375 px).
++describe('task-476 commit 2: the sign-in email states', () => {
++  const html = (mode: LoginVariant['mode'], initial?: AuthInitial): string =>
++    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool', ...(initial === undefined ? {} : { initial }) } }));
++  const set = (x: string): string => x.split(/\s+/).filter(Boolean).sort().join(' ');
++  const STATES: [LoginVariant['mode'], AuthInitial][] = [['login', 'unconfirmed'], ['signup', 'confirmed'], ['signup', 'expired'], ['reset', 'expired']];
++
++  it('one closed parser: a state the mode does not draw, a list or none opens the form; confirmed needs a session', () => {
++    expect(initialAuthState('login', 'unconfirmed', false)).toBe('unconfirmed');
++    expect(initialAuthState('signup', 'confirmed', true)).toBe('confirmed');
++    expect(initialAuthState('signup', 'confirmed', false)).toBeUndefined();
++    expect(initialAuthState('signup', 'expired', false)).toBe('expired');
++    expect(initialAuthState('reset', 'expired', false)).toBe('expired');
++    for (const [mode, raw] of [['login', 'confirmed'], ['login', 'expired'], ['signup', 'unconfirmed'], ['reset', 'confirmed'], ['set', 'expired'], ['login', 'junk'], ['signup', '']] as const) {
++      expect([mode, raw, initialAuthState(mode, raw, true)]).toEqual([mode, raw, undefined]);
++    }
++    expect(initialAuthState('signup', ['confirmed'], true)).toBeUndefined();
++    expect(initialAuthState('signup', undefined, true)).toBeUndefined();
++    expect(CONFIRMED_CONTINUE_TARGET).toBe('/terms-accept?redirect=/subscribe');
++  });
++  it('the new words are the mock words', () => {
++    expect([AUTH_TEXT['resend.link'], AUTH_TEXT['confirmed.title'], AUTH_TEXT['confirmed.body'], AUTH_TEXT['confirmed.continue'], AUTH_TEXT['signup.sent.body']]).toEqual([
++      'Resend link', 'Email confirmed', 'Your account is ready.', 'Continue', 'We sent a link to {email}. Open it on this device to finish.',
++    ]);
++  });
++  it('the banner: report-no fill and ring, 12 round, 16 by 12 inside, 14/20; Resend is an inline 44 px link in the sentence', () => {
++    const h = html('login', 'unconfirmed');
++    // task-476 commit 2b: the warning triangle (staticIcons warning, text-report-no) comes first in the banner, before the sentence.
++    const m = /<div role="alert" class="([^"]+)"><svg[^>]*data-icon="warning" class="([^"]+)"[^>]*>(?:(?!<\/svg>).)*<\/svg><span>Confirm your email first\. <button type="button"[^>]*class="([^"]+)"[^>]*>Resend link<\/button><\/span><\/div>/.exec(h);
++    expect(set(m?.[1] ?? '')).toBe(set('flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink'));
++    expect(set(m?.[2] ?? '')).toBe(set('mt-[2px] h-[18px] w-[18px] flex-none text-report-no'));
++    expect(set(m?.[3] ?? '').includes('min-h-[44px]')).toBe(true);
++    expect(h.indexOf('role="alert"') < h.indexOf('id="mx-email"')).toBe(true);
++  });
++  it('the ok-mark: 48 round, report-ok on report-ok-fill, the tick, on Email confirmed only among the route states', () => {
++    const ok = (h: string): string => set(/<div class="([^"]+)"><svg[^>]*data-icon="tick"/.exec(h)?.[1] ?? '');
++    expect(ok(html('signup', 'confirmed'))).toBe(set('grid h-12 w-12 place-items-center rounded-full bg-report-ok-fill text-report-ok'));
++    expect([ok(html('signup', 'expired')), ok(html('reset', 'expired')), ok(html('login', 'unconfirmed'))]).toEqual(['', '', '']);
++  });
++  it('every link a state renders is a maxbld.ca host-table path, and every state is Daylight', () => {
++    const tablePaths = new Set(MAXBLD_ROUTES.map((r) => r.path));
++    for (const [mode, initial] of STATES) {
++      const h = html(mode, initial);
++      for (const href of [...h.matchAll(/href="([^"]+)"/g)].map((x) => (x[1] as string).replace(/&amp;/g, '&'))) {
++        expect([mode, initial, href, tablePaths.has(new URL(href, 'https://maxbld.ca').pathname)]).toEqual([mode, initial, href, true]);
++      }
++      expect([mode, initial, /zinc-|amber-500|text-white|bg-black|red-400/.test(h)]).toEqual([mode, initial, false]);
++    }
++  });
++  it('375 px: no state has a fixed or minimum width over 343 px (375 less the 16 px gutters); the column is max-w-[430px]', () => {
++    for (const [mode, initial] of STATES) {
++      const h = html(mode, initial);
++      const wide = [...h.matchAll(/(?:^|[\s"])((?:min-)?w-\[(\d+)px\])/g)].filter((x) => Number(x[2]) > 343).map((x) => x[1]);
++      expect([mode, initial, wide, h.includes('max-w-[430px]')]).toEqual([mode, initial, [], true]);
++    }
++  });
++});
++
+ // task-474 McWeb card 9 step 5d (session 12, dated 2026-11-30; RR-0582; REVIEW-A /reset-password item 2): Reset your password as
+ // reset-password.html frame 1 draws it (:264-269): "Back to log in" is the text button inside the form under Send reset link (.btn.g :129,
+ // :131: 600 16/24, 44 high, on the left axis, underlined 4 below in the soft colour).
+diff --git a/src/tests/maxbld-resend.infra.test.ts b/src/tests/maxbld-resend.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..83d6ffad58cfb9dc13492e880a70e2836e51fb18
+--- /dev/null
++++ b/src/tests/maxbld-resend.infra.test.ts
+@@ -0,0 +1,62 @@
++// SPEC LINK: docs/specs/00-architecture/13_authentication.md §3.3 (Server Actions are the only email/password path);
++//            docs/specs/00_engineering_standards.md §2 (errors: logError(tag, err, context), no raw message to the client) and the event-property rule
++//            (never an email in a logged property); docs/specs/03-mobile/93_mobile_auth.md :147 (anti-account-enumeration).
++//
++// task-476 commit 1 (MF-105; PLAN-476-v1 fold 12, READ FIRST item 3; RR-0661 Q3) · the failure paths of the web resend action
++// (src/lib/supabase/maxbld-actions.ts maxbldResendAction):
++//   (a) a thrown resend (the network, the server client) returns code "error", never "sent", and the result carries no raw message;
++//   (b) a GoTrue 5xx answer and a transport failure (auth-js AuthRetryableFetchError, status 0) return code "error";
++//   (c) an answer with no status is a failure too; every failure is logged with stage "resend" and no address in the log context;
++//   (d) a rate limit (429 over_email_send_rate_limit, as the local-stack probe answered: PROBE-RESULTS.md, RR-0664) reads "sent" with one log call.
++// The outcome table for GoTrue answers is in src/tests/maxbld-auth.logic.test.ts. No DB, no network: the server client and the logger are faked.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++
++const sb = vi.hoisted(() => ({ resend: vi.fn() }));
++const log = vi.hoisted(() => ({ logError: vi.fn() }));
++vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: sb }) }));
++vi.mock('@/lib/logger', () => ({ logError: log.logError, logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) } }));
++vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
++vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
++
++import { maxbldResendAction } from '@/lib/supabase/maxbld-actions';
++
++const ADDRESS = 'person@example.test';
++const contexts = (): string => JSON.stringify(log.logError.mock.calls.map((c) => c[2] ?? null));
++
++beforeEach(() => {
++  sb.resend.mockReset();
++  log.logError.mockReset();
++});
++
++describe('maxbldResendAction failure paths (task-476)', () => {
++  it('(a) a thrown resend reads "error" with no raw message, logged once with stage resend and no address', async () => {
++    sb.resend.mockRejectedValue(new Error(`fetch failed for ${ADDRESS}`));
++    const out = await maxbldResendAction(ADDRESS);
++    expect(out).toEqual({ code: 'error' });
++    expect(JSON.stringify(out)).not.toMatch(/fetch failed|@/);
++    expect(log.logError).toHaveBeenCalledTimes(1);
++    expect(log.logError.mock.calls[0]?.[2]).toEqual({ stage: 'resend' });
++    expect(contexts()).not.toContain('@');
++  });
++  it('(b) a 5xx answer and a transport failure (status 0) read "error"', async () => {
++    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 500, code: 'unexpected_failure', message: 'Error sending confirmation email' } });
++    expect(await maxbldResendAction(ADDRESS)).toEqual({ code: 'error' });
++    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' } });
++    expect(await maxbldResendAction(ADDRESS)).toEqual({ code: 'error' });
++    expect(log.logError).toHaveBeenCalledTimes(2);
++    expect(contexts()).not.toContain('@');
++  });
++  it('(c) an answer with no status at all is a failure, not "sent"', async () => {
++    sb.resend.mockResolvedValue({ data: {}, error: { message: 'unknown' } });
++    expect(await maxbldResendAction(ADDRESS)).toEqual({ code: 'error' });
++    expect(contexts()).not.toContain('@');
++  });
++  it('(d) a rate limit reads "sent" and is logged once with its code and status', async () => {
++    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 429, code: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 0 seconds.' } });
++    expect(await maxbldResendAction(ADDRESS)).toEqual({ code: 'sent' });
++    expect(log.logError).toHaveBeenCalledTimes(1);
++    expect(log.logError.mock.calls[0]?.[2]).toEqual({ stage: 'resend', code: 'over_email_send_rate_limit', status: 429 });
++    expect(contexts()).not.toContain('@');
++  });
++});
+
