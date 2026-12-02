@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T15:53:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -22,6 +23,8 @@ labels:
   - comp:FIT
   - comp:BLD
   - comp:HS
+  - R09
+  - LANE-REPORT
 milestone: m-8
 dependencies:
   - TASK-138
@@ -33,10 +36,10 @@ references:
     sha256=1f885a4c8126
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
-priority: low
+priority: high
 type: build
 project: McIncrement
-ordinal: 9044
+ordinal: 1090
 ---
 
 ## Description

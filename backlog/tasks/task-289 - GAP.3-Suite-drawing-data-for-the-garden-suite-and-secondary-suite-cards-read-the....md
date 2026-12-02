@@ -7,12 +7,15 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T15:25:00Z'
 due_date: '2026-11-26'
 labels:
   - '4'
   - plan:GAP.3
   - evidence:planned
   - unverified
+  - R06
+  - LANE-REPORT
 milestone: m-5
 dependencies:
   - TASK-288

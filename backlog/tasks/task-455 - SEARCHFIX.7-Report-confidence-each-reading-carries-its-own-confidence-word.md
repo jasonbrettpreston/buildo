@@ -4,9 +4,10 @@ title: 'SEARCHFIX.7 Report confidence: each reading carries its own confidence w
 status: LATER
 assignee: []
 created_date: '2026-11-24T14:47:00Z'
-updated_date: '2026-11-24T20:09:00Z'
+updated_date: '2026-12-02T14:38:00Z'
 labels:
   - SEARCHFIX-LATER
+  - dead
 milestone: m-3
 dependencies:
   - TASK-452

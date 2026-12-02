@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T15:53:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -23,6 +24,8 @@ labels:
   - comp:AV3
   - comp:HS
   - comp:BYL
+  - R07
+  - LANE-ENGINE
 milestone: m-6
 dependencies:
   - TASK-80
@@ -36,10 +39,10 @@ references:
     sha256=1f5e65442637
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
-priority: low
+priority: high
 type: build
 project: McIncrement
-ordinal: 7009
+ordinal: 2080
 ---
 
 ## Description

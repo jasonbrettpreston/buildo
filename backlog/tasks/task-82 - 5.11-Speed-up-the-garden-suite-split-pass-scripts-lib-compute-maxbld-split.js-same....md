@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T00:09:00Z'
+updated_date: '2026-12-02T15:54:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -27,6 +27,7 @@ labels:
   - comp:FIT
   - comp:STO
   - comp:DN
+  - LANE-ENGINE
 milestone: m-6
 dependencies:
   - TASK-62
@@ -45,10 +46,10 @@ references:
   - docs/reports/reviews/task-82/seat-reality-check-1.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
-priority: medium
+priority: high
 type: build
 project: McIncrement
-ordinal: 7010
+ordinal: 2000
 ---
 
 ## Description

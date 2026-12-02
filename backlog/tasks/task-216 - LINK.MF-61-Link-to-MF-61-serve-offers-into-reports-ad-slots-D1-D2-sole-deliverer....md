@@ -7,11 +7,13 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T14:38:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
   - plan:LINK.MF-61
   - unverified
+  - dead
 milestone: m-3
 dependencies:
   - TASK-123
