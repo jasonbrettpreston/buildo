@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T02:06:00Z'
+updated_date: '2026-12-02T02:08:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -547,4 +547,6 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-02 A2 (lane mcapp481): mobile/src/constants/buildAnimation.ts (the timing table DEMO:303 with each 3,450; piece motions; the roller; the eight option keys; the falling stops 118 to 44; camera, city and material rows; the eight sequences from sampleScene.ts specsAll; the bpr-mark) and mobile/src/lib/buildScene.ts (pure: marks, optionAt, piecesAt, landAt, thetaAt, optFrame, fitScale, camAt, rollerAt, cityLayer cached, modelSVG, thumbSVG). Each option's camera frame is measured once at its stop angle. Measured at the phone view (358 by 440, K 1): the turntable fit bounds options 1 to 4 at scale 6.98; option 5 zooms out to 5.93 and option 6 holds it; option 7 eases to 5.91 and option 8 to 5.97; every turn moves one way (S4), and the demo frame measured at the current angle does not (S4 lock). Test buildScene.logic.test.ts S1 to S10: red with the two files absent (evidence A2-red.out), green 13 of 13 (A2-green.out). The station runs on this commit.
 
 2026-12-02 station PASS on A2 da70dddc5 (~/Buildo-scratch/push-station/pass/da70dddc59b715cb0c5b86b0d1678907763f1a58.pass). A3 (lane mcapp481): src/lib/parcels/build-card.ts, the by-law card's 14 roll and 4 settle pairs (DEMO:318-322, RR-0579), each pinned to docs/reference/bylaw-provisions.json (article and article_title) by src/tests/build-card.logic.test.ts K1 to K3; no consumer before Phase B.
+
+2026-12-02 A4 (lane mcapp481): playsStory(lotForm, remembered) in mobile/src/lib/lotForm.ts, the form rule only (F21): lotFormEffective(detected, answerToOverride(remembered)) !== semi_half; no lotForm plays (planner default, flagged, F9; revisited in Phase B). needsSemiQuestion and the cache skip are unchanged and run first. Tests PS1 to PS7 in mobile/__tests__/lotForm.test.ts: red 7 failed of 23 (evidence A4-red.out), green 23 of 23 (A4-green.out).
 <!-- SECTION:NOTES:END -->
