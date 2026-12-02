@@ -79,6 +79,7 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
     expect(hook).toMatch(/successNotification\(\)/);
     expect(hook).toMatch(/errorNotification\(\)/);
     expect(hook.indexOf('setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(')).toBeLessThan(hook.lastIndexOf('void refresh();'));
+    expect(hook.indexOf('export function useHeart')).toBeGreaterThanOrEqual(0); // task-484 round 2 (out-code-review-p8#4): the marker is found, so the slice below is not vacuous
     expect(/offline|mutationQueue|persistMutation/i.test(hook.slice(hook.indexOf('export function useHeart')))).toBe(false);
     const screen = read('mobile/app/(app)/parcel-tool/[parcelId].tsx');
     expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);

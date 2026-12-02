@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T00:39:00Z'
+updated_date: '2026-12-02T14:29:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -669,6 +669,8 @@ Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676
 2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9): phone red shown by the station on 32125f7da (mobile-tests FAIL, T9 Expected 1 Received 8, the only failure of 1279). Web red attempt: report-footer-date (G8-2, D Mon YYYY), parcels-tracked.infra L (p4#1, Option 3 favourite fallback), report-favourite pictures length (p7#6).
 
 2026-12-01 session 12 round 1 fix commit (grounder Cedar-Rule-H9, FIX-LIST items 1-4): footer date in the report's D Mon YYYY form through formatDateDmyFixed, passed in by project.ts (format.ts imports nothing; two locks), Spec 135 FE-64 dated note, Spec 136 regenerated; favouritePick gives null for an Option 3 favourite with no usable count, size or shown state (falls back to the largest); the heart.unloaded line on the first option section only; pictures length assertion (green at red time: the lock was not vacuous); four test retitles; the position-kind dated sentence; the re-measure header sentence; the MF-106 Status line. No golden moved.
+
+2026-12-02 session 14 round 2 fix commit (grounder Alder-Rule-J7, FIX-LIST items 1-3, test files only): report-record P3 title names the three drawn types (out-code-review-p7#5); report-page D-J lets only o4's two size keys go unsent, exact set check (out-code-review-p8#3); report-favourite (d) asserts the useHeart marker is found before the no-offline slice (out-code-review-p8#4). Red by planted copies (o1 size value deleted; marker renamed), kept in the lane folder s14/; plants removed before the commit.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

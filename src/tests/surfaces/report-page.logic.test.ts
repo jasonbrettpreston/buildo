@@ -398,8 +398,11 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
     const tree = buildPage(response(), reportCtx);
     const pv = parts(tree).filter((p) => /[.](size|unit)[.](value|unit)$/.test(String(p.key)));
     expect(pv.length).toBe(10); // task-484: + o4 size value and unit (not in the synthetic response: the dash)
+    // task-484 round 2 (out-code-review-p8#3): only o4's two keys may be unsent (the synthetic response has no o4 size); any other missing key fails here
+    const unsent = pv.map((p) => String(p.key)).filter((k) => response().values[k] === undefined).sort();
+    expect(unsent).toEqual(['o4.size.unit', 'o4.size.value']);
     for (const p of pv) {
-      if (response().values[p.key] === undefined) { expect(p.text, p.key).toBe(reportCtx.content.states.null_value); continue; }
+      if (unsent.includes(String(p.key))) { expect(p.text, p.key).toBe(reportCtx.content.states.null_value); continue; }
       expect(p.text, p.key).toBe(response().values[p.key]);
       if (String(p.key).endsWith('.unit')) expect(p.text).toBe('sq ft');
       else expect(p.text.includes('sq ft'), p.key).toBe(false);
