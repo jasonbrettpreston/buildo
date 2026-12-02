@@ -475,17 +475,22 @@ describe('V2.LIST: check-tasks lists every open task as resolving or not yet res
 });
 
 describe('V2.LIST: the generated page of what each kind of work receives', () => {
-  it('the real page is current (page --check), names each kind with documents, sizes and part counts, and is a registered generated doc (gate J)', () => {
+  it('the real page is current (page --check), names each kind with documents and part counts, and is a registered generated doc (gate J)', () => {
     const c = script(CLI, ['page', '--check']);
     expect(c.status, c.stdout + c.stderr).toBe(0);
     const page = fs.readFileSync(path.join(ROOT, 'docs/reports/generated/rule-lists-by-kind.md'), 'utf8');
     for (const k of ['pipeline step', 'McFrontend web', 'phone', 'storage', 'tooling', 'spec-only']) expect(page, k).toContain(k);
-    expect(page).toMatch(/plan-protocol[^\n]*\|\s*[\d,]+\s*\|\s*\d+\s*\|/);
+    // task-483 item 4 (P6): no characters column; a row is | list | document | selection | parts |
+    expect(page).not.toMatch(/\|\s*characters\s*\|/);
+    expect(page).toMatch(/\| list \| document \| selection \| parts \|/);
+    expect(page).toMatch(/\n\| plan-protocol \| [^|\n]+ \| [^|\n]+ \| \d+ \|\n/);
     const g = run('node', ['scripts/analysis/gates/generated-docs.mjs'], { cwd: ROOT });
     expect(g.status, g.stdout + g.stderr).toBe(0);
     expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/gates/generated-docs.mjs'), 'utf8')).toContain("file: 'rule-lists-by-kind.md'");
   });
-  it('fixture: --write makes the page, --check passes, and a shrunken document or a hand edit makes --check fail naming the page', () => {
+  // task-483 item 4 (RR-0680, plan Q1): the page no longer carries a characters column, so a rule line added inside a kept document leaves it current (P1);
+  // a missing document or section still stops the page (P2, P3: listBlocks throws outside the try), and a hand edit or a table change still fails --check (P4, P5).
+  const pageFixture = () => {
     const f = fixture();
     const t = JSON.parse(fs.readFileSync(f.table, 'utf8')) as Record<string, unknown>;
     t.every_task = ['queue']; t.milestone_docs = { F: ['crlf'] };
@@ -493,13 +498,46 @@ describe('V2.LIST: the generated page of what each kind of work receives', () =>
     fs.writeFileSync(f.table, JSON.stringify(t));
     const w = script(CLI, ['page', '--write', '--root', f.d, '--table', f.table]);
     expect(w.status, w.stderr).toBe(0);
-    const page = path.join(f.d, 'docs/reports/generated/rule-lists-by-kind.md');
+    const check = () => script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]);
+    return { f, t, check, page: path.join(f.d, 'docs/reports/generated/rule-lists-by-kind.md') };
+  };
+  it('fixture: --write makes the page and --check passes; a rule line appended to a list document leaves --check at exit 0 (P1)', () => {
+    const { f, check, page } = pageFixture();
     expect(fs.readFileSync(page, 'utf8')).toMatch(/kind one[\s\S]*queue/);
-    expect(script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]).status).toBe(0);
+    expect(check().status).toBe(0);
     fs.appendFileSync(path.join(f.d, 'docs/q.md'), 'one more rule line\n');
-    const stale = script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]);
-    expect(stale.status).toBe(1);
-    expect(stale.stderr).toContain('rule-lists-by-kind.md');
+    const after = check();
+    expect(after.status, after.stdout + after.stderr).toBe(0);
+  });
+  it('fixture: a deleted list document makes --check fail saying it is missing (P2, guard)', () => {
+    const { f, check } = pageFixture();
+    fs.rmSync(path.join(f.d, 'docs/q.md'));
+    const r = check();
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('is missing');
+  });
+  it('fixture: a removed section heading makes --check fail naming the list (P3, guard)', () => {
+    const { f, check } = pageFixture();
+    const c = path.join(f.d, 'docs/c.md');
+    fs.writeFileSync(c, fs.readFileSync(c, 'utf8').replace('## 1. One', 'One'));
+    const r = check();
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('crlf');
+  });
+  it('fixture: a hand edit of the page makes --check fail naming the page (P4, guard)', () => {
+    const { check, page } = pageFixture();
+    fs.appendFileSync(page, 'hand edit\n');
+    const r = check();
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('rule-lists-by-kind.md');
+  });
+  it('fixture: a list added to the kind in the table makes --check fail naming the page (P5, guard)', () => {
+    const { f, t, check } = pageFixture();
+    t.every_task = ['queue', 'whole'];
+    fs.writeFileSync(f.table, JSON.stringify(t));
+    const r = check();
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('rule-lists-by-kind.md');
   });
 });
 
