@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:fc3fd79d08516cd99a5d8d16d0555d8e92337192b897ab3cb7459684badc0d06 part 1 of 1 chunk 2 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/93_mobile_auth.md","docs/specs/03-mobile/99_mobile_state_architecture.md","docs/specs/_contracts.json","mobile/__tests__/authGate.test.ts","mobile/__tests__/confirmEmail.test.ts","mobile/__tests__/confirmScreen.behaviour.test.tsx","mobile/__tests__/signIn.behaviour.test.tsx","mobile/__tests__/signUp.behaviour.test.tsx","mobile/__tests__/useAuth.test.ts","mobile/app/(auth)/confirm.tsx","mobile/app/(auth)/sign-in.tsx","mobile/app/(auth)/sign-up.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/contracts.ts","mobile/src/lib/auth/decideAuthGateRoute.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9a08d3d98443cff65832bcdc9bd7abd26065bc4f7303fd8f83648af55c8e1112 part 1 of 1 chunk 2 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/93_mobile_auth.md","docs/specs/03-mobile/99_mobile_state_architecture.md","docs/specs/_contracts.json","mobile/__tests__/authGate.test.ts","mobile/__tests__/confirmEmail.test.ts","mobile/__tests__/confirmScreen.behaviour.test.tsx","mobile/__tests__/signIn.behaviour.test.tsx","mobile/__tests__/signUp.behaviour.test.tsx","mobile/__tests__/useAuth.test.ts","mobile/app/(auth)/confirm.tsx","mobile/app/(auth)/sign-in.tsx","mobile/app/(auth)/sign-up.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/contracts.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -1056,18 +1056,4 @@ index 1cab5a349184cc6eec51dc4fe49b3fd8dcbec68d..df766acf7cadb326e7122478210b735b
 +    email_resend_wait_sec: 30,
 +  },
  } as const;
-diff --git a/mobile/src/lib/auth/decideAuthGateRoute.ts b/mobile/src/lib/auth/decideAuthGateRoute.ts
-index 1a8ba5a9ad32c5478629bd91813e367254bb0f4f..dd3cda01d28c000a067b56ca17ac9e7227e87ebf 100644
---- a/mobile/src/lib/auth/decideAuthGateRoute.ts
-+++ b/mobile/src/lib/auth/decideAuthGateRoute.ts
-@@ -83,6 +83,9 @@ export function decideAuthGateRoute(input: AuthGateInput): AuthGateDecision {
-       return { kind: 'navigate', to: '/(auth)/sign-in', branch: 'maxbld-sign-in' };
-     }
-     if (input.segments[0] === '(app)') return { kind: 'wait' };
-+    // task-476 (Spec 99 §5.3 dated note 2026-12-01): a signed-in person on the Confirm screen waits, so Email confirmed is drawn; its Continue
-+    // replaces to the Lookup (the one named exception to AuthGate owning (auth) to (app), Spec 99 §5.1). Every other (auth) screen navigates.
-+    if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };
-     return { kind: 'navigate', to: MAXBLD_LOOKUP_ROUTE, branch: 'maxbld-lookup' };
-   }
- 
 

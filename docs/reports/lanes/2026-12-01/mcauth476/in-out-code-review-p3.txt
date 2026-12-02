@@ -1,8 +1,22 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ce1d8545feb270bb957bc5a55cda1fad61d0789000f3675d81f3dcae7e639cec part 1 of 1 chunk 3 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/lib/confirmEmail.ts","mobile/src/lib/supabaseErrors.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx","src/app/(maxbld)/parcel-tool/login/page.tsx","src/app/(maxbld)/parcel-tool/reset-password/page.tsx","src/app/(maxbld)/parcel-tool/signup/page.tsx","src/app/auth/callback/route.ts","src/components/auth/LoginForm.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/maxbld-recovery.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-auth.ts","src/tests/LoginForm.ui.test.tsx","src/tests/contracts.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-resend.infra.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:43bec5f02ca0fd7494d6fb9c20477a0ae8e831fa30570cbeec7dea27763e0390 part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/lib/auth/decideAuthGateRoute.ts","mobile/src/lib/confirmEmail.ts","mobile/src/lib/supabaseErrors.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx","src/app/(maxbld)/parcel-tool/login/page.tsx","src/app/(maxbld)/parcel-tool/reset-password/page.tsx","src/app/(maxbld)/parcel-tool/signup/page.tsx","src/app/auth/callback/route.ts","src/components/auth/LoginForm.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/maxbld-recovery.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-auth.ts","src/tests/LoginForm.ui.test.tsx","src/tests/contracts.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-resend.infra.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/lib/auth/decideAuthGateRoute.ts b/mobile/src/lib/auth/decideAuthGateRoute.ts
+index 1a8ba5a9ad32c5478629bd91813e367254bb0f4f..dd3cda01d28c000a067b56ca17ac9e7227e87ebf 100644
+--- a/mobile/src/lib/auth/decideAuthGateRoute.ts
++++ b/mobile/src/lib/auth/decideAuthGateRoute.ts
+@@ -83,6 +83,9 @@ export function decideAuthGateRoute(input: AuthGateInput): AuthGateDecision {
+       return { kind: 'navigate', to: '/(auth)/sign-in', branch: 'maxbld-sign-in' };
+     }
+     if (input.segments[0] === '(app)') return { kind: 'wait' };
++    // task-476 (Spec 99 §5.3 dated note 2026-12-01): a signed-in person on the Confirm screen waits, so Email confirmed is drawn; its Continue
++    // replaces to the Lookup (the one named exception to AuthGate owning (auth) to (app), Spec 99 §5.1). Every other (auth) screen navigates.
++    if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };
+     return { kind: 'navigate', to: MAXBLD_LOOKUP_ROUTE, branch: 'maxbld-lookup' };
+   }
+ 
 diff --git a/mobile/src/lib/confirmEmail.ts b/mobile/src/lib/confirmEmail.ts
 index 8b947527399016099fd3ab69f4e757ecf4fadb09..cdfa54f38eafc324fda3964b451fec0fb414a152 100644
 --- a/mobile/src/lib/confirmEmail.ts
@@ -348,7 +362,7 @@ index 8d389417de8f26b63ec1e9691a7f59278d7e1f17..49387f3aa3a26abc84d95a1905ece63f
    return NextResponse.redirect(`${origin}/login?error=oauth_callback_failed`);
  }
 diff --git a/src/components/auth/LoginForm.tsx b/src/components/auth/LoginForm.tsx
-index 572b7639378f099b69d0f3a476d3841cbe477c5f..f028f65941d24cbf9dcb440a3a2b82d9d441142a 100644
+index 572b7639378f099b69d0f3a476d3841cbe477c5f..4018a48891667a7bf6b2e551e9e5664fb4db4592 100644
 --- a/src/components/auth/LoginForm.tsx
 +++ b/src/components/auth/LoginForm.tsx
 @@ -34,11 +34,23 @@
@@ -417,9 +431,9 @@ index 572b7639378f099b69d0f3a476d3841cbe477c5f..f028f65941d24cbf9dcb440a3a2b82d9
 +    try {
 +      const result = variant.mode === 'reset' ? await maxbldResetAction(email) : await maxbldResendAction(email);
 +      if (result.code === 'sent') afterSend();
-+      else setResendFailed(true);
++      else { setResendSent(false); setResendFailed(true); }
 +    } catch {
-+      setResendFailed(true);
++      setResendSent(false); setResendFailed(true);
 +    } finally {
 +      setResendBusy(false);
 +    }
@@ -725,7 +739,7 @@ index 0c334d653ee9b6de79d86d4cabece4c13c8feee7..b4ff0fc8e1424ab6e698382b1c569950
 +/** task-476 (RR-0662 item 2): Email confirmed's Continue goes to the plans page through the terms step, until the RR-0594 server check exists. */
 +export const CONFIRMED_CONTINUE_TARGET = '/terms-accept?redirect=/subscribe';
 diff --git a/src/tests/LoginForm.ui.test.tsx b/src/tests/LoginForm.ui.test.tsx
-index b54984ccaf4cf07a8a49a87e06dc9cbb96c553b0..2ae1fb9c72c64b824d52e9bac680c2051c18e019 100644
+index b54984ccaf4cf07a8a49a87e06dc9cbb96c553b0..6c91f324909b1fd0c81ca25ae446e7cf5484a5e7 100644
 --- a/src/tests/LoginForm.ui.test.tsx
 +++ b/src/tests/LoginForm.ui.test.tsx
 @@ -11,8 +11,8 @@
@@ -768,7 +782,7 @@ index b54984ccaf4cf07a8a49a87e06dc9cbb96c553b0..2ae1fb9c72c64b824d52e9bac680c205
  
  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T6; RR-0548 Q2 B): the MaxBLD Show control toggles its own password box only, between
  // hidden and shown, and says so (aria-pressed); the submit and the other box are untouched.
-@@ -80,6 +85,178 @@ describe('<LoginForm> MaxBLD variant: the terms box on Create account', () => {
+@@ -80,6 +85,208 @@ describe('<LoginForm> MaxBLD variant: the terms box on Create account', () => {
    });
  });
  
@@ -941,6 +955,36 @@ index b54984ccaf4cf07a8a49a87e06dc9cbb96c553b0..2ae1fb9c72c64b824d52e9bac680c205
 +  it('the banner Resend is at least 44 px high', () => {
 +    render(<LoginForm variant={v('login', 'unconfirmed')} />);
 +    expect(tall(resendBtn())).toBe(true);
++  });
++  // task-476 round 1 fix (out-code-review-p3#1, grounder CONFIRMED): a failed resend after a good send shows the generic line and no spam
++  // line (acceptance criterion 2: a failed send "shows no spam line"); the good send's spam line does not stay beside the failure.
++  it('a failed resend after a good send shows the generic line and no spam line', async () => {
++    vi.useFakeTimers();
++    mockMaxbldResend.mockResolvedValueOnce({ code: 'sent' }).mockResolvedValueOnce({ code: 'error' });
++    render(<LoginForm variant={v('login', 'unconfirmed')} />);
++    type('mx-email', 'a@b.test');
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
++    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000); });
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(screen.getByText(AUTH_TEXT['error.generic'])).toBeTruthy();
++    expect(screen.queryByText(AUTH_TEXT['signup.sent.spam'])).toBeNull();
++  });
++  it('Check your email: a failed resend after the sign-up send shows the generic line and no spam line', async () => {
++    vi.useFakeTimers();
++    mockMaxbldSignUp.mockResolvedValue({ code: 'sent' });
++    mockMaxbldResend.mockResolvedValue({ code: 'error' });
++    render(<LoginForm variant={v('signup')} />);
++    type('mx-name', 'A');
++    type('mx-email', 'a@b.test');
++    type('mx-password', 'abcdefg');
++    fireEvent.click(document.getElementById('mx-terms')!);
++    await act(async () => { submit(); });
++    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
++    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000); });
++    await act(async () => { fireEvent.click(resendBtn()); });
++    expect(screen.getByText(AUTH_TEXT['error.generic'])).toBeTruthy();
++    expect(screen.queryByText(AUTH_TEXT['signup.sent.spam'])).toBeNull();
 +  });
 +});
 +
