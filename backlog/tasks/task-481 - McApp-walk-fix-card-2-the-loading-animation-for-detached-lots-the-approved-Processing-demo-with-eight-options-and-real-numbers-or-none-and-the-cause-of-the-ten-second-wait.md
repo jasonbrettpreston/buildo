@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T01:33:00Z'
+updated_date: '2026-12-02T01:41:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -543,4 +543,6 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-02 A0b (lane mcapp481): the MF-109 row (RUNNING, FE rows owned: none), the Next free id line moved to MF-111 with a dated note (MF-105 to MF-108 held by unlanded lanes, MF-110 claimed for task-487), and the panel record docs/reports/panels/MF-109.json (plan ruled, output owed). OQ-8 outcome, RR-0667 item 8 (MORNING-DECISIONS.md:3418, operator, verbatim: "8. approved"): the lot-size block at scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json:39-45 stays as committed. A prereg is one commit (M-321, docs/specs/01-pipeline/69a_mcbylaw_register.md:465); an edit would be an oracle-path change that needs a McBylaws loop record (scripts/analysis/mcbylaws-loop/loop-oracle.mjs:132-139); nothing reads expected_other_moves. The same dated note is on Q row MF-102. Carried item p3#5 (MD:3411): the title at mobile/__tests__/semiAnswersStore.test.ts:72 reads as per-key filtering while the case pins all-or-nothing; retitled in A5.
 
 2026-12-02 A1 (lane mcapp481), the answer to RR-0667 item 1 ("Why would the animation have a 10 second delay?"), marked as an INFERENCE: Most likely the next search waited behind the previous lot's report, which the one server was still working out. This is an inference: it is consistent with the 2026-11-26 log lines and with the new log fields, and it is not proven, because the server's stamps cannot see a wait before the handler runs. Worker card owed, to be opened by the orchestrator at close. (Source of the log lines: ~/Buildo-scratch/lanes-20261126/PHONE-WALK-SORT-20261126.txt:76-86. A1 adds the handler stamp tArrive and the log fields pre_ms, the time inside the handler before t0, and started_at; it does not measure a wait before the handler runs. If the next walk's log has no overlapping other-lot compute line, the cause is noted as not shown.)
+
+2026-12-02 A2 (lane mcapp481): mobile/src/constants/buildAnimation.ts (the timing table DEMO:303 with each 3,450; piece motions; the roller; the eight option keys; the falling stops 118 to 44; camera, city and material rows; the eight sequences from sampleScene.ts specsAll; the bpr-mark) and mobile/src/lib/buildScene.ts (pure: marks, optionAt, piecesAt, landAt, thetaAt, optFrame, fitScale, camAt, rollerAt, cityLayer cached, modelSVG, thumbSVG). Each option's camera frame is measured once at its stop angle. Measured at the phone view (358 by 440, K 1): the turntable fit bounds options 1 to 4 at scale 6.98; option 5 zooms out to 5.93 and option 6 holds it; option 7 eases to 5.91 and option 8 to 5.97; every turn moves one way (S4), and the demo frame measured at the current angle does not (S4 lock). Test buildScene.logic.test.ts S1 to S10: red with the two files absent (evidence A2-red.out), green 13 of 13 (A2-green.out). The station runs on this commit.
 <!-- SECTION:NOTES:END -->
