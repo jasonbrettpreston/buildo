@@ -1,0 +1,36 @@
+{
+  "task": "MF-105",
+  "item": "Sign-in email states, web and phone (task-476, PLAN-476-v1 as folded): the web Resend link (sign-in banner, Check your email, reset Link sent), \"Confirm your email first.\" as a banner on web and phone Log in, the web \"Email confirmed\", \"Link expired\" and \"Password saved\" pages drawn to Small Pages v8 login.html, create-account.html and reset-password.html (frames 2 to 4), the phone \"Email confirmed\" and \"Send a new link\" on Confirm; one wording and one rule set on both (the 30-second resend wait as one shared setting).",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-12-01",
+  "head": "prereg 1 (round 221); commits 1 to 6",
+  "cards": [
+    "Operator, verbatim (RR-0557, MD:2880): \"A - aligned with web\"; MD:2883: \"aligned with web and phone\".",
+    "Operator, verbatim (RR-0558, MD:2887): \"2. There are no dark pages - stop creating them - there is only daylight  1. Fine but let's try to limit scope creep in the future - we just want to get this working first\".",
+    "Operator, verbatim (RR-0548, MD:2835): \"Q1b Q2B Q3A\".",
+    "Operator, verbatim (RR-0661, MD:3376): \"All recommendations are approved for these\".",
+    "Operator, verbatim (RR-0662, MD:3385): \"1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved\"."
+  ],
+  "plan": "PLAN-476-v1 on the task-476 card (Implementation Plan, with the READ FIRST list, the RR-0662 block and the Round 1 folds), reviewed by the repo review tool on docs/reports/reviews/task-476/context-r1.md (plan lens set and three seats: integration, reality-check, regression); every finding ruled by the separate plan grounder in docs/reports/reviews/task-476/GROUNDER-PLAN.md and TRIAGE-PLAN.md; fold check docs/reports/reviews/task-476/FOLD-CHECK.md. Tests first: plan section 5 and folds 11 to 17 govern.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/<date>/mcauth476/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "the local-stack probes of plan folds 8 and 17 (the resent link carries ?code= on the confirm path; a wrong password to an unconfirmed account reads Wrong email or password) gate commit 1 resend, commit 2 banner and the commit 3 phone mapping",
+    "commits 5 and 6 wait for the folds of task-480 and task-484 (shared spec, icon and generated files)"
+  ],
+  "followups": [
+    "the dark phone root-layout screens (mobile/app/_layout.tsx reactivation modal and profile-error retry): a defect card the orchestrator opens (plan section 0 premise 1, fold 5)",
+    "card 9 Help Send pointer: corrected by the orchestrator (RR-0661 Q7)",
+    "fe.47: the 30-second wait as an admin logic variable stays OWED (RR-0661 Q8)",
+    "QC (mock fills as tokens) and QD (a server resend counter): built defaults stand"
+  ],
+  "evidence": "docs/reports/lanes/<date>/mcauth476/",
+  "notes": []
+}

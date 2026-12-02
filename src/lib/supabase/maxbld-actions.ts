@@ -24,6 +24,11 @@
 // Spec 96 section 10 forbids only a forced sign-out), then lands on the public /account/deleted. Keep calls the same lib with the uid alone and
 // lands on /account (past the window the lib changes nothing). A failure returns a closed code: DELETE_FAILED to /account/delete, KEEP_FAILED
 // to /account; logged with { uid, stage } only. Each redirect is last and outside any try/catch.
+// task-476 (MF-105 · sign-in email states; PLAN-476-v1 commit 1, folds 9, 11 and 12, READ FIRST item 3; RR-0661; dated 2026-12-01): the sign-up
+// confirm link now opens Email confirmed (CONFIRM_LINK_TARGET, src/lib/auth/maxbld-recovery.ts), and maxbldResendAction sends the Confirm signup
+// mail again to the typed address with the same link (the local-stack probe, PROBE-RESULTS.md and RR-0664: resend() with the PKCE client yields
+// ?code= at the callback and kills the earlier link). Every GoTrue answer for an address reads "sent" (no enumeration; a rate limit is logged
+// with its code and status, never the address); a transport failure, a 5xx or a throw reads "error" (no hold, no spam line on the page).
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -33,7 +38,7 @@ import { pool } from '@/lib/db/client';
 import { MAXBLD_ORIGIN } from '@/lib/auth/host-policy';
 import { acceptTerms } from '@/lib/auth/maxbld-terms';
 import { safeRedirectPath } from '@/lib/auth/safe-redirect';
-import { fromRecovery } from '@/lib/auth/maxbld-recovery';
+import { CONFIRM_LINK_TARGET, RESET_LINK_TARGET, fromRecovery } from '@/lib/auth/maxbld-recovery';
 import { keepAccount, requestAccountDeletion } from '@/lib/auth/account-deletion';
 import { isUuid } from '@/lib/entitlements';
 
@@ -47,7 +52,7 @@ const DELETE_FAILED_PATH = '/account/delete?error=DELETE_FAILED';
 const ACCOUNT_PATH = '/account';
 const KEEP_FAILED_PATH = '/account?error=KEEP_FAILED';
 
-export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
+export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done' | 'error';
 export interface MaxbldActionResult {
   code: MaxbldCode;
   /** On `done`: the same-origin MaxBLD path the page moves to (router.push after the action). */
@@ -66,7 +71,7 @@ export async function maxbldSignUpAction(email: string, password: string, displa
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: linkTo('/terms-accept'), data: { display_name: displayName } },
+      options: { emailRedirectTo: linkTo(CONFIRM_LINK_TARGET), data: { display_name: displayName } },
     });
     if (isWeak(error)) return { code: 'short' };
     if (error) logError(TAG, error, { stage: 'sign-up' });
@@ -80,12 +85,33 @@ export async function maxbldSignUpAction(email: string, password: string, displa
 export async function maxbldResetAction(email: string): Promise<MaxbldActionResult> {
   try {
     const supabase = await createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: linkTo('/set-password') });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: linkTo(RESET_LINK_TARGET) });
     if (error) logError(TAG, error, { stage: 'reset' });
   } catch (err) {
     logError(TAG, err, { stage: 'reset' });
   }
   return { code: 'sent' };
+}
+
+/** A GoTrue answer about the address (any 4xx, the 429 rate limit among them), as against a transport failure (status 0 or none) or a 5xx. */
+const answeredForAddress = (e: { status?: number | undefined }): boolean => typeof e.status === 'number' && e.status >= 400 && e.status < 500;
+
+export async function maxbldResendAction(email: string): Promise<MaxbldActionResult> {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: linkTo(CONFIRM_LINK_TARGET) } });
+    if (!error) return { code: 'sent' };
+    const e = error as { code?: string | undefined; status?: number | undefined };
+    if (answeredForAddress(e)) {
+      logError(TAG, error, { stage: 'resend', code: e.code, status: e.status });
+      return { code: 'sent' };
+    }
+    logError(TAG, error, { stage: 'resend' });
+    return { code: 'error' };
+  } catch (err) {
+    logError(TAG, err, { stage: 'resend' });
+    return { code: 'error' };
+  }
 }
 
 export async function maxbldSetPasswordAction(password: string): Promise<MaxbldActionResult> {

@@ -119,6 +119,10 @@
     "mean_warn": 11,
     "mean_fail": 13
   },
+  "auth": {
+    "$comment": "task-476 (MF-105; RR-0661 Q8, operator 2026-12-01 \"All recommendations are approved for these\": the 30-second wait is one shared setting). email_resend_wait_sec: the seconds the sign-in email Resend is held after each send, web and phone (Spec 93:295, the 30 s wait). A client convenience: GoTrue's own per-address limits are the server bound. Consumers: src/lib/surfaces/maxbld-auth.ts RESEND_WAIT_S and the phone mirror mobile/src/constants/contracts.ts CONTRACTS.auth (both pinned by contracts.infra.test.ts). fe.47 (an admin logic variable) stays OWED.",
+    "email_resend_wait_sec": 30
+  },
   "db_target": {
     "$comment": "WF3 PostGIS pin (2026-10-03) — the ONE declared database engine the DB-tier tests must match. Consumers: src/tests/db/setup-testcontainer.ts (reads test_image from this file via fs at runtime — no literal), .github/workflows/db-tests.yml services.postgres.image (literal), src/tests/db/db-target-version.db.test.ts (T-PIN-2, live container), scripts/ai-env-check.mjs (dev-DB drift WARN); pinned statically by src/tests/db-test-harness-target.infra.test.ts (T-PIN-1). pg_major must equal supabase/config.toml [db] major_version. test_image is an exact tag, never a floating one.",
     "pg_major": 17,

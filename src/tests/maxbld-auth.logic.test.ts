@@ -19,6 +19,7 @@ const sb = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
   getClaims: vi.fn(),
+  resend: vi.fn(),
 }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: sb }) }));
 const pg = vi.hoisted(() => ({ query: vi.fn() }));
@@ -26,11 +27,12 @@ vi.mock('@/lib/db/client', () => ({ pool: pg }));
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-import { maxbldAcceptTermsAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
+import { maxbldAcceptTermsAction, maxbldResendAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
+import { logError } from '@/lib/logger';
 import { RECOVERY_WINDOW_S, fromRecovery } from '@/lib/auth/maxbld-recovery';
 import { TERMS_READ_SQL, TERMS_WRITE_SQL, acceptTerms, termsAccepted } from '@/lib/auth/maxbld-terms';
 import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
-import { AUTH_TEXT } from '@/lib/surfaces/maxbld-auth';
+import { AUTH_TEXT, CONFIRMED_CONTINUE_TARGET, initialAuthState, type AuthInitial } from '@/lib/surfaces/maxbld-auth';
 import { LoginForm, type LoginVariant } from '@/components/auth/LoginForm';
 import { MAXBLD_ROUTES } from '@/lib/auth/host-policy';
 
@@ -41,11 +43,14 @@ beforeEach(() => {
 });
 
 describe('sign-up', () => {
-  it('the confirm link is built from the MaxBLD origin and opens the terms step; no account type is written', async () => {
+  // task-476 commit 1 (MF-105; PLAN-476-v1 section 4 commit 1, plan section 5; Small Pages v8 create-account.html state 4): the confirm link now
+  // opens Email confirmed (/signup?state=confirmed), whose Continue goes through the terms step (RR-0662 item 2). Prior pin, kept as text:
+  // 'https://maxbld.ca/auth/callback?redirect=%2Fterms-accept' (the terms step straight from the link).
+  it('the confirm link is built from the MaxBLD origin and opens Email confirmed; no account type is written', async () => {
     sb.signUp.mockResolvedValue({ error: null });
     expect(await maxbldSignUpAction('a@b.test', 'secret12', 'A Name')).toEqual({ code: 'sent' });
     const arg = sb.signUp.mock.calls[0]?.[0] as { options: { emailRedirectTo: string; data: Record<string, unknown> } };
-    expect(arg.options.emailRedirectTo).toBe('https://maxbld.ca/auth/callback?redirect=%2Fterms-accept');
+    expect(arg.options.emailRedirectTo).toBe('https://maxbld.ca/auth/callback?redirect=%2Fsignup%3Fstate%3Dconfirmed');
     expect(arg.options.data).toEqual({ display_name: 'A Name' });
   });
   it('one outcome for every address: an error other than a weak password still reads "sent"', async () => {
@@ -82,11 +87,15 @@ describe('reset and set a new password', () => {
     const ok = (u: string): boolean => list.some((g) => glob(g).test(u));
     sb.signUp.mockResolvedValue({ error: null });
     sb.resetPasswordForEmail.mockResolvedValue({ error: null });
+    sb.resend.mockResolvedValue({ error: null });
     await maxbldSignUpAction('a@b.test', 'secret12', '');
     await maxbldResetAction('a@b.test');
+    await maxbldResendAction('a@b.test');
     const links = [
       (sb.signUp.mock.calls[0]?.[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo,
       (sb.resetPasswordForEmail.mock.calls[0]?.[1] as { redirectTo: string }).redirectTo,
+      // task-476 commit 1: the resent confirm link (the same target as the sign-up link).
+      (sb.resend.mock.calls[0]?.[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo,
       `https://maxbld.ca/auth/callback?redirect=${encodeURIComponent('/terms-accept?redirect=%2Fparcel-tool')}`,
     ];
     for (const l of links) expect([l, ok(l)]).toEqual([l, true]);
@@ -105,6 +114,34 @@ describe('reset and set a new password', () => {
     sb.updateUser.mockResolvedValue({ error: null });
     expect(await maxbldSetPasswordAction('newsecret')).toEqual({ code: 'done', next: '/parcel-tool' });
     expect(sb.updateUser).toHaveBeenCalledWith({ password: 'newsecret' });
+  });
+});
+
+// task-476 commit 1 (MF-105; PLAN-476-v1 section 3 R1 and R5, folds 9 and 12, READ FIRST item 3; RR-0661 Q3; probe PROBE-RESULTS.md, RR-0664):
+// Resend sends the Confirm signup mail again to the typed address, with the same confirm link as sign-up (the local-stack probe showed the
+// PKCE client's resend() yields ?code= at the callback). Every GoTrue answer for an address reads "sent" (one outcome, no enumeration: the
+// probe showed an already confirmed address answers no error and sends no mail, and an immediate second send answers 429
+// over_email_send_rate_limit); a rate limit is logged with its code and status, never the address. Transport and 5xx failures read "error"
+// (src/tests/maxbld-resend.infra.test.ts).
+describe('resend the confirm email (task-476)', () => {
+  const ctx = (): Record<string, unknown>[] => vi.mocked(logError).mock.calls.map((c) => (c[2] ?? {}) as Record<string, unknown>);
+  beforeEach(() => vi.mocked(logError).mockClear());
+  it('calls resend type signup for the typed address with the confirm link, and reads "sent"', async () => {
+    sb.resend.mockResolvedValue({ data: {}, error: null });
+    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
+    expect(sb.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@b.test', options: { emailRedirectTo: 'https://maxbld.ca/auth/callback?redirect=%2Fsignup%3Fstate%3Dconfirmed' } });
+    expect(logError).not.toHaveBeenCalled();
+  });
+  it('a rate limit (429 over_email_send_rate_limit) reads "sent" and is logged with code and status, no address', async () => {
+    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 429, code: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 0 seconds.' } });
+    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
+    expect(ctx()).toEqual([{ stage: 'resend', code: 'over_email_send_rate_limit', status: 429 }]);
+    expect(JSON.stringify(ctx())).not.toContain('@');
+  });
+  it('any other GoTrue answer for an address (a 4xx) also reads "sent"', async () => {
+    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 400, code: 'validation_failed', message: 'Unable to validate email address: invalid format' } });
+    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
+    expect(JSON.stringify(ctx())).not.toContain('@');
   });
 });
 
@@ -340,6 +377,68 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
     expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);
     for (const m2 of ['login', 'reset', 'set'] as const) expect([m2, h === html(m2) || html(m2).includes('mx-terms')]).toEqual([m2, false]);
+  });
+});
+
+// task-476 commit 2 (MF-105; PLAN-476-v1 section 3 and section 5 commit 2, folds 14, 16, 18 and 19; RR-0661 Q1, Q2; RR-0662 items 2 and b;
+// Small Pages v8 login.html state 4 (the banner, :222 .banner), create-account.html states 3 to 5 and reset-password.html states 4 and 5
+// (the ok-mark, :225 .ok-mark)): the route `state` param is read by one closed parser; each state draws its frame from the report-* tokens
+// (the mock fills #fbeceb and #e3f0e7 become report-no-fill and report-ok-fill, a dated departure, fold 19); every link is a host-table path;
+// nothing is fixed wider than the 430 column (375 px).
+describe('task-476 commit 2: the sign-in email states', () => {
+  const html = (mode: LoginVariant['mode'], initial?: AuthInitial): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool', ...(initial === undefined ? {} : { initial }) } }));
+  const set = (x: string): string => x.split(/\s+/).filter(Boolean).sort().join(' ');
+  const STATES: [LoginVariant['mode'], AuthInitial][] = [['login', 'unconfirmed'], ['signup', 'confirmed'], ['signup', 'expired'], ['reset', 'expired']];
+
+  it('one closed parser: a state the mode does not draw, a list or none opens the form; confirmed needs a session', () => {
+    expect(initialAuthState('login', 'unconfirmed', false)).toBe('unconfirmed');
+    expect(initialAuthState('signup', 'confirmed', true)).toBe('confirmed');
+    expect(initialAuthState('signup', 'confirmed', false)).toBeUndefined();
+    expect(initialAuthState('signup', 'expired', false)).toBe('expired');
+    expect(initialAuthState('reset', 'expired', false)).toBe('expired');
+    for (const [mode, raw] of [['login', 'confirmed'], ['login', 'expired'], ['signup', 'unconfirmed'], ['reset', 'confirmed'], ['set', 'expired'], ['login', 'junk'], ['signup', '']] as const) {
+      expect([mode, raw, initialAuthState(mode, raw, true)]).toEqual([mode, raw, undefined]);
+    }
+    expect(initialAuthState('signup', ['confirmed'], true)).toBeUndefined();
+    expect(initialAuthState('signup', undefined, true)).toBeUndefined();
+    expect(CONFIRMED_CONTINUE_TARGET).toBe('/terms-accept?redirect=/subscribe');
+  });
+  it('the new words are the mock words', () => {
+    expect([AUTH_TEXT['resend.link'], AUTH_TEXT['confirmed.title'], AUTH_TEXT['confirmed.body'], AUTH_TEXT['confirmed.continue'], AUTH_TEXT['signup.sent.body']]).toEqual([
+      'Resend link', 'Email confirmed', 'Your account is ready.', 'Continue', 'We sent a link to {email}. Open it on this device to finish.',
+    ]);
+  });
+  it('the banner: report-no fill and ring, 12 round, 16 by 12 inside, 14/20; Resend is an inline 44 px link in the sentence', () => {
+    const h = html('login', 'unconfirmed');
+    // task-476 commit 2b: the warning triangle (staticIcons warning, text-report-no) comes first in the banner, before the sentence.
+    const m = /<div role="alert" class="([^"]+)"><svg[^>]*data-icon="warning" class="([^"]+)"[^>]*>(?:(?!<\/svg>).)*<\/svg><span>Confirm your email first\. <button type="button"[^>]*class="([^"]+)"[^>]*>Resend link<\/button><\/span><\/div>/.exec(h);
+    expect(set(m?.[1] ?? '')).toBe(set('flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink'));
+    expect(set(m?.[2] ?? '')).toBe(set('mt-[2px] h-[18px] w-[18px] flex-none text-report-no'));
+    expect(set(m?.[3] ?? '').includes('min-h-[44px]')).toBe(true);
+    expect(h.indexOf('role="alert"') < h.indexOf('id="mx-email"')).toBe(true);
+  });
+  it('the ok-mark: 48 round, report-ok on report-ok-fill, the tick, on Email confirmed only among the route states', () => {
+    const ok = (h: string): string => set(/<div class="([^"]+)"><svg[^>]*data-icon="tick"/.exec(h)?.[1] ?? '');
+    expect(ok(html('signup', 'confirmed'))).toBe(set('grid h-12 w-12 place-items-center rounded-full bg-report-ok-fill text-report-ok'));
+    expect([ok(html('signup', 'expired')), ok(html('reset', 'expired')), ok(html('login', 'unconfirmed'))]).toEqual(['', '', '']);
+  });
+  it('every link a state renders is a maxbld.ca host-table path, and every state is Daylight', () => {
+    const tablePaths = new Set(MAXBLD_ROUTES.map((r) => r.path));
+    for (const [mode, initial] of STATES) {
+      const h = html(mode, initial);
+      for (const href of [...h.matchAll(/href="([^"]+)"/g)].map((x) => (x[1] as string).replace(/&amp;/g, '&'))) {
+        expect([mode, initial, href, tablePaths.has(new URL(href, 'https://maxbld.ca').pathname)]).toEqual([mode, initial, href, true]);
+      }
+      expect([mode, initial, /zinc-|amber-500|text-white|bg-black|red-400/.test(h)]).toEqual([mode, initial, false]);
+    }
+  });
+  it('375 px: no state has a fixed or minimum width over 343 px (375 less the 16 px gutters); the column is max-w-[430px]', () => {
+    for (const [mode, initial] of STATES) {
+      const h = html(mode, initial);
+      const wide = [...h.matchAll(/(?:^|[\s"])((?:min-)?w-\[(\d+)px\])/g)].filter((x) => Number(x[2]) > 343).map((x) => x[1]);
+      expect([mode, initial, wide, h.includes('max-w-[430px]')]).toEqual([mode, initial, [], true]);
+    }
   });
 });
 

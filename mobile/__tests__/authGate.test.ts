@@ -351,6 +351,17 @@ describe('decideAuthGateRoute — MaxBLD front door (product parcel_tool)', () =
       });
     }
   }
+  // task-476 commit 3 (MF-105; PLAN-476-v1 fold 13; Spec 99 §5.3 amendment of the same commit): a signed-in person on the Confirm screen
+  // waits there, so Email confirmed is drawn and its Continue (the one named exception to AuthGate owning (auth) to (app), Spec 99 §5.1)
+  // replaces to the Lookup; every other (auth) screen still navigates to the Lookup, and the root and onboarding too.
+  it('signed in on (auth)/confirm: wait (Email confirmed is drawn; Continue moves on)', () => {
+    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'confirm'] })).toEqual({ kind: 'wait' });
+    expect(maxbld({ user: null, segments: ['(auth)', 'confirm'] })).toEqual({ kind: 'wait' });
+    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'sign-in'] })).toEqual(LOOKUP);
+    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'sign-up'] })).toEqual(LOOKUP);
+    expect(maxbld({ user: mkUser(), segments: [] })).toEqual(LOOKUP);
+    expect(maxbld({ user: mkUser(), segments: ['(onboarding)', 'profession'] })).toEqual(LOOKUP);
+  });
   it('signed in, already in (app)/parcel-tool: wait (the front door owns what is drawn)', () => {
     expect(maxbld({ user: mkUser(), segments: ['(app)', 'parcel-tool'] })).toEqual({ kind: 'wait' });
   });

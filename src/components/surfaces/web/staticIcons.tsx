@@ -10,6 +10,8 @@
 // task-480 commit 6 (dated 2026-12-01; RR-0575 "clock icon yes", MORNING-DECISIONS.md:2969; RR-0587 D2 "glass right and clock rows as on the phone"): the
 // web SEARCH binding is a second reader (the glass at the right of the bar and the clock of each recent search row); + clock, the accepted search mock's own
 // shape (~/Buildo-scratch/mcfrontend/search-loading-v2/index.html:123, circle r 8.5 drawn as a path, and the hands), used by the search page only.
+// task-476 commit 2b (dated 2026-12-01; RR-0661 O1 "All recommendations are approved for these", MORNING-DECISIONS.md:3376; plan fold 14): + warning, the
+// Small Pages v8 banner triangle (~/Buildo-scratch/mcfrontend/small-pages-v8/login.html:318), drawn by the MaxBLD Log in banner (LoginForm.tsx) only.
 import type { ReactElement } from 'react';
 
 const PATHS = {
@@ -21,6 +23,7 @@ const PATHS = {
   chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
   skip: { box: '0 0 16 16', width: 1.75, d: ['M3 3l6 5-6 5zM12 3v10'], rect: false }, // task-474 walk fix step 2b: the frame bar's Skip (src.html:433)
   clock: { box: '0 0 24 24', width: 1.8, d: ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 7.5V12l3 2'], rect: false }, // task-480: the recent search rows (search page only)
+  warning: { box: '0 0 24 24', width: 1.75, d: ['M12 3L2 21h20zM12 10v5M12 18v.01'], rect: false }, // task-476: the Log in banner (login.html:318)
 } as const;
 
 export type StaticIconName = keyof typeof PATHS;

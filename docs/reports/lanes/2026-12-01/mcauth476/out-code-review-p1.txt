@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:29:25.034Z file_sha256=a2c1678361752f77d6d3f3c93fac0fd8a142b0ddbd57c4c0ebcce8ac1cb99a97 prompt_sha256=d055aa03f1eedbe070ad7a7e481f89ff95d537ee28e572b0f4b4d509a4d11b5b
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/specs/02-web-admin/126_maxbld_surface_standard.md (dated note 2026-12-02, §11b.3) "login `unconfirmed`; signup `confirmed` (only with a session) and `expired`; reset `expired`; anything else draws the form." — the closed parser list has no mode or state that yields Password saved, yet the same note says "Password saved (the ok-mark, Search an address to the search page)" is drawn and Spec 13 names /set-password as a link target, so either the state list is incomplete or /set-password?state=saved falls through to the form — name the set-password/saved state in the list (or say which page and state draws Password saved) so the parser and the drawn page agree
+
+DEFER severity=MED — docs/specs/00-architecture/13_authentication.md (dated note 2026-12-01) "Locks: `src/tests/safe-redirect.logic.test.ts`, `src/tests/maxbld-auth.logic.test.ts`, `src/tests/maxbld-resend.infra.test.ts`." — the diff moves only the Spec 126 and Spec 135 rows of docs/specs/00-architecture/00_system_map.md, and the lane's own rule is "the generated system map lists the tests a spec names", so the Spec 13 row should gain maxbld-resend.infra.test.ts (cannot see row 13 in this chunk) — rerun npm run system-map and confirm the row 13 line is unchanged or commit it
+
+DEFER severity=LOW — docs/reports/panels/MF-105.json "\"verdict\": \"PLAN RULED; OUTPUT owed\"" and "the local-stack probes of plan folds 8 and 17 ... gate commit 1 resend, commit 2 banner and the commit 3 phone mapping" — the queue note added in the same change says "the two local-stack probes of plan folds 8 and 17 ran" and Commit 1 landed, so the panel's blockers and verdict contradict the queue row in the same material — restate the blockers as cleared at the probe date, or date-stamp the panel as the commit 0 snapshot
+
+DEFER severity=LOW — docs/reports/generated/rule-lists-by-kind.md "A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row." — with the characters column dropped, a section that shrinks without changing its part count no longer shows as a changed row (the deleted sentence promised "A missing or shrunken document shows here as a changed row"), and the replacement guarantee is a claim about the generator's --check that cannot be seen in this chunk — confirm scripts/analysis/rule-lists.mjs actually fails on a missing or shrunken section, or keep a size column
+
+DEFER severity=NIT — docs/reports/panels/MF-105.json "\"evidence\": \"docs/reports/lanes/<date>/mcauth476/\"" — a literal <date> placeholder ships in a committed record, and the same token is in "output" ("filed in docs/reports/lanes/<date>/mcauth476/") — fill the date or state the placeholder is the panel form's
+
+REJECT — .cursor/MCFRONTEND-QUEUE.md "next: commit 5 (the Spec 126 notes, row to BUILT) and commit 6 after the fold of task-484" — reads stale against commits 5 and 6 having landed — the row is added by commit 0 on 2026-12-01 and the same material says "The MF-105 status line is moved by the orchestrator at the fold", so it is correct as at the commit that wrote it
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  79778ms (79.8s)
+📊 Tokens — total: 48684, input: 33967, output: 14717, reasoning: 13862
