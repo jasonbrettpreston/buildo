@@ -4,11 +4,11 @@ title: >-
   TOOLS.LATER Two lane tooling gaps found 2026-11-30: the brief's review diff
   misses generated files the close check counts; phone-only commits run neither
   the phone tests nor the web-side locks that read phone files
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T02:29:00Z'
+updated_date: '2026-12-02T02:33:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -25,6 +25,9 @@ references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
   - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
   - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
+  - docs/reports/lanes/2026-12-02/mctool483/REPORT.md
+  - docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
 type: fix
 ordinal: 177210
 ---
@@ -42,22 +45,22 @@ Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mj
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The review diff a lane brief gives covers every path the close check counts, proven on a commit that regenerates a generated page
+- [x] #1 The review diff a lane brief gives covers every path the close check counts, proven on a commit that regenerates a generated page
 - [ ] #2 A commit of phone files alone runs the web-side locks that read phone files and the related phone tests, or is refused with a line naming how to run them
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -352,4 +355,12 @@ Session 4: round 1 records committed (GROUNDER.md re-issued against 9d4ba2803, T
 Review round 1: 3 fixed, 0 task, 0 ruling, 3 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
 
 out-code-review-p1#1 MED fixed 9d4ba28
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
+
+Landed on wf2/mctool483: 66907a21e item 4 (the rule-lists page drops its characters column, so a spec edit no longer moves it); 7057a0760 item 1 (one shared function, launchCommitOf and coverageOf, for the review diff and the close's coverage set; check-lane-close.mjs --review-diff task-N; the card's own task file out of the binding); 9d64090a5 item 2 (--outcomes runs the close's own grounder check, so a verdict line is checked when the grounder file is written); 28e5c9a44 item 5 (the three lane practices and the large-review-file handling in Spec 137, Spec 08, the brief and the two refusal texts); 9d4ba2803 review round 1 fix (#1 MED, #3, #7). Each test was red first and green through the real hooks (red-c1..c5.out, green-c1..c5.out in docs/reports/lanes/2026-12-02/mctool483). Station PASS on 7057a0760, 28e5c9a44 and 9d4ba2803 (~/Buildo-scratch/push-station/pass/<sha>.pass). Acceptance criterion 1 is proven by the two review rounds: the diff made by --review-diff holds docs/reports/generated/rule-lists-by-kind.md, regenerated by 66907a21e, and the close check accepts the chunks as the whole task range. Review round 2 (grounder Heron-Rule-V2): 4 findings, 1 CONFIRMED LOW wontfix, 3 REJECTED; no code change, no round 3.
+
+Item 3, the phone tests at commit, was held by the orchestrator's recorded decision because it needs four paths off the Files line and a ruling on the commit-time budget cap; it goes to its own card. Acceptance criterion 2 stays open, so the card closes at BUILT, not DONE.
+
+Principles served: standardization (one shared function for the review diff and the close), observability (verdict lines checked when written), understandability (practices and refusal texts written down), keep it simple (no new tool; the rule-lists page loses a column).
 <!-- SECTION:FINAL_SUMMARY:END -->
