@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:54:39.226Z file_sha256=88de037ba5459674571f5c7f89a5f50491948a6d5f2db85330560682ef815e92 prompt_sha256=f4abc936baff0004187497cea66754ff531cf00c566ac632f92085a227d0f3a6
+🔍 Lens review of docs/reports/reviews/task-487/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card, field table clause "The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why" — PLAN-487-v3 Cut notes "Dropped: v1 history, the field table, the existing-pieces proof, the walk, the Phase B tests. All stay in v2." — the required opening field table has no step in the material under review, it survives only in an out-of-repo v2 file — restore the field table to this plan and the card.
+
+BUG severity=HIGH — Acceptance criteria #1 "For one lot and one option the page shows decided applications within the reach, and the summary counts equal the cards" — PLAN-487-v3 section 1 "It adds no SQL in src, no table, step, route or component, and no frontend path." — Phase A builds no page and Phase B is an outline with no plan review, so no reviewed step makes a page show the decided applications — plan the page step in this plan, or state on the card that AC #1 is unmet until Phase B is planned.
+
+BUG severity=HIGH — Acceptance criteria #1 "the summary counts equal the cards" — PLAN-487-v3 section 6 test (b) "Seven rows give counts over all 7 and 5 cards from those 7." and A3 "nearby_coa_cards_max 5" — with 7 kept rows the summary reads 7 while 5 cards are drawn, so the counts cannot equal the cards in the very test the plan sets — cap the count to the same rows the cards come from, or get a ruling that the count is over all kept rows and the cards are capped.
+
+BUG severity=HIGH — card, What it brings "the build-bigger CoA answer and Did the neighbours build bigger, per option (Spec 126 items 9, 12, 13; operator 2026-11-11), with real project cards" — PLAN-487-v3 section 10 "build-bigger NYA everywhere" and A0 "task-188, task-189 and task-263 do not join ... (the build-bigger field shows Not yet available)" — the card's named build-bigger answer is ruled to stay Not yet available and its owning tasks are dropped from the Joins, so the named deliverable is not delivered — keep a step that produces the build-bigger answer on this card, or get the operator to strike it from the card text.
+
+BUG severity=HIGH — RULE LIST ms-1, Project objectives "One plan only (MORNING-DECISIONS.md:652) we need one plan - we can only execute one plan" — PLAN-487-v3 READ FIRST "Phase B is an outline: it gets its own plan text and its own plan review round on this card before any Phase B commit." — one card is split into two plan texts and two review rounds, which the pasted rule does not allow — fold Phase B into this one plan text.
+
+BUG severity=HIGH — RULE LIST ms-1, Increment objectives "The shared slice pieces are built once with this first slice (PLAN-PROTOCOL.md:11) the route (MB-44 W), the headline table (MB-38), the text registry, the cost capture, the CoA mechanism, the check" — PLAN-487-v3 section 1 "It adds no SQL in src, no table, step, route or component, and no frontend path." — route, headline table, text registry and cost capture are pushed to the unplanned Phase B instead of being built with this first slice — build the shared slice pieces with this first slice, or get a ruling that moves them.
+
+DEFER severity=MED — card, Joins "Joins: task-188, task-189, task-124, task-218, task-219 (the card rows fold into 219), task-263." — PLAN-487-v3 A0 "the Joins line now reads: task-218 and task-219 join ...; draft-12 joins ...; task-188, task-189 and task-263 do not join" — the plan rewrites a pasted card line on the strength of RR-0667 (MD:3418), which is not in the pasted context — paste RR-0667 into this review or leave the card Joins line as pasted.
+
+DEFER severity=MED — card, "the variance asked and allowed line is shown when a notice variance is stored and left off when not (RR-0655 item 2)" — PLAN-487-v3 A2 "keeps a variance row only when retired_at is null, target_status is mapped, parse_status is pair, the units are equal and the item was approved or approved with conditions" and test (d) "left off when retired, unmapped, not a pair, mixed units, or refused" — the clause names stored or not stored, the plan adds five further leave-off cases including refused applications and mixed units — show the line whenever a stored variance exists, or get the extra conditions ruled.
+
+MET — RR-0655 item 1 "decided applications only" — PLAN-487-v3 A2 "classes each row ... else dropped" — undecided rows are neither counted nor carded, test (c).
+
+MET — RR-0657 "the floor-area line is shown only when a City permit is linked" — PLAN-487-v3 A2 "keeps a floor area only from a linked permit with residential_sqm above 0" — the line is left off with no linked permit, test (d).
+
+MET — Acceptance criteria #2 "A line with no stored source is left off, never estimated" — PLAN-487-v3 section 7 "every neighbours value stays NYA, as today. Nothing is estimated."
+
+MET — card "The reach settings are a DB job (operator's typed GO)" — PLAN-487-v3 section 8 "The dev run needs the operator's own typed GO, while present, after REHEARSAL.pass, holding the DB lock".
+
+MET — RR-0666 "the loop check accepts a pre-registration commit that also holds the card" — PLAN-487-v3 A1 "the prereg and the card's own task file only; RR-0666 / task-488".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 8
+Rules met: none
+
+---
+⏱  131792ms (131.8s)
+📊 Tokens — total: 28299, input: 12156, output: 16143, reasoning: 14776

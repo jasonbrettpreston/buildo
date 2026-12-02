@@ -12,7 +12,7 @@ type Pushed = { [key: string]: { row: string; decision: Decision | null }[] };
 type Decision = { id: string; question?: string; recommendation?: string; operator_quote?: string };
 type DecisionLog = { decisions: Decision[] };
 type Authority = { register: string | null; decisions: { [stem: string]: DecisionLog | null }; pushed: Pushed | null };
-type HistoryCommit = { sha: string; blob: string; files: string[] };
+type HistoryCommit = { sha: string; blob: string; files: string[]; message?: string };
 type WorkCommit = { sha: string; paths: string[]; descends: boolean };
 type History = { commits: HistoryCommit[]; tipBlob: string | null; work: WorkCommit[] };
 type AuthorityModule = {
@@ -207,6 +207,21 @@ describe('PR-79f-1 (= R-MC) T2 #7: RED history inputs', () => {
   it('the first commit carries a second file', () => {
     expect(hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: [PREREG, 'x.txt'] }] }))).toContain('oracle_door_prereg_not_alone');
   });
+  // RR-0666 (task-488): the allowance is the ONE task file the first commit's own Task: trailer names, and nothing else
+  it('RR-0666: another card task file, a third path, or no message is still not alone', () => {
+    const TASK = 'backlog/tasks/task-9 - card.md';
+    const MSG = 'prereg\n\nTask: task-9';
+    const one = (files: string[], message?: string): History => history({ commits: [{ sha: 'p1', blob: 'b1', files, ...(message === undefined ? {} : { message }) }] });
+    expect(hist(one([PREREG, 'backlog/tasks/task-8 - x.md'], MSG))).toContain('oracle_door_prereg_not_alone');
+    expect(hist(one([PREREG, TASK, 'x.txt'], MSG))).toContain('oracle_door_prereg_not_alone');
+    expect(hist(one([PREREG, TASK]))).toContain('oracle_door_prereg_not_alone');
+    expect(hist(one([PREREG, 'backlog/drafts/draft-9 - d.md'], 'prereg\n\nTask: draft-9'))).toContain('oracle_door_prereg_not_alone');
+  });
+  it('RR-0666: own task file with a differing tip blob is edited, not not-alone', () => {
+    const h = hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: ['backlog/tasks/task-9 - card.md', PREREG], message: 'prereg\n\nTask: task-9' }], tipBlob: 'b9' }));
+    expect(h).toContain('oracle_door_prereg_edited');
+    expect(h).not.toContain('oracle_door_prereg_not_alone');
+  });
   it('a work commit that is not a descendant of the prereg commit', () => {
     expect(hist(history({ work: [{ sha: 'w0', paths: [ORACLE], descends: false }] }))).toContain('oracle_door_prereg_not_before');
   });
@@ -218,6 +233,9 @@ describe('PR-79f-1 (= R-MC) T2 #8: GREEN history', () => {
   });
   it('two commits with the SAME blob (the clean merge shape)', () => {
     expect(hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: [PREREG] }, { sha: 'm1', blob: 'b1', files: [PREREG, 'y.txt'] }] }))).toEqual([]);
+  });
+  it('RR-0666: the first commit also holds the task file its own Task: trailer names (git order)', () => {
+    expect(hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: ['backlog/tasks/task-9 - card.md', PREREG], message: 'prereg\n\nTask: task-9' }] }))).toEqual([]);
   });
   it('every covering commit a descendant; the commit stage with no work commits', () => {
     expect(hist(history({ work: [] }))).toEqual([]);

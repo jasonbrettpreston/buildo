@@ -2,6 +2,7 @@
 // SPEC LINK: ~/Buildo-scratch/mcbylaws/MB-79/f/plan.v9.1.md section 2.2 (ruling rows, case token, history) and 2.3 (`authority`, `history`)
 // PURE: the door's authority and prereg-history checks over plain inputs that loop-door-git.mjs / loop-door-remote.mjs read from git.
 // Every function returns string[] of `oracle_door_*` codes (empty = green) or a plain value; nothing here throws on bad input.
+import { soleOrWithOwnTaskFile } from './loop-task-file.mjs';
 
 const ID_RE = /^[MP]-[0-9]+$/;
 const TOKEN_CHAR = /[A-Za-z0-9._-]/;
@@ -176,7 +177,8 @@ export function checkAuthority({ entries, authority, rulingsAtRevision, mode } =
 
 /**
  * The prereg-history checks for ONE prereg (plan 2.2, 2.3 `history`; P-14, P-16, F-3). `history`:
- * `{commits: [{sha, blob, files}] (oldest first, the door's --full-history --topo-order walk), tipBlob, work: [{sha, paths, descends}]}`.
+ * `{commits: [{sha, blob, files, message?}] (oldest first, the door's --full-history --topo-order walk), tipBlob, work: [{sha, paths, descends}]}`.
+ * The first commit may also hold the ONE backlog/tasks file its own Task: trailer names (RR-0666, task-488; loop-task-file.mjs); no message is the strict test.
  * `coveredPaths`: the paths this prereg lists. The `ABSENT` blob marks a listed commit at which the file is gone (a deleted prereg).
  */
 export function checkHistory({ history, preregFile, coveredPaths } = {}) {
@@ -188,7 +190,7 @@ export function checkHistory({ history, preregFile, coveredPaths } = {}) {
   const blobs = new Set(commits.map((c) => String(c.blob)));
   if (blobs.size > 1 || String(h.tipBlob) !== String(first.blob)) out.push('oracle_door_prereg_edited');
   const files = asArray(first.files);
-  if (files.length !== 1 || files[0] !== preregFile) out.push('oracle_door_prereg_not_alone');
+  if (!soleOrWithOwnTaskFile(files, preregFile, first.message)) out.push('oracle_door_prereg_not_alone');
   const covered = new Set(asArray(coveredPaths));
   const late = asArray(h.work).some((w) => isObject(w) && asArray(w.paths).some((p) => covered.has(p)) && w.descends !== true);
   if (late) out.push('oracle_door_prereg_not_before');

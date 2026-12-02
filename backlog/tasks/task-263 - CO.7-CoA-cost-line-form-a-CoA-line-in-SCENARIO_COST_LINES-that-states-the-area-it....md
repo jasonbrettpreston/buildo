@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T15:26:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -23,6 +24,8 @@ labels:
   - comp:AV3
   - comp:HS
   - comp:BYL
+  - R11
+  - LANE-RECORDS
 milestone: m-13
 dependencies:
   - TASK-188
@@ -86,3 +89,9 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card does NOT join task-487; the CoA cost line stays here.
+<!-- SECTION:NOTES:END -->

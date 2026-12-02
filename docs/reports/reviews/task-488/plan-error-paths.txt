@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-01T20:09:47.315Z file_sha256=0be83594fd00c6bb862e5666d8ba6f089c6d8971135af47170751502d3ff198e prompt_sha256=78855dd1a2efbf6f22a864755e2c510e1c555df34e9fc7cd7cc74d8ee89b7be1
+🔍 Lens review of docs/reports/reviews/task-488/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "gitPreregHistory (:126) adds `message: g(['show','-s','--format=%B', sha])` to the FIRST commit only." — the plan states what a missing message means but not what a failed `git show` means; the door reader is written with a no-throw flag ("`message: git(root, [NRO, 'show', '-s', '--format=%B', sha])`") while this one is a bare `g(...)`, so if `g` throws (shallow clone, pruned object, subprocess error) the clean `['prereg_commit_not_alone']` refusal becomes an uncaught exception in the push/CI gate, breaking the plan's own claim that "every existing fixture keeps its result" — wrap the call so a failure yields `''`, so the strict test applies (same semantics as NRO).
+
+BUG severity=MED — "- `files` has exactly 2 strings, one is `sole`, `trailerTaskId(message)` starts with `task-`, and the other file passes `isTaskFileOf(id, other)`." — the accept path checks the file against the committer's own `Task:` trailer, so a prereg for card X committed with `Task: task-9` and `backlog/tasks/task-9 - y.md` passes the gate; "the card's own task file" is enforced by nothing but the message the committer writes — compare the trailer id against the card id carried in the prereg (or its filename) and refuse on mismatch, or record this as a stated limit next to the quotepath note.
+
+BUG severity=MED — "Draft trailers stay refused, because the ruling says" — the commit-msg hook accepts a `draft-N` trailer with `backlog/drafts/` beside any scripts/ path, so a card still on a draft file must include that draft file in the prereg commit and is then refused by the loop: the exact push blocker RR-0666 fixes reappears for draft-based cards — accept `draft-N` plus the matching `backlog/drafts/` file, or state this as a known refuse-closed limit in the module header.
+
+BUG severity=MED — "- `trailerTaskId(text)` holds the hook's :25 regex, moved here (not copied). It returns `'task-n'`, `'draft-n'` or null." — totality is promised only one layer up ("It never throws: non-arrays and non-strings return false"), and no test in the list passes null or undefined to `trailerTaskId`, so a naive `text.match(...)` throws on a missing message and the guard silently depends on call order — make `trailerTaskId` return null for any non-string and add that case to the module describe.
+
+DEFER severity=LOW — "Queue :109 and :232: appended **on the same line**, so no line moves." — the note append has no dedup key, so a round-2 fix commit that re-applies the same text duplicates the dated note in the 69a status cell, the 124a rule cells and these two queue lines, and no check notices — grep for the literal "task-488; RR-0666" before appending and make the fix commit a no-op when present.
+
+REJECT — "a non-ASCII task file name comes back quoted and is refused. This fails closed." — a quoted path is never a false accept, only a refusal with the existing message, so the empty/parse path degrades safely.
+
+REJECT — "The history is held in memory and never written into a record." — the gate writes nothing, so a repeat run is a recompute with no counted event; no dedup key is required.
+
+REJECT — "Full suite at the station before the push." — the pre-commit related run skips the CLI hook tests, but this step runs check-backlog-task.logic, door-authority and door-git before the push, so the moved regex is still guarded.
+
+VERDICT: FAIL on error-path safety
+Paths walked: failed `git show` for the first-commit message (loop-prereg.mjs:126, loop-door-git.mjs:72-76), missing/empty message, trailer with no match, non-string input to trailerTaskId, draft trailer plus drafts file, wrong-card task file accepted, third path, one-file alone case, zero-file case, duplicate note application, repeated gate run, manual vs station suite   Unguarded: 2
+
+---
+⏱  96739ms (96.7s)
+📊 Tokens — total: 30740, input: 20736, output: 10004, reasoning: 9043

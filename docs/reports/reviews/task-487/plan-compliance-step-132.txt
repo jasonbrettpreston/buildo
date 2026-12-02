@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:54:39.227Z file_sha256=2a1d2bc592958b2f03e7bcaea99245900f2d3a86e4e59a3dcce97035ccf0e033 prompt_sha256=d62c77dbd4da0c57868a3c89bc82234e3c7d128cb59545de4a51ce5a02cc5e43
+🔍 Lens review of docs/reports/reviews/task-487/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why (RR-0646: 'the report should be a schema and match to the existing database fields')" — plan Cut notes "Dropped: v1 history, the field table, the existing-pieces proof, the walk, the Phase B tests. All stay in v2." — the ruled field table lands on no commit and no A0 card note, only in an off-repo scratch file — add the v2 field table to the card in A0 with its drawn -> table.column / stored / missing-and-why columns.
+
+BUG severity=HIGH — S126 item 12 "nearby_coa_since_date NULL (all years)" — plan A3 "nearby_coa_since_date 0 (all years; Open question 1 default)" — the value the DB job will store contradicts the ruled design while Open question 1 is unanswered — hold that one row until the operator answers, or store NULL and add the seed kind the plan admits is missing.
+
+DEFER severity=MED — AC #1 "the summary counts equal the cards" — plan test (b) "Seven rows give counts over all 7 and 5 cards from those 7" — counts and cards diverge as soon as the decided set exceeds cards_max 5, so AC #1 as written fails on the pilot — restate AC #1 as counts over the same decided set with cards the newest 5, and have the operator record it.
+
+DEFER severity=MED — AC #1 "For one lot and one option the page shows decided applications within the reach" — plan section 1 "It adds no SQL in src, no table, step, route or component, and no frontend path" — no Phase A commit reaches the page and section 9 never says the card stays unacceptable at Phase A — add a line that the card remains open until the Phase B plan is approved and its page lands.
+
+DEFER severity=MED — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero" — plan A2 "Reach 50 to 3,000 m; since_date 0 or a real YYYYMMDD date (Open question 1); cards_max 1 to 10" against A2 "no policy literals: every rule comes in as an argument" — the bounds are literals inside the new module — pass the bounds in as arguments or register them as pinned variables.
+
+DEFER severity=MED — RR-0666 "the loop check accepts a pre-registration commit that also holds the card's own task file, and nothing else" — plan A1 "the prereg and the card's own task file only" — the card's task file is on no path of the pasted Files line, so A1 writes a path the card does not declare — add the task file path to the card's Files line in A0.
+
+DEFER severity=MED — card Description "the variance asked and allowed line is shown when a notice variance is stored and left off when not (RR-0655 item 2)" — plan A2 "keeps a variance row only when retired_at is null, target_status is mapped, parse_status is pair, the units are equal and the item was approved or approved with conditions" — four filters beyond "stored", each hiding a stored variance the ruling says to show — cite a ruling row for each added filter or reduce the test to stored and unretired.
+
+REJECT — RR-0664 "why is this protected? What are you talking about. approved" — the change is accused of ignoring the approved local probes in Phase A — the ruling permits local probes, it does not require them, and Spec 137 Rule 9 "Every DB job is rehearsed on the local test stack first" puts that rehearsal on the one DB lane.
+
+MET — core.8 — plan A3 "New migrations/338_nearby_coa_reach_settings.sql ... nearby_coa_reach_m_detached 400, _secondary_suite 400, _rear_suite 750, _houseplex 1000" — the reaches are seeded rows, not code literals.
+MET — core.16 — plan A3 "scripts/generate-logic-variable-groups.mjs: the 7 keys under "MaxBLD Report". Regenerated: ... logic-variable-effect.json only if it moves." — admin group and in-effect badge are derived from the seed.
+MET — x-tooling.1 — plan "the two generator --check runs and #53 (G)" — the generators stay gated at pre-commit.
+MET — AC #2 — plan test (d) "The floor area is left off with no linked permit. Neither is estimated (AC #2)." — the no-estimate line is tested.
+MET — RR-0657 — plan A2 "keeps a floor area only from a linked permit with residential_sqm above 0" — floor area gated on a linked City permit.
+MET — RR-0656 item 3 — plan families table "o7 Renovation (Expand Envelope) | renovation_expand: project_type Addition (v1 Q5)" — Option 7 gets its own envelope-expansion family and reach.
+MET — RR-0655 item 1 — plan test (c) "An undecided row ("Deferred", null) is neither counted nor carded (RR-0655 item 1)." — decided applications only.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: core.8, core.16, x-tooling.1
+
+---
+⏱  65349ms (65.3s)
+📊 Tokens — total: 37457, input: 26028, output: 11429, reasoning: 10208

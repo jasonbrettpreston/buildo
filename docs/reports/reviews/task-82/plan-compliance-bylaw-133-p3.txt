@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T23:48:14.000Z file_sha256=19baef978ae0e5801a5bb3f65fb56f14a6bc35c0092b7894c1b7f49f73638683 prompt_sha256=fc868d5568f75033fbb0c018fe0f9459f732a0641feec84deb3767dc232e7187
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card title — "outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — Implementation Plan §5 item 1 "Inputs: the golden-25 inputs, built the same way as inputsFor ... for 25 lots × 3 add-on types" plus "The split tests compare within a tolerance, which is why item 1 is the exact proof" — the exact dump never covers the D65 set and increment5-split-d65.logic.test.ts compares only within tolerance, so byte-identity on the whole D65 candidate set is unproven — extend dump-split.cjs to the whole D65 set and all 69 key v2.1 cases and record the two sha256 equal.
+BUG severity=HIGH — ruling ONE-4 a — "pass mark first-open p95 well under 35 s on 100 random lots" — §6 "MEASURE (not in the repo; informative only, the timings are UNVERIFIED)" and §11 "Q1. Close this lane at BUILT, with the 100-lot timing owed to a later read-only run?" — no step times the named-list 100 lots, and the card's ruled "stored-record reads p95 <= 1 s" is answered only by the card planNote "there is no fill; the figure serves the first-open compute and the owner-input recompute", so both acceptance figures are unmet at BUILT — add a named-list, fixed-seed 100-lot timing step before BUILT, or record an operator ruling moving the pass mark to a named later card.
+BUG severity=HIGH — acceptance #3 — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — "Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js" — no step in commit 0 through 4 writes a brief with a front-matter write_scope, the only scope declaration is the card Files line — add the brief file with a front-matter write_scope naming the same six paths to commit 0.
+DEFER severity=MED — m.403 and m.415 — "M-403 | m.403 | RULED 2026-10-30 · OWED" and "M-415 | m.415 | RULED 2026-10-30 · OWED" — "Recommended rules: M-321, R-MA (the prereg rules, as in every MB-27 prereg) and M-403, M-415." — the register already answers owed, so the recommended rules[] fails the plan's own arm C "every cited id in rules[] and not OWED" unless the runtime drop fires — pre-decide rules[] as M-321, R-MA and M-61, cite M-403/M-415 only in the card text, and resolve the "whether isRuled accepts RATIFIED is UNVERIFIED" question before commit 1.
+DEFER severity=MED — RR-0271 — "RR-0271 LOAD.1 drives the report now, ST.P1 split (names task-82) — '2. y'" — NONE — a decision that names task-82 is never cited or satisfied anywhere in the plan, which cites only RR-0164, RR-0666, RR-0677, RR-0658 and RR-0679 — add a §2 line stating what RR-0271's "2. y" requires of this lane and which step meets it, or record it as cannot see.
+DEFER severity=MED — acceptance #4 — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — "Run the OUTPUT panel on the staged tree first, so the record's `output` is real." — the plan schedules an OUTPUT panel and "Review inputs round 1" but no PLAN panel with the named lens set, so the lens-set pass at plan altitude is not in the plan — add to commit 0 a PLAN panel record listing each lens id and its finding count at plan altitude.
+REJECT — card title "no search helper" — adding the internal helper rowCandidateValues in split.js — it reads values for the same declared candidate ids in one runRowsIn and discovers no candidate, so it is not a search helper as M-403 uses the term.
+REJECT — acceptance #8 — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72) — this change touches scripts/lib/compute/maxbld and .cursor/MCBYLAWS-QUEUE.md only, no McFrontend path, so the clause does not bind it.
+MET — acceptance #1 — commit 1 "Prereg, alone (with the task file only, per RR-0666)" — prereg-MB-114-1.json is committed alone before any code, with expected_unchanged naming the golden 25 and the CoA 172 and 4d sets.
+MET — acceptance #7 — "Run the OUTPUT panel on the staged tree first" and panels/MB-114.json in the build commit — the panel record is committed with the work per R-KM.
+MET — acceptance #6 — "RED on the parent: W1 ... W4" — behavioural reds on the parent are written before the code on the tip.
+MET — acceptance #5 — "Review inputs round 1, then the grounder record, then any fix and round 2" — a grounder record gates the closing commit.
+MET — card title "no stored row added" — "No seed, switch, catalogue row, stored row or table changes."
+MET — card title "same candidate set, scoring and order" — G1 seam equality over all 69 key cases and G2 equal row values, with "the declared order of the loop is unchanged, so `found` and `pts` are unchanged".
+MET — card title "before MB-38 (L.5)" — "MB-38 WAITS on MB-46 ... so there is nothing to race" with landingPush "push 9 (8.33) if ready, else push 10 (9.11); before L.5".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 23   Unmet: 5
+Rules met: none
+
+---
+⏱  127520ms (127.5s)
+📊 Tokens — total: 30793, input: 15777, output: 15016, reasoning: 13607

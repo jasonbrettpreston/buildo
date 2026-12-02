@@ -2,90 +2,90 @@
 
 # What each kind of work receives: the compliance review documents
 
-Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Characters are the text of the list as the review receives it; parts are the lens-input files for one list at a material of 30,000 characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing or shrunken document shows here as a changed row.
+Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Parts are the lens-input files for one list at a material of 30,000 characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row.
 
 ## pipeline step
 
 Example Files line: `scripts/steps/_schema/converted.json, scripts/load-permits.js`; type build; milestone group [S].
 
-| list | document | selection | characters | parts |
-| --- | --- | --- | ---: | ---: |
-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
-| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 5,377 | 1 |
-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
-| total | 6 lists | | 126,749 | 6 |
+| list | document | selection | parts |
+| --- | --- | --- | ---: |
+| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
+| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 1 |
+| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
+| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
+| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
+| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
+| total | 6 lists | | 6 |
 
 ## McFrontend web
 
 Example Files line: `src/components/report/, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json`; type build; milestone group [S].
 
-| list | document | selection | characters | parts |
-| --- | --- | --- | ---: | ---: |
-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
-| total | 6 lists | | 162,455 | 6 |
+| list | document | selection | parts |
+| --- | --- | --- | ---: |
+| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
+| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 1 |
+| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
+| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
+| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
+| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
+| total | 6 lists | | 6 |
 
 ## phone
 
 Example Files line: `mobile/src/app/`; type build; milestone group [S].
 
-| list | document | selection | characters | parts |
-| --- | --- | --- | ---: | ---: |
-| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 16,027 | 1 |
-| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 13,137 | 1 |
-| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 95,318 | 2 |
-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
-| eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
-| total | 9 lists | | 233,231 | 10 |
+| list | document | selection | parts |
+| --- | --- | --- | ---: |
+| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 1 |
+| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 1 |
+| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 2 |
+| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 1 |
+| eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 1 |
+| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
+| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
+| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
+| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
+| total | 9 lists | | 10 |
 
 ## storage
 
 Example Files line: `src/lib/parcels/report-compute.ts`; type build; milestone group [S].
 
-| list | document | selection | characters | parts |
-| --- | --- | --- | ---: | ---: |
-| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 5,377 | 1 |
-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
-| total | 6 lists | | 126,749 | 6 |
+| list | document | selection | parts |
+| --- | --- | --- | ---: |
+| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 1 |
+| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
+| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
+| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
+| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
+| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
+| total | 6 lists | | 6 |
 
 ## tooling
 
 Example Files line: `scripts/analysis/rule-lists.mjs, scripts/hooks/check-lane-close.mjs`; type build; milestone group [S].
 
-| list | document | selection | characters | parts |
-| --- | --- | --- | ---: | ---: |
-| agents-s5-1to3 | docs/specs/00-architecture/08_agents.md | 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication | 14,705 | 1 |
-| agents-s7-s11 | docs/specs/00-architecture/08_agents.md | 7. Rules & economics; 11. Grounded Verification Protocol | 48,700 | 1 |
-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
-| total | 6 lists | | 146,139 | 6 |
+| list | document | selection | parts |
+| --- | --- | --- | ---: |
+| agents-s5-1to3 | docs/specs/00-architecture/08_agents.md | 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication | 1 |
+| agents-s7-s11 | docs/specs/00-architecture/08_agents.md | 7. Rules & economics; 11. Grounded Verification Protocol | 1 |
+| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
+| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
+| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
+| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
+| total | 6 lists | | 6 |
 
 ## spec-only
 
 Example Files line: `docs/specs/00-architecture/08_agents.md`; type build; milestone group [S].
 
-| list | document | selection | characters | parts |
-| --- | --- | --- | ---: | ---: |
-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
-| total | 4 lists | | 82,734 | 4 |
+| list | document | selection | parts |
+| --- | --- | --- | ---: |
+| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
+| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
+| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
+| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
+| total | 4 lists | | 4 |
 

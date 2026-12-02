@@ -1,0 +1,18 @@
+station: suite on 28e5c9a44 (origin/wf1/mb-rulings 7a7df031c) -> /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/28e5c9a44-20261201-201016
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=0
+STATION PASS 28e5c9a44 -> /Users/brettpreston_macmini/Buildo-scratch/push-station/pass/28e5c9a44c3a147c88d162cc7ac48892ac118e14.pass
