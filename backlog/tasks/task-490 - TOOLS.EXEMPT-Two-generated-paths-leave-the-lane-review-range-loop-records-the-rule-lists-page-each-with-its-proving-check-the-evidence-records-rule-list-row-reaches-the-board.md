@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool490'
 created_date: '2026-12-02T16:51:00Z'
-updated_date: '2026-12-02T17:15:00Z'
+updated_date: '2026-12-02T18:04:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -28,6 +28,10 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-02/mctool490/REPORT.md
+  - docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+  - docs/reports/lanes/2026-12-02/mctool490/FINDINGS.md
 priority: high
 type: fix
 ordinal: 3990
@@ -308,4 +312,18 @@ reality-check#3 MED folded the four review inpu
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-02 taken on the board at lane launch (lane mctool490, worktree /Users/brettpreston_macmini/Buildo-wt-mctool490, branch wf2/mctool490), RR-0240
+
+2026-12-02 build session 1: tests first (plan section 3.A, with fold-check tidies a and b: newest-record fresh-run comparison). Red attempt: only the test file and this task file staged, through the real hooks; output kept in the lane folder as red.out.
+
+2026-12-02 work commit: rule-lists.json gains the two exempt globs with their proving-check comment lines, the corrected :6 sentence, the :9 clause and the row loop-and-red-evidence-records (deep-equal and byte-identical to f5dab2670: checked by a node script); validate ok (58 lists, 25 rows); page --check current; resolve --files docs/reports/red-evidence/INC7/inc7-panel-red.txt --type record --letter 1 exits 0. Fold F1 (externalArmLines read): a record that reaches a branch by a merge commit skips pre-commit and is judged at push (gate.mjs:158-176 passes base and tip; loop-gate-context.mjs:463-470 reads base..tip with the merge; :586-597 scores the tip tree); the loop-record comment line states that.
+
+2026-12-02 output review round 1 inputs (records only): backlog-brief.mjs wrote context-r3.md; the review diff (check-lane-close.mjs --review-diff task-490, 30,006 characters, the two Files-line paths) is one chunk (lens-input part 1 of 1); the DeepSeek code-review lens ran once with context-r3.md. 2 findings: 1 MED, 1 LOW (FINDINGS.md). The lane does not rule them; grounder owed. Station on 509dacf5f: waiting for SUITE.lock (held by another lane's suite).
+
+2026-12-02 round 1 fix (grounder Birch-Rule-V3: out-code-review-p1#1 CONFIRMED LOW, p1#2 REJECTED): test-only; the page canary's comment-out mutation now comments out the page --check line itself (/^([ \t]*)(node scripts\/analysis\/rule-lists\.mjs page --check)/m, '$1# $2'). rule-lists.json unchanged.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
