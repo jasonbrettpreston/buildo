@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport487'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:29:00Z'
+updated_date: '2026-12-02T01:31:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -388,4 +388,6 @@ DATED NOTE 2026-12-02 on acceptance #1 (F2; pending Question 5): counts are take
 DATED NOTE 2026-12-02 on the word "Ruled" in the Description (F5): the fifth reach key (nearby_coa_reach_m_renovation_expand), its 400, and nearby_coa_cards_max 5 rest on ASK 3 as put to the operator (PLAN-487-v1 Q2: the seven settings, renovation at 400 m under Q5, cards_max 5, reach bounds 50 to 3,000 m), approved by RR-0667 (MD:3418 "ASK 3 Approved."), not on RR-0656. cards_max 1 to 10 and the since-date rule are planner bounds, not ruled. RR-0654 items 4 and 5 map to "the reaches are a starting point" and "a one-lot pilot" as the orchestrator's reading (MD:3345), not the operator's words. So read the Description's "Ruled: ... the reaches 400, 400, 750 and 1,000 m are a starting point, not final (RR-0654); a one-lot pilot goes ahead before MB-94 e (RR-0654)" as: ruled for RR-0655 items 1 and 2, RR-0657 and RR-0656 item 3; orchestrator's reading for the two RR-0654 items. The S126 item 12 dated note that adds the fifth key, cards_max and the since form is on the Phase B list and lands before the operator's typed GO for Job 1.
 
 DATED NOTE 2026-12-02 on Joins (RR-0667, MD:3418, "DEFAULTS APPROVED", which approves PLAN-487 Q9 "no, they stay their own engine card"): the Joins line now reads: task-218 and task-219 join (the card rows fold into 219); draft-12 joins (it is migration 338); task-124 joins for the neighbours words only. task-188, task-189 and task-263 do not join: 188 and 189 stay their own engine card (the build-bigger field shows Not yet available), and 263 (the CoA cost line) stays WAITS in m-13. The notes on those other cards and the archiving of draft-12 are the orchestrator's board records (launch note N7), not this lane's.
+
+A1 (2026-12-02): prereg-MF-110-1.json written (round 229, claimed in ~/Buildo-scratch/ids/round-229; increment "1"; rules FE-05, FE-06, FE-18, FE-31, FE-34, FE-41, FE-42; totals copied from prereg-MF-102-1.json, round 220, the newest prereg on this tip). Committed alone with this card's own task file.
 <!-- SECTION:NOTES:END -->
