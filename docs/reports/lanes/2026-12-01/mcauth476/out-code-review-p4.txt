@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T16:58:46.886Z file_sha256=5cd1e17047de9ca9f65d037c8688ddb3b9e58b785d3e9633ea7620a3ccc547dd prompt_sha256=320a85da5392c9f3f43648d381af1b9b75259b49167b3e0b7d90e91fb3e2faf4
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=NIT — src/tests/safe-redirect.logic.test.ts:239 " });" — the inserted "+});" closes the existing outer describe and the file's last, one-space-indented brace now closes the new top-level describe — add an explicit "});" at column 0 for the new describe and leave the original closing for the old one; rationale: the file parses and the balances are right, this only misindents a top-level brace (a formatter/prettier check may flag it).
+
+DEFER severity=NIT — src/tests/safe-redirect.logic.test.ts:198 "const { NextRequest } = await import('next/server');" — the helper re-imports next/server and the callback route on every invocation instead of using a module-level import like the rest of the file (callbackLocation's body is not in view, so cannot see its import style) — hoist the two imports to the top of the file; rationale: the module cache makes the dynamic import constant, so behaviour is unchanged.
+
+DEFER severity=LOW — src/tests/safe-redirect.logic.test.ts:222 "mockExchange.mockResolvedValue({ error: null });" — the /terms-accept test asserts a failure, then mutates the mock mid-body and asserts two successes, so a failure in the success half cannot be attributed and the third assertion (success on '/signup?state=confirmed') is not named in the title — split into a failure test and a success test, each setting its own mock; rationale: it is the only test in the block that changes the mock mid-test and its title names only the first two cases.
+
+REJECT — src/tests/safe-redirect.logic.test.ts:230 "expect([redirect, await maxbldCallback({ code: 'abc', redirect })]).toEqual([redirect, FAILED]);" — await inside an expect argument array looks like it could be unawaited — the array literal is fully evaluated before expect receives it, one iteration at a time.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  49253ms (49.3s)
+📊 Tokens — total: 18910, input: 10444, output: 8466, reasoning: 8021

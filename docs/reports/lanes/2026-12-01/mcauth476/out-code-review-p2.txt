@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T16:58:46.624Z file_sha256=adf3b6e7b6fa31d04d10d97cc85af55d26880b388f61c971bc70635991a7f2da prompt_sha256=5eff6498d69aebb9e84da93d93d101c2831d69d517acd1c780c7223f0dc64828
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/app/(auth)/confirm.tsx:60 "void exchangeConfirmationCode(code).then((result) => {" — no rejection handler on the `.then`, so a throw from the exchange leaves `status` at `'exchanging'` (permanent "Confirming your email…" frame, no Link expired, nothing logged) rather than a drawn outcome — add `.catch((err) => { setStatus('invalid'); })` (or await in try/catch) so the failure always lands on a drawn state.
+
+DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx:185 "const result = await resendSignupConfirmation(address);" — the call sits in try/finally with no catch, so a rejection escapes the `void handleResend()` press as an unhandled rejection and no failure line is drawn even though `setResendFailed` exists for exactly that — add a catch that sets `setResendFailed('Something went wrong…')` and leaves the hold unset.
+
+DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx:66 "const [resendSent, setResendSent] = useState(false);" — `resendSent`/`resendFailed` are never cleared when the banner is re-shown (`setUnconfirmed(true)` after a fresh `email_not_confirmed`, or the `state=unconfirmed` mount), so a later banner shows "Not there? Check your spam folder." with Resend enabled though nothing was sent in that attempt — reset both wherever `setUnconfirmed` is set or cleared (`resetTransientState` and the catch).
+
+DEFER severity=NIT — mobile/app/(auth)/confirm.tsx:124 "successNotification();" — a floating promise where the neighbouring auth screens `await Haptics.notificationAsync(...)`; prefix `void` (same for the `lightImpact();` above Send a new link) so a rejecting haptic is not an unhandled rejection.
+
+DEFER severity=NIT — mobile/app/(auth)/sign-in.tsx:157 "track('auth_method_failed', { method: 'email', code: (err as { code?: string }).code ?? 'unknown' });" — the `email_not_confirmed` answer, an expected state that draws the banner, is counted as a failed auth method before the branch; move the track below the branch or give it its own event.
+
+REJECT — mobile/src/lib/auth/decideAuthGateRoute.ts:88 "if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };" — looks like a signed-out person on Confirm is pinned on the gate forever — `wait` is correct because the Confirm screen owns that frame and draws Email confirmed, Link expired and Send a new link itself (test case "signed in on (auth)/confirm" asserts both user states).
+
+REJECT — mobile/app/(auth)/sign-in.tsx:63 "const [unconfirmed, setUnconfirmed] = useState(params.state === 'unconfirmed');" — looks like a non-reactive read of the route param that will miss a later change — correct here because Confirm reaches this screen with `router.replace('/(auth)/sign-in?state=unconfirmed')`, which mounts a fresh screen and runs the initializer.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  221269ms (221.3s)
+📊 Tokens — total: 59901, input: 34216, output: 25685, reasoning: 24965

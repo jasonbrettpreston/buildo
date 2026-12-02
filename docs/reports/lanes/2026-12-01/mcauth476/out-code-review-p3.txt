@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T16:58:46.731Z file_sha256=9d3eae92359b4d7132d1844763c1e2b435a19f81e50fdcdb973c6bcdaa82e6e8 prompt_sha256=574a62103c0989f7d79ee20f2567336e1bd131aeba26f8426511e0ecfe86d057
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/components/auth/LoginForm.tsx "    setResendSent(true);" — resendSent is set on every send and never reset anywhere in the diff, so after one good send a later failed resend renders error.generic together with the spam line (both under showBanner and under o.resend), which AC #2 forbids ("shows no spam line") — clear it on a non-sent answer: setResendSent(false) in the else branch and in the catch of handleResend.
+
+DEFER severity=MED — src/components/auth/LoginForm.tsx "    } catch {\n      setResendFailed(true);" — a thrown resend (the maxbldResendAction/maxbldResetAction call itself rejecting, e.g. the RPC transport) is swallowed with no log line, so only the failures the server action catches itself ever reach logError — log the caught error (console.error or the client reporter) before setting the failed line.
+
+DEFER severity=MED — src/components/auth/LoginForm.tsx "if (!notConfirmed) setError(t['login.error']);" — a red line left by an earlier wrong password is never cleared when the unconfirmed answer arrives, so the banner (role=alert) and the red line (role=alert) render together, against the comment "it replaces the red line, never sits with it"; nothing in this branch or the shown handler clears error — call setError('') in the notConfirmed branch.
+
+DEFER severity=NIT — mobile/src/lib/confirmEmail.ts "const status = (error as { status?: unknown }).status;" — the Supabase AuthError already declares status as number | undefined, so casting to unknown discards the type and forces an extra typeof guard; the same redundant cast appears at src/lib/supabase/maxbld-actions.ts "const e = error as { code?: string | undefined; status?: number | undefined };" — read error.status and error.code directly and drop both casts.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- resendSent is never reset, so a failed resend after a successful one shows the spam line beside error.generic, against AC #2
+- the handleResend catch swallows a thrown resend action with no log
+- the unconfirmed sign-in branch does not clear a prior red error, so the banner and the red line can render together
+
+---
+⏱  165172ms (165.2s)
+📊 Tokens — total: 63499, input: 34497, output: 29002, reasoning: 28486
