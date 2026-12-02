@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:45:00Z'
+updated_date: '2026-12-02T15:25:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -23,6 +23,7 @@ labels:
   - comp:HS
   - comp:DN
   - R04
+  - LANE-ENGINE
 milestone: m-3
 dependencies:
   - TASK-122
