@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T01:41:00Z'
+updated_date: '2026-12-02T02:24:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -343,3 +343,11 @@ Round 1 output review inputs (records commit): diff by check-lane-close.mjs --re
 
 Session 3 (review round 1 fix, grounder Heron-Rule-V2): FIX-LIST items 1-3. --outcomes reads the assignees from the card's HEAD copy, else the index copy, else refuses naming the unread list (#1 MED, L1); --review-diff reads the current Files line from the HEAD copy, else the index copy, else refuses (#3 LOW, L2); the two dropped spaces restored (#7 NIT). Tests O5, O6, R1, R2 red first (red-c5.out). Round 2 owed (non-test code changed).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 3 fixed, 0 task, 0 ruling, 3 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
+
+out-code-review-p1#1 MED fixed 9d4ba28
+<!-- SECTION:FINAL_SUMMARY:END -->
