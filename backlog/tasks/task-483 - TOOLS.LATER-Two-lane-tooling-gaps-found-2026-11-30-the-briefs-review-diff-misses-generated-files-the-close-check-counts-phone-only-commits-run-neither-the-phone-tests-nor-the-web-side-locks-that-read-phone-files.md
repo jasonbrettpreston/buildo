@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T00:06:00Z'
+updated_date: '2026-12-02T00:15:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -332,4 +332,6 @@ reality-check#7 MED folded a fixed 5-14 s step
 2026-12-02 taken on the board at lane launch (lane mctool483, worktree /Users/brettpreston_macmini/Buildo-wt-mctool483, branch wf2/mctool483), RR-0240
 
 2026-12-02 session 1 commit 1 (item 4, RR-0680, plan Q1): the rule-lists page drops its characters column; the bare listBlocks call stays outside the try, so a missing document or section still stops page --check; tests P1 to P6 in src/tests/backlog/rule-lists.logic.test.ts written first (P1, P6 red on the parent).
+
+2026-12-02 session 1 commit 2 (item 1, RR-0680; folds F4, F5, F8): check-lane-close.mjs exports launchCommitOf and coverageOf, used by the close, task-470's at(c), outcomesCli and the new --review-diff <task-N> mode (L and the lane from the board copy, the current Files line from the lane's own HEAD copy, the exempt list from the board table, the card's own task file out of the binding by the task-number pattern); the lane brief gives that one command; dated notes at Spec 08 (whole-change rule) and Spec 137 (close rule). Tests W1 to W6 and L1 written first.
 <!-- SECTION:NOTES:END -->

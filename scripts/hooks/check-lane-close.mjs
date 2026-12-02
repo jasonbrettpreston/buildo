@@ -39,6 +39,9 @@
 // different agent. Known limits: deleting the highest -pN output is not detected; ids are positional (a re-run lens needs fresh verdicts). `closeErrors` is exported for a push-range arm.
 // task-470 (RR-0511, RR-0513 A, RR-0514): PLAN_FOLD is the one switch of the severities the plan folds; ROUND2.testOnlySkip lets a round-1 output that binds at an earlier commit R stand when every
 // covered path changed after R is under TEST_ROOT and a STATION.pass of the fix is committed; a records commit (no task move) has the REVIEW header form of its staged out-*.txt checked (recordsFormErrors).
+// task-483 item 1 (RR-0680, RR-0672): ONE copy of the launch commit (launchCommitOf) and of the coverage set (coverageOf), used by the close, task-470's at(c), --outcomes and
+// `--review-diff <task-N>`, which prints the review diff the lane brief gives (so the review sees exactly what the close demands); the card's own task file (task-number pattern) is a record,
+// out of the coverage set; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule.
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -132,6 +135,31 @@ export function chunkErrors({ label, items, expected, diffOf = () => null, optio
 /** H1: the board ref the base, the launch commit and the deciding table keys are read from (a lane's table cannot name another). */
 export const BOARD_REFS = ['refs/heads/wf2/board', 'refs/remotes/origin/wf2/board'];
 const kOf = (name) => { const x = /-p(\d+)\.txt$/.exec(name); return x ? Number(x[1]) : null; };
+/** task-483 item 1: the launch commit L, the first commit of `ref` (first-parent) that holds the lane assignee on the task file `file`, else null. The one copy (close, --outcomes, --review-diff). */
+export function launchCommitOf({ ref, laneAssign, file }) {
+  return git(['log', ref, '--first-parent', '--reverse', '--format=%H', `-S${laneAssign}`, '--', file]).stdout.split('\n').filter(Boolean)[0] ?? null;
+}
+const noLaunchLine = (id, ref, laneAssign, file) => `${id}: no launch commit found: \`git log ${ref} --first-parent --reverse -S${laneAssign} -- ${file}\` returns nothing, so the task's recorded launch (the take on the board for its lane) cannot be proved (fail closed)`;
+/** task-483 item 1: the card's own task file (backlog/tasks or backlog/archive/tasks, by its task number): a record, not reviewed work. */
+export const isOwnTaskFile = (num, p) => Boolean(num) && new RegExp(`^backlog/(archive/)?tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(p);
+/**
+ * task-483 item 1: the coverage set of a task range L..end, the one copy the close, task-470's at(c) and --review-diff use. `entries` are the launch and current Files entries together.
+ * Returns null when git cannot list the range, else { all, covered, expected, optional, diffOf }: expected = the changed paths the entries cover, minus the exempt paths and the card's own
+ * task file (`num`); optional = the changed docs/reports and backlog paths outside the exempt ones; diffOf(paths) = what git diff (DIFF_ARGS) prints for them over L..end, null on failure.
+ */
+export function coverageOf({ L, end = 'HEAD', entries, exempt, num }) {
+  const lr = git(['diff', '--name-only', '--no-renames', L, end]);
+  if (lr.status !== 0) return null;
+  const all = lr.stdout.split('\n').filter(Boolean);
+  const covered = all.filter((p) => coveredBy(entries, p));
+  return {
+    all, covered,
+    expected: covered.filter((p) => !matchesAny(exempt, p) && !isOwnTaskFile(num, p)),
+    optional: all.filter((p) => !matchesAny(exempt, p) && (p.startsWith('docs/reports/') || p.startsWith('backlog/'))),
+    diffOf: (paths) => { const r = git(['--literal-pathspecs', 'diff', ...DIFF_ARGS, L, end, '--', ...paths]); return r.status === 0 ? r.stdout : null; },
+  };
+}
+const emptyRangeLine = (id) => `${id}: no file the task's Files line covers changed between the task's launch commit and HEAD, so the review cannot be proved to cover any change (the launch commit is the board commit that took the task for its lane assignee)`;
 
 /** One verdict per finding id of a GROUNDER.md: Map id -> {word, file, line, quote, reason} (the last verdict line of an id wins). */
 export function parseVerdicts(g) {
@@ -530,7 +558,7 @@ export function closeErrors(i) {
   for (const x of lc.problems) errors.push(`${id}: ${x}`);
   const expected = i.expectedPaths ?? []; // V2.WHOLE: the changed paths of the task range minus the exempt ones (check() computes them)
   // F1: the proof is never skipped silently: a build or fix task whose range holds no file outside the exempt paths (the lane was folded into the base already, or the base is wrong) is refused
-  if (build && i.rangeEmpty) errors.push(`${id}: no file the task's Files line covers changed between the task's launch commit and HEAD, so the review cannot be proved to cover any change (the launch commit is the board commit that took the task for its lane assignee)`);
+  if (build && i.rangeEmpty) errors.push(emptyRangeLine(id));
   // V2.LIST (task-406): the every_task lists (the plan protocol) and the milestone lists are required of every task like any list; verifyResolved is the one reading shared with validate, check-tasks and the launch.
   // A table with no every_task is refused (fails closed: nobody switches the lists off by leaving the key out); a missing milestone_docs key or entry counts as missing lists; a build task with no milestone is refused by resolveTask above.
   const missing = verifyResolved(i.table, r, i.letter, type);
@@ -903,8 +931,8 @@ function check(msgFile) {
     let L = null;
     let baseTask = null;
     if (laneAssign && full) {
-      L = git(['log', full, '--first-parent', '--reverse', '--format=%H', `-S${laneAssign}`, '--', boardFile ?? mv.f]).stdout.split('\n').filter(Boolean)[0] ?? null;
-      if (!L) { errors.push(`${id}: no launch commit found: \`git log ${full} --first-parent --reverse -S${laneAssign} -- ${mv.f}\` returns nothing, so the task's recorded launch (the take on the board for its lane) cannot be proved (fail closed)`); continue; }
+      L = launchCommitOf({ ref: full, laneAssign, file: boardFile ?? mv.f });
+      if (!L) { errors.push(noLaunchLine(id, full, laneAssign, mv.f)); continue; }
       if (git(['merge-base', '--is-ancestor', L, 'HEAD']).status !== 0) { errors.push(`${id}: the launch commit ${L.slice(0, 9)} is not an ancestor of HEAD: this branch was not cut from the task's launch`); continue; }
       const lx = git(['show', `${L}:${boardFile ?? mv.f}`]);
       baseTask = lx.status === 0 ? lx.stdout : null;
@@ -920,21 +948,20 @@ function check(msgFile) {
     if (!laneName && codeStaged.length && !(type === 'build' || type === 'fix' || type === 'check')) { errors.push(`${id} is set ${mv.status} by a commit that changes code (${codeStaged.slice(0, 3).join(', ')}) but has no @lane-* assignee: take it through the launch script (no exemption for code, COMPLY.2)`); continue; }
     const laneFiles = laneName ? lanePaths.filter((f) => { const p = f.split('/'); return p.length === 6 && p[4] === laneName; }).map((f) => ({ dir: path.dirname(f), name: path.basename(f), text: git(['show', `:${f}`]).stdout })) : [];
     // the coverage set: what changed between L and HEAD that the Files line covers (the launch Files and the current one together: narrowing hides nothing, widening adds review), minus the exempt paths
+    // and the card's own task file (task-483 item 1: coverageOf, the one copy --review-diff prints)
     let expectedPaths = [];
     let optionalPaths = [];
     let rangeEmpty = false;
     let diffOf = () => null;
     let rounds = null;
     if (L) {
-      const lr = git(['diff', '--name-only', '--no-renames', L, 'HEAD']);
-      if (lr.status !== 0) { errors.push(`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed (status ${lr.status}): the changed paths cannot be recomputed (fail closed)`); continue; }
       const entries = [...(filesEntries(baseTask ?? '') ?? []), ...(filesEntries(mv.now) ?? [])];
-      const all = lr.stdout.split('\n').filter(Boolean);
-      const cov = all.filter((p) => coveredBy(entries, p));
-      rangeEmpty = cov.length === 0;
-      expectedPaths = cov.filter((p) => !matchesAny(exempt, p));
-      optionalPaths = all.filter((p) => !matchesAny(exempt, p) && (p.startsWith('docs/reports/') || p.startsWith('backlog/')));
-      diffOf = (paths) => { const r = git(['--literal-pathspecs', 'diff', ...DIFF_ARGS, L, 'HEAD', '--', ...paths]); return r.status === 0 ? r.stdout : null; };
+      const cv = coverageOf({ L, end: 'HEAD', entries, exempt, num });
+      if (!cv) { errors.push(`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`); continue; }
+      rangeEmpty = cv.covered.length === 0;
+      expectedPaths = cv.expected;
+      optionalPaths = cv.optional;
+      diffOf = cv.diffOf;
       // task-470 piece 3: the same coverage set for a range that ends at an earlier commit c, the covered fix paths after a commit, and the candidate commits (only a commit that changes a covered path can change the covered diff)
       const namesBetween = (a, b) => { const r = git(['diff', '--name-only', '--no-renames', a, b]); return r.status === 0 ? r.stdout.split('\n').filter(Boolean) : null; };
       const fixPaths = (a) => { const x = namesBetween(a, 'HEAD'); return x === null ? null : x.filter((p) => coveredBy(entries, p) && !matchesAny(exempt, p) && !p.startsWith('backlog/')); };
@@ -943,7 +970,7 @@ function check(msgFile) {
       let rangeSet = null;
       rounds = {
         commits: rl.status === 0 ? rl.stdout.split('\n').filter((c) => c && c !== headSha) : [],
-        at: (c) => { const a = namesBetween(L, c); if (a === null) return null; return { expected: a.filter((p) => coveredBy(entries, p) && !matchesAny(exempt, p)), optional: a.filter((p) => !matchesAny(exempt, p) && (p.startsWith('docs/reports/') || p.startsWith('backlog/'))), diffOf: (paths) => { const r = git(['--literal-pathspecs', 'diff', ...DIFF_ARGS, L, c, '--', ...paths]); return r.status === 0 ? r.stdout : null; } }; },
+        at: (c) => coverageOf({ L, end: c, entries, exempt, num }),
         between: fixPaths,
         inRange: (R, x) => { if (!rangeSet) { const r = git(['rev-list', `${R}..HEAD`]); rangeSet = r.status === 0 ? { R, set: new Set(r.stdout.split('\n').filter(Boolean)) } : { R, set: new Set() }; } return rangeSet.R === R && rangeSet.set.has(x); },
       };
@@ -1035,7 +1062,7 @@ export function outcomesCli(dir) {
   const boardRef = BOARD_REFS.find((r) => git(['rev-parse', '--verify', '--quiet', `${r}^{commit}`]).status === 0);
   if (num && boardRef) {
     const bf = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
-    if (bf) L = git(['log', boardRef, '--first-parent', '--reverse', '--format=%H', `-S@lane-${path.basename(abs)}`, '--', bf]).stdout.split('\n').filter(Boolean)[0] ?? null;
+    if (bf) L = launchCommitOf({ ref: boardRef, laneAssign: `@lane-${path.basename(abs)}`, file: bf });
   }
   const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats: seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } }), seatRoot: `${rel}/` });
   // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
@@ -1044,4 +1071,43 @@ export function outcomesCli(dir) {
   process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
   return all.length ? 1 : 0;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3]) : check(process.argv[2]);
+/**
+ * task-483 item 1 (RR-0680; plan fold F4): CLI `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>` prints to stdout the review diff of the task range, the material the close
+ * demands in its chunks, and writes nothing. Its own arm before the close: L from the board ref (launchCommitOf) for the lane assignee of the board copy (else the index copy, else HEAD's, the
+ * close's order), the launch Files line from the launch copy and the current one from the lane's own HEAD copy of the task file, the exempt list from the board table, coverageOf for the set.
+ * Refuses (exit 1, the close's own wording) when the board, the task, L or a covered change is missing.
+ */
+export function reviewDiffCli(taskArg) {
+  const num = /^task-0*(\d+)$/i.exec(String(taskArg ?? ''))?.[1];
+  if (!num) return fail(['usage: check-lane-close.mjs --review-diff <task-N> > <diff file>']);
+  const id = `task-${num}`;
+  const boardRef = BOARD_REFS.find((r) => git(['rev-parse', '--verify', '--quiet', `${r}^{commit}`]).status === 0) ?? null;
+  const bt = boardRef ? git(['show', `${boardRef}:scripts/analysis/rule-lists.json`]) : null;
+  let boardTable = null;
+  try { boardTable = bt && bt.status === 0 ? JSON.parse(bt.stdout) : null; } catch { boardTable = null; }
+  if (!boardTable) return fail([`the board ref ${BOARD_REFS[0]} or its scripts/analysis/rule-lists.json cannot be read: the review diff needs the board, because the exempt paths and the task's launch commit come from it (fail closed)`]);
+  const taskRe = new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i');
+  const boardFile = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => taskRe.test(n));
+  const bx = boardFile ? git(['show', `${boardRef}:${boardFile}`]) : null;
+  if (!bx || bx.status !== 0) return fail([`${id}: the board (${boardRef}) holds no copy of this task file (task number ${num}): the lane assignee and the launch commit are read from the board copy`]);
+  const headFile = git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => taskRe.test(n)) ?? boardFile;
+  const hx = git(['show', `HEAD:${headFile}`]);
+  const headText = hx.status === 0 ? hx.stdout : '';
+  const ix = git(['show', `:${headFile}`]);
+  const laneOf = (text) => asList(parseFM(text).fm.assignee).map(String).find((a) => /^@lane-/.test(a));
+  const laneAssign = laneOf(bx.stdout) ?? (ix.status === 0 ? laneOf(ix.stdout) : undefined) ?? (headText ? laneOf(headText) : undefined);
+  if (!laneAssign) return fail([`${id}: no @lane-* assignee on the board, index or HEAD copy of the task file: the launch commit cannot be searched (take the task through the launch script)`]);
+  const L = launchCommitOf({ ref: boardRef, laneAssign, file: boardFile });
+  if (!L) return fail([noLaunchLine(id, boardRef, laneAssign, headFile)]);
+  if (git(['merge-base', '--is-ancestor', L, 'HEAD']).status !== 0) return fail([`${id}: the launch commit ${L.slice(0, 9)} is not an ancestor of HEAD: this branch was not cut from the task's launch`]);
+  const lx = git(['show', `${L}:${boardFile}`]);
+  const entries = [...(filesEntries(lx.status === 0 ? lx.stdout : '') ?? []), ...(filesEntries(headText) ?? [])];
+  const cv = coverageOf({ L, end: 'HEAD', entries, exempt: boardTable.exempt ?? [], num });
+  if (!cv) return fail([`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`]);
+  if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);
+  const out = cv.diffOf(cv.expected);
+  if (out === null) return fail([`${id}: git diff ${L.slice(0, 9)} HEAD failed for the covered paths: the review diff cannot be printed (fail closed)`]);
+  process.stdout.write(out);
+  return 0;
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3]) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);

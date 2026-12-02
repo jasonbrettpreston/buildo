@@ -41,6 +41,7 @@ const withEng = (table: Record<string, unknown>) => { (table.lists as Record<str
 const CTX_FILE = fs.readFileSync(path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), 'utf8');
 const selectedOf = (text: string) => { const x = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { extractSections: (m: string, w: string[]) => string; CONTEXT_SECTIONS: string[] }; return x.extractSections(text, /^#{1,6}\s.*Implementation Notes/m.test(text) ? x.CONTEXT_SECTIONS : x.CONTEXT_SECTIONS.filter((n) => n !== 'Implementation Notes')); };
 let HASH_CTX = CTX_FILE; // the context text the outputs of the scenario being built were run with (default: the committed one)
+let LAST_MATERIAL = ''; // task-483: the material the last scenario built (W1 compares --review-diff with it)
 const promptHash = (inputText: string, templateText = TEMPLATE_TEXT, context: string = selectedOf(HASH_CTX)) => {
   const rt = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { splitTemplate: (t: string) => { systemInstruction: string | null; userTemplate: string }; substitutePlaceholders: (t: string, v: Record<string, string>) => string };
   const s = rt.splitTemplate(templateText);
@@ -83,6 +84,8 @@ type Opts = {
   // task-470: fix is one commit after round 1 (null deletes a path); fixTask also commits a task file edit in it; station is the STATION.pass text (stationLater: its own commit after the fix);
   // remake re-makes out-code-review.txt over the HEAD diff; crFinding puts a finding in out-code-review.txt; recordsDelete commits the records then stages the deletion of that lane file; afterStage runs after git add
   fix?: Record<string, string | null>; fixTask?: boolean; station?: string | ((s: { fix: string; R: string }) => string); stationLater?: boolean; remake?: boolean; crFinding?: boolean; recordsDelete?: string; afterStage?: (d: string) => void;
+  // task-483 item 1: reviewDiff returns the run of check-lane-close.mjs --review-diff task-7 (at the close's HEAD) instead of the close; material 'review-diff' makes the lane's material with that command; skip leaves one path out of the hand-made material
+  reviewDiff?: boolean; material?: 'review-diff'; skip?: string;
   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
 };
 type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
@@ -125,9 +128,11 @@ function scenario(o: Opts = {}) {
   // V2.WHOLE (task-410): the material is the REAL diff of the task range (the command the brief gives), so the close check's path and text recompute has something true to compare
   const dArgs = ['-c', 'core.quotepath=false', ...(o.diffCfg ?? []), 'diff', ...(o.split?.plain ? ['--no-ext-diff', '--no-color', '--no-renames', '--src-prefix=a/', '--dst-prefix=b/', '-U3'] : DIFF_FLAGS)];
   const mb = baseSha; // the launch commit (the board commit that took the task)
-  const realDiff = g(...dArgs, mb, 'HEAD', '--', '.', ':(exclude)docs/reports/lanes', ':(exclude,glob)src/golden/**/*.web.json', ...(o.split?.skip ? [`:(exclude)${o.split.skip}`] : [])).stdout;
+  const skipPath = o.split?.skip ?? o.skip;
+  const realDiff = o.material === 'review-diff' ? script('scripts/hooks/check-lane-close.mjs', ['--review-diff', 'task-7'], { cwd: d }).stdout : g(...dArgs, mb, 'HEAD', '--', '.', ':(exclude)docs/reports/lanes', ':(exclude,glob)src/golden/**/*.web.json', ...(skipPath ? [`:(exclude)${skipPath}`] : [])).stdout;
   const material = realDiff ? (o.split?.alter ? o.split.alter(realDiff) : realDiff) : 'MATERIAL UNDER REVIEW: a diff\n';
   fs.writeFileSync(path.join(d, '.git/material.txt'), material);
+  LAST_MATERIAL = material;
   fs.writeFileSync(path.join(d, '.git/tpl.md'), '## System persona\nsys\n\n## User prompt\nPLAN:\n{{PLAN}}\nSPECS:\n{{SPECS}}\n');
   const splitArgs = o.split ? ['--max', String(o.split.max), '--template', path.join(d, '.git/tpl.md')] : [];
   const perList = ['first', 'inc-F', ...Object.keys(table.lists as object).filter((k) => k === 'xtra'), ...((table.every_task as string[] | undefined) ?? []), ...(((table.milestone_docs as Record<string, string[]> | undefined)?.F) ?? [])];
@@ -208,6 +213,7 @@ function scenario(o: Opts = {}) {
   const msgFile = path.join(d, '.git/MSG');
   fs.writeFileSync(msgFile, o.msg ?? `feat(08_agents): close\n\n${o.trailer === false ? '' : (o.trailer ?? 'Task: task-7')}\n`);
   if (o.cli) return script('scripts/hooks/check-lane-close.mjs', ['--outcomes', LD], { cwd: d });
+  if (o.reviewDiff) return script('scripts/hooks/check-lane-close.mjs', ['--review-diff', 'task-7'], { cwd: d });
   return script('scripts/hooks/check-lane-close.mjs', [msgFile], { cwd: d });
 }
 const refused = (r: { status: number | null; stderr: string }, re: RegExp, attack?: number) => {
@@ -687,6 +693,63 @@ const closeRefused = (o: Opts, re: RegExp) => { const r = scenario(o); expect(r.
 type Mod = { outcomeErrors: (a: Record<string, unknown>) => { errors: string[]; ids: number } };
 const loadMod = () => import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as Promise<Mod>;
 const goodFacts = { resolveSha: (s: string) => s.padEnd(40, '0'), isAncestor: () => true, inRange: () => true, touches: () => true, reverts: () => false, taskOf: () => ({ exists: true, status: 'RUNNING', text: 'id#1' }), decisionExists: () => true, taskText: () => 'the folded plan text holds this sentence whole' };
+// task-483 item 1 (RR-0680; plan folds F4, F8): the brief's review diff and the close's coverage set come from ONE function (check-lane-close.mjs coverageOf, printed by --review-diff);
+// the launch and current Files lines together (the current one from the lane's own HEAD copy), minus the exempt paths and the card's own task file (a record, not reviewed work).
+const OWN_FILES = 'src/a.ts, backlog/tasks/task-7 - Lane work.md';
+const withBacklogRow = (t: Record<string, unknown>) => { (t.rows as unknown[]).push({ id: 'bk', globs: ['backlog/**'], lists: ['first'], why: 'a Files line may name a task file' }); };
+const laneTask = (files: string, note = 'lane note') => `${taskText({ status: 'RUNNING', files })}${note}\n`;
+describe('task-483 item 1: --review-diff prints what the close demands (one shared function)', () => {
+  it('W1: --review-diff task-N on the default scenario prints exactly the material the scenario builds by hand', () => {
+    const r = scenario({ reviewDiff: true });
+    expect(r.status, r.stderr).toBe(0);
+    expect(LAST_MATERIAL).toContain('diff --git a/src/a.ts b/src/a.ts');
+    expect(r.stdout).toBe(LAST_MATERIAL);
+  });
+  it('W2 (card AC #1): a Files line widened after launch to a regenerated generated page: --review-diff includes the page, and the close is clean on inputs made from it', () => {
+    const wide = 'src/a.ts, docs/reports/generated/rule-lists-by-kind.md';
+    const o: Opts = { files: 'src/a.ts', finalFiles: wide, tableEdit: (tb) => { (tb.rows as unknown[]).push({ id: 'gen', globs: ['docs/reports/generated/**'], lists: ['first'], why: 'a generated page' }); }, laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'docs/reports/generated/rule-lists-by-kind.md': '# page\nregenerated\n', [TASK]: laneTask(wide) } };
+    const rd = scenario({ ...o, reviewDiff: true });
+    expect(rd.status, rd.stderr).toBe(0);
+    expect(rd.stdout).toContain('diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md');
+    const r = scenario({ ...o, material: 'review-diff' });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('W3: a Files line that names the card\'s own task file: a round-line commit after the inputs changes that file and the close is clean; the file is not in --review-diff', () => {
+    const o: Opts = { files: OWN_FILES, tableEdit: withBacklogRow, laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, [TASK]: laneTask(OWN_FILES) }, fix: {}, fixTask: true };
+    const rd = scenario({ ...o, reviewDiff: true });
+    expect(rd.status, rd.stderr).toBe(0);
+    expect(rd.stdout).toContain('diff --git a/src/a.ts b/src/a.ts');
+    expect(rd.stdout).not.toContain('backlog/tasks/task-7');
+    const r = scenario({ ...o, material: 'review-diff' });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('W4 (guard): a Files line that names ANOTHER task\'s file, changed in range: inputs without it are refused "in no chunk"; --review-diff includes it', () => {
+    const other = 'src/a.ts, backlog/tasks/task-8 - Other work.md';
+    const o: Opts = { files: other, tableEdit: withBacklogRow, otherTask: true, otherAssignees: ['@human'], laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, [OTHER]: `${taskText({ id: 'TASK-8', status: 'RUNNING', assignees: ['@human'] })}changed by the lane\n` } };
+    refused(scenario({ ...o, skip: OTHER }), /in no chunk[^\n]*task-8/);
+    const rd = scenario({ ...o, reviewDiff: true });
+    expect(rd.status, rd.stderr).toBe(0);
+    expect(rd.stdout).toContain('backlog/tasks/task-8 - Other work.md');
+  });
+  it('W5 (guard): a Files line widened after launch to a code file that changed: inputs without it are refused "in no chunk"; --review-diff includes it', () => {
+    const wide = 'src/a.ts, src/long.ts';
+    const o: Opts = { files: 'src/a.ts', finalFiles: wide, laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'src/long.ts': 'export const L0 = 100;\n', [TASK]: laneTask(wide) } };
+    refused(scenario({ ...o, skip: 'src/long.ts' }), /in no chunk[^\n]*src\/long\.ts/);
+    const rd = scenario({ ...o, reviewDiff: true });
+    expect(rd.status, rd.stderr).toBe(0);
+    expect(rd.stdout).toContain('diff --git a/src/long.ts b/src/long.ts');
+  });
+  it('W6 (guard): --review-diff with no launch commit on the board refuses with the close\'s wording and exits 1', () => {
+    const r = scenario({ beforeAssignees: ['@human'], reviewDiff: true });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/check-lane-close: task-7: no launch commit found/);
+    expect(r.stdout).toBe('');
+    const close = scenario({ beforeAssignees: ['@human'] });
+    const line = (s: string) => s.split('\n').find((l) => /no launch commit found/.test(l));
+    expect(line(r.stderr)).toBe(line(close.stderr));
+  });
+});
+
 const V = (word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
 const K = (kind: string, sev: string) => new Map([['id#1', { kind, sev }]]);
 
