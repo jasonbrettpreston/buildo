@@ -1,0 +1,802 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d5602160d432c52b61688ca5d2ea06b7f6531cd1861ea733c5d80a3779b85522 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/generated/rule-lists-by-kind.md","docs/specs/00-architecture/08_agents.md","docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","scripts/analysis/gates/generated-docs.mjs","scripts/analysis/rule-lists.mjs","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts","src/tests/backlog/rule-lists.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md
+index 93db3e51c9f874bf7ae2a0692623a20c2f93527d..9a8b6888275229f45408c5b4ab6386e148ad6af9 100644
+--- a/docs/reports/generated/rule-lists-by-kind.md
++++ b/docs/reports/generated/rule-lists-by-kind.md
+@@ -2,90 +2,90 @@
+ 
+ # What each kind of work receives: the compliance review documents
+ 
+-Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Characters are the text of the list as the review receives it; parts are the lens-input files for one list at a material of 30,000 characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing or shrunken document shows here as a changed row.
++Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Parts are the lens-input files for one list at a material of 30,000 characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row.
+ 
+ ## pipeline step
+ 
+ Example Files line: `scripts/steps/_schema/converted.json, scripts/load-permits.js`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+-| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 5,377 | 1 |
+-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 126,749 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
++| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 1 |
++| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## McFrontend web
+ 
+ Example Files line: `src/components/report/, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
+-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 162,455 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 1 |
++| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## phone
+ 
+ Example Files line: `mobile/src/app/`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 16,027 | 1 |
+-| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 13,137 | 1 |
+-| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 93,995 | 2 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
+-| eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
+-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 9 lists | | 231,908 | 10 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 1 |
++| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 1 |
++| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 2 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 1 |
++| eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 1 |
++| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 9 lists | | 10 |
+ 
+ ## storage
+ 
+ Example Files line: `src/lib/parcels/report-compute.ts`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 5,377 | 1 |
+-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 126,749 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 1 |
++| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
++| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## tooling
+ 
+ Example Files line: `scripts/analysis/rule-lists.mjs, scripts/hooks/check-lane-close.mjs`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| agents-s5-1to3 | docs/specs/00-architecture/08_agents.md | 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication | 14,705 | 1 |
+-| agents-s7-s11 | docs/specs/00-architecture/08_agents.md | 7. Rules & economics; 11. Grounded Verification Protocol | 48,700 | 1 |
+-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 146,139 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| agents-s5-1to3 | docs/specs/00-architecture/08_agents.md | 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication | 1 |
++| agents-s7-s11 | docs/specs/00-architecture/08_agents.md | 7. Rules & economics; 11. Grounded Verification Protocol | 1 |
++| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## spec-only
+ 
+ Example Files line: `docs/specs/00-architecture/08_agents.md`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 4 lists | | 82,734 | 4 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 4 lists | | 4 |
+ 
+diff --git a/docs/specs/00-architecture/08_agents.md b/docs/specs/00-architecture/08_agents.md
+index f5d5088758e3387edbaa9f73f0669b44be49d67b..0a7ef6f33f487677df0d1340ff5a9d08ba2c5068 100644
+--- a/docs/specs/00-architecture/08_agents.md
++++ b/docs/specs/00-architecture/08_agents.md
+@@ -228,7 +228,7 @@ Not a new agent — a **mandatory second pass**. After the panel returns finding
+ 
+ Dated note 2026-11-20 (M-246, prior text kept; task-366 COMPLY.2, lane BL-COMPLY2, Increment 1·B; the infra freeze is lifted for it by name; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the 2026-11-20 entries: "Add the tasks to incr 1b - the infa freeze needs to be lifted again - what is the point of building a mess - wasted effort." and "yes to McStorage and 1,2,3 yes as recommended" (the surface specs 126, 127, 128 and the full Spec 135 rows go into the path table)): the mechanical half of section 7 rule 4 and section 5.3 is built in the repo. (1) `scripts/analysis/rule-lists.json` is the path to rule-list table: data, not code, says which rule lists (whole files, or whole sections where the file itself separates rules from history) govern a touched path; it reuses the path maps of `mcbylaws/protected-paths.json` (`layer23`, `frontend`) instead of copying them. (2) `scripts/analysis/backlog-lane.mjs` resolves the task's `Files:` line through it, refuses a task with no Files line (a record-only task gets the queue lists) or an unmatched path with the path named, puts the governing lists into the brief (READ each whole before planning) and runs the compliance lens once per list with the list pasted whole ahead of the plan or diff (`scripts/analysis/rule-lists.mjs lens-input`; a list is split by its own headings when list plus material pass the review tool bound, never trimmed). (3) `scripts/hooks/check-lane-close.mjs` (commit-msg) refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:` (and not the task's lane) with one `<finding id> CONFIRMED|REJECTED <file:line> [reason]` line per BUG or DEFER finding of the lens outputs; presence and form only, the judgement stays with the grounder (rule 4: a separate grounder rules on every finding; this section: rejections carry reasons). The lane that wrote the work leaves the task RUNNING with "grounder owed".
+ 
+-Dated note 2026-11-20 (M-246, prior text kept; task-410 V2.WHOLE, lane BL-V2WHOLE, Increment 1·B; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y", item 4 as put to him: "Keep the split for code review, error paths, UX and security"): the whole change goes to the reviewer and the close check proves it. (1) `scripts/analysis/rule-lists.mjs lens-input` cuts a diff that leaves no room (counting the rendered stamp, head and path list) into chunks at FILE boundaries, the tool and never by hand; each chunk goes against every list part and is stamped chunk c of m with its path list; one file alone over the room is refused naming it. With no `--list` and a lens template it writes the same chunks for code-review, error-paths, ux and security (the split the operator kept). (2) `scripts/hooks/check-lane-close.mjs` takes the task's launch commit L (the first board commit on the base ref, first-parent, that holds the lane assignee on the task file; refused when none or not an ancestor of HEAD) and requires that every file changed from L to HEAD that the Files line covers, minus the exempt paths, is in exactly one chunk whose text equals what `git diff` (the pinned flag set `DIFF_ARGS`) prints for it. The rule-list table (lists, rows, every_task, exempt, protected paths, base_ref), the lens templates and the task type are read from the range base or the launch copy, so an earlier commit of the lane cannot trim or widen them; a lane that changes exempt or base_ref is refused; a task whose Files line names the table is judged by its branch table with every field that decides what is reviewed still taken from the base. Each committed input is regenerated from its stamp and compared; each compliance and lens output's prompt_sha256 is recomputed from the template, the input and the context (the tool's placeholder today; the hook point is `lensContexts` for task-375); an unsplit lens output's file hash must be that of the recomputed whole diff; a lane build or fix close stages only its lane report directory, the review context directory, task files and decision records. Known limits, not built here: a clause spanning two files is judged in two chunk runs; a hand-written output whose author computed the public hashes passes; moving the board ref by a forbidden command is refused by the lane guard, not by this check; plan-phase compliance outputs for a build task (task-404) and the reviewer context (task-375).
++Dated note 2026-11-20 (M-246, prior text kept; task-410 V2.WHOLE, lane BL-V2WHOLE, Increment 1·B; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y", item 4 as put to him: "Keep the split for code review, error paths, UX and security"): the whole change goes to the reviewer and the close check proves it. (1) `scripts/analysis/rule-lists.mjs lens-input` cuts a diff that leaves no room (counting the rendered stamp, head and path list) into chunks at FILE boundaries, the tool and never by hand; each chunk goes against every list part and is stamped chunk c of m with its path list; one file alone over the room is refused naming it. With no `--list` and a lens template it writes the same chunks for code-review, error-paths, ux and security (the split the operator kept). (2) `scripts/hooks/check-lane-close.mjs` takes the task's launch commit L (the first board commit on the base ref, first-parent, that holds the lane assignee on the task file; refused when none or not an ancestor of HEAD) and requires that every file changed from L to HEAD that the Files line covers, minus the exempt paths, is in exactly one chunk whose text equals what `git diff` (the pinned flag set `DIFF_ARGS`) prints for it. The rule-list table (lists, rows, every_task, exempt, protected paths, base_ref), the lens templates and the task type are read from the range base or the launch copy, so an earlier commit of the lane cannot trim or widen them; a lane that changes exempt or base_ref is refused; a task whose Files line names the table is judged by its branch table with every field that decides what is reviewed still taken from the base. Each committed input is regenerated from its stamp and compared; each compliance and lens output's prompt_sha256 is recomputed from the template, the input and the context (the tool's placeholder today; the hook point is `lensContexts` for task-375); an unsplit lens output's file hash must be that of the recomputed whole diff; a lane build or fix close stages only its lane report directory, the review context directory, task files and decision records. Known limits, not built here: a clause spanning two files is judged in two chunk runs; a hand-written output whose author computed the public hashes passes; moving the board ref by a forbidden command is refused by the lane guard, not by this check; plan-phase compliance outputs for a build task (task-404) and the reviewer context (task-375). Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 1, lane mctool483; operator, verbatim, RR-0680, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3480` "yes", on the condition RR-0672 (:3441) "1 yes as long as these dont circumvent the interntion of the rules"): the review diff the lane brief gives and the set (2) demands come from one function, `scripts/hooks/check-lane-close.mjs` `coverageOf` with `launchCommitOf`, printed by `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>`: the launch and current Files lines together (the current one from the lane's own HEAD copy of the task file), minus the exempt paths and the card's own task file (by its task number), so the review sees exactly what the close demands. The card's own file is not reviewed; its Description, Acceptance and Plan are not re-checked after the review; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule. Another card's task file and any path the Files line gains after launch stay demanded in a chunk. Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 5c, lane mctool483; operator, verbatim, RR-0683, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3496` "and details about large review files.  We should be updating these correct with the tooling file"): one file over the room is never cut inside (RR-0678, :3471 "We have tried parsing and it didn't work"); a generated file with a check that proves it may get an exempt row by the operator's ruling (RR-0550, RR-0564); a hand-written file over the room is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (RR-0390, RR-0680). The two refusal texts of `lens-input` end with the same.
+ 
+ Dated note 2026-11-20 (M-246, prior text kept; correction to the task-410 note above, grounder round 3; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentence above that the rule-list table and its protected paths cannot be trimmed or widened by an earlier commit of the lane was too wide. What `scripts/hooks/check-lane-close.mjs` enforces now is exactly this: (1) `base_ref`, `finished_statuses`, `protected_paths` and `exempt` are read from the board ref `refs/heads/wf2/board` (else `refs/remotes/origin/wf2/board`), and the task's launch commit is searched on that same ref; a lane whose own table differs from the board's in any of those four keys is refused, so a lane cannot cut the finished statuses, repoint the base to its own branch or widen the exempt paths (a task that changes them is refused too: those changes land on the board first). (2) The rest of the table (lists, rows, every_task) and the lens templates are read from the range base (the merge-base with that ref); a task whose Files line names the table is judged by its branch table for lists and rows, with every_task still from the base. (3) The task type, the lane assignee and the milestone are read from the launch copy of the task file; a lane that retypes or moves its task is refused. (4) `scripts/lib/review-template.js` and `scripts/deepseek-review.js`, which decide what a recomputed prompt hash proves, may not differ from the range base unless the task's launch Files line covers them. Not enforced: a hand-written output whose author computed the public hashes, and a board ref moved by a forbidden command (the lane guard refuses that command).
+ 
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index a6d2050b0e423356d5f83f6897b8d35b38046fcb..0cd484bcc5ca97f27a295f5657b6051ecc9e658f 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -137,7 +137,7 @@ Dated note 2026-11-23 (M-246, prior text kept; task-439 FINAL.4, McFix Final; RR
+ 
+ Dated note 2026-11-23 (M-246, prior text kept; task-448 FINAL.11, McFix Final; RR-0421, decision-205; operator, verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2161 "1-4 recommendations approved"): the queue-records row, and with it a record-only task with no Files line, no longer attaches Spec 137 or Spec 08, and the rows of the task-439 note above no longer keep Specs 126, 127, 128 and 135, so its words "the specs-web-admin row and the importer, census-route, panel-record and generated-127 rows keep them" no longer hold. The task-448 note under Spec 08 section 7 rule 4 has the whole account.
+ 
+-Dated note 2026-11-20 (M-246, prior text kept; task-410 V2.WHOLE, lane BL-V2WHOLE; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y", item 4 as put to him: "Keep the split for code review, error paths, UX and security"): the commit that sets BUILT or DONE on a lane build or fix task is also refused (scripts/hooks/check-lane-close.mjs) when a file changed from the task's launch commit that its Files line covers is not in a review chunk, when a chunk, an input or an output hash does not match, and when the closing commit stages a path other than the lane's report directory, the task's review context directory, task files and decision records. Rule 3 is unchanged: the status line moves in the commit that closes the task, after the work commits that the review covered.
++Dated note 2026-11-20 (M-246, prior text kept; task-410 V2.WHOLE, lane BL-V2WHOLE; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y", item 4 as put to him: "Keep the split for code review, error paths, UX and security"): the commit that sets BUILT or DONE on a lane build or fix task is also refused (scripts/hooks/check-lane-close.mjs) when a file changed from the task's launch commit that its Files line covers is not in a review chunk, when a chunk, an input or an output hash does not match, and when the closing commit stages a path other than the lane's report directory, the task's review context directory, task files and decision records. Rule 3 is unchanged: the status line moves in the commit that closes the task, after the work commits that the review covered. Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 1, lane mctool483; operator, verbatim, RR-0680, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3480` "yes", on the condition RR-0672 (:3441) "1 yes as long as these dont circumvent the interntion of the rules"): the covered files of that refusal are the launch and current Files lines together minus the exempt paths and the card's own task file, the set `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>` prints, and the lane brief makes its review diff with that one command. The card's own file is not reviewed; its Description, Acceptance and Plan are not re-checked after the review; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule.
+ 
+ Dated note 2026-11-20 (M-246, prior text kept; correction to the task-410 note above): its closing sentence says Rule 3 is unchanged. That is corrected by the Rule 3 note under Rule 3 (same date, same task): for lane build and fix tasks Rule 3 is amended to the two-commit close, the operator having agreed ("agreed - The grounder's recommendation: amend Rule 3 for lane build and fix tasks to the two-commit close."); every other task keeps Rule 3 as written.
+ 
+@@ -151,6 +151,8 @@ Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTC
+ 
+ Dated note 2026-11-25 (M-246, prior text kept; RR-0477, decision-259; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2496 "batch items that touch the same files or the same kind of file and need no database step. Keep anything with a database step or its own operator question on its own card."): one card may hold several similar items under that test.
+ 
++Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them.
++
+ ## 5. The weekly snapshot
+ 
+ A procedure. No tool and no code.
+diff --git a/scripts/analysis/backlog-lane.mjs b/scripts/analysis/backlog-lane.mjs
+index 7b337b4a043394de29b0bee8bf2b27d6daee4918..f1a1f6015878ca48800e6cd3a77ff660ae492f4a 100644
+--- a/scripts/analysis/backlog-lane.mjs
++++ b/scripts/analysis/backlog-lane.mjs
+@@ -22,7 +22,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { args, asList, descriptionOf, home, parseFM, readItems, REPO, sha256, today } from './backlog-lib.mjs';
+ import { planGateErrors } from '../hooks/check-lane-close.mjs';
+-import { complianceRefs, gitFreeEnv, DEFAULT_TABLE, DIFF_ARGS, filesText, lensSet, milestoneLetter, outputLists, readTable, resolveTask, seatOf, verifyResolved } from './rule-lists.mjs';
++import { complianceRefs, gitFreeEnv, DEFAULT_TABLE, filesText, lensSet, milestoneLetter, outputLists, readTable, resolveTask, seatOf, verifyResolved } from './rule-lists.mjs';
+ 
+ const a = args();
+ const str = (k, d) => (a[k] && a[k] !== true ? String(a[k]) : d);
+@@ -173,6 +173,12 @@ if (!letter && !specGiven) process.stderr.write(`backlog-lane: note: no [group]
+ // task-375 A3: every lens command passes the committed context file and one --section per CONTEXT_SECTIONS entry (scripts/lib/review-template.js), so the reviewer's context is the task, sized
+ const { CONTEXT_SECTIONS, contextRound } = createRequire(import.meta.url)('../lib/review-template.js');
+ const MODEL_LINE = 'Model (RR-0385, decision-170): this lane is the building seat and runs on Opus; the reality-check, integration and regression seats and every grounder run on Sonnet; the review lenses are DeepSeek.'; // task-436 FINAL.1: the split in the brief (Spec 08 rule 9 dated note 2026-11-22)
++// task-483 item 5b (RR-0679, RR-0683): the three lane practices of the Spec 137 note 2026-12-02, said in every brief (text only, no check)
++const PRACTICE_LINES = [
++  'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane.',
++  'Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked with `node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>` before the closing session.',
++  'Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary, write NEXT.md in the lane dir before the context runs out, and run the station after each large commit, not once at the end.',
++];
+ const sectionFlags = CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
+ const lensLine = (task, ctx, lists) => {
+   const ctxArgs = `--context ${ctx} ${sectionFlags}`;
+@@ -184,13 +190,12 @@ const lensLine = (task, ctx, lists) => {
+   const outLs = code ? outputLists(ruleTable ?? {}, lists) : lists;
+   const ids = outLs.filter((l) => seatOf(l) === 'compliance').map((l) => l.id);
+   const engIds = outLs.filter((l) => seatOf(l) === 'engineering').map((l) => l.id);
+-  const baseFull = /^refs\//.test(ruleTable?.base_ref ?? '') ? ruleTable.base_ref : `refs/heads/${ruleTable?.base_ref ?? 'wf2/board'}`;
+   // task-460 (RR-0457, RR-0458, RR-0459): output_off names every list, so a build or fix brief asks no list run at output; the marker sentence stays (the --spec merge below reads it)
+   const tail = ` Commit each lens input beside its output (in-<output name>, the file the review tool read) and a file TASK holding exactly ${task.id}; never edit a lens output (the review tool writes its REVIEW header, the close check recomputes the hashes). The close of this task is refused without an out-<lens>.txt for every output lens named above and the grounder file below (scripts/hooks/check-lane-close.mjs). The plan was ruled once, at the plan: the lane runs no plan lens.`;
+   const none = `Compliance lens, ONCE PER RULE LIST, at the output stage only: none for this task (every list it resolves is off: output_off in scripts/analysis/rule-lists.json); make no out-compliance or out-engineering file.${tail}`;
+   const per = code && outLs.length === 0 && lists.length > 0 ? none : `Compliance lens, ONCE PER RULE LIST (the lists of the "Rule lists that govern this task" input, each pasted WHOLE ahead of the material; a list is never trimmed), at the output stage only${code && outLs.length < lists.length ? ` (${lists.filter((l) => !outLs.includes(l)).map((l) => l.id).join(', ')} off: output_off)` : ''}: for each list id L, \`node scripts/analysis/rule-lists.mjs lens-input --list L --context ${ctx} --material <diff file> --out <lane dir>/in-out-compliance-L\` writes the input file (list part first, then the material; parts -p1..-pN only when list plus material would pass the review tool's 120000 character bound; then the diff is split by the tool too, see below), then \`${cmd} <each input file> --template .claude/review-templates/lens-compliance.md ${ctxArgs} > out-compliance-L[-pN].txt\`. Files to produce, one per list: ${ids.map((i) => 'out-compliance-' + i + '.txt').join(', ')}. The joined run (\`lens-input --list rules --lists <the compliance list ids>\`, one set out-compliance-rules[-pN].txt for all the compliance lists) is an accepted form that is not the default (RR-0374, measured: joined whole documents found 10 of 15 findings against the per-document form's 14 of 15); a stage holding both forms is refused.${engIds.length ? ` Engineering lens, once per engineering list: the same commands with \`--out <lane dir>/in-out-engineering-L --template .claude/review-templates/lens-engineering.md\` on lens-input and the review tool; files ${engIds.map((i) => 'out-engineering-' + i + '.txt').join(', ')}.` : ''} Commit each lens input beside its output (in-<output name>, the file the review tool read) and a file TASK holding exactly ${task.id}; never edit a lens output (the review tool writes its REVIEW header, the close check recomputes the hashes). The close of this task is refused without an out-compliance output per list (or the joined set), an out-<lens>.txt for every other output lens named above, and the grounder file below (scripts/hooks/check-lane-close.mjs). The plan was ruled once, at the plan: the lane runs no plan lens.`;
+   // task-407 (V2.LAYOUT): the one place the close check reads (scripts/hooks/check-lane-close.mjs: lane files at path depth 6, plan-*.txt / out-*.txt, in- beside them), said in every brief
+-  const layout = ` REVIEW FILES GO IN ONE PLACE: docs/reports/lanes/${date}/${lane}/ directly (no subfolders; a file in a subfolder (lens-plan/, lens-out/, stage2/) is never read), named plan-<lens>[-<list id>][-pN].txt, out-<lens>[-<list id>][-pN].txt, in-<same name> inputs beside them, plus the file TASK; the second (fix) round (r2; two output rounds at most, RR-0385): the fix commit changes the diff, so no round-1 input or output still matches it; round 2 re-makes ALL of them under the SAME names (overwrite out-<lens>[-<list id>][-pN].txt and in-<same name>, then a new GROUNDER.md and its outcome file); the round-1 grounder and outcome files are kept outside the folder and named by one line "Review round 1: <counts>; grounder <path>; triage <path>" added once to the Final Summary, in a commit of its own before the closing commit (task-446, d04026fe5); a file out-<lens>[-<list id>]-rN.txt is read for findings like any out- file but never stands in for a round-1 name; a name not starting plan- or out- (fix-*.txt) is never read. NO ROUND 2 (task-470, RR-0511): when the round-1 fix touches test files only (src/tests, mobile/__tests__, scripts/tests, tests, supabase/tests) and the station passed on the fix commit, keep the round-1 files and run no round 2: the orchestrator copies ~/Buildo-scratch/push-station/pass/<sha>.pass into the lane folder as STATION.pass and commits it after the fix commit; GROUNDER.md and its outcome file in the lane folder then hold every id of the lane, one "Review round 1: <counts>" line carries the counts, and the grounder re-issues the verdict line of each id whose cited line the fix moved, citing the line now at HEAD; a fix that touches non-test code keeps the whole-range round 2 above under the SAME names (the narrowed round 2 is task-414). Every output lens reviews the WHOLE change: make the diff with \`git -c core.quotepath=false diff ${DIFF_ARGS.join(' ')} $(git log ${baseFull} --first-parent --reverse --format=%H -S@lane-${lane} -- '${'backlog/tasks/' + path.basename(task.file)}' | head -1) HEAD -- ${filesText(task.body).split(',').map((s) => s.trim()).filter(Boolean).map((e) => (/[*?]/.test(e) ? `'${':(glob)'}${e}'` : `'${e}'`)).join(' ')} ${(ruleTable?.exempt ?? []).map((g) => `'${':(exclude,glob)'}${g}'`).join(' ')}\` (never trimmed to core files; the base is the task's launch commit on the board, the first commit that holds this lane's assignee on the task file, so a lane already folded into the board still shows its whole change; only the paths of the Files line are in it, and the exempt paths are left out); lens-input splits the rule list at its headings and, when the diff leaves no room for a list part, splits the DIFF at file boundaries into chunks (never by hand, never inside a file); each chunk goes against every list part; the files are -p1..-pN, chunk by chunk, each stamped chunk c of m with its path list; the output lenses named above (the code review for a build or fix task) whose prompt would pass the bound use the same tool with their own template and no --list (\`lens-input --context ${ctx} --material <diff file> --out <lane dir>/in-out-<lens> --template .claude/review-templates/lens-<lens>.md\`) and are filed out-<lens>-pN.txt with their in-<same name>; one file alone over the room is refused naming the file and its size: report that to the orchestrator at once. A lane build or fix task closes in TWO commits (Spec 137 Rule 3 as amended for lane build and fix tasks): the work (code, tests, task notes) lands first; the closing commit carries only the lane's records (its report directory, the review context directory, the task file with the status, the decision record). The close check recomputes the changed paths of the task range (minus the exempt paths) and refuses when the chunks together are not exactly that list, when a chunk is not what that git diff prints for its paths, or when a stamp was edited. Fresh context every review round (RR-0378 step 5, 08_agents.md:529). Before the lens inputs of each review round (the first output round and every fix round) run in the worktree \`node scripts/analysis/backlog-brief.mjs --task ${task.id} --lane ${lane} --stage ${stage} --root ${wt} --board ${board} > /dev/null\`, which writes the next docs/reports/reviews/${task.id}/context-rN.md from your task file and the decisions of the board as they are then; the file named in the commands above is the launch file, so use the highest-numbered context-rN.md instead in every --context of that round and commit it with the round.`;
++  const layout = ` REVIEW FILES GO IN ONE PLACE: docs/reports/lanes/${date}/${lane}/ directly (no subfolders; a file in a subfolder (lens-plan/, lens-out/, stage2/) is never read), named plan-<lens>[-<list id>][-pN].txt, out-<lens>[-<list id>][-pN].txt, in-<same name> inputs beside them, plus the file TASK; the second (fix) round (r2; two output rounds at most, RR-0385): the fix commit changes the diff, so no round-1 input or output still matches it; round 2 re-makes ALL of them under the SAME names (overwrite out-<lens>[-<list id>][-pN].txt and in-<same name>, then a new GROUNDER.md and its outcome file); the round-1 grounder and outcome files are kept outside the folder and named by one line "Review round 1: <counts>; grounder <path>; triage <path>" added once to the Final Summary, in a commit of its own before the closing commit (task-446, d04026fe5); a file out-<lens>[-<list id>]-rN.txt is read for findings like any out- file but never stands in for a round-1 name; a name not starting plan- or out- (fix-*.txt) is never read. NO ROUND 2 (task-470, RR-0511): when the round-1 fix touches test files only (src/tests, mobile/__tests__, scripts/tests, tests, supabase/tests) and the station passed on the fix commit, keep the round-1 files and run no round 2: the orchestrator copies ~/Buildo-scratch/push-station/pass/<sha>.pass into the lane folder as STATION.pass and commits it after the fix commit; GROUNDER.md and its outcome file in the lane folder then hold every id of the lane, one "Review round 1: <counts>" line carries the counts, and the grounder re-issues the verdict line of each id whose cited line the fix moved, citing the line now at HEAD; a fix that touches non-test code keeps the whole-range round 2 above under the SAME names (the narrowed round 2 is task-414). Every output lens reviews the WHOLE change: make the diff with \`node scripts/hooks/check-lane-close.mjs --review-diff ${task.id} > <diff file>\` (task-483: the close check's own function prints what the close demands; never trimmed to core files; the base is the task's launch commit on the board, the first commit that holds this lane's assignee on the task file, so a lane already folded into the board still shows its whole change; the paths the launch and current Files lines cover are in it, and the exempt paths and the card's own task file are left out); lens-input splits the rule list at its headings and, when the diff leaves no room for a list part, splits the DIFF at file boundaries into chunks (never by hand, never inside a file); each chunk goes against every list part; the files are -p1..-pN, chunk by chunk, each stamped chunk c of m with its path list; the output lenses named above (the code review for a build or fix task) whose prompt would pass the bound use the same tool with their own template and no --list (\`lens-input --context ${ctx} --material <diff file> --out <lane dir>/in-out-<lens> --template .claude/review-templates/lens-<lens>.md\`) and are filed out-<lens>-pN.txt with their in-<same name>; one file alone over the room is refused naming the file and its size: report that to the orchestrator at once. A lane build or fix task closes in TWO commits (Spec 137 Rule 3 as amended for lane build and fix tasks): the work (code, tests, task notes) lands first; the closing commit carries only the lane's records (its report directory, the review context directory, the task file with the status, the decision record). The close check recomputes the changed paths of the task range (minus the exempt paths) and refuses when the chunks together are not exactly that list, when a chunk is not what that git diff prints for its paths, or when a stamp was edited. Fresh context every review round (RR-0378 step 5, 08_agents.md:529). Before the lens inputs of each review round (the first output round and every fix round) run in the worktree \`node scripts/analysis/backlog-brief.mjs --task ${task.id} --lane ${lane} --stage ${stage} --root ${wt} --board ${board} > /dev/null\`, which writes the next docs/reports/reviews/${task.id}/context-rN.md from your task file and the decisions of the board as they are then; the file named in the commands above is the launch file, so use the highest-numbered context-rN.md instead in every --context of that round and commit it with the round.`;
+   const grounder = ' Session rule (Spec 08 section 7 rule 4 and section 5.3; COMPLY.2): a separate grounder rules on every finding. You do not rule on your own findings: list each finding with its id (`node scripts/analysis/rule-lists.mjs findings --dir <lane report dir>`), copy out-*.txt and FINDINGS.md into docs/reports/lanes/<date>/<lane>/ and leave the task RUNNING with "grounder owed"; the orchestrator launches a grounder that is not you, who writes GROUNDER.md there: headers `Grounder: <name>` and `Lane: <lane>` (the grounder is not the lane and not any assignee of the task); a line `Ruled: <output file> sha256:<12 hex> findings:<n>` for EVERY out-*.txt (and every plan-*.txt when the plan evidence is not on the board; rule-lists.mjs findings prints them; an output edited after grounding is refused); one line `<finding id> CONFIRMED|REJECTED|CONFLICT <repo path>:<line> "<quote on that line>" [reason: needed for REJECTED and CONFLICT]` per finding (the quote is checked against the repo, a lane report may not be cited). A build or fix task needs GROUNDER.md even with zero findings. The commit that sets the task BUILT is refused without all of it. ROUNDS (RR-0385, Spec 08 dated note 2026-11-22): round 1 resolves CRITICAL, HIGH and MED findings; round 2 resolves CRITICAL and HIGH only, and a MED the grounder confirms in round 2 gets the outcome line `<id> ruling:RR-0385` (the grounder decides it, the lane does not rule); LOW and NIT are recorded (pile or wontfix, 30+ character reason), not fixed or folded; there is no third round: a CRITICAL or HIGH still open after round 2 is reported with STATUS: blocked, for the operator; a test-only fix with STATION.pass committed has no round 2 (the NO ROUND 2 form above).';
+   // task-460 (RR-0457 MORNING-DECISIONS.md:2366-2367, RR-0459 :2378): for a build or fix task the grounder also validates; prose in GROUNDER.md, not a seat report (plan Q4: check-lane-close.mjs refuses a seat file with no finding line)
+   const validate = code ? " VALIDATION (task-460): the grounder of a build or fix task also rules, in GROUNDER.md: the diff against the plan as folded and each acceptance line; the code-review findings; each changed descriptor against the code it describes: \"For every changed descriptor (scripts/**/*.descriptor.json, *.notes.json, and a file under scripts/surfaces/ with its census row), read it beside the code it describes. Rule each prose field (description, why, why_lock, docs.purpose, docs.data_story, docs.under_126, inputs.why, outputs.why, checks[].why) TRUE or FALSE with a file:line quote. Every number or list it states (tables read or written, fields, counts, ledger events, limits) must equal the code or array it describes. A sentence you cannot tie to a line is a finding.\" The milestone objectives against the diff: \"Also read the milestone objectives list of the task's milestone (the ms-<letter> sections) against the diff.\" Each changed file on an API route, library, money, sign-in, personal-data or admin path read for exploit paths (RR-0464). Red then green for each named test. It ends GROUNDER.md with a Validation section, one line per duty above, each naming what it read (file:line) or none; a finding raised there is fixed in the lane's own round or reported, never filed as a seat report." : '';
+@@ -215,7 +220,7 @@ const spec = {
+   outputs: [...new Set([...pathy.map(abs), path.join(laneDir, 'REPORT.md')])],
+   groups: [letter ?? 'F'],
+   writeScope: [laneDir, wt],
+-  extra: [ticket, MODEL_LINE, lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
++  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
+ };
+ let specPath = specGiven ?? path.join(laneDir, 'task.json');
+ if (!specGiven) {
+diff --git a/scripts/analysis/gates/generated-docs.mjs b/scripts/analysis/gates/generated-docs.mjs
+index c2a85e3307152a8c8792c813387773776fafd3ef..635542ccb267fcf663702555c8f032af97c34712 100644
+--- a/scripts/analysis/gates/generated-docs.mjs
++++ b/scripts/analysis/gates/generated-docs.mjs
+@@ -51,7 +51,7 @@ export const GENERATED_DOCS = [
+   { file: 'envelope-answer-tracker.md', generator: 'scripts/analysis/bylaw/generate-answer-tracker.mjs', has_check: true,
+     proposed: 'keep', note: '--check exits 1 on drift (Spec 78 P5.15 INV-25); wired 2026-10-18 with the max-build trace tooling.' },
+   { file: 'rule-lists-by-kind.md', generator: 'scripts/analysis/rule-lists.mjs', has_check: true,
+-    proposed: 'keep', note: 'task-406 (V2.LIST): `page --check` exits 1 on drift (a list document or the table changed); what each kind of work receives, with sizes and part counts.' },
++    proposed: 'keep', note: 'task-406 (V2.LIST): `page --check` exits 1 on drift (a list document or the table changed); what each kind of work receives, with part counts.' },
+   { file: '127-surface-review-queue.md', generator: 'scripts/violations/generate-surface-registry.mjs', has_check: true,
+     proposed: 'keep', note: 'same generator + --check arm as the registry; written together.' },
+   // --- explicitly retired 2026-09-26 (orchestrator ruling, gate J closing
+diff --git a/scripts/analysis/rule-lists.mjs b/scripts/analysis/rule-lists.mjs
+index 89d9e2cba0004226129dcf9dadbfcace7ad2175a..c63882bb8008b8e17320343ae950b20dedbde8c6 100644
+--- a/scripts/analysis/rule-lists.mjs
++++ b/scripts/analysis/rule-lists.mjs
+@@ -10,7 +10,7 @@
+ //                                                           part, stamped chunk c of m with its path list); one file alone over the room is refused naming it. No --list: the same chunks for
+ //                                                           a non-compliance lens template (an empty list part)
+ //   check-tasks [--table f] [--root dir]                    every open task of backlog/tasks: resolves (with the every_task and milestone lists verified) or is listed by id as not yet resolvable, with the reason
+-//   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents, sizes and part counts
++//   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents and part counts
+ //   findings --dir d                                        the finding ids of the lens outputs in d (<file stem>#<ordinal among BUG and DEFER lines>)
+ //   plan-prep <review|post|commit> --task task-N --lane <name> [--board dir] [--dry-run]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing
+ // Rules: Spec 08 section 7 rule 4 and section 5.3 (08_agents.md), 00_engineering_standards.md section 14, operator 2026-11-20 (see the table's $comment); PLAN-PROTOCOL.md:3 simple.
+@@ -28,6 +28,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
+ export const DEFAULT_TABLE = path.join(HERE, 'rule-lists.json');
+ const BOUND = 120000; // scripts/deepseek-review.js MAX_PROMPT_CHARS
+ const RESERVE = 800; // stamp, header and separator of one lens input file
++// task-483 item 5c (fold F9; Spec 08 note 2026-12-02): what to do with one file over the room, the tail of both refusals below; a file is never cut inside
++const OVER_ROOM = "report it to the orchestrator: a generated file may get an exempt row by the operator's ruling; a hand-written file is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (never cut inside a file; Spec 08 note 2026-12-02)";
+ /** The text a lens sees when no --context is given (the review tool's own placeholder). */
+ const NO_CONTEXT = '(no pasted context provided)';
+ const MARKER = '\n=== MATERIAL UNDER REVIEW (everything below this line) ===\n';
+@@ -436,7 +438,7 @@ export function buildLensInputs({ id, list, root, material, templateFile, contex
+     const big = segs.reduce((x, y) => (y.text.length > x.text.length ? y : x));
+     let listRoom = list ? Math.max(0, Math.min(Math.floor(avail / 2), avail - RESERVE - big.text.length)) : 0;
+     for (;;) {
+-      if (avail - RESERVE - listRoom < big.text.length) throw new Error(`file ${big.path} is ${big.text.length} characters of diff and cannot be split inside a file: at most ${avail - RESERVE - listRoom} fit one input beside the rule list part of ${listRoom} (bound ${max}); report it to the orchestrator`);
++      if (avail - RESERVE - listRoom < big.text.length) throw new Error(`file ${big.path} is ${big.text.length} characters of diff and cannot be split inside a file: at most ${avail - RESERVE - listRoom} fit one input beside the rule list part of ${listRoom} (bound ${max}); ${OVER_ROOM}`);
+       try { parts = partsFor(listRoom); break; } catch (x) { if (!x.room || !(x.size > listRoom)) throw x; listRoom = x.size; }
+     }
+     // the room of a chunk is MEASURED (V2.WHOLE fix round): the stamp, the head with the chunk's own path list and the marker are rendered for the longest list part and counted, so a long path list cannot push an input over the bound
+@@ -447,7 +449,7 @@ export function buildLensInputs({ id, list, root, material, templateFile, contex
+       const last = chunks[chunks.length - 1];
+       if (last && promptOf([...last.paths, s.path], last.text + s.text) <= max) { last.text += s.text; last.paths.push(s.path); continue; }
+       const alone = promptOf([s.path], s.text);
+-      if (alone > max) throw new Error(`file ${s.path} is ${s.text.length} characters of diff and cannot be split inside a file: with the rule list part (${longest.length} characters), the stamp and the head the input would be ${alone} characters, over the ${max} bound; report it to the orchestrator`);
++      if (alone > max) throw new Error(`file ${s.path} is ${s.text.length} characters of diff and cannot be split inside a file: with the rule list part (${longest.length} characters), the stamp and the head the input would be ${alone} characters, over the ${max} bound; ${OVER_ROOM}`);
+       chunks.push({ text: s.text, paths: [s.path] });
+     }
+   }
+@@ -546,31 +548,31 @@ const numOf = (id) => Number(/(\d+)$/.exec(String(id))?.[1]);
+ const PAGE = 'docs/reports/generated/rule-lists-by-kind.md';
+ const NOMINAL = 30000; // characters of material per review (the plan context file of a task is about this size)
+ const fmtN = (n) => n.toLocaleString('en-US');
+-/** The generated page: per kind of work (table key kinds) the documents its compliance review receives, with characters and lens-input part counts at a nominal material size. */
++/** The generated page: per kind of work (table key kinds) the documents its compliance review receives, with lens-input part counts at a nominal material size (task-483 item 4: no characters column, so a rule line added inside a kept document does not move the page). */
+ export function renderPage({ table, root }) {
+   const tracked = trackedFiles(root);
+   const tmpl = path.join(REPO, '.claude/review-templates/lens-compliance.md');
+   const o = [];
+   o.push('<!-- GENERATED by scripts/analysis/rule-lists.mjs page --write from scripts/analysis/rule-lists.json and the documents it names. Do not edit; regenerate. -->', '');
+   o.push('# What each kind of work receives: the compliance review documents', '');
+-  o.push('Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Characters are the text of the list as the review receives it; parts are the lens-input files for one list at a material of ' + fmtN(NOMINAL) + ' characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing or shrunken document shows here as a changed row.', '');
++  o.push('Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Parts are the lens-input files for one list at a material of ' + fmtN(NOMINAL) + ' characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row.', '');
+   for (const k of table.kinds ?? []) {
+     const r = resolveTask({ table, root, body: `Files: ${k.files}`, type: k.type ?? 'build', letter: k.letter, tracked });
+     o.push(`## ${k.label}`, '');
+     if (r.error) { o.push(`Not resolvable: ${r.error}`, ''); continue; }
+     o.push(`Example Files line: \`${k.files}\`; type ${k.type ?? 'build'}; milestone group [${k.letter ?? 'none'}].`, '');
+-    o.push('| list | document | selection | characters | parts |', '| --- | --- | --- | ---: | ---: |');
+-    let chars = 0; let parts = 0;
++    o.push('| list | document | selection | parts |', '| --- | --- | --- | ---: |');
++    let parts = 0;
+     for (const l of r.lists) {
+       const def = table.lists[l.id];
+-      const c = listBlocks(def, root, l.id).reduce((n, b) => n + b.text.length, 0);
++      listBlocks(def, root, l.id); // outside the try: a missing file or section throws and stops the page (task-483 item 4)
+       let p;
+       let err = '';
+       try { p = buildLensInputs({ id: l.id, list: def, root, material: 'x'.repeat(NOMINAL), templateFile: tmpl }).length; } catch (e) { p = 0; err = String(e?.message ?? e).split('\n')[0].replace(/\|/g, '/'); } // T10 (task-453): the error text is kept and printed
+-      chars += c; parts += p;
+-      o.push(`| ${l.id} | ${l.file} | ${def.whole ? 'whole file' : def.sections.join('; ')} | ${fmtN(c)} | ${p || `does not fit${err ? `: ${err}` : ''}`} |`);
++      parts += p;
++      o.push(`| ${l.id} | ${l.file} | ${def.whole ? 'whole file' : def.sections.join('; ')} | ${p || `does not fit${err ? `: ${err}` : ''}`} |`);
+     }
+-    o.push(`| total | ${r.lists.length} lists | | ${fmtN(chars)} | ${parts} |`, '');
++    o.push(`| total | ${r.lists.length} lists | | ${parts} |`, '');
+   }
+   return o.join('\n') + '\n';
+ }
+diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
+index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae491392f54c 100644
+--- a/scripts/hooks/check-lane-close.mjs
++++ b/scripts/hooks/check-lane-close.mjs
+@@ -39,6 +39,9 @@
+ // different agent. Known limits: deleting the highest -pN output is not detected; ids are positional (a re-run lens needs fresh verdicts). `closeErrors` is exported for a push-range arm.
+ // task-470 (RR-0511, RR-0513 A, RR-0514): PLAN_FOLD is the one switch of the severities the plan folds; ROUND2.testOnlySkip lets a round-1 output that binds at an earlier commit R stand when every
+ // covered path changed after R is under TEST_ROOT and a STATION.pass of the fix is committed; a records commit (no task move) has the REVIEW header form of its staged out-*.txt checked (recordsFormErrors).
++// task-483 item 1 (RR-0680, RR-0672): ONE copy of the launch commit (launchCommitOf) and of the coverage set (coverageOf), used by the close, task-470's at(c), --outcomes and
++// `--review-diff <task-N>`, which prints the review diff the lane brief gives (so the review sees exactly what the close demands); the card's own task file (task-number pattern) is a record,
++// out of the coverage set; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule.
+ import { spawnSync } from 'node:child_process';
+ import crypto from 'node:crypto';
+ import fs from 'node:fs';
+@@ -52,6 +55,8 @@ import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
+ const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
+ const PLACEHOLDER_CONTEXT = '(no pasted context provided)';
+ const git = (a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }); return { status: r.status ?? 1, stdout: r.stdout ?? '' }; };
++// task-483 item 2: the close's one reader of a repo file (the index first, then HEAD), at module level so the close and --outcomes call the same function
++const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
+ const fail = (lines) => { for (const l of lines) process.stderr.write(`check-lane-close: ${l}\n`); return 1; };
+ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+@@ -132,6 +137,31 @@ export function chunkErrors({ label, items, expected, diffOf = () => null, optio
+ /** H1: the board ref the base, the launch commit and the deciding table keys are read from (a lane's table cannot name another). */
+ export const BOARD_REFS = ['refs/heads/wf2/board', 'refs/remotes/origin/wf2/board'];
+ const kOf = (name) => { const x = /-p(\d+)\.txt$/.exec(name); return x ? Number(x[1]) : null; };
++/** task-483 item 1: the launch commit L, the first commit of `ref` (first-parent) that holds the lane assignee on the task file `file`, else null. The one copy (close, --outcomes, --review-diff). */
++export function launchCommitOf({ ref, laneAssign, file }) {
++  return git(['log', ref, '--first-parent', '--reverse', '--format=%H', `-S${laneAssign}`, '--', file]).stdout.split('\n').filter(Boolean)[0] ?? null;
++}
++const noLaunchLine = (id, ref, laneAssign, file) => `${id}: no launch commit found: \`git log ${ref} --first-parent --reverse -S${laneAssign} -- ${file}\` returns nothing, so the task's recorded launch (the take on the board for its lane) cannot be proved (fail closed)`;
++/** task-483 item 1: the card's own task file (backlog/tasks or backlog/archive/tasks, by its task number): a record, not reviewed work. */
++export const isOwnTaskFile = (num, p) => Boolean(num) && new RegExp(`^backlog/(archive/)?tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(p);
++/**
++ * task-483 item 1: the coverage set of a task range L..end, the one copy the close, task-470's at(c) and --review-diff use. `entries` are the launch and current Files entries together.
++ * Returns null when git cannot list the range, else { all, covered, expected, optional, diffOf }: expected = the changed paths the entries cover, minus the exempt paths and the card's own
++ * task file (`num`); optional = the changed docs/reports and backlog paths outside the exempt ones; diffOf(paths) = what git diff (DIFF_ARGS) prints for them over L..end, null on failure.
++ */
++export function coverageOf({ L, end = 'HEAD', entries, exempt, num }) {
++  const lr = git(['diff', '--name-only', '--no-renames', L, end]);
++  if (lr.status !== 0) return null;
++  const all = lr.stdout.split('\n').filter(Boolean);
++  const covered = all.filter((p) => coveredBy(entries, p));
++  return {
++    all, covered,
++    expected: covered.filter((p) => !matchesAny(exempt, p) && !isOwnTaskFile(num, p)),
++    optional: all.filter((p) => !matchesAny(exempt, p) && (p.startsWith('docs/reports/') || p.startsWith('backlog/'))),
++    diffOf: (paths) => { const r = git(['--literal-pathspecs', 'diff', ...DIFF_ARGS, L, end, '--', ...paths]); return r.status === 0 ? r.stdout : null; },
++  };
++}
++const emptyRangeLine = (id) => `${id}: no file the task's Files line covers changed between the task's launch commit and HEAD, so the review cannot be proved to cover any change (the launch commit is the board commit that took the task for its lane assignee)`;
+ 
+ /** One verdict per finding id of a GROUNDER.md: Map id -> {word, file, line, quote, reason} (the last verdict line of an id wins). */
+ export function parseVerdicts(g) {
+@@ -530,7 +560,7 @@ export function closeErrors(i) {
+   for (const x of lc.problems) errors.push(`${id}: ${x}`);
+   const expected = i.expectedPaths ?? []; // V2.WHOLE: the changed paths of the task range minus the exempt ones (check() computes them)
+   // F1: the proof is never skipped silently: a build or fix task whose range holds no file outside the exempt paths (the lane was folded into the base already, or the base is wrong) is refused
+-  if (build && i.rangeEmpty) errors.push(`${id}: no file the task's Files line covers changed between the task's launch commit and HEAD, so the review cannot be proved to cover any change (the launch commit is the board commit that took the task for its lane assignee)`);
++  if (build && i.rangeEmpty) errors.push(emptyRangeLine(id));
+   // V2.LIST (task-406): the every_task lists (the plan protocol) and the milestone lists are required of every task like any list; verifyResolved is the one reading shared with validate, check-tasks and the launch.
+   // A table with no every_task is refused (fails closed: nobody switches the lists off by leaving the key out); a missing milestone_docs key or entry counts as missing lists; a build task with no milestone is refused by resolveTask above.
+   const missing = verifyResolved(i.table, r, i.letter, type);
+@@ -878,8 +908,7 @@ function check(msgFile) {
+   }
+   const exempt = boardTable.exempt ?? [];
+   const codeStaged = staged.filter((f) => /^(src|scripts|mobile|migrations)\//.test(f));
+-  const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
+-  const readBase = (p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
++  const readBase =(p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
+   const lanePaths = git(['ls-files', '--cached', '-z', '--', 'docs/reports/lanes']).stdout.split('\0').filter(Boolean);
+   for (const mv of moves) {
+     const id = String(mv.fm.id ?? mv.f).toLowerCase().replace(/^task-0*/, 'task-');
+@@ -903,8 +932,8 @@ function check(msgFile) {
+     let L = null;
+     let baseTask = null;
+     if (laneAssign && full) {
+-      L = git(['log', full, '--first-parent', '--reverse', '--format=%H', `-S${laneAssign}`, '--', boardFile ?? mv.f]).stdout.split('\n').filter(Boolean)[0] ?? null;
+-      if (!L) { errors.push(`${id}: no launch commit found: \`git log ${full} --first-parent --reverse -S${laneAssign} -- ${mv.f}\` returns nothing, so the task's recorded launch (the take on the board for its lane) cannot be proved (fail closed)`); continue; }
++      L = launchCommitOf({ ref: full, laneAssign, file: boardFile ?? mv.f });
++      if (!L) { errors.push(noLaunchLine(id, full, laneAssign, mv.f)); continue; }
+       if (git(['merge-base', '--is-ancestor', L, 'HEAD']).status !== 0) { errors.push(`${id}: the launch commit ${L.slice(0, 9)} is not an ancestor of HEAD: this branch was not cut from the task's launch`); continue; }
+       const lx = git(['show', `${L}:${boardFile ?? mv.f}`]);
+       baseTask = lx.status === 0 ? lx.stdout : null;
+@@ -920,21 +949,20 @@ function check(msgFile) {
+     if (!laneName && codeStaged.length && !(type === 'build' || type === 'fix' || type === 'check')) { errors.push(`${id} is set ${mv.status} by a commit that changes code (${codeStaged.slice(0, 3).join(', ')}) but has no @lane-* assignee: take it through the launch script (no exemption for code, COMPLY.2)`); continue; }
+     const laneFiles = laneName ? lanePaths.filter((f) => { const p = f.split('/'); return p.length === 6 && p[4] === laneName; }).map((f) => ({ dir: path.dirname(f), name: path.basename(f), text: git(['show', `:${f}`]).stdout })) : [];
+     // the coverage set: what changed between L and HEAD that the Files line covers (the launch Files and the current one together: narrowing hides nothing, widening adds review), minus the exempt paths
++    // and the card's own task file (task-483 item 1: coverageOf, the one copy --review-diff prints)
+     let expectedPaths = [];
+     let optionalPaths = [];
+     let rangeEmpty = false;
+     let diffOf = () => null;
+     let rounds = null;
+     if (L) {
+-      const lr = git(['diff', '--name-only', '--no-renames', L, 'HEAD']);
+-      if (lr.status !== 0) { errors.push(`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed (status ${lr.status}): the changed paths cannot be recomputed (fail closed)`); continue; }
+       const entries = [...(filesEntries(baseTask ?? '') ?? []), ...(filesEntries(mv.now) ?? [])];
+-      const all = lr.stdout.split('\n').filter(Boolean);
+-      const cov = all.filter((p) => coveredBy(entries, p));
+-      rangeEmpty = cov.length === 0;
+-      expectedPaths = cov.filter((p) => !matchesAny(exempt, p));
+-      optionalPaths = all.filter((p) => !matchesAny(exempt, p) && (p.startsWith('docs/reports/') || p.startsWith('backlog/')));
+-      diffOf = (paths) => { const r = git(['--literal-pathspecs', 'diff', ...DIFF_ARGS, L, 'HEAD', '--', ...paths]); return r.status === 0 ? r.stdout : null; };
++      const cv = coverageOf({ L, end: 'HEAD', entries, exempt, num });
++      if (!cv) { errors.push(`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`); continue; }
++      rangeEmpty = cv.covered.length === 0;
++      expectedPaths = cv.expected;
++      optionalPaths = cv.optional;
++      diffOf = cv.diffOf;
+       // task-470 piece 3: the same coverage set for a range that ends at an earlier commit c, the covered fix paths after a commit, and the candidate commits (only a commit that changes a covered path can change the covered diff)
+       const namesBetween = (a, b) => { const r = git(['diff', '--name-only', '--no-renames', a, b]); return r.status === 0 ? r.stdout.split('\n').filter(Boolean) : null; };
+       const fixPaths = (a) => { const x = namesBetween(a, 'HEAD'); return x === null ? null : x.filter((p) => coveredBy(entries, p) && !matchesAny(exempt, p) && !p.startsWith('backlog/')); };
+@@ -943,7 +971,7 @@ function check(msgFile) {
+       let rangeSet = null;
+       rounds = {
+         commits: rl.status === 0 ? rl.stdout.split('\n').filter((c) => c && c !== headSha) : [],
+-        at: (c) => { const a = namesBetween(L, c); if (a === null) return null; return { expected: a.filter((p) => coveredBy(entries, p) && !matchesAny(exempt, p)), optional: a.filter((p) => !matchesAny(exempt, p) && (p.startsWith('docs/reports/') || p.startsWith('backlog/'))), diffOf: (paths) => { const r = git(['--literal-pathspecs', 'diff', ...DIFF_ARGS, L, c, '--', ...paths]); return r.status === 0 ? r.stdout : null; } }; },
++        at: (c) => coverageOf({ L, end: c, entries, exempt, num }),
+         between: fixPaths,
+         inRange: (R, x) => { if (!rangeSet) { const r = git(['rev-list', `${R}..HEAD`]); rangeSet = r.status === 0 ? { R, set: new Set(r.stdout.split('\n').filter(Boolean)) } : { R, set: new Set() }; } return rangeSet.R === R && rangeSet.set.has(x); },
+       };
+@@ -1035,13 +1063,59 @@ export function outcomesCli(dir) {
+   const boardRef = BOARD_REFS.find((r) => git(['rev-parse', '--verify', '--quiet', `${r}^{commit}`]).status === 0);
+   if (num && boardRef) {
+     const bf = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
+-    if (bf) L = git(['log', boardRef, '--first-parent', '--reverse', '--format=%H', `-S@lane-${path.basename(abs)}`, '--', bf]).stdout.split('\n').filter(Boolean)[0] ?? null;
++    if (bf) L = launchCommitOf({ ref: boardRef, laneAssign: `@lane-${path.basename(abs)}`, file: bf });
+   }
+-  const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats: seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } }), seatRoot: `${rel}/` });
++  const seats = seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } });
++  const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats, seatRoot: `${rel}/` });
++  // task-483 item 2 (RR-0680): the close's own grounder check (grounderErrors) with the close's composition: the lens findings and the seat findings under this lane directory; the lane is
++  // the directory name, the assignees come from the HEAD copy of the task file named by TASK, the cited files are read by readRepo (index, then HEAD). One function, so no copy of a rule.
++  const headTask = num ? git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => isOwnTaskFile(num, n)) : undefined;
++  const hx = headTask ? git(['show', `HEAD:${headTask}`]) : null;
++  const assignees = hx && hx.status === 0 ? asList(parseFM(hx.stdout).fm.assignee).map(String) : [];
++  const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findingsIn(lensFiles), ...seatFindings(seats, `${rel}/`)], laneName: path.basename(abs), assignees, id: num ? `task-${num}` : 'the task', readRepo });
+   // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
+   const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]); the close refuses it too`);
+-  const all = [...r.errors, ...unruled];
++  const all = [...r.errors, ...ge.errors, ...unruled];
+   process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
+   return all.length ? 1 : 0;
+ }
+-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3]) : check(process.argv[2]);
++/**
++ * task-483 item 1 (RR-0680; plan fold F4): CLI `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>` prints to stdout the review diff of the task range, the material the close
++ * demands in its chunks, and writes nothing. Its own arm before the close: L from the board ref (launchCommitOf) for the lane assignee of the board copy (else the index copy, else HEAD's, the
++ * close's order), the launch Files line from the launch copy and the current one from the lane's own HEAD copy of the task file, the exempt list from the board table, coverageOf for the set.
++ * Refuses (exit 1, the close's own wording) when the board, the task, L or a covered change is missing.
++ */
++export function reviewDiffCli(taskArg) {
++  const num = /^task-0*(\d+)$/i.exec(String(taskArg ?? ''))?.[1];
++  if (!num) return fail(['usage: check-lane-close.mjs --review-diff <task-N> > <diff file>']);
++  const id = `task-${num}`;
++  const boardRef = BOARD_REFS.find((r) => git(['rev-parse', '--verify', '--quiet', `${r}^{commit}`]).status === 0) ?? null;
++  const bt = boardRef ? git(['show', `${boardRef}:scripts/analysis/rule-lists.json`]) : null;
++  let boardTable = null;
++  try { boardTable = bt && bt.status === 0 ? JSON.parse(bt.stdout) : null; } catch { boardTable = null; }
++  if (!boardTable) return fail([`the board ref ${BOARD_REFS[0]} or its scripts/analysis/rule-lists.json cannot be read: the review diff needs the board, because the exempt paths and the task's launch commit come from it (fail closed)`]);
++  const taskRe = new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i');
++  const boardFile = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => taskRe.test(n));
++  const bx = boardFile ? git(['show', `${boardRef}:${boardFile}`]) : null;
++  if (!bx || bx.status !== 0) return fail([`${id}: the board (${boardRef}) holds no copy of this task file (task number ${num}): the lane assignee and the launch commit are read from the board copy`]);
++  const headFile = git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => taskRe.test(n)) ?? boardFile;
++  const hx = git(['show', `HEAD:${headFile}`]);
++  const headText = hx.status === 0 ? hx.stdout : '';
++  const ix = git(['show', `:${headFile}`]);
++  const laneOf = (text) => asList(parseFM(text).fm.assignee).map(String).find((a) => /^@lane-/.test(a));
++  const laneAssign = laneOf(bx.stdout) ?? (ix.status === 0 ? laneOf(ix.stdout) : undefined) ?? (headText ? laneOf(headText) : undefined);
++  if (!laneAssign) return fail([`${id}: no @lane-* assignee on the board, index or HEAD copy of the task file: the launch commit cannot be searched (take the task through the launch script)`]);
++  const L = launchCommitOf({ ref: boardRef, laneAssign, file: boardFile });
++  if (!L) return fail([noLaunchLine(id, boardRef, laneAssign, headFile)]);
++  if (git(['merge-base', '--is-ancestor', L, 'HEAD']).status !== 0) return fail([`${id}: the launch commit ${L.slice(0, 9)} is not an ancestor of HEAD: this branch was not cut from the task's launch`]);
++  const lx = git(['show', `${L}:${boardFile}`]);
++  const entries = [...(filesEntries(lx.status === 0 ? lx.stdout : '') ?? []), ...(filesEntries(headText) ?? [])];
++  const cv = coverageOf({ L, end: 'HEAD', entries, exempt: boardTable.exempt ?? [], num });
++  if (!cv) return fail([`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`]);
++  if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);
++  const out = cv.diffOf(cv.expected);
++  if (out === null) return fail([`${id}: git diff ${L.slice(0, 9)} HEAD failed for the covered paths: the review diff cannot be printed (fail closed)`]);
++  process.stdout.write(out);
++  return 0;
++}
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3]) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index c0e5c2c57c2d865853066af24dbf0313d560b396..461f1cb9cc3e893ac849e59d7c91387637d54af6 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -315,10 +315,13 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+       expect(e).toContain('fix-*.txt');
+       // V2.WHOLE (task-410): lens-input splits the rule list at its headings AND, when the diff leaves no room for a list part, the DIFF at file boundaries (the tool, never by hand)
+       expect(e).toContain('Every output lens reviews the WHOLE change'); // task-460 (plan Q6)
+-      expect(e).toContain('git -c core.quotepath=false diff --no-ext-diff --no-textconv --text --full-index --diff-algorithm=myers --indent-heuristic --inter-hunk-context=0 --no-color --no-renames --src-prefix=a/ --dst-prefix=b/ -U3');
+-      expect(e).toMatch(/\$\(git log refs\/heads\/\S+ --first-parent --reverse --format=%H -S@lane-\S+ -- 'backlog\/tasks\/[^']+' \| head -1\) HEAD -- /);
++      // task-483 item 1 (L1, fold F5): the brief gives the close check's own command, not a hand-built git diff
++      expect(e).toMatch(/make the diff with `node scripts\/hooks\/check-lane-close\.mjs --review-diff task-\d+ > <diff file>`/);
++      expect(e).not.toContain('git -c core.quotepath=false diff --no-ext-diff');
++      expect(e).not.toContain('-S@lane-');
+       expect(e).toContain('the base is the task\'s launch commit on the board');
+-      expect(e).toContain("':(exclude,glob)docs/reports/lanes/**' ':(exclude,glob)docs/reports/reviews/**'");
++      expect(e).not.toContain(':(exclude,glob)');
++      expect(e).toContain('the card\'s own task file are left out');
+       expect(e).toContain('lens-input splits the rule list at its headings and, when the diff leaves no room for a list part, splits the DIFF at file boundaries into chunks (never by hand, never inside a file)');
+       expect(e).toContain('each chunk goes against every list part');
+       expect(e).toContain('stamped chunk c of m with its path list');
+@@ -331,6 +334,16 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+       expect(e).not.toMatch(/a diff over the review tool's bound is split/);
+     }
+   });
++  // task-483 item 5b (RR-0679, RR-0683): every generated brief states the three lane practices of the Spec 137 note (2026-12-02); text only, no new check
++  it('L2: every brief, build or record-only, holds the three lane practice lines', () => {
++    for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
++      expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
++      expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
++      expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
++      expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
++      expect(e).toContain('run the station after each large commit, not once at the end');
++    }
++  });
+   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):
+   // every plan lens command carries --context, as the output lens commands do.
+   it('task-423 D2: the brief orders no plan lens; every output lens command carries --context, and the --context value is not a flag', () => {
+diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
+index ecaab32e00952b7606e5eedd9e1e541c20bbe78f..ffa4b508c740724587774bf51c2b6848ccafc0fd 100644
+--- a/src/tests/backlog/check-lane-close.logic.test.ts
++++ b/src/tests/backlog/check-lane-close.logic.test.ts
+@@ -41,6 +41,7 @@ const withEng = (table: Record<string, unknown>) => { (table.lists as Record<str
+ const CTX_FILE = fs.readFileSync(path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), 'utf8');
+ const selectedOf = (text: string) => { const x = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { extractSections: (m: string, w: string[]) => string; CONTEXT_SECTIONS: string[] }; return x.extractSections(text, /^#{1,6}\s.*Implementation Notes/m.test(text) ? x.CONTEXT_SECTIONS : x.CONTEXT_SECTIONS.filter((n) => n !== 'Implementation Notes')); };
+ let HASH_CTX = CTX_FILE; // the context text the outputs of the scenario being built were run with (default: the committed one)
++let LAST_MATERIAL = ''; // task-483: the material the last scenario built (W1 compares --review-diff with it)
+ const promptHash = (inputText: string, templateText = TEMPLATE_TEXT, context: string = selectedOf(HASH_CTX)) => {
+   const rt = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { splitTemplate: (t: string) => { systemInstruction: string | null; userTemplate: string }; substitutePlaceholders: (t: string, v: Record<string, string>) => string };
+   const s = rt.splitTemplate(templateText);
+@@ -83,6 +84,8 @@ type Opts = {
+   // task-470: fix is one commit after round 1 (null deletes a path); fixTask also commits a task file edit in it; station is the STATION.pass text (stationLater: its own commit after the fix);
+   // remake re-makes out-code-review.txt over the HEAD diff; crFinding puts a finding in out-code-review.txt; recordsDelete commits the records then stages the deletion of that lane file; afterStage runs after git add
+   fix?: Record<string, string | null>; fixTask?: boolean; station?: string | ((s: { fix: string; R: string }) => string); stationLater?: boolean; remake?: boolean; crFinding?: boolean; recordsDelete?: string; afterStage?: (d: string) => void;
++  // task-483 item 1: reviewDiff returns the run of check-lane-close.mjs --review-diff task-7 (at the close's HEAD) instead of the close; material 'review-diff' makes the lane's material with that command; skip leaves one path out of the hand-made material
++  reviewDiff?: boolean; material?: 'review-diff'; skip?: string;
+   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
+ };
+ type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
+@@ -125,9 +128,11 @@ function scenario(o: Opts = {}) {
+   // V2.WHOLE (task-410): the material is the REAL diff of the task range (the command the brief gives), so the close check's path and text recompute has something true to compare
+   const dArgs = ['-c', 'core.quotepath=false', ...(o.diffCfg ?? []), 'diff', ...(o.split?.plain ? ['--no-ext-diff', '--no-color', '--no-renames', '--src-prefix=a/', '--dst-prefix=b/', '-U3'] : DIFF_FLAGS)];
+   const mb = baseSha; // the launch commit (the board commit that took the task)
+-  const realDiff = g(...dArgs, mb, 'HEAD', '--', '.', ':(exclude)docs/reports/lanes', ':(exclude,glob)src/golden/**/*.web.json', ...(o.split?.skip ? [`:(exclude)${o.split.skip}`] : [])).stdout;
++  const skipPath = o.split?.skip ?? o.skip;
++  const realDiff = o.material === 'review-diff' ? script('scripts/hooks/check-lane-close.mjs', ['--review-diff', 'task-7'], { cwd: d }).stdout : g(...dArgs, mb, 'HEAD', '--', '.', ':(exclude)docs/reports/lanes', ':(exclude,glob)src/golden/**/*.web.json', ...(skipPath ? [`:(exclude)${skipPath}`] : [])).stdout;
+   const material = realDiff ? (o.split?.alter ? o.split.alter(realDiff) : realDiff) : 'MATERIAL UNDER REVIEW: a diff\n';
+   fs.writeFileSync(path.join(d, '.git/material.txt'), material);
++  LAST_MATERIAL = material;
+   fs.writeFileSync(path.join(d, '.git/tpl.md'), '## System persona\nsys\n\n## User prompt\nPLAN:\n{{PLAN}}\nSPECS:\n{{SPECS}}\n');
+   const splitArgs = o.split ? ['--max', String(o.split.max), '--template', path.join(d, '.git/tpl.md')] : [];
+   const perList = ['first', 'inc-F', ...Object.keys(table.lists as object).filter((k) => k === 'xtra'), ...((table.every_task as string[] | undefined) ?? []), ...(((table.milestone_docs as Record<string, string[]> | undefined)?.F) ?? [])];
+@@ -208,6 +213,7 @@ function scenario(o: Opts = {}) {
+   const msgFile = path.join(d, '.git/MSG');
+   fs.writeFileSync(msgFile, o.msg ?? `feat(08_agents): close\n\n${o.trailer === false ? '' : (o.trailer ?? 'Task: task-7')}\n`);
+   if (o.cli) return script('scripts/hooks/check-lane-close.mjs', ['--outcomes', LD], { cwd: d });
++  if (o.reviewDiff) return script('scripts/hooks/check-lane-close.mjs', ['--review-diff', 'task-7'], { cwd: d });
+   return script('scripts/hooks/check-lane-close.mjs', [msgFile], { cwd: d });
+ }
+ const refused = (r: { status: number | null; stderr: string }, re: RegExp, attack?: number) => {
+@@ -687,7 +693,94 @@ const closeRefused = (o: Opts, re: RegExp) => { const r = scenario(o); expect(r.
+ type Mod = { outcomeErrors: (a: Record<string, unknown>) => { errors: string[]; ids: number } };
+ const loadMod = () => import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as Promise<Mod>;
+ const goodFacts = { resolveSha: (s: string) => s.padEnd(40, '0'), isAncestor: () => true, inRange: () => true, touches: () => true, reverts: () => false, taskOf: () => ({ exists: true, status: 'RUNNING', text: 'id#1' }), decisionExists: () => true, taskText: () => 'the folded plan text holds this sentence whole' };
+-const V = (word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
++// task-483 item 1 (RR-0680; plan folds F4, F8): the brief's review diff and the close's coverage set come from ONE function (check-lane-close.mjs coverageOf, printed by --review-diff);
++// the launch and current Files lines together (the current one from the lane's own HEAD copy), minus the exempt paths and the card's own task file (a record, not reviewed work).
++const OWN_FILES = 'src/a.ts, backlog/tasks/task-7 - Lane work.md';
++const withBacklogRow = (t: Record<string, unknown>) => { (t.rows as unknown[]).push({ id: 'bk', globs: ['backlog/**'], lists: ['first'], why: 'a Files line may name a task file' }); };
++const laneTask = (files: string, note = 'lane note') => `${taskText({ status: 'RUNNING', files })}${note}\n`;
++describe('task-483 item 1: --review-diff prints what the close demands (one shared function)', () => {
++  it('W1: --review-diff task-N on the default scenario prints exactly the material the scenario builds by hand', () => {
++    const r = scenario({ reviewDiff: true });
++    expect(r.status, r.stderr).toBe(0);
++    expect(LAST_MATERIAL).toContain('diff --git a/src/a.ts b/src/a.ts');
++    expect(r.stdout).toBe(LAST_MATERIAL);
++  });
++  it('W2 (card AC #1): a Files line widened after launch to a regenerated generated page: --review-diff includes the page, and the close is clean on inputs made from it', () => {
++    const wide = 'src/a.ts, docs/reports/generated/rule-lists-by-kind.md';
++    const o: Opts = { files: 'src/a.ts', finalFiles: wide, tableEdit: (tb) => { (tb.rows as unknown[]).push({ id: 'gen', globs: ['docs/reports/generated/**'], lists: ['first'], why: 'a generated page' }); }, laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'docs/reports/generated/rule-lists-by-kind.md': '# page\nregenerated\n', [TASK]: laneTask(wide) } };
++    const rd = scenario({ ...o, reviewDiff: true });
++    expect(rd.status, rd.stderr).toBe(0);
++    expect(rd.stdout).toContain('diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md');
++    const r = scenario({ ...o, material: 'review-diff' });
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('W3: a Files line that names the card\'s own task file: a round-line commit after the inputs changes that file and the close is clean; the file is not in --review-diff', () => {
++    const o: Opts = { files: OWN_FILES, tableEdit: withBacklogRow, laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, [TASK]: laneTask(OWN_FILES) }, fix: {}, fixTask: true };
++    const rd = scenario({ ...o, reviewDiff: true });
++    expect(rd.status, rd.stderr).toBe(0);
++    expect(rd.stdout).toContain('diff --git a/src/a.ts b/src/a.ts');
++    expect(rd.stdout).not.toContain('backlog/tasks/task-7');
++    const r = scenario({ ...o, material: 'review-diff' });
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('W4 (guard): a Files line that names ANOTHER task\'s file, changed in range: inputs without it are refused "in no chunk"; --review-diff includes it', () => {
++    const other = 'src/a.ts, backlog/tasks/task-8 - Other work.md';
++    const o: Opts = { files: other, tableEdit: withBacklogRow, otherTask: true, otherAssignees: ['@human'], laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, [OTHER]: `${taskText({ id: 'TASK-8', status: 'RUNNING', assignees: ['@human'] })}changed by the lane\n` } };
++    refused(scenario({ ...o, skip: OTHER }), /in no chunk[^\n]*task-8/);
++    const rd = scenario({ ...o, reviewDiff: true });
++    expect(rd.status, rd.stderr).toBe(0);
++    expect(rd.stdout).toContain('backlog/tasks/task-8 - Other work.md');
++  });
++  it('W5 (guard): a Files line widened after launch to a code file that changed: inputs without it are refused "in no chunk"; --review-diff includes it', () => {
++    const wide = 'src/a.ts, src/long.ts';
++    const o: Opts = { files: 'src/a.ts', finalFiles: wide, laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'src/long.ts': 'export const L0 = 100;\n', [TASK]: laneTask(wide) } };
++    refused(scenario({ ...o, skip: 'src/long.ts' }), /in no chunk[^\n]*src\/long\.ts/);
++    const rd = scenario({ ...o, reviewDiff: true });
++    expect(rd.status, rd.stderr).toBe(0);
++    expect(rd.stdout).toContain('diff --git a/src/long.ts b/src/long.ts');
++  });
++  it('W6 (guard): --review-diff with no launch commit on the board refuses with the close\'s wording and exits 1', () => {
++    const r = scenario({ beforeAssignees: ['@human'], reviewDiff: true });
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/check-lane-close: task-7: no launch commit found/);
++    expect(r.stdout).toBe('');
++    const close = scenario({ beforeAssignees: ['@human'] });
++    const line = (s: string) => s.split('\n').find((l) => /no launch commit found/.test(l));
++    expect(line(r.stderr)).toBe(line(close.stderr));
++  });
++});
++
++// task-483 item 2 (RR-0680, RR-0679): --outcomes also runs the close's own grounder check (grounderErrors, the same function and composition), so a verdict line is checked when the
++// grounder file is written, not first at the closing commit. Each O test runs the CLI (exit status and the "checked N ids" line first) on a fixture the close also refuses.
++describe('task-483 item 2: --outcomes checks the grounder file the way the close does', () => {
++  const outLine = (r: { stdout: string }, re: RegExp) => r.stdout.split('\n').find((l) => re.test(l));
++  it('O1: a quote that is not on its cited line: --outcomes prints the close\'s line and exits 1', () => {
++    const r = cli({ g: { verdict: () => 'CONFIRMED src/a.ts:1 "this text is not in the file at all"' } }, 1);
++    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
++    expect(r.stdout).toMatch(/GROUNDER\.md: finding out-compliance-first#1: the quote is not on src\/a\.ts:1/);
++  });
++  it('O2: a cited line that occurs more than 3 times in its file is refused by --outcomes', () => {
++    const r = cli({ staged: {}, laneWork: { 'src/rep.ts': `${"export const boilerplate = 'same line everywhere';\n".repeat(5)}` }, files: 'src/', g: { verdict: () => `CONFIRMED src/rep.ts:1 "export const boilerplate = 'same line everywhere';"` } }, 1);
++    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
++    expect(r.stdout).toMatch(/the cited line occurs more than 3 times in src\/rep\.ts/);
++  });
++  it('O3: a verdict that cites a lane report is refused by --outcomes', () => {
++    const r = cli({ g: { verdict: () => `CONFIRMED ${LD}/out-code-review.txt:3 "MET — c — d — e is the line"` } }, 1);
++    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
++    expect(r.stdout).toMatch(/is a lane report; cite the code or the spec/);
++  });
++  it('O4 (no copy): on the O1 fixture the --outcomes refusal line is the close\'s refusal line byte for byte', () => {
++    const o: Opts = { g: { verdict: () => 'CONFIRMED src/a.ts:1 "this text is not in the file at all"' } };
++    const re = /the quote is not on src\/a\.ts:1/;
++    const out = outLine(cli(o, 1), re);
++    const close = scenario(o);
++    expect(close.status, close.stderr).toBe(1);
++    expect(out).toBeDefined();
++    expect(`check-lane-close: ${out}`).toBe(close.stderr.split('\n').find((l) => re.test(l)));
++  });
++});
++
++const V =(word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
+ const K = (kind: string, sev: string) => new Map([['id#1', { kind, sev }]]);
+ 
+ describe('outcome check: every CONFIRMED or CONFLICT finding carries an outcome (task-399)', () => {
+diff --git a/src/tests/backlog/rule-lists.logic.test.ts b/src/tests/backlog/rule-lists.logic.test.ts
+index f01089cc841f3ee458acadcd5aee5ea510ea1c82..b7f6f55a8209d7e23ab98d47c7cc2d05d270e4b1 100644
+--- a/src/tests/backlog/rule-lists.logic.test.ts
++++ b/src/tests/backlog/rule-lists.logic.test.ts
+@@ -475,17 +475,22 @@ describe('V2.LIST: check-tasks lists every open task as resolving or not yet res
+ });
+ 
+ describe('V2.LIST: the generated page of what each kind of work receives', () => {
+-  it('the real page is current (page --check), names each kind with documents, sizes and part counts, and is a registered generated doc (gate J)', () => {
++  it('the real page is current (page --check), names each kind with documents and part counts, and is a registered generated doc (gate J)', () => {
+     const c = script(CLI, ['page', '--check']);
+     expect(c.status, c.stdout + c.stderr).toBe(0);
+     const page = fs.readFileSync(path.join(ROOT, 'docs/reports/generated/rule-lists-by-kind.md'), 'utf8');
+     for (const k of ['pipeline step', 'McFrontend web', 'phone', 'storage', 'tooling', 'spec-only']) expect(page, k).toContain(k);
+-    expect(page).toMatch(/plan-protocol[^\n]*\|\s*[\d,]+\s*\|\s*\d+\s*\|/);
++    // task-483 item 4 (P6): no characters column; a row is | list | document | selection | parts |
++    expect(page).not.toMatch(/\|\s*characters\s*\|/);
++    expect(page).toMatch(/\| list \| document \| selection \| parts \|/);
++    expect(page).toMatch(/\n\| plan-protocol \| [^|\n]+ \| [^|\n]+ \| \d+ \|\n/);
+     const g = run('node', ['scripts/analysis/gates/generated-docs.mjs'], { cwd: ROOT });
+     expect(g.status, g.stdout + g.stderr).toBe(0);
+     expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/gates/generated-docs.mjs'), 'utf8')).toContain("file: 'rule-lists-by-kind.md'");
+   });
+-  it('fixture: --write makes the page, --check passes, and a shrunken document or a hand edit makes --check fail naming the page', () => {
++  // task-483 item 4 (RR-0680, plan Q1): the page no longer carries a characters column, so a rule line added inside a kept document leaves it current (P1);
++  // a missing document or section still stops the page (P2, P3: listBlocks throws outside the try), and a hand edit or a table change still fails --check (P4, P5).
++  const pageFixture = () => {
+     const f = fixture();
+     const t = JSON.parse(fs.readFileSync(f.table, 'utf8')) as Record<string, unknown>;
+     t.every_task = ['queue']; t.milestone_docs = { F: ['crlf'] };
+@@ -493,13 +498,46 @@ describe('V2.LIST: the generated page of what each kind of work receives', () =>
+     fs.writeFileSync(f.table, JSON.stringify(t));
+     const w = script(CLI, ['page', '--write', '--root', f.d, '--table', f.table]);
+     expect(w.status, w.stderr).toBe(0);
+-    const page = path.join(f.d, 'docs/reports/generated/rule-lists-by-kind.md');
++    const check = () => script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]);
++    return { f, t, check, page: path.join(f.d, 'docs/reports/generated/rule-lists-by-kind.md') };
++  };
++  it('fixture: --write makes the page and --check passes; a rule line appended to a list document leaves --check at exit 0 (P1)', () => {
++    const { f, check, page } = pageFixture();
+     expect(fs.readFileSync(page, 'utf8')).toMatch(/kind one[\s\S]*queue/);
+-    expect(script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]).status).toBe(0);
++    expect(check().status).toBe(0);
+     fs.appendFileSync(path.join(f.d, 'docs/q.md'), 'one more rule line\n');
+-    const stale = script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]);
+-    expect(stale.status).toBe(1);
+-    expect(stale.stderr).toContain('rule-lists-by-kind.md');
++    const after = check();
++    expect(after.status, after.stdout + after.stderr).toBe(0);
++  });
++  it('fixture: a deleted list document makes --check fail saying it is missing (P2, guard)', () => {
++    const { f, check } = pageFixture();
++    fs.rmSync(path.join(f.d, 'docs/q.md'));
++    const r = check();
++    expect(r.status).not.toBe(0);
++    expect(r.stderr).toContain('is missing');
++  });
++  it('fixture: a removed section heading makes --check fail naming the list (P3, guard)', () => {
++    const { f, check } = pageFixture();
++    const c = path.join(f.d, 'docs/c.md');
++    fs.writeFileSync(c, fs.readFileSync(c, 'utf8').replace('## 1. One', 'One'));
++    const r = check();
++    expect(r.status).not.toBe(0);
++    expect(r.stderr).toContain('crlf');
++  });
++  it('fixture: a hand edit of the page makes --check fail naming the page (P4, guard)', () => {
++    const { check, page } = pageFixture();
++    fs.appendFileSync(page, 'hand edit\n');
++    const r = check();
++    expect(r.status).toBe(1);
++    expect(r.stderr).toContain('rule-lists-by-kind.md');
++  });
++  it('fixture: a list added to the kind in the table makes --check fail naming the page (P5, guard)', () => {
++    const { f, t, check } = pageFixture();
++    t.every_task = ['queue', 'whole'];
++    fs.writeFileSync(f.table, JSON.stringify(t));
++    const r = check();
++    expect(r.status).toBe(1);
++    expect(r.stderr).toContain('rule-lists-by-kind.md');
+   });
+ });
+ 
+@@ -584,6 +622,21 @@ describe('V2.WHOLE: lens-input splits a change that leaves no room for a list pa
+     expect(l.r.stderr).toContain('src/huge.ts');
+     expect(l.r.stderr).toMatch(/src\/huge\.ts[^\n]*\b\d{4,}\b/);
+     expect(l.files).toEqual([]);
++    // task-483 item 5c (fold F6, F9): the first refusal path (no room beside the list part) ends with what to do; the refusal itself is unchanged
++    expect(l.r.stderr).toMatch(/beside the rule list part/);
++    expect(l.r.stderr).toContain('DEEPSEEK_REVIEW_MAX_CHARS');
++    expect(l.r.stderr).toContain('exempt row');
++  });
++  it('task-483 item 5c (fold F6, F9): the second refusal path (the rendered input over the bound) is still a refusal and ends with what to do', () => {
++    const f = fixture();
++    const m = path.join(f.d, 'wide.material'); fs.writeFileSync(m, dfile('src/a.ts', 5) + dfile(`src/${'x'.repeat(600)}.ts`, 49));
++    const tpl = path.join(f.d, 'tpl.md'); fs.writeFileSync(tpl, TPL);
++    const r = script(CLI, ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', f.d, '--table', f.table, '--material', m, '--out', path.join(f.d, 'out/wide'), '--template', tpl, '--max', '9000']);
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/cannot be split inside a file: with the rule list part/);
++    expect(r.stderr).toContain('DEEPSEEK_REVIEW_MAX_CHARS');
++    expect(r.stderr).toContain('exempt row');
++    expect(r.stdout).toBe('');
+   });
+   it('a material that is not a diff and does not fit is still refused, never trimmed (control)', () => {
+     const f = fixture();
+

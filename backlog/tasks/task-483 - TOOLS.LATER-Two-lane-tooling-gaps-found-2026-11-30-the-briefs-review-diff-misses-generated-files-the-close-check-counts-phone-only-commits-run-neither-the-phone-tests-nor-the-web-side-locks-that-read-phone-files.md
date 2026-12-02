@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T01:04:00Z'
+updated_date: '2026-12-02T01:28:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -338,4 +338,6 @@ reality-check#7 MED folded a fixed 5-14 s step
 Session 2 (2026-12-02): station PASS on 7057a0760 after the phone link fix (~/Buildo-scratch/push-station/pass/7057a0760a9807b23f3a66274c10a17d363864e8.pass). Commit 3, item 2: tests O1 to O4 (check-lane-close.logic.test.ts) red first, then --outcomes calls grounderErrors with the close's composition and the module-level readRepo.
 
 Session 2: commit 3 9d64090a5 (item 2; red O1-O4, green 373 passed). Commit 4 (item 5): tests L2 (backlog-lane.logic.test.ts) and the fold F6 assertions on both lens-input refusal paths (rule-lists.logic.test.ts) red first; then the Spec 137 practices note (5a), the brief's three practice lines (5b), the Spec 08 large-review-file note and the two refusal tails worded per fold F9 (5c).
+
+Round 1 output review inputs (records commit): diff by check-lane-close.mjs --review-diff task-483 on 28e5c9a44 (the card's own task file is not in it, as item 1 intends); context docs/reports/reviews/task-483/context-r3.md; lens-input at the default size, one part; out-code-review-p1.txt sha256:bbdc72edbcde findings:7 (MED 1, LOW 5, NIT 1). Station PASS on 28e5c9a44. Grounder owed.
 <!-- SECTION:NOTES:END -->
