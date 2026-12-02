@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T02:46:00Z'
+updated_date: '2026-12-02T02:49:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -553,4 +553,20 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-02 A5 (lane mcapp481), the carried test items, test-only: p7#3 the no-Continue case loops over every mobile.json golden of the semi folder and pins 8; p7#6 one nodesOf at file scope in search-web-binding.ui.test.tsx; p7#7 the second (g) describe is (g2), named in the header list; p3#5 semiAnswersStore.test.ts retitled all or nothing. Red for p7#3: a planted ninth golden with a Continue node (zz_planted.mobile.json, never committed) fails the case (evidence A5-red.out); removed before the green commit.
 
 Round 1 fix (2026-12-02, session 2): grounder Sorrel-Rule-B5 FIX-LIST, out-code-review-p1#2 LOW, test-only. S9 in mobile/__tests__/buildScene.logic.test.ts now also collects the non-integer timing-table values (4.6, 0.45, 0.5, 0.55) and keeps integers of 100 or more; the five geometry decimals already in buildScene.ts (0.5 x4, 0.55 x1, the same lines as sampleScene.ts:113/119/127/278/385) are pinned by count; a planted 4.6 and 0.45 in a copy of the source string are caught. Red/green: lane evidence fix1-red.out (1 failed), fix1-green.out (13 passed). No non-test file changed.
+
+2026-12-02 review round 1 ruled by the separate grounder Sorrel-Rule-B5 (docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md): 5 findings, 2 CONFIRMED (both LOW), 3 REJECTED (the HIGH out-code-review-p1#1 among them: option 8's front pieces drop in, the faithful port of the web scene and the approved demo). Outcomes (docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md): out-code-review-p1#2 fixed test-only in 86f85ed52 (S9 also guards the table decimals; red lane evidence fix1-red.out, 1 failed of 13; green fix1-green.out, 13 passed; node scripts/hooks/check-lane-close.mjs --outcomes docs/reports/lanes/2026-12-02/mcapp481: checked 2 ids, clean); out-code-review-p2#2 wontfix (the unused helper vol stays). No round 2: the only fix after the reviewed commit 13705e64e is the test file (scripts/hooks/check-lane-close.mjs:497-507, 940); STATION.pass of the fix or a later commit is owed in the lane folder. Phase B is owed (its own plan text and plan review round on this card); the card stays RUNNING.
+
+2026-12-02 L2 (grounder lane item): every lane commit d5ca35dbc..86f85ed52 ends Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>, the name the lane session's own instructions give; no hook reads that name (grounder: .husky and scripts/hooks).
+
+2026-12-02 L3 (grounder lane item, correction): RR-0527 is dated 2026-11-26 (MORNING-DECISIONS.md:2725).
+
+2026-12-02 L5 (grounder lane item): F17 and F18 say run by name; no route ran one web test by name, so the guard test files ran inside the two station suites that passed (da70dddc5 and 13705e64e), the only route available.
+
+2026-12-02 L4 (for the operator's look at the mock): the measured camera scales per option at the phone view (358 by 440, K 1): option 1 6.98, option 2 6.98, option 3 6.98, option 4 6.98, option 5 5.93 (zooms out), option 6 5.93 (holds), option 7 5.91, option 8 5.97 (a one-way rise of 0.06 inside option 8's own turn; S4 holds). They are data rows, changed with S4 and S10 after his look if he wants.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
