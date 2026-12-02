@@ -26,7 +26,7 @@ const run = (columns: Record<string, unknown>, rows: StoredRow[]) => projectStor
 const permitted = (bt: string): StoredRow => row(bt, 'permitted', { status: 'permitted', value: null });
 
 describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
-  it('the text rules are closed: yes_no and confidence; booleans and words only', () => {
+  it('the text rules are closed: confidence, text and yes_no; booleans and words only', () => {
     expect([...TEXT_RULES].sort()).toEqual(['confidence', 'text', 'yes_no']); // task-484: + text (a stored string as stored: address, zone)
     expect(formatTextRule('yes_no', true)).toBe('Yes');
     expect(formatTextRule('yes_no', false)).toBe('No');

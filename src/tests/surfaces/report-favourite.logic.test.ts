@@ -56,6 +56,7 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
     expect(html).toContain(`aria-label="${(CONTENT['heart.marked'] as string).replace('{label}', 'Option 2')}"`);
     expect(html).toContain(`aria-label="${(CONTENT['heart.mark'] as string).replace('{label}', 'Option 1')}"`);
     const pictures = [...html.matchAll(/<div data-picture[^]*?<\/div><\/div>/g)].map((m) => m[0]);
+    expect(pictures.length).toBeGreaterThan(0); // task-484 round 1 fix (out-code-review-p7#6, dated 2026-12-01): the loop below is never vacuous
     for (const p of pictures) expect(p.includes('data-heart')).toBe(false);
   });
 

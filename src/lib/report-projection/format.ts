@@ -75,10 +75,13 @@ export function formatTextRule(rule: string, v: unknown): string | null {
 /** task-484 (MF-106, the footer date commit; RR-0661 Q2): the page rule of the footer's Data as of date. It binds the bylaw_resolution_lots source only
  *  (project.ts pageBindings), and the producer fills the page text footer.data_as_of with the date (the words are a page text, never formatted on screen). */
 export const DATA_DATE_RULE = 'data_date';
-/** The day a stored timestamp falls on in Toronto, en-CA (YYYY-MM-DD): the form of the loading screen's By-law results dated line
- *  (src/lib/parcels/what-we-checked.ts fmtDate). A value that is not a Date or a date string, or an invalid date, is refused (null: no value is sent). */
-export function formatDataDate(v: unknown): string | null {
+/** The day a stored timestamp falls on in Toronto, in the report's D Mon YYYY form ("30 Nov 2026"), as the approved report B.html line 962 draws the
+ *  footer ("Data as of 11 Nov 2026"); task-484 round 1 fix (grounder G8-2, dated 2026-12-01): the day form is PASSED IN (this file imports nothing, as the
+ *  factor is), and project.ts passes formatDateDmyFixed (src/lib/parcels/lot-size-entry.ts: the Toronto calendar day, a fixed month table), replacing the
+ *  en-CA YYYY-MM-DD form of the loading screen's By-law results dated line (src/lib/parcels/what-we-checked.ts fmtDate).
+ *  A value that is not a Date or a date string, or an invalid date, is refused (null: no value is sent). */
+export function formatDataDate(v: unknown, dmy: (d: Date) => string): string | null {
   if (!(v instanceof Date) && typeof v !== 'string') return null;
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+  return Number.isNaN(d.getTime()) ? null : dmy(d);
 }

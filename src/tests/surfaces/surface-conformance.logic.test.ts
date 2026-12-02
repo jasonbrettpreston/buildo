@@ -37,6 +37,8 @@ const POLICY: Json = rj(path.join(REPO, 'mcbylaws/protected-paths.json'));
 // task-384 STD.REPORT-OWN part two (dated 2026-11-20): the three web report renderer files are listed web REPORT modules, so C-2b and C-8 judge them. The renderer is hand-built by
 // design (Spec 126 section 11b.1: REPORT keeps the landed renderer), so its STRUCTURAL findings are pinned here per file and per kind: exact counts in both directions (a new
 // finding turns it red; a fixed one turns it red until the pin is lowered), shrink-only. Display text has no pin: it must be 0. C-9 judges golden nodes, not files, and does not reach them.
+// Dated 2026-12-01 (task-484 round 1 fix, out-code-review-p8#2): a re-measure a plan names (task-484 fold 6) may raise a pin when the card itself adds
+// hand-built elements, with a dated comment per move giving the prior pin; otherwise shrink-only stands.
 export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8': number }>> = {
   // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6 "re-measure ... the ReportPage.tsx counts"): re-measured on the tree after commit 3 (265e79167, the
   // eight option frames, the joined address and lot rows; its related run did not reach this pin): C-2b 92 -> 91, C-8 171 -> 175; prior pin { C-2b 92, C-8 171 }.

@@ -129,8 +129,10 @@ function favouritePick(lineage: Lineage, parcelId: string, favourite: string | n
   if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
   const state = lineage.options[favourite]?.shown_as;
   if (state === HIDDEN) return null;
-  const nameOnly: Pick = { optionId: favourite, optionUnits: null, maxBuild: null };
   const o = OPTION_SIZES.find((x) => x.id === favourite);
+  // task-484 round 1 fix (out-code-review-p4#1, dated 2026-12-01): an option whose name carries its unit count (Option 3, "Houseplex ({n} Units)") is
+  // never drawn by name without a usable count: it gives null, so the caller picks the largest, as for a hidden favourite.
+  const nameOnly: Pick | null = o?.unitsField ? null : { optionId: favourite, optionUnits: null, maxBuild: null };
   if (!o || state !== SHOWN) return nameOnly; // an option with no stored rows (Options 5 to 8) or not evaluated: the name, no size
   const m2 = computedValue(lineage, o.building_type, o.sizeField);
   const text = m2 === null ? undefined : formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
@@ -138,7 +140,7 @@ function favouritePick(lineage: Lineage, parcelId: string, favourite: string | n
   if (o.unitsField === null) return { optionId: o.id, optionUnits: null, maxBuild: text };
   const units = computedValue(lineage, o.building_type, o.unitsField);
   if (units === null || !Number.isInteger(units) || units <= 0) {
-    logWarn(TAG, 'favourite option has no usable unit count; row shows no size', { parcel_id: parcelId, option: o.id, units });
+    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest', { parcel_id: parcelId, option: o.id, units });
     return nameOnly;
   }
   return { optionId: o.id, optionUnits: units, maxBuild: text };

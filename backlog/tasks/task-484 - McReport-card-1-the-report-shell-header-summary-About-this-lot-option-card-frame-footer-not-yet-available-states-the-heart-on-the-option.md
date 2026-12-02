@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T00:08:00Z'
+updated_date: '2026-12-02T00:21:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -665,4 +665,8 @@ Footer date commit build (session 8): binding-sources.json new kind bylaw_resolu
 Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676). Operator, verbatim, RR-0674: "Option 8 name: Houseplex (6 Units)"; RR-0676: "1 belongs to the decision above" (option 1: a new kind "ruled name" holding the one entry). Option 8 title on the report page and its Tracked Lots name read "Houseplex (6 Units)"; Option 3 stays "Houseplex". The B2 digits lock (src/tests/admin-report-preview-live.logic.test.ts) gains the kind ruled_name with the single entry option.o8.title (count 1, why citing RR-0674 and RR-0676), the key list pin gains that key, the no-exception check is unchanged, and the list-only-shrinks comment carries a dated note naming the ruling. Red first: pins in report-shell-fields (o3 Houseplex, o8 Houseplex (6 Units)), the B2 lock, trackedScreens.golden (Option 8 favourite name).
 
 2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9 G7-2): the phone behaviour test T9 now expects the heart.unloaded line once, on the first option frame (plan fold 10, Question 10 'one content line'). Landed red first (the commit hook does not run phone tests); the station shows the red; the fix follows in the round 1 fix commit.
+
+2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9): phone red shown by the station on 32125f7da (mobile-tests FAIL, T9 Expected 1 Received 8, the only failure of 1279). Web red attempt: report-footer-date (G8-2, D Mon YYYY), parcels-tracked.infra L (p4#1, Option 3 favourite fallback), report-favourite pictures length (p7#6).
+
+2026-12-01 session 12 round 1 fix commit (grounder Cedar-Rule-H9, FIX-LIST items 1-4): footer date in the report's D Mon YYYY form through formatDateDmyFixed, passed in by project.ts (format.ts imports nothing; two locks), Spec 135 FE-64 dated note, Spec 136 regenerated; favouritePick gives null for an Option 3 favourite with no usable count, size or shown state (falls back to the largest); the heart.unloaded line on the first option section only; pictures length assertion (green at red time: the lock was not vacuous); four test retitles; the position-kind dated sentence; the re-measure header sentence; the MF-106 Status line. No golden moved.
 <!-- SECTION:NOTES:END -->

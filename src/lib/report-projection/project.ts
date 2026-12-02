@@ -25,6 +25,7 @@ import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
 import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import seed from '../../../scripts/seeds/logic_variables.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
@@ -304,7 +305,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     }
     if (b.source.kind === 'bylaw_resolution_lots') {
       // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
-      const date = formatDataDate(lot.columns[b.source.column]);
+      const date = formatDataDate(lot.columns[b.source.column], formatDateDmyFixed); // task-484 round 1 fix (G8-2): the report's D Mon YYYY form
       if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
       continue;
     }

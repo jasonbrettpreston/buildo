@@ -124,7 +124,7 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', () 
     for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, -1]) expect(formatPageRule('area_m2', bad)).toBeNull();
     expect(formatPageRule('pct0', 3)).toBeNull();
   });
-  it('the five page rules are exactly the rules the page table binds; the 15 flagged rules stay pending', () => {
+  it('the page rules, the text rules, reason_text and data_date are exactly the rules the page table binds; the flagged rules stay pending', () => {
     // D-46 (dated 2026-11-11): a user_input field is never formatted by the preview (never a value), so its rule (date_dmy on entered.date) is not a preview rule.
     const bound = new Set(pageBindings().filter((b) => b.source.kind !== 'user_input').map((b) => b.rule));
     // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + data_date, the footer's Data as of rule (format.ts DATA_DATE_RULE); prior pin without it.
@@ -208,6 +208,8 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
 // ruling labels, plus one shown status text (not_evaluated:coa_factor_unfitted:suite) that cites Q-4. No renderer code is scanned (task-367, fe.45).
 // Dated note 2026-12-01 (task-484, MF-106; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676 "1 belongs to the decision above"): the operator
 // ruled the Option 8 title, so the list gains one entry of a new kind ruled_name (option.o8.title, 1 run); no exception entry; otherwise it only shrinks.
+// Dated note 2026-12-01 (task-484, MF-106; RR-0661 Q4 "Fixed"; round 1 fix G10-1): the list also gained the eight fixed position labels "Option N"
+// (option.o1.label .. option.o8.label, 1 run each), a kind position; no exception entry.
 interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'position' | 'ruled_name' | 'exception'; why: string }
 const DIGIT_TEXTS: DigitText[] = [
   { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
@@ -252,7 +254,7 @@ describe('B2: no number reaches the page through a content text, except the list
     expect(digitAudit(PAGE_TEXT, [...DIGIT_TEXTS, stale]).problems).toEqual(['stale: row.unit_size_basis (listed 1, found 0)']);
   });
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
-  it('(c) the list holds exactly the three entries and the eight position labels, none of kind exception, each with a why (the list only shrinks)', () => {
+  it('(c) the list holds exactly the three entries, the eight position labels and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
     expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'option.o8.title']);
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);

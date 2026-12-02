@@ -601,9 +601,18 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () 
     world.lots = [lot(1, { favourite: 'o5' })];
     expect(pick(await one())).toEqual(['o5', 'o5', null, null]);
   });
-  it('a houseplex favourite whose unit count is 0 sends its id and no size (fe.39 never 0)', async () => {
+  // task-484 round 1 fix (out-code-review-p4#1, grounder Cedar-Rule-H9; dated 2026-12-01; prior case "sends its id and no size" replaced): the Option 3
+  // name carries its unit count ("Houseplex ({n} Units)"), so a houseplex favourite with no usable count, no stored size, or not shown is never drawn by
+  // name; it falls back to the largest, as a hidden favourite does (fold 8). With units 0 the largest is the houseplex itself, so the row has no option.
+  it('a houseplex favourite whose unit count is 0 falls back to the largest (fe.39 never 0; no name with an empty count)', async () => {
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ units: '0' }) })];
-    expect(pick(await one())).toEqual(['o3', 'o3', null, null]);
+    expect(pick(await one())).toEqual(['o3', null, null, null]);
+  });
+  it('a houseplex favourite with no stored size, or not evaluated, falls back to the largest', async () => {
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plex: null }) })];
+    expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_evaluated' }) })];
+    expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
   });
   it('a favourite on a later-hidden option falls back to the largest', async () => {
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_permitted' }) })];

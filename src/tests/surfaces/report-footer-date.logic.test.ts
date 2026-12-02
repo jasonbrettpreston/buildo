@@ -9,6 +9,8 @@
 // (c) the page table's footer G2 part is a value bound to that field with the data_date rule (no longer pending), and the words are a page text;
 // (d) the producer formats the stored date to "Data as of <date>" (the en-CA date in Toronto, the loading screen's "By-law results dated" form) and sends
 //     no value for a lot with no by-law results row (the page then shows the ruled dash), never a sample date;
+//     dated note 2026-12-01 (task-484 round 1 fix, grounder G8-2; prior text kept above): the date reads the report's own D Mon YYYY form, "30 Nov 2026",
+//     as the approved report B.html line 962 draws it ("Data as of 11 Nov 2026"), through formatDateDmyFixed (lot-size-entry.ts), still the Toronto day;
 // (e) the stored read takes the date from the lot's own bylaw_resolution_lots row (keyed by parcels.id) inside the one static parcels statement.
 // No DB, no network.
 import { describe, expect, it } from 'vitest';
@@ -18,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { pageBindings, projectStoredPage, type LotStamp } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { formatDataDate } from '@/lib/report-projection/format';
+import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON and an untyped .mjs module under test
 const ROOT = process.cwd();
@@ -77,12 +80,15 @@ describe('(c) the footer G2 part is a bound value, its words a page text', () =>
 });
 
 describe('(d) the producer formats the stored date; no row, no value', () => {
-  it('a stored timestamp shows as "Data as of" and the Toronto date (en-CA)', () => {
+  it('a stored timestamp shows as "Data as of" and the Toronto date in the report form D Mon YYYY', () => {
     const { response } = projectStoredPage({ lot: lot(new Date('2026-11-30T15:00:00Z')), stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS });
-    expect(response.values[footerKey()]).toBe('Data as of 2026-11-30');
+    expect(response.values[footerKey()]).toBe('Data as of 30 Nov 2026');
   });
-  it('the Toronto day, not the UTC day (a late-evening Toronto write)', () => {
-    expect(formatDataDate('2026-12-01T03:30:00Z')).toBe('2026-11-30');
+  it('the Toronto day, not the UTC day, on both sides of Toronto midnight (UTC-5 in winter)', () => {
+    expect(formatDataDate('2026-12-01T03:30:00Z', formatDateDmyFixed)).toBe('30 Nov 2026'); // 22:30 on 30 Nov in Toronto
+    expect(formatDataDate('2026-12-01T04:59:00Z', formatDateDmyFixed)).toBe('30 Nov 2026'); // 23:59 on 30 Nov in Toronto
+    expect(formatDataDate('2026-12-01T05:00:00Z', formatDateDmyFixed)).toBe('1 Dec 2026'); // 00:00 on 1 Dec in Toronto
+    expect(formatDataDate(new Date('2026-09-05T03:59:00Z'), formatDateDmyFixed)).toBe('4 Sep 2026'); // UTC-4 in summer; Sep, not Sept
   });
   it('a lot with no by-law results row (null), or a value that is not a date, sends no value', () => {
     for (const v of [null, undefined, 'not a date', 42]) {
