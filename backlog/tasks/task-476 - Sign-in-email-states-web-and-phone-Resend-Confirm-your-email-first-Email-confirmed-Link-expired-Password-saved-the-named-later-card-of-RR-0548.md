@@ -3,11 +3,11 @@ id: TASK-476
 title: >-
   Sign-in email states, web and phone: Resend, Confirm your email first, Email
   confirmed, Link expired, Password saved (the named later card of RR-0548)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-02T17:13:00Z'
+updated_date: '2026-12-02T17:41:00Z'
 labels:
   - McWeb
   - McApp
@@ -35,6 +35,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-12-01/mcauth476/REPORT.md
+  - docs/reports/lanes/2026-12-01/mcauth476/GROUNDER.md
+  - docs/reports/lanes/2026-12-01/mcauth476/TRIAGE.md
 type: build
 ordinal: 170210
 ---
@@ -570,10 +573,14 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; o
 2026-12-02 commit 6 (lane mcauth476, session 5; RR-0696 item 2 "2y"): the FE-62 dated note in Spec 135 (N1 gains warning, the Small Pages v8 banner triangle, drawn by the MaxBLD Log in banner of LoginForm only; the list now holds house, arrow, tick, bell, search, chevron, skip, clock, warning; lock src/tests/LoginForm.ui.test.tsx), inserted by notes6.mjs (fixed anchor). Regenerated: Spec 136 (node scripts/surfaces/generate-surface-handbook.mjs --write: the FE-62 entry gains the lock and +2 dated notes; 62 rules), the system map (one line, the Spec 135 row gains the lock). Unchanged after regeneration: scripts/surfaces/_schema/surface-rule-map.json and docs/reports/generated/rule-lists-by-kind.md (page --check current). nav-by-route.logic.test.ts and web-landing.ui.test.tsx are not edited (no check moved). Docs only.
 
 2026-12-02 round 1 fix (lane mcauth476, session 6; grounder Hazel-Rule-N2, out-code-review-p3#1 CONFIRMED, FIX-LIST.md): LoginForm.tsx handleResend clears resendSent on a non-sent answer and in its catch (line-neutral: the one-line else and catch forms), so a failed resend after a good send shows the generic line and no spam line (acceptance criterion 2). Tests: LoginForm.ui.test.tsx gains two cases (Log in banner; Check your email after the sign-up send), red first on the old code. The seven other confirmed findings are wontfix by the grounder's outcomes. The MF-105 status line is moved by the orchestrator at the fold.
+
+2026-12-02 AC #5 (Link expired), dated note: the round 1 output grounder (Hazel-Rule-N2) ruled that deviation D1 stands as built: an email link arriving with error_code=otp_expired on an exact link target takes the Link expired branch (src/app/auth/callback/route.ts), every other error param keeps /login?error=oauth_callback_failed. This is an orchestrator reading of the grounder's ruling, not an operator ruling.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 1 fixed, 0 task, 0 ruling, 7 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcauth476/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcauth476/grounder-r1/TRIAGE.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 5 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-01/mcauth476/GROUNDER.md; triage docs/reports/lanes/2026-12-01/mcauth476/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
