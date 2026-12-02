@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-02T00:58:44.591Z file_sha256=fe7c1426ace42076d575da58fb20b0fec63566ac946a5e9b16129dbd8ce56f32 prompt_sha256=bc0805becd631d5f418fa33daf91de80b2615d766490c1a88f3e8e813ff9f75d
+🔍 Lens review of docs/reports/reviews/task-481/context-r2.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan §4 "A1: L1, measure only, the route half" — the person on 17 Derwyn still waits about ten seconds before the check lines begin, because this card only adds a log line while the task says "find and fix the cause of the ten-second spinner before the checks begin"; the fix is pushed to a separate worker card — RR-0668 Q1 approved that split, but the plan must name and schedule that worker card and say so, else the person's wait persists with no owner
+
+DEFER severity=MED — plan §2 "SS:324-365 are the eight build sequences, with option 2 and option 8 redrawn to the demo" — six of the eight option sequences come from the landing sampleScene, not the approved demo, so the phone may animate differently from the design item "plays the approved demo (city, the lot lifts, each option builds on the turntable)" — confirm those six are identical to DEMO or port all eight from DEMO, since RR-0517 ("did you just make that up") was exactly this complaint
+
+DEFER severity=LOW — plan §3 "Phase A adds no page text" — the design string "the counter under each option reads Finding the max build" appears in neither phase, so the approved counter label may be missing or changed for the person — pin that exact string in the Phase B content keys
+
+DEFER severity=LOW — plan §8 "the four loading props goldens" — the Phase B outline never states the design rule "View report appears only when the checks are done and the report is loaded", so the button could surface before the report is ready — state that gating explicitly in the Phase B text
+
+DEFER severity=LOW — plan §4 A4 "it plays unless the effective form is semi_half" — a person on a semi-detected lot gets no animation until increment 7, only the bare check lines ("Not here: semi lots") — the exclusion is ruled, but state what such a lot shows meanwhile so it is not a blank loading state
+
+DEFER severity=LOW — plan §4 A1 "Expected answer, to be confirmed" — the answer drafted for the operator's "Why is that" is a pre-formed hypothesis (pool wait behind the previous lot's compute); if the measured pre_ms comes back small the stated answer is wrong and misleads him — present it as a hypothesis replaced by the measured numbers, not as the answer
+
+REJECT — plan "the cover with real values or "Not yet evaluated"" — looks like it breaks RR-0667 "none of the options should have Not yet or Not yet available." — but RR-0669 A and RR-0575 item 3 approve "Not yet evaluated" on the cover for options with no real number, so it matches the latest pasted design text
+
+VERDICT: PASS on the person's experience
+States checked: first view (search), loading/spinner before checks, animation playing, answered/cover, error, empty (no-report), back, repeat visit, semi lot. Phase A draws none of these; it regresses none and adds nothing the person sees. The live risks are the deferred ten-second-wait fix and the SS-versus-DEMO source for the visible sequences.   Dead ends found: 0
+
+---
+⏱  149170ms (149.2s)
+📊 Tokens — total: 45868, input: 29870, output: 15998, reasoning: 15301

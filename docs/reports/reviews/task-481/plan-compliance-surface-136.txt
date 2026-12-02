@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:58:44.592Z file_sha256=9f8011190c78303ecee3dec2dbc5c26b89353c557fff40afef93d867c5d681eb prompt_sha256=625dfd4db73d17feed885a3fda1c5d58a022a40359379c18df7d5e2e0401fcbd
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.05 "the front end may show more, never derive differently; every number from McBylaws; no maths in the UI" — PLAN-481-v3 §4 A2 "with a target, it lands exactly at the turn's last piece, and rolls down if it has passed the target" — claim: Phase A builds and tests S6 and S7 the target roll while open question 2 "May the counter read this lot's real number from the report text only to know where to roll" is unanswered, so the client derives a position from the real number — fix: keep the target branch, S6 and S7 out of Phase A until open question 2 is ruled, or land the fe.45 deviations[] row with an adjudicator and a date.
+
+BUG severity=HIGH — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — the material "## Acceptance criteria" (empty) and PLAN-481-v3 has no acceptance criteria section — claim: the plan declares no acceptance criteria, so the six executable canaries are not in them — fix: add canaries a-f to the plan's acceptance criteria with their planted-defect and clean-copy runs.
+
+DEFER severity=MED — fe.35 "a lifecycle: loading tree may carry ONE root-only checked object ...: the title, the citywide and per-lot groups and the data dates ... plus the pace the server computed from two admin logic_variables" — PLAN-481-v3 §8 "CORE's checked tree gains options, bylaws and ready.name / ready.rest" — claim: Phase B adds three members to an object the rule enumerates closed and no pasted ruling amends fe.35 — fix: cite the amending ruling and its MD:line in Phase B's plan, or carry options, bylaws and ready outside the checked object.
+
+DEFER severity=MED — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot" — PLAN-481-v3 §4 A3 "src/lib/parcels/build-card.ts: the 14 roll pairs and 4 settle pairs (id, title) from DEMO:318-322, as data" — claim: the 18 displayed titles are literals in src/lib held only by a test pin (K1), with no binding source or content key named, against fe.31 "every string from content (listed exempt files only)" — fix: declare the titles as content keys or resolve them from the by-law catalogue at render, and keep K1 as the both-directions check.
+
+DEFER severity=MED — fe.56 "Prove each lock RED on a fixture that declares a column or a policy that does not exist" — PLAN-481-v3 §4 "Phone tests are shown red in the task-480 form (~/Buildo-scratch/lanes-20261201/mcapp480/red-c2-phone.out)" — claim: the red proof for S1 to S10 is a scratch out file, not a board artefact, and §9 leaves "How phone red is shown on a phone-only commit" UNVERIFIED — fix: land the phone red in the repo before plan-lock, or record the ruling that accepts the task-480 form.
+
+DEFER severity=MED — fe.36 "a control that moves the user uses the platform router ... a navigating pressable has a role and a name" — card item 5 "View report appears only when the checks are done and the report is loaded" — claim: PLAN-481-v3 §8 names no Phase B step for the View report control's gate, route, role or name — fix: add that step to Phase B's list with the platform router call and the role and name.
+
+DEFER severity=LOW — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — PLAN-481-v3 §1 cites only "Spec 128 §2.1 exception 4" and "Spec 126 §11a.7" — claim: the plan changes the phone loading screen and the web loading page but records no read of their §11b.3 row or the §11b.7 amendments — fix: record the two reads in the plan before plan-lock.
+
+MET — fe.06 — PLAN-481-v3 §3 "the cover with real values or 'Not yet evaluated'" — an option with no real number never lands and is carried as not yet evaluated, which is the honest-display rule.
+
+MET — fe.07 — PLAN-481-v3 §8 "The web loading mode in SS, with the timing imported from buildAnimation.ts" — one timing table serves phone and web, so the two declared targets render the same declaration.
+
+MET — fe.29 — PLAN-481-v3 §8 "CORE's checked tree gains options, bylaws and ready.name / ready.rest" — the additions go to the checked object that fe.35 says is never a node, so the node contract and its one home are untouched.
+
+REJECT — fe.11 — adding MF-109 as a task outside Phase 0-2 — RR-0575 put the card on the board on 2026-11-30 and fe.53 "the later operator ruling governs", so the row is ruled.
+
+REJECT — fe.04 — a 38.77 s animation against the fast rule — RR-0578 "that's fine if the report build takes less time - the animation is important to run anyways till its length" rules the full length.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 62   Unmet: 7
+Rules met: fe.04, fe.06, fe.07, fe.11, fe.29
+
+---
+⏱  315984ms (316.0s)
+📊 Tokens — total: 57196, input: 21858, output: 35338, reasoning: 34064

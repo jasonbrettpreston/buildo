@@ -1,0 +1,14 @@
+station: suite on 7057a0760 (origin/wf1/mb-rulings 7a7df031c) -> /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/7057a0760-20261201-193944
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=2
+STATION FAIL 7057a0760 -> /Users/brettpreston_macmini/Buildo-scratch/push-station/fail/7057a0760a9807b23f3a66274c10a17d363864e8.fail

@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-02T00:58:44.597Z file_sha256=fe7c1426ace42076d575da58fb20b0fec63566ac946a5e9b16129dbd8ce56f32 prompt_sha256=13d3267de96a33c5ef12a83727c8fe4912a60cb4d9e5c4d06970d9ee9ff96c08
+🔍 Lens review of docs/reports/reviews/task-481/context-r2.md (model: deepseek-reasoner)
+
+The change touches **auth** (the existing `parcels/lookup` route handler) and **PII-adjacent logging** (the lookup log line that already carries `uid`); it touches no money, entitlements or admin surface. Exploitability findings follow.
+
+DEFER severity=MED — plan A1 "The log at :143 gains: ... `started_at` = new Date(tArrive).toISOString()" and "`pre_ms` = t0 − tArrive" — if any renderer ever draws the report text as markup rather than a text node, the added per-user timestamps are benign but the same plan text says the counter's resting frame "draws the server text verbatim (Phase B)", which becomes stored XSS on the phone if that verbatim draw is SVG/HTML string injection — rationale: the plan never names the renderer (cannot see it), so Phase B must state text-node rendering for the report value and a test that a report value containing `<` renders as text.
+
+DEFER severity=LOW — plan A1 "`pre_ms` = t0 − tArrive. This is the time spent on auth, access and the rate limit" — with `uid` already at ROUTE:144, the log line becomes a per-user activity timing record readable only in the server log; bounded because no new identifier, request path or address is added and no request behaviour changes — no change required, note it so a later phase does not widen the line.
+
+REJECT — plan A1 "Times only. No q, address or email is added." — added log fields look like a PII widening of the lookup log — not exploitable: `uid` is already logged at :144, the new fields are two timestamps with no query, address or email, guard test L1-c pins the absence of `q`, and auth/access/rate-limit order at ROUTE:75-83/:109-110 is unchanged.
+
+REJECT — plan A2/A3 "the 14 roll pairs and 4 settle pairs (id, title) from DEMO:318-322, as data" and "It is pure. UPL wires it in Phase B." — hardcoded by-law ids and titles look like data a client could tamper with or that leaks lot results — not exploitable: they are public by-law references, test K3 pins that a pair holds only id and title and never a lot value, and nothing in Phase A reaches a request, a response or a log.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth, PII
+
+---
+⏱  22852ms (22.9s)
+📊 Tokens — total: 33191, input: 29861, output: 3330, reasoning: 2781

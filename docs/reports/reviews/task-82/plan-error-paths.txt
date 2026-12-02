@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-01T23:48:14.019Z file_sha256=20af0b10e7c29323e262d4f4d6d65996ec28c0c7d721daf5b65d070f9af50c47 prompt_sha256=7bc9f7035d8ba6207ae29a76f4add3756b361ed0975a8604bdcdc56ba794832b
+🔍 Lens review of docs/reports/reviews/task-82/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §4 S1 "makes one `rows.runRowsIn([...every distinct row-kind id in common_candidates and every path's candidates], arm, inputs)` call" — the eager union call runs on every decl, so a path-B-only candidate id that has no catalogue row (or a candidate with no `row` field) now comes back undefined where the parent never asked for it, and "candidateDepths then reads `num(vals[c.row])`" turns that into NaN, silently dropping or misordering a candidate instead of failing, a wrong split number, not an error — before the call, assert the union is non-empty and every requested id resolves (throw on a miss), and add an unknown-id and empty-candidate case to the red tests.
+
+BUG severity=HIGH — plan §6 W2 "The lane first records the parent count and confirms it is above that bound. If it is not, the lane tightens the bound to the runs actually seen in the result's traces." — the guard carries its own escape hatch, so the red test can go green by loosening the bound rather than by removing the repeated work, and the only regression guard on the neighbour-facts cache can pass while the cache does nothing — fix the bound at `declaredRuns`, and if the parent count does not exceed it, drop the case and keep the recorded parent count as the red evidence.
+
+DEFER severity=MED — plan §3 point 2 "Each call builds a new runner with an empty memo (rows.js:482-484 → makeRunner :435-438)" — R1, R2 and R3 are correct only while every compute gets a fresh runner; nothing enforces that invariant now that holding one runner is the obvious next speed-up, and reuse across inputs returns stale switch state and env silently with no error — keep `inputs` on the runner and throw in dev/test when computeRowIn is called with a different `inputs` object, with one test that reuses a runner across two inputs and expects the throw.
+
+DEFER severity=MED — plan §3 "So handing the evaluator the same switch state, settings, facts and target objects for every row is read-only." — that safety claim rests on a grep, and one write to a shared object (a push into facts, a lazily filled decl slot) makes row N's value depend on row order, silently, on any lot outside the 25-lot dump — freeze the shared pieces in test/dev and add an order-permutation test that computes the rows in reverse order and compares.
+
+DEFER severity=MED — plan §6 "MEASURE (not in the repo; informative only, the timings are UNVERIFIED)" — the only STOP rule is "If a regeneration shows a move, STOP", so a byte-identical change that buys no speed-up lands at BUILT with nothing to catch it while the ruling's p95 is owed to a later run — add a stop condition on the measure (for example neighbourFacts calls per lot on the 1,271 pool down by a stated factor) checked before the build commit is closed.
+
+DEFER severity=MED — plan §5 item 1 "Before/after dump (the proof of record; the script lives outside the repo)." — with RR-0416 "Operator pre-approves removing lane work folders to free disk space", the re-run the plan itself requires ("If task-486 lands first, re-run both sides on the rebased base") may be unexecutable, leaving the sha comparison as an unrepeatable claim — commit the dump script and its fixed-seed generator as a record under docs/reports/lanes/, or pin its sha in the panel record.
+
+REJECT — plan §1 "MB-114 is UNVERIFIED until the lane claims it with mkdir." — two lanes writing the queue's "Next free id" line looks like a double claim on one id — the claim is an exclusive create in ~/Buildo-scratch/ids, so the second lane fails closed before writing any prereg or panel file.
+
+REJECT — plan §6 G2 "rowCandidateValues equals the values from separate one-row runRowsIn calls (toStrictEqual)" — one memo shared across candidates could leak one candidate's injected depth into another's value — the guard compares the shared memo against isolated one-row calls and both candidateDepths arrays, so cross-talk shows as a test failure, not a wrong number.
+
+VERDICT: FAIL on error-path safety
+Paths walked: empty or unknown candidate ids, cache key collision, runner reuse across inputs, shared mutable env, retry and time-out (none present: pure compute, no clock in the new tests), double-submit of the id claim, degrade when the measure shows no gain, missing proof artefact   Unguarded: 2
+
+---
+⏱  47124ms (47.1s)
+📊 Tokens — total: 35576, input: 27781, output: 7795, reasoning: 6784
