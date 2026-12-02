@@ -1,11 +1,11 @@
 ---
 id: TASK-487
 title: 'McReport card 4: CoA answer and the neighbours'' project cards, per option'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport487'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T15:29:00Z'
+updated_date: '2026-12-02T16:01:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-02/mcreport487/REPORT.md
+  - docs/reports/lanes/2026-12-02/mcreport487/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mcreport487/TRIAGE.md
 type: build
 ordinal: 181210
 ---
@@ -49,15 +52,15 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -408,4 +411,20 @@ A3 HELD (2026-12-02, session 2): the A3 note above describes work that did NOT l
 DATED NOTE 2026-12-02 (lane mcreport487, session 2; orchestrator decision item 28 in MORNING-DECISIONS.md, a decision, not an operator ruling): the Files line in the Description gains docs/reference/maxbld-report-field-inventory.md and docs/reference/maxbld-report-field-inventory.json, nothing else on it changed. Why: the A3 commit was refused twice. Without the two files the pre-commit gate (scripts/analysis/report-fields.mjs --check, .husky/pre-commit:35) said: "report-fields DRIFT: docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json — rerun with --write". With them the commit-msg hook said: "check-task-files: docs/reference/maxbld-report-field-inventory.json is outside the Files: line of task-487 (Files: ...). Declare it on the task or move it to its own task." and the same line for docs/reference/maxbld-report-field-inventory.md. The inventory header records a sha256 of scripts/seeds/logic_variables.json, so any seed edit regenerates it; the hook's own text says "Declare it on the task"; the plan and its review missed this generator output. Both files change only in that header hash line and are written by the generator's own --write.
 
 2026-12-02 (session 2; orchestrator decision item 30, by the precedent 3b60c8470): Rule 13 scorecard refresh after migration 338: 29 step reports under docs/reports, each run alone with step-validate --step=<slug> --fast --write (no --all, no database); every one moved in row 1 only (migrations count 319 -> 320). 17 runs exited 2 after writing, on the data-validator step that refuses with no database configured (no connection made).
+
+DATED NOTE 2026-12-02 (closing session; RR-0691, MORNING-DECISIONS.md:3563, operator verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."): this card closes at BUILT on its landed half (Phase A: the pure selection module, the settings check, migration 338 written and not applied, the seed rows and the admin group). The page half (Phase B: wiring the neighbours into the report read and page, acceptance #1's display and the rendering of acceptance #2) moves to a new card the orchestrator creates after the fold. Acceptance #1 and #2 stay open for that reason: the landed half proves them at the module level only (tests (a), (b), (d)), not on the page. Definition of Done #8 and #10 stay open: #8 because includeAny and NEIGHBOUR_REACH_KEYS are builder choices the card did not name (ruled on by the grounder's validation, not by the lane), #10 because it is about the close-out reply, not the card. The five follow-up items, verbatim from the grounder's FOLLOW-UP.md (Cedar-Rule-M4):
+Items for the new page-half card (RR-0691):
+1. Wire selectNeighbours and neighbourSettings into the report read and page (p1#3: only tests import them today). It owns the read, the format, the source and every report file.
+2. The approved and refused patterns live there as code constants (the three-way form S126 item 12 and RR-0686 Q4: approved approv|conditional|condition|modified, refused refus|disapprov|not\s+approv). Add the pattern check and the Never throws wording there (p1#1), and decide whether cardsMax gets a top-level check (p1#2).
+3. RR-0691 widens the secondary-suite family: tag OR 2 Unit - Detached OR 2 Unit - Semi-detached OR the permit work type Second Suite (New); Converted House stays out. Update the seed and migration 338 description of nearby_coa_reach_m_secondary_suite, the family data and its test, before the operator's typed GO for the DB job (migration is not applied). The work-type line needs the permit read, so a permit row type is new data.
+4. Acceptance #1 (page shows decided applications) and the rendering of acceptance #2 (lines with no stored source left off) are the page half.
+5. The Spec 126 item 12 dated note adding the fifth key, cards_max and the since form is still owed before the typed GO (card note F5).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 3 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mcreport487/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mcreport487/TRIAGE.md
+
+Landed (wf2/mcreport487): A0 ee817fddf (card note, field table), A1 c5a1e24db (prereg-MF-110-1.json, round 229), A2a 4669d4adc (selectNeighbours), A2b e35ef19fe (neighbourSettings, the seven key names and bounds, the operator's answers RR-0685 and RR-0686 as family and pattern data), A3 c67aebc19 (migration 338, the seven seed rows in MaxBLD Report, generator list, registry, report-field inventory, tests), 5ff4923c5 (Rule 13 scorecard refresh, row 1 only), 0c52067de (round 1 records). Every code commit went through the real hooks, red then green; station PASS on 5ff4923c5 (~/Buildo-scratch/push-station/pass/5ff4923c54f8b98ed553502cccde2ce9e1bb1af4.pass). Migration 338 is WRITTEN, NOT APPLIED: the orchestrator's test-stack rehearsal of job MF110-338 (job files in the lane folder s2/jobs, j338.zsh pinned to c67aebc19) and the operator's typed GO on dev are owed. The page half (wiring into the report read and page, acceptance #1's display and the rendering of #2) moves to a new card (RR-0691); acceptance #1 and #2 stay open for it.
+<!-- SECTION:FINAL_SUMMARY:END -->
