@@ -4,7 +4,7 @@ title: 'McReport card 4: CoA answer and the neighbours'' project cards, per opti
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:18:00Z'
+updated_date: '2026-12-02T01:22:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -57,7 +57,15 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/
 
 <!-- SECTION:PLAN:BEGIN -->
 PLAN REVIEW ROUND 1 FOLDS (2026-12-01 night; these override the READ FIRST block and the body where they differ; each fold names the text it makes void). Ruled by the separate plan grounder Alder-Rule-N6 (docs/reports/reviews/task-487/GROUNDER-PLAN.md): 66 findings, 37 confirmed, 29 rejected.
-WHAT THIS LANE BUILDS NOW (F14): A0, A1 and A2a only. A2b and A3 wait for the operator's answers to Questions 1 to 4 below; the lane stops after A2a, runs the station, and reports. The Files line is unchanged; the lane touches no A3 path until told.
+WHAT THIS LANE BUILDS NOW (F14): A0, A1 and A2a only. A2b and A3 wait for the operator's answers to Questions 1 to 4 below.
+ORCHESTRATOR'S LAUNCH NOTES (the orchestrator's instructions, not the grounder's rulings; they only settle which text a builder follows where the folds and the older text below leave it open; fold check round 1 items 4a to 4f):
+N1. The lane stops after A2a, runs the station on that tip, and reports. It touches no A2b or A3 path until the orchestrator says the operator has answered. The Files line is unchanged.
+N2. A2a's tests build their planted rows inline in the test files. src/tests/factories.ts is not touched by this lane now; the createNeighbourRow factory of F12 waits until that path joins the Files line.
+N3. The queue line of F9 (one dated line under MB-94 (d) naming migration 338) is the orchestrator's board commit and is needed only before A3, because there is no migration 338 until A3. A0, A1 and A2a need no queue line. F9's words "Before launch" and "goes in ... A0", and section 9 item 2 "Nothing else before launch", are read this way: the lane's A0 writes no queue file.
+N4. A2a exports no key-name constants. The A2 body line "It exports the seven key names as constants" is void for A2a: the seven key-name constants, the bounds constants of F11, neighbourSettings and tests (e) and (i) are A2b (F18). A2a is selectNeighbours with tests (a) to (d), (f) to (h), (j), (k), the property test and the F15 superset test. Where F10 says "A2 then A3" it means A2b then A3.
+N5. Section 5's "The station runs after A3", section 8, section 9 items 3 and 4, and section 11's bullet on the A2/A3 order apply only once A3 is released; for this lane's build now the station runs after A2a (N1).
+N6. The list at the bottom headed "Open questions (each default is built meanwhile)" is the body's own list and is numbered apart from Questions 1 to 5 above: its item 1 (the since date) is Question 2 above, and its items 2 to 4 are Phase B questions. Its words "each default is built meanwhile" are void: nothing that depends on an open question is built now (F4, F14).
+N7. The body's A0 bullets about the notes on tasks 218, 219, 124, 188, 189, 263 and 142, the archiving of draft-12 and the counts line are void for the lane, as READ FIRST says: the orchestrator makes those board records. The lane's A0 is its own card's note only (with F1's field table, F2's dated note and F5's rewording).
 Open for the operator (the grounder's questions; each recommended yes; none is decided): Question 1: Option 7's neighbours are residential applications carrying the addition tag, mixed ones included, not project type Addition alone. Question 2: the since date stored as a number, 0 for all years, and cards_max bounds 1 to 10. Question 3: rows tagged secondary-suite are left out of houseplex. Question 4: a decision reading Not Approved or Disapproved counts as refused. Question 5: the summary count covers every decided row in reach while the strip shows the newest 5, so acceptance 1 means the same row set, not equal numbers.
 F1 (voids Cut notes: "Dropped: v1 history, the field table, the existing-pieces proof, the walk, the Phase B tests. All stay in v2."; goes in A0 and the Cut notes): "A0's note on the card's own file carries the field table from PLAN-487-v2, each value mapped to table.column or building_type/field_id and stored, or missing with its reason, prior text kept; the existing-pieces proof and the walk stay in v2 for Phase B."
 F2 (voids the reading of AC #1 as equal numbers; goes at section 6 under test (b) and in the A0 card note): "Counts are taken over all kept rows in reach and the cards are the newest cardsMax of those same rows, so a count can exceed the cards (the mock's sample answer reads 12 beside a strip of at most 5); the card gets a dated note that AC #1 means the same row set, pending Question 5, and test (b) stays as written."
