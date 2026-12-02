@@ -69,7 +69,8 @@ describe('semiAnswersStore (task-480 item 10)', () => {
     mockStored = '{not json';
     expect(fresh().useSemiAnswersStore.getState().answers).toEqual({});
   });
-  it('cleanSemiAnswers keeps only string keys with one of the three answers', () => {
+  // task-481 A5 (carried item p3#5; prior title "cleanSemiAnswers keeps only string keys with one of the three answers", which read as per-key filtering)
+  it('cleanSemiAnswers keeps the whole map only when every key holds one of the three answers, else nothing (all or nothing)', () => {
     const { cleanSemiAnswers } = fresh();
     expect(cleanSemiAnswers({ a: 'yes', b: 'no', c: 'not_sure' })).toEqual({ a: 'yes', b: 'no', c: 'not_sure' });
     expect(cleanSemiAnswers({ a: 'yes', b: 'maybe' })).toEqual({});
