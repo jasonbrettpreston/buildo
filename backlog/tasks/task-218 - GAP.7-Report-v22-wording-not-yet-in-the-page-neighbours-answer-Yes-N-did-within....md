@@ -7,12 +7,14 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T14:45:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
   - plan:GAP.7
   - evidence:planned
   - unverified
+  - dead
 milestone: m-3
 dependencies:
   - TASK-123
@@ -73,3 +75,9 @@ element ids delivered: B14, B15
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card joins task-487 (CoA answer and neighbours); it is labelled dead and is no longer its own work.
+<!-- SECTION:NOTES:END -->

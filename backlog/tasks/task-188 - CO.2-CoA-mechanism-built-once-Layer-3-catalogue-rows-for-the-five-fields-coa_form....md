@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-19T12:10:00Z'
+updated_date: '2026-12-02T14:45:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -24,6 +24,7 @@ labels:
   - comp:BLD
   - comp:HS
   - comp:FIT
+  - R04
 milestone: m-3
 dependencies:
   - TASK-62
@@ -95,4 +96,6 @@ element ids delivered: B12
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-19 (BL-R7b, draft-20): self-fold resolved from the snapshot. sequence.json CO.2 entry reads 'Replaces SL-COA-LOCK' and the fold line 'FOLDED into CO.2 (coa: the lock is part of the mechanism build (red first))' is the fold of the lock item SL-COA-LOCK into CO.2; CO.2 is the target, not a folded task. CO.2 stays its own task (docs/reports/plan-import/raw/2026-11-19/sequence.json#CO.2; import report 2026-11-19-import-report.md:122).
+
+DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card does NOT join task-487; it stays its own engine card with task-189. Until it lands the build-bigger field on the report shows Not yet available.
 <!-- SECTION:NOTES:END -->

@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T14:38:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -22,6 +23,7 @@ labels:
   - comp:ID
   - comp:BLD
   - comp:HS
+  - R07
 milestone: m-6
 dependencies:
   - TASK-18
