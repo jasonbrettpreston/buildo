@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T00:01:00Z'
+updated_date: '2026-12-02T19:05:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -757,4 +757,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0666 · task-486 · Backlog; o
 2026-12-01 session 6, E1 first commit attempt refused by the pre-commit related run (1 failed of 101: the main wall refusal test injected the 5 m limit only into the base cells, but the row runs in the flat option run whose cells overlay the base, rows.js cellsOfRun). The test now injects the limit in both; the uncommitted loop record was removed and written again for the same round 86 after re-staging.
 
 Session 7 (2026-12-01): the station on 1b9a52436 failed one test of 30,217: increment2-revisions.logic.test.ts:170 (MB-27 R1-1), whose list of flat_or_shallow_roof rows did not hold the three fitted rows E1 (9d25bbe05) added. The task plan (this file, "All three are form expr, increment 5, design_option {roof_form: flat_or_shallow_roof} and building_type [detached_house, detached_houseplex, house_with_secondary_suite]") and prereg-MB-113-4 ("flat card, three principal types") set that tag, so the rows are right and the pin moves (no catalogue change). The test path joins the Files line (check-task-files names this remedy: "Declare it on the task"). Red evidence: the station suite log lines (lane folder s7/red.out).
+
+Dated note 2026-12-02 (card scope; RR-0691 right-size cards, no phases; RR-0693 a new card only when it replaces part of a running card): the report half of this card moved to the new board card task-491 (McReport card 3b: Options 1 and 2 on the page, LATER, depends on task-486). task-486 now closes on its engine half: the three fitted rows in the catalogue and switchboard, their prereg, worked examples and by-law validation, the generated declaration and reference docs, MB-113. The report half (plan commits R1 to R3, the row labels for rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m, the size sheet Storeys row, fold 19, queue row MF-108) is carried by task-491; acceptance lines 1 and 3 are carried by task-491 and are not claimed by this card's close. The dev re-run of the compute job is the operator's typed GO after a test-stack rehearsal on its own DB card and is not part of this close (RR-0696 item 4).
 <!-- SECTION:NOTES:END -->
