@@ -1,0 +1,2 @@
+# TRIAGE mctool483 (task-483), review round 2 (grounder Heron-Rule-V2; outcomes from its OUTCOMES.md): 4 findings, 1 CONFIRMED (LOW 1), 3 REJECTED (#2, #3, #4). 0 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile. Round 1 records are kept in commit 0a3e5a669.
+out-code-review-p1#1 wontfix:"--review-diff is only stricter than the close and refuses early; the close already refuses an empty whole-range diff at check-lane-close.mjs:637, so no range is waved through"

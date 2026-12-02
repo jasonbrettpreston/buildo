@@ -4,11 +4,11 @@ title: >-
   TOOLS.LATER Two lane tooling gaps found 2026-11-30: the brief's review diff
   misses generated files the close check counts; phone-only commits run neither
   the phone tests nor the web-side locks that read phone files
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T00:02:00Z'
+updated_date: '2026-12-02T15:40:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -25,6 +25,9 @@ references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
   - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
   - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
+  - docs/reports/lanes/2026-12-02/mctool483/REPORT.md
+  - docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
 type: fix
 ordinal: 177210
 ---
@@ -42,22 +45,22 @@ Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mj
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The review diff a lane brief gives covers every path the close check counts, proven on a commit that regenerates a generated page
+- [x] #1 The review diff a lane brief gives covers every path the close check counts, proven on a commit that regenerates a generated page
 - [ ] #2 A commit of phone files alone runs the web-side locks that read phone files and the related phone tests, or is refused with a line naming how to run them
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -330,4 +333,38 @@ reality-check#7 MED folded a fixed 5-14 s step
 2026-12-01 operator ruling RR-0672 (verbatim: "1 yes as long as these dont circumvent the interntion of the rules") and RR-0671 ("Move it to right after task 488"): this card runs right after task-488 and gains eight measured improvements (measurement: ~/Buildo-scratch/lanes-20261201/PROCESS-MEASUREMENT-20261201.md). (1) a station pass carries over when only records files changed since the passed commit [needs a ruling when planned]; (2) every later review round, plan and output, is given the earlier rejected findings with the grounder's evidence (scripts/lib/review-template.js CONTEXT_SECTIONS; scripts/analysis/backlog-brief.mjs Prior reviews); (3) a later round reviews only what changed since the last round [needs a ruling when planned]; (4) a plan-time preflight: from the Files line, print the generated files that will move and what the gates will require (trailers, preregs, panel, loop and ledger records, commit order, which ids a message may name); (5) a resolver for the card-file conflict on board merges and one owner per card file after launch; (6) the grounder file checked for citation format and a leading severity word when written, and a dry-run mode on check-lane-close; the card's own file out of the review binding; (7) the scheduled board commit (scripts/board/board-commit.zsh) pauses during a fold; (8) BOARD-STATUS built from the working board. Condition from the operator: the plan states, for each item, which rule's intention it keeps and how; none may circumvent a rule. Also carried from 2026-12-01: the plan's Files list kept in two places; the decision-record requirement; whether the citation gate may accept a commit naming a row it adds itself (an operator question).
 
 2026-12-02 taken on the board at lane launch (lane mctool483, worktree /Users/brettpreston_macmini/Buildo-wt-mctool483, branch wf2/mctool483), RR-0240
+
+2026-12-02 session 1 commit 1 (item 4, RR-0680, plan Q1): the rule-lists page drops its characters column; the bare listBlocks call stays outside the try, so a missing document or section still stops page --check; tests P1 to P6 in src/tests/backlog/rule-lists.logic.test.ts written first (P1, P6 red on the parent).
+
+2026-12-02 session 1 commit 2 (item 1, RR-0680; folds F4, F5, F8): check-lane-close.mjs exports launchCommitOf and coverageOf, used by the close, task-470's at(c), outcomesCli and the new --review-diff <task-N> mode (L and the lane from the board copy, the current Files line from the lane's own HEAD copy, the exempt list from the board table, the card's own task file out of the binding by the task-number pattern); the lane brief gives that one command; dated notes at Spec 08 (whole-change rule) and Spec 137 (close rule). Tests W1 to W6 and L1 written first.
+
+Session 2 (2026-12-02): station PASS on 7057a0760 after the phone link fix (~/Buildo-scratch/push-station/pass/7057a0760a9807b23f3a66274c10a17d363864e8.pass). Commit 3, item 2: tests O1 to O4 (check-lane-close.logic.test.ts) red first, then --outcomes calls grounderErrors with the close's composition and the module-level readRepo.
+
+Session 2: commit 3 9d64090a5 (item 2; red O1-O4, green 373 passed). Commit 4 (item 5): tests L2 (backlog-lane.logic.test.ts) and the fold F6 assertions on both lens-input refusal paths (rule-lists.logic.test.ts) red first; then the Spec 137 practices note (5a), the brief's three practice lines (5b), the Spec 08 large-review-file note and the two refusal tails worded per fold F9 (5c).
+
+Round 1 output review inputs (records commit): diff by check-lane-close.mjs --review-diff task-483 on 28e5c9a44 (the card's own task file is not in it, as item 1 intends); context docs/reports/reviews/task-483/context-r3.md; lens-input at the default size, one part; out-code-review-p1.txt sha256:bbdc72edbcde findings:7 (MED 1, LOW 5, NIT 1). Station PASS on 28e5c9a44. Grounder owed.
+
+Session 3 (review round 1 fix, grounder Heron-Rule-V2): FIX-LIST items 1-3. --outcomes reads the assignees from the card's HEAD copy, else the index copy, else refuses naming the unread list (#1 MED, L1); --review-diff reads the current Files line from the HEAD copy, else the index copy, else refuses (#3 LOW, L2); the two dropped spaces restored (#7 NIT). Tests O5, O6, R1, R2 red first (red-c5.out). Round 2 owed (non-test code changed).
+
+Session 4: round 1 records committed (GROUNDER.md re-issued against 9d4ba2803, TRIAGE.md, --outcomes clean, Review round 1 line in Final Summary). Round 2 output review inputs (records commit): diff by check-lane-close.mjs --review-diff task-483 on 0a3e5a669, 107,395 characters, 10 Files-line paths; context docs/reports/reviews/task-483/context-r4.md; lens-input at the default size, two chunks (p1: 9 files, p2: src/tests/backlog/rule-lists.logic.test.ts); out-code-review-p1.txt sha256:91cf9da9d741 findings:4 (MED 1, LOW 3); out-code-review-p2.txt sha256:cebe98aaea2d findings:0. Grounder owed (round 2).
+
+DATED NOTE 2026-12-02 (board record by the orchestrator): the rule-list row loop-and-red-evidence-records, approved by the operator in RR-0666 item 2 and first written in lane mcreport486 (f5dab2670, unfolded), is placed on the board now with the same text, because task-484's close was refused for two red-evidence paths matched by no row. No exempt path is added; the row has no lists.
+
+CORRECTION 2026-12-02 (orchestrator): the note above is void. The row was NOT placed on the board: the commit was refused (check-task-files: scripts/analysis/rule-lists.json is outside the Files line of task-483) and the edit was taken back. The row stays in lane mcreport486 until that lane folds.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 3 fixed, 0 task, 0 ruling, 3 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
+
+out-code-review-p1#1 MED fixed 9d4ba28
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool483/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool483/TRIAGE.md
+
+Landed on wf2/mctool483: 66907a21e item 4 (the rule-lists page drops its characters column, so a spec edit no longer moves it); 7057a0760 item 1 (one shared function, launchCommitOf and coverageOf, for the review diff and the close's coverage set; check-lane-close.mjs --review-diff task-N; the card's own task file out of the binding); 9d64090a5 item 2 (--outcomes runs the close's own grounder check, so a verdict line is checked when the grounder file is written); 28e5c9a44 item 5 (the three lane practices and the large-review-file handling in Spec 137, Spec 08, the brief and the two refusal texts); 9d4ba2803 review round 1 fix (#1 MED, #3, #7). Each test was red first and green through the real hooks (red-c1..c5.out, green-c1..c5.out in docs/reports/lanes/2026-12-02/mctool483). Station PASS on 7057a0760, 28e5c9a44 and 9d4ba2803 (~/Buildo-scratch/push-station/pass/<sha>.pass). Acceptance criterion 1 is proven by the two review rounds: the diff made by --review-diff holds docs/reports/generated/rule-lists-by-kind.md, regenerated by 66907a21e, and the close check accepts the chunks as the whole task range. Review round 2 (grounder Heron-Rule-V2): 4 findings, 1 CONFIRMED LOW wontfix, 3 REJECTED; no code change, no round 3.
+
+Item 3, the phone tests at commit, was held by the orchestrator's recorded decision because it needs four paths off the Files line and a ruling on the commit-time budget cap; it goes to its own card. Acceptance criterion 2 stays open, so the card closes at BUILT, not DONE.
+
+Principles served: standardization (one shared function for the review diff and the close), observability (verdict lines checked when written), understandability (practices and refusal texts written down), keep it simple (no new tool; the rule-lists page loses a column).
+<!-- SECTION:FINAL_SUMMARY:END -->

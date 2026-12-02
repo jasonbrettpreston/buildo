@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T02:25:50.916Z file_sha256=37698da1390740e1741160747456309e691fb31d43699ecd197f3701ee1fb19d prompt_sha256=34712e99c39f8f3a3fee94fcb1318e09095fd3a322d7aa2c6fb56ebda939d659
+🔍 Lens review of docs/reports/lanes/2026-12-02/mctool483/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs "if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);" — the close refuses only when covered is empty ("rangeEmpty = cv.covered.length === 0"), while --review-diff refuses when expected is empty, so a range whose covered changes are all exempt or the card's own task file is accepted by the close but makes --review-diff exit 1, contradicting the stated "the review sees exactly what the close demands" — use one emptiness test in both paths (covered or expected) and word emptyRangeLine to match.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const entries = [...(filesEntries(lx.status === 0 ? lx.stdout : '') ?? []), ...(filesEntries(headText) ?? [])];" — when the launch copy L:boardFile cannot be read the launch Files line is silently dropped, yielding a narrower review diff with no refusal, whereas an unreadable current copy (headText === null) does refuse — fail closed on lx too, as the headText branch does.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const unreadCard = num && cardText === null ? [`task-${num}: the card's assignee list cannot be read (HEAD and index), so the grounder-is-not-an-assignee test cannot run (fail closed)`] : [];" — when num is falsy the refusal is skipped and grounderErrors still runs with assignees: [], so the grounder-is-not-an-assignee test passes on an empty list; cannot see whether outcomeErrors already refuses a null selfTask, but this new fail-closed arm should also fire when num is null.
+
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "listBlocks(def, root, l.id); // outside the try: a missing file or section throws and stops the page (task-483 item 4)" — with the characters column dropped this bare call is the only shrink guard, and the diff does not prove listBlocks throws for a missing section rather than returning fewer blocks ("cannot see" that function), so a section removed from a named document could leave page --check green; add a test that removing one named section makes page --check fail.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  221079ms (221.1s)
+📊 Tokens — total: 67010, input: 32813, output: 34197, reasoning: 33686
