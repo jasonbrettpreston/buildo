@@ -4,10 +4,11 @@ title: >-
   TOOLS.LATER Two lane tooling gaps found 2026-11-30: the brief's review diff
   misses generated files the close check counts; phone-only commits run neither
   the phone tests nor the web-side locks that read phone files
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T00:00:00Z'
+updated_date: '2026-12-02T00:02:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -18,6 +19,12 @@ references:
   - docs/reports/reviews/task-483/seat-integration-1.md
   - docs/reports/reviews/task-483/seat-regression-1.md
   - docs/reports/reviews/task-483/seat-reality-check-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
+  - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
 type: fix
 ordinal: 177210
 ---
@@ -321,4 +328,6 @@ reality-check#7 MED folded a fixed 5-14 s step
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01 operator ruling RR-0672 (verbatim: "1 yes as long as these dont circumvent the interntion of the rules") and RR-0671 ("Move it to right after task 488"): this card runs right after task-488 and gains eight measured improvements (measurement: ~/Buildo-scratch/lanes-20261201/PROCESS-MEASUREMENT-20261201.md). (1) a station pass carries over when only records files changed since the passed commit [needs a ruling when planned]; (2) every later review round, plan and output, is given the earlier rejected findings with the grounder's evidence (scripts/lib/review-template.js CONTEXT_SECTIONS; scripts/analysis/backlog-brief.mjs Prior reviews); (3) a later round reviews only what changed since the last round [needs a ruling when planned]; (4) a plan-time preflight: from the Files line, print the generated files that will move and what the gates will require (trailers, preregs, panel, loop and ledger records, commit order, which ids a message may name); (5) a resolver for the card-file conflict on board merges and one owner per card file after launch; (6) the grounder file checked for citation format and a leading severity word when written, and a dry-run mode on check-lane-close; the card's own file out of the review binding; (7) the scheduled board commit (scripts/board/board-commit.zsh) pauses during a fold; (8) BOARD-STATUS built from the working board. Condition from the operator: the plan states, for each item, which rule's intention it keeps and how; none may circumvent a rule. Also carried from 2026-12-01: the plan's Files list kept in two places; the decision-record requirement; whether the citation gate may accept a commit naming a row it adds itself (an operator question).
+
+2026-12-02 taken on the board at lane launch (lane mctool483, worktree /Users/brettpreston_macmini/Buildo-wt-mctool483, branch wf2/mctool483), RR-0240
 <!-- SECTION:NOTES:END -->
