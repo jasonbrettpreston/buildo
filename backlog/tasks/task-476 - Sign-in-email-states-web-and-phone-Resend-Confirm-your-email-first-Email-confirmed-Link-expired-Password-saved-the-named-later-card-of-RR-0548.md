@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-02T17:11:00Z'
+updated_date: '2026-12-02T17:13:00Z'
 labels:
   - McWeb
   - McApp
@@ -571,3 +571,9 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; o
 
 2026-12-02 round 1 fix (lane mcauth476, session 6; grounder Hazel-Rule-N2, out-code-review-p3#1 CONFIRMED, FIX-LIST.md): LoginForm.tsx handleResend clears resendSent on a non-sent answer and in its catch (line-neutral: the one-line else and catch forms), so a failed resend after a good send shows the generic line and no spam line (acceptance criterion 2). Tests: LoginForm.ui.test.tsx gains two cases (Log in banner; Check your email after the sign-up send), red first on the old code. The seven other confirmed findings are wontfix by the grounder's outcomes. The MF-105 status line is moved by the orchestrator at the fold.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 7 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcauth476/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcauth476/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
