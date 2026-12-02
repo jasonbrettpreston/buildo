@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T01:29:00Z'
+updated_date: '2026-12-02T01:32:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -539,4 +539,6 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-02 taken on the board at lane launch (lane mcapp481, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp481, branch wf2/mcapp481), RR-0240
 
 2026-12-02 A0a (lane mcapp481): prereg-MF-109-1.json committed alone with this task file (RR-0666, loop-task-file.mjs). Round 230 claimed by mkdir in ~/Buildo-scratch/ids/round-230 (owner file names task-481); round-229 was claimed by task-487 (lane mcreport487) minutes before (N6, F14). rules[] holds the eight RULED rows FE-05, FE-18, FE-31, FE-35, FE-36, FE-41, FE-54, FE-61; the owed register rows are named in words only. increment "1-2". Totals copied from prereg-MF-102-1.json, the newest prereg on the branch.
+
+2026-12-02 A0b (lane mcapp481): the MF-109 row (RUNNING, FE rows owned: none), the Next free id line moved to MF-111 with a dated note (MF-105 to MF-108 held by unlanded lanes, MF-110 claimed for task-487), and the panel record docs/reports/panels/MF-109.json (plan ruled, output owed). OQ-8 outcome, RR-0667 item 8 (MORNING-DECISIONS.md:3418, operator, verbatim: "8. approved"): the lot-size block at scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json:39-45 stays as committed. A prereg is one commit (M-321, docs/specs/01-pipeline/69a_mcbylaw_register.md:465); an edit would be an oracle-path change that needs a McBylaws loop record (scripts/analysis/mcbylaws-loop/loop-oracle.mjs:132-139); nothing reads expected_other_moves. The same dated note is on Q row MF-102. Carried item p3#5 (MD:3411): the title at mobile/__tests__/semiAnswersStore.test.ts:72 reads as per-key filtering while the case pins all-or-nothing; retitled in A5.
 <!-- SECTION:NOTES:END -->
