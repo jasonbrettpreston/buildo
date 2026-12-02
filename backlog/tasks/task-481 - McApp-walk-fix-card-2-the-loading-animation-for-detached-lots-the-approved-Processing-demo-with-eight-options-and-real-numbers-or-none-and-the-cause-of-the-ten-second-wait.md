@@ -13,6 +13,12 @@ labels:
 milestone: m-2
 dependencies:
   - TASK-480
+references:
+  - docs/reports/reviews/task-481/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-481/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-481/seat-integration-1.md
+  - docs/reports/reviews/task-481/seat-reality-check-1.md
+  - docs/reports/reviews/task-481/seat-regression-1.md
 type: build
 ordinal: 175210
 ---
@@ -482,6 +488,19 @@ Files: .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expect
 1. Should the animation show the report's own option names, read from the report? Your RR-0667 item 5 was "no", but that item bundled the names with "Not yet evaluated", which RR-0669 A has since settled. Recommendation: yes, so there is one source for the names (fe.41, RR-0674).
 2. May the counter read this lot's real number from the report text only to know where to roll, so it can "rool back down" (RR-0580)? It always rests on the report's own text. Recommendation: yes.
 3. Do you want one look at the playing mock before the phone wiring starts (L6, RR-0515)? Recommendation: yes, as a look, not a GO.
+
+Plan review round 1: 46 folded, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/reviews/task-481/GROUNDER-PLAN.md; triage docs/reports/reviews/task-481/TRIAGE-PLAN.md
+plan-compliance-mobile-98#3 MED folded no walk is scheduled
+plan-compliance-plan-protocol#6 MED folded the operator does no
+plan-error-paths#4 MED folded If the next walk's l
+plan-ux#6 MED folded is consistent with a
+integration#1 MED folded the owner answers y
+integration#2 MED folded files carry no undoc
+reality-check#1 HIGH folded cannot see any wait
+reality-check#2 MED folded held with the stops
+regression#1 MED folded its comment never co
+regression#3 MED folded needsSemiQuestion an
+regression#4 MED folded the phone constants
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
