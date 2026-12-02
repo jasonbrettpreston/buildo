@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport487'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:31:00Z'
+updated_date: '2026-12-02T01:35:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -390,4 +390,6 @@ DATED NOTE 2026-12-02 on the word "Ruled" in the Description (F5): the fifth rea
 DATED NOTE 2026-12-02 on Joins (RR-0667, MD:3418, "DEFAULTS APPROVED", which approves PLAN-487 Q9 "no, they stay their own engine card"): the Joins line now reads: task-218 and task-219 join (the card rows fold into 219); draft-12 joins (it is migration 338); task-124 joins for the neighbours words only. task-188, task-189 and task-263 do not join: 188 and 189 stay their own engine card (the build-bigger field shows Not yet available), and 263 (the CoA cost line) stays WAITS in m-13. The notes on those other cards and the archiving of draft-12 are the orchestrator's board records (launch note N7), not this lane's.
 
 A1 (2026-12-02): prereg-MF-110-1.json written (round 229, claimed in ~/Buildo-scratch/ids/round-229; increment "1"; rules FE-05, FE-06, FE-18, FE-31, FE-34, FE-41, FE-42; totals copied from prereg-MF-102-1.json, round 220, the newest prereg on this tip). Committed alone with this card's own task file.
+
+A2a (2026-12-02): selectNeighbours (src/lib/report-projection/neighbours.ts) with tests (a) to (d), (f) to (h), (j), (k), the property test and the F15 superset test; rules passed as data (F6, F7, F8, F13, F16). Red proven by a refused commit of the tests alone against a stub module; green by the landed commit.
 <!-- SECTION:NOTES:END -->
