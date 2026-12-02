@@ -21,3 +21,6 @@ Grounder Birch-Rule-V3 (grounder-r1/GROUNDER.md): out-code-review-p1#1 CONFIRMED
 - 8158e667f test(08_agents): the test-only fix. The page canary's comment-out mutation now comments out the page --check line itself (/^([ \t]*)(node scripts\/analysis\/rule-lists\.mjs page --check)/m, '$1# $2'). rule-lists.json is unchanged, so the NO ROUND 2 form applies. Hook related run: rule-lists-table.logic.test.ts 37 passed (fix-r1.out).
 - Records: GROUNDER.md is copied unchanged and TRIAGE.md is written (out-code-review-p1#1 fixed:8158e667f). check-lane-close.mjs --outcomes reports clean: checked 1 ids.
 - Round line on the Final Summary: Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+
+## Session 3 (close)
+The board commit f225f3c4a (the fold of 5e084e5db onto fb05aa1ef, task-476's fold) was merged into the lane as a fast-forward, so HEAD is f225f3c4a. git diff f225f3c4a -- scripts/analysis/rule-lists.json prints nothing. The closing commit holds records only: the task moves to BUILT, the Final Summary is completed, red.out and green.out are copied here, and REPORT.md is updated.

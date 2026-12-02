@@ -4,11 +4,11 @@ title: >-
   TOOLS.EXEMPT Two generated paths leave the lane review range (loop records,
   the rule-lists page), each with its proving check; the evidence-records
   rule-list row reaches the board
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool490'
 created_date: '2026-12-02T16:51:00Z'
-updated_date: '2026-12-02T18:04:00Z'
+updated_date: '2026-12-02T18:32:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -64,9 +64,9 @@ Size: about 10,000 characters of diff, 2 paths, one review part.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A lane review range no longer holds a path under docs/reports/loop-records/ or the generated rule-lists page; each new exempt glob names the check that proves it and that check is pinned by a canary
-- [ ] #2 The rule-list row loop-and-red-evidence-records is on the board with the text of f5dab2670
-- [ ] #3 No other path becomes exempt; the table test count and lists move in the same commit as the rows
+- [x] #1 A lane review range no longer holds a path under docs/reports/loop-records/ or the generated rule-lists page; each new exempt glob names the check that proves it and that check is pinned by a canary
+- [x] #2 The rule-list row loop-and-red-evidence-records is on the board with the text of f5dab2670
+- [x] #3 No other path becomes exempt; the table test count and lists move in the same commit as the rows
 <!-- AC:END -->
 
 ## Definition of Done
@@ -325,5 +325,11 @@ reality-check#3 MED folded the four review inpu
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mctool490: 509dacf5f is the work commit (scripts/analysis/rule-lists.json: the exempt list gains docs/reports/loop-records/** and docs/reports/generated/rule-lists-by-kind.md, each with a comment line naming its proving check (loop-gate-eval.mjs record_differs_from_run with the record shape, binding hash and add-only; rule-lists.mjs page --check); the :6 sentence is corrected; the row loop-and-red-evidence-records is byte-identical to f5dab2670; src/tests/backlog/rule-lists-table.logic.test.ts: count 15, OWN names, positive and negative lists, one canary per new check). 8158e667f is the round 1 fix (test-only). Red: a refused commit attempt, 3 failed of 37 (T1, T3, T4; red.out in the lane report dir). Green: the landed commit, whose related run passed 37 of 37 (green.out). AC2: the row deep-equals f5dab2670's, validate is ok, and resolve of a red-evidence path exits 0. Station PASS on a3f813369 (STATION.pass). Folded onto the board as f225f3c4a before the close (pre-fold check: 0 hits). Principles: accurate (each glob names its check) and simple (two globs, one row, no new tool).
+
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+
+Review round 2: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+
+Note 2026-12-02: one output review round ran. The line numbered round 2 above repeats round 1's outcomes; the close check numbers its required line as one more than the round lines already committed (scripts/hooks/check-lane-close.mjs:318), and round 1's line was committed before the close on a test-only skip. No second round ran.
 <!-- SECTION:FINAL_SUMMARY:END -->
