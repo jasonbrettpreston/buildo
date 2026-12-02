@@ -1,21 +1,27 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.357Z file_sha256=02461b937970c926a8cf49e786d2e41d76b669e4bdf6efb3dd12559d2a966624 prompt_sha256=8a935e72fac5dac7b42051036dd0aa66bb67b21bc04e4daa4486144243814031
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.977Z file_sha256=f0d8540709824d0f3c260bcaf657062090c5bf2028d0e90b07822a7673a52320 prompt_sha256=1d46eb6ed667fba52f2676d05b260623eb5587fc2b6c25a34ea4c98b4b815ea4
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/components/report/ReportPage.tsx:26 "<input hidden readOnly name="favourite" value={on ? '' : s.id} />" — the clear press posts favourite="" but the route body is "favourite: z.string().min(1).max(OPTION_ID_MAX).nullable()" (src/app/api/parcels/tracked/types.ts:20), so "" is a 400, not a clear, and nothing in the diff translates it — coerce '' to null in the schema (z.preprocess) or post a sentinel, so a host action that forwards the FormData verbatim cannot silently 400 the clear.
+BUG severity=MED — src/components/report/ReportPage.tsx "value={on ? '' : s.id}" and src/app/api/parcels/tracked/types.ts "favourite: z.string().min(1).max(OPTION_ID_MAX).nullable()" — a clear press on the web heart forwards favourite="" which the strict body rejects (min 1, then INVALID_400), so the action the mount passes must translate "" to null and nothing says so — make the contract explicit: have the host action map "" to null (or omit the field), or let the body accept "" as null server side, and note it in the ReportHeart doc comment.
 
-DEFER severity=LOW — src/app/api/parcels/tracked/types.ts:40 ".refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })" — with favourite optional, a lot carrying an optionId and no maxBuild and no favourite field now fails to parse, which contradicts the header's "optional in the type, so a lot without it still parses" — make favourite required in the schema or correct the comment.
+DEFER severity=LOW — src/app/api/parcels/tracked/route.ts "return internalError(cause, { route: 'PATCH /api/parcels/tracked' });" — the catch cannot reach g (it is declared inside the try), so on a 500 the route writes no logInfo with verb/outcome/duration_ms, unlike the 200, 400, 404 paths, against the file header "one logInfo per call" — hoist a done reference declared before the try, or log the outcome+elapsed in the catch.
 
-DEFER severity=LOW — src/lib/parcels/tracked.ts:243 "if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);" — an out-of-list option here surfaces as a 500 INTERNAL_ERROR while the route answers 400 INVALID_OPTION; the two guards share FAVOURITE_OPTIONS today so it is unreachable, but drift turns a client fault into a 500 — return a typed 'bad_option' and map it to 400 instead of throwing.
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts "if (x.kind === 'option' && cloneOf(id)) out.push(clone(cloneOf(id)!));" — when a clone takes an option's place, own(id) is never called, so any illustrative fill registered for that same id with from undefined is neither applied nor marked used, silently dropping values or tripping the used-key assertion — apply/consume the own fills before cloning, or assert that no id carries both an own entry and a from entry.
 
-DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:99 "if (x.kind === 'option' && cloneOf(id)) out.push(clone(cloneOf(id)!));" — cloneOf is scanned twice and the second result is coerced with "!", so the guard and the use can diverge if the finder ever changes (a clone whose id equals a page section that was dropped is also silently skipped at "!byId.has(o.id)") — bind it once, const c = cloneOf(id); if (x.kind === 'option' && c) out.push(clone(c));
+DEFER severity=NIT — scripts/surfaces/report-page-capture.ts "const cloneOf = (id: string): (typeof options)[number] | undefined => options.find((o) => o.id === id && o.from !== undefined);" — the same find runs twice per option and the second call needs "cloneOf(id)!" to satisfy TS — bind it once, "const c = cloneOf(id); if (x.kind === 'option' && c) out.push(clone(c));", which removes the non-null assertion.
 
-DEFER severity=LOW — src/components/surfaces/web/sampleScene.ts:57 "address: (sec('address')?.parts ?? []).filter((p) => p.role === 'address').map((p) => p.text).join('')," — cannot see PagePart.text; if a part can carry no text (a pending part), join('') emits the literal "undefined" into the cover, which the replaced textOf helper guarded against — map with "(p) => p.text ?? ''".
+DEFER severity=NIT — src/components/report/ReportPage.tsx "<>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>" — the Fragment wraps a single child and the key is the array index — render "<T key={p.brief} p={p} />" (jsx-no-useless-fragment) and key on the part's brief.
 
-DEFER severity=LOW — src/components/report/ReportPage.tsx:44 "const ofRow = (label: PagePart) => (v: PagePart): boolean => v.brief === label.brief || v.brief.startsWith(`${label.brief}.`);" — this dereferences v.brief as a string on every lot_facts value part; cannot see PagePart, if brief is optional on any part this throws during render of the report page — require brief on PagePart or guard with typeof v.brief === 'string'.
+REJECT — src/components/report/ReportPage.tsx "panelId?: string | undefined" — widening the optional prop to include undefined looks redundant against the old "panelId?: string" — it is required under exactOptionalPropertyTypes by the new call sites that pass the ternary result explicitly, and Tile already treats panelId as absent for the unit tile.
+
+REJECT — src/app/api/parcels/tracked/types.ts ".refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })" — loosening the old both-or-neither rule looks like it lets any row ship an optionId with no size — the following refine closes it ("l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite"), so only the caller's favourite may carry an id with no size, and optionId null with maxBuild set is still refused.
+
+DEFER severity=LOW — src/app/api/parcels/tracked/types.ts "favourite: z.string().min(1).nullable().optional()," — the comment it ships with says "the server always sends it", but an optional key means the strict parse cannot enforce that guarantee, and a no-size option row that ever arrives without the key fails refine 2 as a 500 rather than displaying — make the key required and nullable (additive-only client, shipped with the server), or default it to null before the refines.
 
 VERDICT: PASS on code correctness
 
+Top 3 defects (if FAIL): none, verdict is PASS; the MED above (the web heart's clear value against the min(1) body) should be settled before the MB-44 web mount is wired.
+
 ---
-⏱  308976ms (309.0s)
-📊 Tokens — total: 73497, input: 38483, output: 35014, reasoning: 34261
+⏱  192872ms (192.9s)
+📊 Tokens — total: 70876, input: 37888, output: 32988, reasoning: 32029

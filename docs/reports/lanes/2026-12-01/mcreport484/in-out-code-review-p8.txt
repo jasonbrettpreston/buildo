@@ -1,14 +1,180 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9a2869597a7a1c03c03ad16d834818ae6252309809a7c3cbd0d8ae3de9c2a14b part 1 of 1 chunk 8 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/report-footer-date.logic.test.ts","src/tests/surfaces/report-golden-parity.logic.test.ts","src/tests/surfaces/report-honest-k2.logic.test.ts","src/tests/surfaces/report-honest-k2b.logic.test.ts","src/tests/surfaces/report-mobile.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-shell-fields.logic.test.ts","src/tests/surfaces/site-footer.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3bb8880b36e38c38c6e699e2c08cbe77b455fc51007394de52033d927409fd74 part 1 of 1 chunk 8 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/report-schema.logic.test.ts","src/tests/surfaces/engine-inputs-bind.logic.test.ts","src/tests/surfaces/report-binding.logic.test.ts","src/tests/surfaces/report-favourite.logic.test.ts","src/tests/surfaces/report-footer-date.logic.test.ts","src/tests/surfaces/report-golden-parity.logic.test.ts","src/tests/surfaces/report-honest-k2.logic.test.ts","src/tests/surfaces/report-honest-k2b.logic.test.ts","src/tests/surfaces/report-mobile.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-shell-fields.logic.test.ts","src/tests/surfaces/site-footer.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index b3ca589c57dfaac3b97826e95f149c396230e7a1..6d7ed24a34205aaf54558fd0922bead773a712e9 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -188,9 +188,34 @@ describe('Q-7 scope', () => {
+     const inp = fresh();
+     expect(JSON.stringify(inp.decl)).not.toContain('pending:');
+     // K2 (operator 2026-11-13): heritage, ravine and corner now have their parcels column and whitelist entry; the other Q-7 rows stay left out
+-    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area']);
++    // Dated 2026-12-01 (task-484 commit 2, MF-106; RR-0646 "the report should be a schema and match to the existing database fields"): frontage,
++    // depth and the zone string join the bound lot facts (whitelist entry plus parcels column). Prior list: the three K2 facts only.
++    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.zone_label parcels:zoning_zn_string']);
+     expect(field(inp, 'parcel.areas.lot_size_sqm').source).toBe('parcels:lot_size_sqm');
+   });
++  it('task-484 commit 2: the address parts and the three lot facts are declared live, typed, and on the S-001 whitelist (RS-2, RS-3 pass)', () => {
++    const inp = fresh();
++    const got = ['parcel.address.address_number', 'parcel.address.linear_name_full', 'parcel.lot.frontage_m', 'parcel.lot.depth_m', 'parcel.lot.zone_label'].map((p) => {
++      const f = field(inp, p);
++      return `${p} ${f.source} ${f.type}${f.unit ? ` ${f.unit}` : ''} ${f.status}`;
++    });
++    expect(got).toEqual([
++      'parcel.address.address_number parcels:address_number text live',
++      'parcel.address.linear_name_full parcels:linear_name_full text live',
++      'parcel.lot.frontage_m parcels:frontage_m number m live',
++      'parcel.lot.depth_m parcels:depth_m number m live',
++      'parcel.lot.zone_label parcels:zoning_zn_string text live',
++    ]);
++    expect([gate(inp, 'RS-2').state, gate(inp, 'RS-3').state]).toEqual(['PASS', 'PASS']);
++  });
++  it('RED: a parcels-bound field off the S-001 whitelist FAILs RS-2, and a column not in the migrations FAILs RS-3', () => {
++    const inp = fresh();
++    inp.consumer.whitelist = inp.consumer.whitelist.filter((p: string) => p !== 'parcel.lot.frontage_m');
++    expect(gate(inp, 'RS-2').failing.join('\n')).toContain('parcel.lot.frontage_m: not in the S-001 field_whitelist');
++    const inp2 = fresh();
++    field(inp2, 'parcel.lot.depth_m').source = 'parcels:depth_mm';
++    expect(gate(inp2, 'RS-3').failing.join('\n')).toContain('parcels.depth_mm is not a migration column');
++  });
+   it('FAILs a pending form once more (the same form the Q-7 rows used)', () => {
+     const inp = fresh();
+     field(inp, 'parcel.areas.lot_size_sqm').source = 'pending:spec100_amendment:Q-7';
+diff --git a/src/tests/surfaces/engine-inputs-bind.logic.test.ts b/src/tests/surfaces/engine-inputs-bind.logic.test.ts
+index 9991060418a3033b7732dbc8364425d8684ccdb1..88883d2c6d9839380e233c1298ff0634e88e09c8 100644
+--- a/src/tests/surfaces/engine-inputs-bind.logic.test.ts
++++ b/src/tests/surfaces/engine-inputs-bind.logic.test.ts
+@@ -16,7 +16,9 @@ import { NOT_IN_ENGINE_POPULATION, pageBindings } from '@/lib/report-projection/
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- fixture JSON
+ const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(process.cwd(), rel), 'utf8'));
+ /** The lot facts the page may read from `parcels` (the ruled report-page bindings today). Adding a column here is a reviewed change. */
+-const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot'];
++// task-484 (MF-106; RR-0646, RR-0661 Q7): + the address number and street, frontage, depth and the zone string of the report shell (reviewed: each is a
++// stored parcels column, none an engine value).
++const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot', 'address_number', 'linear_name_full', 'frontage_m', 'depth_m', 'zoning_zn_string'];
+ const LEGACY = /^(max_buildable_|opt_|max_build_|coa_fsi|parcel_cost_menu|cost_|envelope_|imagery_)/;
+ 
+ describe('MB-94 (c) the report binds no legacy engine value (FE-39, M-367)', () => {
+diff --git a/src/tests/surfaces/report-binding.logic.test.ts b/src/tests/surfaces/report-binding.logic.test.ts
+index 4a8a1266e3078890c5cbb2e6f08cb50d1e7d4959..8883014853295b57ae88ec6b4d0d99eda3fb7f50 100644
+--- a/src/tests/surfaces/report-binding.logic.test.ts
++++ b/src/tests/surfaces/report-binding.logic.test.ts
+@@ -45,10 +45,12 @@ const SEED_SIDE = [
+ ];
+ 
+ describe('FE-18 / Rule 20: the closed binding set (binding-sources.json)', () => {
+-  it('names exactly the seven sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract (FE-18, FE-21, FE-23, FE-27, FE-32)', () => {
++  // task-484 (MF-106, the footer date commit, dated 2026-12-01; RR-0661 Q2, RR-0664; register row FE-64): bylaw_resolution_lots joins (the footer's Data as of
++  // date); prior pin: the seven sources below without it.
++  it('names exactly the eight sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
+     const bs = readJson(BINDING);
+     // MF-37 (FE-32): contract joins the set; RS-1 refuses it for REPORT fields (contract-binding.logic.test.ts).
+-    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'catalogue', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
++    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
+   });
+   it('the committed declaration binds every field and card to a source in the set, and RS-1 is green', () => {
+     expect(RS.importError).toBeUndefined();
+diff --git a/src/tests/surfaces/report-favourite.logic.test.ts b/src/tests/surfaces/report-favourite.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..914929c7fbd84ee47197b50268da841f1499dc1e
+--- /dev/null
++++ b/src/tests/surfaces/report-favourite.logic.test.ts
+@@ -0,0 +1,86 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the favourite heart row: drawn from host state only, never from the shared
++//            page response; a saved lot only; the Track this lot pattern), docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.7 report sub-note,
++//            docs/specs/03-mobile/90_mobile_engineering_protocol.md §7 and §14 dated notes (RR-0662), docs/specs/03-mobile/99_mobile_state_architecture.md
++//            parcel-tracked row dated note (favourite; cache write on 200).
++//
++// MF-106 (task-484 commit 5; RR-0641, RR-0652, RR-0661 A1, RR-0662) · the lock of the heart row. The heart on each option frame is drawn from HOST state (the
++// caller's own Tracked Lots list) and never from the page: (a) the shared page table, the page schema and the stored read name no favourite and no user key;
++// (b) the web page draws no heart without the host prop, and one per option section with it (top right of the frame, not inside the picture), its name the
++// same page texts as the phone; (c) the phone binding draws a heart only when the host passes the heart state, and its press is the closed `heart` action
++// carrying the option id; (d) the phone press is the Track pattern: it waits for the server (busy), one press at a time (a ref cleared in a finally),
++// the cache is written on 200 and then invalidated with the logged line; no offline queue. No DB, no network.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { pageViewOf, type PageView } from '../../lib/surfaces/report/core';
++import { reportCtx } from '../../lib/surfaces/report/data';
++import { ReportPage } from '../../components/report/ReportPage';
++import { pickFooterText } from '../../components/surfaces/web/footerNode';
++import { SEARCH_CONTENT as FOOTER_SOURCE } from '../../lib/surfaces/maxbld-web';
++import { PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
++const ROOT = process.cwd();
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++const USER_KEY = /favourite|favorite|user_id|user_tracked_lots|\buid\b/i;
++const CONTENT = JSON.parse(read('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json')) as Record<string, string>;
++const FOOTER = pickFooterText(FOOTER_SOURCE);
++const view = (target: string): PageView => pageViewOf(JSON.parse(read(path.join(PAGE_GOLDEN_DIR, `v21.${target}.json`))).rendered_tree, { target }, reportCtx) as PageView;
++const optionIds = (v: PageView): string[] => (v.sections as Json[]).filter((s) => s.kind === 'option').map((s) => s.id as string);
++
++describe('MF-106 the heart row lock (task-484 commit 5)', () => {
++  it('(a) the shared page carries no user key: the page table, its schema, the report schema and the stored read name no favourite', () => {
++    for (const f of ['scripts/surfaces/_schema/report-page.json', 'scripts/surfaces/_schema/report-page.schema.json', 'docs/reference/maxbld-report-v2.schema.json', 'src/lib/report-projection/read-stored.ts']) {
++      expect([f, USER_KEY.test(read(f))]).toEqual([f, false]);
++    }
++    const v = view('web');
++    expect(USER_KEY.test(JSON.stringify(v))).toBe(false);
++  });
++
++  it('(b) web: no host prop draws no heart; with it, one per option section, outside the picture, named from the phone page texts', () => {
++    const v = view('web');
++    const ids = optionIds(v);
++    expect(ids.length).toBe(8);
++    const none = renderToStaticMarkup(createElement(ReportPage, { view: v, footer: FOOTER }));
++    expect(none.includes('data-heart')).toBe(false);
++    const html = renderToStaticMarkup(createElement(ReportPage, {
++      view: v, footer: FOOTER,
++      heart: { favourite: 'o2', action: () => undefined, mark: CONTENT['heart.mark'] as string, marked: CONTENT['heart.marked'] as string },
++    }));
++    const hearts = [...html.matchAll(/data-heart="([a-z0-9_]+)"/g)].map((m) => m[1]);
++    expect(hearts).toEqual(ids);
++    expect(html).toContain('aria-pressed="true"');
++    expect((html.match(/aria-pressed="true"/g) ?? []).length).toBe(1);
++    expect(html).toContain(`aria-label="${(CONTENT['heart.marked'] as string).replace('{label}', 'Option 2')}"`);
++    expect(html).toContain(`aria-label="${(CONTENT['heart.mark'] as string).replace('{label}', 'Option 1')}"`);
++    const pictures = [...html.matchAll(/<div data-picture[^]*?<\/div><\/div>/g)].map((m) => m[0]);
++    expect(pictures.length).toBeGreaterThan(0); // task-484 round 1 fix (out-code-review-p7#6, dated 2026-12-01): the loop below is never vacuous
++    for (const p of pictures) expect(p.includes('data-heart')).toBe(false);
++  });
++
++  it('(c) phone binding: the heart is drawn only from the host argument and its press is the closed heart action with the option id', () => {
++    const src = read('mobile/src/components/surfaces/ReportBinding.tsx');
++    expect(src).toMatch(/export function reportProps\(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState \| null = null\)/);
++    expect(src).toMatch(/onPress: heart\.busy \? null : \{ action: 'heart', option: id \}/);
++    expect(src.includes('favourite_scenario_key')).toBe(false);
++    for (const k of ['heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']) expect([k, typeof CONTENT[k]]).toEqual([k, 'string']);
++    expect(CONTENT['heart.mark']).toContain('{label}');
++    expect(CONTENT['heart.marked']).toContain('{label}');
++    const r = read('mobile/src/components/surfaces/SurfaceRenderer.tsx');
++    expect(r).toMatch(/case 'heart':\n\s+return \(\) => act\.heart\?\.\(String\(a\.option\)\);/);
++  });
++
++  it('(d) phone press: waits for the server, one at a time (ref cleared in finally), cache written on 200 then the logged invalidate; no offline queue', () => {
++    const hook = read('mobile/src/hooks/useTrackedLots.ts');
++    expect(hook).toMatch(/method: 'PATCH'/);
++    expect(hook).toMatch(/\.finally\(\(\) => \{ pressing\.current = false;/);
++    expect(hook).toMatch(/successNotification\(\)/);
++    expect(hook).toMatch(/errorNotification\(\)/);
++    expect(hook.indexOf('setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(')).toBeLessThan(hook.lastIndexOf('void refresh();'));
++    expect(/offline|mutationQueue|persistMutation/i.test(hook.slice(hook.indexOf('export function useHeart')))).toBe(false);
++    const screen = read('mobile/app/(app)/parcel-tool/[parcelId].tsx');
++    expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);
++  });
++});
 diff --git a/src/tests/surfaces/report-footer-date.logic.test.ts b/src/tests/surfaces/report-footer-date.logic.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..2a9de96a3c209f1df1f5dc029047bdd829e83f90
+index 0000000000000000000000000000000000000000..917c529b0267c84f01055c87f18a55effa04afc4
 --- /dev/null
 +++ b/src/tests/surfaces/report-footer-date.logic.test.ts
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,108 @@
 +// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the footer data date row: the report footer's "Data as of" reads the lot's by-law
 +//            results date, bylaw_resolution_lots.resolved_at, through one new source kind of the closed binding set), FE-18 and FE-27 (the closed binding
 +//            set; a parcels column), FE-05 (the server formats every shown value), FE-34 (the page contract).
@@ -20,6 +186,8 @@ index 0000000000000000000000000000000000000000..2a9de96a3c209f1df1f5dc029047bdd8
 +// (c) the page table's footer G2 part is a value bound to that field with the data_date rule (no longer pending), and the words are a page text;
 +// (d) the producer formats the stored date to "Data as of <date>" (the en-CA date in Toronto, the loading screen's "By-law results dated" form) and sends
 +//     no value for a lot with no by-law results row (the page then shows the ruled dash), never a sample date;
++//     dated note 2026-12-01 (task-484 round 1 fix, grounder G8-2; prior text kept above): the date reads the report's own D Mon YYYY form, "30 Nov 2026",
++//     as the approved report B.html line 962 draws it ("Data as of 11 Nov 2026"), through formatDateDmyFixed (lot-size-entry.ts), still the Toronto day;
 +// (e) the stored read takes the date from the lot's own bylaw_resolution_lots row (keyed by parcels.id) inside the one static parcels statement.
 +// No DB, no network.
 +import { describe, expect, it } from 'vitest';
@@ -29,6 +197,7 @@ index 0000000000000000000000000000000000000000..2a9de96a3c209f1df1f5dc029047bdd8
 +import { pageBindings, projectStoredPage, type LotStamp } from '@/lib/report-projection/project';
 +import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 +import { formatDataDate } from '@/lib/report-projection/format';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 +
 +type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON and an untyped .mjs module under test
 +const ROOT = process.cwd();
@@ -88,12 +257,15 @@ index 0000000000000000000000000000000000000000..2a9de96a3c209f1df1f5dc029047bdd8
 +});
 +
 +describe('(d) the producer formats the stored date; no row, no value', () => {
-+  it('a stored timestamp shows as "Data as of" and the Toronto date (en-CA)', () => {
++  it('a stored timestamp shows as "Data as of" and the Toronto date in the report form D Mon YYYY', () => {
 +    const { response } = projectStoredPage({ lot: lot(new Date('2026-11-30T15:00:00Z')), stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS });
-+    expect(response.values[footerKey()]).toBe('Data as of 2026-11-30');
++    expect(response.values[footerKey()]).toBe('Data as of 30 Nov 2026');
 +  });
-+  it('the Toronto day, not the UTC day (a late-evening Toronto write)', () => {
-+    expect(formatDataDate('2026-12-01T03:30:00Z')).toBe('2026-11-30');
++  it('the Toronto day, not the UTC day, on both sides of Toronto midnight (UTC-5 in winter)', () => {
++    expect(formatDataDate('2026-12-01T03:30:00Z', formatDateDmyFixed)).toBe('30 Nov 2026'); // 22:30 on 30 Nov in Toronto
++    expect(formatDataDate('2026-12-01T04:59:00Z', formatDateDmyFixed)).toBe('30 Nov 2026'); // 23:59 on 30 Nov in Toronto
++    expect(formatDataDate('2026-12-01T05:00:00Z', formatDateDmyFixed)).toBe('1 Dec 2026'); // 00:00 on 1 Dec in Toronto
++    expect(formatDataDate(new Date('2026-09-05T03:59:00Z'), formatDateDmyFixed)).toBe('4 Sep 2026'); // UTC-4 in summer; Sep, not Sept
 +  });
 +  it('a lot with no by-law results row (null), or a value that is not a date, sends no value', () => {
 +    for (const v of [null, undefined, 'not a date', 42]) {
@@ -141,27 +313,31 @@ index 780b5e3fb1a0141b2a1df5429012e7a07ba10ed4..4d7cf4d4397d5b728ee7a7f081656319
        expect(why.content, `${o.id} size.panel.why is content, not pending`).toBe('panel.settings_note');
      }
 diff --git a/src/tests/surfaces/report-honest-k2b.logic.test.ts b/src/tests/surfaces/report-honest-k2b.logic.test.ts
-index b2cce64942e531b400bc25215736809b0fddbeb9..ccc62a367b03c34fecd5e786d128728dca1f7d43 100644
+index b2cce64942e531b400bc25215736809b0fddbeb9..8d1d5787e0f530940b1e0b71be1d520350465d92 100644
 --- a/src/tests/surfaces/report-honest-k2b.logic.test.ts
 +++ b/src/tests/surfaces/report-honest-k2b.logic.test.ts
-@@ -27,7 +27,7 @@ const permitted = (bt: string): StoredRow => row(bt, 'permitted', { status: 'per
+@@ -26,8 +26,8 @@ const run = (columns: Record<string, unknown>, rows: StoredRow[]) => projectStor
+ const permitted = (bt: string): StoredRow => row(bt, 'permitted', { status: 'permitted', value: null });
  
  describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
-   it('the text rules are closed: yes_no and confidence; booleans and words only', () => {
+-  it('the text rules are closed: yes_no and confidence; booleans and words only', () => {
 -    expect([...TEXT_RULES].sort()).toEqual(['confidence', 'yes_no']);
++  it('the text rules are closed: confidence, text and yes_no; booleans and words only', () => {
 +    expect([...TEXT_RULES].sort()).toEqual(['confidence', 'text', 'yes_no']); // task-484: + text (a stored string as stored: address, zone)
      expect(formatTextRule('yes_no', true)).toBe('Yes');
      expect(formatTextRule('yes_no', false)).toBe('No');
      expect(formatTextRule('yes_no', null)).toBeNull();
 diff --git a/src/tests/surfaces/report-mobile.logic.test.ts b/src/tests/surfaces/report-mobile.logic.test.ts
-index 4a478266f2552877e5a0721b424eff46f45d0ccb..506ac17f537258fd28fd63085c7a4226384406c2 100644
+index 4a478266f2552877e5a0721b424eff46f45d0ccb..b33693f89f60680ad68b3a0635e05af741ababed 100644
 --- a/src/tests/surfaces/report-mobile.logic.test.ts
 +++ b/src/tests/surfaces/report-mobile.logic.test.ts
-@@ -73,8 +73,9 @@ describe('MF-48 the mobile props goldens: the root half', () => {
+@@ -72,9 +72,10 @@ describe('MF-48 the mobile props goldens: the root half', () => {
+       expect([f, trees.flatMap(walkC).filter((c) => !B.mapping.mobile.REPORT.includes(c))]).toEqual([f, []]);
      }
    });
-   it('plan v1.1 F12: with every option hidden, buildPage still places the lot-size box and drops nothing else', () => {
+-  it('plan v1.1 F12: with every option hidden, buildPage still places the lot-size box and drops nothing else', () => {
 -    const r = { ...rj(`${PAGE_GOLDEN_DIR}/v21.mobile.json`).response_fixture, hidden: ['o1', 'o2', 'o3'] };
++  it('plan v1.1 F12: with options 1 to 4 hidden, buildPage still places the lot-size box and drops nothing else', () => {
 +    // task-484: o4 has a scenario and can be hidden; o5 to o8 carry none and are always drawn, so the lot-size box follows o5 and the summary stays.
 +    const r = { ...rj(`${PAGE_GOLDEN_DIR}/v21.mobile.json`).response_fixture, hidden: ['o1', 'o2', 'o3', 'o4'] };
      const ids = (buildPage(r, reportCtx).sections as Json[]).map((s) => s.id);
@@ -538,7 +714,7 @@ index 034896af9b4a5dcffafc411b63a44cdfe9fd987c..35a2d200d8a747dcf2794b3adfe838ad
      expect((text.match(/© MaxBLD/g) ?? []).length).toBe(1);
      expect(f.querySelector('footer')).toBeNull();
 diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
-index c18c7971fa26e044cd0c6def3f626f0ebde18c19..52fa25680a98fce543f841cbe7764f0d8d449f32 100644
+index c18c7971fa26e044cd0c6def3f626f0ebde18c19..7a7bcc7662067935efa56167ce2e1d51e4419f09 100644
 --- a/src/tests/surfaces/surface-conformance.logic.test.ts
 +++ b/src/tests/surfaces/surface-conformance.logic.test.ts
 @@ -15,6 +15,7 @@
@@ -549,9 +725,12 @@ index c18c7971fa26e044cd0c6def3f626f0ebde18c19..52fa25680a98fce543f841cbe7764f0d
  import { afterAll, describe, expect, it } from 'vitest';
  import { spawnSync } from 'node:child_process';
  import crypto from 'node:crypto';
-@@ -37,7 +38,12 @@ const POLICY: Json = rj(path.join(REPO, 'mcbylaws/protected-paths.json'));
+@@ -36,8 +37,15 @@ const POLICY: Json = rj(path.join(REPO, 'mcbylaws/protected-paths.json'));
+ // task-384 STD.REPORT-OWN part two (dated 2026-11-20): the three web report renderer files are listed web REPORT modules, so C-2b and C-8 judge them. The renderer is hand-built by
  // design (Spec 126 section 11b.1: REPORT keeps the landed renderer), so its STRUCTURAL findings are pinned here per file and per kind: exact counts in both directions (a new
  // finding turns it red; a fixed one turns it red until the pin is lowered), shrink-only. Display text has no pin: it must be 0. C-9 judges golden nodes, not files, and does not reach them.
++// Dated 2026-12-01 (task-484 round 1 fix, out-code-review-p8#2): a re-measure a plan names (task-484 fold 6) may raise a pin when the card itself adds
++// hand-built elements, with a dated comment per move giving the prior pin; otherwise shrink-only stands.
  export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8': number }>> = {
 -  'src/components/report/ReportPage.tsx': { 'C-2b': 92, 'C-8': 171 },
 +  // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6 "re-measure ... the ReportPage.tsx counts"): re-measured on the tree after commit 3 (265e79167, the
@@ -563,7 +742,7 @@ index c18c7971fa26e044cd0c6def3f626f0ebde18c19..52fa25680a98fce543f841cbe7764f0d
    'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
    'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
  };
-@@ -279,7 +285,7 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+@@ -279,7 +287,7 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
      // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): 3 web goldens (144 -> 147), the new content file and the Account page's four new keys (632 -> 650 strings); measured with the arms on the tree; prior pin 25 surfaces, 144 goldens, 632 strings.
      // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
      // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
@@ -572,7 +751,7 @@ index c18c7971fa26e044cd0c6def3f626f0ebde18c19..52fa25680a98fce543f841cbe7764f0d
    });
    it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
      const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
-@@ -530,7 +536,8 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
+@@ -530,7 +538,8 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
      // task-269 McApp card 3 (dated 2026-11-28): +2 CONTRACT descriptors (contract_parcels_tracked_add C-072 and contract_parcels_tracked_remove C-073, server commit 4b1482035, whose related run did not reach this test); found by the pre-commit related run of the phone commit, a pin the plan did not list (prior pin 174).
      // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): the descriptor walk measured 180 (card 3 176; the board 178).
      // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its SURFACE descriptor (180 -> 181).
@@ -582,7 +761,7 @@ index c18c7971fa26e044cd0c6def3f626f0ebde18c19..52fa25680a98fce543f841cbe7764f0d
      expect(all.filter((f) => v(rj(f)).length > 0)).toEqual([]);
      // MF-40 converted admin_placements; the non-generated FORM control is now binding_web_form (status new, no render.form).
      // Regression guardian LOW-1 (MF-40 OUTPUT panel): binding_web_form is a platform_shared promoted binding entry, not a pending user-facing surface;
-@@ -1055,6 +1062,8 @@ describe('C-12 the web report renderer files have a census owner and are judged
+@@ -1055,6 +1064,8 @@ describe('C-12 the web report renderer files have a census owner and are judged
  // declares each in config.logic_variables (the schema's existing field); the generator resolves the slice number from the row and refuses a mismatch or an out-of-range value.
  // task-454 SEARCHFIX.6 (same ruling and rule): the candidate cap and the recent-search count join them (eight keys), and the server's search limits are rows read
  // by readSearchSettings; the generator emits a 0 the schema allows (L4) and its --write removes a stray file (L8); every page setting says when the phone takes it (S2).

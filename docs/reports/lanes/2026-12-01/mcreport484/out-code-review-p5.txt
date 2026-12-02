@@ -1,21 +1,16 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.346Z file_sha256=89eaf635b69ee8fffac427ea8fd4f369f2ee1bd597140d6fda12f06c5acab970 prompt_sha256=a562aa08cfb1b5168fedb2885a93111e932f3e37c77deb9620e0bced8701cd16
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.971Z file_sha256=d4ec1e21440b96e29f433dd224f350e547d6db5c9e34d49e3307a81e86113adb prompt_sha256=f58fc0729da784f919eaec0de85f37df539e16852519118cf2918b679e789cd6
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/analysis/report-schema.mjs "if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref))" — a source that names `table: "parcels"` is dropped from table_columns by the new filter "...filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels')..." yet still takes this branch, so every member of that source fails RS-1 with a false "is not a parcels migration column", fix: map parcels into table_columns as well, or branch on `src.table === 'parcels' ? pcols : table_columns[src.table]`.
-
-DEFER severity=LOW — mobile/src/lib/trackedLots.ts "return { ...list, lots: list.lots.map((l) => (l.parcelId === parcelId ? { ...l, favourite } : l)) };" — clearing the heart on a no-size row (optionId set, maxBuild null, favourite = optionId) leaves a cached lot that fails the same diff's refine "l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite" until the refetch lands, fix: leave the cache write as is but state that nothing re-parses the cache, or drop optionId when the clear leaves it sizeless.
-
-DEFER severity=LOW — scripts/surfaces/_schema/report-page.json "kind": "option", "id": "o4", "scenario": "house_with_secondary_suite" — the o4 parts stop at cost.value, while o1, o2 and o3 each carry a following "role": "cost.rate" part, so the o4 card renders one row short of its siblings, fix: add the cost.rate part to o4 (and o5 to o8 if those frames carry it) or note why o4 has none.
-
-DEFER severity=NIT — mobile/src/hooks/useTrackedLots.ts "import type { HeartState } from '@/components/surfaces/ReportBinding';" — the hook now depends on a component module, inverting the direction of every neighbouring import (all `@/lib`, `@/store`, `@/hooks`) and inviting a cycle if ReportBinding ever imports this hook, fix: move HeartState into a shared types module or declare it in the hook and have ReportBinding import it.
-
-DEFER severity=NIT — mobile/src/hooks/useTrackedLots.ts "return list.isError && list.data === undefined ? { state: { favourite: null, busy: false, failed: null, unloaded: true }, onHeart } : null;" — this branch hardcodes busy false and failed null, so a press still in flight is reported idle if `tracked` flips false before it settles, fix: return the live `busy` and `failed` here.
-
-REJECT — mobile/src/hooks/useTrackedLots.ts ".catch(() => { setFailed(option); errorNotification(); })" — the argument-less catch looks like a swallowed error, but the `favourite` callback in useTrackedLotWrites catches the same throw, calls Sentry.captureException and rethrows before this handler, so logging happens and this catch only sets the failed option and the haptic.
+DEFER severity=MED — scripts/analysis/report-schema.mjs:166 "if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref))" — loadInputs drops a source whose table is 'parcels' from table_columns ("filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels')"), but evaluate still treats that source as table-scoped, so every future "table": "parcels" source fails as "is not a parcels migration column"; normalise the table name once in both places (const t = src.table === 'parcels' ? null : src.table) — the two sides must agree.
+DEFER severity=MED — scripts/steps/_schema/consumer-registry.json:6514 "key": "parcels.frontage_m" — the registry adds the two new parcels columns for src/lib/report-projection/read-stored.ts but no bylaw_resolution_lots rows, while the same change records in src-sql-ledger.json "bylaw_resolution_lots": [ "parcel_id", "resolved_at" ] for that consumer; add the two producer bylaw_resolution_lots rows so the registry matches the ledger.
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json contract_parcels_tracked_favourite "the phone binding lands in the next commit of task-484" — this same change already ships that binding (mobile/src/hooks/useTrackedLots.ts useHeart and the heart.* keys in mobile_parcel_detail.json), so the descriptor states a future commit for landed code; say it landed.
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.json o5 "role": "item.value", "option": "o5", "ref": "size.value", "ne": "summary.not_evaluated" — the o5 to o8 summary tiles have no item.unit part while o4 has "role": "item.unit", "option": "o4", "ref": "size.unit", "ne": false, so a stored size (MF-107) would draw a bare number against the table's own D-J rule of a value plus a unit part; add the item.unit parts for o5 to o8.
+REJECT — mobile/src/hooks/useTrackedLots.ts "refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })" — looks like the both-null-or-both-set invariant was weakened, letting an option id sit with no size — the next refine ("l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite") restores it except for the one intended case, an option that has no stored size because it is the favourite.
+REJECT — mobile/src/hooks/useTrackedLots.ts "if (!parcelId) return null;" — reads as a conditional early return before hooks, a render-order hazard — useTrackedLotWrites, useRef, useState and useCallback ("const onHeart = useCallback((option: string) => {") are all invoked above it, so the hook order is stable across renders.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  132897ms (132.9s)
-📊 Tokens — total: 63413, input: 38221, output: 25192, reasoning: 24460
+⏱  168855ms (168.9s)
+📊 Tokens — total: 66961, input: 37560, output: 29401, reasoning: 28674

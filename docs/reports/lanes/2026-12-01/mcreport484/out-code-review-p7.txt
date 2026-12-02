@@ -1,17 +1,21 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.348Z file_sha256=889ece1c9698d81ed18e2b5eddf192952e1619af62543a8fdd5c6395011a085a prompt_sha256=cf5b539f4e5df73bce5f4449f1edbc5aec66f462d53613926a0abd073ac290b6
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:09.015Z file_sha256=2d1dff0ae626cc9a916691a5e3ec3ff6908e70574e7219d0c742b617d8c05261 prompt_sha256=491ac483d4f13db0163d0bd9f2a92f18656f3543a2b2ba07b6302d59b7ba2187
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p7.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/lib/report-projection/project.ts "const flags: Record<string, boolean> = Object.fromEntries(ALL_OPTION_IDS.map((id) => [`most_space_${id}`, id === most]));" — the callback returns `(string | boolean)[]`, not a tuple, so the first `Object.fromEntries` overload does not match and the `Iterable<readonly any[]>` overload returns `any`; the `Record<string, boolean>` annotation is asserted, never checked — annotate the callback `(id): [string, boolean] => [...]` so the mapped entries are typed and the annotation is verified.
-DEFER severity=MED — src/lib/report-projection/read-stored.ts "(SELECT l.resolved_at FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS resolved_at" — a scalar subquery with no `LIMIT`/`ORDER BY`, unlike the neighbouring read "SELECT lot_gate, table_version, evaluator_version FROM bylaw_resolution_lot_stamps WHERE parcel_id = $1 LIMIT 1"; a second by-law results row for one parcel raises SQLSTATE 21000 and the whole lot read fails (500) — add `ORDER BY l.resolved_at DESC LIMIT 1` or point at the unique index in the comment.
-DEFER severity=LOW — src/lib/report-projection/format.ts "const hundredths = Math.round(n * 100);" — the header states "half-up on the hundredth", but binary float breaks it for values such as 1.005 (`1.005 * 100 === 100.49999999999999` gives "1.00") — round a scaled value first, e.g. `Math.round(Number((n * 100).toFixed(6)))`, and pin one such value in a test.
-DEFER severity=LOW — src/lib/report-projection/project.ts "const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' ? { kind, column: name } : { kind, member: name };" — in the merged branch `kind` narrows to `'parcels' | 'bylaw_resolution_lots'`, a union discriminant that no single `Source` member carries (tsc cannot be run here) — split it into `kind === 'parcels' ? { kind: 'parcels', column: name }` and `kind === 'bylaw_resolution_lots' ? { kind: 'bylaw_resolution_lots', column: name }` so each literal is preserved.
-DEFER severity=LOW — src/lib/report-projection/project.ts "return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };" — the `n as number` cast is guarded only indirectly by `f` being non-null, an undocumented assertion of the kind the repo caps (see the station fix on the ReportBinding.tsx assertions) — compute `const size = n !== null && formatPageRule(b.rule, n, SQFT_PER_M2) !== null ? displayedSize(b.rule, n) : null;` and drop the cast.
-DEFER severity=NIT — src/tests/surfaces/report-favourite.logic.test.ts "for (const p of pictures) expect(p.includes('data-heart')).toBe(false);" — the assertion is vacuous when `<div data-picture[^]*?<\/div><\/div>` matches nothing, so the "heart is not inside the picture" lock can pass with zero pictures — assert `expect(pictures.length).toBeGreaterThan(0)` first.
-DEFER severity=NIT — src/tests/admin-report-preview-live.logic.test.ts "it('the five page rules are exactly the rules the page table binds; the 15 flagged rules stay pending', () => {" — the title still says five page rules while the assertion now pins six `PAGE_RULES` plus `text` and `DATA_DATE_RULE` — retitle to the current count so the pin reads honestly.
+DEFER severity=MED — src/lib/report-projection/format.ts "const d = new Date(v);" — a bare date string such as '2026-11-30' parses as UTC midnight and the passed-in Toronto day formatter then renders 29 Nov 2026, one day early; a pg `date` column arrives in exactly that form, while the current timestamptz caller is safe — treat a bare YYYY-MM-DD as a calendar day (append 'T12:00:00Z' before parsing) or refuse it.
+
+DEFER severity=NIT — src/lib/report-projection/project.ts "return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };" — the `as number` cast asserts a null-check the compiler cannot see; carry the parsed value (`const size = n === null ? null : displayedSize(b.rule, n)`) so no cast is needed, because a later edit to the `f` guard would silently pass null through the cast.
+
+DEFER severity=NIT — src/lib/report-projection/format.ts "const hundredths = Math.round(n * 100);" — the stated "half-up on the hundredth" is not met when the product is inexact (7.615 * 100 = 761.4999...), so 7.615 m renders "7.61 m"; round a decimal string or add an epsilon, 1 cm cosmetic.
+
+DEFER severity=NIT — src/lib/parcels/tracked.ts "/** The row's option from one lot's lineage (pure)." — the function is no longer pure: favouritePick logs "logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest'"; drop "(pure)" or move the log to listTrackedLots.
+
+DEFER severity=NIT — src/tests/report-record.logic.test.ts "it('the two drawn types and permitted plus the bound catalogue fields (eleven of them)', () => {" — the assertion on the next line now pins three drawn types, so the title misstates the lock; retitle it "the three drawn types".
+
+REJECT — src/lib/parcels/tracked.ts "if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);" — looks like an unlogged throw that would turn a bad request into a 500 — the route's strict body plus closed-list check answers 400 before this call (parcels-tracked.infra H: 'an option outside the closed list' expects 400 and no UPDATE), so the throw only guards other callers.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  231118ms (231.1s)
-📊 Tokens — total: 80901, input: 38273, output: 42628, reasoning: 41719
+⏱  279229ms (279.2s)
+📊 Tokens — total: 86925, input: 38052, output: 48873, reasoning: 48278

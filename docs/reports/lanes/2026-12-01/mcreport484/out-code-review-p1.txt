@@ -1,23 +1,25 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.348Z file_sha256=16ef1980a63987b404cd52a820ccd5f7307e60451e7d168c049520b019b33689 prompt_sha256=730a6f3301bcd7c89bcda9c9971d10411de5b89603014f3b72b7a47ede7a6ad4
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.977Z file_sha256=e94bd95235383f44079e5fb5ba393369cf0d71984510a7ae8a7be7f037a01e14 prompt_sha256=ff061b19d87a8b22655e59560783bc351bf944e77badc1517e141d3988726cc3
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md, MF-106 status line "Status: RUNNING · since 2026-12-01 · expires 2026-12-08 · next: Land commit 2 (the declaration) and commits 3 to 5; the heart row lands with its lock in commit 5" — the same change's task notes record "Commit 5 landed (2026-12-01, session 7): 884ce675b", the "Footer date commit build (session 8)" and the "Option 8 name commit (session 10)", so the row's next/status is stale against its own evidence and arm Q reads status lines — restate the status line to the actual remaining work in this change before merge.
+DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md, MF-85 dated note vs MF-107 dated note "RR-0654, operator, verbatim: 'Then the title needs to say Garden Suite + Detached house' (:3344)" — the same ruling id and the same rulings-file line carry two different verbatim texts, since the MF-85 note reads "RR-0654, operator, verbatim: 'Recommendation adopted for Option 5 and 6' (:3344)", so at least one citation is wrong and the Option 5 title change rests on a mis-cited ruling — re-read `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3344` and give the title quote its correct id (two verbatim texts cannot both be RR-0654).
 
-DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-55 note "The ★ (Most space) stays in its own card (task-129, now in MF-106)." — self-contradictory, the tag cannot both stay in its own card and be in MF-106, and the MF-106 row says "task-127, task-128, task-129 and task-455 join on the card" — drop the clause "stays in its own card".
+DEFER severity=LOW — backlog/tasks/task-484 file, Description line (diff context) "Option 5 shows one total, house plus garden suite, RR-0655" — contradicts the row's own later text "the shell (MF-106) shows Not yet available for the Option 5 summary line until this total is stored (task-484 plan fold 12)" and MF-107 being LATER, so a reader can build a UI sum that FE-05 forbids — reword to "Option 5 shows Not yet available until MF-107 stores total_with_suite_sqm".
 
-DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-55 status "Status: WAITS · since 2026-11-10 · expires when MF-51 lands" — the note on the same row states "'Wait for MF-51' no longer holds (MF-51 is built)", so the machine-read expires condition is already satisfied while the row still WAITS — replace the expires condition now, not when MF-106 is BUILT.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-83 "Status: LATER · since 2026-12-01 · expires when task-484 is BUILT · next: The summary, top bar and header land in MF-106 (task-484); the gallery in task-485; the See-details sheets and the lot-view fallback line in task-486" — the expiry trigger names 484 while the row's own next names work in 485 and 486, so the line reads as expired with open work the moment 484 lands — point the trigger at the last dependency, for example "expires when task-486 is BUILT (waits: MF-106, task-485, task-486)".
 
-DEFER severity=LOW — backlog/tasks/task-484 ...md, "a why comment on each of the two new non-null assertions in mobile/src/components/surfaces/ReportBinding.tsx groupRows (commit 3)" — two non-null assertions are added in groupRows and the file is not in this chunk, cannot see whether a real null is reachable there, so the comment may be documenting a masked null — grounder or the chunk holding ReportBinding.tsx to confirm each `!` is provably non-null rather than silenced.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-107 "the stored pieces are `main_gfa_with_suite_sqm` and `suite_gfa_sqm`; no total field exists" — cannot see the column definitions: if `main_gfa_with_suite_sqm` already contains the suite GFA, a stored total built as main + suite double counts the suite — grounder to check the migration/schema comment for both columns before the recompute is planned.
 
-DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, MF-61 note "now read \"the serving of\" the two ad elements" — the replacement wording is quoted as a fragment with no verb object, so the correction it records cannot be applied to task-216 as written — quote the full replacement sentence.
+DEFER severity=LOW — backlog/tasks/task-484 file notes "project.ts data_date rule (format.ts formatDataDate, Toronto en-CA day)" superseded by "footer date in the report's D Mon YYYY form through formatDateDmyFixed, passed in by project.ts" — the round 1 fix rerouted the footer to formatDateDmyFixed, so formatDataDate is dead if it had no other caller (cannot see format.ts) — delete formatDataDate or record its second caller.
 
-REJECT — docs/reference/maxbld-report-field-inventory.json "\"sha256\": \"93259f5e5ce33dd6\"" — a 16-hex value next to files looks like a truncated/wrong sha256 — every neighbouring entry ("79277fd3c64dd57b", "bd29f9937bc2b135") uses the same 16-char digest, so this is the generator's own format, not a bad hash.
+NIT — .cursor/MCFRONTEND-QUEUE.md, MF-106 "FE-63 (the favourite heart; claimed, its row lands in commit 5 with its lock src/tests/surfaces/report-favourite.logic.test.ts and red evidence, RR-0672)" — still future tense although commit 5 landed as 884ce675b and the notes record "Spec 135 gains the heart row (ruled, its lock ... and red evidence ... in the same commit)" — change both FE bullets to landed with their commits.
+
+REJECT — .cursor/MCFRONTEND-QUEUE.md, MF-55 "Status: WAITS · since 2026-11-10 · expires when MF-51 lands" beside the new note "'Wait for MF-51' no longer holds (MF-51 is built)" — looks like a stale wait left in place — correct, because the same note declares "This row's status line is replaced when MF-106 is BUILT" and MF-106 is still RUNNING.
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL):
-- none, this chunk carries queue and task records plus a generated hash inventory, no executable code
+
+Top 3 defects (if FAIL): none, no CRIT or HIGH finding in this chunk.
 
 ---
-⏱  38656ms (38.7s)
-📊 Tokens — total: 45135, input: 38459, output: 6676, reasoning: 5975
+⏱  179762ms (179.8s)
+📊 Tokens — total: 59403, input: 38360, output: 21043, reasoning: 20106

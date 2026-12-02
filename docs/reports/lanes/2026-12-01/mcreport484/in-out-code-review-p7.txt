@@ -1,10 +1,153 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:dfb12deb0806564176bcb1851bf129fa65193b135fe0d97ed1dec7a3ca4c6c25 part 1 of 1 chunk 7 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/surfaces/report/core.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/user-tracked-lots.db.test.ts","src/tests/parcel-routes.security.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/property/report-most-space.property.test.ts","src/tests/report-most-space.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts","src/tests/report-schema.logic.test.ts","src/tests/surfaces/engine-inputs-bind.logic.test.ts","src/tests/surfaces/report-binding.logic.test.ts","src/tests/surfaces/report-favourite.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:502280778feca8610313eed3b95b52728a7b2298a86cae255824b42c5c7ad0fc part 1 of 1 chunk 7 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/parcels/tracked.ts","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/surfaces/report/core.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/user-tracked-lots.db.test.ts","src/tests/parcel-routes.security.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/property/report-most-space.property.test.ts","src/tests/report-most-space.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/parcels/tracked.ts b/src/lib/parcels/tracked.ts
+index 96d18384eb372fa7f58a82443a6bfdda396345f4..85f17e770dbecd4b66d74f0dee5129f3d74b2a5d 100644
+--- a/src/lib/parcels/tracked.ts
++++ b/src/lib/parcels/tracked.ts
+@@ -22,6 +22,13 @@
+ // report window (the list's own test; the unmetered arm as in the lookup route) and only while the live switch is on; any other lot is inserted and
+ // nothing is computed or stored, so the POST cannot be looped over lot ids to force records or compute. It never throws (a failed store is logged).
+ // Prior text: "The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now."
++// MF-106 (task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9): the heart. setFavourite writes the caller's
++// favourite_scenario_key (migration 335; the page option id, from the closed list FAVOURITE_OPTIONS = every option section of the page table) with one
++// UPDATE ... RETURNING keyed by the session uid and the lot; no row returned = the caller does not track the lot ('not_found'). It never meters.
++// The list sends each lot's favourite (null when unset or not a page option). The row's option (fold 8, RR-0539 Q-A, RR-0542): a favourite that is
++// still drawn (any option the lineage does not mark hidden) is the row's option, with its stored size when the report formatter accepts it, else its
++// id with no size (the row reads Not yet evaluated); a favourite on a later-hidden option falls back to the largest. The favourite is the caller's own
++// Class B data: it is never put into the shared page response or the stored record.
+ import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
+ import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
+ import { logError, logWarn } from '@/lib/logger';
+@@ -31,7 +38,7 @@ import { ensureLotRecord, type RecordOutcome } from '@/lib/parcels/report-record
+ import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
+ import { lotAddress } from '@/lib/parcels/what-we-checked';
+ import { formatPageRule } from '@/lib/report-projection/format';
+-import { pageBindings, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
++import { pageBindings, pageOptionIds, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
+ import { readStoredRecord } from '@/lib/report-projection/read-stored';
+ import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
+ import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+@@ -45,6 +52,9 @@ const COMPUTED = 'computed';
+ const SHOWN = 'shown';
+ /** The approved decision words, normalised (lifecycle-phase.ts), passed to the SQL as one array parameter. */
+ export const APPROVED_DECISIONS: readonly string[] = Object.freeze([...NORMALIZED_APPROVED_DECISIONS, ...NORMALIZED_FINAL_AND_BINDING_DECISIONS]);
++/** MF-106: the closed list a favourite may name: every option section id of the page table, in page order. */
++export const FAVOURITE_OPTIONS: readonly string[] = Object.freeze(pageOptionIds());
++const HIDDEN = 'hidden';
+ 
+ export interface NearbyCoa { status: 'found' | 'none' | 'not_evaluated'; address: string | null; date: string | null }
+ export interface TrackedLot {
+@@ -55,6 +65,8 @@ export interface TrackedLot {
+   maxBuild: string | null;
+   maxCoaBuild: null;
+   nearbyCoa: NearbyCoa;
++  /** MF-106: the caller's favourite option id, or null. */
++  favourite: string | null;
+ }
+ export interface TrackedList { lots: TrackedLot[]; count: number; jurisdiction: string | null }
+ 
+@@ -78,6 +90,8 @@ export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite
+ const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
+ const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
+ const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
++/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
++export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key';
+ 
+ interface ListRow {
+   parcel_id: string;
+@@ -110,8 +124,33 @@ const computedValue = (lineage: Lineage, buildingType: string, fieldId: string):
+   return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
+ };
+ 
+-/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero. */
+-export function pickRowOption(lineage: Lineage, parcelId: string): Pick {
++/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks the largest). */
++function favouritePick(lineage: Lineage, parcelId: string, favourite: string | null): Pick | null {
++  if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
++  const state = lineage.options[favourite]?.shown_as;
++  if (state === HIDDEN) return null;
++  const o = OPTION_SIZES.find((x) => x.id === favourite);
++  // task-484 round 1 fix (out-code-review-p4#1, dated 2026-12-01): an option whose name carries its unit count (Option 3, "Houseplex ({n} Units)") is
++  // never drawn by name without a usable count: it gives null, so the caller picks the largest, as for a hidden favourite.
++  const nameOnly: Pick | null = o?.unitsField ? null : { optionId: favourite, optionUnits: null, maxBuild: null };
++  if (!o || state !== SHOWN) return nameOnly; // an option with no stored rows (Options 5 to 8) or not evaluated: the name, no size
++  const m2 = computedValue(lineage, o.building_type, o.sizeField);
++  const text = m2 === null ? undefined : formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
++  if (!text) return nameOnly;
++  if (o.unitsField === null) return { optionId: o.id, optionUnits: null, maxBuild: text };
++  const units = computedValue(lineage, o.building_type, o.unitsField);
++  if (units === null || !Number.isInteger(units) || units <= 0) {
++    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest', { parcel_id: parcelId, option: o.id, units });
++    return nameOnly;
++  }
++  return { optionId: o.id, optionUnits: units, maxBuild: text };
++}
++
++/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero.
++ *  MF-106: a favourite that is still drawn wins (favouritePick); else the largest. */
++export function pickRowOption(lineage: Lineage, parcelId: string, favourite: string | null = null): Pick {
++  const fav = favouritePick(lineage, parcelId, favourite);
++  if (fav !== null) return fav;
+   let best: { o: OptionSize; m2: number; text: string } | null = null;
+   for (const o of OPTION_SIZES) {
+     if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
+@@ -139,11 +178,14 @@ const nearbyOf = (r: ListRow): NearbyCoa => {
+   return { status: 'found', address: address === '' ? null : address, date: formatDateDmyFixed(new Date(`${r.coa_date}T12:00:00Z`)) };
+ };
+ 
++/** MF-106: a stored favourite key that is a page option id, else null (a key no page option carries is never sent). */
++const favouriteOf = (key: string | null): string | null => (key !== null && FAVOURITE_OPTIONS.includes(key) ? key : null);
++
+ /** One lot's size from its stored record, or no size (a miss, a stale record, or a gated lot). */
+-async function storedSize(db: Queryable, parcelId: string, settingsSha: string): Promise<Pick> {
++async function storedSize(db: Queryable, parcelId: string, settingsSha: string, favourite: string | null): Promise<Pick> {
+   const stored = await readStoredRecord(db, parcelId, settingsSha);
+   if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
+-  return pickRowOption(stored.lineage, parcelId);
++  return pickRowOption(stored.lineage, parcelId, favourite);
+ }
+ 
+ /**
+@@ -164,15 +206,16 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
+   }
+   const lots: TrackedLot[] = [];
+   for (const r of rows) {
++    const favourite = favouriteOf(r.favourite_scenario_key);
+     let size: Pick = { ...NO_SIZE };
+     if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
+       try {
+-        size = await storedSize(db, r.parcel_id, settingsSha);
++        size = await storedSize(db, r.parcel_id, settingsSha, favourite);
+       } catch (cause) {
+         logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
+       }
+     }
+-    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r) });
++    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r), favourite });
+   }
+   return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
+ }
+@@ -211,3 +254,15 @@ export async function removeTrackedLot(db: Queryable, uid: string, parcelId: str
+   const r = await db.query(REMOVE_SQL, [uid, parcelId]);
+   return (r.rowCount ?? 0) > 0 ? 'removed' : 'absent';
+ }
++
++/**
++ * MF-106: set (an option id) or clear (null) the caller's favourite on a lot they track. One UPDATE ... RETURNING keyed by the session uid and the lot,
++ * so only the caller's own row can change; no row returned = 'not_found' (the lot is not tracked by the caller). A same-value write returns the row.
++ * The option must be in FAVOURITE_OPTIONS (the route checks it first; checked again here so no other caller can store a key outside the list).
++ */
++export async function setFavourite(db: Queryable, uid: string, parcelId: string, option: string | null): Promise<{ parcelId: string; favourite: string | null } | 'not_found'> {
++  if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);
++  const r = await db.query<{ parcel_id: string; favourite_scenario_key: string | null }>(FAVOURITE_SQL, [uid, parcelId, option]);
++  const row = r.rows[0];
++  return row ? { parcelId: row.parcel_id, favourite: row.favourite_scenario_key } : 'not_found';
++}
 diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
-index 82cefe4a539ffd9c13ff6cdcdf2a7748839be6c9..43c1a0f4d532357c352853510b1301c7716d54ed 100644
+index 82cefe4a539ffd9c13ff6cdcdf2a7748839be6c9..a393ec7c9e965c19d02efb5df5c855ec234e2765 100644
 --- a/src/lib/report-projection/format.ts
 +++ b/src/lib/report-projection/format.ts
 @@ -11,7 +11,9 @@
@@ -29,7 +172,7 @@ index 82cefe4a539ffd9c13ff6cdcdf2a7748839be6c9..43c1a0f4d532357c352853510b1301c7
      default:
        return null;
    }
-@@ -53,12 +59,26 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
+@@ -53,12 +59,29 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
  /** K2 (operator 2026-11-13, "a new yes/no page rule ... the existing formatter pattern"): the closed TEXT rules. A text rule formats one stored
   *  non-number (a yes/no column; a confidence word of a stored reading) to the text of a value part; an unknown rule, or a value of the wrong
   *  kind, is refused (null: the page shows the ruled dash, Spec 78 section 6.6 rule 5). */
@@ -50,27 +193,31 @@ index 82cefe4a539ffd9c13ff6cdcdf2a7748839be6c9..43c1a0f4d532357c352853510b1301c7
 +/** task-484 (MF-106, the footer date commit; RR-0661 Q2): the page rule of the footer's Data as of date. It binds the bylaw_resolution_lots source only
 + *  (project.ts pageBindings), and the producer fills the page text footer.data_as_of with the date (the words are a page text, never formatted on screen). */
 +export const DATA_DATE_RULE = 'data_date';
-+/** The day a stored timestamp falls on in Toronto, en-CA (YYYY-MM-DD): the form of the loading screen's By-law results dated line
-+ *  (src/lib/parcels/what-we-checked.ts fmtDate). A value that is not a Date or a date string, or an invalid date, is refused (null: no value is sent). */
-+export function formatDataDate(v: unknown): string | null {
++/** The day a stored timestamp falls on in Toronto, in the report's D Mon YYYY form ("30 Nov 2026"), as the approved report B.html line 962 draws the
++ *  footer ("Data as of 11 Nov 2026"); task-484 round 1 fix (grounder G8-2, dated 2026-12-01): the day form is PASSED IN (this file imports nothing, as the
++ *  factor is), and project.ts passes formatDateDmyFixed (src/lib/parcels/lot-size-entry.ts: the Toronto calendar day, a fixed month table), replacing the
++ *  en-CA YYYY-MM-DD form of the loading screen's By-law results dated line (src/lib/parcels/what-we-checked.ts fmtDate).
++ *  A value that is not a Date or a date string, or an invalid date, is refused (null: no value is sent). */
++export function formatDataDate(v: unknown, dmy: (d: Date) => string): string | null {
 +  if (!(v instanceof Date) && typeof v !== 'string') return null;
 +  const d = new Date(v);
-+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
++  return Number.isNaN(d.getTime()) ? null : dmy(d);
 +}
 diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
-index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d67d1ffddd 100644
+index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..e347a05b13f22ecd4d4860ea280333b7c29197b8 100644
 --- a/src/lib/report-projection/project.ts
 +++ b/src/lib/report-projection/project.ts
-@@ -24,7 +24,7 @@
+@@ -24,7 +24,8 @@
  import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
  import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
  import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
 -import { CONFIDENCE_ORDER, PAGE_RULES, formatPageRule, formatTextRule, TEXT_RULES } from './format';
 +import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
  import seed from '../../../scripts/seeds/logic_variables.json';
  import { pinnedSetting, pinnedWindow } from './pinned-settings';
  import type { SeedShas } from './seed-shas';
-@@ -78,11 +78,13 @@ export interface Lineage {
+@@ -78,11 +79,13 @@ export interface Lineage {
  export interface RecordStamp { layer2_evaluator_version: string | null; settings_sha: string | null; building_types_sha: string | null; shape_sha: string | null; input_stamp: string | null }
  /** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
  export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
@@ -86,7 +233,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
  export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
  
  /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
-@@ -93,6 +95,9 @@ export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown
+@@ -93,6 +96,9 @@ export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown
  /** Square feet per square metre: the pinned logic variable parcels_sqm_to_sqft (D2, fe.44, core.8), read once here and passed to the formatter. */
  export const SQFT_PER_M2: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'parcels_sqm_to_sqft');
  const LOT_SIZE_COLUMN = 'lot_size_sqm';
@@ -96,7 +243,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
  
  const declFields = (): Json[] => {
    const out: Json[] = [];
-@@ -119,11 +124,13 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+@@ -119,11 +125,13 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
        const src = String(hits[0]?.source ?? '');
        if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
        const [kind, name] = src.split(':');
@@ -113,7 +260,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
          if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
          if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
        }
-@@ -142,6 +149,17 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+@@ -142,6 +150,17 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
    return out;
  }
  
@@ -131,7 +278,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
  /** The option sections of the page table, in table order, with the building type they read. */
  export function pageOptions(): Array<{ id: string; building_type: string }> {
    return (reportPage as unknown as { sections: Json[] }).sections
-@@ -151,6 +169,14 @@ export function pageOptions(): Array<{ id: string; building_type: string }> {
+@@ -151,6 +170,14 @@ export function pageOptions(): Array<{ id: string; building_type: string }> {
  
  const BINDINGS = pageBindings();
  const OPTIONS = pageOptions();
@@ -146,7 +293,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
  const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
  const PERMITTED = 'permitted';
  const COMPUTED = 'computed';
-@@ -162,6 +188,9 @@ export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
+@@ -162,6 +189,9 @@ export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
   *  is outside LOT_SIZE_PLAUSIBLE_M2 (never stored; the producer decides it, and it wins over any other reason). */
  export const LOT_SIZE_IMPLAUSIBLE = 'lot_size_implausible';
  const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, string> }).status_text;
@@ -156,7 +303,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
  const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
  /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
  const weakestConfidence = (r: StoredRow): string | null => {
-@@ -264,7 +293,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+@@ -264,7 +294,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
    const values: Record<string, string> = {};
    for (const b of BINDINGS) {
      if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
@@ -165,20 +312,20 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
      if (b.rule === 'reason_text') {
        // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
        const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
-@@ -273,6 +302,12 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+@@ -273,6 +303,12 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
        if (typeof sentence === 'string' && sentence !== '') values[b.key] = sentence;
        continue;
      }
 +    if (b.source.kind === 'bylaw_resolution_lots') {
 +      // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
-+      const date = formatDataDate(lot.columns[b.source.column]);
++      const date = formatDataDate(lot.columns[b.source.column], formatDateDmyFixed); // task-484 round 1 fix (G8-2): the report's D Mon YYYY form
 +      if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
 +      continue;
 +    }
      if (isTextRule(b.rule)) {
        let raw: unknown = null;
        if (b.source.kind === 'parcels') raw = lot.columns[b.source.column];
-@@ -296,6 +331,17 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+@@ -296,6 +332,17 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
      if (typeof text === 'string' && text !== '') values[b.key] = text;
    }
  
@@ -196,7 +343,7 @@ index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..0db7c0012084b1b8520b76183bf140d6
    const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
    const lineage: Lineage = {
      parcels_id: lot.id,
-@@ -329,5 +375,5 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+@@ -329,5 +376,5 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
          increment: r.increment === null ? null : String(r.increment),
        })),
    };
@@ -257,7 +404,7 @@ index 56b4d5f25b2540b1baf6bb7f99fbaa79df6f9f59..65a3f2973453c72414a4a7095a4cd181
      }
      if (i > lastOption) for (const a of anchored) if (!placed.has(a)) place(a);
 diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
-index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0fee41866e 100644
+index 4737d4b225956b22c482dd690bde82446af0940b..a2023289421b37488c680cfbfbcc0ac3edd4a0b7 100644
 --- a/src/tests/admin-report-preview-live.logic.test.ts
 +++ b/src/tests/admin-report-preview-live.logic.test.ts
 @@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
@@ -279,8 +426,12 @@ index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0f
    const hp = (S.buildParcelRows(parcelInput(line, k.parcel_id, true), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_houseplex');
    // pg returns NUMERIC as a string: store the value the way the read returns it
    return [...house, ...hp].map((r) => ({ ...r, value: r.value === null ? null : String(r.value) }) as StoredRow);
-@@ -126,7 +127,8 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
-   it('the five page rules are exactly the rules the page table binds; the 15 flagged rules stay pending', () => {
+@@ -123,10 +124,11 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
+     for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, -1]) expect(formatPageRule('area_m2', bad)).toBeNull();
+     expect(formatPageRule('pct0', 3)).toBeNull();
+   });
+-  it('the five page rules are exactly the rules the page table binds; the 15 flagged rules stay pending', () => {
++  it('the page rules, the text rules, reason_text and data_date are exactly the rules the page table binds; the flagged rules stay pending', () => {
      // D-46 (dated 2026-11-11): a user_input field is never formatted by the preview (never a value), so its rule (date_dmy on entered.date) is not a preview rule.
      const bound = new Set(pageBindings().filter((b) => b.source.kind !== 'user_input').map((b) => b.rule));
 -    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text'].sort()); // K2: the closed text rules and the reason rule (project.ts)
@@ -289,13 +440,15 @@ index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0f
      for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
    });
    it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
-@@ -204,11 +206,22 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
+@@ -204,11 +206,24 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
  // entry: 0) fails; the list only shrinks. Limits: digits only (a number written in words passes); the other registry blocks (status_text,
  // display_label, disclosure_texts, trust_label and the rest) are the next round of this card for fe.05: today their digits are notes, ids and
  // ruling labels, plus one shown status text (not_evaluated:coa_factor_unfitted:suite) that cites Q-4. No renderer code is scanned (task-367, fe.45).
 -interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'exception'; why: string }
 +// Dated note 2026-12-01 (task-484, MF-106; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676 "1 belongs to the decision above"): the operator
 +// ruled the Option 8 title, so the list gains one entry of a new kind ruled_name (option.o8.title, 1 run); no exception entry; otherwise it only shrinks.
++// Dated note 2026-12-01 (task-484, MF-106; RR-0661 Q4 "Fixed"; round 1 fix G10-1): the list also gained the eight fixed position labels "Option N"
++// (option.o1.label .. option.o8.label, 1 run each), a kind position; no exception entry.
 +interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'position' | 'ruled_name' | 'exception'; why: string }
  const DIGIT_TEXTS: DigitText[] = [
    { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
@@ -313,19 +466,19 @@ index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0f
  ];
  /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
  const digitAudit = (texts: Record<string, string>, list: DigitText[]): { problems: string[]; scanned: number } => {
-@@ -238,8 +251,9 @@ describe('B2: no number reaches the page through a content text, except the list
+@@ -238,8 +253,9 @@ describe('B2: no number reaches the page through a content text, except the list
      const stale: DigitText = { key: 'row.unit_size_basis', count: 1, kind: 'legal', why: 'planted stale entry' };
      expect(digitAudit(PAGE_TEXT, [...DIGIT_TEXTS, stale]).problems).toEqual(['stale: row.unit_size_basis (listed 1, found 0)']);
    });
 -  it('(c) the list holds exactly three entries, none of kind exception, each with a why (the list only shrinks)', () => {
 -    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder']);
 +  // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
-+  it('(c) the list holds exactly the three entries and the eight position labels, none of kind exception, each with a why (the list only shrinks)', () => {
++  it('(c) the list holds exactly the three entries, the eight position labels and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
 +    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'option.o8.title']);
      expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
      for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
    });
-@@ -363,7 +377,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
+@@ -363,7 +379,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
    it('never sends synthetic; only page keys; only the page response keys; buildPage passes', () => {
      for (const rows of [base(), [], null]) {
        const { response } = run(rows);
@@ -334,7 +487,7 @@ index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0f
        expect('synthetic' in response).toBe(false);
        for (const key of Object.keys(response.values)) expect(PAGE_KEYS.has(key), key).toBe(true);
        expect(() => buildPage(response, reportCtx)).not.toThrow();
-@@ -435,7 +449,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
+@@ -435,7 +451,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
    });
    it('a gated lot: every option not evaluated, the gate printed, the lot size still sent', () => {
      const { response, lineage } = run(base(), { ...STAMP, lot_gate: 'exception_not_authored' });
@@ -343,7 +496,7 @@ index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0f
      expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'sheet.record']);
      expect(lineage.freshness).toMatchObject({ verdict: 'gated', gate: 'exception_not_authored' });
    });
-@@ -453,10 +467,10 @@ describe('L4 and ST: the payload contract and the option states', () => {
+@@ -453,10 +469,10 @@ describe('L4 and ST: the payload contract and the option states', () => {
      expect(lineage.freshness.lost.join(' ')).toMatch(/increment 4, the disclosure words and the suite rows/);
    });
    it('a type the v21 page has no card for (the suite, D-5 a) is listed, not shown', () => {
@@ -357,7 +510,7 @@ index 4737d4b225956b22c482dd690bde82446af0940b..453767c49be676810c45db6c61a12f0f
      expect(() => buildPage(response, reportCtx)).not.toThrow();
    });
    it('the implausible lot-size flag (under 50 or over 5,000 m², D-7 a)', () => {
-@@ -524,7 +538,7 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
+@@ -524,7 +540,7 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
      expect(calls[3]?.sql).toMatch(/to_regclass\('public\.parcel_maxbld_scenarios'\)/);
      if (out.outcome !== 'ok') throw new Error('not ok');
      expect(out.lineage.freshness.verdict).toBe('not_stored');
@@ -564,7 +717,7 @@ index c22308600138f9825d7f86999428f2c25b92d5a0..2d4ecf1616dd032fba80ddc0d1a64c06
      expect(writes).toHaveLength(0);
    });
 diff --git a/src/tests/parcels-tracked.infra.test.ts b/src/tests/parcels-tracked.infra.test.ts
-index 478b4d8098265db6f67a0f6ba67f59937d9a2233..3a44760144c3382f1468242443150f9591d74c40 100644
+index 478b4d8098265db6f67a0f6ba67f59937d9a2233..db70a0d11a1b596d1a84a7ab269566b8fde03e4a 100644
 --- a/src/tests/parcels-tracked.infra.test.ts
 +++ b/src/tests/parcels-tracked.infra.test.ts
 @@ -24,6 +24,14 @@
@@ -686,7 +839,7 @@ index 478b4d8098265db6f67a0f6ba67f59937d9a2233..3a44760144c3382f1468242443150f95
      const body = JSON.stringify(l);
      for (const k of ['maxBuildGfaSqm', 'maxCoaBuildGfaSqm', 'freshness', 'fields', 'stored_status', 'lineage']) expect(body).not.toContain(k);
    });
-@@ -460,3 +488,151 @@ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265,
+@@ -460,3 +488,160 @@ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265,
      expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
    });
  });
@@ -803,9 +956,18 @@ index 478b4d8098265db6f67a0f6ba67f59937d9a2233..3a44760144c3382f1468242443150f95
 +    world.lots = [lot(1, { favourite: 'o5' })];
 +    expect(pick(await one())).toEqual(['o5', 'o5', null, null]);
 +  });
-+  it('a houseplex favourite whose unit count is 0 sends its id and no size (fe.39 never 0)', async () => {
++  // task-484 round 1 fix (out-code-review-p4#1, grounder Cedar-Rule-H9; dated 2026-12-01; prior case "sends its id and no size" replaced): the Option 3
++  // name carries its unit count ("Houseplex ({n} Units)"), so a houseplex favourite with no usable count, no stored size, or not shown is never drawn by
++  // name; it falls back to the largest, as a hidden favourite does (fold 8). With units 0 the largest is the houseplex itself, so the row has no option.
++  it('a houseplex favourite whose unit count is 0 falls back to the largest (fe.39 never 0; no name with an empty count)', async () => {
 +    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ units: '0' }) })];
-+    expect(pick(await one())).toEqual(['o3', 'o3', null, null]);
++    expect(pick(await one())).toEqual(['o3', null, null, null]);
++  });
++  it('a houseplex favourite with no stored size, or not evaluated, falls back to the largest', async () => {
++    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plex: null }) })];
++    expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
++    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_evaluated' }) })];
++    expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
 +  });
 +  it('a favourite on a later-hidden option falls back to the largest', async () => {
 +    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_permitted' }) })];
@@ -992,169 +1154,4 @@ index a6cca9c60159e6e21e359b745596534c4e04bc31..8b633dfe8a206d117b2fbbda5f0b2af4
      expect(RECORD_FIELDS).toContain('permitted');
      expect(RECORD_FIELDS.length).toBe(11);
      expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
-diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
-index b3ca589c57dfaac3b97826e95f149c396230e7a1..6d7ed24a34205aaf54558fd0922bead773a712e9 100644
---- a/src/tests/report-schema.logic.test.ts
-+++ b/src/tests/report-schema.logic.test.ts
-@@ -188,9 +188,34 @@ describe('Q-7 scope', () => {
-     const inp = fresh();
-     expect(JSON.stringify(inp.decl)).not.toContain('pending:');
-     // K2 (operator 2026-11-13): heritage, ravine and corner now have their parcels column and whitelist entry; the other Q-7 rows stay left out
--    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area']);
-+    // Dated 2026-12-01 (task-484 commit 2, MF-106; RR-0646 "the report should be a schema and match to the existing database fields"): frontage,
-+    // depth and the zone string join the bound lot facts (whitelist entry plus parcels column). Prior list: the three K2 facts only.
-+    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.zone_label parcels:zoning_zn_string']);
-     expect(field(inp, 'parcel.areas.lot_size_sqm').source).toBe('parcels:lot_size_sqm');
-   });
-+  it('task-484 commit 2: the address parts and the three lot facts are declared live, typed, and on the S-001 whitelist (RS-2, RS-3 pass)', () => {
-+    const inp = fresh();
-+    const got = ['parcel.address.address_number', 'parcel.address.linear_name_full', 'parcel.lot.frontage_m', 'parcel.lot.depth_m', 'parcel.lot.zone_label'].map((p) => {
-+      const f = field(inp, p);
-+      return `${p} ${f.source} ${f.type}${f.unit ? ` ${f.unit}` : ''} ${f.status}`;
-+    });
-+    expect(got).toEqual([
-+      'parcel.address.address_number parcels:address_number text live',
-+      'parcel.address.linear_name_full parcels:linear_name_full text live',
-+      'parcel.lot.frontage_m parcels:frontage_m number m live',
-+      'parcel.lot.depth_m parcels:depth_m number m live',
-+      'parcel.lot.zone_label parcels:zoning_zn_string text live',
-+    ]);
-+    expect([gate(inp, 'RS-2').state, gate(inp, 'RS-3').state]).toEqual(['PASS', 'PASS']);
-+  });
-+  it('RED: a parcels-bound field off the S-001 whitelist FAILs RS-2, and a column not in the migrations FAILs RS-3', () => {
-+    const inp = fresh();
-+    inp.consumer.whitelist = inp.consumer.whitelist.filter((p: string) => p !== 'parcel.lot.frontage_m');
-+    expect(gate(inp, 'RS-2').failing.join('\n')).toContain('parcel.lot.frontage_m: not in the S-001 field_whitelist');
-+    const inp2 = fresh();
-+    field(inp2, 'parcel.lot.depth_m').source = 'parcels:depth_mm';
-+    expect(gate(inp2, 'RS-3').failing.join('\n')).toContain('parcels.depth_mm is not a migration column');
-+  });
-   it('FAILs a pending form once more (the same form the Q-7 rows used)', () => {
-     const inp = fresh();
-     field(inp, 'parcel.areas.lot_size_sqm').source = 'pending:spec100_amendment:Q-7';
-diff --git a/src/tests/surfaces/engine-inputs-bind.logic.test.ts b/src/tests/surfaces/engine-inputs-bind.logic.test.ts
-index 9991060418a3033b7732dbc8364425d8684ccdb1..88883d2c6d9839380e233c1298ff0634e88e09c8 100644
---- a/src/tests/surfaces/engine-inputs-bind.logic.test.ts
-+++ b/src/tests/surfaces/engine-inputs-bind.logic.test.ts
-@@ -16,7 +16,9 @@ import { NOT_IN_ENGINE_POPULATION, pageBindings } from '@/lib/report-projection/
- type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- fixture JSON
- const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(process.cwd(), rel), 'utf8'));
- /** The lot facts the page may read from `parcels` (the ruled report-page bindings today). Adding a column here is a reviewed change. */
--const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot'];
-+// task-484 (MF-106; RR-0646, RR-0661 Q7): + the address number and street, frontage, depth and the zone string of the report shell (reviewed: each is a
-+// stored parcels column, none an engine value).
-+const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot', 'address_number', 'linear_name_full', 'frontage_m', 'depth_m', 'zoning_zn_string'];
- const LEGACY = /^(max_buildable_|opt_|max_build_|coa_fsi|parcel_cost_menu|cost_|envelope_|imagery_)/;
- 
- describe('MB-94 (c) the report binds no legacy engine value (FE-39, M-367)', () => {
-diff --git a/src/tests/surfaces/report-binding.logic.test.ts b/src/tests/surfaces/report-binding.logic.test.ts
-index 4a8a1266e3078890c5cbb2e6f08cb50d1e7d4959..8883014853295b57ae88ec6b4d0d99eda3fb7f50 100644
---- a/src/tests/surfaces/report-binding.logic.test.ts
-+++ b/src/tests/surfaces/report-binding.logic.test.ts
-@@ -45,10 +45,12 @@ const SEED_SIDE = [
- ];
- 
- describe('FE-18 / Rule 20: the closed binding set (binding-sources.json)', () => {
--  it('names exactly the seven sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract (FE-18, FE-21, FE-23, FE-27, FE-32)', () => {
-+  // task-484 (MF-106, the footer date commit, dated 2026-12-01; RR-0661 Q2, RR-0664; register row FE-64): bylaw_resolution_lots joins (the footer's Data as of
-+  // date); prior pin: the seven sources below without it.
-+  it('names exactly the eight sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
-     const bs = readJson(BINDING);
-     // MF-37 (FE-32): contract joins the set; RS-1 refuses it for REPORT fields (contract-binding.logic.test.ts).
--    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'catalogue', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
-+    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
-   });
-   it('the committed declaration binds every field and card to a source in the set, and RS-1 is green', () => {
-     expect(RS.importError).toBeUndefined();
-diff --git a/src/tests/surfaces/report-favourite.logic.test.ts b/src/tests/surfaces/report-favourite.logic.test.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..e42f28a1967dd7fcfd7edb11ebee8b5ae9d87378
---- /dev/null
-+++ b/src/tests/surfaces/report-favourite.logic.test.ts
-@@ -0,0 +1,85 @@
-+// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the favourite heart row: drawn from host state only, never from the shared
-+//            page response; a saved lot only; the Track this lot pattern), docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.7 report sub-note,
-+//            docs/specs/03-mobile/90_mobile_engineering_protocol.md §7 and §14 dated notes (RR-0662), docs/specs/03-mobile/99_mobile_state_architecture.md
-+//            parcel-tracked row dated note (favourite; cache write on 200).
-+//
-+// MF-106 (task-484 commit 5; RR-0641, RR-0652, RR-0661 A1, RR-0662) · the lock of the heart row. The heart on each option frame is drawn from HOST state (the
-+// caller's own Tracked Lots list) and never from the page: (a) the shared page table, the page schema and the stored read name no favourite and no user key;
-+// (b) the web page draws no heart without the host prop, and one per option section with it (top right of the frame, not inside the picture), its name the
-+// same page texts as the phone; (c) the phone binding draws a heart only when the host passes the heart state, and its press is the closed `heart` action
-+// carrying the option id; (d) the phone press is the Track pattern: it waits for the server (busy), one press at a time (a ref cleared in a finally),
-+// the cache is written on 200 and then invalidated with the logged line; no offline queue. No DB, no network.
-+import { describe, expect, it } from 'vitest';
-+import fs from 'node:fs';
-+import path from 'node:path';
-+import { createElement } from 'react';
-+import { renderToStaticMarkup } from 'react-dom/server';
-+import { pageViewOf, type PageView } from '../../lib/surfaces/report/core';
-+import { reportCtx } from '../../lib/surfaces/report/data';
-+import { ReportPage } from '../../components/report/ReportPage';
-+import { pickFooterText } from '../../components/surfaces/web/footerNode';
-+import { SEARCH_CONTENT as FOOTER_SOURCE } from '../../lib/surfaces/maxbld-web';
-+import { PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
-+
-+type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
-+const ROOT = process.cwd();
-+const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-+const USER_KEY = /favourite|favorite|user_id|user_tracked_lots|\buid\b/i;
-+const CONTENT = JSON.parse(read('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json')) as Record<string, string>;
-+const FOOTER = pickFooterText(FOOTER_SOURCE);
-+const view = (target: string): PageView => pageViewOf(JSON.parse(read(path.join(PAGE_GOLDEN_DIR, `v21.${target}.json`))).rendered_tree, { target }, reportCtx) as PageView;
-+const optionIds = (v: PageView): string[] => (v.sections as Json[]).filter((s) => s.kind === 'option').map((s) => s.id as string);
-+
-+describe('MF-106 the heart row lock (task-484 commit 5)', () => {
-+  it('(a) the shared page carries no user key: the page table, its schema, the report schema and the stored read name no favourite', () => {
-+    for (const f of ['scripts/surfaces/_schema/report-page.json', 'scripts/surfaces/_schema/report-page.schema.json', 'docs/reference/maxbld-report-v2.schema.json', 'src/lib/report-projection/read-stored.ts']) {
-+      expect([f, USER_KEY.test(read(f))]).toEqual([f, false]);
-+    }
-+    const v = view('web');
-+    expect(USER_KEY.test(JSON.stringify(v))).toBe(false);
-+  });
-+
-+  it('(b) web: no host prop draws no heart; with it, one per option section, outside the picture, named from the phone page texts', () => {
-+    const v = view('web');
-+    const ids = optionIds(v);
-+    expect(ids.length).toBe(8);
-+    const none = renderToStaticMarkup(createElement(ReportPage, { view: v, footer: FOOTER }));
-+    expect(none.includes('data-heart')).toBe(false);
-+    const html = renderToStaticMarkup(createElement(ReportPage, {
-+      view: v, footer: FOOTER,
-+      heart: { favourite: 'o2', action: () => undefined, mark: CONTENT['heart.mark'] as string, marked: CONTENT['heart.marked'] as string },
-+    }));
-+    const hearts = [...html.matchAll(/data-heart="([a-z0-9_]+)"/g)].map((m) => m[1]);
-+    expect(hearts).toEqual(ids);
-+    expect(html).toContain('aria-pressed="true"');
-+    expect((html.match(/aria-pressed="true"/g) ?? []).length).toBe(1);
-+    expect(html).toContain(`aria-label="${(CONTENT['heart.marked'] as string).replace('{label}', 'Option 2')}"`);
-+    expect(html).toContain(`aria-label="${(CONTENT['heart.mark'] as string).replace('{label}', 'Option 1')}"`);
-+    const pictures = [...html.matchAll(/<div data-picture[^]*?<\/div><\/div>/g)].map((m) => m[0]);
-+    for (const p of pictures) expect(p.includes('data-heart')).toBe(false);
-+  });
-+
-+  it('(c) phone binding: the heart is drawn only from the host argument and its press is the closed heart action with the option id', () => {
-+    const src = read('mobile/src/components/surfaces/ReportBinding.tsx');
-+    expect(src).toMatch(/export function reportProps\(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState \| null = null\)/);
-+    expect(src).toMatch(/onPress: heart\.busy \? null : \{ action: 'heart', option: id \}/);
-+    expect(src.includes('favourite_scenario_key')).toBe(false);
-+    for (const k of ['heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']) expect([k, typeof CONTENT[k]]).toEqual([k, 'string']);
-+    expect(CONTENT['heart.mark']).toContain('{label}');
-+    expect(CONTENT['heart.marked']).toContain('{label}');
-+    const r = read('mobile/src/components/surfaces/SurfaceRenderer.tsx');
-+    expect(r).toMatch(/case 'heart':\n\s+return \(\) => act\.heart\?\.\(String\(a\.option\)\);/);
-+  });
-+
-+  it('(d) phone press: waits for the server, one at a time (ref cleared in finally), cache written on 200 then the logged invalidate; no offline queue', () => {
-+    const hook = read('mobile/src/hooks/useTrackedLots.ts');
-+    expect(hook).toMatch(/method: 'PATCH'/);
-+    expect(hook).toMatch(/\.finally\(\(\) => \{ pressing\.current = false;/);
-+    expect(hook).toMatch(/successNotification\(\)/);
-+    expect(hook).toMatch(/errorNotification\(\)/);
-+    expect(hook.indexOf('setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(')).toBeLessThan(hook.lastIndexOf('void refresh();'));
-+    expect(/offline|mutationQueue|persistMutation/i.test(hook.slice(hook.indexOf('export function useHeart')))).toBe(false);
-+    const screen = read('mobile/app/(app)/parcel-tool/[parcelId].tsx');
-+    expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);
-+  });
-+});
 

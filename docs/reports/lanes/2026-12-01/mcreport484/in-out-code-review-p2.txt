@@ -1,8 +1,56 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e12cb31678570c7d4e706849f09f140b87ee5cebfa7440e3bcf5a9a8160db816 part 1 of 1 chunk 2 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-106.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-106/footer-date-lock-red.txt","docs/reports/red-evidence/MF-106/heart-row-lock-red.txt","docs/specs/00-architecture/00_system_map.md","docs/specs/01-pipeline/55_source_parcels.md","docs/specs/02-web-admin/126_maxbld_surface_standard.md"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ebec6bb22a41694bccb33127874a76729b794078e0ac058dc3817cc2c424a044 part 1 of 1 chunk 2 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-106.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-106/footer-date-lock-red.txt","docs/reports/red-evidence/MF-106/heart-row-lock-red.txt","docs/specs/00-architecture/00_system_map.md","docs/specs/01-pipeline/55_source_parcels.md","docs/specs/02-web-admin/126_maxbld_surface_standard.md"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index b1f0a47e46c62cf8b35f0c6f361667f5ee7e201e..175cd83d470a8685a9b8b94c3f788580ccb01803 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -142,11 +142,11 @@
+     },
+     {
+       "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
+-      "sha256": "407bb7f9b7b6dff5"
++      "sha256": "93259f5e5ce33dd6"
+     },
+     {
+       "path": "mobile/src/lib/trackedLots.ts",
+-      "sha256": "a9a4f4f0de9ec0b5"
++      "sha256": "cc3abad89e06ba5d"
+     },
+     {
+       "path": "scripts/lib/build-norms.js",
+@@ -194,7 +194,7 @@
+     },
+     {
+       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
+-      "sha256": "bd29f9937bc2b135"
++      "sha256": "60668a28a0677f7c"
+     }
+   ],
+   "logic_variables": [],
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index f1d8be4289c770406b48f3e1c875a15d562e864f..a676d451029d8c989780648e3fe441eb2f03bd30 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -94,8 +94,8 @@ none
+ - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
+ - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
+ - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
+-- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `407bb7f9b7b6dff5`
+-- `mobile/src/lib/trackedLots.ts` sha256 `a9a4f4f0de9ec0b5`
++- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `93259f5e5ce33dd6`
++- `mobile/src/lib/trackedLots.ts` sha256 `cc3abad89e06ba5d`
+ - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
+ - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
+ - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
+@@ -107,4 +107,4 @@ none
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+ - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `bd29f9937bc2b135`
++- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`
 diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
 index 2fa995c21468c1512a4e8e7dbf219400209d1bf5..9bfc1dbfdf0ed4dacd64acade6b30ab91209119f 100644
 --- a/docs/reference/maxbld-report-v2-schema.md
@@ -85,7 +133,7 @@ index 1292fce29665d7beb682d8d275013e34f228a610..13a9ee31e210fb134193b8a6c4db3970
            "neighbourhood": {
              "compStats": {
 diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md
-index 93db3e51c9f874bf7ae2a0692623a20c2f93527d..03f84e918c1766aff5a03ede916661fc16f33b7d 100644
+index 93db3e51c9f874bf7ae2a0692623a20c2f93527d..2a7beff49879e2afa5e0f3273a1875ae39ccd79e 100644
 --- a/docs/reports/generated/rule-lists-by-kind.md
 +++ b/docs/reports/generated/rule-lists-by-kind.md
 @@ -25,12 +25,12 @@ Example Files line: `src/components/report/, scripts/surfaces/parcel_product/F02
@@ -93,13 +141,13 @@ index 93db3e51c9f874bf7ae2a0692623a20c2f93527d..03f84e918c1766aff5a03ede916661fc
  | --- | --- | --- | ---: | ---: |
  | eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
 -| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
-+| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 33,859 | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 33,875 | 1 |
  | step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
  | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
  | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
  | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
 -| total | 6 lists | | 162,455 | 6 |
-+| total | 6 lists | | 164,372 | 6 |
++| total | 6 lists | | 164,388 | 6 |
  
  ## phone
  
@@ -113,14 +161,14 @@ index 93db3e51c9f874bf7ae2a0692623a20c2f93527d..03f84e918c1766aff5a03ede916661fc
 -| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 93,995 | 2 |
 -| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
 +| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 94,654 | 2 |
-+| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 33,859 | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 33,875 | 1 |
  | eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
  | eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
  | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
  | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
  | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
 -| total | 9 lists | | 231,908 | 10 |
-+| total | 9 lists | | 235,257 | 10 |
++| total | 9 lists | | 235,273 | 10 |
  
  ## storage
  
@@ -222,7 +270,7 @@ index 0000000000000000000000000000000000000000..d0888123cd8e8bc18a1977833504d2fd
 +src/tests/surfaces/report-page.ui.test.tsx(290,81): error TS2322: Type '{ view: PageView; footer: FooterText; heart: { favourite: string | null; action: (f: FormData) => void; mark: string; marked: string; }; }' is not assignable to type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
 +  Property 'heart' does not exist on type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
 diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
-index 9f678fb4c31587f828c330c730f928e615cb30fd..325bd24fef62f07f17a37587e896a6baa9ee7f1f 100644
+index 9f678fb4c31587f828c330c730f928e615cb30fd..1a4dade13aeed2e3b6b23439f3d8d6448da754a7 100644
 --- a/docs/specs/00-architecture/00_system_map.md
 +++ b/docs/specs/00-architecture/00_system_map.md
 @@ -97,7 +97,7 @@
@@ -230,7 +278,7 @@ index 9f678fb4c31587f828c330c730f928e615cb30fd..325bd24fef62f07f17a37587e896a6ba
  | 127 | `02-web-admin/127_surface_conversion_procedure.md` | Surface Conversion Procedure (assessment, gates, commit form) | `scripts/violations/generate-spec-mirror.mjs`, `scripts/violations/generate-surface-registry.mjs`, `scripts/surfaces/_schema/surface.schema.json`, `scripts/surfaces/_schema/census/*.json`, `scripts/surfaces/{surfaces,contracts,jobs}/*.descriptor.json`, `src/lib/surfaces/generated/surface-descriptor.d.ts`, `src/lib/surfaces/generated/validate-descriptor.mjs`, `scripts/surfaces/_schema/features.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/surface-registry.infra.test.ts`, `src/tests/surface-conformance.infra.test.ts` | DRAFT |
  | 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
 -| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts` | DRAFT |
-+| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts` | DRAFT |
++| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts` | DRAFT |
  | 136 | `02-web-admin/136_mcfrontend_handbook.md` | McFrontend Handbook | `scripts/surfaces/generate-surface-handbook.mjs`, `scripts/analysis/gates/rule-map.mjs`, `scripts/analysis/mcbylaws/cite-parse.mjs`, `scripts/surfaces/_schema/surface-rule-map.json` | `src/tests/surfaces/handbook-rule-map.logic.test.ts` | GENERATED |
  | 20 | `02-web-admin/20_stripe_web_checkout.md` | Stripe Web Checkout & Billing | `src/lib/stripe/parcel-checkout.ts`, `src/lib/stripe/client.ts`, `src/app/api/webhooks/stripe/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/lib/admin/subscription-ops-schemas.ts` | `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-checkout-actions.infra.test.ts` | ACTIVE |
  | 21 | `02-web-admin/21_admin_user_management.md` | Admin User Management | `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[uid]/route.ts`, `src/lib/admin/user-management-schemas.ts`, `src/lib/admin/admin-audit.ts` | `src/tests/admin-set-plan.infra.test.ts` | IMPLEMENTED (P24-24B, 2026-07-11) |

@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:882c21a9f878fc50c1cedb5d98ea66091d1e36a3b2fac6d30bd45f38323af502 part 1 of 1 chunk 4 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/90_mobile_engineering_protocol.md","docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/fixtures/tracked.situations.json","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/semiQuestionPage.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/trackedScreens.golden.test.ts","mobile/__tests__/useTrackedLots.test.ts","mobile/app/(app)/parcel-tool/[parcelId].tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/components/surfaces/TrackedBinding.tsx","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_tracked_lots.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3a1be9b4b998fe8907c0f7e7e3ccf8670682bfd9d88497e2aca5c0f62ffcdf6f part 1 of 1 chunk 4 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/90_mobile_engineering_protocol.md","docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/fixtures/tracked.situations.json","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/semiQuestionPage.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/trackedScreens.golden.test.ts","mobile/__tests__/useTrackedLots.test.ts","mobile/app/(app)/parcel-tool/[parcelId].tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/components/surfaces/TrackedBinding.tsx","mobile/src/constants/reportPage.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
-index e4d4c9f51b18ded99e88a79b8fb0fed1a75f9bea..415197f313fafc0030554f1f080c80c5dc78af78 100644
+index e4d4c9f51b18ded99e88a79b8fb0fed1a75f9bea..ae54731c9ed85ba77fb5de228d4dad122e256816 100644
 --- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
 +++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
 @@ -8,7 +8,7 @@
@@ -76,7 +76,7 @@ index e4d4c9f51b18ded99e88a79b8fb0fed1a75f9bea..415197f313fafc0030554f1f080c80c5
 +  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-favourite.logic.test.ts
 +
 +- **fe.64** The report footer's "Data as of" date (brief G2) reads the lot's by-law results date, bylaw_resolution_lots.resolved_at (the lot's one by-law results row, keyed by parcels.id; the date the loading screen shows as By-law results dated), through one new source kind of the closed binding set, bylaw_resolution_lots (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and formats it (rule data_date: the Toronto day, en-CA) into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date. The data_date rule binds this source only and this source only that rule. The Sources sentence stays dropped (task-127).
-+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts
++  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +1 dated note
 +
  ## 3. History
  
@@ -233,7 +233,7 @@ index 001ca3a44880d57b147efced36ec8720df3797f6..7687cf4baf3046af0ae97990f3b7c2fd
  import { fetchWithAuth } from '@/lib/apiClient';
  import { ApiError, ReportLimitError } from '@/lib/errors';
 diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
-index 360465a3dceaa8df48460e6d9ac9a8b6a2273c6a..513e4a66716d663b866ba0675c8ae2b04dc07732 100644
+index 360465a3dceaa8df48460e6d9ac9a8b6a2273c6a..c2e30108a94059e3df43698ac9cacb8c13aac92c 100644
 --- a/mobile/__tests__/reportPage.behaviour.test.tsx
 +++ b/mobile/__tests__/reportPage.behaviour.test.tsx
 @@ -15,10 +15,10 @@ import { BackHandler } from 'react-native';
@@ -260,7 +260,7 @@ index 360465a3dceaa8df48460e6d9ac9a8b6a2273c6a..513e4a66716d663b866ba0675c8ae2b0
  
  type Json = Record<string, unknown>;
  const REPO = path.resolve(__dirname, '..', '..');
-@@ -278,3 +282,94 @@ describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A,
+@@ -278,3 +282,95 @@ describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A,
      expect(spy).toHaveBeenCalledTimes(1);
    });
  });
@@ -302,12 +302,13 @@ index 360465a3dceaa8df48460e6d9ac9a8b6a2273c6a..513e4a66716d663b866ba0675c8ae2b0
 +    expect(within(screen.getByTestId('report-o3')).getByText(CONTENT['heart.failed'] as string)).toBeTruthy();
 +    expect(screen.getByTestId('report-o1-heart').props.accessibilityState?.selected).toBe(true);
 +  });
-+  it('a failed Tracked Lots read: no heart, one content line on each frame where the heart would be', () => {
++  // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): the unloaded line is drawn once, on the
++  // first option frame, not on every frame.
++  it('a failed Tracked Lots read: no heart, and one content line on the page, on the first option frame', () => {
 +    host(heart({ unloaded: true }));
-+    for (const id of ids) {
-+      expect(screen.queryByTestId(`report-${id}-heart`)).toBeNull();
-+      expect(within(screen.getByTestId(`report-${id}`)).getByText(CONTENT['heart.unloaded'] as string)).toBeTruthy();
-+    }
++    for (const id of ids) expect(screen.queryByTestId(`report-${id}-heart`)).toBeNull();
++    expect(screen.getAllByText(CONTENT['heart.unloaded'] as string).length).toBe(1);
++    expect(within(screen.getByTestId(`report-${ids[0]}`)).getByText(CONTENT['heart.unloaded'] as string)).toBeTruthy();
 +  });
 +  describe('useHeart (the screen\'s press: the Track pattern)', () => {
 +    const list = (favourite: string | null) => ({ lots: [{ parcelId: 'PIN-777', address: null, optionId: null, optionUnits: null, maxBuild: null, maxCoaBuild: null, nearbyCoa: { status: 'none', address: null, date: null }, favourite }], count: 1, jurisdiction: null });
@@ -582,7 +583,7 @@ index e3a18b0219dfdd45a448a8c786928b258d41b42b..bef811a1f816a534fa4c7408152d791f
    );
  }
 diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
-index 391b8a95244e52797f45c978328677c056924dc9..07e72bc25cd9a6a5b0a5621f8f4b2ec969029a13 100644
+index 391b8a95244e52797f45c978328677c056924dc9..f69cf9a690fe7d3242cd05ab96fc521690e6c9a6 100644
 --- a/mobile/src/components/surfaces/ReportBinding.tsx
 +++ b/mobile/src/components/surfaces/ReportBinding.tsx
 @@ -18,7 +18,12 @@
@@ -754,16 +755,21 @@ index 391b8a95244e52797f45c978328677c056924dc9..07e72bc25cd9a6a5b0a5621f8f4b2ec9
    if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
    if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
    const expanded = view.layout.details === EXPANDED;
-@@ -372,7 +420,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): {
+@@ -371,8 +419,12 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): {
+   const details: PropsNode[] = [];
    const sheets = view.sections.filter((s) => s.kind === 'sheet');
    if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
++  // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
++  // heart.unloaded line once, on the first option section; every other section gets no heart state, so it draws nothing.
++  const firstOption = view.sections.find((s) => s.kind === 'option')?.id;
++  const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
    const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
 -    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details))),
-+    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heart))),
++    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heartOf(s)))),
    ]);
    return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null };
  }
-@@ -509,7 +557,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
+@@ -509,7 +561,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
  export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
  /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
   *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
@@ -937,54 +943,4 @@ index 08e0e8cba60d8576216c76a95eb1af2944361691..6a22af1fd6507adadd2cd857e41b6ea4
    picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',
    ground: 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line',
    pictureHead: 'absolute left-[16px] right-[16px] top-[14px]',
-diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
-index 8ee6904b408bc6abb288e5a287b9ef7fc05f9d70..472739b56052d39b31aa133dfdeb65debe1e133f 100644
---- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
-+++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
-@@ -1,5 +1,5 @@
- {
--  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha f8deddfd34d75846)",
-+  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha ea25fd58a9f096ea)",
-   "surface": "mobile_parcel_detail",
-   "config": {},
-   "content": {
-@@ -13,6 +13,10 @@
-     "checks.label": "Checks for this lot",
-     "track.text": "Track this lot",
-     "tracked.text": "Tracked",
--    "track.failed": "We couldn't track this lot. Try again."
-+    "track.failed": "We couldn't track this lot. Try again.",
-+    "heart.mark": "Mark as favourite, {label}",
-+    "heart.marked": "Your favourite, {label}",
-+    "heart.failed": "We couldn't save your favourite. Try again.",
-+    "heart.unloaded": "Your saved choice could not be loaded."
-   }
- }
-diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
-index 3b3a186a56e458f4a400842fc6e54a8c23edafbb..83e4a2d6c9db8f161fa323740ff802bb9b7fe1c0 100644
---- a/mobile/src/generated/surfaces/mobile_tracked_lots.json
-+++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
-@@ -1,5 +1,5 @@
- {
--  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 3eeaef6afeb48cfd)",
-+  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 4ce580b2b976657f)",
-   "surface": "mobile_tracked_lots",
-   "config": {},
-   "content": {
-@@ -14,9 +14,15 @@
-     "tracked.max_coa": "Max CoA build {v}",
-     "tracked.not_evaluated": "Not yet evaluated",
-     "tracked.largest": "Largest option: {v}",
-+    "tracked.favourite": "Your favourite: {v}",
-     "tracked.option_name_o1": "Detached House (Pitched Roof)",
-     "tracked.option_name_o2": "Detached House (Flat Roof)",
-     "tracked.option_name_o3": "Houseplex ({n} Units)",
-+    "tracked.option_name_o4": "House with a Secondary Suite",
-+    "tracked.option_name_o5": "Garden Suite + Detached house",
-+    "tracked.option_name_o6": "Laneway Suite",
-+    "tracked.option_name_o7": "Renovation (Expand Envelope)",
-+    "tracked.option_name_o8": "Houseplex (6 Units)",
-     "tracked.nearby_label": "Latest nearby CoA approval",
-     "tracked.nearby_found": "{address} · {date}",
-     "tracked.nearby_none": "None on record",
 

@@ -1,17 +1,19 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.368Z file_sha256=953faeafcb9f1f03a35d09904f0d1d8c6742a1c7c54d0527f3ec9df76cd01e37 prompt_sha256=e93e9b3b53b98ea8bd2a79b8b98f61e51545bec4dbc5dbfcedcdd41b8913cc8e
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.973Z file_sha256=448fece3adef721eeff059b1c55fd27bbe9dd6aed7698ca3bc043e9ffce1083a prompt_sha256=af6ad248e7deed42f81ba279097ed033775807350a182a7b470f3d82c51f5969
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-39: "Dated note 2026-12-01 ... the cost tiles show it until the cost run (RR-0656 item 2 ..." appears before "Dated note 2026-11-22 (M-246, prior text kept; FE-39 · McFrontend queue · lane BL-HB430" — the 2026-12-01 note is inserted mid-row ahead of the older 2026-11-22 note, while every other row in this diff (FE-06, FE-34, FE-41, FE-44) appends its 2026-12-01 note at the end — move the 2026-12-01 note to after the 2026-11-22 note so the row reads chronologically like its neighbours.
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-39 row) "The cost tiles show it until the cost run (RR-0656 item 2, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3352).<br>Dated note 2026-11-22 (M-246, prior text kept; FE-39" — the new 2026-12-01 note is inserted before the older 2026-11-22 note, so the row no longer reads oldest-first as every neighbouring row does (FE-31: "Dated note 2026-11-20 ... Dated note 2026-11-22 (M-246, prior text kept; FE-31"), and the 11-22 "Current reading" now sits after the newest note — move the 2026-12-01 note below the 2026-11-22 note.
 
-DEFER severity=NIT — FE-06 new note: "the closed status words gain one pending text, `available`" versus FE-34 new note: "the closed `pending` list gains `available` (FE-06 note)" — the identical addition is named against two differently labelled lists ("closed status words" vs "closed `pending` list"), so a reader cannot tell whether one list changed or two — name the single list consistently in both notes.
+DEFER severity=MED — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-64 row) "formats it (rule data_date: the Toronto day, en-CA) into the page text footer.data_as_of" — the same row's own note says "the date form reads the report's own D Mon YYYY form (\"30 Nov 2026\"), not the en-CA form of the rule text above", so the normative cell now states a format the code does not use, and the note carries no SUPERSEDED marker although the file's convention does (FE-39: "SUPERSEDED, prior text kept above: those two sentences as written") — mark the cell sentence superseded in place, or add "SUPERSEDED, prior text kept" to the note.
 
-REJECT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:15 "**Next free id:** `FE-65`." — the value skips FE-63/FE-64 and looks like an off-by-one against the pre-change FE-63 — it is correct: the two 2026-12-01 notes above it record FE-63 (heart) and FE-64 (footer date) as taken, and the register's newest row below is FE-64, so FE-65 is the first free id the Spec 136 generator reads.
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-44 row) "one toggle covers every area and length and is remembered per user; the default is imperial" — the added note says "no units switch on this card (RR-0661 Q6); the report-units lock stays owed" while the kept cell still requires the toggle, again with no supersede marker, so the OWED row's own text contradicts the ruling recorded under it — annotate the toggle sentence as deferred to the units card, or mark it superseded.
 
-REJECT — FE-63 row "lock landed with the task-484 commit 5 (red evidence `docs/reports/red-evidence/MF-106/heart-row-lock-red.txt`)" — a RULED row asserting a landed lock path can look unverifiable here — it is consistent: rule 5 only requires the lock path to exist for a RULED row, and whether the file exists is a tree fact for the grounder, not a defect in the register text.
+REJECT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5" — the commit 5 note appearing after the footer-date note looks like an ordering or numbering slip — it is correct: the footer-date commit lands after commit 5, so newest-first holds and the chain FE-63 taken then FE-64 taken then FE-65 first value is continuous with the FE-63 and FE-64 rows added below.
 
 VERDICT: PASS on code correctness
 
+No executable code is in this chunk (a decisions register edit); no condition, type, error path or dead branch exists to judge, and the id chain the Spec 136 generator reads is continuous and correctly ordered.
+
 ---
-⏱  34898ms (34.9s)
-📊 Tokens — total: 43176, input: 36539, output: 6637, reasoning: 6111
+⏱  35685ms (35.7s)
+📊 Tokens — total: 43001, input: 37098, output: 5903, reasoning: 5166

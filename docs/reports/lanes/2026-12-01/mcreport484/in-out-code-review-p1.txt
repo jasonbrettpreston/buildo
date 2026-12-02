@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:dddb0bc1ae913bf9ac4e334ef2b17105cfb6c03e44a17c526d0f5fe48ade0400 part 1 of 1 chunk 1 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b4dc5863f2293b2cfb100f84b3f717c6e201143d6e0e91889495d9cb9b475d8e part 1 of 1 chunk 1 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/.cursor/MCFRONTEND-QUEUE.md b/.cursor/MCFRONTEND-QUEUE.md
-index ec05b73ef3a9293a26212d9adbeec00d9e2b1794..5b166dcc209af8ab0940e898cc9f9cbdf26fb9c0 100644
+index ec05b73ef3a9293a26212d9adbeec00d9e2b1794..2229f9828a50ac13e80ff67eb29bde0c8edd1857 100644
 --- a/.cursor/MCFRONTEND-QUEUE.md
 +++ b/.cursor/MCFRONTEND-QUEUE.md
 @@ -2,7 +2,7 @@
@@ -70,7 +70,7 @@ index ec05b73ef3a9293a26212d9adbeec00d9e2b1794..5b166dcc209af8ab0940e898cc9f9cbd
    - Dated note 2026-11-30 (M-246; MF-104 · McFrontend queue · lane BL-MB74, task-74; RR-0167 (decision-37), operator, verbatim: "ONE-13 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738`); RR-0607, operator, verbatim: "yes to task 94 and 74" (:3119); RR-0612, operator, verbatim: "1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types" (:3140)): row added by this commit, before any build commit (Spec 126:72, queue row first); id claimed in ~/Buildo-scratch/ids/MF-104 (owner: lane BL-MB74). Prereg: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json (round 219, no by-law path, no by-law total moves; the report moves are listed in expected_other_moves). Panel record: docs/reports/panels/MF-104.json.
  
 +**MF-106 McReport card 1: the report shell (task-484): the header and address, the summary for Options 1 to 8, About this lot, the option card frame for Options 1 to 8 with its fixed position label, title, confidence word and Most space tag, the footer data date, the ruled pending text Not yet available for a value with no stored field, and the favourite heart on the option, top right (RR-0641; RR-0646; RR-0652; RR-0653; RR-0656; RR-0661; RR-0662) — RUNNING** (E)
-+Status: RUNNING · since 2026-12-01 · expires 2026-12-08 · next: Land commit 2 (the declaration) and commits 3 to 5; the heart row lands with its lock in commit 5 and the footer date source row with its lock and binding-sources.json in the commit after it (RR-0672) (lane mcreport484, task-484) · ruling: "I like this approach - take on the shell and then we move through by option"
++Status: RUNNING · since 2026-12-01 · expires 2026-12-08 · next: Review round 1 fixes landed; the round 2 output review, its grounder and the closing commit remain (lane mcreport484, task-484) · ruling: "I like this approach - take on the shell and then we move through by option"
 +  - Lane E. Done-condition: PLAN-484-v1 (task-484 Implementation Plan, as folded: the Operator ruling RR-0662 block and the Round 1 folds win) lands whole: every value the shell draws is read from the stored field its field table names, or shows Not yet available, never a sample number (RR-0646; RR-0661 A2); Options 1 to 4 read their stored Max build; Options 5 to 8 and every cost show Not yet available (RR-0656 item 2; the Option 5 total is MF-107); frontage x depth to two decimals (RR-0661 Q7); Backs onto a laneway shows Not yet available (RR-0661 Q3); option numbers are fixed (Q4); Most space is decided at read time from the stored sizes, the lowest option on a tie (Q5); the heart sits on the option, top right, drawn from host state like Track this lot and written to `user_tracked_lots.favourite_scenario_key` by a PATCH on `/api/parcels/tracked` (RR-0652; RR-0662, a dated exception to Spec 90 sections 7 and 14); the named tests of plan section 5 red first through the real hooks, then green. Not in this row: favourite-first ordering (RR-0661 Q1), the units switch, wide-web rail and options sheet (Q6), the option insides (task-486 and the later option cards), the pictures (task-485), the neighbours' CoA cards (task-487), ads serving (MF-61).
 +  - FE rows owned: FE-63 (the favourite heart; claimed, its row lands in commit 5 with its lock src/tests/surfaces/report-favourite.logic.test.ts and red evidence, RR-0672) and FE-64 (the footer date source; claimed, its row lands with its lock src/tests/surfaces/report-footer-date.logic.test.ts, the binding-sources.json row and red evidence in the commit after commit 5, so the register numbering stays contiguous, RR-0672). Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the line read "FE rows owned: none." before this note.
 +  - Joins (dated notes on each row, prior text kept): MF-83 (task-75: the summary, top bar and header), MF-85 (task-76: About this lot, heritage, ravine, corner), MF-55 (the heart), MF-61 (task-216: the D1 slot position only), MF-57 (the soon section is retired, all eight options now drawn); task-127, task-128, task-129 and task-455 join on the card.
@@ -87,7 +87,7 @@ index ec05b73ef3a9293a26212d9adbeec00d9e2b1794..5b166dcc209af8ab0940e898cc9f9cbd
  
  **MF-87 Free-text admin setting card: the Stripe price ids and portal id the admin panel cannot save — LATER** (E)
 diff --git a/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md b/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md
-index 14eb6314c94103aafe20d5ce8d1d03ec9377d2a9..dfc976ea70fcc296b98896cc7ca9b80cf13da6fa 100644
+index 14eb6314c94103aafe20d5ce8d1d03ec9377d2a9..4560d1882c61b44a7a1b145e129520c981970390 100644
 --- a/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md	
 +++ b/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md	
 @@ -7,7 +7,7 @@ status: RUNNING
@@ -95,7 +95,7 @@ index 14eb6314c94103aafe20d5ce8d1d03ec9377d2a9..dfc976ea70fcc296b98896cc7ca9b80c
    - '@lane-mcreport484'
  created_date: '2026-12-01T14:40:00Z'
 -updated_date: '2026-12-01T16:50:00Z'
-+updated_date: '2026-12-01T23:24:00Z'
++updated_date: '2026-12-02T00:39:00Z'
  labels:
    - McFrontend
  milestone: m-3
@@ -108,7 +108,7 @@ index 14eb6314c94103aafe20d5ce8d1d03ec9377d2a9..dfc976ea70fcc296b98896cc7ca9b80c
  <!-- SECTION:DESCRIPTION:END -->
  
  ## Acceptance Criteria
-@@ -614,5 +614,53 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; o
+@@ -614,5 +614,67 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; o
  
  2026-12-01 taken on the board at lane launch (lane mcreport484, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport484, branch wf2/mcreport484), RR-0240
  
@@ -161,53 +161,19 @@ index 14eb6314c94103aafe20d5ce8d1d03ec9377d2a9..dfc976ea70fcc296b98896cc7ca9b80c
 +2026-12-01 station fix on 8bfca734b (lane mcreport484, session 8; basis RR-0570): the station run on 8bfca734b (fail file 8bfca734b48a49556d2e482d5d9bb20a2ecc7ae0.fail) failed one web test, src/tests/surfaces/site-footer.ui.test.tsx (c): it pinned the pending marker on the footer G2 part, which the footer date commit made a value (the Data as of date; the golden's response has no by-law results date, so it draws the dash). The test joins the Files line and now asserts G2 is a value and carries no pending marker (dated comment); the order checks are unchanged. Test only.
 +
 +Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676). Operator, verbatim, RR-0674: "Option 8 name: Houseplex (6 Units)"; RR-0676: "1 belongs to the decision above" (option 1: a new kind "ruled name" holding the one entry). Option 8 title on the report page and its Tracked Lots name read "Houseplex (6 Units)"; Option 3 stays "Houseplex". The B2 digits lock (src/tests/admin-report-preview-live.logic.test.ts) gains the kind ruled_name with the single entry option.o8.title (count 1, why citing RR-0674 and RR-0676), the key list pin gains that key, the no-exception check is unchanged, and the list-only-shrinks comment carries a dated note naming the ruling. Red first: pins in report-shell-fields (o3 Houseplex, o8 Houseplex (6 Units)), the B2 lock, trackedScreens.golden (Option 8 favourite name).
++
++2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9 G7-2): the phone behaviour test T9 now expects the heart.unloaded line once, on the first option frame (plan fold 10, Question 10 'one content line'). Landed red first (the commit hook does not run phone tests); the station shows the red; the fix follows in the round 1 fix commit.
++
++2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9): phone red shown by the station on 32125f7da (mobile-tests FAIL, T9 Expected 1 Received 8, the only failure of 1279). Web red attempt: report-footer-date (G8-2, D Mon YYYY), parcels-tracked.infra L (p4#1, Option 3 favourite fallback), report-favourite pictures length (p7#6).
++
++2026-12-01 session 12 round 1 fix commit (grounder Cedar-Rule-H9, FIX-LIST items 1-4): footer date in the report's D Mon YYYY form through formatDateDmyFixed, passed in by project.ts (format.ts imports nothing; two locks), Spec 135 FE-64 dated note, Spec 136 regenerated; favouritePick gives null for an Option 3 favourite with no usable count, size or shown state (falls back to the largest); the heart.unloaded line on the first option section only; pictures length assertion (green at red time: the lock was not vacuous); four test retitles; the position-kind dated sentence; the re-measure header sentence; the MF-106 Status line. No golden moved.
  <!-- SECTION:NOTES:END -->
-diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
-index b1f0a47e46c62cf8b35f0c6f361667f5ee7e201e..175cd83d470a8685a9b8b94c3f788580ccb01803 100644
---- a/docs/reference/maxbld-report-field-inventory.json
-+++ b/docs/reference/maxbld-report-field-inventory.json
-@@ -142,11 +142,11 @@
-     },
-     {
-       "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
--      "sha256": "407bb7f9b7b6dff5"
-+      "sha256": "93259f5e5ce33dd6"
-     },
-     {
-       "path": "mobile/src/lib/trackedLots.ts",
--      "sha256": "a9a4f4f0de9ec0b5"
-+      "sha256": "cc3abad89e06ba5d"
-     },
-     {
-       "path": "scripts/lib/build-norms.js",
-@@ -194,7 +194,7 @@
-     },
-     {
-       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
--      "sha256": "bd29f9937bc2b135"
-+      "sha256": "60668a28a0677f7c"
-     }
-   ],
-   "logic_variables": [],
-diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
-index f1d8be4289c770406b48f3e1c875a15d562e864f..a676d451029d8c989780648e3fe441eb2f03bd30 100644
---- a/docs/reference/maxbld-report-field-inventory.md
-+++ b/docs/reference/maxbld-report-field-inventory.md
-@@ -94,8 +94,8 @@ none
- - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
- - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
- - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
--- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `407bb7f9b7b6dff5`
--- `mobile/src/lib/trackedLots.ts` sha256 `a9a4f4f0de9ec0b5`
-+- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `93259f5e5ce33dd6`
-+- `mobile/src/lib/trackedLots.ts` sha256 `cc3abad89e06ba5d`
- - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
- - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
- - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
-@@ -107,4 +107,4 @@ none
- - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
- - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
- - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
--- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `bd29f9937bc2b135`
-+- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`
++
++## Final Summary
++
++<!-- SECTION:FINAL_SUMMARY:BEGIN -->
++Review round 1: 7 fixed, 0 task, 0 ruling, 5 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 407af8040); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/TRIAGE.md
++
++out-code-review-p4#1 MED fixed 37a98fa
++<!-- SECTION:FINAL_SUMMARY:END -->
 

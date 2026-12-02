@@ -1,26 +1,21 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T23:45:20.347Z file_sha256=d7fa3089cac25225aee79d715294765d5cf4a6211ed6d4c79de12703e5f1e559 prompt_sha256=e302627f2203549d8924ccc5de70b268ba65f0f251d46e13d955ac81b70a7696
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.999Z file_sha256=3fcc72844f1f3bb662e16fde946836111b8a6434d19032b44b603e7055e71690 prompt_sha256=e8ab5f89b3976e0cbd3b31f437bf9c5d1cf1d5e316d8ee1c9373d984693920cc
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — mobile/src/components/surfaces/TrackedBinding.tsx "vars: { n: lotRef(i, 'optionUnits') }" — the new favourite branch draws the name even when maxBuild is null, so a favourite whose name carries {n} (option_name_o3 "Houseplex ({n} Units)") with optionUnits null now fills the template with a null, a path the old `sized` gate never reached — guard the numbered name (NOT_EVALUATED, or the name without the number) when optionUnits is null, or make the schema require it.
+DEFER severity=MED — mobile/src/components/surfaces/SurfaceRenderer.tsx "return () => act.heart?.(String(a.option));" — the option id is stringified with no shape check, so a tree that names heart without an option sends the literal "undefined" as the favourite; the neighbouring case does check ("if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(...)") — add `if (typeof a.option !== 'string' || a.option === '') throw new Error(...)` before returning the closure.
 
-DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' }" — heart.mark and heart.marked both carry {label}, so this fallback hands the screen reader "Mark as favourite, {label}" — use a no-label variant of the two texts, or throw so a missing label part is not hidden.
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const line = (idx: number[], key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {" — no caller in the file passes `extra` (calls are `line(mine, ..., vc)` in groupRows and `P.line(P.at('address'), `${s.id}-address`, L.address)`), so the parameter and its "...extra" spread are dead — drop both, or drop the spread and keep the signature minimal.
 
-DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const allPending = idx.every((i) => isPending(s.parts[i]));" — a line of several parts with only one pending gets the value style, so a pending part is drawn without REPORT_PENDING, which is exactly what the pending lock (reportScreens.golden T2 pendingProblems) refuses — split a pending part into its own Text carrying the pending class, or refuse the mixed line.
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const allPending = idx.every((i) => isPending(s.parts[i]));" — the same file treats an indexed part as possibly undefined ("String(s.parts[li]!.brief)" two hunks below), so this call needs the same `!` or `isPending` must accept `PagePart | undefined`; cannot see `isPending`'s signature — make the two call sites consistent so the typecheck does not depend on the looseness of isPending.
 
-NIT severity=NIT — mobile/src/components/surfaces/ReportBinding.tsx "extra: Record<string, unknown> = {}" — neither new caller of line() passes extra (groupRows and the address section both pass three arguments), so the parameter and its spread are dead — remove it until a caller needs it.
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "...(P.has('var_label') ? [node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa])] : []), // task-484: Options 4 to 8 carry no variances block yet" — `qa` is built before this guard, so on a section with how-parts but no var_label part those nodes are discarded after their parts are consumed and `done()` cannot report them (it only sees parts missing from `used`); the parts vanish instead of throwing — build `qa` inside the guarded branch, or make the guard `P.has('var_label') || qa.length === 0`.
 
-DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)" — the test titled "outside the picture" only asserts the heart is somewhere inside the option frame, so the placement ruling (RR-0652, not on the main image) is not locked — assert that `report-${id}-picture` contains no `report-${id}-heart`.
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "expect(within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)).toBeTruthy();" — the case is titled "one heart per option, outside the picture", but this only proves the heart is inside the option frame; RR-0652's "not on its picture" is not asserted here (no check that the heart is outside `report-${id}-picture`) — add a `expect(within(screen.getByTestId(`report-${id}-picture`)).queryByTestId(...)).toBeNull()` assertion.
 
-REJECT — mobile/src/components/surfaces/TrackedBinding.tsx "const favourite = lot.favourite != null && lot.favourite === lot.optionId;" — the `!= null` looks redundant next to the equality — it is required: with optionId null a null favourite would compare equal and the row would claim a favourite that does not exist.
-
-DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "expect(renderHook(() => useHeart('PIN-777', { data: undefined, isError: true }, false), { wrapper }).result.current?.state.unloaded).toBe(true);" — the third argument (tracked, false here) is not consulted on the read-error path, so the hook returns a heart state for a lot it says is not tracked, and the test title itself reads "not tracked: no heart" — either return null when tracked is false or rename the case so the read-error fallback is stated as deliberate.
+DEFER severity=LOW — mobile/__tests__/trackedScreens.golden.test.ts "expect([k, /\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);" — dropping "Your favourite" from the whole-situation guard leaves every other situation unprotected, since the new favourite assertions run only on `edge_rows` — keep the token for the situations that carry no favourite row, or assert it per situation in the fold-8 case.
 
 VERDICT: PASS on code correctness
 
-Top 3 defects (if FAIL):
-- none, all findings are deferrable
-
 ---
-⏱  240013ms (240.0s)
-📊 Tokens — total: 82461, input: 38102, output: 44359, reasoning: 43633
+⏱  173391ms (173.4s)
+📊 Tokens — total: 67842, input: 37776, output: 30066, reasoning: 29269
