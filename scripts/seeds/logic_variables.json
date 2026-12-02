@@ -10538,6 +10538,76 @@
       "group": "MaxBLD Report"
     }
   },
+  "nearby_coa_reach_m_detached": {
+    "default": 400,
+    "type": "number",
+    "min": 50,
+    "max": 3000,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the detached-house family (structure_type SFD - Detached, not tagged secondary-suite) for \"Did the neighbours build bigger?\" on Options 1 and 2. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "nearby_coa_reach_m_secondary_suite": {
+    "default": 400,
+    "type": "number",
+    "min": 50,
+    "max": 3000,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only) for \"Did the neighbours build bigger?\" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "nearby_coa_reach_m_rear_suite": {
+    "default": 750,
+    "type": "number",
+    "min": 50,
+    "max": 3000,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the garden-suite family (structure_type Laneway / Rear Yard Suite) for \"Did the neighbours build bigger?\" on Option 5. Starting value 750. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "nearby_coa_reach_m_houseplex": {
+    "default": 1000,
+    "type": "number",
+    "min": 50,
+    "max": 3000,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the houseplex family (structure_type 3+ Unit - Detached, 3 or 4 units, not tagged secondary-suite; RR-0685 and RR-0686 Q3, for the neighbours only) for \"Did the neighbours build bigger?\" on Option 3. Starting value 1000. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "nearby_coa_reach_m_renovation_expand": {
+    "default": 400,
+    "type": "number",
+    "min": 50,
+    "max": 3000,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the renovation that expands the envelope family (scope_tags holds addition on a residential application, mixed project types included; RR-0656 item 3 and RR-0685 Q1) for \"Did the neighbours build bigger?\" on Option 7. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "nearby_coa_since_date": {
+    "default": 0,
+    "type": "number",
+    "min": 0,
+    "max": 99991231,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the stored form is RR-0686 Q2): the earliest decision date the neighbours count and cards include, as a number written YYYYMMDD (for example 20200101); 0 = all years. Default 0. Bounds 0 to 99991231; a value that is not a real calendar date, or is after today, is bad. The reach and any date window are always printed (Spec 126 item 12). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "nearby_coa_cards_max": {
+    "default": 10,
+    "type": "number",
+    "min": 1,
+    "max": 10,
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the value and bounds are RR-0685 and RR-0686 Q5, up to 10): the most project cards the neighbours strip shows, newest first; the summary counts every decided application in reach, so a count can exceed the cards. Default 10. Bounds 1 to 10. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
   "parcel_map_neighbour_radius_m": {
     "default": 25,
     "type": "number",

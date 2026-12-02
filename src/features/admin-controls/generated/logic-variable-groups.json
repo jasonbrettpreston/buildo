@@ -1239,7 +1239,14 @@
     "keys": [
       "report_check_min_ms",
       "report_check_skip_after_ms",
-      "report_check_ready_hold_ms"
+      "report_check_ready_hold_ms",
+      "nearby_coa_reach_m_detached",
+      "nearby_coa_reach_m_secondary_suite",
+      "nearby_coa_reach_m_rear_suite",
+      "nearby_coa_reach_m_houseplex",
+      "nearby_coa_reach_m_renovation_expand",
+      "nearby_coa_since_date",
+      "nearby_coa_cards_max"
     ]
   },
   {

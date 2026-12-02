@@ -243,6 +243,16 @@ describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', ()
     expect(Object.keys(NEIGHBOUR_SETTING_BOUNDS).sort()).toEqual(Object.values(K).sort());
   });
 
+  it('(i) the seven key names equal the seed\'s nearby_coa_ keys, and the bounds equal the seed min and max (A3; F11)', () => {
+    const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/seeds/logic_variables.json'), 'utf8')) as Record<string, { min: number; max: number; admin?: { group?: string } }>;
+    const seedKeys = Object.keys(seed).filter((k) => k.startsWith('nearby_coa_'));
+    expect(seedKeys.sort()).toEqual(Object.values(NEIGHBOUR_SETTING_KEYS).sort());
+    for (const k of seedKeys) {
+      expect(NEIGHBOUR_SETTING_BOUNDS[k], k).toEqual({ min: seed[k]?.min, max: seed[k]?.max });
+      expect(seed[k]?.admin?.group, k).toBe('MaxBLD Report');
+    }
+  });
+
   it('F15: S126 item 12\'s decided set (approved or refused) is a superset of the report\'s decided pattern, and its approved pattern covers approv', () => {
     const report = new RegExp(DECIDED_COA_PATTERN, 'i');
     const s126 = new RegExp(`${APPROVED}|${REFUSED}`, 'i');
