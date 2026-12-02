@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-01T23:47:00Z'
+updated_date: '2026-12-02T00:09:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -38,6 +38,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/5/BUILD-PASS.md#L1
     sha256=1f5e65442637
+  - docs/reports/reviews/task-82/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-82/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-82/seat-integration-1.md
+  - docs/reports/reviews/task-82/seat-regression-1.md
+  - docs/reports/reviews/task-82/seat-reality-check-1.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: medium
@@ -93,6 +98,40 @@ Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/li
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+PLAN REVIEW ROUND 1 FOLDS (2026-12-01 night; these override the READ FIRST block and the body where they differ; each fold names the text it makes void). Ruled by the separate plan grounder Birch-Rule-M3 (docs/reports/reviews/task-82/GROUNDER-PLAN.md): 95 findings, 51 confirmed, 44 rejected.
+Open for the operator (grounder Q-A, recommended yes): may the 100-lot timing run on real lots, which needs a read-only dev database read and so his own GO, be its own owed step after task-82 is BUILT and before MB-38, with the card left unticked until it is recorded? The lane does not wait for the answer; it builds to BUILT as F1 says.
+NOT LAUNCHED before step (1) of F5 is done (lane mcreport486 on the board).
+F1 (timing, close state, operator words). Goes in READ FIRST bullet 2, section 2 ONE-4 a bullet, section 8 step 4, section 10 last bullet and section 11 Q1. It makes void: "The three open questions are decided (operator away; logged for him under "Orchestrator decisions 2026-12-01 evening"): Q1 YES the lane closes at BUILT with the 100-lot timing owed to a later read-only run that is not this lane's" and the Q1 "Recommend **yes**" wording. Sentences to add:
+ (a) The three open questions are orchestrator decisions (operator away, logged for him), not operator rulings; Q2 and Q3 stand as decided, and Q1 stands only as restated in the next three sentences.
+ (b) The lane closes at BUILT and never DONE: the card's acceptance lines stay unticked, and the status line reads BUILT with next: the 100-lot timing run (named list, fixed seed, random lots spread across zone-pool sizes) before MB-38, owner the orchestrator, which needs the operator's read-only dev database GO.
+ (c) The operator's own words are only ONE-4 a (MORNING-DECISIONS.md:738); keep, start right after push 6 and the pass mark of first-open p95 well under 35 s on 100 random lots are the card's plan text (RR-0164 register row), and stored-record reads p95 <= 1 s is storage-policy text that this lane does not claim.
+ (d) The closing commit records, for one slow synthetic lot (the 1,271-entry pool), the wall time and call counts before and after, marked informative and set against the 35 s screen; if the after figure is still far from the screen, S2 and S3 come back as a separate card for the operator.
+
+F2 (section 6, the red tests). It makes void: "The lane first records the parent count and confirms it is above that bound. If it is not, the lane tightens the bound to the runs actually seen in the result's traces."; "On the parent the count is (row candidates per path) × 8 contexts."; "neighbourFacts calls ≤ runRowsIn calls × declaredRuns length"; and "This is red on the parent only because the helper and the sixth argument do not exist yet. After that it is a guard." Sentences to add:
+ (a) W2's bound is fixed in the plan at declaredRuns (5 on the 1,271-entry lot: base, roof_form 2, suite_height 2); the lane records the parent count first and may not move the bound, and if the parent count is not above 5 the case is dropped and the recorded parent count stays as the red evidence.
+ (b) W4 is exact: neighbourFacts calls are at most the runRowsIn calls times the runs actually read, with the parent and after counts recorded before the bound is written.
+ (c) W3 states the parent total, 82 single-row candidate calls (41 per arm), and 2 after.
+ (d) G2 moves from RED to GUARDS: it is written with the helper, and W3 carries the equality red.
+
+F3 (section 5 item 1, the dump). It makes void: "Inputs: ... for 25 lots × 3 add-on types. Also the same lots with synthetic neighbour pools: zone and ring lists of 145, 450, 900 and 1,271 entries", the output list ending "Then the sha256 of the whole.", and "the script lives outside the repo". Sentences to add:
+ (a) dump-split.cjs also hashes the candidateDepths arrays for every arm, path and allocation and each evaluate result at full precision, so a non-winning candidate that moves shows in the sha.
+ (b) The dump adds owner-input variants on three lots: a switch override, an inputs.settings overlay, inputs.facts supplied, an inputs.rows injection, and the no-neighbours case.
+ (c) It runs all lots in one process in a fixed shuffled order and again in declared order, and records the message thrown for an unknown run, an unknown row and an unknown candidate id.
+ (d) Each .out file begins with the sha256 of dump-split.cjs, the fixed-seed pool generator text and the git-archive parent sha, and the script and generator are copied into the lane record folder.
+ (e) The 25 golden lots hold all 69 key v2.1 cases (23 key lots, 22 with candidates, A0388 refused by its stored cell), so the dump covers the whole D65 / key v2.1 candidate set; two golden lots have no key entry and run through inputsFor without it.
+ (f) The golden pools run on all 25 lots for 3 types; pool sizes 145, 450, 900 and 1,271 run on six lots, which keeps each side to one session.
+
+F4 (section 4 and section 6). It makes void: "S2: trimming the crossing-bracket evaluations to rows a and b only. It is small and optional; do it only if the measure shows it is worth it." Sentences to add:
+ (a) The R1, R2 and R3 caches live in the makeRunner closure only, never at module or seeds scope, are built lazily after the notModelled return, and the id Map skips non-objects and keeps the first match.
+ (b) The S1 helper reads exactly the ids candidateDepths would read, in the declared order, and an unknown candidate id still throws the same message.
+ (c) A guard test computes one lot's rows in reverse order and in declared order over fresh runners and compares them with toStrictEqual, and runs two lots with different pools in one process.
+ (d) S2 is out of this card, as S3 is.
+
+F5 (launch order and the queue). Goes in READ FIRST, section 0 "Files shared with task-486", section 8 steps 0 and 1. It makes void: "so the lane writes its queue edits as dated notes in the form task-486 used and expects a text merge when the board is merged in by the orchestrator", "Both are textual merge risks only. Land after task-486's commit 0 is on the board, or rebase the queue edits.", and "0. **Launch** (orchestrator; backlog and queue only)" with its "Bump "Next free id" at :27". Sentence to add:
+ Launch order: (1) lane mcreport486 merges onto the board, carrying the loop-records rule-list row (f5dab2670) and queue line 27 reading Next free id: MB-114; (2) the orchestrator re-issues the Files line with docs/reports/loop-records/1/round-87.json in the card, the Description and READ FIRST, and the plan gate resolves it; (3) the lane is cut from that tip and makes commit 0 itself (the word orchestrator in section 8 step 0 is struck): the MB-114 row after the MB-113 row, and line 27 set to Next free id: MB-115, with no text conflict; (4) prereg-MB-114-1.json is written in the prereg-MB-113-4.json shape with round 228 and the string field increment set to the string 1, committed alone with the task file; (5) round-87.json uses increment 1 and is regenerated after the last merge of the board, and both dump sides are re-run on that base.
+
+F6 (corrections, one fold). Sentence to add in section 0 and section 2: Corrections: the plan cite 08_agents.md:490 is really :528 (line 490 is blank); the cite task-82 card :57, :95 is :57, :62 (:95 is the plan marker); loop-record.mjs and loop-gate-context.mjs sit in scripts/analysis/mcbylaws-loop/; the step-closure range :24-49 is :24-51; and "Hashes and generated files: none shared" reads: rows.js is a staleness.fingerprint_inputs entry of the step descriptor (compute-maxbld-scenarios.descriptor.json:148) and is recorded as descriptive in staleness-disposition.json:342, nothing hashes it, and no stored hash or pin moves. It makes void the three wrong cites and the words "none shared".
+
 READ FIRST: what overrides the plan body (2026-12-01 evening)
 - Pulled forward from increment 5 by the operator's instruction RR-0677 (MORNING-DECISIONS.md, verbatim: "If they arent optimized than reach into the next increments to have a plan or better create the tasks and label them") and his priority note RR-0658 ("We can even move beyond 1D if all teh files are dependent"). Section 0 shows it is safe: no seed, switch, catalogue row, stored row or hash moves; outputs byte-identical.
 - The three open questions are decided (operator away; logged for him under "Orchestrator decisions 2026-12-01 evening"): Q1 YES the lane closes at BUILT with the 100-lot timing owed to a later read-only run that is not this lane's; Q2 YES S3 (a memo shared across candidates) stays out; Q3 YES a new queue row MB-114.
@@ -317,6 +356,38 @@ See the Files line in READ FIRST (the one line the tools read).
 - **Q1.** Close this lane at BUILT, with the 100-lot timing owed to a later read-only run? Recommend **yes**. The lane cannot read the database; the synthetic pools reproduce the cost driver (measure.md items 2 and 3); and ONE-4 a's pass mark is a real-lot figure.
 - **Q2.** Keep S3 (one memo shared across candidates for the rows that do not read depth or footprint) out of this card? Recommend **yes**. The 69a:683 note says each candidate "re-runs the existing main-house rows … through the M-415 seam". Skipping those rows reads as a ruling question; bring it as a separate card only if the after-measure is still far from the target.
 - **Q3.** Use a new row MB-114 rather than filing under MB-27? Recommend **yes**. MB-27 would mean editing the shared docs/reports/panels/MB-27.json and adding to the MB-27 prereg chain. A new id keeps every gate file this lane writes its own.
+
+Plan review round 1: 48 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-82/GROUNDER-PLAN.md; triage docs/reports/reviews/task-82/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded the status line read
+plan-compliance-agents-s5-1to3#3 MED folded W2's bound is fixed
+plan-compliance-agents-s7-s11#3 MED folded G2 moves from RED to
+plan-compliance-agents-s7-s11#4 MED folded W2's bound is fixed
+plan-compliance-bylaw-133-p1#2 HIGH folded the status line read
+plan-compliance-bylaw-133-p1#5 MED folded W2's bound is fixed
+plan-compliance-bylaw-133-p2#1 HIGH folded the status line read
+plan-compliance-bylaw-133-p2#3 MED folded W2's bound is fixed
+plan-compliance-bylaw-133-p2#5 MED folded are orchestrator dec
+plan-compliance-bylaw-133-p3#2 HIGH folded the status line read
+plan-compliance-inc-5#1 HIGH folded the status line read
+plan-compliance-inc-5#5 MED folded W2's bound is fixed
+plan-compliance-ms-5#1 HIGH folded the status line read
+plan-compliance-ms-5#2 MED folded the wall time and ca
+plan-compliance-plan-protocol#1 HIGH folded the status line read
+plan-compliance-plan-protocol#8 MED folded W2's bound is fixed
+plan-compliance-step-132#1 HIGH folded the status line read
+plan-compliance-step-132#6 MED folded S2 is out of this ca
+plan-error-paths#2 MED folded W2's bound is fixed
+plan-error-paths#4 MED folded computes one lot's r
+plan-error-paths#5 MED folded the wall time and ca
+integration#2 HIGH folded line 27 set to Next
+reality-check#1 HIGH folded in the prereg-MB-113
+reality-check#6 MED folded operator's own words
+reality-check#7 MED folded two golden lots have
+reality-check#8 MED folded W4 is exact: neighbo
+regression#1 HIGH folded also hashes the cand
+regression#2 MED folded adds owner-input var
+regression#3 MED folded computes one lot's r
+regression#4 HIGH folded the status line read
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
