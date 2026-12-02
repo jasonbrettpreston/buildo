@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:58:44.589Z file_sha256=6b4ced178fd5d01c8b5238266ae7c60f7e7b24ab19b84cf9461aa4c64a98e4da prompt_sha256=7ff717279373458bbdb9adf4a7273e1039b494ac665cf139b7b8acb0bbc31ed0
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-481 Description "Added by RR-0575: find and fix the cause of the ten-second spinner before the checks begin (walk finding L1, 17 Derwyn; his question Why is that is still owed an answer)" — plan "A1: L1, measure only, the route half" and "the worker, on its own card (RR-0668 Q1)" — the card binds this task to fix the cause, and the plan adds two log fields and hands the fix elsewhere — add a Phase A step that fixes the measured cause before the checks begin, or get the operator to re-scope the card to measure only.
+
+BUG severity=HIGH — m-2 Project objectives "we need one plan - we can only execute one plan" — plan "Phase B gets its own plan text and its own plan review round on this card before any Phase B commit" — the card is split into two plan texts and two review rounds, so this is two plans — lock one plan covering the whole card, or split the card so Phase B carries its own task id and its own single plan.
+
+BUG severity=HIGH — task-481 Description "3 one wheel under it carrying only this lot's real check lines, finished lines dim, no illustrated numbers" and RR-0517 "loading keeps the approved animation, the wheel of checks and the late button" — plan "Phase A adds no page text, no checked-view text and no phone content key." and Phase B "CORE's checked tree gains options, bylaws and ready.name / ready.rest" — no step in either phase builds the wheel, dims finished lines or bars illustrated numbers — add a named step and a red test for the wheel fed only by this lot's real check lines.
+
+BUG severity=MED — RR-0584/RR-0585 "this card covers phone and web: the loading animation is also built for the web loading page" — plan Phase B "The web loading mode in SS, with the timing imported from buildAnimation.ts." and Phase A "Phase A adds no page text" — the phone half has tests, the web half is one outline line with no test in §5 and SS is held by task-484 — name the web loading mode as a Phase B file and test behind the task-484 fold gate.
+
+BUG severity=MED — carried note "This card decides how it is corrected lawfully (a loop record at the loop owner's seat, or an operator ruling that the block stays with this note)" — plan "item 8: the stray block in prereg-MF-102-1.json stays, and its reason is recorded." — the pasted lawful paths are a loop record or an operator ruling, a dated note is neither, and item 8's words are not in the pasted context — land the loop record, or have the operator rule in pasteable words that the block stays, before A0b.
+
+BUG severity=MED — carried note "(3) Stale comment at mobile/src/components/surfaces/ReportBinding.tsx:423 (the dates line no longer waits on delay_ms)." — NONE — no step in Phase A or the Phase B outline touches ReportBinding.tsx:423 and the Files line does not carry it — add the one-line fix to a step and the Files line, or record it as returned to task-480.
+
+DEFER severity=MED — task-481 Files line "Files: .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json, docs/reports/panels/MF-109.json, src/app/api/parcels/lookup/route.ts" — plan "The Phase A Files line below has three fewer paths than the card's current line, and the card needs that edit through the backlog CLI." — the pasted card line holds no report-compute.ts, lookup-flow.ts or report-compute-phases.logic.test.ts, so the planned backlog edit would delete paths that are not there — re-read the card line at the tip and state the exact edit, or drop cut note 1's claim.
+
+DEFER severity=MED — Implementation Notes "Open: Q3, Q4, Q5, Q6 and the playing mock before the build (RR-0515)." — plan "Between the phases: the playing mock (no commit; fe.48)" and "The lane builds it in scratch from the A2 data rows." — the look is placed after A2 to A5, that is after most of the build — record why a mock built from A2 satisfies "before the build", or move the look ahead of the commit that wires anything.
+
+MET — RR-0666 "the loop check accepts a pre-registration commit that also holds the card" — plan "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json and the task file. Nothing else." — A0a holds the prereg plus the one task file and nothing more.
+MET — RR-0579 "the by-law card inside the animation keeps its regulation ids and titles as the approved demo draws them" — plan "the 14 roll pairs and 4 settle pairs (id, title) from DEMO:318-322" with K1 proven red against bylaw-provisions.json — ids and titles stay as the demo draws them.
+MET — RR-0580 "it may need to rool back down" — plan "S7 (red): when it has passed the target, it rolls back down." — the roll-back is a red test, not a comment.
+MET — RR-0578 "the animation is important to run anyways till its length" — plan "T_OPEN = STORY_MS 38,770" and a cover "with real values or "Not yet evaluated"" — full-length run and the not-yet-evaluated cover are both planned.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 6
+Rules met: none
+
+---
+⏱  113959ms (114.0s)
+📊 Tokens — total: 27507, input: 13665, output: 13842, reasoning: 12566

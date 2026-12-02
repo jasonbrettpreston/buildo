@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:58:44.589Z file_sha256=41be3861ca54c01f5de60f1014a8677e7d19c16fbaa56373f63046ed9a4a65b7 prompt_sha256=093ee4f022e8f76e0ea071a6c9858a281b240f9cd64fc950c670f080dbd3ee5a
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-481 Description "Added by RR-0575: find and fix the cause of the ten-second spinner before the checks begin (walk finding L1, 17 Derwyn; his question Why is that is still owed an answer)." — plan §4 "A1: L1, measure only, the route half" — Phase A measures only pre_ms and started_at, the fix is pushed to "the worker, on its own card (RR-0668 Q1)" and Phase B carries only the compute phases and L1-d, so no planned step fixes L1 and the answer itself waits on a future walk's server log — give L1 a fix step in Phase B or paste the ruling verbatim that moves the fix off this card.
+
+BUG severity=HIGH — task-481 Description "3 one wheel under it carrying only this lot's real check lines, finished lines dim, no illustrated numbers" — NONE, the Phase B outline at §8 lists BuildAnimation.tsx, CORE's checked tree, RB, UPL storyMs and the three content keys with no wheel step — Done-when item 3 has no home in Phase A or in the Phase B outline — name the wheel's data source (this lot's check lines from the report), the dim rule and its test in the Phase B outline.
+
+DEFER severity=MED — task-481 Description "5 about 39 seconds, runs full length, View report appears only when the checks are done and the report is loaded" and RR-0518 "Loading animation stops on the cover with the live button" — NONE, plan §8 names only "ready.name / ready.rest" and the mock's ready line — the button's appearance condition (checks done and report loaded) has no step or test — add the gate and its test to the Phase B outline.
+
+DEFER severity=MED — task-481 Description "9 plays for a lot not stored or opened before" — plan §4 A4 "it plays unless the effective form is semi_half" — playsStory branches only on lot form, so nothing plans the stored or already opened lot case, and no plan line reconciles a 38.77 s story with Spec 90 §14 "On cold boot, the app must paint page 1 from cache instantly" — put the cache condition into playsStory or into the Phase B outline.
+
+DEFER severity=MED — spec 90 §4 amendment "There is no monorepo and no `packages/shared-types`." — plan §8 "The web loading mode in SS, with the timing imported from buildAnimation.ts." with A2 "No timing literal is typed outside buildAnimation.ts." — the table lives under mobile/ and the web surface under src/, and no mechanism is named for one to read the other, so the web page duplicates the table or imports across trees — name where the single table lives and how SS reads it.
+
+DEFER severity=MED — spec 90 §9 "Accommodate device Safe Areas using `react-native-safe-area-context`." — NONE — the one new full-screen component and its cover carry no safe-area step, and Spec 90 §2 "UI must be responsive. Use NativeWind breakpoints" has none either — add safe-area and breakpoint handling to the Phase B outline.
+
+DEFER severity=LOW — spec 90 §10 "Minimum 80% coverage threshold." — NONE — the plan adds buildScene.ts, buildAnimation.ts, build-card.ts and lotForm.ts with three new mobile test files and never states how the Jest threshold is held — add a coverage line to A2 and A4 or to the push station.
+
+DEFER severity=LOW — plan Cut notes 1 "The Phase A Files line below has three fewer paths than the card's current line, and the card needs that edit through the backlog CLI." — task-481's pasted Files line holds exactly the plan's fifteen paths, with no RC, lookup-flow.ts or report-record.ts — the owed backlog edit is already reflected, so the cut note is stale — re-read the card line at the tip and drop or restate the note.
+
+MET — task-481 Description item 8 "the turn never reverses and option six zooms out like the others" — plan §5 "S3 (red): θ never rises between 7,000 ms and T_FOLD, sampled every 16 ms" and "S4 (red): in each option's turn, the camera scale moves one way only, so option 6 zooms out" — both halves are tested red.
+
+MET — RR-0532 "W4 B" length of about 39 s — plan §2 "T_OPEN = STORY_MS 38,770" — the ruled length is the story mark.
+
+MET — RR-0580 "it may need to rool back down" — plan §4 "with a target, it lands exactly at the turn's last piece, and rolls down if it has passed the target" — the roller behaviour is specified and tested (S6, S7).
+
+MET — RR-0579 "keeps its regulation ids and titles as the approved demo draws them" — plan §5 "K1 (red): every pair exists, with that title, in docs/reference/bylaw-provisions.json" — the ids stay real and pinned.
+
+MET — spec 90 §11 "Strip all PII" — plan §4 A1 "Times only. No q, address or email is added." with "L1-c (guard): it still carries no q, address or email" — the log gains no PII.
+
+MET — spec 90 §3 "It MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — plan §4 A2 "ports the demo's maths as pure functions of t, with no DOM and no React" and A3 keeps the by-law pairs on the server — the phone only renders.
+
+MET — RR-0578 "the animation is important to run anyways till its length" — plan §5 "S2 (red): the marks are 34,600, 35,850 and 38,770, computed from the table" — full length runs to the story mark.
+
+REJECT — spec 90 §2 "NativeWind `dark:` variants are required for all UI components" — accused of giving the new BuildAnimation.tsx no dark variants — the dated note 2026-11-30 (MF-103) rules the MaxBLD phone app Daylight only and the inert `dark:` twins are no defect.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 8
+Rules met: none
+
+---
+⏱  109479ms (109.5s)
+📊 Tokens — total: 36735, input: 17306, output: 19429, reasoning: 18025
