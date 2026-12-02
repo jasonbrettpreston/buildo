@@ -4,15 +4,30 @@ title: >-
   TOOLS.EXEMPT Two generated paths leave the lane review range (loop records,
   the rule-lists page), each with its proving check; the evidence-records
   rule-list row reaches the board
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctool490'
 created_date: '2026-12-02T16:51:00Z'
-updated_date: '2026-12-02T16:59:00Z'
+updated_date: '2026-12-02T17:15:00Z'
 labels:
   - LANE-RECORDS
   - tooling
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-490/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-490/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-490/seat-integration-1.md
+  - docs/reports/reviews/task-490/seat-regression-1.md
+  - docs/reports/reviews/task-490/seat-reality-check-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 3990
@@ -67,10 +82,12 @@ Size: about 10,000 characters of diff, 2 paths, one review part.
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Planner: Juniper-Plan-P7 (read-only planner, not the lane, not the grounder)
-Plan id: PLAN-490-v1
+FOLDED 2026-12-02 (plan review round 1, grounder Alder-Rule-Q9): folds F1 to F5 are applied in place below; 12 findings folded, 2 piled, 12 rejected (docs/reports/reviews/task-490/GROUNDER-PLAN.md, TRIAGE-PLAN.md). The Files line is unchanged (two files).
 
-Head read: wf2/board 9c53e65cb (/Users/brettpreston_macmini/Buildo-wt-board). Lanes read: /Users/brettpreston_macmini/Buildo-wt-mcreport486 (a3521ff67) and /Users/brettpreston_macmini/Buildo-wt-mcauth476 (afe1095c8). Read-only: I wrote no file and ran no test, hook or generator. I ran git reads, `rule-lists.mjs resolve`, and in-memory node one-liners (matchesAny, milestoneLetter, and the canary regexes against the real sources).
+Planner: Juniper-Plan-P7 (read-only planner, not the lane, not the grounder)
+Plan id: PLAN-490-v2 (v1 with the round 1 folds)
+
+Head read: wf2/board 9c53e65cb; head today is 566d31a4b, one task-file commit after 9c53e65cb (git diff --stat shows only this task file, so every line number below still holds) (/Users/brettpreston_macmini/Buildo-wt-board). Lanes read: /Users/brettpreston_macmini/Buildo-wt-mcreport486 (a3521ff67) and /Users/brettpreston_macmini/Buildo-wt-mcauth476 (d82478cb0). Read-only: I wrote no file and ran no test, hook or generator. I ran git reads, `rule-lists.mjs resolve`, and in-memory node one-liners (matchesAny, milestoneLetter, and the canary regexes against the real sources).
 
 ## 1. Rules quoted first
 - RR-0690, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3558-3559, operator verbatim: "Decisions 1. yes ... 6. yes ... - just validate that these will work". Decision 1 exempts the loop records and decision 6 exempts the generated rule-lists page. Validation: ~/Buildo-scratch/lanes-20261202/VALIDATION-TEN-DECISIONS-20261202.md, decisions 1 and 6, and MD item 31 (:3571), which says the loop line must be "worded as proved by the loop gate's per-case fresh-run comparison, not byte for byte".
@@ -122,10 +139,10 @@ Head read: wf2/board 9c53e65cb (/Users/brettpreston_macmini/Buildo-wt-board). La
   - check-lane-close.logic.test.ts and rule-lists.logic.test.ts use their own fixture tables.
 - **The proving checks.**
   - Loop records:
-    - loop-gate-eval.mjs:307-330 compares each record case's status and got_sha with the fresh run and pushes `record_differs_from_run:<id>` (:328-329).
+    - loop-gate-eval.mjs compares the newest record only, for the cases the run covers: the compare loop is :307-331, its push :328-329. It skips a case of a group the run did not run (:310), tolerates a case the record marks accepted that a named finding covers against a fresh fail (:327), and is skipped for a metadata-only commit (:380) and an out-of-scope commit (:385). A differing case pushes `record_differs_from_run:<id>`.
     - loop-record.mjs: checkRecordShape :138-159 (binding hash :156-157), checkBound :180-195 (stale_green), checkRecordsAddOnly :198, writeRecordExclusive :214.
     - The arm is wired at gate.mjs:45 (EXTERNAL_ARMS.loop). It runs at commit (gate.mjs:280, through .husky/pre-commit:19 `gate.mjs --staged`) and at push or CI (:481).
-    - It does not run in CI (loop-gate-eval.mjs:20, :369).
+    - The arm is called at commit, push and CI, but in CI there is no run (loop-gate-eval.mjs:39, :287), so the comparison does not run there. What proves a record when the comparison does not run: shape and binding hash, bound inputs and decision for the newest record, add-only for every record.
     - Free text is checked only by loop-decide.mjs checkDecision :90-99.
     - The behaviour is pinned in src/tests/mcbylaws-loop-gate-eval.logic.test.ts:1063-1076.
   - Page:
@@ -167,7 +184,7 @@ Head read: wf2/board 9c53e65cb (/Users/brettpreston_macmini/Buildo-wt-board). La
   // task-490 (RR-0690 decision 6): the rules page is proved by page --check, run at commit.
   it('the named check of docs/reports/generated/rule-lists-by-kind.md exists: the pre-commit hook runs rule-lists.mjs page --check (planted defect: a hook that writes instead, or comments it out, fails)', () => {
     const hook = fs.readFileSync(path.join(ROOT, '.husky/pre-commit'), 'utf8');
-    const wired = (s: string) => /^[ \t]*node scripts\/analysis\/rule-lists\.mjs page --check && \\$/m.test(s);
+    const wired = (s: string) => /^[ \t]*node scripts\/analysis\/rule-lists\.mjs page --check\b/m.test(s); // fold F5: the page canary matches the command without the line continuation, so a later reorder of the hook chain does not turn it red while the check is wired
     expect(wired(hook)).toBe(true);
     expect(wired(hook.replace('rule-lists.mjs page --check', 'rule-lists.mjs page --write'))).toBe(false);
     expect(wired(hook.replace(/^([ \t]*)node scripts\/analysis\/rule-lists/m, '$1# node scripts/analysis/rule-lists'))).toBe(false);
@@ -180,7 +197,8 @@ Head read: wf2/board 9c53e65cb (/Users/brettpreston_macmini/Buildo-wt-board). La
   The rest of :6 is unchanged.
 - :9: after "task-477, RR-0564" add "; and the McBylaws loop round records docs/reports/loop-records/**, which the loop gate proves case by case against a fresh run of the scorer (not a rebuild of the file), and the generated page docs/reports/generated/rule-lists-by-kind.md, which rule-lists.mjs page --check proves: task-490, RR-0690 decisions 1 and 6".
 - :22: add a comma at the end, then two new $comment lines (new :23 and :24), with no double quote inside:
-  - `"exempt docs/reports/loop-records/**: proved by loop-gate-eval.mjs record_differs_from_run (scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs:307-330: a per-case fresh-run comparison, each record case's status and got_sha against a fresh run of the scorer, record_differs_from_run:<id> otherwise; plus the record shape and its binding hash (loop-record.mjs checkRecordShape :138-159), add-only (checkRecordsAddOnly :198, writeRecordExclusive :214) and the bound inputs (checkBound :180-195, stale_green); run at commit by .husky/pre-commit:19 gate.mjs --staged through the loop arm (scripts/analysis/mcbylaws/gate.mjs:45, :280) and at push (:481); not run in CI (loop-gate-eval.mjs:20); behaviour pinned in src/tests/mcbylaws-loop-gate-eval.logic.test.ts:1063-1076; no run rebuilds the free text reason, accepted_findings and decision, which only loop-decide.mjs checkDecision :90-99 checks) (task-490, RR-0690 decision 1, MORNING-DECISIONS.md:3559)"`
+  - `"exempt docs/reports/loop-records/**: proved by loop-gate-eval.mjs record_differs_from_run (scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs:307-331: it compares the newest record only, for the cases the run covers, each such case's status and got_sha against a fresh run of the scorer, record_differs_from_run:<id> otherwise; a case of a group the run did not run is skipped, an accepted case that a named finding covers may differ from a fresh fail, and the comparison is not run in CI (:39, :287, :369), on a metadata-only commit (:380) or on an out-of-scope commit (:385); what proves a record when the comparison does not run: for the newest record the shape and binding hash (loop-record.mjs checkRecordShape :138-159), the bound inputs (checkBound :180-195) and the decision (loop-decide.mjs checkDecision :90-99), for every record add-only (checkRecordsAddOnly :198, writeRecordExclusive :214); CI (gate.mjs --ci on pull requests to main and pushes to main) runs these record stages without a scorer run; an older record rests on add-only and the checks it passed when written; run at commit by .husky/pre-commit:19 gate.mjs --staged through the loop arm (scripts/analysis/mcbylaws/gate.mjs:45, :280) and at push (:481); behaviour pinned in src/tests/mcbylaws-loop-gate-eval.logic.test.ts:1063-1076 (got_sha and status); no run rebuilds the free text reason, accepted_findings and decision, which only checkDecision checks) (task-490, RR-0690 decision 1, MORNING-DECISIONS.md:3559)"`
+  - Builder, before writing this line (fold F1): a record that arrives on the board by a merge commit skipped pre-commit, and the plan grounder did not read to the end how the push arm (gate.mjs:481 through externalArmLines) treats a merge tip. Read externalArmLines first and state in the line only what the code shows (a merge tip is covered at push, or it is not). The T4 title keeps "does not claim a byte-for-byte rebuild".
   - `"exempt docs/reports/generated/rule-lists-by-kind.md: proved by rule-lists.mjs page --check (scripts/analysis/rule-lists.mjs:866-874: the page is rebuilt by renderPage (:552) from this table and the documents it names and compared byte for byte, exit 1 otherwise; run at commit by .husky/pre-commit:44 (pinned in src/tests/hooks-composition.infra.test.ts:344) and at push by the suite through src/tests/backlog/rule-lists.logic.test.ts:478; gate J registry row scripts/analysis/gates/generated-docs.mjs:53; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-490, RR-0690 decision 6, MORNING-DECISIONS.md:3559)"`
 - After :209 (the closing `    },` of panel-records) and before review-followups, insert the rows[] entry copied byte-identically from f5dab2670 (rule-lists.json:216-221 there):
 ```
@@ -227,6 +245,7 @@ Head read: wf2/board 9c53e65cb (/Users/brettpreston_macmini/Buildo-wt-board). La
 2. Work commit (section 3).
 3. Station suite on the work commit; output review (code-review lens, one part); grounder. Commit the review records on the lane.
 4. Fold the work and the review records onto wf2/board as a MERGE commit with the board as first parent (the dcc1782d7 form for 477).
+   - Before the fold a pre-fold check greps every running lane's review inputs for the two new globs: for each running lane folder (the orchestrator names them from the board, so closed lanes that hold the page are not counted) run grep -l -e 'docs/reports/loop-records/' -e 'docs/reports/generated/rule-lists-by-kind.md' on its in-*.txt files on disk, tracked or not; any hit refuses the fold, and the output is saved in the lane notes beside red.out.
    - Why before the close: CLC:894 refuses this card's own close while the lane's exempt differs from the board's, and Spec 08:233 says "land on the board first".
    - Why a merge commit and not a fast-forward: L is found along the board's first-parent chain (CLC:141-143) and must be an ancestor of HEAD (:937). A fast-forward moves every running lane's L (OPT F1).
 5. The lane merges wf2/board. `git diff wf2/board -- scripts/analysis/rule-lists.json` must print nothing.
@@ -246,7 +265,7 @@ The card's 10,000 is low; it is still one part. GUESS for the work: about 45 min
 
 ## 8. Risks
 - **task-476** (lane mcauth476, RUNNING):
-  - docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p1.txt (written 2026-12-02 11:53, untracked, not yet committed) holds the page (diff header at its line 34).
+  - docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p1.txt holds the page (diff header at its line 34). Fact: the four review inputs of task-476 are committed (2a46e4395); the four lens outputs and FINDINGS.md are at d82478cb0. Stated for the fold check: the four review inputs of task-476 are committed (2a46e4395; only in-out-code-review-p1.txt, chunk 1 of 4, holds the page, 4 hits; p2 to p4 none). After the fold :894 refuses 476's close until it merges the board, :134 refuses its p1 as an exempt path, roundSkip cannot rescue it (every earlier commit errs the same way) and the stamped p1 cannot be edited, so 476 would redo its round. No hook reads 476's close, so the wait is a convention: this card's work folds only after task-476 closes.
   - Once the board exempts the page:
     - coverageOf drops the page (CLC:159-160);
     - chunkErrors reports it (:134), at R as well, so the round cannot bind;
@@ -257,7 +276,7 @@ The card's 10,000 is low; it is still one part. GUESS for the work: about 45 min
   - The board will hold the row alone after panel-records. The lane holds gate-and-decision-records plus the row at the same place. Expect a conflict hunk with the board side empty and the lane side holding the gate-and-decision row.
   - Resolution: take the lane's side, so the table equals the lane's. After the merge, `rule-lists.mjs validate` must be ok and must report no duplicate id.
   - So "merges identically" holds for the row text, not for a conflict-free merge.
-- **The check is not a rebuild:** the loop-record line says so, and T4 pins it. The free text of a record is no longer read by a lens (VAL decision 1, accepted by RR-0690).
+- **The check is not a rebuild:** the loop-record line says so, and T4 pins it. T4 pins the wording and the wiring, status and got_sha are pinned by the :1063-1076 test, and checkDecision is the only check of the free text. The free text of a record is no longer read by a lens (VAL decision 1, accepted by RR-0690).
 - **The page canary pins the hook wiring, not the comparison.** The comparison itself is pinned by rule-lists.logic.test.ts:478 and the page tests there.
 - **The same false wording in the brief:** backlog-lane.mjs:209 prints "the hooks always allow them". Not in scope (not on the Files line).
 
@@ -273,4 +292,20 @@ Files: scripts/analysis/rule-lists.json, src/tests/backlog/rule-lists-table.logi
 Operator steps: none. OPERATOR QUESTIONS: none.
 UNVERIFIED: see the notes.
 STATUS: ready
+
+Plan review round 1: 12 folded, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-490/GROUNDER-PLAN.md; triage docs/reports/reviews/task-490/TRIAGE-PLAN.md
+plan-error-paths#1 MED folded pre-fold check greps
+plan-error-paths#2 MED folded what proves a record
+integration#1 MED folded the four review inpu
+integration#2 MED folded the newest record on
+regression#2 MED folded what proves a record
+reality-check#1 MED folded the newest record on
+reality-check#2 MED folded what proves a record
+reality-check#3 MED folded the four review inpu
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 taken on the board at lane launch (lane mctool490, worktree /Users/brettpreston_macmini/Buildo-wt-mctool490, branch wf2/mctool490), RR-0240
+<!-- SECTION:NOTES:END -->
