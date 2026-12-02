@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T02:25:50.918Z file_sha256=8b3fd7d54cb51026419cd6536110a69cb3e4df5bcc6b754c1f2b87e206296563 prompt_sha256=adc46eeceeadbd36a32d54b0745ea35ea7f45cc8ecf63b3267f3bc85b3c2d9db
+🔍 Lens review of docs/reports/lanes/2026-12-02/mctool483/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+NIT severity=NIT — src/tests/backlog/rule-lists.logic.test.ts "expect(check().status).toBe(0);" — the first --check run drops the child's stdout/stderr from the assertion message, so a red here reports only a bare number while every neighbouring call passes the output: "expect(c.status, c.stdout + c.stderr).toBe(0);" — capture the result and pass `r.stdout + r.stderr` as the message.
+
+NIT severity=NIT — src/tests/backlog/rule-lists.logic.test.ts "const c = path.join(f.d, 'docs/c.md');" — `c` names a child-process result in the sibling test "const c = script(CLI, ['page', '--check']);", but here it holds a file path, so the same letter means two things — rename to `doc` (or `docPath`).
+
+REJECT — src/tests/backlog/rule-lists.logic.test.ts "expect(after.status, after.stdout + after.stderr).toBe(0);" — looks like the old "a shrunken document ... makes --check fail" guard was inverted to expect success — correct because the characters column is gone (item 4), so a plain content line no longer moves the page (P1); the fail guards for a missing document/section are now P2 and P3, and a real content-independent change (a list added to the table) is still caught in P5.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none
+
+---
+⏱  98527ms (98.5s)
+📊 Tokens — total: 21422, input: 5516, output: 15906, reasoning: 15569
