@@ -125,11 +125,16 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
 
   it('S9 buildScene.ts types no number of the timing table (every length is read from BUILD_TIMING)', () => {
     const nums = new Set<number>();
-    const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+    // integers of 100 or more and every non-integer (4.6, 0.45, 0.5, 0.55); small integers (0, 60, ...) are too common to guard
+    const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
     walk(BUILD_TIMING);
-    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
-    const typed = [...src.matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
-    expect(typed).toEqual([]);
+    const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
+    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8');
+    // geometry, not timing, that happens to equal a table decimal, the same as the web scene (sampleScene.ts:113 light, :119 projection,
+    // :127 easing midpoint, :278 highlight radius, :385 turntable ellipse); pinned by count, so one more 0.5 or 0.55 fails too
+    expect(typedIn(src)).toEqual([0.5, 0.5, 0.5, 0.55, 0.5]);
+    // the guard catches a typed table decimal: planted in a copy of the source, never in the file
+    expect(typedIn(`${src}\nconst h = 4.6, k = 0.45;`)).toEqual([0.5, 0.5, 0.5, 0.55, 0.5, 4.6, 0.45]);
   });
 
   it('S10 the stops equal the current data rows', () => {

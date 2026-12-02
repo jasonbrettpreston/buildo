@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T02:08:00Z'
+updated_date: '2026-12-02T02:46:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -551,4 +551,6 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-02 A4 (lane mcapp481): playsStory(lotForm, remembered) in mobile/src/lib/lotForm.ts, the form rule only (F21): lotFormEffective(detected, answerToOverride(remembered)) !== semi_half; no lotForm plays (planner default, flagged, F9; revisited in Phase B). needsSemiQuestion and the cache skip are unchanged and run first. Tests PS1 to PS7 in mobile/__tests__/lotForm.test.ts: red 7 failed of 23 (evidence A4-red.out), green 23 of 23 (A4-green.out).
 
 2026-12-02 A5 (lane mcapp481), the carried test items, test-only: p7#3 the no-Continue case loops over every mobile.json golden of the semi folder and pins 8; p7#6 one nodesOf at file scope in search-web-binding.ui.test.tsx; p7#7 the second (g) describe is (g2), named in the header list; p3#5 semiAnswersStore.test.ts retitled all or nothing. Red for p7#3: a planted ninth golden with a Continue node (zz_planted.mobile.json, never committed) fails the case (evidence A5-red.out); removed before the green commit.
+
+Round 1 fix (2026-12-02, session 2): grounder Sorrel-Rule-B5 FIX-LIST, out-code-review-p1#2 LOW, test-only. S9 in mobile/__tests__/buildScene.logic.test.ts now also collects the non-integer timing-table values (4.6, 0.45, 0.5, 0.55) and keeps integers of 100 or more; the five geometry decimals already in buildScene.ts (0.5 x4, 0.55 x1, the same lines as sampleScene.ts:113/119/127/278/385) are pinned by count; a planted 4.6 and 0.45 in a copy of the source string are caught. Red/green: lane evidence fix1-red.out (1 failed), fix1-green.out (13 passed). No non-test file changed.
 <!-- SECTION:NOTES:END -->
