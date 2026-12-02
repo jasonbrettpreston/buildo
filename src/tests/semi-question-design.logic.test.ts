@@ -11,6 +11,8 @@
 //   (task-480: no Continue; prior: Continue is 48 px, radius 12); the top bar is 56 px with a hairline and a chevron, outside the scroll column, and names the lot;
 //   the entitlement notice has the info icon, Try again is the secondary button, loading is a status line with no spinner;
 //   NO shared key moved: the lot map cards, the search button and the notices keep their classes (the shared table is byte-pinned below).
+//   Dated 2026-12-02 (task-481 A5, carried task-480 review item p7#3; prior text: the no-Continue case looped five named goldens): it now loops
+//   over every mobile.json golden of the folder and pins their count at 8.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,7 +88,9 @@ describe('task-465: the question is the focus (RR-0485 "1 inside"; the approved 
 // the card's 12 px above) and 12 px between answers (each card's 12 px above); the bar carries the address beside Back.
 describe('no Continue, the gaps, the top bar and the states', () => {
   it('no Continue node in any golden', () => {
-    for (const n of ['ask', 'answered', 'loading', 'error', 'redirect']) expect([n, byKey(golden(n).props, 'continue')]).toEqual([n, undefined]);
+    const names = fs.readdirSync(DIR).filter((f) => f.endsWith('.mobile.json')).map((f) => f.slice(0, -'.mobile.json'.length));
+    expect(names.length, 'the semi golden folder holds 8 mobile.json goldens: update this count together with the loop below').toBe(8);
+    for (const n of names) expect([n, byKey(golden(n).props, 'continue')]).toEqual([n, undefined]);
   });
   it('24 px between the question and the first answer, 12 px between answers', () => {
     expect(classes(byKey(ask, 'question'))).toEqual(expect.arrayContaining(['mb-3']));

@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T02:37:33.276Z file_sha256=e90aa9150eb470d7bf89272aaf5617d3fe151bb0de74b1919557ee3422dc675d prompt_sha256=6bc243bc4275deaf42975bcc1512398f75c653ce3d36617d36959119891ba49b
+🔍 Lens review of docs/reports/lanes/2026-12-02/mcapp481/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — `mobile/src/constants/buildAnimation.ts` BUILD_SEQUENCES option 8, pieces f1/f2/f3: `box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 160, u: 640 })` — option 8 is the option after renovation (option 7), whose pieces are only `[...EXIST, a1, a2, aroof]` (`e1, e2, eroof, a1, a2, aroof`), so the morph source ids `f1`, `f2`, `f3` do not exist in the preceding sequence; the front block cannot morph as declared and silently falls back to a drop or an unanimated pop on the cover option — use `grow` like the rear block `box('b1', [...], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 640, u: 620 })`, or point `from` at pieces that actually exist in option 7.
+
+DEFER severity=LOW — `mobile/__tests__/buildScene.logic.test.ts` S9: `if (typeof v === 'number') { if (v >= 100) nums.add(v); }` with `const typed = [...src.matchAll(...)].map((m) => Number(m[0])).filter((n) => nums.has(n));` — the guard collects only timing values `>= 100`, so sub-100 table values (lift height `4.6`, drift `0.45`, `countStart: 0.5`, `slowAtStreet: 0.55`) could be retyped in buildScene.ts without S9 failing, so S9's claim ("types no number of the timing table") is broader than what it enforces — allow decimals and other sub-100 table constants through a targeted set rather than the `>= 100` cutoff.
+
+REJECT — `mobile/src/constants/buildAnimation.ts` `export const BUILD_ISO_MATERIALS: Record<BuildMaterial, readonly [string, string]> = { ...BUILD_MATERIALS, ctx: ['#f7f4ee', '#c9c0b0'], ... }` — looks like a partial override that may drop keys — it is correct: the spread supplies `park`, `city`, `tower` and the five overrides fill the rest, so all eight `BuildMaterial` keys are present and the `Record` type is satisfied.
+
+REJECT — `mobile/__tests__/buildScene.logic.test.ts` S2 `expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, STORY_MS: 38770 })` — the numbers look hand-typed rather than derived — they are consistent with the table (`7000 + 8 x 3450 = 34600`, `34600 + 1250 = 35850`, `35850 + 420 + 2500 = 38770`), so the assertion matches values derivable from BUILD_TIMING.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- Option 8 front block declares `from: 'f1'/'f2'/'f3'` but option 7 has no f1/f2/f3, so the morph source is dangling.
+- S9's `v >= 100` filter leaves sub-100 timing constants (4.6, 0.45, 0.5, 0.55) unguarded, weakening the stated guarantee.
+
+---
+⏱  205937ms (205.9s)
+📊 Tokens — total: 66910, input: 31340, output: 35570, reasoning: 34765

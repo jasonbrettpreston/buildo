@@ -1,0 +1,867 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:aa0f317a97a6d3ac0c009d7b1d9bd5fd4e0c20ca7f13d4801872b2c3126aa6ff part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/lib/buildScene.ts","mobile/src/lib/lotForm.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json","src/app/api/parcels/lookup/route.ts","src/lib/parcels/build-card.ts","src/tests/build-card.logic.test.ts","src/tests/parcel-lookup-gate.infra.test.ts","src/tests/semi-question-design.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/lib/buildScene.ts b/mobile/src/lib/buildScene.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e66a33617167e1ceb22c95c98da87964ab6aa44
+--- /dev/null
++++ b/mobile/src/lib/buildScene.ts
+@@ -0,0 +1,446 @@
++// SPEC LINK: docs/specs/02-web-admin/128_surface_standard_policy.md §2.1 exception 4 ("Animation / gesture": the animation's motion is client-side),
++//            docs/specs/03-mobile/99_mobile_state_architecture.md (animation is one of the five client-side things; it never drives routing or gating)
++//
++// task-481 A2 (MF-109): the phone's loading animation engine, pure. Every function is a function of the story time t (ms) and the data in
++// mobile/src/constants/buildAnimation.ts: no DOM, no React, no I/O, no lot figure. It ports the approved Processing demo's maths
++// (~/Buildo-scratch/mcfrontend/small-pages-v8/what-we-checked-demo.html, RR-0517) as the web port typed it (src/components/surfaces/web/sampleScene.ts),
++// with three ruled changes: eight options in the operator's order (RR-0609, RR-0518); the turntable stops only fall, so the turn never reverses
++// (RR-0667 item 4); each option's camera frame is measured at its stop angle, so the scale eases one way in each turn and option 6 zooms out like
++// the others (walk-fix card B-1 item 8). rollerAt is the counter's roll (RR-0580); it has no caller before Phase B (F5). The component that draws
++// these strings (BuildAnimation.tsx) is Phase B. No timing number is typed here: every length is read from BUILD_TIMING.
++import {
++  BUILD_ACCESSORY_OPTIONS,
++  BUILD_CAMERA,
++  BUILD_CITY,
++  BUILD_ISO_MATERIALS,
++  BUILD_MATERIALS,
++  BUILD_NEIGHBOURS,
++  BUILD_OPTION_KEYS,
++  BUILD_PIECE_MOTION,
++  BUILD_PLINTH,
++  BUILD_ROLLER,
++  BUILD_SEQUENCES,
++  BUILD_STOPS,
++  BUILD_THETA_CITY,
++  BUILD_THUMB_ANGLES,
++  BUILD_TIMING,
++  BUILD_TREES,
++  type BuildMaterial,
++  type BuildPieceRow,
++  type BuildSequenceRow,
++} from '@/constants/buildAnimation';
++
++type P2 = [number, number];
++type P3 = [number, number, number];
++type B6 = [number, number, number, number, number, number];
++type RGB = [number, number, number];
++type Mat = [RGB, RGB];
++type Solid = { p: P3[]; f: number[][] };
++type Kind = 'box' | 'gable';
++
++/** ix: a read of a[i] with a stated fallback (no index past the end reaches the maths). */
++const ix = <T,>(a: readonly T[], i: number, d: T): T => a[i] ?? d;
++
++/* ---------- the marks ---------- */
++const O = BUILD_TIMING.options;
++const NOPT = BUILD_OPTION_KEYS.length;
++/** The story's marks for the eight options: the fold, the ready line and the end of the still hold (DEMO:306-308). */
++export function marks(): { T_FOLD: number; T_READY: number; STORY_MS: number } {
++  const T_FOLD = O.start + NOPT * O.each;
++  const T_READY = T_FOLD + BUILD_TIMING.readyAfterFold;
++  return { T_FOLD, T_READY, STORY_MS: T_READY + BUILD_TIMING.readyMove + BUILD_TIMING.hold };
++}
++/** The option building at t (1..8), or 0 before the first turn. */
++export function optionAt(t: number): number {
++  let k = 0;
++  for (let i = 1; i <= NOPT; i++) if (t >= O.start + (i - 1) * O.each) k = i;
++  return k;
++}
++/** The start of option k's turn (k 1-based). */
++export const turnStart = (k: number): number => O.start + (k - 1) * O.each;
++
++/* ---------- geometry: metres; x east, y south, z up; the typical lot is x 0-7.6, y 0-37 ---------- */
++const D2R = Math.PI / 180, C30 = Math.cos(Math.PI / 6);
++const PIV: P2 = [BUILD_CAMERA.lot.T[0], BUILD_CAMERA.lot.T[1]];
++const nrm = (v: P3): P3 => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
++const LIGHT = nrm([-0.62, 0.5, 0.6]);
++const SV: P2 = [-LIGHT[0] / LIGHT[2], -LIGHT[1] / LIGHT[2]];
++let cs = 1, sn = 0;
++const setTheta = (d: number): void => { cs = Math.cos(d * D2R); sn = Math.sin(d * D2R); };
++const R = (x: number, y: number, z: number): P3 => { const dx = x - PIV[0], dy = y - PIV[1]; return [dx * cs - dy * sn, dx * sn + dy * cs, z]; };
++const S = (a: number, b: number, z: number): P2 => [(a - b) * C30, (a + b) * 0.5 - z];
++const f1 = (n: number): number => Math.round(n * 100) / 100;
++const pt = (q: P3): string => { const s = S(q[0], q[1], q[2]); return f1(s[0]) + ' ' + f1(s[1]); };
++
++const cl = (x: number, a = 0, b = 1): number => (x < a ? a : x > b ? b : x);
++const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
++const prog = (t: number, a: number, d: number): number => cl((t - a) / d);
++const eOut = (x: number): number => 1 - Math.pow(1 - x, 4);
++const eInOut = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
++const eSine = (x: number): number => -(Math.cos(Math.PI * x) - 1) / 2;
++const eIn = (x: number): number => x * x * x;
++const eBack = (x: number, s: number): number => { const c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
++const dropOff = (p: number, h: number): number => { const k = 0.7; if (p < k) { const q = p / k; return h * (1 - q * q); } const q = (p - k) / (1 - k); return h * 0.035 * Math.sin(Math.PI * q) * (1 - q); };
++
++const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
++const toHex = (c: RGB): string => '#' + c.map((v) => Math.round(cl(v, 0, 255)).toString(16).padStart(2, '0')).join('');
++const mixC = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
++const matOf = (pair: readonly [string, string]): Mat => [hex(pair[0]), hex(pair[1])];
++const MAT = Object.fromEntries(Object.entries(BUILD_MATERIALS).map(([k, v]) => [k, matOf(v)])) as Record<BuildMaterial, Mat>;
++const ISO_MAT = Object.fromEntries(Object.entries(BUILD_ISO_MATERIALS).map(([k, v]) => [k, matOf(v)])) as Record<BuildMaterial, Mat>;
++const shadeOf = (mat: Mat, ndl: number): string => toHex(mixC(mat[1], mat[0], cl(0.25 + ndl * 1.1)));
++
++function boxS(b: readonly number[]): Solid {
++  const [x0 = 0, x1 = 0, y0 = 0, y1 = 0, z0 = 0, z1 = 0] = b;
++  return { p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
++    f: [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] };
++}
++function gableS(b: readonly number[], ax: 'x' | 'y' | undefined): Solid {
++  const [x0 = 0, x1 = 0, y0 = 0, y1 = 0, z0 = 0, z1 = 0] = b;
++  if (ax === 'x') { const ym = (y0 + y1) / 2; return { p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, ym, z1], [x1, ym, z1]], f: [[0, 1, 5, 4], [3, 2, 5, 4], [0, 4, 3], [1, 5, 2]] }; }
++  const xm = (x0 + x1) / 2;
++  return { p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [xm, y0, z1], [xm, y1, z1]], f: [[0, 4, 5, 3], [1, 4, 5, 2], [0, 1, 4], [3, 2, 5]] };
++}
++const solidOf = (k: Kind, b: readonly number[], ax?: 'x' | 'y'): Solid => (k === 'gable' ? gableS(b, ax) : boxS(b));
++type Face = { d: string; col: string; vert: boolean };
++function faces(sol: Solid, mat: Mat, skipTop?: boolean): { out: Face[]; key: number; z: number } {
++  const rp = sol.p.map((q) => R(q[0], q[1], q[2]));
++  let cx = 0, cy = 0, cz = 0; for (const q of rp) { cx += q[0]; cy += q[1]; cz += q[2]; } cx /= rp.length; cy /= rp.length; cz /= rp.length;
++  const out: Face[] = [];
++  sol.f.forEach((f, fi) => {
++    if (skipTop && fi === 0 && f.length === 4 && sol.p.length === 8) return;
++    const P = f.map((i) => ix(rp, i, [0, 0, 0] as P3));
++    let nx = 0, ny = 0, nz = 0;
++    for (let i = 0; i < P.length; i++) { const a = ix(P, i, [0, 0, 0] as P3), b = ix(P, (i + 1) % P.length, [0, 0, 0] as P3); nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }
++    let fx = 0, fy = 0, fz = 0; for (const q of P) { fx += q[0]; fy += q[1]; fz += q[2]; } fx = fx / P.length - cx; fy = fy / P.length - cy; fz = fz / P.length - cz;
++    if (nx * fx + ny * fy + nz * fz < 0) { nx = -nx; ny = -ny; nz = -nz; }
++    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
++    if (nx + ny + nz <= 1e-4) return;
++    out.push({ d: 'M' + P.map(pt).join('L') + 'Z', col: shadeOf(mat, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]), vert: Math.abs(nz) < 0.05 });
++  });
++  return { out, key: cx + cy, z: Math.min(...rp.map((q) => q[2])) };
++}
++function hull(ps: P2[]): P2[] {
++  ps.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
++  const cr = (o: P2, a: P2, b: P2): number => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
++  const lo: P2[] = [], up: P2[] = [];
++  const top2 = (h: P2[]): [P2, P2] => [ix(h, h.length - 2, [0, 0] as P2), ix(h, h.length - 1, [0, 0] as P2)];
++  for (const p of ps) { while (lo.length >= 2 && cr(...top2(lo), p) <= 0) lo.pop(); lo.push(p); }
++  for (let i = ps.length - 1; i >= 0; i--) { const p = ix(ps, i, [0, 0] as P2); while (up.length >= 2 && cr(...top2(up), p) <= 0) up.pop(); up.push(p); }
++  up.pop(); lo.pop(); return lo.concat(up);
++}
++function shadowD(points: P3[], g: number): string {
++  const ps = points.map((q): P2 => { const r = R(q[0], q[1], q[2]); const h = Math.max(0, r[2] - g); return [r[0] + h * SV[0], r[1] + h * SV[1]]; });
++  const H = hull(ps); if (H.length < 3) return '';
++  return 'M' + H.map((q) => pt([q[0], q[1], g])).join('L') + 'Z';
++}
++function sphereShadow(x: number, y: number, z: number, r: number, g: number): string {
++  const ps: P3[] = [];
++  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; for (const lat of [-0.6, 0, 0.6]) { const rr = r * Math.cos(Math.asin(lat)); ps.push([x + rr * Math.cos(a), y + rr * Math.sin(a), z + lat * r]); } }
++  return shadowD(ps, g);
++}
++const flatD = (x0: number, x1: number, y0: number, y1: number, z: number): string => 'M' + ([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]] as P3[]).map((q) => pt(R(q[0], q[1], q[2]))).join('L') + 'Z';
++
++/* ---------- the city (drawn once at the city angle and cached; the demo's seeded city on the typical 7.6 x 37 m lot, never this lot's shape) ---------- */
++const LW = 7.6, LD = 37, LANE = 6, BW = 16 * LW, BD = LD * 2 + LANE, ST = 20;
++const BX0 = -7 * LW;
++const MODEL_LOTS = [6, 7, 8];
++type CityItem = { tree: P3 } | { s: Solid; m: Mat; top?: boolean };
++let cityCache: string | null = null;
++/** The opening city as one svg group string (cached: the same string every call). */
++export function cityLayer(): string {
++  if (cityCache !== null) return cityCache;
++  let seed = BUILD_CITY.seed; const rnd = (): number => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
++  setTheta(BUILD_THETA_CITY);
++  const g = 0.35;
++  const parts: string[] = [], shadows: string[] = [];
++  const [lx0, lx1, ly0, ly1] = BUILD_CITY.lake, [wx0, wx1, wy0, wy1] = BUILD_CITY.waterfront, [ex0, ex1, ey0, ey1] = BUILD_CITY.edge;
++  parts.push(`<path d="${flatD(lx0, lx1, ly0, ly1, 0)}" fill="#f4f3ef"/><path d="${flatD(wx0, wx1, wy0, wy1, 0)}" fill="#f0f2ee"/><path d="${flatD(ex0, ex1, ey0, ey1, 0.01)}" fill="#d5dad4"/>`);
++  const blocks: Array<{ i: number; j: number; x: number; y: number }> = [];
++  for (let j = BUILD_CITY.blocksJ[1]; j >= BUILD_CITY.blocksJ[0]; j--) for (let i = BUILD_CITY.blocksI[0]; i <= BUILD_CITY.blocksI[1]; i++) blocks.push({ i, j, x: BX0 + i * (BW + ST), y: j * (BD + ST) });
++  const slabFaces: Record<string, string> = {};
++  for (const b of blocks) {
++    const park = b.i === -2 && b.j === -1;
++    for (const f of faces(boxS([b.x, b.x + BW, b.y, b.y + BD, 0, g]), park ? MAT.park : MAT.slab).out) slabFaces[f.col] = (slabFaces[f.col] ?? '') + f.d;
++  }
++  for (const c in slabFaces) parts.push(`<path d="${slabFaces[c]}" fill="${c}"/>`);
++  const shadowAt = parts.length; parts.push('');
++  type Groups = { southTrees: CityItem[]; south: CityItem[]; southG: CityItem[]; northG: CityItem[]; north: CityItem[]; northTrees: CityItem[] };
++  const groups: Groups[] = [];
++  for (const b of blocks) {
++    const detail = Math.abs(b.i) <= 1 && Math.abs(b.j) <= 1;
++    const park = b.i === -2 && b.j === -1;
++    const towers = b.j === 2 && b.i <= -1;
++    const gs: Groups = { southTrees: [], south: [], southG: [], northG: [], north: [], northTrees: [] };
++    if (park) {
++      for (let k = 0; k < 34; k++) gs.north.push({ tree: [b.x + 6 + rnd() * (BW - 12), b.y + 6 + rnd() * (BD - 12), 1.6 + rnd() * 1.6] });
++    } else if (towers) {
++      const n = 2 + Math.floor(rnd() * 2);
++      for (let k = 0; k < n; k++) { const w = 18 + rnd() * 10, x = b.x + 8 + k * (BW - 16) / n, y = b.y + 14 + rnd() * 20, h = 45 + rnd() * 70;
++        gs.south.push({ s: boxS([x, x + w, b.y + 8, b.y + BD - 8, g, g + 9]), m: MAT.tower });
++        gs.north.push({ s: boxS([x + 2, x + w - 2, y, y + w - 2, g + 9, g + 9 + h]), m: MAT.tower }); }
++    } else {
++      for (const row of [1, 0]) {
++        if (detail) {
++          for (let l = 0; l < 16; l++) {
++            if (b.i === 0 && b.j === 0 && row === 0 && MODEL_LOTS.includes(l)) continue;
++            const lx = b.x + l * LW, sb = 5.5 + rnd() * 1.6, dp = 11 + rnd() * 4, h = 5.6 + rnd() * 1.8, flat = rnd() < 0.16;
++            const y0 = row === 0 ? b.y + sb : b.y + BD - sb - dp, y1 = y0 + dp;
++            const list = row === 0 ? gs.north : gs.south;
++            list.push({ s: boxS([lx + 0.9, lx + LW - 0.9, y0, y1, g, g + h]), m: MAT.city, top: !flat });
++            if (!flat) list.push({ s: gableS([lx + 0.9, lx + LW - 0.9, y0, y1, g + h, g + h + 2 + rnd() * 0.6], 'y'), m: MAT.city });
++            if (rnd() < 0.32) { const gy0 = row === 0 ? b.y + LD - 6.2 : b.y + LD + LANE + 0.6; (row === 0 ? gs.northG : gs.southG).push({ s: boxS([lx + 1.2, lx + 5, gy0, gy0 + 5.6, g, g + 2.6]), m: MAT.city }); }
++            if (l % 2 === 0) (row === 0 ? gs.northTrees : gs.southTrees).push({ tree: [lx + 3.8, row === 0 ? b.y - 3.4 : b.y + BD + 3.4, 2.3 + rnd() * 0.7] });
++          }
++        } else {
++          for (let s4 = 0; s4 < 4; s4++) {
++            const lx = b.x + s4 * 4 * LW, sb = 6, dp = 12 + rnd() * 2.5, h = 6 + rnd() * 2.6;
++            const y0 = row === 0 ? b.y + sb : b.y + BD - sb - dp;
++            const list = row === 0 ? gs.north : gs.south;
++            const pitched = rnd() < 0.6;
++            list.push({ s: boxS([lx + 0.9, lx + 4 * LW - 0.9, y0, y0 + dp, g, g + h]), m: MAT.city, top: pitched });
++            if (pitched) list.push({ s: gableS([lx + 0.9, lx + 4 * LW - 0.9, y0, y0 + dp, g + h, g + h + 2.4], 'x'), m: MAT.city });
++          }
++        }
++      }
++    }
++    groups.push(gs);
++  }
++  const treeParts = (list: CityItem[]): string => {
++    let base = '', hi = '';
++    for (const it of list) { if (!('tree' in it)) continue; const [x, y, r] = it.tree; const c = R(x, y, g + r + 0.8); const s = S(c[0], c[1], c[2]);
++      base += `M${f1(s[0] - r)} ${f1(s[1])}a${r} ${r} 0 1 0 ${f1(2 * r)} 0a${r} ${r} 0 1 0 ${f1(-2 * r)} 0Z`;
++      const hr = r * 0.55, hx = s[0] - r * 0.28, hy = s[1] - r * 0.3; hi += `M${f1(hx - hr)} ${f1(hy)}a${f1(hr)} ${f1(hr)} 0 1 0 ${f1(2 * hr)} 0a${f1(hr)} ${f1(hr)} 0 1 0 ${f1(-2 * hr)} 0Z`;
++      shadows.push(sphereShadow(x, y, g + r + 0.8, r, g)); }
++    return base ? `<path d="${base}" fill="#d7dac8"/><path d="${hi}" fill="#eef0e6"/>` : '';
++  };
++  const solidParts = (list: CityItem[]): string => {
++    const vert: Record<string, string> = {}, top: Record<string, string> = {}; const order: Array<[boolean, string]> = [];
++    for (const it of list) {
++      if ('tree' in it) continue;
++      const F = faces(it.s, it.m, it.top);
++      for (const f of F.out) { const bag = f.vert ? vert : top; if (!(f.col in bag)) order.push([f.vert, f.col]); bag[f.col] = (bag[f.col] ?? '') + f.d; }
++      shadows.push(shadowD(it.s.p, g));
++    }
++    let s = '';
++    for (const [v, c] of order) if (v) s += `<path d="${vert[c] ?? ''}" fill="${c}"/>`;
++    for (const [v, c] of order) if (!v) s += `<path d="${top[c] ?? ''}" fill="${c}"/>`;
++    return s;
++  };
++  for (const gs of groups) {
++    parts.push(treeParts(gs.southTrees), solidParts(gs.south), solidParts(gs.southG), solidParts(gs.northG), solidParts(gs.north.filter((x) => !('tree' in x))), treeParts(gs.north.filter((x) => 'tree' in x)), treeParts(gs.northTrees));
++  }
++  parts[shadowAt] = `<path d="${shadows.join('')}" fill="rgb(96,78,50)" fill-opacity=".1"/>`;
++  cityCache = `<g stroke="rgba(110,92,64,.12)" stroke-width=".5" stroke-linejoin="round">${parts.join('')}</g>`;
++  return cityCache;
++}
++
++/* ---------- the pieces ---------- */
++type Piece = BuildPieceRow;
++type Spec = { pieces: readonly Piece[]; out?: BuildSequenceRow['out']; map: Record<string, Piece> };
++const specOf = (row: BuildSequenceRow): Spec => { const map: Record<string, Piece> = {}; row.pieces.forEach((p) => { map[p.id] = p; }); return { pieces: row.pieces, out: row.out, map }; };
++const EMPTY: Spec = { pieces: [], map: {} };
++type InMotion = NonNullable<Piece['in']>;
++type OutMotion = { lift?: number; slide?: readonly [number, number]; into?: readonly number[]; d: number; u: number };
++/** The nine specs, a morph whose source is not on the plinth before it re-timed as a drop (sampleScene.ts:505). Built once from the data rows. */
++const SPECS: readonly Spec[] = (() => {
++  const out = BUILD_SEQUENCES.map(specOf);
++  const rd = BUILD_PIECE_MOTION.retimeDrop;
++  for (let k = 1; k < out.length; k++) {
++    let j = 0;
++    const prevMap = ix(out, k - 1, EMPTY).map;
++    const cur = ix(out, k, EMPTY);
++    const pieces = cur.pieces.map((p): Piece => (p.in?.from !== undefined && prevMap[p.in.from] === undefined ? { ...p, in: { drop: rd.drop, d: rd.d + rd.step * j++, u: rd.u } } : p));
++    out[k] = specOf({ pieces, ...(cur.out ? { out: cur.out } : {}) });
++  }
++  return out;
++})();
++const specAt = (k: number): Spec => ix(SPECS, k, EMPTY);
++const vol = (b: readonly number[]): number => (ix(b, 1, 0) - ix(b, 0, 0)) * (ix(b, 3, 0) - ix(b, 2, 0)) * (ix(b, 5, 0) - ix(b, 4, 0));
++const lerpB = (a: readonly number[], b: readonly number[], t: number): B6 => [0, 1, 2, 3, 4, 5].map((i) => lerp(ix(a, i, 0), ix(b, i, 0), t)) as B6;
++const matMix = (a: BuildMaterial, b: BuildMaterial, t: number): Mat => [mixC(MAT[a][0], MAT[b][0], t), mixC(MAT[a][1], MAT[b][1], t)];
++
++/** A piece on the plinth at time t: kind, box, ridge axis, material and opacity. */
++export type PieceAt = { k: Kind; b: B6; ax?: 'x' | 'y'; mat: Mat; op: number };
++const withAx = (p: Piece, b: B6, mat: Mat, op: number): PieceAt => (p.ax ? { k: p.k, b, ax: p.ax, mat, op } : { k: p.k, b, mat, op });
++
++/** When option k's last piece lands, in ms from its turn start (the counter lands then; B-1 item 4). */
++export function landAt(k: number): number {
++  let end = 0;
++  for (const p of specAt(k).pieces) if (p.in) end = Math.max(end, (p.in.d ?? BUILD_PIECE_MOTION.inDefault.d) + (p.in.u ?? BUILD_PIECE_MOTION.inDefault.u));
++  return end;
++}
++
++/** The pieces on the plinth at time t (sampleScene.ts piecesAt, the eight rows). */
++export function piecesAt(t: number): PieceAt[] {
++  const k = optionAt(t);
++  const sp = specAt(k);
++  if (k === 0) return sp.pieces.map((p) => withAx(p, [...p.b] as B6, MAT[p.m], 1));
++  const prev = specAt(k - 1), tl = t - turnStart(k), res: PieceAt[] = [];
++  const sources = new Set(sp.pieces.flatMap((p) => (p.in?.from !== undefined ? [p.in.from] : [])));
++  const OD = BUILD_PIECE_MOTION.outDefault, ID = BUILD_PIECE_MOTION.inDefault;
++  for (const p of prev.pieces) {
++    if (sources.has(p.id)) continue;
++    const kept = sp.map[p.id]; if (kept && (!kept.in || kept.in.from !== undefined)) continue;
++    const ex: OutMotion = sp.out?.[p.id] ?? OD;
++    const q = prog(tl, ex.d, ex.u); if (q >= 1) continue;
++    let b = [...p.b] as B6, op = 1;
++    if (ex.lift) { const z = ex.lift * eIn(q) * 1.4; b[4] += z; b[5] += z; op = 1 - cl((q - 0.2) / 0.8); }
++    else if (ex.slide) { const e = eIn(q); b[0] += ex.slide[0] * e; b[1] += ex.slide[0] * e; b[2] += ex.slide[1] * e; b[3] += ex.slide[1] * e; op = 1 - cl((q - 0.35) / 0.65); }
++    else if (ex.into) { b = lerpB(p.b, ex.into, eInOut(q)); op = 1 - cl((q - 0.75) / 0.25); }
++    res.push(withAx(p, b, MAT[p.m], op));
++  }
++  for (const p of sp.pieces) {
++    const i: InMotion = p.in ?? { from: p.id, d: ID.d, u: ID.u };
++    const src = i.from !== undefined ? prev.map[i.from] : undefined;
++    const q = prog(tl, i.d ?? ID.d, i.u ?? ID.u);
++    let b = [...p.b] as B6, op = 1, mat: Mat = MAT[p.m];
++    if (src) { const e = eInOut(q); b = lerpB(src.b, p.b, e); mat = src.m === p.m ? MAT[p.m] : matMix(src.m, p.m, e); }
++    else if (i.drop) { if (q <= 0) continue; const z = dropOff(q, i.drop); b[4] += z; b[5] += z; op = cl(q / 0.22); }
++    else if (i.slide) { if (q <= 0) continue; const e = 1 - eBack(q, 0.35); b[0] += i.slide[0] * e; b[1] += i.slide[0] * e; b[2] += i.slide[1] * e; b[3] += i.slide[1] * e; op = cl(q / 0.3); }
++    else if (i.grow) { if (q <= 0) continue; b = lerpB(i.grow, p.b, eBack(q, 0.25)); }
++    res.push(withAx(p, b, mat, op));
++  }
++  return res;
++}
++
++/* ---------- the turntable: each turn eases from wherever the model is to the next stop, then drifts on the same way ---------- */
++/** The turntable angle at t. `stops` is the data row (a test may pass another to prove the lock both ways). */
++export function thetaAt(t: number, stops: readonly number[] = BUILD_STOPS): number {
++  if (t < O.start) return BUILD_THETA_CITY;
++  const { T_FOLD } = marks();
++  let from: number = BUILD_THETA_CITY;
++  for (let i = 0; i < NOPT; i++) {
++    const s0 = O.start + i * O.each, s1 = i < NOPT - 1 ? s0 + O.each : Infinity, th = ix(stops, i, from), dir = th >= from ? 1 : -1;
++    const f0 = from;
++    const at = (x: number): number => f0 + (th - f0) * eInOut(prog(x, s0 + O.turnDelay, O.turn)) + dir * O.drift * Math.max(0, Math.min(x, T_FOLD + O.driftTail) - s0) / 1000;
++    if (t < s1) return at(t);
++    from = at(s1);
++  }
++  return from;
++}
++
++/* ---------- the camera ---------- */
++/** The phone's viewport for the stage, in points, and the drawing's base scale K. */
++export type View = { W: number; H: number; K: number };
++export const PHONE_VIEW: View = { W: 358, H: 440, K: 1 };
++const GL = 0.35 + BUILD_TIMING.lift.height;
++/** What the camera frames for option n at angle theta, in projected units: the lot for a house option, the pieces plus the house for an accessory. */
++export type Frame = { cx: number; cy: number; bw: number; bh: number; cap: number; fy: number };
++export function optFrame(n: number, theta: number): Frame {
++  setTheta(theta);
++  const acc = (BUILD_ACCESSORY_OPTIONS as readonly number[]).includes(n);
++  const ps: P3[] = [];
++  if (!acc) { for (const x of [0, LW]) for (const y of [-2, LD + LANE]) for (const z of [0, 10]) ps.push([x, y, z + GL]); }
++  else for (const p of specAt(n).pieces) for (const x of [p.b[0], p.b[1]]) for (const y of [p.b[2] - 2, p.b[3] + 2]) for (const z of [0, p.b[5]]) ps.push([x, y, z + GL]);
++  const q = ps.map((v) => { const r = R(v[0], v[1], v[2]); return S(r[0], r[1], r[2]); });
++  const xs = q.map((v) => v[0]), ys = q.map((v) => v[1]);
++  const C = BUILD_CAMERA;
++  return { cx: (Math.max(...xs) + Math.min(...xs)) / 2, cy: (Math.max(...ys) + Math.min(...ys)) / 2, bw: Math.max(...xs) - Math.min(...xs), bh: Math.max(...ys) - Math.min(...ys),
++    cap: acc ? C.accessoryCap : C.houseCap, fy: acc ? C.accessoryFy : 0 };
++}
++/** The scale that fits a frame into the view (DEMO:716). */
++export function fitScale(fr: Frame, view: View = PHONE_VIEW): number {
++  const C = BUILD_CAMERA;
++  return fr.cap * Math.min(C.opts.s, (view.W / view.K - C.sideGutter) / fr.bw, (view.H * C.heightShare / view.K) / fr.bh, (view.W / view.K - C.discGutter) / (2 * C.turntableRadius * Math.SQRT2 * C30));
++}
++/** Each option's frame, measured once at its stop angle (B-1 item 8: the scale eases one way per turn, so option 6 zooms out like the others). */
++const FRAMES: readonly Frame[] = BUILD_OPTION_KEYS.map((_, i) => optFrame(i + 1, ix(BUILD_STOPS, i, BUILD_THETA_CITY)));
++const frameOf = (k: number): Frame => ix(FRAMES, k - 1, ix(FRAMES, 0, { cx: 0, cy: 0, bw: 1, bh: 1, cap: 1, fy: 0 }));
++
++/** The camera at t: scale s, the target's place fy (share of the view height) and the target ts in projected units. */
++export function camAt(t: number, view: View = PHONE_VIEW): { s: number; fy: number; ts: P2 } {
++  const A = BUILD_TIMING.approach, C = BUILD_CAMERA;
++  const x = 0.06 + 0.94 * cl(t / A.end), e = (eSine(x) - eSine(0.06)) / (1 - eSine(0.06)), u = e + (A.slowAtStreet / (2 * Math.PI)) * Math.sin(2 * Math.PI * e);
++  const s0 = C.city.s, s2 = C.lot.s;
++  let s = Math.exp(lerp(Math.log(s0), Math.log(s2), u));
++  const w = (1 / s0 - 1 / s) / (1 / s0 - 1 / s2);
++  const T: P3 = [lerp(C.city.T[0], C.lot.T[0], w), lerp(C.city.T[1], C.lot.T[1], w), lerp(C.city.T[2], C.lot.T[2], w) + 0.15 * BUILD_TIMING.lift.height * eOut(prog(t, BUILD_TIMING.lift.start, BUILD_TIMING.lift.dur))];
++  const r = eInOut(prog(t, BUILD_TIMING.reframe.start, BUILD_TIMING.reframe.dur));
++  let fy = lerp(C.fy.start, C.fy.card, r);
++  const o = eInOut(prog(t, O.start - O.reframeLead, O.reframeDur));
++  fy = lerp(fy, C.fy.options, o);
++  setTheta(thetaAt(t));
++  const tp0 = R(T[0], T[1], T[2]); let ts = S(tp0[0], tp0[1], tp0[2]);
++  if (o > 0) {
++    const k = Math.max(1, optionAt(t));
++    const b = frameOf(k);
++    const a = k > 1 ? frameOf(k - 1) : b;
++    const m = k > 1 ? eInOut(prog(t, turnStart(k), O.frameDur)) : 1;
++    const sA = fitScale(a, view), sB = fitScale(b, view);
++    const sFit = sA + (sB - sA) * m;   // one eased scale per turn: from the last option's fitted scale to this one's
++    fy += lerp(a.fy, b.fy, m) * o;
++    s = lerp(s, sFit, o); ts = [lerp(ts[0], lerp(a.cx, b.cx, m), o), lerp(ts[1], lerp(a.cy, b.cy, m), o)];
++  }
++  return { s, fy, ts };
++}
++
++/* ---------- the counter's roll (RR-0580) ---------- */
++/**
++ * The counter under option `turn` at story time t: with no target it rises slowly and never rests; with a target it climbs, then eases to the
++ * target from peakShare of the build, up or back down if it has passed it, and lands exactly on it as the turn's last piece lands. Whole sq ft.
++ * Illustrative motion only: it never rests on a number of its own; the resting frame draws the server's text (Phase B, open question 2).
++ */
++export function rollerAt(t: number, turn: number, target: number | null): number {
++  const tl = Math.max(0, t - turnStart(turn));
++  const free = (x: number): number => Math.floor((BUILD_ROLLER.risePerSec * x) / 1000);
++  if (target === null) return free(tl);
++  const L = landAt(turn), P = L * BUILD_ROLLER.peakShare;
++  if (tl >= L) return target;
++  if (tl <= P) return free(tl);
++  const vP = free(P);
++  return Math.round(vP + (target - vP) * eInOut(prog(tl, P, L - P)));
++}
++
++/* ---------- the model layer ---------- */
++type ModelState = { dz: number; g: number; disc: number; plinth: number; lot: number; ctx?: number };
++/** The model on its plinth at angle theta: turntable, plinth, lot tint, neighbours, trees and the pieces, painter-sorted (sampleScene.ts modelSVG). */
++export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt[], iso = false): string {
++  setTheta(theta);
++  const g = st.g, out: string[] = [], M = iso ? ISO_MAT : MAT;
++  if (st.disc > 0.001) {
++    const Rr = BUILD_CAMERA.turntableRadius, c0 = S(0, 0, Math.max(0, st.dz - 0.9)), c1 = S(0, 0, st.dz), cs0 = S(st.dz * SV[0], st.dz * SV[1], 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5;
++    out.push(`<g opacity="${f1(st.disc)}"><ellipse cx="${f1(cs0[0] + 3)}" cy="${f1(cs0[1] + 2)}" rx="${f1(rx * 1.04)}" ry="${f1(ry * 1.06)}" fill="rgb(96,78,50)" fill-opacity="${f1(0.17 - st.dz * 0.012)}"/>`
++      + `<path d="M${f1(c0[0] - rx)} ${f1(c1[1])}V${f1(c0[1])}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(c0[0] + rx)} ${f1(c0[1])}V${f1(c1[1])}Z" fill="#dcd8d0"/>`
++      + `<ellipse cx="${f1(c1[0])}" cy="${f1(c1[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#efede8" stroke="rgba(110,92,64,.18)" stroke-width=".6"/></g>`);
++  }
++  if (st.plinth > 0.001) {
++    const [p0, p1, p2, p3] = BUILD_PLINTH;
++    const pf = faces(boxS([p0, p1, p2, p3, st.dz, g]), M.slab).out;
++    const strip = iso ? '#ece6da' : '#efede8';
++    out.push(`<g opacity="${f1(st.plinth)}">${pf.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('')}`
++      + `<path d="${flatD(p0, p1, LD, LD + LANE, g)}" fill="${strip}"/><path d="${flatD(p0, p1, -6, -2.2, g)}" fill="${strip}"/></g>`);
++  }
++  if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" fill="#f59e0b" fill-opacity="${f1((iso ? 0.2 : 0.24) * st.lot)}" stroke="${iso ? '#d98a00' : '#e08a00'}" stroke-opacity="${f1(st.lot)}" stroke-width="${iso ? 1.3 : 1.5}"/>`);
++  type Drawn = { key: number; z: number; fp: readonly number[]; svg: string };
++  const drawn: Drawn[] = [];
++  let sh = '';
++  const nOp = st.ctx ?? 0.62;
++  const draw = (sol: Solid, mat: Mat, op: number, fp: readonly number[]): void => {
++    const F = faces(sol, mat), d = shadowD(sol.p, g);
++    if (op >= 0.999) sh += d;
++    drawn.push({ key: F.key, z: F.z, fp, svg: (op < 0.999 ? `<g opacity="${f1(op)}">` : '') + F.out.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('') + (op < 0.999 ? '</g>' : '') });
++  };
++  for (const n of BUILD_NEIGHBOURS) { const b: B6 = [n.b[0], n.b[1], n.b[2], n.b[3], n.b[4] + g, n.b[5] + g]; draw(solidOf(n.k, b, n.ax), M[n.m], nOp, b); }
++  for (const p of pieces) { const b: B6 = [p.b[0], p.b[1], p.b[2], p.b[3], p.b[4] + g, p.b[5] + g]; draw(solidOf(p.k, b, p.ax), p.mat, p.op, b); }
++  for (const [x, y, r] of BUILD_TREES) {
++    const cz = g + 1.1 + r, c = R(x, y, cz), s = S(c[0], c[1], c[2]), b0 = S(c[0], c[1], g);
++    sh += sphereShadow(x, y, cz, r, g);
++    drawn.push({ key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], svg: `<g><path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="${iso ? '#dfe3d2' : '#e6e3d6'}" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` });
++  }
++  const fp = (d: Drawn, i: number): number => ix(d.fp, i, 0);
++  const over = (a: Drawn, b: Drawn): boolean => fp(a, 0) < fp(b, 1) - 0.05 && fp(b, 0) < fp(a, 1) - 0.05 && fp(a, 2) < fp(b, 3) - 0.05 && fp(b, 2) < fp(a, 3) - 0.05;
++  drawn.sort((a, b) => (over(a, b) && Math.abs(a.z - b.z) > 0.05 ? a.z - b.z : a.key - b.key || a.z - b.z));
++  out.push(`<g fill="rgb(96,78,50)"><path d="${sh}" fill-opacity=".15"/></g>`);
++  out.push(`<g stroke="rgba(104,86,58,.26)" stroke-width=".7" stroke-linejoin="round">${drawn.map((d) => d.svg).join('')}</g>`);
++  return out.join('');
++}
++
++/** The shared frame of the option pictures (sampleScene.ts ISO_VB). */
++const ISO_VB = [-32.91, -20.86, 74.36, 45.36] as const;
++/** Option n's cover picture (1-based): an svg string in the shared frame, at the option's picture angle. */
++export function thumbSVG(n: number): string {
++  const pcs: PieceAt[] = specAt(n).pieces.map((p) => withAx(p, [...p.b] as B6, ISO_MAT[p.m], 1));
++  const body = modelSVG(ix(BUILD_THUMB_ANGLES, n - 1, BUILD_THETA_CITY), { g: 0.6, dz: 0, disc: 0, plinth: 1, lot: 1, ctx: 0.72 }, pcs, true);
++  return `<svg viewBox="${ISO_VB.join(' ')}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
++}
+diff --git a/mobile/src/lib/lotForm.ts b/mobile/src/lib/lotForm.ts
+index 9d05e2ea39515e2a3b776d2ed928fe9ffc2248f2..15b95bf5cdb5b340e6c42811630ff1b9461f100e 100644
+--- a/mobile/src/lib/lotForm.ts
++++ b/mobile/src/lib/lotForm.ts
+@@ -67,3 +67,14 @@ export function reportRouteAfterAnswer(parcelId: string, answer: SemiAnswer, add
+ export function lotFormEffective(detected: LotForm, override: LotForm | null | undefined): LotForm {
+   return override ?? detected;
+ }
++
++/**
++ * task-481 A4 (MF-109; F21): whether the lot plays the loading story (the detached-lot animation). The form rule only: the effective form is
++ * lotFormEffective(detected, answerToOverride(remembered)); the story plays unless that is semi_half (semi lots play their own animation in
++ * increment 7: RR-0527, RR-0579). No lotForm plays: a planner default (F9), revisited when Phase B wires it into useParcelLookup. Whether the
++ * question is asked first stays with needsSemiQuestion, which runs before this.
++ */
++export function playsStory(lotForm: ParcelLotForm | null | undefined, remembered: SemiAnswer | undefined): boolean {
++  if (lotForm === null || lotForm === undefined) return true;
++  return lotFormEffective(lotForm.detected, remembered === undefined ? null : answerToOverride(remembered)) !== 'semi_half';
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1232d97db2eaf05ff8e5f8d711d7af7fef7d60ec
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json
+@@ -0,0 +1,149 @@
++{
++ "$comment": "Pre-registration, task MF-109 (McApp walk-fix card 2: the loading animation for detached lots, the approved Processing demo with eight options and real numbers or none, and the cause of the ten-second wait; task-481; lane mcapp481), prereg 1, committed alone with the card's own task file only (RR-0666; scripts/analysis/mcbylaws-loop/loop-task-file.mjs) and before the work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, lot-size, cost or engine path is touched (the one server change is two time fields on the lookup log line, and the by-law card data only reads docs/reference/bylaw-provisions.json), so every total below is copied from prereg-MF-102-1.json, the newest prereg on this branch. rules[] holds RULED register rows only (Spec 135): FE-05 (no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (pages stay descriptor + content + existing library components), FE-35 (the REPORT loading state What we checked), FE-36 (navigation is a route), FE-41 (the options-at-a-glance summary), FE-54 (a visible state for every failure), FE-61 (one Daylight class table on the web). The register rows that are still owed (the client-is-glass rule, tunables are data, locks are proven red, the accessibility floor) are not in rules[] and are named in words only. The operator rulings the plan rests on are listed in rulings (Phase A and Phase B); the expected test names are listed in expected_tests (plan v3 section 5 for Phase A; plan v2 section 6 for Phase B). No block is copied from another prereg's expected_other_moves. In-file round 230 (claimed in ~/Buildo-scratch/ids/round-230; round-229 was taken by task-487 at claim time).",
++ "schema": "coa-round-prereg-v1",
++ "round": 230,
++ "task": "MF-109",
++ "increment": "1-2",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-35",
++  "FE-36",
++  "FE-41",
++  "FE-54",
++  "FE-61"
++ ],
++ "rulings": [
++  "RR-0515 (MD:2673, walk finding L6: mock the loading screen again)",
++  "RR-0517 (MD:2681 \"that's not the approved animation\")",
++  "RR-0518 (MD:2685 \"2. y 3 y 4 y\"; MD:2687 the eight options in order; MD:2689 \"2 Houseplexes - 4 Units and 6 Units\")",
++  "RR-0519 (MD:2693 \"approved\" on the four counter points, \"Just one animation\")",
++  "RR-0527 (MD:2726 \"1 a\")",
++  "RR-0532 (MD:2747, W3, \"W4 B\", \"W8 A\")",
++  "RR-0533 (MD:2752)",
++  "RR-0534 (MD:2756)",
++  "RR-0575 (MD:2971 \"1. yes 2. yes 3. yes - the cover shold show it but the report will have not yet evaluate. 4. yes\")",
++  "RR-0578 (MD:2987 \"the animation is important to run anyways till its length\")",
++  "RR-0579 (MD:2992 \"The animation is seperate from the report - all options will play on the animation.\")",
++  "RR-0580 (MD:2997 \"like a roller on a pinball machine and it may need to rool back down\")",
++  "RR-0584 (MD:3014 \"yes all the changes to the Phoen apply to the web\")",
++  "RR-0585 (MD:3020 \"approved\")",
++  "RR-0608 (MD:3123)",
++  "RR-0609 (MD:3128 \"yes 8 options - the master will be the phone version.\")",
++  "RR-0665 (MD:3407 \"let's close it out as quickly as possible.\")",
++  "RR-0666 (MD:3414 \"the loop check accepts a pre-registration commit that also holds the card's own task file, and nothing else\")",
++  "RR-0667 (MD:3418 \"1. Why would the animation have a 10 second delay? 2. yes 3. yes 4. yes 5. no ... 8. approved\")",
++  "RR-0668 (MD:3423 \"Q1. approved Q7. approved\")",
++  "RR-0669 (MD:3427 \"A - related point yes that's right\")",
++  "RR-0670 (MD:3432 \"yes resolve.  pushing\")",
++  "RR-0672 (MD:3441 \"1 yes as long as these dont circumvent the interntion of the rules 2. yes - push complete\")",
++  "RR-0674 (MD:3451 \"Option 8 name: Houseplex (6 Units)\")",
++  "RR-0676 (MD:3461 \"1 belongs to the decision above\")",
++  "2026-11-18 loading-screen gate (MD:779, MD:783, MD:785 \"yes that is correct\")"
++ ],
++ "plan_ref": "backlog task-481 Implementation Plan (PLAN-481-v3 with the PLAN REVIEW ROUND 1 FOLDS F1 to F24 and the orchestrator's launch notes N1 to N6, which win where they differ; Phase B outline from ~/Buildo-scratch/lanes-20261201/mcapp481/PLAN-481-v2.md); docs/reports/reviews/task-481/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/parcel-lookup-gate.infra.test.ts (L1-a pre_ms, L1-b started_at, L1-c no q, address or email; Phase B L1-d the phases)",
++  "mobile/__tests__/buildScene.logic.test.ts (new; S1 to S10)",
++  "src/tests/build-card.logic.test.ts (new; K1 to K3)",
++  "mobile/__tests__/lotForm.test.ts (PS1 to PS7)",
++  "src/tests/semi-question-design.logic.test.ts (every golden of the semi folder)",
++  "src/tests/surfaces/search-web-binding.ui.test.tsx (one nodesOf; describe g2)",
++  "mobile/__tests__/semiAnswersStore.test.ts (title only)",
++  "src/tests/report-compute-phases.logic.test.ts (new, Phase B; P1 to P5)",
++  "src/tests/surfaces/surface-conformance (Phase B)",
++  "mobile/__tests__/surfaceRenderer.smoke (Phase B)",
++  "src/tests/report-no-maths (Phase B)",
++  "mobile/__tests__/buildAnimation.behaviour.test.tsx (new, Phase B; BA1 to BA3)",
++  "mobile/__tests__/reportChecked.behaviour.test.tsx (Phase B)",
++  "mobile/__tests__/reportScreen.mount.behaviour.test.tsx (Phase B)",
++  "mobile/__tests__/reportScreen.gateStability (Phase B)",
++  "mobile/__tests__/reportScreens.golden (Phase B)",
++  "mobile/__tests__/useParcelLookup.test.ts (Phase B)",
++  "src/tests/report-mobile.logic (Phase B)",
++  "src/tests/report-checked.logic.test.ts (Phase B; C-R1, C-R2)",
++  "src/tests/surfaces/build-animation-content.logic.test.ts (new, Phase B; BC1, BC2)",
++  "src/tests/surfaces/web-build-animation.ui.test.tsx (new, Phase B; W1 to W5)"
++ ],
++ "expected_other_moves": [
++  "the lookup log line gains two time fields (pre_ms and started_at); no response field moves",
++  "Phase B: the four loading props goldens, the string pins, and the census and registry lines move for the one new animation component",
++  "no by-law, lot-size or engine move: 0 values move on any report target"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
++}
+diff --git a/src/app/api/parcels/lookup/route.ts b/src/app/api/parcels/lookup/route.ts
+index 7801cc550b7e1a8ccaa17cc8c2f42313afb31dc8..631ef1dee421d8f39b9309fc00608d976c747621 100644
+--- a/src/app/api/parcels/lookup/route.ts
++++ b/src/app/api/parcels/lookup/route.ts
+@@ -71,6 +71,8 @@ const TAG = '[api/parcel-lookup]';
+ const RATE_WINDOW_SEC = 60; // the window of both buckets ("a minute"); the counts are settings (task-454)
+ 
+ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
++  // task-481 A1 (RR-0667 item 1): the handler's first stamp, before auth; pre_ms below is the time inside the handler before t0 (it cannot see a wait before the handler runs).
++  const tArrive = Date.now();
+   // 1. Auth — Firebase uid + profile (Bearer for mobile). The first call (Spec 90 §11).
+   const ctx = await getCurrentUserContext(request, pool, { needsTrade: false });
+   if (!ctx) return unauthorized();
+@@ -160,6 +162,8 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+       compute_ms: computeMs, // LOAD.1: the compute entry's time when it ran (about 0 while the switch is off), null when W served the page
+       fast: fast === '1', // task-267: the fast read (stored page or the checked view, never a compute)
+       checked: response.whatWeChecked !== null, // task-267: whether the checked view was sent (never its content)
++      pre_ms: Math.max(0, t0 - tArrive), // task-481 A1: auth, access, the query parse, the settings read and the rate limit, in ms (a time only)
++      started_at: new Date(tArrive).toISOString(), // task-481 A1: the handler's first stamp, to line up with another lot's compute line (a time only)
+     });
+     // task-267: a checked view the fast read could not build is logged here (the flow imports no logger); the lookup still answers, with no lines.
+     if (checkedProblem !== null) logWarn(TAG, 'fast read: checked view unusable; no lines', { parcelId: parcelRef, error: checkedProblem });
+diff --git a/src/lib/parcels/build-card.ts b/src/lib/parcels/build-card.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5841d0ef517b0f63df8ee07ba3e4bada7f4d9fce
+--- /dev/null
++++ b/src/lib/parcels/build-card.ts
+@@ -0,0 +1,39 @@
++// 🔗 SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.7 (render states: the loading tree the animation plays over)
++// 🔗 SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-35 (the REPORT loading state "What we checked")
++//
++// task-481 A3 (MF-109; RR-0579, MD:2992: "We are keeping these calculations because these apply to all builds"): the by-law card inside the loading
++// animation, as data. The card flicks through ROLL, then settles on SETTLED, as the approved Processing demo draws it
++// (~/Buildo-scratch/mcfrontend/small-pages-v8/what-we-checked-demo.html:318-322). Each pair is a real Zoning By-law 569-2013 regulation id and its
++// article title, pinned to docs/reference/bylaw-provisions.json by src/tests/build-card.logic.test.ts. These are rules, not lot results: a pair holds
++// only an id and a title, never a lot value. No consumer reads this module before Phase B (the server's loading tree carries it then).
++
++/** One line of the by-law card: a regulation id (the article) and its article title. */
++export type BuildCardPair = { readonly id: string; readonly title: string };
++
++const pair = (id: string, title: string): BuildCardPair => ({ id, title });
++
++/** The fourteen lines the card flicks past, in the demo's order (DEMO:320-321). */
++export const BUILD_CARD_ROLL: readonly BuildCardPair[] = [
++  pair('10.20.30.10', 'Lot Area'),
++  pair('150.8.60.20', 'Setbacks'),
++  pair('10.20.40.20', 'Building Length'),
++  pair('150.7.60.40', 'Height'),
++  pair('10.20.30.20', 'Lot Frontage'),
++  pair('150.7.60.50', 'Floor Area'),
++  pair('150.8.60.50', 'Floor Area'),
++  pair('150.8.60.40', 'Height'),
++  pair('150.7.60.70', 'Lot Coverage'),
++  pair('10.20.40.40', 'Floor Area'),
++  pair('150.8.60.70', 'Lot Coverage'),
++  pair('150.7.60.20', 'Setbacks'),
++  pair('10.20.30.40', 'Lot Coverage'),
++  pair('10.20.40.20', 'Building Length'),
++];
++
++/** The four lines the card settles on, in the demo's order (DEMO:322). */
++export const BUILD_CARD_SETTLED: readonly BuildCardPair[] = [
++  pair('10.20.40.10', 'Height'),
++  pair('10.20.40.70', 'Setbacks'),
++  pair('10.20.30.40', 'Lot Coverage'),
++  pair('10.20.40.30', 'Building Depth'),
++];
+diff --git a/src/tests/build-card.logic.test.ts b/src/tests/build-card.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0fcf9268bc814b452c9fb89442a77c833f61cce
+--- /dev/null
++++ b/src/tests/build-card.logic.test.ts
+@@ -0,0 +1,32 @@
++// 🔗 SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-35 (the REPORT loading state "What we checked")
++// 🔗 SPEC LINK: docs/specs/00_engineering_standards.md §5 (testing)
++//
++// task-481 A3 (MF-109; RR-0579, MD:2992; PLAN-481-v3 section 5): the by-law card's data. K1 every pair exists, with that title, in
++// docs/reference/bylaw-provisions.json (a planted wrong id fails); K2 14 roll and 4 settle, in the demo's order (what-we-checked-demo.html:318-322);
++// K3 a pair holds only an id and a title, never a lot value.
++import { describe, it, expect } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { BUILD_CARD_ROLL, BUILD_CARD_SETTLED, type BuildCardPair } from '@/lib/parcels/build-card';
++
++type Row = { article: string; article_title: string };
++const ROWS = (JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../docs/reference/bylaw-provisions.json'), 'utf8')) as { rows: Row[] }).rows;
++const inProvisions = (p: BuildCardPair): boolean => ROWS.some((r) => r.article === p.id && r.article_title === p.title);
++
++describe('task-481 A3 the by-law card data (build-card.ts)', () => {
++  it('K1 every pair exists, with that title, in docs/reference/bylaw-provisions.json', () => {
++    expect([...BUILD_CARD_ROLL, ...BUILD_CARD_SETTLED].filter((p) => !inProvisions(p))).toEqual([]);
++  });
++  it('K1 lock, the other way: a planted wrong id, or a right id with a wrong title, is not found', () => {
++    expect(inProvisions({ id: '10.20.40.99', title: 'Height' })).toBe(false);
++    expect(inProvisions({ id: '10.20.40.10', title: 'Lot Area' })).toBe(false);
++  });
++  it('K2 14 roll and 4 settle, in the demo order (DEMO:320-322)', () => {
++    expect(BUILD_CARD_ROLL.map((p) => `${p.id}|${p.title}`)).toEqual(['10.20.30.10|Lot Area', '150.8.60.20|Setbacks', '10.20.40.20|Building Length', '150.7.60.40|Height', '10.20.30.20|Lot Frontage', '150.7.60.50|Floor Area',
++      '150.8.60.50|Floor Area', '150.8.60.40|Height', '150.7.60.70|Lot Coverage', '10.20.40.40|Floor Area', '150.8.60.70|Lot Coverage', '150.7.60.20|Setbacks', '10.20.30.40|Lot Coverage', '10.20.40.20|Building Length']);
++    expect(BUILD_CARD_SETTLED.map((p) => `${p.id}|${p.title}`)).toEqual(['10.20.40.10|Height', '10.20.40.70|Setbacks', '10.20.30.40|Lot Coverage', '10.20.40.30|Building Depth']);
++  });
++  it('K3 a pair holds only an id and a title, never a lot value', () => {
++    for (const p of [...BUILD_CARD_ROLL, ...BUILD_CARD_SETTLED]) expect(Object.keys(p).sort()).toEqual(['id', 'title']);
++  });
++});
+diff --git a/src/tests/parcel-lookup-gate.infra.test.ts b/src/tests/parcel-lookup-gate.infra.test.ts
+index 5fe6d6c8db9ad8c6af23e12bccf7b6abb9ceda57..b00bd8e68375ca375414198130e71b1e7036e1a1 100644
+--- a/src/tests/parcel-lookup-gate.infra.test.ts
++++ b/src/tests/parcel-lookup-gate.infra.test.ts
+@@ -23,6 +23,9 @@
+ //   rejected-read test is added beside it; "the boundary parse refuses a stray key inside whatWeChecked (strict) as a 500 with nothing counted" is retitled
+ //   "the checked view schema refuses a stray key (strict) and accepts the view the route sends" (CheckedViewSchema over the view the route builds; the old body
+ //   was vacuous: its stray object lacked every required field).
++//   Dated 2026-12-02 (task-481 A1, MF-109; RR-0667 item 1, MD:3418 "Why would the animation have a 10 second delay?"; RR-0668 Q1, MD:3423 "Q1. approved"):
++//   L1-a to L1-c pin the lookup log's two new time fields: pre_ms (the time inside the handler before t0, a whole number of ms, never below 0) and
++//   started_at (the handler's first stamp as an ISO time); the line still carries no q, address or email.
+ 
+ import { describe, it, expect, beforeEach, vi } from 'vitest';
+ import type { NextRequest } from 'next/server';
+@@ -951,3 +954,35 @@ describe('R5 the record write follows the meter (ST.P1)', () => {
+     expect(logRecord()).toBe('failed');
+   });
+ });
++
++describe('task-481 A1 L1: the lookup log carries the handler stamps (RR-0667 item 1; RR-0668 Q1)', () => {
++  beforeEach(() => { ctx(null); parcelTool('active'); });
++  const lookupLog = (): Record<string, unknown> | undefined =>
++    logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Record<string, unknown> | undefined;
++  it('L1-a the lookup log carries pre_ms, a whole number of ms, never below 0', async () => {
++    expect((await call()).status).toBe(200);
++    const pre = lookupLog()?.pre_ms;
++    expect(typeof pre).toBe('number');
++    expect(Number.isInteger(pre)).toBe(true);
++    expect(pre as number).toBeGreaterThanOrEqual(0);
++  });
++  it('L1-b the lookup log carries started_at as an ISO time, at or before the line is written', async () => {
++    const before = Date.now();
++    await call();
++    const after = Date.now();
++    const started = lookupLog()?.started_at;
++    expect(typeof started).toBe('string');
++    expect(new Date(started as string).toISOString()).toBe(started);
++    const at = Date.parse(started as string);
++    expect(at).toBeGreaterThanOrEqual(before);
++    expect(at).toBeLessThanOrEqual(after);
++  });
++  it('L1-c the line still carries no q, address or email (Spec 100 §2.8)', async () => {
++    await call(`q=${encodeURIComponent(RAW_Q)}`);
++    await call('parcelId=P-45');
++    const text = JSON.stringify(logInfo.mock.calls).toLowerCase();
++    expect(text).not.toContain(RAW_Q);
++    expect(text).not.toContain('5 elm st');
++    expect(text).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
++  });
++});
+diff --git a/src/tests/semi-question-design.logic.test.ts b/src/tests/semi-question-design.logic.test.ts
+index ba4aaec0a5df722da1913ade19fb822344daafe0..8d358399d63f7f2262c19f732a0892edc92b97d2 100644
+--- a/src/tests/semi-question-design.logic.test.ts
++++ b/src/tests/semi-question-design.logic.test.ts
+@@ -11,6 +11,8 @@
+ //   (task-480: no Continue; prior: Continue is 48 px, radius 12); the top bar is 56 px with a hairline and a chevron, outside the scroll column, and names the lot;
+ //   the entitlement notice has the info icon, Try again is the secondary button, loading is a status line with no spinner;
+ //   NO shared key moved: the lot map cards, the search button and the notices keep their classes (the shared table is byte-pinned below).
++//   Dated 2026-12-02 (task-481 A5, carried task-480 review item p7#3; prior text: the no-Continue case looped five named goldens): it now loops
++//   over every mobile.json golden of the folder and pins their count at 8.
+ import { describe, it, expect } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -86,7 +88,9 @@ describe('task-465: the question is the focus (RR-0485 "1 inside"; the approved
+ // the card's 12 px above) and 12 px between answers (each card's 12 px above); the bar carries the address beside Back.
+ describe('no Continue, the gaps, the top bar and the states', () => {
+   it('no Continue node in any golden', () => {
+-    for (const n of ['ask', 'answered', 'loading', 'error', 'redirect']) expect([n, byKey(golden(n).props, 'continue')]).toEqual([n, undefined]);
++    const names = fs.readdirSync(DIR).filter((f) => f.endsWith('.mobile.json')).map((f) => f.slice(0, -'.mobile.json'.length));
++    expect(names.length, 'the semi golden folder holds 8 mobile.json goldens: update this count together with the loop below').toBe(8);
++    for (const n of names) expect([n, byKey(golden(n).props, 'continue')]).toEqual([n, undefined]);
+   });
+   it('24 px between the question and the first answer, 12 px between answers', () => {
+     expect(classes(byKey(ask, 'question'))).toEqual(expect.arrayContaining(['mb-3']));
+diff --git a/src/tests/surfaces/search-web-binding.ui.test.tsx b/src/tests/surfaces/search-web-binding.ui.test.tsx
+index c831df7ead44e00a9357d773621ede4ad65f5604..76ebe33c4459654b3e7bbaf46b52aa10de813882 100644
+--- a/src/tests/surfaces/search-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/search-web-binding.ui.test.tsx
+@@ -13,7 +13,7 @@
+ //   (d) RED: an unknown component, a missing content key, an unresolved ref and an unknown action each throw.
+ //   task-480 commit 6 (dated 2026-12-01; items 1 to 7 of the phone walk on the web, RR-0584, RR-0585, RR-0587 D2 "glass right and clock rows as on the
+ //   phone"; the accepted mock screens 1 and 2, RR-0517 MD:2681): (f) the glass slot at the right, (f2) the titled clock rows, (g) the 375 px class case,
+-//   (h) the classes of items 1, 3, 4 and 7.
++//   (g2) the Small Pages top bar (task-481 A5, carried item p7#7: it was a second "(g)"), (h) the classes of items 1, 3, 4 and 7.
+ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -26,6 +26,8 @@ import { SEARCH_CONTENT as C, WEB_ERROR_SITUATION, WEB_STATIC_SITUATION, WEB_UNA
+ import { WEB_STATIC_LAYOUT as W } from '../../components/surfaces/web/StaticBinding';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
++// task-481 A5 (carried task-480 review item p7#6): one walk of a golden tree for every describe below (it was copied into four describes).
++const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+ const ROOT = process.cwd();
+ const DIR = path.join(ROOT, 'src/tests/fixtures/surfaces/mobile_parcel_search');
+ const SITUATIONS: Record<string, WebSituation> = JSON.parse(fs.readFileSync(path.join(ROOT, 'mobile/__tests__/fixtures/parcelSearch.situations.json'), 'utf8'));
+@@ -230,7 +232,6 @@ describe("(e) the reports-left line renders the v8 copy from the served fields o
+ 
+ // task-480 commit 6 (dated 2026-12-01; RR-0587 D2; MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :38-63; RR-0651 item 1 report-soft).
+ describe('(f) task-480 item 2: one slot at the right of the bar, the glass at rest and the Loader while fetching, never both', () => {
+-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+   it('every golden: the bar is the input then the slot; the slot holds exactly one child', () => {
+     for (const g of GOLDENS) {
+       const s = SITUATIONS[g.situation] as WebSituation;
+@@ -274,7 +275,6 @@ describe('(f2) task-480 item 5: Recent searches, a title then one clock row per
+ });
+ 
+ describe('(g) task-480: the 375 px class case', () => {
+-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+   const FIXED = /^(min-|max-)?w-(\d|\[)/;
+   it('no fixed width on the lockup, the bar, the drop-down or a clock row; the column stays w-full max-w-md px-5', () => {
+     for (const g of GOLDENS) {
+@@ -290,8 +290,7 @@ describe('(g) task-480: the 375 px class case', () => {
+ // task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar", RR-0652 "keep both.", W1 default RR-0651: the
+ // wordmark and Account; round 3 folds 13, 14 and 20): the bar is the screen's first child, its classes are WEB_STATIC_LAYOUT's (read, never copied), its
+ // two links stay live while the switch is off, both wordmarks draw BLD in report-wordmark (one amber), and the links reach 44 px (Spec 90 section 9).
+-describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', () => {
+-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
++describe('(g2) task-480 commit 6a: the Small Pages top bar on the search page', () => {
+   it('every golden: the bar is first, holds the wordmark to / and Account to /account, with the static bar classes', () => {
+     for (const g of GOLDENS) {
+       const bar = g.props.children[0] as Json;
+@@ -330,7 +329,6 @@ describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', (
+ });
+ 
+ describe('(h) task-480 items 1, 3, 4 and 7: the classes', () => {
+-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+   const cls = (t: WebNode, pick: (n: Json) => boolean): string[] => String((nodesOf(t as unknown as Json).find(pick) as Json).props.className).split(' ');
+   it('the placeholder colour; the lockup at rest and open; the reports-left line; the drop-down, its rows and its lines', () => {
+     expect(cls(searchWebTree(WEB_STATIC_SITUATION), (n) => n.props.testID === 'parcel-search-input')).toEqual(expect.arrayContaining(['ph-no-capture', '[&_input]:placeholder:text-report-soft']));
+

@@ -13,7 +13,7 @@
 //   (d) RED: an unknown component, a missing content key, an unresolved ref and an unknown action each throw.
 //   task-480 commit 6 (dated 2026-12-01; items 1 to 7 of the phone walk on the web, RR-0584, RR-0585, RR-0587 D2 "glass right and clock rows as on the
 //   phone"; the accepted mock screens 1 and 2, RR-0517 MD:2681): (f) the glass slot at the right, (f2) the titled clock rows, (g) the 375 px class case,
-//   (h) the classes of items 1, 3, 4 and 7.
+//   (g2) the Small Pages top bar (task-481 A5, carried item p7#7: it was a second "(g)"), (h) the classes of items 1, 3, 4 and 7.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +26,8 @@ import { SEARCH_CONTENT as C, WEB_ERROR_SITUATION, WEB_STATIC_SITUATION, WEB_UNA
 import { WEB_STATIC_LAYOUT as W } from '../../components/surfaces/web/StaticBinding';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
+// task-481 A5 (carried task-480 review item p7#6): one walk of a golden tree for every describe below (it was copied into four describes).
+const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, 'src/tests/fixtures/surfaces/mobile_parcel_search');
 const SITUATIONS: Record<string, WebSituation> = JSON.parse(fs.readFileSync(path.join(ROOT, 'mobile/__tests__/fixtures/parcelSearch.situations.json'), 'utf8'));
@@ -230,7 +232,6 @@ describe("(e) the reports-left line renders the v8 copy from the served fields o
 
 // task-480 commit 6 (dated 2026-12-01; RR-0587 D2; MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :38-63; RR-0651 item 1 report-soft).
 describe('(f) task-480 item 2: one slot at the right of the bar, the glass at rest and the Loader while fetching, never both', () => {
-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
   it('every golden: the bar is the input then the slot; the slot holds exactly one child', () => {
     for (const g of GOLDENS) {
       const s = SITUATIONS[g.situation] as WebSituation;
@@ -274,7 +275,6 @@ describe('(f2) task-480 item 5: Recent searches, a title then one clock row per 
 });
 
 describe('(g) task-480: the 375 px class case', () => {
-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
   const FIXED = /^(min-|max-)?w-(\d|\[)/;
   it('no fixed width on the lockup, the bar, the drop-down or a clock row; the column stays w-full max-w-md px-5', () => {
     for (const g of GOLDENS) {
@@ -290,8 +290,7 @@ describe('(g) task-480: the 375 px class case', () => {
 // task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar", RR-0652 "keep both.", W1 default RR-0651: the
 // wordmark and Account; round 3 folds 13, 14 and 20): the bar is the screen's first child, its classes are WEB_STATIC_LAYOUT's (read, never copied), its
 // two links stay live while the switch is off, both wordmarks draw BLD in report-wordmark (one amber), and the links reach 44 px (Spec 90 section 9).
-describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', () => {
-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+describe('(g2) task-480 commit 6a: the Small Pages top bar on the search page', () => {
   it('every golden: the bar is first, holds the wordmark to / and Account to /account, with the static bar classes', () => {
     for (const g of GOLDENS) {
       const bar = g.props.children[0] as Json;
@@ -330,7 +329,6 @@ describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', (
 });
 
 describe('(h) task-480 items 1, 3, 4 and 7: the classes', () => {
-  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
   const cls = (t: WebNode, pick: (n: Json) => boolean): string[] => String((nodesOf(t as unknown as Json).find(pick) as Json).props.className).split(' ');
   it('the placeholder colour; the lockup at rest and open; the reports-left line; the drop-down, its rows and its lines', () => {
     expect(cls(searchWebTree(WEB_STATIC_SITUATION), (n) => n.props.testID === 'parcel-search-input')).toEqual(expect.arrayContaining(['ph-no-capture', '[&_input]:placeholder:text-report-soft']));

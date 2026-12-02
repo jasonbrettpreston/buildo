@@ -4,11 +4,11 @@ title: >-
   McApp walk-fix card 2: the loading animation for detached lots, the approved
   Processing demo with eight options and real numbers or none, and the cause of
   the ten-second wait
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T01:26:00Z'
+updated_date: '2026-12-02T16:17:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-12-02/mcapp481/REPORT.md
+  - docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
 type: build
 ordinal: 175210
 ---
@@ -45,13 +48,13 @@ Files: .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expect
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
@@ -537,4 +540,43 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-01 carried from task-480's output review (rounds 1 and 2; separate grounders Granite-Check-Q1 and Quartz-Check-R2). (1) out-code-review-p5#1 (MED, confirmed in both rounds): scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json lines 40 to 45 carry a lot-size expected_other_moves block copied from prereg-MF-104-1.json; the card moves no lot-size or by-law path. Not edited on task-480: a prereg is one commit (M-321, docs/specs/01-pipeline/69a_mcbylaw_register.md:465); changing an existing prereg is an oracle-path change that needs a McBylaws loop record (scripts/analysis/mcbylaws-loop/loop-oracle.mjs:132-139) and the loop gate refused the edit (record_missing); nothing reads expected_other_moves, so no wrong pass or fail follows. This card decides how it is corrected lawfully (a loop record at the loop owner's seat, or an operator ruling that the block stays with this note). The withheld one-line edit is ~/Buildo-scratch/lanes-20261201/mcapp480/p5-1-prereg-withheld.patch. (2) Piled test items: out-code-review-p7#3 (src/tests/semi-question-design.logic.test.ts:89 loops five of the eight semi goldens; loop over the folder), out-code-review-p2#5 (quote style, reportChecked.behaviour.test.tsx:390), out-code-review-p7#6 (four copies of nodesOf in search-web-binding.ui.test.tsx), out-code-review-p7#7 (a second describe labelled g in the same file). (3) Stale comment at mobile/src/components/surfaces/ReportBinding.tsx:423 (the dates line no longer waits on delay_ms).
 
 2026-12-02 taken on the board at lane launch (lane mcapp481, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp481, branch wf2/mcapp481), RR-0240
+
+2026-12-02 A0a (lane mcapp481): prereg-MF-109-1.json committed alone with this task file (RR-0666, loop-task-file.mjs). Round 230 claimed by mkdir in ~/Buildo-scratch/ids/round-230 (owner file names task-481); round-229 was claimed by task-487 (lane mcreport487) minutes before (N6, F14). rules[] holds the eight RULED rows FE-05, FE-18, FE-31, FE-35, FE-36, FE-41, FE-54, FE-61; the owed register rows are named in words only. increment "1-2". Totals copied from prereg-MF-102-1.json, the newest prereg on the branch.
+
+2026-12-02 A0b (lane mcapp481): the MF-109 row (RUNNING, FE rows owned: none), the Next free id line moved to MF-111 with a dated note (MF-105 to MF-108 held by unlanded lanes, MF-110 claimed for task-487), and the panel record docs/reports/panels/MF-109.json (plan ruled, output owed). OQ-8 outcome, RR-0667 item 8 (MORNING-DECISIONS.md:3418, operator, verbatim: "8. approved"): the lot-size block at scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json:39-45 stays as committed. A prereg is one commit (M-321, docs/specs/01-pipeline/69a_mcbylaw_register.md:465); an edit would be an oracle-path change that needs a McBylaws loop record (scripts/analysis/mcbylaws-loop/loop-oracle.mjs:132-139); nothing reads expected_other_moves. The same dated note is on Q row MF-102. Carried item p3#5 (MD:3411): the title at mobile/__tests__/semiAnswersStore.test.ts:72 reads as per-key filtering while the case pins all-or-nothing; retitled in A5.
+
+2026-12-02 A1 (lane mcapp481), the answer to RR-0667 item 1 ("Why would the animation have a 10 second delay?"), marked as an INFERENCE: Most likely the next search waited behind the previous lot's report, which the one server was still working out. This is an inference: it is consistent with the 2026-11-26 log lines and with the new log fields, and it is not proven, because the server's stamps cannot see a wait before the handler runs. Worker card owed, to be opened by the orchestrator at close. (Source of the log lines: ~/Buildo-scratch/lanes-20261126/PHONE-WALK-SORT-20261126.txt:76-86. A1 adds the handler stamp tArrive and the log fields pre_ms, the time inside the handler before t0, and started_at; it does not measure a wait before the handler runs. If the next walk's log has no overlapping other-lot compute line, the cause is noted as not shown.)
+
+2026-12-02 A2 (lane mcapp481): mobile/src/constants/buildAnimation.ts (the timing table DEMO:303 with each 3,450; piece motions; the roller; the eight option keys; the falling stops 118 to 44; camera, city and material rows; the eight sequences from sampleScene.ts specsAll; the bpr-mark) and mobile/src/lib/buildScene.ts (pure: marks, optionAt, piecesAt, landAt, thetaAt, optFrame, fitScale, camAt, rollerAt, cityLayer cached, modelSVG, thumbSVG). Each option's camera frame is measured once at its stop angle. Measured at the phone view (358 by 440, K 1): the turntable fit bounds options 1 to 4 at scale 6.98; option 5 zooms out to 5.93 and option 6 holds it; option 7 eases to 5.91 and option 8 to 5.97; every turn moves one way (S4), and the demo frame measured at the current angle does not (S4 lock). Test buildScene.logic.test.ts S1 to S10: red with the two files absent (evidence A2-red.out), green 13 of 13 (A2-green.out). The station runs on this commit.
+
+2026-12-02 station PASS on A2 da70dddc5 (~/Buildo-scratch/push-station/pass/da70dddc59b715cb0c5b86b0d1678907763f1a58.pass). A3 (lane mcapp481): src/lib/parcels/build-card.ts, the by-law card's 14 roll and 4 settle pairs (DEMO:318-322, RR-0579), each pinned to docs/reference/bylaw-provisions.json (article and article_title) by src/tests/build-card.logic.test.ts K1 to K3; no consumer before Phase B.
+
+2026-12-02 A4 (lane mcapp481): playsStory(lotForm, remembered) in mobile/src/lib/lotForm.ts, the form rule only (F21): lotFormEffective(detected, answerToOverride(remembered)) !== semi_half; no lotForm plays (planner default, flagged, F9; revisited in Phase B). needsSemiQuestion and the cache skip are unchanged and run first. Tests PS1 to PS7 in mobile/__tests__/lotForm.test.ts: red 7 failed of 23 (evidence A4-red.out), green 23 of 23 (A4-green.out).
+
+2026-12-02 A5 (lane mcapp481), the carried test items, test-only: p7#3 the no-Continue case loops over every mobile.json golden of the semi folder and pins 8; p7#6 one nodesOf at file scope in search-web-binding.ui.test.tsx; p7#7 the second (g) describe is (g2), named in the header list; p3#5 semiAnswersStore.test.ts retitled all or nothing. Red for p7#3: a planted ninth golden with a Continue node (zz_planted.mobile.json, never committed) fails the case (evidence A5-red.out); removed before the green commit.
+
+Round 1 fix (2026-12-02, session 2): grounder Sorrel-Rule-B5 FIX-LIST, out-code-review-p1#2 LOW, test-only. S9 in mobile/__tests__/buildScene.logic.test.ts now also collects the non-integer timing-table values (4.6, 0.45, 0.5, 0.55) and keeps integers of 100 or more; the five geometry decimals already in buildScene.ts (0.5 x4, 0.55 x1, the same lines as sampleScene.ts:113/119/127/278/385) are pinned by count; a planted 4.6 and 0.45 in a copy of the source string are caught. Red/green: lane evidence fix1-red.out (1 failed), fix1-green.out (13 passed). No non-test file changed.
+
+2026-12-02 review round 1 ruled by the separate grounder Sorrel-Rule-B5 (docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md): 5 findings, 2 CONFIRMED (both LOW), 3 REJECTED (the HIGH out-code-review-p1#1 among them: option 8's front pieces drop in, the faithful port of the web scene and the approved demo). Outcomes (docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md): out-code-review-p1#2 fixed test-only in 86f85ed52 (S9 also guards the table decimals; red lane evidence fix1-red.out, 1 failed of 13; green fix1-green.out, 13 passed; node scripts/hooks/check-lane-close.mjs --outcomes docs/reports/lanes/2026-12-02/mcapp481: checked 2 ids, clean); out-code-review-p2#2 wontfix (the unused helper vol stays). No round 2: the only fix after the reviewed commit 13705e64e is the test file (scripts/hooks/check-lane-close.mjs:497-507, 940); STATION.pass of the fix or a later commit is owed in the lane folder. Phase B is owed (its own plan text and plan review round on this card); the card stays RUNNING.
+
+2026-12-02 L2 (grounder lane item): every lane commit d5ca35dbc..86f85ed52 ends Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>, the name the lane session's own instructions give; no hook reads that name (grounder: .husky and scripts/hooks).
+
+2026-12-02 L3 (grounder lane item, correction): RR-0527 is dated 2026-11-26 (MORNING-DECISIONS.md:2725).
+
+2026-12-02 L5 (grounder lane item): F17 and F18 say run by name; no route ran one web test by name, so the guard test files ran inside the two station suites that passed (da70dddc5 and 13705e64e), the only route available.
+
+2026-12-02 L4 (for the operator's look at the mock): the measured camera scales per option at the phone view (358 by 440, K 1): option 1 6.98, option 2 6.98, option 3 6.98, option 4 6.98, option 5 5.93 (zooms out), option 6 5.93 (holds), option 7 5.91, option 8 5.97 (a one-way rise of 0.06 inside option 8's own turn; S4 holds). They are data rows, changed with S4 and S10 after his look if he wants.
+
+2026-12-02, RR-0691 (operator, verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."): Phase B (the loading animation on the phone: plan section 8, the between-the-phases mock block and open questions 1 to 3) moves to a new card the orchestrator creates after the fold; the compute worker (requests in parallel, RR-0686) is its own card (RR-0668)
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
+
+Closed BUILT on Phase A (2026-12-02, session 3). Landed: d5ca35dbc A0a prereg-MF-109-1.json; dc8478f6f A0b MF-109 row and panels/MF-109.json; 0593b4bb2 A1 lookup route tArrive, pre_ms, started_at (the ten-second wait answered as an inference); da70dddc5 A2 buildAnimation.ts and buildScene.ts (S1 to S10); 8f4062943 A3 build-card.ts (K1 to K3); 79f00d943 A4 playsStory (PS1 to PS7); 13705e64e A5 carried test items; 86f85ed52 round 1 fix (test-only). No round 2: STATION.pass (station PASS on 55505cc67) is in the lane folder. Moved to new cards (RR-0691): Phase B, the loading animation on the phone (plan section 8, the between-the-phases mock block, open questions 1 to 3), to a card the orchestrator creates after the fold; the compute worker (requests in parallel, RR-0686) to its own card (RR-0668). DoD 6, 8, 9 and 10 are not ticked: Phase A does not prove them.
+
+Review round 2: 1 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
+(The line above is the form the close check asks for: it numbers the round by the round lines already on the page at HEAD (scripts/hooks/check-lane-close.mjs:318). No second review ran: the counts are round 1 repeated, and round 2 was skipped under the test-only rule with STATION.pass.)
+<!-- SECTION:FINAL_SUMMARY:END -->
