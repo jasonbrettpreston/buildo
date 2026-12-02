@@ -1,28 +1,17 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T01:25:36.270Z file_sha256=0050458bc42a7592708e45163171c1f113d6ca2967b00920cb48b6600b3da772 prompt_sha256=c3ef93abc27d31a110afb9bef6c81db801836de358473a33b8a12ac4224ea9ed
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T02:25:50.916Z file_sha256=37698da1390740e1741160747456309e691fb31d43699ecd197f3701ee1fb19d prompt_sha256=34712e99c39f8f3a3fee94fcb1318e09095fd3a322d7aa2c6fb56ebda939d659
 🔍 Lens review of docs/reports/lanes/2026-12-02/mctool483/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-BUG severity=MED — scripts/hooks/check-lane-close.mjs "const assignees = hx && hx.status === 0 ? asList(parseFM(hx.stdout).fm.assignee).map(String) : [];" — when the HEAD copy of the card cannot be found (num null, card archived, show fails) this silently yields [], so grounderErrors' "the grounder is not any assignee" test cannot fire and --outcomes reports the file clean for a grounder who is an assignee, with no line saying why the list is empty — fall back to the index copy (the ix read already done above) and, when neither reads, fail with a line naming the assignee list that could not be read.
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs "if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);" — the close refuses only when covered is empty ("rangeEmpty = cv.covered.length === 0"), while --review-diff refuses when expected is empty, so a range whose covered changes are all exempt or the card's own task file is accepted by the close but makes --review-diff exit 1, contradicting the stated "the review sees exactly what the close demands" — use one emptiness test in both paths (covered or expected) and word emptyRangeLine to match.
 
-DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "try { boardTable = bt && bt.status === 0 ? JSON.parse(bt.stdout) : null; } catch { boardTable = null; }" — the caught parse error is discarded and the refusal below says the board table "cannot be read", so a malformed rule-lists.json on the board is misdiagnosed — carry the caught message into the fail line: `cannot be read (${String(e?.message ?? e)})`.
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const entries = [...(filesEntries(lx.status === 0 ? lx.stdout : '') ?? []), ...(filesEntries(headText) ?? [])];" — when the launch copy L:boardFile cannot be read the launch Files line is silently dropped, yielding a narrower review diff with no refusal, whereas an unreadable current copy (headText === null) does refuse — fail closed on lx too, as the headText branch does.
 
-DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const headText = hx.status === 0 ? hx.stdout : '';" — a failed `git show HEAD:<card>` silently drops the current Files line, so the printed --review-diff can omit a path the close counts, which is the exact gap item 1 closes, and nothing is logged — fall back to the index copy (`ix`) and refuse with a line when neither the HEAD nor the index copy reads.
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const unreadCard = num && cardText === null ? [`task-${num}: the card's assignee list cannot be read (HEAD and index), so the grounder-is-not-an-assignee test cannot run (fail closed)`] : [];" — when num is falsy the refusal is skipped and grounderErrors still runs with assignees: [], so the grounder-is-not-an-assignee test passes on an empty list; cannot see whether outcomeErrors already refuses a null selfTask, but this new fail-closed arm should also fire when num is null.
 
-DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "if (!L) return fail([noLaunchLine(id, boardRef, laneAssign, headFile)]);" — the diagnostic prints a `git log ... -- <headFile>` command, but the launch commit was searched with `file: boardFile` above, so a renamed card prints a command that returns a different answer — pass boardFile, the path actually searched.
-
-DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);" — emptyRangeLine says no file the Files line covers changed, but the condition here is "no covered file besides the exempt paths and the card's own file", and the close refuses on `covered.length === 0` instead, so a lane whose only covered change is its own card gets a false message — test `cv.covered.length` here, or give this arm its own wording.
-
-DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "errors.push(`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`)" — the git status the old message carried (`(status ${lr.status})`) is gone now that coverageOf returns only null, so a failing lane close no longer says why git failed — have coverageOf return the status on failure and print it here.
-
-DEFER severity=NIT — scripts/hooks/check-lane-close.mjs "const readBase =(p) => { if (!base) return null;" — the space before `(` is dropped, against the line directly above it, "const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`])", and the same typo is added in "const V =(word: string, reason = '')" in src/tests/backlog/check-lane-close.logic.test.ts — restore ` = (` in both.
-
-REJECT — scripts/analysis/rule-lists.mjs "listBlocks(def, root, l.id); // outside the try: a missing file or section throws and stops the page (task-483 item 4)" — a computed value thrown away reads as dead code — it is a deliberate validation call whose throw stops `page --check`, recorded by tests P2 and P3 (`is missing`, `crlf`), so the discarded return is correct.
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "listBlocks(def, root, l.id); // outside the try: a missing file or section throws and stops the page (task-483 item 4)" — with the characters column dropped this bare call is the only shrink guard, and the diff does not prove listBlocks throws for a missing section rather than returning fewer blocks ("cannot see" that function), so a section removed from a named document could leave page --check green; add a test that removing one named section makes page --check fail.
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL):
-- none (no CRIT or HIGH)
-
 
 ---
-⏱  136245ms (136.2s)
-📊 Tokens — total: 56323, input: 33800, output: 22523, reasoning: 21590
+⏱  221079ms (221.1s)
+📊 Tokens — total: 67010, input: 32813, output: 34197, reasoning: 33686

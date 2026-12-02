@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d5602160d432c52b61688ca5d2ea06b7f6531cd1861ea733c5d80a3779b85522 part 1 of 1 chunk 1 of 1
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/generated/rule-lists-by-kind.md","docs/specs/00-architecture/08_agents.md","docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","scripts/analysis/gates/generated-docs.mjs","scripts/analysis/rule-lists.mjs","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts","src/tests/backlog/rule-lists.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4ebbf08d6ff1eb118b02e7c870c73896aab35d00c846fd9f2a19e9183586e2d7 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/generated/rule-lists-by-kind.md","docs/specs/00-architecture/08_agents.md","docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","scripts/analysis/gates/generated-docs.mjs","scripts/analysis/rule-lists.mjs","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -333,7 +333,7 @@ index 89d9e2cba0004226129dcf9dadbfcace7ad2175a..c63882bb8008b8e17320343ae950b20d
    return o.join('\n') + '\n';
  }
 diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
-index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae491392f54c 100644
+index 44a4127ac6858e9e0e692884d493120c79278b41..cd2265f37debec8ba2650685379262328886e800 100644
 --- a/scripts/hooks/check-lane-close.mjs
 +++ b/scripts/hooks/check-lane-close.mjs
 @@ -39,6 +39,9 @@
@@ -396,16 +396,14 @@ index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae49
    // V2.LIST (task-406): the every_task lists (the plan protocol) and the milestone lists are required of every task like any list; verifyResolved is the one reading shared with validate, check-tasks and the launch.
    // A table with no every_task is refused (fails closed: nobody switches the lists off by leaving the key out); a missing milestone_docs key or entry counts as missing lists; a build task with no milestone is refused by resolveTask above.
    const missing = verifyResolved(i.table, r, i.letter, type);
-@@ -878,8 +908,7 @@ function check(msgFile) {
+@@ -878,7 +908,6 @@ function check(msgFile) {
    }
    const exempt = boardTable.exempt ?? [];
    const codeStaged = staged.filter((f) => /^(src|scripts|mobile|migrations)\//.test(f));
 -  const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
--  const readBase = (p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
-+  const readBase =(p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
+   const readBase = (p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
    const lanePaths = git(['ls-files', '--cached', '-z', '--', 'docs/reports/lanes']).stdout.split('\0').filter(Boolean);
    for (const mv of moves) {
-     const id = String(mv.fm.id ?? mv.f).toLowerCase().replace(/^task-0*/, 'task-');
 @@ -903,8 +932,8 @@ function check(msgFile) {
      let L = null;
      let baseTask = null;
@@ -455,7 +453,7 @@ index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae49
          between: fixPaths,
          inRange: (R, x) => { if (!rangeSet) { const r = git(['rev-list', `${R}..HEAD`]); rangeSet = r.status === 0 ? { R, set: new Set(r.stdout.split('\n').filter(Boolean)) } : { R, set: new Set() }; } return rangeSet.R === R && rangeSet.set.has(x); },
        };
-@@ -1035,13 +1063,59 @@ export function outcomesCli(dir) {
+@@ -1035,13 +1063,67 @@ export function outcomesCli(dir) {
    const boardRef = BOARD_REFS.find((r) => git(['rev-parse', '--verify', '--quiet', `${r}^{commit}`]).status === 0);
    if (num && boardRef) {
      const bf = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
@@ -467,14 +465,20 @@ index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae49
 +  const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats, seatRoot: `${rel}/` });
 +  // task-483 item 2 (RR-0680): the close's own grounder check (grounderErrors) with the close's composition: the lens findings and the seat findings under this lane directory; the lane is
 +  // the directory name, the assignees come from the HEAD copy of the task file named by TASK, the cited files are read by readRepo (index, then HEAD). One function, so no copy of a rule.
-+  const headTask = num ? git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => isOwnTaskFile(num, n)) : undefined;
++  // task-483 round 1 #1 (RR-0672 fail closed): the HEAD copy, else the index copy; when neither reads, a refusal line names the unread assignee list (never an empty list that passes)
++  const ownOf = (args) => (num ? git(args).stdout.split('\n').find((n) => isOwnTaskFile(num, n)) : undefined);
++  const headTask = ownOf(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']);
 +  const hx = headTask ? git(['show', `HEAD:${headTask}`]) : null;
-+  const assignees = hx && hx.status === 0 ? asList(parseFM(hx.stdout).fm.assignee).map(String) : [];
++  const idxTask = hx && hx.status === 0 ? undefined : ownOf(['ls-files', '--', 'backlog/tasks/']);
++  const ix = idxTask ? git(['show', `:${idxTask}`]) : null;
++  const cardText = hx && hx.status === 0 ? hx.stdout : ix && ix.status === 0 ? ix.stdout : null;
++  const assignees = cardText !== null ? asList(parseFM(cardText).fm.assignee).map(String) : [];
++  const unreadCard = num && cardText === null ? [`task-${num}: the card's assignee list cannot be read (HEAD and index), so the grounder-is-not-an-assignee test cannot run (fail closed)`] : [];
 +  const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findingsIn(lensFiles), ...seatFindings(seats, `${rel}/`)], laneName: path.basename(abs), assignees, id: num ? `task-${num}` : 'the task', readRepo });
    // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
    const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]); the close refuses it too`);
 -  const all = [...r.errors, ...unruled];
-+  const all = [...r.errors, ...ge.errors, ...unruled];
++  const all = [...r.errors, ...ge.errors, ...unruled, ...unreadCard];
    process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
    return all.length ? 1 : 0;
  }
@@ -482,7 +486,7 @@ index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae49
 +/**
 + * task-483 item 1 (RR-0680; plan fold F4): CLI `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>` prints to stdout the review diff of the task range, the material the close
 + * demands in its chunks, and writes nothing. Its own arm before the close: L from the board ref (launchCommitOf) for the lane assignee of the board copy (else the index copy, else HEAD's, the
-+ * close's order), the launch Files line from the launch copy and the current one from the lane's own HEAD copy of the task file, the exempt list from the board table, coverageOf for the set.
++ * close's order), the launch Files line from the launch copy and the current one from the lane's own HEAD copy of the task file (else the index copy; refused when neither reads), the exempt list from the board table, coverageOf for the set.
 + * Refuses (exit 1, the close's own wording) when the board, the task, L or a covered change is missing.
 + */
 +export function reviewDiffCli(taskArg) {
@@ -500,8 +504,10 @@ index 44a4127ac6858e9e0e692884d493120c79278b41..4aa87f53f43d47461e1da91d6eebae49
 +  if (!bx || bx.status !== 0) return fail([`${id}: the board (${boardRef}) holds no copy of this task file (task number ${num}): the lane assignee and the launch commit are read from the board copy`]);
 +  const headFile = git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => taskRe.test(n)) ?? boardFile;
 +  const hx = git(['show', `HEAD:${headFile}`]);
-+  const headText = hx.status === 0 ? hx.stdout : '';
 +  const ix = git(['show', `:${headFile}`]);
++  // task-483 round 1 #3 (RR-0672 fail closed): the current Files line from the HEAD copy, else the index copy; the launch line alone never stands in for it (the close counts both)
++  const headText = hx.status === 0 ? hx.stdout : ix.status === 0 ? ix.stdout : null;
++  if (headText === null) return fail([`${id}: the task file ${headFile} cannot be read at HEAD or in the index: the current Files line is unknown, so the review diff would be narrower than the set the close counts (fail closed)`]);
 +  const laneOf = (text) => asList(parseFM(text).fm.assignee).map(String).find((a) => /^@lane-/.test(a));
 +  const laneAssign = laneOf(bx.stdout) ?? (ix.status === 0 ? laneOf(ix.stdout) : undefined) ?? (headText ? laneOf(headText) : undefined);
 +  if (!laneAssign) return fail([`${id}: no @lane-* assignee on the board, index or HEAD copy of the task file: the launch commit cannot be searched (take the task through the launch script)`]);
@@ -558,7 +564,7 @@ index c0e5c2c57c2d865853066af24dbf0313d560b396..461f1cb9cc3e893ac849e59d7c913876
    // every plan lens command carries --context, as the output lens commands do.
    it('task-423 D2: the brief orders no plan lens; every output lens command carries --context, and the --context value is not a flag', () => {
 diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
-index ecaab32e00952b7606e5eedd9e1e541c20bbe78f..ffa4b508c740724587774bf51c2b6848ccafc0fd 100644
+index ecaab32e00952b7606e5eedd9e1e541c20bbe78f..de52f35c59f24a20d4c6f93af1ebbc943dca60ff 100644
 --- a/src/tests/backlog/check-lane-close.logic.test.ts
 +++ b/src/tests/backlog/check-lane-close.logic.test.ts
 @@ -41,6 +41,7 @@ const withEng = (table: Record<string, unknown>) => { (table.lists as Record<str
@@ -599,11 +605,10 @@ index ecaab32e00952b7606e5eedd9e1e541c20bbe78f..ffa4b508c740724587774bf51c2b6848
    return script('scripts/hooks/check-lane-close.mjs', [msgFile], { cwd: d });
  }
  const refused = (r: { status: number | null; stderr: string }, re: RegExp, attack?: number) => {
-@@ -687,7 +693,94 @@ const closeRefused = (o: Opts, re: RegExp) => { const r = scenario(o); expect(r.
+@@ -687,6 +693,121 @@ const closeRefused = (o: Opts, re: RegExp) => { const r = scenario(o); expect(r.
  type Mod = { outcomeErrors: (a: Record<string, unknown>) => { errors: string[]; ids: number } };
  const loadMod = () => import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as Promise<Mod>;
  const goodFacts = { resolveSha: (s: string) => s.padEnd(40, '0'), isAncestor: () => true, inRange: () => true, touches: () => true, reverts: () => false, taskOf: () => ({ exists: true, status: 'RUNNING', text: 'id#1' }), decisionExists: () => true, taskText: () => 'the folded plan text holds this sentence whole' };
--const V = (word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
 +// task-483 item 1 (RR-0680; plan folds F4, F8): the brief's review diff and the close's coverage set come from ONE function (check-lane-close.mjs coverageOf, printed by --review-diff);
 +// the launch and current Files lines together (the current one from the lane's own HEAD copy), minus the exempt paths and the card's own task file (a record, not reviewed work).
 +const OWN_FILES = 'src/a.ts, backlog/tasks/task-7 - Lane work.md';
@@ -689,114 +694,37 @@ index ecaab32e00952b7606e5eedd9e1e541c20bbe78f..ffa4b508c740724587774bf51c2b6848
 +    expect(out).toBeDefined();
 +    expect(`check-lane-close: ${out}`).toBe(close.stderr.split('\n').find((l) => re.test(l)));
 +  });
++  // task-483 round 1 #1 (GROUNDER.md L1; RR-0672 fail closed): the assignees come from the HEAD copy of the card, else the index copy, else --outcomes refuses naming the unread list
++  it('O5: a card absent from HEAD but staged, with the grounder as an assignee: --outcomes reads the index copy and refuses the grounder', () => {
++    const r = cli({ laneDelete: [TASK], assignees: ['@lane-BL-COMPLY2', 'grounder-agent-1'] }, 1);
++    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
++    expect(r.stdout).toMatch(/GROUNDER\.md: Grounder "grounder-agent-1" is, contains or is contained in an assignee of task-7 \(grounder-agent-1\)/);
++  });
++  it('O6: a card absent from HEAD and from the index: --outcomes refuses naming the unread assignee list (fail closed)', () => {
++    const r = cli({ laneDelete: [TASK], noTaskFile: true }, 1);
++    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
++    expect(r.stdout).toMatch(/task-7: the card's assignee list cannot be read \(HEAD and index\), so the grounder-is-not-an-assignee test cannot run \(fail closed\)/);
++  });
 +});
 +
-+const V =(word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
++// task-483 round 1 #3 (GROUNDER.md L2; RR-0672): --review-diff reads the current Files line from the HEAD copy of the card, else the index copy, else refuses (never a narrower diff)
++describe('task-483 round 1: --review-diff never stands the launch Files line in for an unread current one', () => {
++  const wide = 'src/a.ts, src/long.ts';
++  const o: Opts = { files: 'src/a.ts', finalFiles: wide, laneDelete: [TASK], laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'src/long.ts': 'export const L0 = 100;\n' }, reviewDiff: true };
++  it('R1: a card absent from HEAD but staged with a widened Files line: --review-diff reads the index copy and includes the added path', () => {
++    const r = scenario(o);
++    expect(r.status, r.stderr).toBe(0);
++    expect(r.stdout).toContain('diff --git a/src/long.ts b/src/long.ts');
++  });
++  it('R2: a card absent from HEAD and from the index: --review-diff refuses and prints no diff', () => {
++    const r = scenario({ ...o, afterStage: (d) => { run('git', ['rm', '-q', '--cached', '--', TASK], { cwd: d }); } });
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/task-7: the task file backlog\/tasks\/task-7 - Lane work\.md cannot be read at HEAD or in the index/);
++    expect(r.stdout).toBe('');
++  });
++});
++
+ const V = (word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
  const K = (kind: string, sev: string) => new Map([['id#1', { kind, sev }]]);
  
- describe('outcome check: every CONFIRMED or CONFLICT finding carries an outcome (task-399)', () => {
-diff --git a/src/tests/backlog/rule-lists.logic.test.ts b/src/tests/backlog/rule-lists.logic.test.ts
-index f01089cc841f3ee458acadcd5aee5ea510ea1c82..b7f6f55a8209d7e23ab98d47c7cc2d05d270e4b1 100644
---- a/src/tests/backlog/rule-lists.logic.test.ts
-+++ b/src/tests/backlog/rule-lists.logic.test.ts
-@@ -475,17 +475,22 @@ describe('V2.LIST: check-tasks lists every open task as resolving or not yet res
- });
- 
- describe('V2.LIST: the generated page of what each kind of work receives', () => {
--  it('the real page is current (page --check), names each kind with documents, sizes and part counts, and is a registered generated doc (gate J)', () => {
-+  it('the real page is current (page --check), names each kind with documents and part counts, and is a registered generated doc (gate J)', () => {
-     const c = script(CLI, ['page', '--check']);
-     expect(c.status, c.stdout + c.stderr).toBe(0);
-     const page = fs.readFileSync(path.join(ROOT, 'docs/reports/generated/rule-lists-by-kind.md'), 'utf8');
-     for (const k of ['pipeline step', 'McFrontend web', 'phone', 'storage', 'tooling', 'spec-only']) expect(page, k).toContain(k);
--    expect(page).toMatch(/plan-protocol[^\n]*\|\s*[\d,]+\s*\|\s*\d+\s*\|/);
-+    // task-483 item 4 (P6): no characters column; a row is | list | document | selection | parts |
-+    expect(page).not.toMatch(/\|\s*characters\s*\|/);
-+    expect(page).toMatch(/\| list \| document \| selection \| parts \|/);
-+    expect(page).toMatch(/\n\| plan-protocol \| [^|\n]+ \| [^|\n]+ \| \d+ \|\n/);
-     const g = run('node', ['scripts/analysis/gates/generated-docs.mjs'], { cwd: ROOT });
-     expect(g.status, g.stdout + g.stderr).toBe(0);
-     expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/gates/generated-docs.mjs'), 'utf8')).toContain("file: 'rule-lists-by-kind.md'");
-   });
--  it('fixture: --write makes the page, --check passes, and a shrunken document or a hand edit makes --check fail naming the page', () => {
-+  // task-483 item 4 (RR-0680, plan Q1): the page no longer carries a characters column, so a rule line added inside a kept document leaves it current (P1);
-+  // a missing document or section still stops the page (P2, P3: listBlocks throws outside the try), and a hand edit or a table change still fails --check (P4, P5).
-+  const pageFixture = () => {
-     const f = fixture();
-     const t = JSON.parse(fs.readFileSync(f.table, 'utf8')) as Record<string, unknown>;
-     t.every_task = ['queue']; t.milestone_docs = { F: ['crlf'] };
-@@ -493,13 +498,46 @@ describe('V2.LIST: the generated page of what each kind of work receives', () =>
-     fs.writeFileSync(f.table, JSON.stringify(t));
-     const w = script(CLI, ['page', '--write', '--root', f.d, '--table', f.table]);
-     expect(w.status, w.stderr).toBe(0);
--    const page = path.join(f.d, 'docs/reports/generated/rule-lists-by-kind.md');
-+    const check = () => script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]);
-+    return { f, t, check, page: path.join(f.d, 'docs/reports/generated/rule-lists-by-kind.md') };
-+  };
-+  it('fixture: --write makes the page and --check passes; a rule line appended to a list document leaves --check at exit 0 (P1)', () => {
-+    const { f, check, page } = pageFixture();
-     expect(fs.readFileSync(page, 'utf8')).toMatch(/kind one[\s\S]*queue/);
--    expect(script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]).status).toBe(0);
-+    expect(check().status).toBe(0);
-     fs.appendFileSync(path.join(f.d, 'docs/q.md'), 'one more rule line\n');
--    const stale = script(CLI, ['page', '--check', '--root', f.d, '--table', f.table]);
--    expect(stale.status).toBe(1);
--    expect(stale.stderr).toContain('rule-lists-by-kind.md');
-+    const after = check();
-+    expect(after.status, after.stdout + after.stderr).toBe(0);
-+  });
-+  it('fixture: a deleted list document makes --check fail saying it is missing (P2, guard)', () => {
-+    const { f, check } = pageFixture();
-+    fs.rmSync(path.join(f.d, 'docs/q.md'));
-+    const r = check();
-+    expect(r.status).not.toBe(0);
-+    expect(r.stderr).toContain('is missing');
-+  });
-+  it('fixture: a removed section heading makes --check fail naming the list (P3, guard)', () => {
-+    const { f, check } = pageFixture();
-+    const c = path.join(f.d, 'docs/c.md');
-+    fs.writeFileSync(c, fs.readFileSync(c, 'utf8').replace('## 1. One', 'One'));
-+    const r = check();
-+    expect(r.status).not.toBe(0);
-+    expect(r.stderr).toContain('crlf');
-+  });
-+  it('fixture: a hand edit of the page makes --check fail naming the page (P4, guard)', () => {
-+    const { check, page } = pageFixture();
-+    fs.appendFileSync(page, 'hand edit\n');
-+    const r = check();
-+    expect(r.status).toBe(1);
-+    expect(r.stderr).toContain('rule-lists-by-kind.md');
-+  });
-+  it('fixture: a list added to the kind in the table makes --check fail naming the page (P5, guard)', () => {
-+    const { f, t, check } = pageFixture();
-+    t.every_task = ['queue', 'whole'];
-+    fs.writeFileSync(f.table, JSON.stringify(t));
-+    const r = check();
-+    expect(r.status).toBe(1);
-+    expect(r.stderr).toContain('rule-lists-by-kind.md');
-   });
- });
- 
-@@ -584,6 +622,21 @@ describe('V2.WHOLE: lens-input splits a change that leaves no room for a list pa
-     expect(l.r.stderr).toContain('src/huge.ts');
-     expect(l.r.stderr).toMatch(/src\/huge\.ts[^\n]*\b\d{4,}\b/);
-     expect(l.files).toEqual([]);
-+    // task-483 item 5c (fold F6, F9): the first refusal path (no room beside the list part) ends with what to do; the refusal itself is unchanged
-+    expect(l.r.stderr).toMatch(/beside the rule list part/);
-+    expect(l.r.stderr).toContain('DEEPSEEK_REVIEW_MAX_CHARS');
-+    expect(l.r.stderr).toContain('exempt row');
-+  });
-+  it('task-483 item 5c (fold F6, F9): the second refusal path (the rendered input over the bound) is still a refusal and ends with what to do', () => {
-+    const f = fixture();
-+    const m = path.join(f.d, 'wide.material'); fs.writeFileSync(m, dfile('src/a.ts', 5) + dfile(`src/${'x'.repeat(600)}.ts`, 49));
-+    const tpl = path.join(f.d, 'tpl.md'); fs.writeFileSync(tpl, TPL);
-+    const r = script(CLI, ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', f.d, '--table', f.table, '--material', m, '--out', path.join(f.d, 'out/wide'), '--template', tpl, '--max', '9000']);
-+    expect(r.status, r.stderr).toBe(1);
-+    expect(r.stderr).toMatch(/cannot be split inside a file: with the rule list part/);
-+    expect(r.stderr).toContain('DEEPSEEK_REVIEW_MAX_CHARS');
-+    expect(r.stderr).toContain('exempt row');
-+    expect(r.stdout).toBe('');
-   });
-   it('a material that is not a diff and does not fit is still refused, never trimmed (control)', () => {
-     const f = fixture();
 
