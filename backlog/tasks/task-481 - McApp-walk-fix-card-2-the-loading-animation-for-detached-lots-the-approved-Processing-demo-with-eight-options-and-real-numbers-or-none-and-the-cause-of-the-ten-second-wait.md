@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T01:26:00Z'
+updated_date: '2026-12-02T01:29:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -537,4 +537,6 @@ RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animat
 2026-12-01 carried from task-480's output review (rounds 1 and 2; separate grounders Granite-Check-Q1 and Quartz-Check-R2). (1) out-code-review-p5#1 (MED, confirmed in both rounds): scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json lines 40 to 45 carry a lot-size expected_other_moves block copied from prereg-MF-104-1.json; the card moves no lot-size or by-law path. Not edited on task-480: a prereg is one commit (M-321, docs/specs/01-pipeline/69a_mcbylaw_register.md:465); changing an existing prereg is an oracle-path change that needs a McBylaws loop record (scripts/analysis/mcbylaws-loop/loop-oracle.mjs:132-139) and the loop gate refused the edit (record_missing); nothing reads expected_other_moves, so no wrong pass or fail follows. This card decides how it is corrected lawfully (a loop record at the loop owner's seat, or an operator ruling that the block stays with this note). The withheld one-line edit is ~/Buildo-scratch/lanes-20261201/mcapp480/p5-1-prereg-withheld.patch. (2) Piled test items: out-code-review-p7#3 (src/tests/semi-question-design.logic.test.ts:89 loops five of the eight semi goldens; loop over the folder), out-code-review-p2#5 (quote style, reportChecked.behaviour.test.tsx:390), out-code-review-p7#6 (four copies of nodesOf in search-web-binding.ui.test.tsx), out-code-review-p7#7 (a second describe labelled g in the same file). (3) Stale comment at mobile/src/components/surfaces/ReportBinding.tsx:423 (the dates line no longer waits on delay_ms).
 
 2026-12-02 taken on the board at lane launch (lane mcapp481, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp481, branch wf2/mcapp481), RR-0240
+
+2026-12-02 A0a (lane mcapp481): prereg-MF-109-1.json committed alone with this task file (RR-0666, loop-task-file.mjs). Round 230 claimed by mkdir in ~/Buildo-scratch/ids/round-230 (owner file names task-481); round-229 was claimed by task-487 (lane mcreport487) minutes before (N6, F14). rules[] holds the eight RULED rows FE-05, FE-18, FE-31, FE-35, FE-36, FE-41, FE-54, FE-61; the owed register rows are named in words only. increment "1-2". Totals copied from prereg-MF-102-1.json, the newest prereg on the branch.
 <!-- SECTION:NOTES:END -->
