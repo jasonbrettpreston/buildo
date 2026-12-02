@@ -4,7 +4,7 @@ title: 'McReport card 4: CoA answer and the neighbours'' project cards, per opti
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:17:00Z'
+updated_date: '2026-12-02T01:18:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -15,6 +15,11 @@ references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+  - docs/reports/reviews/task-487/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-487/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-487/seat-integration-1.md
+  - docs/reports/reviews/task-487/seat-reality-check-1.md
+  - docs/reports/reviews/task-487/seat-regression-1.md
 type: build
 ordinal: 181210
 ---
@@ -293,4 +298,23 @@ Open questions (each default is built meanwhile):
 2. Count the phone's sideways strip, the existing ScrollView with its horizontal setting (first use in mobile/src), as an existing component under RR-0667 ASK 2? Recommend yes.
 3. May the landing sample's neighbours words follow the mock (Option 2's pointer line goes; the sample card reads "12 Sample Ave", "Approved", "2025")? Recommend yes.
 4. Optional: may the red-evidence rule-list row (lane mcreport486, f5dab2670) land on the board as its own one-row commit, so Phase B can start sooner? Recommend yes.
+
+Plan review round 1: 32 folded, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/reviews/task-487/GROUNDER-PLAN.md; triage docs/reports/reviews/task-487/TRIAGE-PLAN.md
+plan-compliance-inc-1#2 MED folded A0's note on the car
+plan-compliance-inc-1#3 MED folded the cards are the ne
+plan-compliance-ms-1#1 MED folded A0's note on the car
+plan-compliance-ms-1#3 MED folded the cards are the ne
+plan-compliance-plan-protocol#3 MED folded A0's note on the car
+plan-compliance-plan-protocol#6 MED folded the cards are the ne
+plan-compliance-step-132#1 MED folded A0's note on the car
+plan-compliance-step-132#2 MED folded Row nearby_coa_since
+plan-compliance-step-132#3 MED folded the cards are the ne
+plan-error-paths#1 MED folded a missing or non-fin
+integration#1 HIGH folded lands one dated line
+integration#2 MED folded every seed row carri
+reality-check#1 HIGH folded the planner default
+reality-check#2 MED folded rest on ASK 3 as put
+reality-check#3 MED folded Row nearby_coa_since
+reality-check#5 MED folded The houseplex family
+reality-check#6 MED folded the module adds no n
 <!-- SECTION:PLAN:END -->
