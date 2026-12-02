@@ -174,9 +174,9 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     try {
       const result = variant.mode === 'reset' ? await maxbldResetAction(email) : await maxbldResendAction(email);
       if (result.code === 'sent') afterSend();
-      else setResendFailed(true);
+      else { setResendSent(false); setResendFailed(true); }
     } catch {
-      setResendFailed(true);
+      setResendSent(false); setResendFailed(true);
     } finally {
       setResendBusy(false);
     }

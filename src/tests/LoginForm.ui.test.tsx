@@ -255,6 +255,36 @@ describe('<LoginForm> MaxBLD variant: the sign-in email states (task-476)', () =
     render(<LoginForm variant={v('login', 'unconfirmed')} />);
     expect(tall(resendBtn())).toBe(true);
   });
+  // task-476 round 1 fix (out-code-review-p3#1, grounder CONFIRMED): a failed resend after a good send shows the generic line and no spam
+  // line (acceptance criterion 2: a failed send "shows no spam line"); the good send's spam line does not stay beside the failure.
+  it('a failed resend after a good send shows the generic line and no spam line', async () => {
+    vi.useFakeTimers();
+    mockMaxbldResend.mockResolvedValueOnce({ code: 'sent' }).mockResolvedValueOnce({ code: 'error' });
+    render(<LoginForm variant={v('login', 'unconfirmed')} />);
+    type('mx-email', 'a@b.test');
+    await act(async () => { fireEvent.click(resendBtn()); });
+    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000); });
+    await act(async () => { fireEvent.click(resendBtn()); });
+    expect(screen.getByText(AUTH_TEXT['error.generic'])).toBeTruthy();
+    expect(screen.queryByText(AUTH_TEXT['signup.sent.spam'])).toBeNull();
+  });
+  it('Check your email: a failed resend after the sign-up send shows the generic line and no spam line', async () => {
+    vi.useFakeTimers();
+    mockMaxbldSignUp.mockResolvedValue({ code: 'sent' });
+    mockMaxbldResend.mockResolvedValue({ code: 'error' });
+    render(<LoginForm variant={v('signup')} />);
+    type('mx-name', 'A');
+    type('mx-email', 'a@b.test');
+    type('mx-password', 'abcdefg');
+    fireEvent.click(document.getElementById('mx-terms')!);
+    await act(async () => { submit(); });
+    expect(screen.getByText(AUTH_TEXT['signup.sent.spam'])).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(RESEND_WAIT_S * 1000); });
+    await act(async () => { fireEvent.click(resendBtn()); });
+    expect(screen.getByText(AUTH_TEXT['error.generic'])).toBeTruthy();
+    expect(screen.queryByText(AUTH_TEXT['signup.sent.spam'])).toBeNull();
+  });
 });
 
 async function fillAndSubmitPassword() {

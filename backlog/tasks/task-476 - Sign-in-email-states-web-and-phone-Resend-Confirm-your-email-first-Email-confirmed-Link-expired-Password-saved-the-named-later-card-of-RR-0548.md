@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-02T16:32:00Z'
+updated_date: '2026-12-02T17:11:00Z'
 labels:
   - McWeb
   - McApp
@@ -568,4 +568,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; o
 2026-12-02 Files line gains docs/specs/00-architecture/00_system_map.md (lane mcauth476, session 5; the orchestrator's instruction for a generated output of the lane's own change): the Spec 126 §11b.3 note of commit 5 names its locks (src/tests/LoginForm.ui.test.tsx, src/tests/safe-redirect.logic.test.ts), and the generated system map lists the tests a spec names, so its Spec 126 row moves by those two paths; the pre-commit system-map drift lock (src/tests/system-map.infra.test.ts) refused commit 5 without it (refused-c5-1.out in the lane folder). Regenerated with npm run system-map (node scripts/generate-system-map.mjs): one line.
 
 2026-12-02 commit 6 (lane mcauth476, session 5; RR-0696 item 2 "2y"): the FE-62 dated note in Spec 135 (N1 gains warning, the Small Pages v8 banner triangle, drawn by the MaxBLD Log in banner of LoginForm only; the list now holds house, arrow, tick, bell, search, chevron, skip, clock, warning; lock src/tests/LoginForm.ui.test.tsx), inserted by notes6.mjs (fixed anchor). Regenerated: Spec 136 (node scripts/surfaces/generate-surface-handbook.mjs --write: the FE-62 entry gains the lock and +2 dated notes; 62 rules), the system map (one line, the Spec 135 row gains the lock). Unchanged after regeneration: scripts/surfaces/_schema/surface-rule-map.json and docs/reports/generated/rule-lists-by-kind.md (page --check current). nav-by-route.logic.test.ts and web-landing.ui.test.tsx are not edited (no check moved). Docs only.
+
+2026-12-02 round 1 fix (lane mcauth476, session 6; grounder Hazel-Rule-N2, out-code-review-p3#1 CONFIRMED, FIX-LIST.md): LoginForm.tsx handleResend clears resendSent on a non-sent answer and in its catch (line-neutral: the one-line else and catch forms), so a failed resend after a good send shows the generic line and no spam line (acceptance criterion 2). Tests: LoginForm.ui.test.tsx gains two cases (Log in banner; Check your email after the sign-up send), red first on the old code. The seven other confirmed findings are wontfix by the grounder's outcomes. The MF-105 status line is moved by the orchestrator at the fold.
 <!-- SECTION:NOTES:END -->
