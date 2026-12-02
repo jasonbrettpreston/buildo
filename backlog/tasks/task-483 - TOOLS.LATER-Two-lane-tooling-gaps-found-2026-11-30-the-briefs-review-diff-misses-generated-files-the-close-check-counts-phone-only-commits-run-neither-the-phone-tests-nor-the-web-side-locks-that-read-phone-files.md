@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T00:57:00Z'
+updated_date: '2026-12-02T01:04:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -336,4 +336,6 @@ reality-check#7 MED folded a fixed 5-14 s step
 2026-12-02 session 1 commit 2 (item 1, RR-0680; folds F4, F5, F8): check-lane-close.mjs exports launchCommitOf and coverageOf, used by the close, task-470's at(c), outcomesCli and the new --review-diff <task-N> mode (L and the lane from the board copy, the current Files line from the lane's own HEAD copy, the exempt list from the board table, the card's own task file out of the binding by the task-number pattern); the lane brief gives that one command; dated notes at Spec 08 (whole-change rule) and Spec 137 (close rule). Tests W1 to W6 and L1 written first.
 
 Session 2 (2026-12-02): station PASS on 7057a0760 after the phone link fix (~/Buildo-scratch/push-station/pass/7057a0760a9807b23f3a66274c10a17d363864e8.pass). Commit 3, item 2: tests O1 to O4 (check-lane-close.logic.test.ts) red first, then --outcomes calls grounderErrors with the close's composition and the module-level readRepo.
+
+Session 2: commit 3 9d64090a5 (item 2; red O1-O4, green 373 passed). Commit 4 (item 5): tests L2 (backlog-lane.logic.test.ts) and the fold F6 assertions on both lens-input refusal paths (rule-lists.logic.test.ts) red first; then the Spec 137 practices note (5a), the brief's three practice lines (5b), the Spec 08 large-review-file note and the two refusal tails worded per fold F9 (5c).
 <!-- SECTION:NOTES:END -->

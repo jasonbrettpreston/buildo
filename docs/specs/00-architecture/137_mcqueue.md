@@ -151,6 +151,8 @@ Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTC
 
 Dated note 2026-11-25 (M-246, prior text kept; RR-0477, decision-259; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2496 "batch items that touch the same files or the same kind of file and need no database step. Keep anything with a database step or its own operator question on its own card."): one card may hold several similar items under that test.
 
+Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them.
+
 ## 5. The weekly snapshot
 
 A procedure. No tool and no code.

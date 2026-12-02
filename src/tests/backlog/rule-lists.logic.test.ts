@@ -622,6 +622,21 @@ describe('V2.WHOLE: lens-input splits a change that leaves no room for a list pa
     expect(l.r.stderr).toContain('src/huge.ts');
     expect(l.r.stderr).toMatch(/src\/huge\.ts[^\n]*\b\d{4,}\b/);
     expect(l.files).toEqual([]);
+    // task-483 item 5c (fold F6, F9): the first refusal path (no room beside the list part) ends with what to do; the refusal itself is unchanged
+    expect(l.r.stderr).toMatch(/beside the rule list part/);
+    expect(l.r.stderr).toContain('DEEPSEEK_REVIEW_MAX_CHARS');
+    expect(l.r.stderr).toContain('exempt row');
+  });
+  it('task-483 item 5c (fold F6, F9): the second refusal path (the rendered input over the bound) is still a refusal and ends with what to do', () => {
+    const f = fixture();
+    const m = path.join(f.d, 'wide.material'); fs.writeFileSync(m, dfile('src/a.ts', 5) + dfile(`src/${'x'.repeat(600)}.ts`, 49));
+    const tpl = path.join(f.d, 'tpl.md'); fs.writeFileSync(tpl, TPL);
+    const r = script(CLI, ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', f.d, '--table', f.table, '--material', m, '--out', path.join(f.d, 'out/wide'), '--template', tpl, '--max', '9000']);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/cannot be split inside a file: with the rule list part/);
+    expect(r.stderr).toContain('DEEPSEEK_REVIEW_MAX_CHARS');
+    expect(r.stderr).toContain('exempt row');
+    expect(r.stdout).toBe('');
   });
   it('a material that is not a diff and does not fit is still refused, never trimmed (control)', () => {
     const f = fixture();

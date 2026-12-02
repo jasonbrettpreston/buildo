@@ -173,6 +173,12 @@ if (!letter && !specGiven) process.stderr.write(`backlog-lane: note: no [group] 
 // task-375 A3: every lens command passes the committed context file and one --section per CONTEXT_SECTIONS entry (scripts/lib/review-template.js), so the reviewer's context is the task, sized
 const { CONTEXT_SECTIONS, contextRound } = createRequire(import.meta.url)('../lib/review-template.js');
 const MODEL_LINE = 'Model (RR-0385, decision-170): this lane is the building seat and runs on Opus; the reality-check, integration and regression seats and every grounder run on Sonnet; the review lenses are DeepSeek.'; // task-436 FINAL.1: the split in the brief (Spec 08 rule 9 dated note 2026-11-22)
+// task-483 item 5b (RR-0679, RR-0683): the three lane practices of the Spec 137 note 2026-12-02, said in every brief (text only, no check)
+const PRACTICE_LINES = [
+  'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane.',
+  'Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked with `node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>` before the closing session.',
+  'Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary, write NEXT.md in the lane dir before the context runs out, and run the station after each large commit, not once at the end.',
+];
 const sectionFlags = CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
 const lensLine = (task, ctx, lists) => {
   const ctxArgs = `--context ${ctx} ${sectionFlags}`;
@@ -214,7 +220,7 @@ const spec = {
   outputs: [...new Set([...pathy.map(abs), path.join(laneDir, 'REPORT.md')])],
   groups: [letter ?? 'F'],
   writeScope: [laneDir, wt],
-  extra: [ticket, MODEL_LINE, lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
+  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
 };
 let specPath = specGiven ?? path.join(laneDir, 'task.json');
 if (!specGiven) {

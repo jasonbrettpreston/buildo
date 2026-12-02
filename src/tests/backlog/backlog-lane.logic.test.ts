@@ -334,6 +334,16 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).not.toMatch(/a diff over the review tool's bound is split/);
     }
   });
+  // task-483 item 5b (RR-0679, RR-0683): every generated brief states the three lane practices of the Spec 137 note (2026-12-02); text only, no new check
+  it('L2: every brief, build or record-only, holds the three lane practice lines', () => {
+    for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
+      expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
+      expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
+      expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
+      expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
+      expect(e).toContain('run the station after each large commit, not once at the end');
+    }
+  });
   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):
   // every plan lens command carries --context, as the output lens commands do.
   it('task-423 D2: the brief orders no plan lens; every output lens command carries --context, and the --context value is not a flag', () => {

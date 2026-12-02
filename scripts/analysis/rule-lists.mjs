@@ -28,6 +28,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_TABLE = path.join(HERE, 'rule-lists.json');
 const BOUND = 120000; // scripts/deepseek-review.js MAX_PROMPT_CHARS
 const RESERVE = 800; // stamp, header and separator of one lens input file
+// task-483 item 5c (fold F9; Spec 08 note 2026-12-02): what to do with one file over the room, the tail of both refusals below; a file is never cut inside
+const OVER_ROOM = "report it to the orchestrator: a generated file may get an exempt row by the operator's ruling; a hand-written file is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (never cut inside a file; Spec 08 note 2026-12-02)";
 /** The text a lens sees when no --context is given (the review tool's own placeholder). */
 const NO_CONTEXT = '(no pasted context provided)';
 const MARKER = '\n=== MATERIAL UNDER REVIEW (everything below this line) ===\n';
@@ -436,7 +438,7 @@ export function buildLensInputs({ id, list, root, material, templateFile, contex
     const big = segs.reduce((x, y) => (y.text.length > x.text.length ? y : x));
     let listRoom = list ? Math.max(0, Math.min(Math.floor(avail / 2), avail - RESERVE - big.text.length)) : 0;
     for (;;) {
-      if (avail - RESERVE - listRoom < big.text.length) throw new Error(`file ${big.path} is ${big.text.length} characters of diff and cannot be split inside a file: at most ${avail - RESERVE - listRoom} fit one input beside the rule list part of ${listRoom} (bound ${max}); report it to the orchestrator`);
+      if (avail - RESERVE - listRoom < big.text.length) throw new Error(`file ${big.path} is ${big.text.length} characters of diff and cannot be split inside a file: at most ${avail - RESERVE - listRoom} fit one input beside the rule list part of ${listRoom} (bound ${max}); ${OVER_ROOM}`);
       try { parts = partsFor(listRoom); break; } catch (x) { if (!x.room || !(x.size > listRoom)) throw x; listRoom = x.size; }
     }
     // the room of a chunk is MEASURED (V2.WHOLE fix round): the stamp, the head with the chunk's own path list and the marker are rendered for the longest list part and counted, so a long path list cannot push an input over the bound
@@ -447,7 +449,7 @@ export function buildLensInputs({ id, list, root, material, templateFile, contex
       const last = chunks[chunks.length - 1];
       if (last && promptOf([...last.paths, s.path], last.text + s.text) <= max) { last.text += s.text; last.paths.push(s.path); continue; }
       const alone = promptOf([s.path], s.text);
-      if (alone > max) throw new Error(`file ${s.path} is ${s.text.length} characters of diff and cannot be split inside a file: with the rule list part (${longest.length} characters), the stamp and the head the input would be ${alone} characters, over the ${max} bound; report it to the orchestrator`);
+      if (alone > max) throw new Error(`file ${s.path} is ${s.text.length} characters of diff and cannot be split inside a file: with the rule list part (${longest.length} characters), the stamp and the head the input would be ${alone} characters, over the ${max} bound; ${OVER_ROOM}`);
       chunks.push({ text: s.text, paths: [s.path] });
     }
   }
