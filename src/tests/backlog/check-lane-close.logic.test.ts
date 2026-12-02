@@ -778,9 +778,37 @@ describe('task-483 item 2: --outcomes checks the grounder file the way the close
     expect(out).toBeDefined();
     expect(`check-lane-close: ${out}`).toBe(close.stderr.split('\n').find((l) => re.test(l)));
   });
+  // task-483 round 1 #1 (GROUNDER.md L1; RR-0672 fail closed): the assignees come from the HEAD copy of the card, else the index copy, else --outcomes refuses naming the unread list
+  it('O5: a card absent from HEAD but staged, with the grounder as an assignee: --outcomes reads the index copy and refuses the grounder', () => {
+    const r = cli({ laneDelete: [TASK], assignees: ['@lane-BL-COMPLY2', 'grounder-agent-1'] }, 1);
+    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    expect(r.stdout).toMatch(/GROUNDER\.md: Grounder "grounder-agent-1" is, contains or is contained in an assignee of task-7 \(grounder-agent-1\)/);
+  });
+  it('O6: a card absent from HEAD and from the index: --outcomes refuses naming the unread assignee list (fail closed)', () => {
+    const r = cli({ laneDelete: [TASK], noTaskFile: true }, 1);
+    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    expect(r.stdout).toMatch(/task-7: the card's assignee list cannot be read \(HEAD and index\), so the grounder-is-not-an-assignee test cannot run \(fail closed\)/);
+  });
 });
 
-const V =(word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
+// task-483 round 1 #3 (GROUNDER.md L2; RR-0672): --review-diff reads the current Files line from the HEAD copy of the card, else the index copy, else refuses (never a narrower diff)
+describe('task-483 round 1: --review-diff never stands the launch Files line in for an unread current one', () => {
+  const wide = 'src/a.ts, src/long.ts';
+  const o: Opts = { files: 'src/a.ts', finalFiles: wide, laneDelete: [TASK], laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'src/long.ts': 'export const L0 = 100;\n' }, reviewDiff: true };
+  it('R1: a card absent from HEAD but staged with a widened Files line: --review-diff reads the index copy and includes the added path', () => {
+    const r = scenario(o);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('diff --git a/src/long.ts b/src/long.ts');
+  });
+  it('R2: a card absent from HEAD and from the index: --review-diff refuses and prints no diff', () => {
+    const r = scenario({ ...o, afterStage: (d) => { run('git', ['rm', '-q', '--cached', '--', TASK], { cwd: d }); } });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/task-7: the task file backlog\/tasks\/task-7 - Lane work\.md cannot be read at HEAD or in the index/);
+    expect(r.stdout).toBe('');
+  });
+});
+
+const V = (word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
 const K = (kind: string, sev: string) => new Map([['id#1', { kind, sev }]]);
 
 describe('outcome check: every CONFIRMED or CONFLICT finding carries an outcome (task-399)', () => {

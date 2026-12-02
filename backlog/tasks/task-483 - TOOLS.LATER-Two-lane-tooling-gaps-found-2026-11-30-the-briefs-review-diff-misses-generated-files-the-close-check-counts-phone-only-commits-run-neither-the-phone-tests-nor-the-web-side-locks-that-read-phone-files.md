@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T01:28:00Z'
+updated_date: '2026-12-02T01:41:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -340,4 +340,6 @@ Session 2 (2026-12-02): station PASS on 7057a0760 after the phone link fix (~/Bu
 Session 2: commit 3 9d64090a5 (item 2; red O1-O4, green 373 passed). Commit 4 (item 5): tests L2 (backlog-lane.logic.test.ts) and the fold F6 assertions on both lens-input refusal paths (rule-lists.logic.test.ts) red first; then the Spec 137 practices note (5a), the brief's three practice lines (5b), the Spec 08 large-review-file note and the two refusal tails worded per fold F9 (5c).
 
 Round 1 output review inputs (records commit): diff by check-lane-close.mjs --review-diff task-483 on 28e5c9a44 (the card's own task file is not in it, as item 1 intends); context docs/reports/reviews/task-483/context-r3.md; lens-input at the default size, one part; out-code-review-p1.txt sha256:bbdc72edbcde findings:7 (MED 1, LOW 5, NIT 1). Station PASS on 28e5c9a44. Grounder owed.
+
+Session 3 (review round 1 fix, grounder Heron-Rule-V2): FIX-LIST items 1-3. --outcomes reads the assignees from the card's HEAD copy, else the index copy, else refuses naming the unread list (#1 MED, L1); --review-diff reads the current Files line from the HEAD copy, else the index copy, else refuses (#3 LOW, L2); the two dropped spaces restored (#7 NIT). Tests O5, O6, R1, R2 red first (red-c5.out). Round 2 owed (non-test code changed).
 <!-- SECTION:NOTES:END -->

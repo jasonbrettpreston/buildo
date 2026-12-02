@@ -908,7 +908,7 @@ function check(msgFile) {
   }
   const exempt = boardTable.exempt ?? [];
   const codeStaged = staged.filter((f) => /^(src|scripts|mobile|migrations)\//.test(f));
-  const readBase =(p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
+  const readBase = (p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
   const lanePaths = git(['ls-files', '--cached', '-z', '--', 'docs/reports/lanes']).stdout.split('\0').filter(Boolean);
   for (const mv of moves) {
     const id = String(mv.fm.id ?? mv.f).toLowerCase().replace(/^task-0*/, 'task-');
@@ -1069,20 +1069,26 @@ export function outcomesCli(dir) {
   const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats, seatRoot: `${rel}/` });
   // task-483 item 2 (RR-0680): the close's own grounder check (grounderErrors) with the close's composition: the lens findings and the seat findings under this lane directory; the lane is
   // the directory name, the assignees come from the HEAD copy of the task file named by TASK, the cited files are read by readRepo (index, then HEAD). One function, so no copy of a rule.
-  const headTask = num ? git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => isOwnTaskFile(num, n)) : undefined;
+  // task-483 round 1 #1 (RR-0672 fail closed): the HEAD copy, else the index copy; when neither reads, a refusal line names the unread assignee list (never an empty list that passes)
+  const ownOf = (args) => (num ? git(args).stdout.split('\n').find((n) => isOwnTaskFile(num, n)) : undefined);
+  const headTask = ownOf(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']);
   const hx = headTask ? git(['show', `HEAD:${headTask}`]) : null;
-  const assignees = hx && hx.status === 0 ? asList(parseFM(hx.stdout).fm.assignee).map(String) : [];
+  const idxTask = hx && hx.status === 0 ? undefined : ownOf(['ls-files', '--', 'backlog/tasks/']);
+  const ix = idxTask ? git(['show', `:${idxTask}`]) : null;
+  const cardText = hx && hx.status === 0 ? hx.stdout : ix && ix.status === 0 ? ix.stdout : null;
+  const assignees = cardText !== null ? asList(parseFM(cardText).fm.assignee).map(String) : [];
+  const unreadCard = num && cardText === null ? [`task-${num}: the card's assignee list cannot be read (HEAD and index), so the grounder-is-not-an-assignee test cannot run (fail closed)`] : [];
   const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findingsIn(lensFiles), ...seatFindings(seats, `${rel}/`)], laneName: path.basename(abs), assignees, id: num ? `task-${num}` : 'the task', readRepo });
   // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
   const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]); the close refuses it too`);
-  const all = [...r.errors, ...ge.errors, ...unruled];
+  const all = [...r.errors, ...ge.errors, ...unruled, ...unreadCard];
   process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
   return all.length ? 1 : 0;
 }
 /**
  * task-483 item 1 (RR-0680; plan fold F4): CLI `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>` prints to stdout the review diff of the task range, the material the close
  * demands in its chunks, and writes nothing. Its own arm before the close: L from the board ref (launchCommitOf) for the lane assignee of the board copy (else the index copy, else HEAD's, the
- * close's order), the launch Files line from the launch copy and the current one from the lane's own HEAD copy of the task file, the exempt list from the board table, coverageOf for the set.
+ * close's order), the launch Files line from the launch copy and the current one from the lane's own HEAD copy of the task file (else the index copy; refused when neither reads), the exempt list from the board table, coverageOf for the set.
  * Refuses (exit 1, the close's own wording) when the board, the task, L or a covered change is missing.
  */
 export function reviewDiffCli(taskArg) {
@@ -1100,8 +1106,10 @@ export function reviewDiffCli(taskArg) {
   if (!bx || bx.status !== 0) return fail([`${id}: the board (${boardRef}) holds no copy of this task file (task number ${num}): the lane assignee and the launch commit are read from the board copy`]);
   const headFile = git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => taskRe.test(n)) ?? boardFile;
   const hx = git(['show', `HEAD:${headFile}`]);
-  const headText = hx.status === 0 ? hx.stdout : '';
   const ix = git(['show', `:${headFile}`]);
+  // task-483 round 1 #3 (RR-0672 fail closed): the current Files line from the HEAD copy, else the index copy; the launch line alone never stands in for it (the close counts both)
+  const headText = hx.status === 0 ? hx.stdout : ix.status === 0 ? ix.stdout : null;
+  if (headText === null) return fail([`${id}: the task file ${headFile} cannot be read at HEAD or in the index: the current Files line is unknown, so the review diff would be narrower than the set the close counts (fail closed)`]);
   const laneOf = (text) => asList(parseFM(text).fm.assignee).map(String).find((a) => /^@lane-/.test(a));
   const laneAssign = laneOf(bx.stdout) ?? (ix.status === 0 ? laneOf(ix.stdout) : undefined) ?? (headText ? laneOf(headText) : undefined);
   if (!laneAssign) return fail([`${id}: no @lane-* assignee on the board, index or HEAD copy of the task file: the launch commit cannot be searched (take the task through the launch script)`]);
