@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool490'
 created_date: '2026-12-02T16:51:00Z'
-updated_date: '2026-12-02T17:15:00Z'
+updated_date: '2026-12-02T17:21:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -308,4 +308,8 @@ reality-check#3 MED folded the four review inpu
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-02 taken on the board at lane launch (lane mctool490, worktree /Users/brettpreston_macmini/Buildo-wt-mctool490, branch wf2/mctool490), RR-0240
+
+2026-12-02 build session 1: tests first (plan section 3.A, with fold-check tidies a and b: newest-record fresh-run comparison). Red attempt: only the test file and this task file staged, through the real hooks; output kept in the lane folder as red.out.
+
+2026-12-02 work commit: rule-lists.json gains the two exempt globs with their proving-check comment lines, the corrected :6 sentence, the :9 clause and the row loop-and-red-evidence-records (deep-equal and byte-identical to f5dab2670: checked by a node script); validate ok (58 lists, 25 rows); page --check current; resolve --files docs/reports/red-evidence/INC7/inc7-panel-red.txt --type record --letter 1 exits 0. Fold F1 (externalArmLines read): a record that reaches a branch by a merge commit skips pre-commit and is judged at push (gate.mjs:158-176 passes base and tip; loop-gate-context.mjs:463-470 reads base..tip with the merge; :586-597 scores the tip tree); the loop-record comment line states that.
 <!-- SECTION:NOTES:END -->
