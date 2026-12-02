@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-02T16:31:00Z'
+updated_date: '2026-12-02T16:32:00Z'
 labels:
   - McWeb
   - McApp
@@ -566,4 +566,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; o
 2026-12-02 commit 5 (lane mcauth476, session 5; RR-0696 item 2 "2y": the last two commits land now without task-484's fold; board commit 869a03beb merged first as f89c2233c, no task-484 work): the Spec 126 dated notes. §11b.3 web_login: the email states of Small Pages v8 login.html frames 2 to 4 on the MaxBLD branch of LoginForm (initialAuthState, the banner with the warning triangle and inline Resend, the RESEND_WAIT_S hold from auth.email_resend_wait_sec, Email confirmed, Link expired, Password saved; fold 19 token departure). §11b.7 W2: W2's routes on maxbld.ca and its email states, one wording and one rule set with A1. Inserted by notes5.mjs (fixed anchors). .cursor/MCFRONTEND-QUEUE.md is not touched: the orchestrator moves the MF-105 status line at the fold (validated decision 4, ~/Buildo-scratch/lanes-20261202/VALIDATION-TEN-DECISIONS-20261202.md). Docs only: no test owed; rule-lists page --check and the Spec 136 generator --check stay current.
 
 2026-12-02 Files line gains docs/specs/00-architecture/00_system_map.md (lane mcauth476, session 5; the orchestrator's instruction for a generated output of the lane's own change): the Spec 126 §11b.3 note of commit 5 names its locks (src/tests/LoginForm.ui.test.tsx, src/tests/safe-redirect.logic.test.ts), and the generated system map lists the tests a spec names, so its Spec 126 row moves by those two paths; the pre-commit system-map drift lock (src/tests/system-map.infra.test.ts) refused commit 5 without it (refused-c5-1.out in the lane folder). Regenerated with npm run system-map (node scripts/generate-system-map.mjs): one line.
+
+2026-12-02 commit 6 (lane mcauth476, session 5; RR-0696 item 2 "2y"): the FE-62 dated note in Spec 135 (N1 gains warning, the Small Pages v8 banner triangle, drawn by the MaxBLD Log in banner of LoginForm only; the list now holds house, arrow, tick, bell, search, chevron, skip, clock, warning; lock src/tests/LoginForm.ui.test.tsx), inserted by notes6.mjs (fixed anchor). Regenerated: Spec 136 (node scripts/surfaces/generate-surface-handbook.mjs --write: the FE-62 entry gains the lock and +2 dated notes; 62 rules), the system map (one line, the Spec 135 row gains the lock). Unchanged after regeneration: scripts/surfaces/_schema/surface-rule-map.json and docs/reports/generated/rule-lists-by-kind.md (page --check current). nav-by-route.logic.test.ts and web-landing.ui.test.tsx are not edited (no check moved). Docs only.
 <!-- SECTION:NOTES:END -->
