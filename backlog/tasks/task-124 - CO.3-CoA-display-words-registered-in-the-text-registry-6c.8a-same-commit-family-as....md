@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T14:45:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -21,6 +22,7 @@ labels:
   - comp:BLD
   - comp:HS
   - comp:DN
+  - R04
 milestone: m-3
 dependencies:
   - TASK-122
@@ -88,3 +90,9 @@ element ids delivered: B12, R+7
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): the neighbours words of this card join task-487; the rest (the filled CoA copy and the variance label) stays here with task-188.
+<!-- SECTION:NOTES:END -->
