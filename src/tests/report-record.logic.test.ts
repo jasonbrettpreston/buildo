@@ -79,7 +79,7 @@ describe('P2 the pending record (pure)', () => {
     const p = buildPendingRecord(lot());
     expect(p?.parcel_pk).toBe(7);
     expect(p?.computed_at).toBe('2026-11-29T12:00:00.000Z');
-    expect(p?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']);
+    expect(p?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']); // one option per drawn type WITH a stored entry (task-484: no suite rows here)
     expect(p?.options[0]?.fields.map((f) => f.id)).toEqual(['gfa_pitched_m2', 'permitted']);
     expect(p?.options[0]).toMatchObject({ layer2_table_version: 'T1', layer2_evaluator_version: 'E1', settings_sha: 'S-CUR', ...CURRENT_SEED_SHAS, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null });
     expect(JSON.stringify(p)).not.toMatch(/trace|price|user_id|garden_suite_rear/);
@@ -108,8 +108,8 @@ describe('P2 the pending record (pure)', () => {
 });
 
 describe('P3 the stored set is the page table\'s own', () => {
-  it('the two drawn types and permitted plus the bound catalogue fields (eleven of them)', () => {
-    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex']);
+  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eleven of them)', () => {
+    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
     expect(RECORD_FIELDS).toContain('permitted');
     expect(RECORD_FIELDS.length).toBe(11);
     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());

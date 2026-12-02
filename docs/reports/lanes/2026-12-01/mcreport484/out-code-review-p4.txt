@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.422Z file_sha256=4edb08b988c98a9423d8507bc0567dcb915c35f996faab94b43c6642010a7a37 prompt_sha256=011e1bfc235b1c26fa4c9970506c76d3a7cf40a76e02d2dcb0f8a12565ec4718
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/__tests__/reportPage.behaviour.test.tsx "const r = renderHook(() => useHeart('PIN-777', { data: client.getQueryData(['parcel-tracked']), isError: false }, true), { wrapper });" — getQueryData without a generic is typed unknown, and two lines later the same call needs `as ReturnType<typeof list>` just to be read, so this passes an unknown-typed value where useHeart (cannot see its signature) takes the tracked list; if that parameter is typed, tsc rejects this test — fix: read the cache as `client.getQueryData<TrackedList>(['parcel-tracked'])` (or use the same cast here).
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const allPending = idx.every((i) => isPending(s.parts[i]));" — a multi-part line with one pending part gets no REPORT_PENDING class, which is exactly what the T2 lock flags as an error ("pending part ... without the pending style last"); today's address and fact lines are all-value so it is unreached, but the invariant is not held by construction — fix: mark the line pending when any part is pending, or make the lock assert the all-or-none rule.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' } : { text: { content: on ? 'heart.marked' : 'heart.mark' }, vars: { label: P.ref(li) } };" — the fallback omits the `{label}` var that heart.mark/heart.marked carry (the T9 test resolves "Mark as favourite, Option 1"), so an option section with no label part would draw an unresolved placeholder or throw — fix: use a label-free content key in the fallback, or draw no heart there.
+
+NIT — mobile/src/components/surfaces/ReportBinding.tsx "const line = (idx: number[], key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {" — `extra` is never supplied by either call site (the address case and groupRows), so it is a dead parameter — fix: drop it or use it at the call site that needs it.
+
+DEFER severity=LOW — mobile/src/components/surfaces/SurfaceRenderer.tsx "case 'heart': return () => act.heart?.(String(a.option));" — unlike the neighbour "case 'toggle_panel': if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(...)", a tree missing `option` silently sends the string "undefined" as the favourite id instead of failing closed — fix: validate `typeof a.option === 'string'` and throw the same way.
+
+REJECT — mobile/src/components/surfaces/ReportPageHost.tsx "heart: (option) => heart?.onHeart(option)," — looks like a heart press would silently no-op when the host has no heart prop — it is correct: heart nodes only exist when reportProps receives a non-null state ("const trees = reportProps(view, ui, heart?.state ?? null);"), so the optional call guards a tree that cannot carry the action.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; the MED item is a test-only type risk in reportPage.behaviour.test.tsx (unknown-typed getQueryData into useHeart)
+
+---
+⏱  444492ms (444.5s)
+📊 Tokens — total: 88365, input: 37967, output: 50398, reasoning: 49633

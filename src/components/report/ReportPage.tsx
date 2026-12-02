@@ -7,19 +7,45 @@
 // (`details: collapsed`) or open without them (`expanded`). Every text is a part's text as built on the server; a pending part shows the ruled
 // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
 // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
+// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
+// `favourite` to the server action the mount passes; the option id, or empty on the favourite to clear it). No prop: nothing drawn (admin preview and the
+// landing stay as they are; the live web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the
+// phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
 import Link from 'next/link';
-import type { ReactElement } from 'react';
+import { Fragment, type ReactElement } from 'react';
 import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
 import { ReportPageToggles } from './ReportPageToggles';
 import { Picture } from './ReportView';
 import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
 
 type Part = PagePart | undefined;
+/** MF-106: the host's heart (the caller's favourite option id or null, the server action, the two names with {label}). */
+export type ReportHeart = { favourite: string | null; action: (form: FormData) => void | Promise<void>; mark: string; marked: string };
+const HEART_PATH = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
+const Heart = ({ s, heart }: { s: PageSection; heart: ReportHeart }): ReactElement => {
+  const on = heart.favourite === s.id;
+  const name = (on ? heart.marked : heart.mark).replace('{label}', one(s, 'label')?.text ?? '');
+  return (
+    <form action={heart.action} className="flex justify-end">
+      <input hidden readOnly name="favourite" value={on ? '' : s.id} />
+      <button type="submit" data-heart={s.id} aria-pressed={on} aria-label={name} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-report-button-border bg-report-button text-report-muted aria-pressed:text-report-amber-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-ink">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-[22px] stroke-current ${on ? 'fill-current' : 'fill-none'}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={HEART_PATH} /></svg>
+      </button>
+    </form>
+  );
+};
 // Important (trailing !): in Tailwind 4 the stylesheet order, not the class order, decides, so the slot's own type would otherwise win (design seat fold 1).
 const PENDING = 'text-[14px]/[20px]! font-normal! text-report-quiet! normal-case! tracking-normal!';
 const all = (s: PageSection, role: string): PagePart[] => s.parts.filter((p) => p.role === role);
 const one = (s: PageSection, role: string): Part => s.parts.find((p) => p.role === role);
 const pending = (p: Part): boolean => p?.kind === 'pending';
+// task-484 (MF-106): one element drawn from several parts (the address: number, street, city; Frontage × depth: frontage, "×", depth) is one line of
+// those parts in table order, joined with nothing of its own (the spaces, the comma and the "×" are page texts). The parts of one About this lot row
+// are the value parts whose brief is the row label's element id or a sub-id of it (F3 -> F3.1, F3.2, F3.3).
+const ofRow = (label: PagePart) => (v: PagePart): boolean => v.brief === label.brief || v.brief.startsWith(`${label.brief}.`);
+const Line = ({ ps }: { ps: PagePart[] }): ReactElement => (
+  <>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>
+);
 
 const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string; as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'dt' | 'dd' | 'li'; id?: string }): ReactElement | null => {
   if (!p) return null;
@@ -84,7 +110,7 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
   </dialog>
 );
 
-const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
+const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
   <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
     <Badge p={one(s, `${pre}.badge`)} />
     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
@@ -160,12 +186,13 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
   );
 };
 
-const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean }): ReactElement => {
+const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
   return (
     <article id={s.id} data-section="option" data-scenario={s.scenario} aria-labelledby={id('t')} className="grid gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-3 shadow-report-card">
       <div className="grid gap-3 pb-[14px]">
+        {heart ? <Heart s={s} heart={heart} /> : null}
         {/* MF-38 follow-up (operator 2026-11-11): the option's one image is the reused ReportView figure filling this box; with no signed URL yet
             (MF-44 / MF-22) nothing is drawn in it: no figure, no caption (the ruled empty state). */}
         <div data-picture className="relative h-60 overflow-hidden rounded-[14px] bg-[linear-gradient(0deg,var(--color-report-line)_0_20%,var(--color-report-sky)_20%)]">
@@ -180,22 +207,25 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
         <LotView s={s} />
         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
         <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
-          <Tile s={s} pre="size" panelId={id('size')} open={open} sheet={sheet} />
-          <Tile s={s} pre="cost" panelId={id('cost')} open={open} sheet={sheet} />
+          {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
+          <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
+          <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
           {one(s, 'unit.value') ? <Tile s={s} pre="unit" open={open} wide /> : null}
         </div>
         {sheet ? (
           <>
-            <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail>
-            <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail>
+            {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
+            {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
           </>
         ) : (
           <>
-            <SizePanel s={s} id={id('size')} open={open} />
-            <CostPanel s={s} id={id('cost')} open={open} />
+            {one(s, 'size.button') ? <SizePanel s={s} id={id('size')} open={open} /> : null}
+            {one(s, 'cost.button') ? <CostPanel s={s} id={id('cost')} open={open} /> : null}
           </>
         )}
       </div>
+      {/* task-484: the variances block belongs to an option card that carries it (Options 1 to 3 today). */}
+      {one(s, 'var_label') ? (
       <div className="grid gap-5 border-t border-report-outer-border px-[2px] pb-[2px] pt-4">
         <T p={one(s, 'var_label')} as="div" className="mb-1 text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
         <QA labelId={id('q')}>
@@ -226,6 +256,7 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
           </QA>
         ) : null}
       </div>
+      ) : null}
     </article>
   );
 };
@@ -268,12 +299,12 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
-const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText }): ReactElement | null => {
+const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
     case 'address':
-      return <div data-section="address" className="-mt-4"><T p={one(s, 'address')} as="div" className="text-[18px]/[24px] font-semibold" /></div>;
+      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
     case 'summary': {
       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
       const ids = [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
@@ -300,7 +331,7 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
       );
     }
     case 'option':
-      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} />;
+      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
     case 'lot_size':
       return (
         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
@@ -342,10 +373,10 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
         <section data-section="lot_facts" aria-labelledby="report-lot">
           <H2 p={one(s, 'heading')} id="report-lot" />
           <div className="rounded-[14px] bg-report-card px-6 py-1">
-            {ls.map((l, i) => (
+            {ls.map((l) => (
               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
                 <T p={l} className="text-report-muted" />
-                <T p={vs[i]} className="text-right font-semibold" />
+                <span className="text-right font-semibold"><Line ps={vs.filter(ofRow(l))} /></span>
               </div>
             ))}
           </div>
@@ -402,14 +433,14 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
   }
 };
 
-export function ReportPage({ view, footer }: { view: PageView; footer: FooterText }): ReactElement {
+export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
   const open = view.layout.details === 'expanded';
   const sheet = view.layout.details_view === 'sheet' && !open; // MF-83 (FE-43): the layout row decides; an expanded row prints every panel open
   return (
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className="mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink">
-        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} />)}
+        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
       </div>
     </ReportPageToggles>
   );

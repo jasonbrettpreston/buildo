@@ -18,7 +18,12 @@
 // (error), the no-report sentence and Back to search (miss). Every text is a ref: {"derived": "checked.<path>"} into the view the server sent, or an
 // approved content key. A line is a node present or absent by its delay_ms against the elapsed time the host passes in (no maths but the compare).
 // reportScreenState is total over the screen's stable signals and picks one of view, checking, ready, holding, error, miss.
-import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1, RR-0662): the favourite heart. reportProps takes the HOST's heart state as a third
+// argument (the caller's own Tracked Lots list; never a part of the page, which carries no user key); with none, no heart is drawn. Each option frame then
+// carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
+// runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
+// failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
+import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 
 /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
@@ -46,6 +51,8 @@ export type Ref = { part: string } | { content: string } | { derived: string }; 
 export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
 
 export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {} };
+/** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
+export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
 const EXPANDED = 'expanded';
 const DETAILS = [EXPANDED, 'collapsed']; // report-layout.json closed.details
 const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_view (MF-83, FE-43)
@@ -90,6 +97,27 @@ function picker(s: PageSection) {
       return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
     });
   };
+  /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
+   *  spaces, the comma and the "×" are page texts. One part keeps the single-part form (its pending style); several are pending only when all are. */
+  const line = (idx: number[], key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {
+    if (idx.length === 0) return [];
+    idx.forEach((i) => used.add(i));
+    const allPending = idx.every((i) => isPending(s.parts[i]));
+    return [node('Text', { key, className: allPending ? `${cls} ${REPORT_PENDING}` : cls, ...extra }, idx.map(ref))];
+  };
+  /** task-484: About this lot rows: each label with the value parts whose brief is its element id or a sub-id of it (F3 -> F3.1 to F3.3). */
+  const groupRows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
+    const vs = at(value);
+    return at(label).map((li, k) => {
+      used.add(li);
+      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
+      const b = String(s.parts[li]!.brief);
+      // vi comes from at(value), which only returns indexes of s.parts, so the part exists (§2.3 why).
+      const mine = vs.filter((vi) => { const vb = String(s.parts[vi]!.brief); return vb === b || vb.startsWith(`${b}.`); });
+      const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
+      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...line(mine, `${key}-v-${mine[0] ?? li}`, vc)]);
+    });
+  };
   const mark = (role: string): void => { const i = one(role); if (i !== undefined) used.add(i); };
   /** Every part is placed or a declared unshown role, else the binding throws: a part is never dropped silently. */
   const done = (): void => {
@@ -100,7 +128,7 @@ function picker(s: PageSection) {
       throw new Error(`ReportBinding: part ${s.id}.${i}.${p.role} of a ${s.kind} section is not placed`);
     });
   };
-  return { has, one, ref, text, texts, rows, mark, done, used, part: (role: string): PagePart | undefined => { const i = one(role); return i === undefined ? undefined : s.parts[i]; } };
+  return { has, one, ref, text, texts, rows, line, groupRows, at, mark, done, used, part: (role: string): PagePart | undefined => { const i = one(role); return i === undefined ? undefined : s.parts[i]; } };
 }
 
 const tile = (s: PageSection, P: ReturnType<typeof picker>, pre: PanelName | 'unit', wide: boolean, toggle: PropsNode[]): PropsNode =>
@@ -139,13 +167,32 @@ function lotView(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
   ])];
 }
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean): { node: PropsNode; detail: PropsNode | null } {
+/** MF-106: the heart row of one option frame (none without the host's heart state). */
+function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+  if (heart === null) return [];
+  const id = s.id;
+  if (heart.unloaded) return [node('View', { key: `${id}-heart-row`, className: L.heartRow }, [node('Text', { key: `${id}-heart-unloaded`, testID: `report-${id}-heart-unloaded`, className: L.heartNote }, [{ content: 'heart.unloaded' }])])];
+  const on = heart.favourite === id;
+  const li = P.one('label');
+  const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' } : { text: { content: on ? 'heart.marked' : 'heart.mark' }, vars: { label: P.ref(li) } };
+  return [node('View', { key: `${id}-heart-row`, className: L.heartRow }, [
+    ...(heart.failed === id ? [node('Text', { key: `${id}-heart-failed`, testID: `report-${id}-heart-failed`, className: L.heartFailed, role: 'alert' }, [{ content: 'heart.failed' }])] : []),
+    node('Button', {
+      key: `${id}-heart`, testID: `report-${id}-heart`, className: heart.busy ? L.heartBusy : L.heart, accessibilityRole: 'button', accessibilityLabel: name,
+      accessibilityState: { selected: on, busy: heart.busy, disabled: heart.busy }, disabled: heart.busy,
+      onPress: heart.busy ? null : { action: 'heart', option: id },
+    }, [node('Icon', { key: `${id}-heart-icon`, icon: 'Heart', size: HEART.size, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none })]),
+  ])];
+}
+
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null): { node: PropsNode; detail: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
   const isOpen = (name: PanelName): boolean => expanded || openPanel === name;
   /** The tile's See details button: closed label `<pre>.button`, open label `<pre>.panel.hide`; the count chip unless its count is pending. */
   const opener = (pre: PanelName): PropsNode[] => {
+    if (!P.has(`${pre}.button`)) return []; // task-484 (MF-106): no details panel on this option (Options 4 to 8 draw the frame only), so no opener
     if (expanded) { P.mark(`${pre}.button`); if (pre === 'size') P.mark('size.count'); return []; } // OUTPUT fold CR MED-1: no opener, no count chip (web parity)
     const open = openPanel === pre;
     const label = open ? `${pre}.panel.hide` : `${pre}.button`;
@@ -169,7 +216,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   const tiles: PropsNode[] = [tile(s, P, 'size', false, opener('size')), tile(s, P, 'cost', false, opener('cost'))];
   if (P.has('unit.value')) tiles.push(tile(s, P, 'unit', true, []));
   const panels: PropsNode[] = [];
-  if (isOpen('size')) panels.push(node('View', { key: `${id}-size-panel`, testID: `report-${id}-size-panel`, className: L.panel }, [
+  if (isOpen('size') && P.has('size.button')) panels.push(node('View', { key: `${id}-size-panel`, testID: `report-${id}-size-panel`, className: L.panel }, [
     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
@@ -179,7 +226,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
     ...hide('size'),
   ]));
-  if (isOpen('cost')) panels.push(node('View', { key: `${id}-cost-panel`, testID: `report-${id}-cost-panel`, className: L.panel }, [
+  if (isOpen('cost') && P.has('cost.button')) panels.push(node('View', { key: `${id}-cost-panel`, testID: `report-${id}-cost-panel`, className: L.panel }, [
     ...P.text('cost.panel.h', `${id}-cost-h`, L.panelH),
     ...P.rows('cost.row.label', 'cost.row.value', `${id}-cost-row`, L.row, L.rowLabel, L.rowValue),
     ...P.text('cost.panel.note', `${id}-cost-note`, L.panelNote),
@@ -221,6 +268,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-top`, className: L.optionTop }, [
+      ...heartRow(s, P, heart),
       node('View', { key: `${id}-picture`, className: L.picture }, [
         node('View', { key: `${id}-ground`, className: L.ground }),
         node('View', { key: `${id}-head`, className: L.pictureHead }, [
@@ -235,18 +283,18 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       node('View', { key: `${id}-tiles`, className: L.tiles }, tiles),
       ...(sheetMode ? [] : panels),
     ]),
-    node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa]),
+    ...(P.has('var_label') ? [node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa])] : []), // task-484: Options 4 to 8 carry no variances block yet
   ]);
   P.done();
   return { node: out, detail: sheetMode ? (panels[0] ?? steps) : null };
 }
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: PropsNode[]): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: PropsNode[], heart: HeartState | null): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode);
+      const o = option(s, ui, expanded, sheetMode, heart);
       if (o.detail) details.push(o.detail);
       return o.node;
     }
@@ -254,7 +302,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       out = node('View', { key: s.id }, P.text('title', `${s.id}-title`, L.title, { role: 'header' }));
       break;
     case 'address':
-      out = node('View', { key: s.id }, P.text('address', `${s.id}-address`, L.address));
+      out = node('View', { key: s.id }, P.line(P.at('address'), `${s.id}-address`, L.address)); // task-484: number, space, street, city
       break;
     case 'summary': {
       // MF-83 (FE-41): options at a glance; every text is a part ref (the option's own built part). Mobile shows text only: no jump yet (no scroll host).
@@ -295,7 +343,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
     case 'lot_facts':
       out = node('View', { key: s.id, testID: `report-${s.id}` }, [
         ...P.text('heading', `${s.id}-heading`, L.h2, { role: 'header' }),
-        node('View', { key: `${s.id}-box`, className: L.facts }, P.rows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst)),
+        node('View', { key: `${s.id}-box`, className: L.facts }, P.groupRows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst)),
       ]);
       break;
     case 'legal':
@@ -363,7 +411,7 @@ function sheetBody(s: PageSection): PropsNode {
 }
 
 /** The page tree and the sheet body tree of one view, for the given UI state. */
-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null } {
+export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null } {
   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
   const expanded = view.layout.details === EXPANDED;
@@ -371,8 +419,12 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): { 
   const details: PropsNode[] = [];
   const sheets = view.sections.filter((s) => s.kind === 'sheet');
   if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
+  // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
+  // heart.unloaded line once, on the first option section; every other section gets no heart state, so it draws nothing.
+  const firstOption = view.sections.find((s) => s.kind === 'option')?.id;
+  const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
-    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details))),
+    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heartOf(s)))),
   ]);
   return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null };
 }
@@ -509,7 +561,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note']; // task-480 commit 7: + miss.note (item 12)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106)
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

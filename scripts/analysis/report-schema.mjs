@@ -66,7 +66,8 @@ export function loadInputs(root) {
   const block = /CONSUMER_HEADLINE_COLS\s*=\s*\[([\s\S]*?)\]/.exec(consumerSrc);
   if (!block) throw new ReportSchemaError(`CONSUMER_HEADLINE_COLS not found in ${decl.inputs.consumer_lookup}`);
   const desc = readJson(root, decl.inputs.consumer_descriptor);
-  const cols = migrationColumns(root).get('parcels');
+  const mig = migrationColumns(root);
+  const cols = mig.get('parcels');
   const fmtSrc = readText(root, 'mobile/src/lib/parcelCostFormat.ts');
   return {
     decl,
@@ -83,6 +84,8 @@ export function loadInputs(root) {
       headline_cols: [...block[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]),
     },
     parcels_columns: cols ? [...cols.keys()].sort(cmp) : [],
+    // task-484 (MF-106, FE-64): the migration columns of every other table a migration_column source names (`table`; parcels stays parcels_columns).
+    table_columns: Object.fromEntries(Object.values(readJson(root, decl.inputs.binding_sources).sources ?? {}).filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels').map((s) => [s.table, mig.get(s.table) ? [...mig.get(s.table).keys()].sort(cmp) : []])),
     formatter_exports: [...fmtSrc.matchAll(/^export function (\w+)/gm)].map((m) => m[1]),
   };
 }
@@ -158,7 +161,9 @@ export function evaluate(inputs) {
     if (src.resolver === 'contract_id' && kind === 'ad_slot' && !(inputs.adContract?.slots ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a slot id in the ad contract`);
     if (src.resolver === 'contract_id' && kind === 'user_input' && !(inputs.inputContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the input contract`);
     if (src.resolver === 'registry_key' && getPath(presentation, ref) === undefined) bad1.push(`${where}: ${role} ${kind}:${ref} is not in the content registry`);
-    if (src.resolver === 'migration_column' && !pcols.has(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a parcels migration column`);
+    if (src.resolver === 'migration_column' && !src.table && !pcols.has(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a parcels migration column`);
+    // task-484 (MF-106, FE-64): a migration_column source with its own `table` resolves against that table's migration columns.
+    if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a ${src.table} migration column`);
     if (src.resolver === 'catalogue_row') { const row = catRows.get(ref); if (!row) bad1.push(`${where}: ${role} ${kind}:${ref} is not a catalogue row`); return row || null; }
     return null;
   };

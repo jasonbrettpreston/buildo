@@ -24,14 +24,21 @@ export interface Queryable {
 /** The parcels columns the page binds (declared `parcels:<column>` sources). The parcels read is ONE static statement (the src SQL ledger
  *  witnesses it; no interpolated text), so every bound column must be in its select list: a new parcels-sourced page field fails here at load. */
 const PARCEL_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'parcels' ? [b.source.column] : [])))];
+/** task-484 (MF-106, FE-64): the by-law results columns the page binds (the footer's Data as of date), read inside the same parcels statement. */
+const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
 // K2: a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read "No"; the lineage column nulls it (the page then shows the dash).
-const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_corner_lot,
+// task-484 (MF-106): + the bare address number and street, frontage and depth (the report shell binds them; RR-0646).
+const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_corner_lot, frontage_m, depth_m, address_number, linear_name_full,
        CASE WHEN heritage_dataset_version_when_enriched IS NULL THEN NULL ELSE is_heritage_designated END AS is_heritage_designated,
        CASE WHEN ravine_dataset_version_when_enriched IS NULL THEN NULL ELSE is_in_ravine_protection_area END AS is_in_ravine_protection_area,
-       NULLIF(TRIM(COALESCE(address_number, '') || ' ' || COALESCE(linear_name_full, '')), '') AS address
+       NULLIF(TRIM(COALESCE(address_number, '') || ' ' || COALESCE(linear_name_full, '')), '') AS address,
+       (SELECT l.resolved_at FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS resolved_at
   FROM parcels WHERE parcel_id = $1 LIMIT 1`;
-const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area'];
+const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'zoning_zn_string', 'frontage_m', 'depth_m', 'address_number', 'linear_name_full'];
 for (const c of PARCEL_COLUMNS) if (!PARCEL_SELECTED.includes(c)) throw new Error(`MB-93: page field source parcels:${c} is not in the static parcels read`);
+// task-484 (MF-106): the lot's by-law results row (bylaw_resolution_lots, keyed by parcels.id; at most one per lot) gives the footer date.
+const RESOLUTION_SELECTED = ['resolved_at'];
+for (const c of RESOLUTION_COLUMNS) if (!RESOLUTION_SELECTED.includes(c)) throw new Error(`MB-93: page field source bylaw_resolution_lots:${c} is not in the static parcels read`);
 const STAMP_SQL = 'SELECT lot_gate, table_version, evaluator_version FROM bylaw_resolution_lot_stamps WHERE parcel_id = $1 LIMIT 1';
 const TABLE_SQL = "SELECT to_regclass('public.parcel_maxbld_scenarios') IS NOT NULL AS present";
 const ROWS_SQL = `SELECT building_type, field_id, increment, status, value, unit, reason, flags, content_sha,
@@ -131,7 +138,7 @@ export async function readLotFacts(db: Queryable, parcelId: string): Promise<Lot
   const p = (await db.query<Record<string, unknown>>(PARCEL_SQL, [parcelId])).rows[0];
   if (!p) return null;
   const columns: Record<string, unknown> = {};
-  for (const c of PARCEL_COLUMNS) columns[c] = p[c];
+  for (const c of [...PARCEL_COLUMNS, ...RESOLUTION_COLUMNS]) columns[c] = p[c];
   return { id: Number(p.id), parcel_id: String(p.parcel_id), address: (p.address as string | null) ?? null, zoning: (p.zoning_zn_string as string | null) ?? null, columns };
 }
 

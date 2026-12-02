@@ -30,6 +30,9 @@ export const REPORT_HEX = {
   field: '#8a8172',
 } as const;
 
+/** MF-106 (task-484 commit 5): the heart icon's size (a prop, not a class) and its two colours, twins of report-amber-ink and report-muted. */
+export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX.muted, none: 'transparent' } as const;
+
 export const REPORT_PAGE_LAYOUT = {
   host: 'flex-1 bg-report-page',
   scroll: 'flex-1 bg-report-page',
@@ -105,6 +108,13 @@ export const REPORT_PAGE_LAYOUT = {
   // option card
   option: 'gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-[12px] shadow-report-card',
   optionTop: 'gap-[12px] pb-[14px]',
+  // MF-106 (task-484 commit 5, fold 10; RR-0652 "top right corner", not on the main image): the heart row above the picture, the 44-point heart (the
+  // report's outline button, as Track this lot), busy muted, the failed-save line in the refused red, the not-loaded line in the quiet note style.
+  heartRow: 'flex-row items-center justify-end gap-[8px]',
+  heart: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-button-border bg-report-button h-auto shadow-none opacity-100 active:bg-report-line',
+  heartBusy: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-line bg-transparent h-auto shadow-none opacity-100',
+  heartFailed: 'text-[14px] leading-[20px] font-normal text-report-no',
+  heartNote: 'text-[13px] leading-[20px] font-normal text-report-quiet',
   picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',
   ground: 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line',
   pictureHead: 'absolute left-[16px] right-[16px] top-[14px]',

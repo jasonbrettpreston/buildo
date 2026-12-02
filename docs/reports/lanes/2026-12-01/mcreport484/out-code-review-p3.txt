@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.417Z file_sha256=267c52adbf23a80f19991abc6c50abfbece2ecb8037e45bb4ca5b14b0862fe6d prompt_sha256=9ef3f7244650169085d07d291a8f1964c30d917caf920a64abe6759ba2e77e0d
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:FE-06 row "the closed status words gain one pending text, `available`" — the note adds a word to the closed status list that this row's own landed lock asserts ("the lock ... lands (status closed list plus `none`, see FE-28)") but records no lock case and no red evidence, while the neighbour convention records both (FE-32: "the lock gains the path and error-detail cases, with red evidence `docs/reports/red-evidence/MF-40/binding-standard-red.txt`"), so either the lock is now stale or the note is incomplete — name the lock case and the red-evidence file in the note.
+
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:FE-64 row "SUPERSEDED 2026-12-02, M-246, prior text kept, task-484 round 2: the date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed" — the same supersession is recorded twice in one cell, once as an inline marker dated 2026-12-02 and once as "Dated note 2026-12-01 ... the date form reads the report's own D Mon YYYY form ... not the en-CA form of the rule text above", so the earlier-dated note points at text the later-dated marker already superseded — keep one record, drop the inline SUPERSEDED marker or the duplicate dated note.
+
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:FE-39 row "Dated note 2026-12-01 (M-246, prior text kept; MF-106 ...): a value with no stored field ... shows "Not yet available"" — this note is inserted before "Dated note 2026-11-22 ... Current reading", so the newest amendment sits mid-cell and the row's Current reading no longer includes it, while every other note added in this diff is appended at the end of its cell (FE-06: "... The cell text above is kept. Dated note 2026-12-01 ...") — move the note after the 2026-11-22 note and refresh the Current reading.
+
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:FE-44 row "lengths (frontage and depth on About this lot) ship metric to two decimals ... no units switch on this card (RR-0661 Q6)" — this contradicts the same row's unchanged "the conversion factor is content/settings ... the default is imperial" with no supersession marked for this card, and "no units switch" means nothing resolves the clash — add one clause saying the imperial default is not applied on this card until the units switch lands.
+
+REJECT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:FE-34 row "sections o4 to o8 (o4 bound to house_with_secondary_suite; o5 to o8 drawn with pending parts until their option cards)" — reads as five sections for the four options 5 to 8 against "the eight options of the round 4 mock" — it is correct, o4 is Option 4, so o4 to o8 plus o1 to o3 is exactly eight.
+
+REJECT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:FE-63 row "RULED 2026-12-01 (RR-0661 A1, RR-0662), lock landed with the task-484 commit 5" — reads as a row ruled before its lock exists, against rule 5 — it is correct, the implementation notes state the row, the lock `src/tests/surfaces/report-favourite.logic.test.ts` and its red evidence land in commit 5 (RR-0672).
+
+VERDICT: PASS on code correctness
+
+---
+⏱  118107ms (118.1s)
+📊 Tokens — total: 59148, input: 37289, output: 21859, reasoning: 20969

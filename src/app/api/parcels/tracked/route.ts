@@ -10,6 +10,10 @@
 // ST.P1 (task-265, trigger 2): after a POST adds or finds the row, storeTrackedRecord makes the lot's record current, only for a lot already counted in the
 //   caller's report window while the live switch is on (src/lib/parcels/tracked.ts); a failed store is logged and the POST still answers.
 // POST and DELETE never touch the report meter. POST twice is one row; POST of an unknown lot is 404; DELETE of an absent row is 200.
+// PATCH (MF-106, task-484 commit 4, fold 9; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1): the heart. The same steps 1 to 3, then the strict body
+//   { parcel_id, favourite } (TrackedFavouriteBodySchema), the option checked against the server's closed list FAVOURITE_OPTIONS (every option section
+//   of the page table; 400 otherwise), then setFavourite: one UPDATE ... RETURNING scoped by the session uid; 404 when the caller does not track the
+//   lot; 200 { parcel_id, favourite }. It never meters and computes nothing.
 // Each handler sits in one try-catch that answers 500 without the raw error text (internalError logs it); one logInfo per call with uid, verb,
 // outcome and duration_ms (never a lot list).
 import type { NextRequest, NextResponse } from 'next/server';
@@ -22,13 +26,13 @@ import { badRequestZod, forbiddenSubscription, internalError, notFound, rateLimi
 import { readSearchSettings } from '@/lib/admin/parcel-lookup';
 import { logInfo } from '@/lib/logger';
 import { parcelToolAccess, type ParcelToolAccess } from '@/lib/parcels/tool-gate';
-import { addTrackedLot, listTrackedLots, removeTrackedLot, storeTrackedRecord } from '@/lib/parcels/tracked';
-import { TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
+import { addTrackedLot, FAVOURITE_OPTIONS, listTrackedLots, removeTrackedLot, setFavourite, storeTrackedRecord } from '@/lib/parcels/tracked';
+import { TrackedFavouriteBodySchema, TrackedFavouriteResponseSchema, TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
 
 const TAG = '[api/parcels-tracked]';
 const RATE_WINDOW_SEC = 60; // "a minute"; the count is the setting parcel_entitlement_read_per_min
 
-type Verb = 'GET' | 'POST' | 'DELETE';
+type Verb = 'GET' | 'POST' | 'DELETE' | 'PATCH';
 type Gate = { ok: true; uid: string; access: ParcelToolAccess; done: (outcome: string, extra?: Record<string, unknown>) => void } | { ok: false; res: NextResponse };
 
 /** Steps 1 to 3, in order. */
@@ -51,14 +55,20 @@ async function gate(request: NextRequest, verb: Verb): Promise<Gate> {
   return { ok: true, uid: ctx.uid, access, done };
 }
 
-/** The strict body { parcel_id }. */
-async function parcelIdOf(request: NextRequest): Promise<{ ok: true; parcelId: string } | { ok: false; res: NextResponse }> {
-  let raw: unknown;
+/** The request body as JSON, or the 400 answer. */
+async function jsonOf(request: NextRequest): Promise<{ ok: true; raw: unknown } | { ok: false; res: NextResponse }> {
   try {
-    raw = await request.json();
+    return { ok: true, raw: await request.json() };
   } catch {
     return { ok: false, res: err('INVALID_JSON', 'Request body is not valid JSON', 400) };
   }
+}
+
+/** The strict body { parcel_id }. */
+async function parcelIdOf(request: NextRequest): Promise<{ ok: true; parcelId: string } | { ok: false; res: NextResponse }> {
+  const body = await jsonOf(request);
+  if (!body.ok) return body;
+  const raw = body.raw;
   const parsed = TrackedLotBodySchema.safeParse(raw);
   return parsed.success ? { ok: true, parcelId: parsed.data.parcel_id } : { ok: false, res: badRequestZod(parsed.error) };
 }
@@ -111,5 +121,37 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
     return ok(TrackedWriteResponseSchema.parse({ parcelId: body.parcelId, tracked: false }));
   } catch (cause) {
     return internalError(cause, { route: 'DELETE /api/parcels/tracked' });
+  }
+});
+
+/** MF-106: the strict body { parcel_id, favourite }, the favourite an option of the closed list or null. */
+async function favouriteOf(request: NextRequest): Promise<{ ok: true; parcelId: string; favourite: string | null } | { ok: false; res: NextResponse }> {
+  const body = await jsonOf(request);
+  if (!body.ok) return body;
+  const parsed = TrackedFavouriteBodySchema.safeParse(body.raw);
+  if (!parsed.success) return { ok: false, res: badRequestZod(parsed.error) };
+  const { parcel_id, favourite } = parsed.data;
+  if (favourite !== null && !FAVOURITE_OPTIONS.includes(favourite)) return { ok: false, res: err('INVALID_OPTION', 'favourite is not an option of the report', 400) };
+  return { ok: true, parcelId: parcel_id, favourite };
+}
+
+export const PATCH = withApiEnvelope(async function PATCH(request: NextRequest) {
+  try {
+    const g = await gate(request, 'PATCH');
+    if (!g.ok) return g.res;
+    const body = await favouriteOf(request);
+    if (!body.ok) {
+      g.done('bad_request');
+      return body.res;
+    }
+    const outcome = await setFavourite(pool, g.uid, body.parcelId, body.favourite);
+    if (outcome === 'not_found') {
+      g.done(outcome);
+      return notFound('Lot not tracked');
+    }
+    g.done(outcome.favourite === null ? 'cleared' : 'set');
+    return ok(TrackedFavouriteResponseSchema.parse({ parcel_id: outcome.parcelId, favourite: outcome.favourite }));
+  } catch (cause) {
+    return internalError(cause, { route: 'PATCH /api/parcels/tracked' });
   }
 });

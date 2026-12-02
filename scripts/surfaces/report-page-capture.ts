@@ -95,13 +95,17 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
   };
   const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
   const out: Json[] = [];
+  // task-484 (MF-106): the page table now has all eight option sections (o4 to o8 draw only their frame), so a cloned option whose id is a built
+  // section takes that section's place; one whose id is not built still follows the last option. Every landing word and value is kept.
+  const cloneOf = (id: string): (typeof options)[number] | undefined => options.find((o) => o.id === id && o.from !== undefined);
   for (const x of src) {
     const id = String(x.id);
     if (drop.has(id)) { used.add(`drop.${id}`); continue; }
-    if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
+    if (x.kind === 'option' && cloneOf(id)) out.push(clone(cloneOf(id)!));
+    else if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
     else if (named[id] !== undefined) out.push(filled(x, named[id], {}, used, false));
     else out.push(x);
-    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined).map(clone));
+    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined && !byId.has(o.id)).map(clone));
   }
   // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
   const opts = out.filter((x) => x.kind === 'option');

@@ -8,6 +8,10 @@
       "payload": {
         "offers": [],
         "parcel": {
+          "address": {
+            "address_number": null,
+            "linear_name_full": null
+          },
           "areas": {
             "coa_fsi": null,
             "lot_size_sqm": 329,
@@ -15,6 +19,9 @@
             "max_build_stories": null,
             "max_buildable_gfa_sqm": 197.5,
             "opt_aor_gfa_sqm": null
+          },
+          "bylaw_results": {
+            "resolved_at": null
           },
           "costMenu": {
             "menu": {
@@ -60,9 +67,12 @@
             }
           },
           "lot": {
+            "depth_m": null,
+            "frontage_m": 9.48,
             "is_corner_lot": null,
             "is_heritage_designated": null,
-            "is_in_ravine_protection_area": null
+            "is_in_ravine_protection_area": null,
+            "zone_label": "RM (f18.0; a665; u4)"
           },
           "neighbourhood": {
             "compStats": {

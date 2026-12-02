@@ -22,6 +22,13 @@
 // report window (the list's own test; the unmetered arm as in the lookup route) and only while the live switch is on; any other lot is inserted and
 // nothing is computed or stored, so the POST cannot be looped over lot ids to force records or compute. It never throws (a failed store is logged).
 // Prior text: "The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now."
+// MF-106 (task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9): the heart. setFavourite writes the caller's
+// favourite_scenario_key (migration 335; the page option id, from the closed list FAVOURITE_OPTIONS = every option section of the page table) with one
+// UPDATE ... RETURNING keyed by the session uid and the lot; no row returned = the caller does not track the lot ('not_found'). It never meters.
+// The list sends each lot's favourite (null when unset or not a page option). The row's option (fold 8, RR-0539 Q-A, RR-0542): a favourite that is
+// still drawn (any option the lineage does not mark hidden) is the row's option, with its stored size when the report formatter accepts it, else its
+// id with no size (the row reads Not yet evaluated); a favourite on a later-hidden option falls back to the largest. The favourite is the caller's own
+// Class B data: it is never put into the shared page response or the stored record.
 import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
 import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
 import { logError, logWarn } from '@/lib/logger';
@@ -31,7 +38,7 @@ import { ensureLotRecord, type RecordOutcome } from '@/lib/parcels/report-record
 import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
 import { lotAddress } from '@/lib/parcels/what-we-checked';
 import { formatPageRule } from '@/lib/report-projection/format';
-import { pageBindings, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
+import { pageBindings, pageOptionIds, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
 import { readStoredRecord } from '@/lib/report-projection/read-stored';
 import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
@@ -45,6 +52,9 @@ const COMPUTED = 'computed';
 const SHOWN = 'shown';
 /** The approved decision words, normalised (lifecycle-phase.ts), passed to the SQL as one array parameter. */
 export const APPROVED_DECISIONS: readonly string[] = Object.freeze([...NORMALIZED_APPROVED_DECISIONS, ...NORMALIZED_FINAL_AND_BINDING_DECISIONS]);
+/** MF-106: the closed list a favourite may name: every option section id of the page table, in page order. */
+export const FAVOURITE_OPTIONS: readonly string[] = Object.freeze(pageOptionIds());
+const HIDDEN = 'hidden';
 
 export interface NearbyCoa { status: 'found' | 'none' | 'not_evaluated'; address: string | null; date: string | null }
 export interface TrackedLot {
@@ -55,6 +65,8 @@ export interface TrackedLot {
   maxBuild: string | null;
   maxCoaBuild: null;
   nearbyCoa: NearbyCoa;
+  /** MF-106: the caller's favourite option id, or null. */
+  favourite: string | null;
 }
 export interface TrackedList { lots: TrackedLot[]; count: number; jurisdiction: string | null }
 
@@ -78,6 +90,8 @@ export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite
 const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
 const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
 const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
+/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
+export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key';
 
 interface ListRow {
   parcel_id: string;
@@ -110,8 +124,33 @@ const computedValue = (lineage: Lineage, buildingType: string, fieldId: string):
   return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
 };
 
-/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero. */
-export function pickRowOption(lineage: Lineage, parcelId: string): Pick {
+/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks the largest). */
+function favouritePick(lineage: Lineage, parcelId: string, favourite: string | null): Pick | null {
+  if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
+  const state = lineage.options[favourite]?.shown_as;
+  if (state === HIDDEN) return null;
+  const o = OPTION_SIZES.find((x) => x.id === favourite);
+  // task-484 round 1 fix (out-code-review-p4#1, dated 2026-12-01): an option whose name carries its unit count (Option 3, "Houseplex ({n} Units)") is
+  // never drawn by name without a usable count: it gives null, so the caller picks the largest, as for a hidden favourite.
+  const nameOnly: Pick | null = o?.unitsField ? null : { optionId: favourite, optionUnits: null, maxBuild: null };
+  if (!o || state !== SHOWN) return nameOnly; // an option with no stored rows (Options 5 to 8) or not evaluated: the name, no size
+  const m2 = computedValue(lineage, o.building_type, o.sizeField);
+  const text = m2 === null ? undefined : formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
+  if (!text) return nameOnly;
+  if (o.unitsField === null) return { optionId: o.id, optionUnits: null, maxBuild: text };
+  const units = computedValue(lineage, o.building_type, o.unitsField);
+  if (units === null || !Number.isInteger(units) || units <= 0) {
+    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest', { parcel_id: parcelId, option: o.id, units });
+    return nameOnly;
+  }
+  return { optionId: o.id, optionUnits: units, maxBuild: text };
+}
+
+/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero.
+ *  MF-106: a favourite that is still drawn wins (favouritePick); else the largest. */
+export function pickRowOption(lineage: Lineage, parcelId: string, favourite: string | null = null): Pick {
+  const fav = favouritePick(lineage, parcelId, favourite);
+  if (fav !== null) return fav;
   let best: { o: OptionSize; m2: number; text: string } | null = null;
   for (const o of OPTION_SIZES) {
     if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
@@ -139,11 +178,14 @@ const nearbyOf = (r: ListRow): NearbyCoa => {
   return { status: 'found', address: address === '' ? null : address, date: formatDateDmyFixed(new Date(`${r.coa_date}T12:00:00Z`)) };
 };
 
+/** MF-106: a stored favourite key that is a page option id, else null (a key no page option carries is never sent). */
+const favouriteOf = (key: string | null): string | null => (key !== null && FAVOURITE_OPTIONS.includes(key) ? key : null);
+
 /** One lot's size from its stored record, or no size (a miss, a stale record, or a gated lot). */
-async function storedSize(db: Queryable, parcelId: string, settingsSha: string): Promise<Pick> {
+async function storedSize(db: Queryable, parcelId: string, settingsSha: string, favourite: string | null): Promise<Pick> {
   const stored = await readStoredRecord(db, parcelId, settingsSha);
   if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
-  return pickRowOption(stored.lineage, parcelId);
+  return pickRowOption(stored.lineage, parcelId, favourite);
 }
 
 /**
@@ -164,15 +206,16 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
   }
   const lots: TrackedLot[] = [];
   for (const r of rows) {
+    const favourite = favouriteOf(r.favourite_scenario_key);
     let size: Pick = { ...NO_SIZE };
     if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
       try {
-        size = await storedSize(db, r.parcel_id, settingsSha);
+        size = await storedSize(db, r.parcel_id, settingsSha, favourite);
       } catch (cause) {
         logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
       }
     }
-    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r) });
+    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r), favourite });
   }
   return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
 }
@@ -210,4 +253,16 @@ export async function storeTrackedRecord(db: Queryable, uid: string, parcelId: s
 export async function removeTrackedLot(db: Queryable, uid: string, parcelId: string): Promise<'removed' | 'absent'> {
   const r = await db.query(REMOVE_SQL, [uid, parcelId]);
   return (r.rowCount ?? 0) > 0 ? 'removed' : 'absent';
+}
+
+/**
+ * MF-106: set (an option id) or clear (null) the caller's favourite on a lot they track. One UPDATE ... RETURNING keyed by the session uid and the lot,
+ * so only the caller's own row can change; no row returned = 'not_found' (the lot is not tracked by the caller). A same-value write returns the row.
+ * The option must be in FAVOURITE_OPTIONS (the route checks it first; checked again here so no other caller can store a key outside the list).
+ */
+export async function setFavourite(db: Queryable, uid: string, parcelId: string, option: string | null): Promise<{ parcelId: string; favourite: string | null } | 'not_found'> {
+  if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);
+  const r = await db.query<{ parcel_id: string; favourite_scenario_key: string | null }>(FAVOURITE_SQL, [uid, parcelId, option]);
+  const row = r.rows[0];
+  return row ? { parcelId: row.parcel_id, favourite: row.favourite_scenario_key } : 'not_found';
 }

@@ -9,6 +9,8 @@
 // shows per row, in order, the address, Max build, Max CoA build Not yet evaluated, Largest option, the nearby line and the mark with View report, one row
 // reading "Largest option: Houseplex (4 Units)"; the edge rows show "Max build Not yet evaluated" with no option line and a heading "Address not published";
 // Manage shows no View report and no chevron. The quoted words equal the content.
+// MF-106 (task-484 commit 4, fold 8): the edge rows add Option 4 as the largest and the favourite rows (Your favourite: <name>, Options 2 and 5 to 8; with no
+// stored size Max build reads Not yet evaluated), so every option name and tracked.favourite is used by a golden.
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveValue } from '@/components/surfaces/SurfaceRenderer';
@@ -131,6 +133,16 @@ describe('the Tracked Lots rows (T5)', () => {
     expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Not checked for this lot', 'View report']);
     expect(rowLines(t, 2, s)).toEqual(['Address not published', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'None on record', 'View report']);
   });
+  it('MF-106 (task-484 commit 4, fold 8; RR-0539 Q-A, RR-0542): Option 4 as the largest; a favourite reads Your favourite, with its size or with Not yet evaluated', () => {
+    const s = situation('edge_rows');
+    const t = trackedProps(s);
+    const tail = ['Max CoA build Not yet evaluated'];
+    expect(rowLines(t, 3, s)).toEqual(['21 Brindle Court', 'Max build 4,306 sq ft · 400 m²', ...tail, 'Largest option: House with a Secondary Suite', 'None on record', 'View report']);
+    expect(rowLines(t, 4, s)).toEqual(['22 Brindle Court', 'Max build 1,292 sq ft · 120 m²', ...tail, 'Your favourite: Detached House (Flat Roof)', 'None on record', 'View report']);
+    // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's name is the ruled name, no longer "Houseplex".
+    const names = ['Garden Suite + Detached house', 'Laneway Suite', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
+    names.forEach((n, k) => expect(rowLines(t, 5 + k, s)).toEqual([`${23 + k} Brindle Court`, 'Max build Not yet evaluated', ...tail, `Your favourite: ${n}`, 'None on record', 'View report']));
+  });
   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
     const s = situation('unknown_option');
     expect(rowLines(trackedProps(s), 0, s)).toEqual(['48 Larchmere Avenue', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Latest nearby CoA approval',
@@ -161,11 +173,13 @@ describe('the Tracked Lots rows (T5)', () => {
     expect(byTestID(t, 'parcel-tracked-search')!.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool' });
     expect(nodes(byTestID(t, 'parcel-tracked-drawing')!).filter((n) => n.component === 'SvgPolygon').length).toBe(38);
   });
-  it('no row text reads Your favourite (MF-55), New (MF-59), a dash or a 0 size', () => {
+  // task-484 commit 5 fix (dated 2026-12-01; MF-106, plan fold 8): MF-55's heart is built (commit 4), so Your favourite is drawn on a favourite row and is
+  // guarded by the fold 8 test above; it leaves this list (prior list: Your favourite, New, a dash, a 0 size).
+  it('no row text reads New (MF-59), a dash or a 0 size', () => {
     for (const k of ALL) {
       const s = situation(k);
       const all = textOf(trackedProps(s), s);
-      expect([k, /Your favourite|\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
+      expect([k, /\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
     }
   });
   it('the quoted words equal the content (RR-0536, RR-0538, RR-0539, RR-0542)', () => {

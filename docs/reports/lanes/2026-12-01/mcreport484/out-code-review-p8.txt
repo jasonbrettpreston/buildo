@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.425Z file_sha256=a9e10f44c0237d1f544ea612fec26fb002cdd1d3e5bfd12b24c4e29ff3118021 prompt_sha256=06a3e47dc86d25e55a4b9d748330a8d868bf9ed3183c70834cd3da6cc9186a6f
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/report-footer-date.logic.test.ts:35 "const rs1 = (inputs: Json): Json => RS.evaluate(inputs).gates.find((g: Json) => g.id === 'RS-1');" — the declared return type hides find()'s undefined, so `g.state` at line 63 and `dateField(inp).source =` at lines 61 and 68 dereference a value that is undefined the moment the gate id or the field name is renamed, a TypeError instead of a named failure, and a compile error anywhere src/tests is strictly type-checked — return `Json | undefined` and throw a named error, as footerKey does at line 40.
+
+DEFER severity=MED — src/tests/surfaces/report-favourite.logic.test.ts:81 "expect(hook.indexOf('setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(')).toBeLessThan(hook.lastIndexOf('void refresh();'));" — when the setQueryData substring is absent indexOf is -1 and -1 is less than any present refresh index, so the cache-write-before-invalidate rule passes with no cache write at all, and the next line was explicitly hardened against exactly this while this one was not — add `expect(hook).toContain('setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(')` before the ordering check.
+
+DEFER severity=MED — src/tests/surfaces/report-footer-date.logic.test.ts:106 "expect(sql).toMatch(/\(SELECT l\.resolved_at FROM bylaw_resolution_lots l WHERE l\.parcel_id = parcels\.id\) AS resolved_at/);" — the locked scalar subquery has no ORDER BY and no LIMIT, so if bylaw_resolution_lots is not unique on parcel_id (a re-run or a second results row) Postgres raises the 'more than one row returned by a subquery' error and the whole stored parcels read fails, the footer showing a failure rather than the ruled dash, and this lock pins the unsafe shape — add `ORDER BY l.resolved_at DESC NULLS LAST LIMIT 1` and pin that, or pin the uniqueness of parcel_id the read depends on.
+
+DEFER severity=LOW — src/tests/surfaces/report-shell-fields.logic.test.ts:120 "(t.sections as Json[]).find((s) => s.id === 'o5')!.parts.find((p: Json) => p.role === 'cost.value').pending = 'estimated';" — the inner find returns `Json | undefined` and is dereferenced with no `!`, unlike the outer find on the same line and the same lookup at line 94, so a renamed cost.value role aborts the planted RED test with a TypeError rather than the intended message — add `!` or a named lookup that throws.
+
+DEFER severity=LOW — src/tests/surfaces/report-honest-k2.logic.test.ts:36 "const why = (o.parts as Json[]).find((p) => p.role === 'size.panel.why') as Json;" — the new filter at line 33 only guarantees a `size.panel*` part, not the `.why` part, so the cast turns a missing why part into a TypeError on the next line instead of the assertion message that line carries — assert `expect(why, o.id).toBeDefined()` before reading `.content`.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:270 "const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;" — the cast asserts a summary section the planted table may not hold and line 271 then writes `sm.parts`, so a table with no summary aborts the rule with a TypeError instead of failing the 'no empty 0 options box' check — replace the cast with an explicit `if (!sm) throw new Error('planted page table has no summary section');`.
+
+REJECT — src/tests/surfaces/report-footer-date.logic.test.ts:92 "expect(formatDataDate('2026-12-01T05:00:00Z', formatDateDmyFixed)).toBe('1 Dec 2026'); // 00:00 on 1 Dec in Toronto" — looks like the UTC day leaking into the Toronto-day boundary test — it is correct, 05:00Z is exactly 00:00 EST on 1 Dec, so the 04:59Z and 05:00Z pair is the right edge case.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  148630ms (148.6s)
+📊 Tokens — total: 65054, input: 34250, output: 30804, reasoning: 29776

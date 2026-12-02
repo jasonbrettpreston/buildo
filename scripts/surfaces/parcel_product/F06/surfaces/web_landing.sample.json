@@ -5,19 +5,18 @@
   "address": "24 Sample Avenue",
   "illustrative": {
     "why": "RR-0602, RR-0603, RR-0604, RR-0609 (2026-11-30): the landing sample is the full report, eight options in the operator's order, illustrative throughout (no pending, no coming-soon section); the artifact's own values where it has them (landing-v11/index.html:36-48: Option 2 1,650, Option 3 4,137, the alert 3,122), plain illustrative values elsewhere. Landing-only: applied by captureLandingSample after buildPage; the real report page never reads it.",
-    "drop": [
-      "soon"
-    ],
     "alert": "o2",
     "sections": {
       "summary": {
         "heading": "8 options"
       },
       "address": {
-        "address": "24 Sample Avenue, Toronto"
+        "address#A2": "24",
+        "address#A2.2": "Sample Avenue"
       },
       "lot": {
-        "row.value#F3": "10.0 m × 28.4 m",
+        "row.value#F3.1": "10.0 m",
+        "row.value#F3.3": "28.4 m",
         "row.value#F4": "RD",
         "row.value#F5": "No",
         "row.value#F6": "No",
@@ -298,7 +297,10 @@
     },
     "not_evaluated": [
       "o1"
-    ]
+    ],
+    "flags": {
+      "most_space_o2": true
+    }
   },
   "rendered_tree": {
     "page": "v21",
@@ -324,7 +326,27 @@
             "role": "address",
             "brief": "A2",
             "kind": "content",
-            "text": "24 Sample Avenue, Toronto"
+            "text": "24"
+          },
+          {
+            "role": "address",
+            "brief": "A2.1",
+            "kind": "content",
+            "content": "address.sep",
+            "text": " "
+          },
+          {
+            "role": "address",
+            "brief": "A2.2",
+            "kind": "content",
+            "text": "Sample Avenue"
+          },
+          {
+            "role": "address",
+            "brief": "A2.3",
+            "kind": "content",
+            "content": "address.city",
+            "text": ", Toronto"
           }
         ]
       },
@@ -4512,9 +4534,22 @@
           },
           {
             "role": "row.value",
-            "brief": "F3",
+            "brief": "F3.1",
             "kind": "content",
-            "text": "10.0 m × 28.4 m"
+            "text": "10.0 m"
+          },
+          {
+            "role": "row.value",
+            "brief": "F3.2",
+            "kind": "content",
+            "content": "lot.fd.sep",
+            "text": " × "
+          },
+          {
+            "role": "row.value",
+            "brief": "F3.3",
+            "kind": "content",
+            "text": "28.4 m"
           },
           {
             "role": "row.label",
@@ -4623,15 +4658,15 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "e4d12e852a3ddbb9",
+    "response_fixture": "5fadb4ec1bc3594c",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
-      "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",
-      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
+      "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
+      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "e94420473d0b7861",
-      "scripts/surfaces/_schema/report-page.json": "5831e85c75fed373",
-      "scripts/surfaces/_schema/report-page.schema.json": "e76a40a88ad58031"
+      "scripts/surfaces/_schema/report-v2.decl.json": "8228814968b9699a",
+      "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
+      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }
 }

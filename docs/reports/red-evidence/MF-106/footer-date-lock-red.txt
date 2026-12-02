@@ -1,0 +1,8 @@
+# MF-106 (task-484, the footer date commit): red evidence for the footer data date row lock
+# A refused commit attempt with only the lock file and the task file staged (lane mcreport484, session 8, 2026-12-01; message: test(126_maxbld_surface_standard): the footer data date lock, red first (task-484 footer date commit)).
+# The pre-commit typecheck refused it: format.ts has no formatDataDate yet (the lock src/tests/surfaces/report-footer-date.logic.test.ts). Excerpt of the hook output:
+
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+
+src/tests/surfaces/report-footer-date.logic.test.ts(20,10): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'formatDataDate'.

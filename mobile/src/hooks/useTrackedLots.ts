@@ -10,8 +10,13 @@
 //   useTrackedLotWrites POST (track) and DELETE (remove) with the body { parcel_id }. A 200 is the success signal: a removed lot leaves the cache at
 //                       once, then the list refetches (logged). A failure throws to the caller, which shows the RR-0536 sentence; a refetch that fails
 //                       afterwards is the list's own error state, never that sentence.
+// MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662 item 1, the Track pattern as a dated exception to Spec 90 sections 7 and 14):
+//   writeFavourite      PATCH with the body { parcel_id, favourite } (an option section id, or null to clear); the 200 body must echo both.
+//   useHeart            the report screen's heart: one press at a time (a ref cleared in a finally), busy while the PATCH runs, the cache written on 200
+//                       (withFavourite) and then the logged refetch (Spec 99 B1); success and error haptics (mobile/src/lib/haptics.ts); a failure keeps
+//                       the prior state and names the option whose press failed. No offline queue and no instant flip. A press on the favourite clears it.
 // It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Sentry from '@sentry/react-native';
 import { z } from 'zod';
@@ -19,7 +24,9 @@ import { fetchWithAuth } from '@/lib/apiClient';
 import { logQueryInvalidate } from '@/lib/queryTelemetry';
 import { useAuthStore } from '@/store/authStore';
 import { ParcelLookupSchemaError, shouldRetryParcelLookup } from '@/hooks/useParcelLookup';
-import { TRACKED_QUERY_KEY, withoutLot, type TrackedList } from '@/lib/trackedLots';
+import { errorNotification, successNotification } from '@/lib/haptics';
+import { TRACKED_QUERY_KEY, withFavourite, withoutLot, type TrackedList } from '@/lib/trackedLots';
+import type { HeartState } from '@/components/surfaces/ReportBinding';
 
 const NearbyCoaSchema = z
   .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
@@ -35,9 +42,11 @@ export const TrackedLotSchema = z
     maxBuild: z.string().min(1).nullable(),
     maxCoaBuild: z.null(),
     nearbyCoa: NearbyCoaSchema,
+    favourite: z.string().min(1).nullable().optional(), // MF-106 (task-484 commit 4, fold 8, integration#11): the heart; optional so an older list still parses
   })
   .strict()
-  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
+  .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
+  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
 
 export const TrackedListSchema = z
@@ -45,6 +54,8 @@ export const TrackedListSchema = z
   .strict();
 
 const TrackedWriteSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
+/** MF-106: the PATCH 200 body (the server's TrackedFavouriteResponseSchema). */
+const TrackedFavouriteSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
 
 const PATH = '/api/parcels/tracked';
 
@@ -77,8 +88,17 @@ async function write(method: 'POST' | 'DELETE', parcelId: string, tracked: boole
   }
 }
 
+/** MF-106: set (an option id) or clear (null) the caller's favourite of one tracked lot. Resolves on a 200 echoing what was sent; throws otherwise. */
+export async function writeFavourite(parcelId: string, favourite: string | null): Promise<void> {
+  const raw = await fetchWithAuth<{ data: unknown }>(PATH, { method: 'PATCH', body: JSON.stringify({ parcel_id: parcelId, favourite }) });
+  const parsed = TrackedFavouriteSchema.safeParse(raw.data);
+  if (!parsed.success || parsed.data.parcel_id !== parcelId || parsed.data.favourite !== favourite) {
+    throw new ParcelLookupSchemaError('Tracked lots favourite response failed schema validation');
+  }
+}
+
 /** Track (POST) and remove (DELETE). Each resolves on a 200 and throws otherwise (the error goes to Sentry, never the token). */
-export function useTrackedLotWrites(): { track: (parcelId: string) => Promise<void>; remove: (parcelId: string) => Promise<void> } {
+export function useTrackedLotWrites(): { track: (parcelId: string) => Promise<void>; remove: (parcelId: string) => Promise<void>; favourite: (parcelId: string, option: string | null) => Promise<void> } {
   const queryClient = useQueryClient();
   const refresh = useCallback(async () => {
     logQueryInvalidate('parcel-tracked');
@@ -103,5 +123,39 @@ export function useTrackedLotWrites(): { track: (parcelId: string) => Promise<vo
     queryClient.setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withoutLot(prev, parcelId)));
     void refresh();
   }, [queryClient, refresh]);
-  return { track, remove };
+  const favourite = useCallback(async (parcelId: string, option: string | null) => {
+    try {
+      await writeFavourite(parcelId, option);
+    } catch (err) {
+      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites PATCH' } });
+      throw err;
+    }
+    queryClient.setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(prev, parcelId, option)));
+    void refresh();
+  }, [queryClient, refresh]);
+  return { track, remove, favourite };
+}
+
+/** MF-106: the report screen's heart for one lot. null when the lot is not saved (the heart is drawn on a saved lot only); the unloaded line when the
+ *  Tracked Lots read failed with nothing cached. `tracked` is the screen's own answer (the list, or a Track this lot that answered 200 this visit). */
+export function useHeart(
+  parcelId: string | undefined, list: { data?: TrackedList; isError: boolean }, tracked: boolean,
+): { state: HeartState; onHeart: (option: string) => void } | null {
+  const { favourite: write } = useTrackedLotWrites();
+  const pressing = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const current = list.data?.lots.find((l) => l.parcelId === parcelId)?.favourite ?? null;
+  const onHeart = useCallback((option: string) => {
+    if (pressing.current || !parcelId) return;
+    pressing.current = true;
+    setBusy(true);
+    write(parcelId, current === option ? null : option)
+      .then(() => { setFailed(null); successNotification(); })
+      .catch(() => { setFailed(option); errorNotification(); })
+      .finally(() => { pressing.current = false; setBusy(false); });
+  }, [parcelId, current, write]);
+  if (!parcelId) return null;
+  if (!tracked) return list.isError && list.data === undefined ? { state: { favourite: null, busy: false, failed: null, unloaded: true }, onHeart } : null;
+  return { state: { favourite: current, busy, failed, unloaded: false }, onHeart };
 }
