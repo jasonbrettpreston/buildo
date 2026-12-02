@@ -4,7 +4,7 @@ title: 'McReport card 4: CoA answer and the neighbours'' project cards, per opti
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T00:53:00Z'
+updated_date: '2026-12-02T01:10:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -51,6 +51,42 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+PLAN REVIEW ROUND 1 FOLDS (2026-12-01 night; these override the READ FIRST block and the body where they differ; each fold names the text it makes void). Ruled by the separate plan grounder Alder-Rule-N6 (docs/reports/reviews/task-487/GROUNDER-PLAN.md): 60 findings, 32 confirmed, 28 rejected.
+WHAT THIS LANE BUILDS NOW (F14): A0, A1 and A2a only. A2b and A3 wait for the operator's answers to Questions 1 to 4 below; the lane stops after A2a, runs the station, and reports. The Files line is unchanged; the lane touches no A3 path until told.
+Open for the operator (the grounder's questions; each recommended yes; none is decided): Question 1: Option 7's neighbours are residential applications carrying the addition tag, mixed ones included, not project type Addition alone. Question 2: the since date stored as a number, 0 for all years, and cards_max bounds 1 to 10. Question 3: rows tagged secondary-suite are left out of houseplex. Question 4: a decision reading Not Approved or Disapproved counts as refused. Question 5: the summary count covers every decided row in reach while the strip shows the newest 5, so acceptance 1 means the same row set, not equal numbers.
+F1 (voids Cut notes: "Dropped: v1 history, the field table, the existing-pieces proof, the walk, the Phase B tests. All stay in v2."; goes in A0 and the Cut notes): "A0's note on the card's own file carries the field table from PLAN-487-v2, each value mapped to table.column or building_type/field_id and stored, or missing with its reason, prior text kept; the existing-pieces proof and the walk stay in v2 for Phase B."
+F2 (voids the reading of AC #1 as equal numbers; goes at section 6 under test (b) and in the A0 card note): "Counts are taken over all kept rows in reach and the cards are the newest cardsMax of those same rows, so a count can exceed the cards (the mock's sample answer reads 12 beside a strip of at most 5); the card gets a dated note that AC #1 means the same row set, pending Question 5, and test (b) stays as written."
+F3 (goes in the task block): "Estimate (GUESS, not measured): Phase A is two sessions, the first for A0, A1 and A2a, the second for A2b and A3 after the operator's answers."
+F4 (voids A3: "nearby_coa_since_date 0 (all years; Open question 1 default)" and section 9 item 1: "The default is built meanwhile; Phase A is not held."; goes in A3 and section 9): "Row nearby_coa_since_date waits for the operator's answer to Question 2: until it comes, no seed or migration text for that key is committed and A3 holds; selectNeighbours takes since as an ISO date or null so A2a does not depend on the stored form. If he answers yes, the seed min is 0 and max 99991231, neighbourSettings is the only real-date check, and it takes today as an argument and returns bad for a since date after it."
+F5 (voids section 2 reading that RR-0656 gives Option 7 its own reach key; goes in section 2, the A3 trailer, the migration header and the A0 note): "The fifth key, its 400 and cards_max 5 rest on ASK 3 as put to him (PLAN-487-v1 Q2: the seven settings, renovation at 400 m under Q5, cards_max 5, reach bounds 50 to 3,000 m), not on RR-0656; cards_max and the since-date rule are planner bounds, not ruled (cards_max 1 to 10); items 4 and 5 map to the reach and pilot as the orchestrator's reading (MD:3345), so the card's word Ruled is reworded in A0. The migration header cites S126 item 12 plus the dated note owed, which adds the fifth key, cards_max and the since form; that note is on the Phase B list and lands before the operator's typed GO for Job 1."
+F6 (voids section 4 row: "renovation_expand: project_type Addition (v1 Q5)"; goes in section 4): "Option 7's family is passed as data, and the planner default is scope_tags holding addition with coa_type_class residential, not project_type Addition alone (Question 1); A2 tests plant that family as data and pin neither choice."
+F7 (goes in section 4 and section 6): "The houseplex family also excludes rows tagged secondary-suite (Question 3), and a new test (k) plants a secondary-suite row with structure_type 2 Unit - Detached that counts under secondary_suite only."
+F8 (goes in A2): "The approved and refused patterns are matched case-insensitively and passed as data exactly as S126 item 12 words them; the module adds no negation guard, so a Not Approved row would class approved, until the operator answers Question 4."
+F9 (voids section 1 claim "It touches no file held by tasks 484, 486, 476 or 481" as it stands for the queue; goes in section 3 and A0): "Before launch the orchestrator lands one dated line under MB-94 (d) in .cursor/MCBYLAWS-QUEUE.md naming migration 338, as its own board commit in a different hunk from lane mcreport486's lines 27 and 1027, so the Phase A push check passes; Phase A's Files line gains no queue path and the lane edits no file held by tasks 484, 486, 476 or 481."
+F10 (voids section 7: "If #53 refuses the key names in code before they are in the seed: swap A2 and A3."; goes in A3 and section 7): "In A3 every seed row carries admin.group MaxBLD Report, min, max and a description equal to the migration's, and the 7 keys are added in the generator list in order and appear in logic-variable-groups.json in that order; section 7's swap line is deleted because A2 then A3 is the only order that passes #53."
+F11 (goes in A2, with test (i)): "Bounds are exported constants in neighbours.ts that mirror the seed min and max, the REPORT_CHECK_BOUNDS form, pinned equal by test (i), so no policy literal hides in the module."
+F12 (goes in section 5, before ready): "Pre-ready also runs the sql lint script on migration 338, and a createNeighbourRow factory goes in src/tests/factories.ts, whose path joins the Files line once no lane is found to hold it."
+F13 (goes in A2 and section 6 as test (j)): "selectNeighbours also takes each family's reach_m and each row's distance_m: a missing or non-finite reach returns bad for that family and a row beyond reach is dropped; the order key is decision_date newest, then hearing_date, then application_number, nulls last, used for ordering only and never to decide a row; zero kept rows returns counts 0 and no cards, never NYA (test j); test (g) is a defensive guard because application_number is unique, not a model of re-hearings."
+F14 (replaces section 5's single Phase A order; goes in section 5 and section 9): "Phase A runs in two parts: A0, A1 and A2a (selectNeighbours and its tests, rules passed as data) launch now; A2b (neighbourSettings) and A3 (migration, seed, generator, registry, control-panel and migration tests, DB test, job files) wait for the operator's answers to Questions 1 to 4 and the queue line in F9."
+Outcome of plan review round 1: 28 folded, 4 pile.
+plan-compliance-inc-1#2 MED folded A0's note on the car
+plan-compliance-inc-1#3 MED folded the cards are the ne
+plan-compliance-ms-1#1 MED folded A0's note on the car
+plan-compliance-ms-1#3 MED folded the cards are the ne
+plan-compliance-plan-protocol#3 MED folded A0's note on the car
+plan-compliance-plan-protocol#6 MED folded the cards are the ne
+plan-compliance-step-132#1 MED folded A0's note on the car
+plan-compliance-step-132#2 MED folded Row nearby_coa_since
+plan-compliance-step-132#3 MED folded the cards are the ne
+plan-error-paths#1 MED folded a missing or non-fin
+integration#1 HIGH folded lands one dated line
+integration#2 MED folded every seed row carri
+reality-check#1 HIGH folded the planner default 
+reality-check#2 MED folded rest on ASK 3 as put
+reality-check#3 MED folded Row nearby_coa_since
+reality-check#5 MED folded The houseplex family
+reality-check#6 MED folded the module adds no n
+
 READ FIRST (2026-12-01 night): this is plan v3, the same decisions and build as v2, cut so the plan review fits the tool's size bound (the size setting was not raised). Phase A is planned in full and is what this lane builds now. Phase B is an outline: it gets its own plan text and its own plan review round on this card before any Phase B commit. The full v2 text stays at ~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v2.md. Id MF-110 is claimed for this card; lane name mcreport487.
 One change to commit A0: the notes on the OTHER cards (tasks 218, 219, 124, 188, 189, 263, 142) and the archiving of draft-12 are board records, so the ORCHESTRATOR makes them on the board through the backlog CLI before launch, not the lane; the lane's A0 is only its own card's note. So no other card's file is on the Files line, which holds plain repo paths only:
 Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/lib/report-projection/neighbours.ts, src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts, migrations/338_nearby_coa_reach_settings.sql, scripts/seeds/logic_variables.json, scripts/generate-logic-variable-groups.mjs, src/features/admin-controls/generated/logic-variable-groups.json, src/features/admin-controls/generated/logic-variable-effect.json, docs/reference/logic-variables-registry.md, src/tests/migration-338-nearby-coa-reach.infra.test.ts, src/tests/db/nearby-coa-reach-settings.db.test.ts, src/tests/logic-var-admin-declarations.logic.test.ts, src/tests/logic-vars-registry.infra.test.ts, src/tests/control-panel.logic.test.ts
