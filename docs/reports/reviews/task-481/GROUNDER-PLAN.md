@@ -121,3 +121,4 @@ regression#6 CONFIRMED src/tests/semi-question-design.logic.test.ts:88 "no Conti
 regression#7 REJECTED src/tests/surfaces/search-web-binding.ui.test.tsx:293 "task-480 commit 6a: the Small Pages top bar on the search page" The seat says intent is kept and no other file cites the (g) titles; the plan already renames only the title string and hoists nodesOf, so nothing needs adding.
 regression#8 REJECTED mobile/__tests__/semiAnswersStore.test.ts:72 "cleanSemiAnswers keeps only string keys with one of the three answers" The seat says a retitle to all-or-nothing matches the code and assertion and the plan already limits p3#5 to the title, so nothing needs adding.
 
+Plan: task-481 sha256:b992b23f1e38
