@@ -8,7 +8,7 @@ status: BUILT
 assignee:
   - '@lane-mctool483'
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-02T02:33:00Z'
+updated_date: '2026-12-02T15:38:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -347,6 +347,8 @@ Round 1 output review inputs (records commit): diff by check-lane-close.mjs --re
 Session 3 (review round 1 fix, grounder Heron-Rule-V2): FIX-LIST items 1-3. --outcomes reads the assignees from the card's HEAD copy, else the index copy, else refuses naming the unread list (#1 MED, L1); --review-diff reads the current Files line from the HEAD copy, else the index copy, else refuses (#3 LOW, L2); the two dropped spaces restored (#7 NIT). Tests O5, O6, R1, R2 red first (red-c5.out). Round 2 owed (non-test code changed).
 
 Session 4: round 1 records committed (GROUNDER.md re-issued against 9d4ba2803, TRIAGE.md, --outcomes clean, Review round 1 line in Final Summary). Round 2 output review inputs (records commit): diff by check-lane-close.mjs --review-diff task-483 on 0a3e5a669, 107,395 characters, 10 Files-line paths; context docs/reports/reviews/task-483/context-r4.md; lens-input at the default size, two chunks (p1: 9 files, p2: src/tests/backlog/rule-lists.logic.test.ts); out-code-review-p1.txt sha256:91cf9da9d741 findings:4 (MED 1, LOW 3); out-code-review-p2.txt sha256:cebe98aaea2d findings:0. Grounder owed (round 2).
+
+DATED NOTE 2026-12-02 (board record by the orchestrator): the rule-list row loop-and-red-evidence-records, approved by the operator in RR-0666 item 2 and first written in lane mcreport486 (f5dab2670, unfolded), is placed on the board now with the same text, because task-484's close was refused for two red-evidence paths matched by no row. No exempt path is added; the row has no lists.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
