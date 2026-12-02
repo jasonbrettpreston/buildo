@@ -1,10 +1,11 @@
 ---
 id: TASK-487
 title: 'McReport card 4: CoA answer and the neighbours'' project cards, per option'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport487'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:24:00Z'
+updated_date: '2026-12-02T01:26:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -20,6 +21,13 @@ references:
   - docs/reports/reviews/task-487/seat-integration-1.md
   - docs/reports/reviews/task-487/seat-reality-check-1.md
   - docs/reports/reviews/task-487/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 181210
 ---
@@ -326,3 +334,9 @@ reality-check#3 MED folded Row nearby_coa_since
 reality-check#5 MED folded The houseplex family
 reality-check#6 MED folded the module adds no n
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 taken on the board at lane launch (lane mcreport487, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport487, branch wf2/mcreport487), RR-0240
+<!-- SECTION:NOTES:END -->
