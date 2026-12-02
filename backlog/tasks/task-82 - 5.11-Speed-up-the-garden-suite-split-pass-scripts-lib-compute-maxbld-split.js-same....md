@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T00:08:00Z'
+updated_date: '2026-12-02T00:09:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -38,6 +38,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/5/BUILD-PASS.md#L1
     sha256=1f5e65442637
+  - docs/reports/reviews/task-82/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-82/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-82/seat-integration-1.md
+  - docs/reports/reviews/task-82/seat-regression-1.md
+  - docs/reports/reviews/task-82/seat-reality-check-1.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: medium
@@ -351,6 +356,38 @@ See the Files line in READ FIRST (the one line the tools read).
 - **Q1.** Close this lane at BUILT, with the 100-lot timing owed to a later read-only run? Recommend **yes**. The lane cannot read the database; the synthetic pools reproduce the cost driver (measure.md items 2 and 3); and ONE-4 a's pass mark is a real-lot figure.
 - **Q2.** Keep S3 (one memo shared across candidates for the rows that do not read depth or footprint) out of this card? Recommend **yes**. The 69a:683 note says each candidate "re-runs the existing main-house rows … through the M-415 seam". Skipping those rows reads as a ruling question; bring it as a separate card only if the after-measure is still far from the target.
 - **Q3.** Use a new row MB-114 rather than filing under MB-27? Recommend **yes**. MB-27 would mean editing the shared docs/reports/panels/MB-27.json and adding to the MB-27 prereg chain. A new id keeps every gate file this lane writes its own.
+
+Plan review round 1: 48 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-82/GROUNDER-PLAN.md; triage docs/reports/reviews/task-82/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded the status line read
+plan-compliance-agents-s5-1to3#3 MED folded W2's bound is fixed
+plan-compliance-agents-s7-s11#3 MED folded G2 moves from RED to
+plan-compliance-agents-s7-s11#4 MED folded W2's bound is fixed
+plan-compliance-bylaw-133-p1#2 HIGH folded the status line read
+plan-compliance-bylaw-133-p1#5 MED folded W2's bound is fixed
+plan-compliance-bylaw-133-p2#1 HIGH folded the status line read
+plan-compliance-bylaw-133-p2#3 MED folded W2's bound is fixed
+plan-compliance-bylaw-133-p2#5 MED folded are orchestrator dec
+plan-compliance-bylaw-133-p3#2 HIGH folded the status line read
+plan-compliance-inc-5#1 HIGH folded the status line read
+plan-compliance-inc-5#5 MED folded W2's bound is fixed
+plan-compliance-ms-5#1 HIGH folded the status line read
+plan-compliance-ms-5#2 MED folded the wall time and ca
+plan-compliance-plan-protocol#1 HIGH folded the status line read
+plan-compliance-plan-protocol#8 MED folded W2's bound is fixed
+plan-compliance-step-132#1 HIGH folded the status line read
+plan-compliance-step-132#6 MED folded S2 is out of this ca
+plan-error-paths#2 MED folded W2's bound is fixed
+plan-error-paths#4 MED folded computes one lot's r
+plan-error-paths#5 MED folded the wall time and ca
+integration#2 HIGH folded line 27 set to Next
+reality-check#1 HIGH folded in the prereg-MB-113
+reality-check#6 MED folded operator's own words
+reality-check#7 MED folded two golden lots have
+reality-check#8 MED folded W4 is exact: neighbo
+regression#1 HIGH folded also hashes the cand
+regression#2 MED folded adds owner-input var
+regression#3 MED folded computes one lot's r
+regression#4 HIGH folded the status line read
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
