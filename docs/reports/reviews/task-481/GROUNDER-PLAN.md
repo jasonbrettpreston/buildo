@@ -120,3 +120,5 @@ regression#5 CONFIRMED mobile/src/hooks/useParcelLookup.ts:138 "const TICK_MS = 
 regression#6 CONFIRMED src/tests/semi-question-design.logic.test.ts:88 "no Continue node in any golden" LOW: widening the five-name loop to the folder keeps the intent, but the listing must be filtered to the mobile.json files and the count message must say to update the count with the loop; fold F24.
 regression#7 REJECTED src/tests/surfaces/search-web-binding.ui.test.tsx:293 "task-480 commit 6a: the Small Pages top bar on the search page" The seat says intent is kept and no other file cites the (g) titles; the plan already renames only the title string and hoists nodesOf, so nothing needs adding.
 regression#8 REJECTED mobile/__tests__/semiAnswersStore.test.ts:72 "cleanSemiAnswers keeps only string keys with one of the three answers" The seat says a retitle to all-or-nothing matches the code and assertion and the plan already limits p3#5 to the title, so nothing needs adding.
+
+Plan: task-481 sha256:d93c3b657cf9
