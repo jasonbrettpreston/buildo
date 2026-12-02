@@ -1,21 +1,21 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T16:58:46.731Z file_sha256=9d3eae92359b4d7132d1844763c1e2b435a19f81e50fdcdb973c6bcdaa82e6e8 prompt_sha256=574a62103c0989f7d79ee20f2567336e1bd131aeba26f8426511e0ecfe86d057
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:33:45.577Z file_sha256=cf6a3bdd880a12afb63736fd968998d43acee2f1484ca622dff28ed415072506 prompt_sha256=d9c6d4ae1ed9f1821fd35817dcf6d3b65d1712296a6ee3dfdc22c5509945f535
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — src/components/auth/LoginForm.tsx "    setResendSent(true);" — resendSent is set on every send and never reset anywhere in the diff, so after one good send a later failed resend renders error.generic together with the spam line (both under showBanner and under o.resend), which AC #2 forbids ("shows no spam line") — clear it on a non-sent answer: setResendSent(false) in the else branch and in the catch of handleResend.
-
-DEFER severity=MED — src/components/auth/LoginForm.tsx "    } catch {\n      setResendFailed(true);" — a thrown resend (the maxbldResendAction/maxbldResetAction call itself rejecting, e.g. the RPC transport) is swallowed with no log line, so only the failures the server action catches itself ever reach logError — log the caught error (console.error or the client reporter) before setting the failed line.
-
-DEFER severity=MED — src/components/auth/LoginForm.tsx "if (!notConfirmed) setError(t['login.error']);" — a red line left by an earlier wrong password is never cleared when the unconfirmed answer arrives, so the banner (role=alert) and the red line (role=alert) render together, against the comment "it replaces the red line, never sits with it"; nothing in this branch or the shown handler clears error — call setError('') in the notConfirmed branch.
-
-DEFER severity=NIT — mobile/src/lib/confirmEmail.ts "const status = (error as { status?: unknown }).status;" — the Supabase AuthError already declares status as number | undefined, so casting to unknown discards the type and forces an extra typeof guard; the same redundant cast appears at src/lib/supabase/maxbld-actions.ts "const e = error as { code?: string | undefined; status?: number | undefined };" — read error.status and error.code directly and drop both casts.
+BUG severity=HIGH — src/components/auth/LoginForm.tsx:203 "const notConfirmed = /confirm/i.test(result.error); setUnconfirmed(notConfirmed); if (!notConfirmed) setError(t['login.error']);" — the unconfirmed answer no longer overwrites `error`, so after a wrong password then the right password on an unconfirmed account the banner renders next to the stale red line, breaking the stated "it replaces the red line, never sits with it" (the route-state banner is gated with `!error`, this one is not) — set `setError(notConfirmed ? '' : t['login.error']);` so the two can never coexist.
+DEFER severity=LOW — src/components/auth/LoginForm.tsx:180 "} catch { setResendSent(false); setResendFailed(true); }" — a throw from the server-action call (the call itself failing, not an answer the action logged) is swallowed with no client-side log, so that failure path leaves no trace anywhere — log the caught value before setting the failed state.
+DEFER severity=NIT — src/components/auth/LoginForm.tsx:317 "body: t['signup.sent.body'].replace('{email}', email)" — a string replacement treats `$`, `$&`, `` $` `` and `$'` in the typed address as patterns and prints mangled text for a legal address containing them — use `.replace('{email}', () => email)`.
+DEFER severity=NIT — mobile/src/lib/confirmEmail.ts:129 "outcome: status === 429 ? 'rate-limited' : 'refused'" — the phone 4xx capture keeps only the coarse outcome, while the web sibling logs "code: e.code, status: e.status", so `signup_disabled` and `validation_failed` look identical in Sentry — add the GoTrue `code` and `status` as tags.
+REJECT — mobile/src/lib/auth/decideAuthGateRoute.ts:86 "if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };" — looks like it would hold any signed-in user on the server-rendered confirm route — it is correct: the enclosing arm returns the `maxbld-sign-in` and `maxbld-lookup` branches, so the wait is MaxBLD-only and the signed-out arms above it are untouched.
+REJECT — mobile/src/lib/confirmEmail.ts:122 "const status = (error as { status?: unknown }).status;" — looks like an unchecked cast hiding a type — it is correct: the cast is to `unknown` and then narrowed with `typeof status === 'number'`, and anything else (status 0, no status, 5xx) falls to `throw error` and the mapped-text catch.
 
 VERDICT: FAIL on code correctness
+
 Top 3 defects (if FAIL):
-- resendSent is never reset, so a failed resend after a successful one shows the spam line beside error.generic, against AC #2
-- the handleResend catch swallows a thrown resend action with no log
-- the unconfirmed sign-in branch does not clear a prior red error, so the banner and the red line can render together
+- The unconfirmed sign-in answer no longer clears a previous error, so the "Confirm your email first." banner and the red "Wrong email or password" line render together.
+- A thrown resend call is swallowed on the client with no log, so that failure is invisible in any log.
+- A typed address containing `$&`/`$'` is substituted into the Check your email sentence as a replacement pattern and renders wrong text.
 
 ---
-⏱  165172ms (165.2s)
-📊 Tokens — total: 63499, input: 34497, output: 29002, reasoning: 28486
+⏱  166346ms (166.3s)
+📊 Tokens — total: 67290, input: 35598, output: 31692, reasoning: 30988

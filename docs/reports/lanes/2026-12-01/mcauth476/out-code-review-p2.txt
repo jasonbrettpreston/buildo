@@ -1,25 +1,18 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T16:58:46.624Z file_sha256=adf3b6e7b6fa31d04d10d97cc85af55d26880b388f61c971bc70635991a7f2da prompt_sha256=5eff6498d69aebb9e84da93d93d101c2831d69d517acd1c780c7223f0dc64828
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:29:25.067Z file_sha256=746607e60f1cd14cda079c3c1c5cd3bdf38466879919a747330108ecadbc2e11 prompt_sha256=0843342d74f3c4809eb6f2f0e421cd122260aadf45568a37aa600bad9a1e055a
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — mobile/app/(auth)/confirm.tsx:60 "void exchangeConfirmationCode(code).then((result) => {" — no rejection handler on the `.then`, so a throw from the exchange leaves `status` at `'exchanging'` (permanent "Confirming your email…" frame, no Link expired, nothing logged) rather than a drawn outcome — add `.catch((err) => { setStatus('invalid'); })` (or await in try/catch) so the failure always lands on a drawn state.
+DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx:173 "      const result = await resendSignupConfirmation(address);" — the await sits in a try/finally with no catch, and the handler is invoked as "void handleResend();", so any throw (the callee is only tested to return ok:false on a throw, not guaranteed forever) becomes an unhandled rejection with no line shown and busy reset silently — add "catch { setResendFailed('Something went wrong. Please try again.'); }" before the finally.
+DEFER severity=LOW — mobile/app/(auth)/confirm.tsx:106 "              successNotification();" — the haptic promises are fired unvoided (also "                lightImpact();" at :158) while the neighbouring footer tap writes "              onPress={() => { void openMaxbldPage(f.page); }}" — a floating promise against the file's own void convention — prefix both with "void " to match the neighbouring style and satisfy no-floating-promises.
+DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx:276 "  const showBanner = unconfirmed && errorMessage.length === 0;" — hiding the banner does not reset the banner's own sub-state, so a later email_not_confirmed answer re-shows "Not there? Check your spam folder." (resendSent) or an old failure line (resendFailed) from a previous attempt, without a send in that attempt — clear setResendSent(false), setResendFailed(''), setResendHeld(false) wherever setUnconfirmed(false) is called (the sign-in try at :148 and resetTransientState at :123).
+DEFER severity=LOW — mobile/app/(auth)/confirm.tsx:158 "                router.replace('/(auth)/sign-in?state=unconfirmed');" — for a person who already holds a session (a stale confirm link opened on a signed-in device), the test pins "    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'sign-in'] })).toEqual(LOOKUP);", so this button routes them straight past the banner and Link expired has no working resend — either resend from Confirm directly or exempt sign-in with state=unconfirmed from that arm.
+DEFER severity=LOW — mobile/__tests__/useAuth.test.ts:501 "    expect(mapSupabaseError('email_not_confirmed')).toBe('Confirm your email first.');" — sign-in.tsx intercepts the code before handleAuthError (":158 if ((err as { code?: string }).code === 'email_not_confirmed')"), so this new mapping is not reached from the phone Log in flow; confirm another mapSupabaseError caller still sees the code, otherwise it is dead.
+NIT — mobile/__tests__/signUp.behaviour.test.tsx:72 "const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));" — after this change a successful send draws no message ("a good send adds no second spam line"), so the fixture string is never rendered; drop the message key so the fixture cannot mislead.
 
-DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx:185 "const result = await resendSignupConfirmation(address);" — the call sits in try/finally with no catch, so a rejection escapes the `void handleResend()` press as an unhandled rejection and no failure line is drawn even though `setResendFailed` exists for exactly that — add a catch that sets `setResendFailed('Something went wrong…')` and leaves the hold unset.
-
-DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx:66 "const [resendSent, setResendSent] = useState(false);" — `resendSent`/`resendFailed` are never cleared when the banner is re-shown (`setUnconfirmed(true)` after a fresh `email_not_confirmed`, or the `state=unconfirmed` mount), so a later banner shows "Not there? Check your spam folder." with Resend enabled though nothing was sent in that attempt — reset both wherever `setUnconfirmed` is set or cleared (`resetTransientState` and the catch).
-
-DEFER severity=NIT — mobile/app/(auth)/confirm.tsx:124 "successNotification();" — a floating promise where the neighbouring auth screens `await Haptics.notificationAsync(...)`; prefix `void` (same for the `lightImpact();` above Send a new link) so a rejecting haptic is not an unhandled rejection.
-
-DEFER severity=NIT — mobile/app/(auth)/sign-in.tsx:157 "track('auth_method_failed', { method: 'email', code: (err as { code?: string }).code ?? 'unknown' });" — the `email_not_confirmed` answer, an expected state that draws the banner, is counted as a failed auth method before the branch; move the track below the branch or give it its own event.
-
-REJECT — mobile/src/lib/auth/decideAuthGateRoute.ts:88 "if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };" — looks like a signed-out person on Confirm is pinned on the gate forever — `wait` is correct because the Confirm screen owns that frame and draws Email confirmed, Link expired and Send a new link itself (test case "signed in on (auth)/confirm" asserts both user states).
-
-REJECT — mobile/app/(auth)/sign-in.tsx:63 "const [unconfirmed, setUnconfirmed] = useState(params.state === 'unconfirmed');" — looks like a non-reactive read of the route param that will miss a later change — correct here because Confirm reaches this screen with `router.replace('/(auth)/sign-in?state=unconfirmed')`, which mounts a fresh screen and runs the initializer.
+REJECT — mobile/app/(auth)/sign-in.tsx:66 "  const [unconfirmed, setUnconfirmed] = useState(params.state === 'unconfirmed');" — reading a route param only in the useState initializer looks like a missing effect/sync — it is correct here: Confirm reaches this screen with "router.replace('/(auth)/sign-in?state=unconfirmed')", a fresh mount, and no shipped path mutates the param in place.
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL):
-- none
 
 ---
-⏱  221269ms (221.3s)
-📊 Tokens — total: 59901, input: 34216, output: 25685, reasoning: 24965
+⏱  117757ms (117.8s)
+📊 Tokens — total: 54724, input: 34034, output: 20690, reasoning: 19913

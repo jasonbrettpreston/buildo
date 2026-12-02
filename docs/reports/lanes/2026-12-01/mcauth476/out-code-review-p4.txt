@@ -1,19 +1,17 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T16:58:46.886Z file_sha256=5cd1e17047de9ca9f65d037c8688ddb3b9e58b785d3e9633ea7620a3ccc547dd prompt_sha256=320a85da5392c9f3f43648d381af1b9b75259b49167b3e0b7d90e91fb3e2faf4
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:29:25.161Z file_sha256=5cd1e17047de9ca9f65d037c8688ddb3b9e58b785d3e9633ea7620a3ccc547dd prompt_sha256=e598cd8ad2e06267fc1fed8c61e2b9987270d88d4c811199f1812a3147fef589
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=NIT — src/tests/safe-redirect.logic.test.ts:239 " });" — the inserted "+});" closes the existing outer describe and the file's last, one-space-indented brace now closes the new top-level describe — add an explicit "});" at column 0 for the new describe and leave the original closing for the old one; rationale: the file parses and the balances are right, this only misindents a top-level brace (a formatter/prettier check may flag it).
+DEFER severity=LOW — src/tests/safe-redirect.logic.test.ts "beforeEach(() => {" — the diff introduces a `beforeEach` call but adds no import line, and the file's other globals (`describe`, `it`, `expect`) are not shown being imported either, cannot see the header, so verify `beforeEach` resolves under this file's tsconfig/Jest globals — if the file imports named globals from `@jest/globals`, add `beforeEach` to that import; otherwise no change.
 
-DEFER severity=NIT — src/tests/safe-redirect.logic.test.ts:198 "const { NextRequest } = await import('next/server');" — the helper re-imports next/server and the callback route on every invocation instead of using a module-level import like the rest of the file (callbackLocation's body is not in view, so cannot see its import style) — hoist the two imports to the top of the file; rationale: the module cache makes the dynamic import constant, so behaviour is unchanged.
+REJECT — src/tests/safe-redirect.logic.test.ts "mockExchange.mockReset();" — looks like it wipes the outer describe's default mock, but Jest runs the outer `beforeEach` before this nested one and the next line reinstalls `mockResolvedValue({ error: new Error('code verifier missing') })`, so the nested cases get a clean call history and a defined implementation and the `expect(mockExchange).not.toHaveBeenCalled()` assertion is trustworthy.
 
-DEFER severity=LOW — src/tests/safe-redirect.logic.test.ts:222 "mockExchange.mockResolvedValue({ error: null });" — the /terms-accept test asserts a failure, then mutates the mock mid-body and asserts two successes, so a failure in the success half cannot be attributed and the third assertion (success on '/signup?state=confirmed') is not named in the title — split into a failure test and a success test, each setting its own mock; rationale: it is the only test in the block that changes the mock mid-test and its title names only the first two cases.
-
-REJECT — src/tests/safe-redirect.logic.test.ts:230 "expect([redirect, await maxbldCallback({ code: 'abc', redirect })]).toEqual([redirect, FAILED]);" — await inside an expect argument array looks like it could be unawaited — the array literal is fully evaluated before expect receives it, one iteration at a time.
+REJECT — src/tests/safe-redirect.logic.test.ts "expect([redirect, await maxbldCallback({ code: 'abc', redirect })]).toEqual([redirect, FAILED]);" — the array wrapping looks like a wrong value comparison, but it is correct: it pins both the leftover `FAILED` location and echoes the offending `redirect` in the failure message, matching the exact-match branch the spec requires.
 
 VERDICT: PASS on code correctness
 Top 3 defects (if FAIL):
 - none
 
 ---
-⏱  49253ms (49.3s)
-📊 Tokens — total: 18910, input: 10444, output: 8466, reasoning: 8021
+⏱  41906ms (41.9s)
+📊 Tokens — total: 18345, input: 10610, output: 7735, reasoning: 7411
