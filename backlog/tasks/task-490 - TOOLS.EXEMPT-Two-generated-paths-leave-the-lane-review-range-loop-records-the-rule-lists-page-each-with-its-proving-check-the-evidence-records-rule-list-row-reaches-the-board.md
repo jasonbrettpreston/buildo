@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool490'
 created_date: '2026-12-02T16:51:00Z'
-updated_date: '2026-12-02T18:03:00Z'
+updated_date: '2026-12-02T18:04:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -28,6 +28,10 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-02/mctool490/REPORT.md
+  - docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+  - docs/reports/lanes/2026-12-02/mctool490/FINDINGS.md
 priority: high
 type: fix
 ordinal: 3990
@@ -317,3 +321,9 @@ reality-check#3 MED folded the four review inpu
 
 2026-12-02 round 1 fix (grounder Birch-Rule-V3: out-code-review-p1#1 CONFIRMED LOW, p1#2 REJECTED): test-only; the page canary's comment-out mutation now comments out the page --check line itself (/^([ \t]*)(node scripts\/analysis\/rule-lists\.mjs page --check)/m, '$1# $2'). rule-lists.json unchanged.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mctool490/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mctool490/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
