@@ -54,3 +54,5 @@ Recommended tidy edits (optional):
 a. Plan line 87: change "compares each record case with a fresh run" to "compares the newest record's covered cases with a fresh run".
 b. Plan lines 74 and 113: change "per-case fresh-run comparison" and "case by case against a fresh run" to "newest-record fresh-run comparison".
 c. Section 8, task-476 bullet: add "Before the fold, run the pre-fold check of section 6 step 4."
+
+Plan: task-490 sha256:7e33187fa3fc
