@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3bb8880b36e38c38c6e699e2c08cbe77b455fc51007394de52033d927409fd74 part 1 of 1 chunk 8 of 8
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4833e835b0fcc2a962431e34055116b1d95ada6e0ebdc1d52bb08d2413768052 part 1 of 1 chunk 8 of 8
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/report-schema.logic.test.ts","src/tests/surfaces/engine-inputs-bind.logic.test.ts","src/tests/surfaces/report-binding.logic.test.ts","src/tests/surfaces/report-favourite.logic.test.ts","src/tests/surfaces/report-footer-date.logic.test.ts","src/tests/surfaces/report-golden-parity.logic.test.ts","src/tests/surfaces/report-honest-k2.logic.test.ts","src/tests/surfaces/report-honest-k2b.logic.test.ts","src/tests/surfaces/report-mobile.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-shell-fields.logic.test.ts","src/tests/surfaces/site-footer.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts"]
 
 
@@ -79,10 +79,10 @@ index 4a8a1266e3078890c5cbb2e6f08cb50d1e7d4959..8883014853295b57ae88ec6b4d0d99ed
      expect(RS.importError).toBeUndefined();
 diff --git a/src/tests/surfaces/report-favourite.logic.test.ts b/src/tests/surfaces/report-favourite.logic.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..914929c7fbd84ee47197b50268da841f1499dc1e
+index 0000000000000000000000000000000000000000..0b78b49e730c1501e190d8a97a9a76820a8392b1
 --- /dev/null
 +++ b/src/tests/surfaces/report-favourite.logic.test.ts
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,87 @@
 +// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the favourite heart row: drawn from host state only, never from the shared
 +//            page response; a saved lot only; the Track this lot pattern), docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.7 report sub-note,
 +//            docs/specs/03-mobile/90_mobile_engineering_protocol.md §7 and §14 dated notes (RR-0662), docs/specs/03-mobile/99_mobile_state_architecture.md
@@ -164,6 +164,7 @@ index 0000000000000000000000000000000000000000..914929c7fbd84ee47197b50268da841f
 +    expect(hook).toMatch(/successNotification\(\)/);
 +    expect(hook).toMatch(/errorNotification\(\)/);
 +    expect(hook.indexOf('setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withFavourite(')).toBeLessThan(hook.lastIndexOf('void refresh();'));
++    expect(hook.indexOf('export function useHeart')).toBeGreaterThanOrEqual(0); // task-484 round 2 (out-code-review-p8#4): the marker is found, so the slice below is not vacuous
 +    expect(/offline|mutationQueue|persistMutation/i.test(hook.slice(hook.indexOf('export function useHeart')))).toBe(false);
 +    const screen = read('mobile/app/(app)/parcel-tool/[parcelId].tsx');
 +    expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);
@@ -346,7 +347,7 @@ index 4a478266f2552877e5a0721b424eff46f45d0ccb..b33693f89f60680ad68b3a0635e05af7
    });
  });
 diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
-index 6b39e0be22f1229ec475c18ddec205fa18be607c..a60319033929db9d39acc3d396a4075bc2842cfa 100644
+index 6b39e0be22f1229ec475c18ddec205fa18be607c..1eb487f16fd53aa4ff421bb8ee8f51620a59f3fc 100644
 --- a/src/tests/surfaces/report-page.logic.test.ts
 +++ b/src/tests/surfaces/report-page.logic.test.ts
 @@ -6,6 +6,7 @@
@@ -435,7 +436,7 @@ index 6b39e0be22f1229ec475c18ddec205fa18be607c..a60319033929db9d39acc3d396a4075b
    });
    it('RED (planted): a ref to a role the option kind lacks, to an unknown option, a ref outside a summary, and a binding on a value part each throw RR-PAGE', () => {
      const a = T();
-@@ -382,13 +392,14 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
+@@ -382,13 +392,17 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
        expect(u.key).toBe(`${s.id}.${pre}.unit`);
        n += 1;
      }
@@ -447,12 +448,15 @@ index 6b39e0be22f1229ec475c18ddec205fa18be607c..a60319033929db9d39acc3d396a4075b
      const pv = parts(tree).filter((p) => /[.](size|unit)[.](value|unit)$/.test(String(p.key)));
 -    expect(pv.length).toBe(8);
 +    expect(pv.length).toBe(10); // task-484: + o4 size value and unit (not in the synthetic response: the dash)
++    // task-484 round 2 (out-code-review-p8#3): only o4's two keys may be unsent (the synthetic response has no o4 size); any other missing key fails here
++    const unsent = pv.map((p) => String(p.key)).filter((k) => response().values[k] === undefined).sort();
++    expect(unsent).toEqual(['o4.size.unit', 'o4.size.value']);
      for (const p of pv) {
-+      if (response().values[p.key] === undefined) { expect(p.text, p.key).toBe(reportCtx.content.states.null_value); continue; }
++      if (unsent.includes(String(p.key))) { expect(p.text, p.key).toBe(reportCtx.content.states.null_value); continue; }
        expect(p.text, p.key).toBe(response().values[p.key]);
        if (String(p.key).endsWith('.unit')) expect(p.text).toBe('sq ft');
        else expect(p.text.includes('sq ft'), p.key).toBe(false);
-@@ -415,7 +426,7 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
+@@ -415,7 +429,7 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
        expect(kinds.includes('sheet'), t).toBe(!expanded);
      }
      // Exact kinds per row (panel fold B: an independent count, not the filter re-implemented).

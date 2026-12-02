@@ -1,16 +1,19 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.971Z file_sha256=d4ec1e21440b96e29f433dd224f350e547d6db5c9e34d49e3307a81e86113adb prompt_sha256=f58fc0729da784f919eaec0de85f37df539e16852519118cf2918b679e789cd6
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.417Z file_sha256=d4ec1e21440b96e29f433dd224f350e547d6db5c9e34d49e3307a81e86113adb prompt_sha256=c4b1cfdb1f1ad33b3fe5b89b7df83d854b5442cb2ee54cce39fbede982e4ac1b
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/analysis/report-schema.mjs:166 "if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref))" — loadInputs drops a source whose table is 'parcels' from table_columns ("filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels')"), but evaluate still treats that source as table-scoped, so every future "table": "parcels" source fails as "is not a parcels migration column"; normalise the table name once in both places (const t = src.table === 'parcels' ? null : src.table) — the two sides must agree.
-DEFER severity=MED — scripts/steps/_schema/consumer-registry.json:6514 "key": "parcels.frontage_m" — the registry adds the two new parcels columns for src/lib/report-projection/read-stored.ts but no bylaw_resolution_lots rows, while the same change records in src-sql-ledger.json "bylaw_resolution_lots": [ "parcel_id", "resolved_at" ] for that consumer; add the two producer bylaw_resolution_lots rows so the registry matches the ledger.
-DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json contract_parcels_tracked_favourite "the phone binding lands in the next commit of task-484" — this same change already ships that binding (mobile/src/hooks/useTrackedLots.ts useHeart and the heart.* keys in mobile_parcel_detail.json), so the descriptor states a future commit for landed code; say it landed.
-DEFER severity=LOW — scripts/surfaces/_schema/report-page.json o5 "role": "item.value", "option": "o5", "ref": "size.value", "ne": "summary.not_evaluated" — the o5 to o8 summary tiles have no item.unit part while o4 has "role": "item.unit", "option": "o4", "ref": "size.unit", "ne": false, so a stored size (MF-107) would draw a bare number against the table's own D-J rule of a value plus a unit part; add the item.unit parts for o5 to o8.
-REJECT — mobile/src/hooks/useTrackedLots.ts "refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })" — looks like the both-null-or-both-set invariant was weakened, letting an option id sit with no size — the next refine ("l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite") restores it except for the one intended case, an option that has no stored size because it is the favourite.
-REJECT — mobile/src/hooks/useTrackedLots.ts "if (!parcelId) return null;" — reads as a conditional early return before hooks, a render-order hazard — useTrackedLotWrites, useRef, useState and useCallback ("const onHeart = useCallback((option: string) => {") are all invoked above it, so the hook order is stable across renders.
+DEFER severity=LOW — scripts/analysis/report-schema.mjs:164 "if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref))" — a migration_column source that names table "parcels" explicitly would be validated against table_columns, which loadInputs builds with the filter "s.table !== 'parcels'", so that entry is absent and every member fails RS-1 — in the evaluate branch, treat src.table === 'parcels' by falling back to pcols, or drop the '!== "parcels"' exclusion in table_columns.
+
+DEFER severity=LOW — mobile/src/hooks/useTrackedLots.ts: "if (!tracked) return list.isError && list.data === undefined ? { state: { favourite: null, busy: false, failed: null, unloaded: true }, onHeart } : null;" — the unloaded state is returned only when the lot is not tracked, so a tracked lot whose list read failed with nothing cached renders an ordinary unselected heart ("unloaded: false") even though its favourite is unknown — also return the unloaded state when list.isError && list.data === undefined regardless of tracked, so an unknown favourite never reads as "no favourite".
+
+NIT severity=NIT — scripts/surfaces/_schema/report-page.json: "why": "MB-107: the laneway suite increment is not built (RR-0654)" — the owner id is written MB-107 while the sibling o5 why uses MF-107 and the queue defines MF-107, so this names a task that does not exist — change it to the correct owner id (MF-107 or the actual laneway owner).
+
+REJECT — mobile/src/hooks/useTrackedLots.ts: ".refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' });" — replacing the old mutual-null refine "(l.optionId === null) === (l.maxBuild === null)" looks like the invariant was dropped — it is preserved: the first refine forbids optionId null with maxBuild set, and this second refine rejects optionId set with maxBuild null unless optionId === favourite, so the only new allowance is the intended favourite-with-no-size row.
 
 VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- (none blocking)
 
 ---
-⏱  168855ms (168.9s)
-📊 Tokens — total: 66961, input: 37560, output: 29401, reasoning: 28674
+⏱  112009ms (112.0s)
+📊 Tokens — total: 57416, input: 37702, output: 19714, reasoning: 19178

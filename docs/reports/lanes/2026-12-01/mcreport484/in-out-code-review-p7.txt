@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:502280778feca8610313eed3b95b52728a7b2298a86cae255824b42c5c7ad0fc part 1 of 1 chunk 7 of 8
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:f0474c3803dffee42e04f2b763b776dd7dc87b52de37f423f3ca9ef685ffb3b1 part 1 of 1 chunk 7 of 8
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/parcels/tracked.ts","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/surfaces/report/core.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/user-tracked-lots.db.test.ts","src/tests/parcel-routes.security.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/property/report-most-space.property.test.ts","src/tests/report-most-space.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts"]
 
 
@@ -1133,7 +1133,7 @@ index b219978a7df5de033ed71bb5c03e777860d7155e..0d71e427370dcb13a4fc944f5020c70b
      expect(o.pending).toBeNull();
    });
 diff --git a/src/tests/report-record.logic.test.ts b/src/tests/report-record.logic.test.ts
-index a6cca9c60159e6e21e359b745596534c4e04bc31..8b633dfe8a206d117b2fbbda5f0b2af43fc024ec 100644
+index a6cca9c60159e6e21e359b745596534c4e04bc31..bd3f1019ec73a69998eac9230f6eebc8ff5bb91e 100644
 --- a/src/tests/report-record.logic.test.ts
 +++ b/src/tests/report-record.logic.test.ts
 @@ -79,7 +79,7 @@ describe('P2 the pending record (pure)', () => {
@@ -1145,11 +1145,13 @@ index a6cca9c60159e6e21e359b745596534c4e04bc31..8b633dfe8a206d117b2fbbda5f0b2af4
      expect(p?.options[0]?.fields.map((f) => f.id)).toEqual(['gfa_pitched_m2', 'permitted']);
      expect(p?.options[0]).toMatchObject({ layer2_table_version: 'T1', layer2_evaluator_version: 'E1', settings_sha: 'S-CUR', ...CURRENT_SEED_SHAS, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null });
      expect(JSON.stringify(p)).not.toMatch(/trace|price|user_id|garden_suite_rear/);
-@@ -109,7 +109,7 @@ describe('P2 the pending record (pure)', () => {
+@@ -108,8 +108,8 @@ describe('P2 the pending record (pure)', () => {
+ });
  
  describe('P3 the stored set is the page table\'s own', () => {
-   it('the two drawn types and permitted plus the bound catalogue fields (eleven of them)', () => {
+-  it('the two drawn types and permitted plus the bound catalogue fields (eleven of them)', () => {
 -    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex']);
++  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eleven of them)', () => {
 +    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
      expect(RECORD_FIELDS).toContain('permitted');
      expect(RECORD_FIELDS.length).toBe(11);

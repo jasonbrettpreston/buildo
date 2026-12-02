@@ -1,19 +1,14 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:14:08.983Z file_sha256=fead7a3a0140470b924740357029074cd47863b440dc697d5b129a7e9df45902 prompt_sha256=40c8135bd92dd12fae59fde44234e0f138adc5d4c0ee9d2b38a0e1450bed6c3f
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.415Z file_sha256=3ca2858298c5ceb3642fe2195a196c48227845cfccd6b26b5461304ce547b0dc prompt_sha256=216939e99b93ffccb78316448b8c010de567c6e630015fd7910d1f694ec18591
 🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW, docs/specs/02-web-admin/126_maxbld_surface_standard.md added dated note: "RR-0652, operator, verbatim: \"Is it possible, we can apply the rear suite to the garden suite option when it is relevant or the laneway suite when it is relevent\" (:3336)" — the same ruling id RR-0652 at the same line :3336 is quoted differently in docs/reports/panels/MF-106.json "Operator, verbatim (RR-0652, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3336): \"the favorite button location ... top right corner\"", so one attribution is wrong — re-cite the rear-suite text to its true ruling id and line, and confirm the heart quote is RR-0652.
-
-DEFER severity=LOW, docs/specs/02-web-admin/126_maxbld_surface_standard.md added dated note: "the later rulings (the later operator ruling governs, :1120)" — this names :1120 while docs/reports/panels/MF-106.json cites the same principle as "on the form Spec 126 already uses at 126:1150 (\"the later operator ruling governs\")" — two different anchors for one phrase — settle on the one real line and use it in both records.
-
-DEFER severity=MED, docs/specs/01-pipeline/55_source_parcels.md: "src/lib/report-projection/read-stored.ts (table parcels: 9 columns)" — the diff raises the read by only 2 columns (7 to 9) while docs/reference/maxbld-report-v2-schema.md in the same change declares five new parcels-sourced fields ("parcels:address_number", "parcels:linear_name_full", "parcels:frontage_m", "parcels:depth_m", "parcels:zoning_zn_string"), so either the read undercounts or the fields are declared but not fetched (which would render blank, failing AC#1); cannot see read-stored.ts, confirm with the grounder — widen the parcels select to cover all five or correct the schema sources.
-
-DEFER severity=NIT, docs/reports/red-evidence/MF-106/footer-date-lock-red.txt: "src/tests/surfaces/report-footer-date.logic.test.ts(20,10): error TS2305: Module '\"@/lib/report-projection/format\"' has no exported member 'formatDataDate'." — the frozen evidence cites formatDataDate, but the round 1 fix moved the footer date to formatDateDmyFixed, so the artifact documents a symbol that does not exist in the shipped code — add a dated line noting the rename so a reader mapping lock to symbol is not misled.
+REJECT — docs/specs/01-pipeline/55_source_parcels.md:113 "src/lib/report-projection/read-stored.ts (table parcels: 9 columns)" — the count rising 7 to 9 (delta 2) looks inconsistent with the widening described as four columns (frontage_m, depth_m, address_number, linear_name_full) — it is correct because the line sits inside `<!-- /generated:target-files -->` and the note states `npm run target-files` rewrote it from the actual SELECT, so 9 is authoritative and the prose is a conceptual summary, not a strict add count.
+REJECT — docs/specs/00-architecture/00_system_map.md:97 "src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-footer-date.logic.test.ts" — the two new explicit paths look redundant beside the earlier `src/tests/surfaces/*.test.ts` glob in the same row — it is correct because every row in this table lists named lock files alongside the glob as the house pattern, and both new names end in `.test.ts` in the same directory, matching that pattern.
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL):
-- none blocking; the items above are documentation/citation consistency, no executable source in this chunk to fault on correctness, typing, error handling or dead code.
+
+No BUG/HIGH findings: the material under review is documentation only (generated system-map row, generated target-files count, and one prose dated note), with no executable code, types, error handling, or dead code to judge; the two changes that could look inconsistent are output of the repo's own generators and are correct-by-construction per the pasted notes.
 
 ---
-⏱  144224ms (144.2s)
-📊 Tokens — total: 37750, input: 22320, output: 15430, reasoning: 14765
+⏱  46103ms (46.1s)
+📊 Tokens — total: 23550, input: 15870, output: 7680, reasoning: 7338

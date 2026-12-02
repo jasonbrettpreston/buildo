@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b4dc5863f2293b2cfb100f84b3f717c6e201143d6e0e91889495d9cb9b475d8e part 1 of 1 chunk 1 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:42e1194308b713c6585d49c751f2332aa4f409a55652f4c8e901b55f6c89d4ad part 1 of 1 chunk 1 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-106.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-106/footer-date-lock-red.txt","docs/reports/red-evidence/MF-106/heart-row-lock-red.txt"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -86,94 +86,381 @@ index ec05b73ef3a9293a26212d9adbeec00d9e2b1794..2229f9828a50ac13e80ff67eb29bde0c
  ## Later: convert-on-touch
  
  **MF-87 Free-text admin setting card: the Stripe price ids and portal id the admin panel cannot save — LATER** (E)
-diff --git a/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md b/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md
-index 14eb6314c94103aafe20d5ce8d1d03ec9377d2a9..4560d1882c61b44a7a1b145e129520c981970390 100644
---- a/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md	
-+++ b/backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md	
-@@ -7,7 +7,7 @@ status: RUNNING
- assignee:
-   - '@lane-mcreport484'
- created_date: '2026-12-01T14:40:00Z'
--updated_date: '2026-12-01T16:50:00Z'
-+updated_date: '2026-12-02T00:39:00Z'
- labels:
-   - McFrontend
- milestone: m-3
-@@ -48,7 +48,7 @@ ordinal: 178210
- What it brings: the shared report page in Daylight B with every shell value read from its stored field: address, lot facts, the summary's Max build per option (Options 1 to 4 stored today; Option 5 shows one total, house plus garden suite, RR-0655; Options 6, 7, 8 show not yet available), the option card frame, the footer data date, option titles and position label, the confidence word, the ads slot, and the favourite heart on the option, top right corner, not on the main image (RR-0652). Costs show not yet available until the cost run (RR-0656 item 2). Joins: task-75, task-76, task-127, task-128, task-129, task-455, task-216; task-74 is built. New here, no task today: the heart's write path (MF-55 is a queue row only), the not-yet-available display rule, the field-table check.
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index b1f0a47e46c62cf8b35f0c6f361667f5ee7e201e..175cd83d470a8685a9b8b94c3f788580ccb01803 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -142,11 +142,11 @@
+     },
+     {
+       "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
+-      "sha256": "407bb7f9b7b6dff5"
++      "sha256": "93259f5e5ce33dd6"
+     },
+     {
+       "path": "mobile/src/lib/trackedLots.ts",
+-      "sha256": "a9a4f4f0de9ec0b5"
++      "sha256": "cc3abad89e06ba5d"
+     },
+     {
+       "path": "scripts/lib/build-norms.js",
+@@ -194,7 +194,7 @@
+     },
+     {
+       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
+-      "sha256": "bd29f9937bc2b135"
++      "sha256": "60668a28a0677f7c"
+     }
+   ],
+   "logic_variables": [],
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index f1d8be4289c770406b48f3e1c875a15d562e864f..a676d451029d8c989780648e3fe441eb2f03bd30 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -94,8 +94,8 @@ none
+ - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
+ - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
+ - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
+-- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `407bb7f9b7b6dff5`
+-- `mobile/src/lib/trackedLots.ts` sha256 `a9a4f4f0de9ec0b5`
++- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `93259f5e5ce33dd6`
++- `mobile/src/lib/trackedLots.ts` sha256 `cc3abad89e06ba5d`
+ - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
+ - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
+ - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
+@@ -107,4 +107,4 @@ none
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+ - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `bd29f9937bc2b135`
++- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 2fa995c21468c1512a4e8e7dbf219400209d1bf5..9bfc1dbfdf0ed4dacd64acade6b30ab91209119f 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -8,14 +8,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
  
- Approach ruled by the operator (RR-0653, RR-0656, verbatim: "Build the shell of the report and then move along option to option to make it operational"; "I like this approach - take on the shell and then we move through by option"). One larger card (RR-0544); the existing tasks named below JOIN this card and their text that contradicts later rulings is corrected as they join. The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why (RR-0646: "the report should be a schema and match to the existing database fields"). A value with no stored field shows not yet available, never a sample number. The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 at ~/Buildo-scratch/lanes-20261201/BL-REPORTFILL/B-filled.html, FILL-REPORT.md). Draft card list and field tables (read-only drafter, not re-checked): ~/Buildo-scratch/lanes-20261201/REPORT-CARDS/CARD-LIST-draft1.md; research: RESEARCH-engine-fields.md and RESEARCH-neighbours-coa.md in the same folder. Rulings file: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md.
--Files: backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json, docs/reports/panels/MF-106.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/_schema/report-v2-seed/schema-v2-proposal.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/display-rules.ts, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/converted-surfaces.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/report-page-capture.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, tests/e2e/scenarios.json, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-generator.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedLots.test.ts, scripts/surfaces/_schema/binding-sources.json, src/tests/surfaces/report-footer-date.logic.test.ts, src/tests/property/report-most-space.property.test.ts, src/tests/surfaces/report-honest-k2.logic.test.ts, src/tests/surfaces/report-honest.logic.test.ts, src/tests/surfaces/report-golden-parity.logic.test.ts, scripts/surfaces/report-checks.mjs, src/tests/fixtures/surfaces/report/, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/src/components/surfaces/TrackedBinding.tsx, scripts/steps/_schema/consumer-registry.json, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/factories.ts, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/parcel-routes.security.test.ts, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md
-+Files: backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json, docs/reports/panels/MF-106.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/_schema/report-v2-seed/schema-v2-proposal.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/display-rules.ts, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/converted-surfaces.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/report-page-capture.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, tests/e2e/scenarios.json, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-generator.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedLots.test.ts, scripts/surfaces/_schema/binding-sources.json, src/tests/surfaces/report-footer-date.logic.test.ts, src/tests/property/report-most-space.property.test.ts, src/tests/surfaces/report-honest-k2.logic.test.ts, src/tests/surfaces/report-honest.logic.test.ts, src/tests/surfaces/report-golden-parity.logic.test.ts, scripts/surfaces/report-checks.mjs, src/tests/fixtures/surfaces/report/, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/src/components/surfaces/TrackedBinding.tsx, scripts/steps/_schema/consumer-registry.json, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/factories.ts, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/parcel-routes.security.test.ts, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, src/lib/surfaces/report/core.ts, docs/specs/01-pipeline/55_source_parcels.md, src/tests/surfaces/engine-inputs-bind.logic.test.ts, src/tests/surfaces/report-honest-k2b.logic.test.ts, src/components/surfaces/web/sampleScene.ts, mobile/__tests__/fixtures/tracked.situations.json, mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json, src/tests/fixtures/surfaces/mobile_tracked_lots/, docs/specs/00-architecture/00_system_map.md, docs/reports/red-evidence/MF-106/heart-row-lock-red.txt, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/semiQuestionPage.behaviour.test.tsx, mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx, scripts/analysis/report-schema.mjs, docs/reports/policy/policy-ledger.json, docs/reports/red-evidence/MF-106/footer-date-lock-red.txt, src/tests/surfaces/site-footer.ui.test.tsx
- <!-- SECTION:DESCRIPTION:END -->
+ ## Totals
  
- ## Acceptance Criteria
-@@ -614,5 +614,67 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; o
+-199 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
++205 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
  
- 2026-12-01 taken on the board at lane launch (lane mcreport484, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport484, branch wf2/mcreport484), RR-0240
+ | Source | Fields |
+ |---|---|
+ | `ad_slot` | 4 |
++| `bylaw_resolution_lots` | 1 |
+ | `catalogue` | 128 |
+ | `content` | 35 |
+-| `parcels` | 30 |
++| `parcels` | 35 |
+ | `user_input` | 2 |
  
-+Commit 0 (2026-12-01, lane mcreport484, session 1; plan fold 3): the MF-106 row (this card, RUNNING) and the MF-107 row (the Option 5 total, total_with_suite_sqm, LATER; RR-0655 item 4) land in .cursor/MCFRONTEND-QUEUE.md with the Next free id line at MF-108 by dated note (MF-105 held by task-476, ~/Buildo-scratch/ids/MF-105); ids claimed in ~/Buildo-scratch/ids/MF-106, MF-107 and round-222 (round 220 is task-480, round 221 task-476). Prereg scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json (round 222, no by-law moves; rules FE-05, FE-06, FE-18, FE-31, FE-34, FE-41) and panel record docs/reports/panels/MF-106.json. Dated notes, prior text kept: MF-55 (the heart moves here; corrections RR-0652, migration 335, MF-51 built, RR-0661 Q1), MF-57 (soon section retired; RR-0604 :3106, RR-0605 item 7 :3110), MF-61 (D1 position only; houseplex key stays with MF-61, fold 7), MF-83 (expired status line replaced, prior kept; summary, top bar and header move here), MF-85 (About this lot rows join; laneway gives way to RR-0654 and RR-0661 Q3). Queue tasks before 0, added 2 (MF-106, MF-107), removed-candidate 0. The launch context docs/reports/reviews/task-484/context-r2.md is committed with it.
+ ## Gates
+@@ -60,6 +61,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | Label | Path | Type | Unit | Status | Render | Source | Note |
+ |---|---|---|---|---|---|---|---|
+ | Municipal parcel id | `parcel.parcelId` | text |  | live | rendered | `parcels:parcel_id` | S-001 whitelist |
++| Street number | `parcel.address.address_number` | text |  | live | rendered | `parcels:address_number` | MF-106: the report address, number and street drawn as two parts; the city is content |
++| Street name | `parcel.address.linear_name_full` | text |  | live | rendered | `parcels:linear_name_full` | MF-106: the report address, number and street drawn as two parts; the city is content |
++| Data as of | `parcel.bylaw_results.resolved_at` | text |  | live | rendered | `bylaw_resolution_lots:resolved_at` | MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value |
+ 
+ ## Headline (one per lot) (`headline`)
+ 
+@@ -79,6 +83,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | Heritage designated | `parcel.lot.is_heritage_designated` | boolean |  | live | rendered | `parcels:is_heritage_designated` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
+ | In a ravine protection area | `parcel.lot.is_in_ravine_protection_area` | boolean |  | live | rendered | `parcels:is_in_ravine_protection_area` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
+ | Corner lot | `parcel.lot.is_corner_lot` | boolean |  | live | rendered | `parcels:is_corner_lot` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
++| Frontage | `parcel.lot.frontage_m` | number | m | live | rendered | `parcels:frontage_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
++| Depth | `parcel.lot.depth_m` | number | m | live | rendered | `parcels:depth_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
++| Zone | `parcel.lot.zone_label` | text |  | live | rendered | `parcels:zoning_zn_string` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+ 
+ ## Max build card (one per new-build scenario) (`card`)
+ 
+diff --git a/docs/reference/maxbld-report-v2.sample.json b/docs/reference/maxbld-report-v2.sample.json
+index 1292fce29665d7beb682d8d275013e34f228a610..13a9ee31e210fb134193b8a6c4db39702b91aaab 100644
+--- a/docs/reference/maxbld-report-v2.sample.json
++++ b/docs/reference/maxbld-report-v2.sample.json
+@@ -8,6 +8,10 @@
+       "payload": {
+         "offers": [],
+         "parcel": {
++          "address": {
++            "address_number": null,
++            "linear_name_full": null
++          },
+           "areas": {
+             "coa_fsi": null,
+             "lot_size_sqm": 329,
+@@ -16,6 +20,9 @@
+             "max_buildable_gfa_sqm": 197.5,
+             "opt_aor_gfa_sqm": null
+           },
++          "bylaw_results": {
++            "resolved_at": null
++          },
+           "costMenu": {
+             "menu": {
+               "addition": {
+@@ -60,9 +67,12 @@
+             }
+           },
+           "lot": {
++            "depth_m": null,
++            "frontage_m": 9.48,
+             "is_corner_lot": null,
+             "is_heritage_designated": null,
+-            "is_in_ravine_protection_area": null
++            "is_in_ravine_protection_area": null,
++            "zone_label": "RM (f18.0; a665; u4)"
+           },
+           "neighbourhood": {
+             "compStats": {
+diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md
+index 93db3e51c9f874bf7ae2a0692623a20c2f93527d..9a8b6888275229f45408c5b4ab6386e148ad6af9 100644
+--- a/docs/reports/generated/rule-lists-by-kind.md
++++ b/docs/reports/generated/rule-lists-by-kind.md
+@@ -2,90 +2,90 @@
+ 
+ # What each kind of work receives: the compliance review documents
+ 
+-Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Characters are the text of the list as the review receives it; parts are the lens-input files for one list at a material of 30,000 characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing or shrunken document shows here as a changed row.
++Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Parts are the lens-input files for one list at a material of 30,000 characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row.
+ 
+ ## pipeline step
+ 
+ Example Files line: `scripts/steps/_schema/converted.json, scripts/load-permits.js`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+-| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 5,377 | 1 |
+-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 126,749 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
++| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 1 |
++| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## McFrontend web
+ 
+ Example Files line: `src/components/report/, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
+-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 162,455 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 1 |
++| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## phone
+ 
+ Example Files line: `mobile/src/app/`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 16,027 | 1 |
+-| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 13,137 | 1 |
+-| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 93,995 | 2 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 31,942 | 1 |
+-| eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
+-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 9 lists | | 231,908 | 10 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 1 |
++| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 1 |
++| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 2 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 1 |
++| eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 1 |
++| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 9 lists | | 10 |
+ 
+ ## storage
+ 
+ Example Files line: `src/lib/parcels/report-compute.ts`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 5,377 | 1 |
+-| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+-| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 126,749 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| eng-back | docs/specs/00_engineering_standards.md | 3. Database Management & Scaling; 9. Pipeline & Script Safety | 1 |
++| eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 1 |
++| step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## tooling
+ 
+ Example Files line: `scripts/analysis/rule-lists.mjs, scripts/hooks/check-lane-close.mjs`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| agents-s5-1to3 | docs/specs/00-architecture/08_agents.md | 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication | 14,705 | 1 |
+-| agents-s7-s11 | docs/specs/00-architecture/08_agents.md | 7. Rules & economics; 11. Grounded Verification Protocol | 48,700 | 1 |
+-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 146,139 | 6 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| agents-s5-1to3 | docs/specs/00-architecture/08_agents.md | 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication | 1 |
++| agents-s7-s11 | docs/specs/00-architecture/08_agents.md | 7. Rules & economics; 11. Grounded Verification Protocol | 1 |
++| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 6 lists | | 6 |
+ 
+ ## spec-only
+ 
+ Example Files line: `docs/specs/00-architecture/08_agents.md`; type build; milestone group [S].
+ 
+-| list | document | selection | characters | parts |
+-| --- | --- | --- | ---: | ---: |
+-| eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+-| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+-| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 4 lists | | 82,734 | 4 |
++| list | document | selection | parts |
++| --- | --- | --- | ---: |
++| eng-all | docs/specs/00_engineering_standards.md | whole file | 1 |
++| plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 1 |
++| inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 1 |
++| ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 1 |
++| total | 4 lists | | 4 |
+ 
+diff --git a/docs/reports/panels/MF-106.json b/docs/reports/panels/MF-106.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..546342485b92edd0b7f21429701651c36c8ef209
+--- /dev/null
++++ b/docs/reports/panels/MF-106.json
+@@ -0,0 +1,40 @@
++{
++  "task": "MF-106",
++  "item": "task-484 (McReport card 1): the report shell in Daylight B with every shell value read from its stored field or showing Not yet available: the header and address, the summary for Options 1 to 8 (Options 1 to 4 stored today; Option 5 total owned by MF-107; Options 6 to 8 not yet available), About this lot (lot size, frontage x depth to two decimals, zone, heritage, ravine, corner; laneway not yet available), the option card frame o1 to o8 (fixed position label, title, confidence word, Most space tag decided at read time, cost not yet available), the footer data date (bylaw_resolution_lots.resolved_at, a new binding source held for its sign-off), the ads slot D1, and the favourite heart on the option, top right, written to user_tracked_lots.favourite_scenario_key through a PATCH on the tracked route, following the Track-this-lot pattern (RR-0662).",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-01",
++  "head": "prereg 1 (round 222); commits 0 (queue rows and records), 1 (rulings and dated notes), 2 (declaration), 3 (page table and projection), 4 (heart write path), 5 (bindings), 6 (McTest row); commits 3 to 5 after task-480 folds (plan fold 4)",
++  "cards": [
++    "Operator, verbatim (RR-0653, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3340): \"Build the shell of the report and then move along option to option to make it operational\".",
++    "Operator, verbatim (RR-0656, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3352): \"I like this approach - take on the shell and then we move through by option\".",
++    "Operator, verbatim (RR-0652, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3336): \"the favorite button location - It should be located on the option not on the mian image - top right corner\".",
++    "Operator, verbatim (RR-0646, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3300): \"the report should be a schema and match to the existing database fields\".",
++    "Operator, verbatim (RR-0661, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376): \"A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock\".",
++    "Operator, verbatim (RR-0662, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3384): \"1. reco approved\" (the heart follows the Track-this-lot pattern: waits for the server, busy state, cache updated on 200, no offline queue)."
++  ],
++  "plan": "PLAN-484-v1 on the task-484 card (Implementation Plan), reviewed by the repo review tool (plan lens set and the integration, reality-check and regression seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-484/GROUNDER-PLAN.md and TRIAGE-PLAN.md; the Operator ruling RR-0662 block and the Round 1 folds win over the older plan text. Tests first: plan section 5 governs. The defaults of the operator questions after round 1 are defaults stated to the operator, not rulings.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-01/mcreport484/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [
++    "commits 3 to 5 land after task-480 (lane mcapp480) folds to wf2/board (plan fold 4): it changes ReportBinding.tsx, reportPage.ts, SurfaceRenderer.tsx, the census, the registry and the report goldens",
++    "CLOSED 2026-12-01 (RR-0664, operator, verbatim: \"1. Go 2. why is this protected? What are you talking about. approved\"; the sign-off): the binding-sources.json row (footer date source, FE-64) is a protected edit held for the MB-67 owner sign-off (operator question 11 after round 1, default); the footer date shows Not yet available until it lands"
++  ],
++  "followups": [
++    "MF-107: the Option 5 total (house plus garden suite, RR-0655) as the split output total_with_suite_sqm; until it is stored the summary shows Not yet available",
++    "favourite-first ordering on reopening a saved lot (RR-0661 Q1: not on this card)",
++    "the units switch, wide-web rail and options sheet (RR-0661 Q6: not on this card)",
++    "task-128 extra About-this-lot rows: stay ruled, not drawn on this card (operator question 1 after round 1, default)"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-01/mcreport484/",
++  "notes": [
++    "Spec 126 section 0b item 1 (126:72, queue row first) is met by this commit: the MF-106 row lands before any build commit. The report sub-note items 1 and 2 (126:1166-1167: one card per scenario; the rear suite an add-on inside the other cards, never its own card) are superseded by RR-0653 to RR-0655 (Option 5 is its own card), on the form Spec 126 already uses at 126:1150 (\"the later operator ruling governs\"); the dated note lands in commit 1.",
++    "Dated note 2026-12-01 (task-484, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; register row FE-64): the panel record of the new binding source. binding-sources.json gains the kind bylaw_resolution_lots (resolver migration_column with table bylaw_resolution_lots; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs); the declaration binds parcel.bylaw_results.resolved_at to bylaw_resolution_lots:resolved_at; the footer G2 part is that value (rule data_date) filled into the page text footer.data_as_of \"Data as of {date}\" by the producer; the stored read takes it inside the one static parcels statement; lock src/tests/surfaces/report-footer-date.logic.test.ts, red evidence docs/reports/red-evidence/MF-106/footer-date-lock-red.txt; policy-ledger row chk3-binding-source (MD:2026-12-01:3400)."
++  ]
++}
+diff --git a/docs/reports/policy/policy-ledger.json b/docs/reports/policy/policy-ledger.json
+index 1f8d4c480e916f4574ce48ca25e658f0636c4fbb..a9a167a45aac632d219fd799450bb759930348be 100644
+--- a/docs/reports/policy/policy-ledger.json
++++ b/docs/reports/policy/policy-ledger.json
+@@ -36,6 +36,12 @@
+       "item": "mobile/src/components/surfaces/TrackedBinding.tsx",
+       "ruling": "MD:2026-11-26:2760",
+       "quote": "Q0 A Q1 A Q2 A"
++    },
++    {
++      "rule": "chk3-binding-source",
++      "item": "binding-sources.json",
++      "ruling": "MD:2026-12-01:3400",
++      "quote": "1. Go 2. why is this protected? What are you talking about. approved"
+     }
+   ]
+ }
+diff --git a/docs/reports/red-evidence/MF-106/footer-date-lock-red.txt b/docs/reports/red-evidence/MF-106/footer-date-lock-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..271eb680b756dc7420d2b993aac186acedc773b0
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-106/footer-date-lock-red.txt
+@@ -0,0 +1,8 @@
++# MF-106 (task-484, the footer date commit): red evidence for the footer data date row lock
++# A refused commit attempt with only the lock file and the task file staged (lane mcreport484, session 8, 2026-12-01; message: test(126_maxbld_surface_standard): the footer data date lock, red first (task-484 footer date commit)).
++# The pre-commit typecheck refused it: format.ts has no formatDataDate yet (the lock src/tests/surfaces/report-footer-date.logic.test.ts). Excerpt of the hook output:
 +
- 2026-12-01 Files line gains two paths. docs/specs/03-mobile/90_mobile_engineering_protocol.md: operator ruling RR-0662 item 1 (the heart follows the Track-this-lot pattern as a dated exception to Spec 90 sections 7 and 14; the note is written there in commit 1). docs/reports/generated/rule-lists-by-kind.md: orchestrator decision on basis RR-0570; the page is regenerated when Spec 136 section 2 or Spec 99 gain a row or a note (the same refusal task-480 met). Order: commits 1 and 2 edit files task-480 also changes (Specs 126, 135, 136, 100, 99; the census file and the 127 registry pages), so the lane resumes after task-480's fold is on the board and merges the board first.
++> buildo@0.1.0 typecheck
++> tsc --noEmit
 +
-+Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-484 · Backlog; operator, verbatim: "why is this protected? What are you talking about. approved")
++src/tests/surfaces/report-footer-date.logic.test.ts(20,10): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'formatDataDate'.
+diff --git a/docs/reports/red-evidence/MF-106/heart-row-lock-red.txt b/docs/reports/red-evidence/MF-106/heart-row-lock-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0888123cd8e8bc18a1977833504d2fd8269c9ca
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-106/heart-row-lock-red.txt
+@@ -0,0 +1,14 @@
++# MF-106 (task-484 commit 5): red evidence for the favourite heart row lock
++# A refused commit attempt with only the five test files and the task file staged (lane mcreport484, session 7, 2026-12-01; message: test(126_maxbld_surface_standard): the report heart bindings and the heart row lock (task-484 commit 5, red)).
++# The pre-commit typecheck refused it: ReportPage has no heart prop yet (the lock src/tests/surfaces/report-favourite.logic.test.ts and src/tests/surfaces/report-page.ui.test.tsx). Excerpt of the hook output:
 +
-+Commit 1 (2026-12-01, lane mcreport484, session 3; plan section 4 commit 1 with folds 1, 9, 10, 14, 15, 16): Spec 135 row FE-63 (the favourite heart, OWED, lock src/tests/surfaces/report-favourite.logic.test.ts, lands with commit 5; id claimed in ~/Buildo-scratch/ids/FE-63) and dated notes on FE-06, FE-34, FE-39, FE-41 and FE-44 (Not yet available, eight options, Most space flags, soon retired, two-decimal lengths); Next free id FE-64 (FE-64 claimed for the footer date source row, its own commit with binding-sources.json, fold 2). Dated notes, prior text kept: Spec 126 report sub-note (items 1 and 2 superseded; RR-0613, RR-0614, RR-0652, RR-0653, RR-0654, RR-0661), Spec 100 section 3.2 (five whitelist paths, the tracked PATCH and favourite), Spec 99 parcel-tracked row (favourite; cache write on 200), Spec 90 sections 7 and 14 (RR-0662 exception for the heart). MF-106 FE rows line and status line. Regenerated: Spec 136, surface-rule-map.json, rule-lists-by-kind.md.
++> buildo@0.1.0 typecheck
++> tsc --noEmit
 +
-+Dated note 2026-12-01 (M-246, prior text kept; lane mcreport484, session 4; RR-0672, operator, verbatim: "2. yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, block RR-0672)): commit 1 is re-shaped. The note above describes the session 3 staging, which the McBylaws gate arm C refused. Commit 1 now carries only the dated notes on rows that already exist (Spec 135 FE-06, FE-34, FE-39, FE-41, FE-44; Spec 126, 100, 99, 90; the MF-106 lines) and the regenerated pages; the Next free id line does not move. The heart row (FE-63) lands in commit 5 with its lock src/tests/surfaces/report-favourite.logic.test.ts and a red-evidence file under docs/reports/red-evidence/; the footer date source row (FE-64) lands in the commit after commit 5 with its lock src/tests/surfaces/report-footer-date.logic.test.ts, the binding-sources.json row, the policy-ledger row and a red-evidence file. FE-64 follows FE-63 because the Spec 136 generator refuses a gap in the FE numbering (scripts/surfaces/generate-surface-handbook.mjs:133).
-+
-+Dated note 2026-12-01 (lane mcreport484, session 4; RR-0672): gate dry run of the id-citing shapes (the gate's own citeForCommit, both the parent and the own-tree reads as gate.mjs --commit-msg does, on throwaway commit objects; script and output kept in the lane folder s4/dry/). Results: (A) prereg-MF-106-1 in the parent, the heart row with its lock and a red-evidence file in the same commit, message naming the id: "FAIL:C:cite-not-in-rules:FE-63" (row OWED or RULED alike; cite-arms.mjs:163-168 checks rules[] after the lock exception). (B) a prereg-MF-106-2.json adding the id to rules[] in the parent, the row landing with its lock: "FAIL:C:not-ruled:FE-63", with or without the id in the message (the parent read has no row for it, cite-arms.mjs:160-162). (C) row and prereg-2 both in the parent: every frontend commit before the lock lands fails "FAIL:C:not-ruled:FE-63"; only the lock commit itself passes, and that shape lands the row before its lock, against RR-0672. (D) the fallback, prereg-1 in the parent, row with lock and red evidence, message without the id: PASS. So the heart row commit and the footer date row commit use the fallback: the message describes the row in words without its id; no prereg-MF-106-2.json is added. Commit 1 landed as 795bc0810 (gate OK).
-+
-+Commit 3 (2026-12-01, lane mcreport484, session 5; plan section 4 commit 3 with folds 11, 12, 14, 15, 17, 19): red first. New tests src/tests/surfaces/report-shell-fields.logic.test.ts (the field-table check, RR-0646), src/tests/report-most-space.logic.test.ts and src/tests/property/report-most-space.property.test.ts (task-129, RR-0661 Q5); src/tests/surfaces/report-page.logic.test.ts pins move to eight options, the retired Coming soon list and the third pending text Not yet available (fold 14). Red output: lane folder s5/c3-red.out.
-+
-+2026-12-01 Files line gains src/lib/surfaces/report/core.ts (orchestrator decision on basis RR-0570, lane mcreport484 session 5): commit 3 found that buildPage placed every unanchored section again after an option section with no scenario (Options 5 to 8 carry none), because the scenario-ad match compared two undefined values; a one-line guard (t.scenario !== undefined) closes it.
-+
-+2026-12-01 Files line gains docs/specs/01-pipeline/55_source_parcels.md (orchestrator decision on basis RR-0570, lane mcreport484 session 5): its generated target-files block lists the readers of parcels, and commit 3 widens the report read (frontage_m, depth_m, address_number, linear_name_full); the pre-commit drift check named it STALE and its own generator (npm run target-files) rewrote it.
-+
-+2026-12-01 Files line gains three paths (orchestrator decision on basis RR-0570, lane mcreport484 session 5): src/tests/surfaces/engine-inputs-bind.logic.test.ts (its reviewed allow-list of parcels columns the page reads gains the five shell columns), src/tests/surfaces/report-honest-k2b.logic.test.ts (its closed text-rule list gains text), src/components/surfaces/web/sampleScene.ts (the landing cover reads the address from all its parts). Each was found by the commit 3 pre-commit run.
-+
-+Commit 4 (2026-12-01, lane mcreport484, session 6; plan section 4 commit 4 with folds 8 and 9): red first. src/tests/parcels-tracked.infra.test.ts gains H (the PATCH { parcel_id, favourite }: 401, 403, 429, 400, 404, 200 set and clear with the ok() body { parcel_id, favourite }, same-value 200, 500 with no raw text, never metered, the closed list equals the page's option sections), L (the favourite on the row: drawn favourite first, Option 5 name with no size, a hidden favourite falls back to the largest, a key that is no page option is null, Option 4 largest), P (a pre-widening record is never served) and the names lock for o1 to o8 plus tracked.favourite; src/tests/parcel-routes.security.test.ts adds the PATCH to the route list; src/tests/db/user-tracked-lots.db.test.ts (f) setFavourite. Red output: lane folder s6/c4-red.out.
-+
-+Commit 4 landed (session 6): tracked.ts setFavourite (one UPDATE ... RETURNING keyed by the session uid and the lot; no row = not_found), FAVOURITE_OPTIONS (every option section of the page table, project.ts pageOptionIds), the favourite pick of fold 8 and favourite per listed lot; route.ts PATCH (auth, parcel-tool gate, rate limit, strict TrackedFavouriteBodySchema, the closed list, 404, ok() body { parcel_id, favourite }, never meters); types.ts TrackedFavouriteBodySchema and TrackedFavouriteResponseSchema, TrackedLotSchema gains optional favourite (an option with no size is the favourite only). New contract_parcels_tracked_favourite.descriptor.json (C-074); contract_parcels_tracked.descriptor.json dated notes and favourite on the whitelist; census contracts.json rows equal the descriptors. mobile_tracked_lots.content.json: option names o5 to o8 (o8 reads Houseplex, the page title of commit 3, not the Q3 default Houseplex (6 Units): no number in a name until its card) and tracked.favourite Your favourite: {v}; generated file re-emitted. Regenerated: 127 registry and review queue, src-sql-ledger.json. Pin moved: surface-conformance descriptors 181 -> 182. Interpretation for the grounder: fold 9 'that list is checked against the page options currently shown' is built as a test that the closed list equals the page table's option sections; a favourite on an option the lot's lineage hides falls back at read time (fold 8).
-+
-+Files line (2026-12-01, session 6, basis RR-0570 and plan fold 8 'the generated file and trackedScreens.golden.test.ts follow'): the Tracked Lots situations fixture and its props goldens (the web copies and the generated phone copy) join, because the five new content keys must each be used by a golden (SV-SBIND) and the content change moves every golden's fingerprint.
-+
-+Commit 4, the Tracked Lots phone part of fold 8 (session 6): the content keys must each be used by a golden (SV-SBIND), so the Tracked Lots row binding lands here, not in commit 5: TrackedBinding.tsx draws Your favourite: <name> when the server's pick is the favourite (also with no size, Max build Not yet evaluated); trackedLots.ts type and the strict phone list schema (useTrackedLots.ts) gain optional favourite; the edge_rows situation adds Option 4 as the largest and favourite rows on Options 2 and 5 to 8; the eight Tracked Lots goldens re-made from trackedProps (scratch s6/tprops.ts) and the phone copy re-emitted. Tests: useTrackedLots.test.ts (favourite cases), trackedScreens.golden.test.ts (the new rows). Pins moved (surface-conformance, fold 6): S-sbind strings 668 -> 674 (o4 from commit 3 plus five); ReportPage.tsx C-2b 92 -> 91 and C-8 171 -> 175 (re-measured after commit 3; FOR THE GROUNDER: C-8 is a shrink-only pin raised by four, under fold 6's re-measure, not ruled by the lane).
-+
-+Commit 5 (2026-12-01, lane mcreport484, session 7; plan section 4 commit 5 with fold 10): red first. New src/tests/surfaces/report-favourite.logic.test.ts (the heart row lock: the shared page, its schema and the stored read carry no user key; web draws no heart without the host prop and one per option frame with it, outside the picture, named from the phone page texts; the phone binding draws a heart only from the host argument, its press the closed heart action with the option id; the phone press is the Track pattern); src/tests/surfaces/report-page.ui.test.tsx (the web heart); mobile/__tests__/reportPage.behaviour.test.tsx T9 (the heart on the host and useHeart: one press at a time, busy, cache written on 200 then the logged invalidate, a failure keeps the prior state and the next press sends), mobile/__tests__/useTrackedLots.test.ts (writeFavourite, withFavourite), mobile/__tests__/surfaceRenderer.smoke.test.tsx (the heart action and the Heart icon). Red output: lane folder s7/c5-red.out.
-+
-+2026-12-01 Files line gains two paths (lane mcreport484 session 7; basis RR-0672, the heart row lands with its lock and a red-evidence file in the same commit, and RR-0570): docs/specs/00-architecture/00_system_map.md (its generated Spec 135 row lists the new lock src/tests/surfaces/report-favourite.logic.test.ts; npm run system-map rewrote it) and docs/reports/red-evidence/MF-106/heart-row-lock-red.txt (the red evidence of the heart row lock).
-+
-+2026-12-01 Files line gains four phone tests (lane mcreport484 session 7; basis RR-0570, found by the station run on 884ce675b, run 884ce675b-20261201-161957 mobile-tests.log): mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/semiQuestionPage.behaviour.test.tsx and mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx mock the tracked-lots hook module, which now also exports useHeart (the report route calls it); each mock gains useHeart returning null (no heart in those tests; the heart is tested in reportPage.behaviour T9).
-+
-+Commit 5 landed (2026-12-01, session 7): 884ce675b. The heart (fold 10): ReportBinding.tsx draws one heart Button per option frame in a row above the picture from the host's heart state (reportProps third argument; none without it), selected on the favourite, busy and disabled while a press runs, named heart.mark / heart.marked with the option's label part, the closed heart action with the option id; heart.failed on the frame of a failed press, heart.unloaded where the heart would be when the Tracked Lots read failed. SurfaceRenderer.tsx: action heart and icon Heart. ReportPageHost.tsx plumbs it. useTrackedLots.ts: writeFavourite (PATCH), useTrackedLotWrites.favourite (withFavourite on 200, then the logged refetch), useHeart (one press at a time, ref cleared in finally, busy, haptics, failure keeps the prior state, a press on the favourite clears it). [parcelId].tsx passes it. Web ReportPage.tsx: the same heart from an optional prop (a form posting favourite); no prop draws nothing. Spec 135 gains the heart row (ruled, its lock src/tests/surfaces/report-favourite.logic.test.ts and red evidence docs/reports/red-evidence/MF-106/heart-row-lock-red.txt in the same commit; message names no row id, RR-0672) and the Next free id moves to FE-64 by dated note; regenerated Spec 136, surface-rule-map.json, rule-lists-by-kind.md, the system map, the phone content slice, the report field inventory. Pins (surface-conformance, fold 6): ReportPage.tsx C-2b 91 -> 94, C-8 175 -> 181 (the web heart's form, input, button, svg and path). Station on 884ce675b: mobile-tests failed (7 suites, 66 tests): the four route tests' tracked-lots mocks lacked useHeart; SCREEN_CONTENT_KEYS lacked the heart keys; and two failures latent since earlier commits (reportScreens.golden T2 RED planted the o1 title, a page text since commit 3; trackedScreens.golden T5 forbade Your favourite, drawn since commit 4). Fixed in the next commit.
-+
-+2026-12-01 (session 7): station on e549652e2 (run e549652e2-20261201-162254): 1 phone test failed, the re-planted T2 RED in reportScreens.golden expected its two lines in the wrong order (the size tile comes before the cost tile in the tree); fixed in the next commit (test only).
-+
-+Station fix 3 (2026-12-01, lane mcreport484, session 8; the orchestrator lifted the two-round limit for the four web failures of the station run on 72ec9fa89, fail file 72ec9fa89d397f2513caa9ff8c47101c41b1f706.fail): (a) a why comment on each of the two new non-null assertions in mobile/src/components/surfaces/ReportBinding.tsx groupRows (commit 3), so the file is back at its ceiling of 5 undocumented (the ceiling is not raised; engineering standards 2.3); (b) src/tests/surfaces/report-honest-k2.logic.test.ts loops only the option sections that hold a size.panel part (plan fold 19; Options 4 to 8 are frames with no panel) and asserts o1 to o3 are among them; (c) src/tests/surfaces/surface-validate.logic.test.ts S-sbind pin 668 -> 674 strings with a dated comment (the commit 4 Tracked Lots strings), measured with surface-validate --check on the tree.
-+
-+Footer date commit (2026-12-01, lane mcreport484, session 8; plan fold 2; RR-0661 Q2, RR-0664): red first. The lock src/tests/surfaces/report-footer-date.logic.test.ts is written before the code: (a) the new kind in the closed binding set, (b) the declared field and RS-1 against the table's own columns with two planted refusals, (c) the footer G2 part bound with the data_date rule and the page text, (d) the producer's Data as of date in Toronto and no value without a row, (e) the one static parcels statement reads the lot's bylaw_resolution_lots.resolved_at by parcels.id.
-+
-+2026-12-01 Files line gains three paths (lane mcreport484, session 8, the footer date commit; basis RR-0570, an orchestrator decision): scripts/analysis/report-schema.mjs (the RS-1 resolver learns the new source kind: a migration_column source with its own table resolves against that table's migration columns), docs/reports/policy/policy-ledger.json (the chk3-binding-source row for the binding-sources.json edit, ruling MD:2026-12-01:3400, RR-0664) and docs/reports/red-evidence/MF-106/footer-date-lock-red.txt (the red evidence of the footer date lock).
-+
-+Footer date commit build (session 8): binding-sources.json new kind bylaw_resolution_lots (migration_column, table bylaw_resolution_lots); report-schema.mjs RS-1 table-aware; declaration parcel.bylaw_results.resolved_at; page text footer.data_as_of; project.ts data_date rule (format.ts formatDataDate, Toronto en-CA day), no row sends no value; read-stored.ts reads resolved_at inside the one static parcels statement; Spec 135 footer data date row (ruled, lock and red evidence in the same commit), Next free id FE-65; policy-ledger chk3-binding-source row (MD:2026-12-01:3400); panel record note; pins: report-binding eight sources, report-shell-fields stored source pattern. Regenerated the declaration, presentation, schema docs, Spec 136, rule map, rule lists page, system map, src SQL ledger, report and page goldens, mobile props, landing sample fingerprint.
-+
-+2026-12-01 station fix on 8bfca734b (lane mcreport484, session 8; basis RR-0570): the station run on 8bfca734b (fail file 8bfca734b48a49556d2e482d5d9bb20a2ecc7ae0.fail) failed one web test, src/tests/surfaces/site-footer.ui.test.tsx (c): it pinned the pending marker on the footer G2 part, which the footer date commit made a value (the Data as of date; the golden's response has no by-law results date, so it draws the dash). The test joins the Files line and now asserts G2 is a value and carries no pending marker (dated comment); the order checks are unchanged. Test only.
-+
-+Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676). Operator, verbatim, RR-0674: "Option 8 name: Houseplex (6 Units)"; RR-0676: "1 belongs to the decision above" (option 1: a new kind "ruled name" holding the one entry). Option 8 title on the report page and its Tracked Lots name read "Houseplex (6 Units)"; Option 3 stays "Houseplex". The B2 digits lock (src/tests/admin-report-preview-live.logic.test.ts) gains the kind ruled_name with the single entry option.o8.title (count 1, why citing RR-0674 and RR-0676), the key list pin gains that key, the no-exception check is unchanged, and the list-only-shrinks comment carries a dated note naming the ruling. Red first: pins in report-shell-fields (o3 Houseplex, o8 Houseplex (6 Units)), the B2 lock, trackedScreens.golden (Option 8 favourite name).
-+
-+2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9 G7-2): the phone behaviour test T9 now expects the heart.unloaded line once, on the first option frame (plan fold 10, Question 10 'one content line'). Landed red first (the commit hook does not run phone tests); the station shows the red; the fix follows in the round 1 fix commit.
-+
-+2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9): phone red shown by the station on 32125f7da (mobile-tests FAIL, T9 Expected 1 Received 8, the only failure of 1279). Web red attempt: report-footer-date (G8-2, D Mon YYYY), parcels-tracked.infra L (p4#1, Option 3 favourite fallback), report-favourite pictures length (p7#6).
-+
-+2026-12-01 session 12 round 1 fix commit (grounder Cedar-Rule-H9, FIX-LIST items 1-4): footer date in the report's D Mon YYYY form through formatDateDmyFixed, passed in by project.ts (format.ts imports nothing; two locks), Spec 135 FE-64 dated note, Spec 136 regenerated; favouritePick gives null for an Option 3 favourite with no usable count, size or shown state (falls back to the largest); the heart.unloaded line on the first option section only; pictures length assertion (green at red time: the lock was not vacuous); four test retitles; the position-kind dated sentence; the re-measure header sentence; the MF-106 Status line. No golden moved.
- <!-- SECTION:NOTES:END -->
-+
-+## Final Summary
-+
-+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
-+Review round 1: 7 fixed, 0 task, 0 ruling, 5 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 407af8040); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/TRIAGE.md
-+
-+out-code-review-p4#1 MED fixed 37a98fa
-+<!-- SECTION:FINAL_SUMMARY:END -->
++src/tests/surfaces/report-favourite.logic.test.ts(50,7): error TS2769: No overload matches this call.
++  The last overload gave the following error.
++    Object literal may only specify known properties, and 'heart' does not exist in type 'Attributes & { view: PageView; footer: FooterText; }'.
++src/tests/surfaces/report-page.ui.test.tsx(275,81): error TS2322: Type '{ view: PageView; footer: FooterText; heart: { favourite: string | null; action: (f: FormData) => void; mark: string; marked: string; }; }' is not assignable to type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
++  Property 'heart' does not exist on type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
++src/tests/surfaces/report-page.ui.test.tsx(290,81): error TS2322: Type '{ view: PageView; footer: FooterText; heart: { favourite: string | null; action: (f: FormData) => void; mark: string; marked: string; }; }' is not assignable to type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
++  Property 'heart' does not exist on type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
 
