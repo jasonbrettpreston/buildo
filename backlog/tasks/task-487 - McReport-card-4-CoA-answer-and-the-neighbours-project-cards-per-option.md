@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport487'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:26:00Z'
+updated_date: '2026-12-02T01:29:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -339,4 +339,53 @@ reality-check#6 MED folded the module adds no n
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-02 taken on the board at lane launch (lane mcreport487, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport487, branch wf2/mcreport487), RR-0240
+
+A0 (2026-12-02, lane mcreport487, session 1): the card's own note (folds F1, F2, F5 and the Joins note; prior text kept).
+
+FIELD TABLE (F1; from ~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v2.md:214-270, with folds F6 and F7 applied). Every neighbours value shows "Not yet available" until Phase B and Job 1 are both done; a value with no stored field is never a sample number.
+
+Per option, the "By-law variances" block (o1 to o8):
+| Value drawn | Source | Stored? |
+|---|---|---|
+| "By-law variances", "Can you build bigger?", "How?" | content var.label, q.bigger, btn.how (page-text.json:32-34) | content |
+| Build-bigger answer | (building_type)/coa_status, coa_gfa_sqm | missing: no catalogue row (task-188 not built; FE-39 EI-D4); Not yet available on every option (v1 Q4, approved by RR-0667) |
+| How? steps | none | pending as today (open item 19, the lawyer list) |
+| "Did the neighbours build bigger?", "Most recent" | content q.neighbours, row.most_recent (page-text.json:35-36) | content |
+| "Swipe" (touch) and "Scroll" (pointer) | new content nbr.swipe_touch, nbr.swipe_pointer (the mock's words) | content (Phase B) |
+| Approved count | the family's decided coa_applications rows classed approved (S126 item 12 pattern) within reach of parcels.centroid_lat/lng; one row per application_number | stored rows; server count, after Phase B and Job 1 |
+| Refused count | the same rows, decision matching the refused pattern (refus) | as above |
+| Reach "400 m" | logic_variables.variable_value of nearby_coa_reach_m_<family>, server-formatted | missing until Job 1 (migration 338; A3 waits for Questions 1 to 4) |
+| Since window | nearby_coa_since_date (stored form open: Question 2) | missing until Question 2 is answered and Job 1 runs |
+| Answer sentence | a content template chosen by the server from the two counts (v1 Q3 approved), filled by the server | content plus the counts |
+| Strip name (screen readers) | new content nbr.region "Most recent nearby projects, {label}" | content (Phase B) |
+
+Each project card (up to the newest cards_max; one card per application_number):
+| Value drawn (part role) | Source | Stored? |
+|---|---|---|
+| Address (nbr.card.address) | coa_applications.address | stored |
+| Decision word (nbr.card.decision) | coa_applications.decision, classed approved or refused (S126 item 12), shown as content nbr.decision.approved / nbr.decision.refused | stored |
+| Month (nbr.card.date) | coa_applications.decision_date; left off when null | stored |
+| Description (nbr.card.desc) | coa_applications.description, verbatim | stored |
+| Variance line (nbr.card.row.label / nbr.card.row.value) | coa_notice_variances target, required_value/unit, proposed_value/unit for that application_number; shown only when retired_at IS NULL, target_status 'mapped', parse_status 'pair', units equal, item approved or approved with conditions | stored when present; left off otherwise (RR-0655 item 2) |
+| Floor area on the City permit | permits.residential_sqm where permit_num = coa_applications.linked_permit_num, residential_sqm > 0 | stored when linked; left off otherwise (RR-0657) |
+| City file number | coa_applications.application_number | not drawn (as the mock) |
+| Cost | none | never drawn (operator 2026-11-10) |
+
+The family for each option (passed to the module as data, never literals in code):
+| Option | Family | Filter on coa_applications | Reach key |
+|---|---|---|---|
+| o1, o2 Detached house | detached | structure_type 'SFD - Detached' and not tagged secondary-suite | nearby_coa_reach_m_detached (400) |
+| o3 Houseplex | houseplex | structure_type '2 Unit - Detached' or '3+ Unit - Detached', and not tagged secondary-suite (F7, pending Question 3) | nearby_coa_reach_m_houseplex (1000) |
+| o4 House with a secondary suite | secondary_suite | scope_tags holds secondary-suite | nearby_coa_reach_m_secondary_suite (400) |
+| o5 Garden Suite + Detached house | rear_suite | structure_type 'Laneway / Rear Yard Suite' (not rear_suite_type) | nearby_coa_reach_m_rear_suite (750) |
+| o6 Laneway Suite | none | Not yet available (v1 Q6) | none |
+| o7 Renovation (Expand Envelope) | renovation_expand | planner default (F6, pending Question 1): scope_tags holds addition with coa_type_class residential, not project_type Addition alone | nearby_coa_reach_m_renovation_expand (400) |
+| o8 Houseplex (6 Units) | none | Not yet available (v1 Q6) | none |
+Every family also needs: decided (RR-0655 item 1); distance within reach from the parcel centroid; not the subject lot's own rows; the since window when set.
+
+DATED NOTE 2026-12-02 on acceptance #1 (F2; pending Question 5): counts are taken over all kept rows in reach and the cards are the newest cardsMax of those same rows, so a count can exceed the cards (the mock's sample reads 12 beside a strip of at most 5). Acceptance #1 "the summary counts equal the cards" means the counts and the cards come from the same row set, not equal numbers. Test (b) stays as written.
+
+DATED NOTE 2026-12-02 on the word "Ruled" in the Description (F5): the fifth reach key (nearby_coa_reach_m_renovation_expand), its 400, and nearby_coa_cards_max 5 rest on ASK 3 as put to the operator (PLAN-487-v1 Q2: the seven settings, renovation at 400 m under Q5, cards_max 5, reach bounds 50 to 3,000 m), approved by RR-0667 (MD:3418 "ASK 3 Approved."), not on RR-0656. cards_max 1 to 10 and the since-date rule are planner bounds, not ruled. RR-0654 items 4 and 5 map to "the reaches are a starting point" and "a one-lot pilot" as the orchestrator's reading (MD:3345), not the operator's words. So read the Description's "Ruled: ... the reaches 400, 400, 750 and 1,000 m are a starting point, not final (RR-0654); a one-lot pilot goes ahead before MB-94 e (RR-0654)" as: ruled for RR-0655 items 1 and 2, RR-0657 and RR-0656 item 3; orchestrator's reading for the two RR-0654 items. The S126 item 12 dated note that adds the fifth key, cards_max and the since form is on the Phase B list and lands before the operator's typed GO for Job 1.
+
+DATED NOTE 2026-12-02 on Joins (RR-0667, MD:3418, "DEFAULTS APPROVED", which approves PLAN-487 Q9 "no, they stay their own engine card"): the Joins line now reads: task-218 and task-219 join (the card rows fold into 219); draft-12 joins (it is migration 338); task-124 joins for the neighbours words only. task-188, task-189 and task-263 do not join: 188 and 189 stay their own engine card (the build-bigger field shows Not yet available), and 263 (the CoA cost line) stays WAITS in m-13. The notes on those other cards and the archiving of draft-12 are the orchestrator's board records (launch note N7), not this lane's.
 <!-- SECTION:NOTES:END -->
