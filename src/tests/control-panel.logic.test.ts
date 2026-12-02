@@ -239,6 +239,14 @@ const EXPECTED_LOGIC_VAR_KEYS = [
   'report_check_skip_after_ms',
   // MF-62 follow-up (operator 2026-11-11, the processing sequence: a pause, the ready line, then the report): the ready-line hold, migration 312
   'report_check_ready_hold_ms',
+  // MF-110 (task-487; RR-0667 ASK 3; RR-0686 Q2 and Q5) the neighbours settings: five reaches, the since date, the card count; admin group "MaxBLD Report", migration 338
+  'nearby_coa_reach_m_detached',
+  'nearby_coa_reach_m_secondary_suite',
+  'nearby_coa_reach_m_rear_suite',
+  'nearby_coa_reach_m_houseplex',
+  'nearby_coa_reach_m_renovation_expand',
+  'nearby_coa_since_date',
+  'nearby_coa_cards_max',
   // MF-53 the choose-your-lot map neighbours (DECISIONS-v3 item 2, operator 2026-11-11 "b"): admin group "Parcel Lookup", migration 307
   'parcel_map_neighbour_radius_m',
   'parcel_map_neighbour_limit',

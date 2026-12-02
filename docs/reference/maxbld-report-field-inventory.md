@@ -105,6 +105,6 @@ none
 - `scripts/lib/zoning-precedence.js` sha256 `e16e85624e597d70`
 - `scripts/seeds/bylaw/vocab.json` sha256 `4963665b3644145a`
 - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
-- `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
+- `scripts/seeds/logic_variables.json` sha256 `4d6656052409aaf6`
 - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
 - `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`

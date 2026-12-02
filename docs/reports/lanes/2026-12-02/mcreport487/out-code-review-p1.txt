@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T15:52:06.598Z file_sha256=6de4ae4607462a4344f861115f7f3db9f0de85bf1953b2b7db3cc28a90096aa6 prompt_sha256=34e3f35bb76b5974701c3c4cfce7847aef527e096725015ebc189181ce49b179
+🔍 Lens review of docs/reports/lanes/2026-12-02/mcreport487/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG severity=MED — src/lib/report-projection/neighbours.ts:145 "const approvedRe = new RegExp(approved, 'i');" — a malformed approved/refused pattern string throws SyntaxError here, contradicting the contract stated at :140 "Never throws." so the Phase B report render 500s instead of showing not yet available — Fix: build the two regexes in a try/catch (or validate them once) and return "out[f.id] = { bad: ['pattern'] }" for every family instead of throwing.
+BUG severity=LOW — src/lib/report-projection/neighbours.ts:153 "const cardsOk = Number.isInteger(cardsMax) && cardsMax >= 1;" — only the lower bound is enforced, so cardsMax 500 (bypassing neighbourSettings) builds 500 cards even though NEIGHBOUR_SETTING_BOUNDS pins the ruled max at 10 — Fix: also require cardsMax <= NEIGHBOUR_SETTING_BOUNDS[NEIGHBOUR_SETTING_KEYS.cardsMax].max (or take an explicit max argument).
+DEFER severity=LOW — src/tests/report-neighbours.logic.test.ts:15 "selectNeighbours, neighbourSettings, NEIGHBOUR_SETTING_KEYS, NEIGHBOUR_SETTING_BOUNDS," — the only importers of neighbours.ts in this diff are the three test files; no production module consumes selectNeighbours or neighbourSettings yet — Rationale: intended for Phase A per the task, but Phase B must wire it or this lands as permanently dead exports.
+DEFER severity=NIT — src/lib/report-projection/neighbours.ts:257 "if (!b || v < b.min || v > b.max) { bad.push(`${k}:out_of_bounds`); return Number.NaN; }" — the "!b" arm is unreachable dead code: every key passed to read() is a key of NEIGHBOUR_SETTING_BOUNDS, which the F11 test pins to exactly the seven key names — Rationale: harmless defence, but it is a branch no test can ever take.
+DEFER severity=NIT — src/lib/report-projection/neighbours.ts:56 "export interface NeighbourFamily { id: string; include: NeighbourCondition[]; includeAny?: NeighbourCondition[]; exclude: NeighbourCondition[]; reach_m: number | null | undefined }" — a required property that admits undefined lets a caller omit reach_m silently, and only the runtime guard at :157 catches it — Rationale: declaring "reach_m?: number | null" (or a required "number | null") would make the omission a compile error.
+REJECT — src/lib/report-projection/neighbours.ts:134 "return p ? (p.residential_sqm as number) : null;" — looks like an unchecked cast hiding a null — the find predicate at :133 already requires residential_sqm non-null, finite and > 0, so the cast cannot mask a real null.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  299190ms (299.2s)
+📊 Tokens — total: 73631, input: 35617, output: 38014, reasoning: 37359
