@@ -4,7 +4,7 @@ title: 'McReport card 4: CoA answer and the neighbours'' project cards, per opti
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:22:00Z'
+updated_date: '2026-12-02T01:24:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -62,7 +62,7 @@ ORCHESTRATOR'S LAUNCH NOTES (the orchestrator's instructions, not the grounder's
 N1. The lane stops after A2a, runs the station on that tip, and reports. It touches no A2b or A3 path until the orchestrator says the operator has answered. The Files line is unchanged.
 N2. A2a's tests build their planted rows inline in the test files. src/tests/factories.ts is not touched by this lane now; the createNeighbourRow factory of F12 waits until that path joins the Files line.
 N3. The queue line of F9 (one dated line under MB-94 (d) naming migration 338) is the orchestrator's board commit and is needed only before A3, because there is no migration 338 until A3. A0, A1 and A2a need no queue line. F9's words "Before launch" and "goes in ... A0", and section 9 item 2 "Nothing else before launch", are read this way: the lane's A0 writes no queue file.
-N4. A2a exports no key-name constants. The A2 body line "It exports the seven key names as constants" is void for A2a: the seven key-name constants, the bounds constants of F11, neighbourSettings and tests (e) and (i) are A2b (F18). A2a is selectNeighbours with tests (a) to (d), (f) to (h), (j), (k), the property test and the F15 superset test. Where F10 says "A2 then A3" it means A2b then A3.
+N4. A2a exports no key-name constants. The A2 body line "It exports the seven key names as constants" is void for A2a: the seven key-name constants, the bounds constants of F11, neighbourSettings and test (e) are A2b (F18); test (i), which compares the key names and bounds with the seed rows, lands in A3 with the migration and the seed, as section 6 and the Cut notes say (red on A2b, green with A3). A2a is selectNeighbours with tests (a) to (d), (f) to (h), (j), (k), the property test and the F15 superset test. Where F10 says "A2 then A3" it means A2b then A3.
 N5. Section 5's "The station runs after A3", section 8, section 9 items 3 and 4, and section 11's bullet on the A2/A3 order apply only once A3 is released; for this lane's build now the station runs after A2a (N1).
 N6. The list at the bottom headed "Open questions (each default is built meanwhile)" is the body's own list and is numbered apart from Questions 1 to 5 above: its item 1 (the since date) is Question 2 above, and its items 2 to 4 are Phase B questions. Its words "each default is built meanwhile" are void: nothing that depends on an open question is built now (F4, F14).
 N7. The body's A0 bullets about the notes on tasks 218, 219, 124, 188, 189, 263 and 142, the archiving of draft-12 and the counts line are void for the lane, as READ FIRST says: the orchestrator makes those board records. The lane's A0 is its own card's note only (with F1's field table, F2's dated note and F5's rewording).
