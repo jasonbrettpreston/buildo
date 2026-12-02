@@ -1,0 +1,1451 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9c1ad3183d4cf5bd77407ffae1e46ec1f971cf96c4f2af8b158df9c1edf1148a part 1 of 1 chunk 4 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-page.schema.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/components/report/ReportPage.tsx","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index 4a10e715890cebf13f4aa7669d5f349c6237097e..15aa1b85956207405cb4c0eaf3bba2a51f8e7861 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,14 +1,23 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content.",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts.",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+-    "classified": "pending.classified"
++    "classified": "pending.classified",
++    "available": "pending.available"
+   },
+   "flags": [
+     "lot_size_entry_open",
+     "lot_size_entered",
+-    "lot_size_entry_used"
++    "lot_size_entry_used",
++    "most_space_o1",
++    "most_space_o2",
++    "most_space_o3",
++    "most_space_o4",
++    "most_space_o5",
++    "most_space_o6",
++    "most_space_o7",
++    "most_space_o8"
+   ],
+   "drawing": {
+     "frame": 1000,
+@@ -200,8 +209,26 @@
+         {
+           "role": "address",
+           "brief": "A2",
+-          "pending": "estimated",
+-          "why": "no report field declared (brief: undeclared): match.address retired by MF-10; open item 21"
++          "field": "address_number",
++          "rule": "text",
++          "key": "address.number"
++        },
++        {
++          "role": "address",
++          "brief": "A2.1",
++          "content": "address.sep"
++        },
++        {
++          "role": "address",
++          "brief": "A2.2",
++          "field": "linear_name_full",
++          "rule": "text",
++          "key": "address.street"
++        },
++        {
++          "role": "address",
++          "brief": "A2.3",
++          "content": "address.city"
+         }
+       ]
+     },
+@@ -313,6 +340,143 @@
+           "option": "o3",
+           "ref": "size.unit",
+           "ne": false
++        },
++        {
++          "role": "item.label",
++          "brief": "A4",
++          "option": "o4",
++          "ref": "label"
++        },
++        {
++          "role": "item.title",
++          "brief": "A4",
++          "option": "o4",
++          "ref": "title"
++        },
++        {
++          "role": "item.max",
++          "brief": "A4",
++          "option": "o4",
++          "content": "summary.max",
++          "ne": false
++        },
++        {
++          "role": "item.value",
++          "brief": "A4",
++          "option": "o4",
++          "ref": "size.value",
++          "ne": "summary.not_evaluated"
++        },
++        {
++          "role": "item.unit",
++          "brief": "A4",
++          "option": "o4",
++          "ref": "size.unit",
++          "ne": false
++        },
++        {
++          "role": "item.label",
++          "brief": "A4",
++          "option": "o5",
++          "ref": "label"
++        },
++        {
++          "role": "item.title",
++          "brief": "A4",
++          "option": "o5",
++          "ref": "title"
++        },
++        {
++          "role": "item.max",
++          "brief": "A4",
++          "option": "o5",
++          "content": "summary.max",
++          "ne": false
++        },
++        {
++          "role": "item.value",
++          "brief": "A4",
++          "option": "o5",
++          "ref": "size.value",
++          "ne": "summary.not_evaluated"
++        },
++        {
++          "role": "item.label",
++          "brief": "A4",
++          "option": "o6",
++          "ref": "label"
++        },
++        {
++          "role": "item.title",
++          "brief": "A4",
++          "option": "o6",
++          "ref": "title"
++        },
++        {
++          "role": "item.max",
++          "brief": "A4",
++          "option": "o6",
++          "content": "summary.max",
++          "ne": false
++        },
++        {
++          "role": "item.value",
++          "brief": "A4",
++          "option": "o6",
++          "ref": "size.value",
++          "ne": "summary.not_evaluated"
++        },
++        {
++          "role": "item.label",
++          "brief": "A4",
++          "option": "o7",
++          "ref": "label"
++        },
++        {
++          "role": "item.title",
++          "brief": "A4",
++          "option": "o7",
++          "ref": "title"
++        },
++        {
++          "role": "item.max",
++          "brief": "A4",
++          "option": "o7",
++          "content": "summary.max",
++          "ne": false
++        },
++        {
++          "role": "item.value",
++          "brief": "A4",
++          "option": "o7",
++          "ref": "size.value",
++          "ne": "summary.not_evaluated"
++        },
++        {
++          "role": "item.label",
++          "brief": "A4",
++          "option": "o8",
++          "ref": "label"
++        },
++        {
++          "role": "item.title",
++          "brief": "A4",
++          "option": "o8",
++          "ref": "title"
++        },
++        {
++          "role": "item.max",
++          "brief": "A4",
++          "option": "o8",
++          "content": "summary.max",
++          "ne": false
++        },
++        {
++          "role": "item.value",
++          "brief": "A4",
++          "option": "o8",
++          "ref": "size.value",
++          "ne": "summary.not_evaluated"
+         }
+       ]
+     },
+@@ -324,14 +488,18 @@
+         {
+           "role": "label",
+           "brief": "B1",
+-          "pending": "estimated",
+-          "why": "option_label: no field carries the position (FE-05 FLAG)"
++          "content": "option.o1.label"
+         },
+         {
+           "role": "title",
+           "brief": "B2",
+-          "pending": "estimated",
+-          "why": "display_label: declared slot, values owed"
++          "content": "option.o1.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o1"
+         },
+         {
+           "role": "lotview.above",
+@@ -449,8 +617,8 @@
+         {
+           "role": "cost.value",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "why": "MB-86 scenario cost line not on origin; open item 2 (money format)"
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+         },
+         {
+           "role": "cost.rate",
+@@ -858,20 +1026,18 @@
+         {
+           "role": "label",
+           "brief": "B1",
+-          "pending": "estimated",
+-          "why": "option_label: no field carries the position (FE-05 FLAG)"
++          "content": "option.o2.label"
+         },
+         {
+           "role": "title",
+           "brief": "B2",
+-          "pending": "estimated",
+-          "why": "display_label: declared slot, values owed"
++          "content": "option.o2.title"
+         },
+         {
+           "role": "tag",
+           "brief": "B3",
+-          "pending": "estimated",
+-          "why": "open item 19 (\"Most space\" wording, W6); a detached-only headline flag is owed from the server (is_headline can land on the houseplex; the ★ is for the detached roofs only, oq:741); never computed on screen"
++          "content": "tag.most_space",
++          "when": "most_space_o2"
+         },
+         {
+           "role": "lotview.above",
+@@ -989,8 +1155,8 @@
+         {
+           "role": "cost.value",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "why": "MB-86 scenario cost line not on origin; open item 2 (money format)"
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+         },
+         {
+           "role": "cost.rate",
+@@ -1327,14 +1493,18 @@
+         {
+           "role": "label",
+           "brief": "B1",
+-          "pending": "estimated",
+-          "why": "option_label: no field carries the position (FE-05 FLAG)"
++          "content": "option.o3.label"
+         },
+         {
+           "role": "title",
+           "brief": "B2",
+-          "pending": "estimated",
+-          "why": "display_label values owed; open item 7; the count must be unit_count (units that fit), not units_max (brief v4 review HIGH b)"
++          "content": "option.o3.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o3"
+         },
+         {
+           "role": "lotview.above",
+@@ -1452,8 +1622,8 @@
+         {
+           "role": "cost.value",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "why": "MB-86 scenario cost line not on origin; open item 2 (money format)"
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+         },
+         {
+           "role": "cost.rate",
+@@ -1777,19 +1947,269 @@
+       ]
+     },
+     {
+-      "kind": "coming_soon",
+-      "id": "soon",
++      "kind": "option",
++      "id": "o4",
++      "scenario": "house_with_secondary_suite",
+       "parts": [
+         {
+-          "role": "heading",
+-          "brief": "E1",
+-          "content": "soon.h"
++          "role": "label",
++          "brief": "B1",
++          "content": "option.o4.label"
+         },
+         {
+-          "role": "items",
+-          "brief": "E1",
+-          "pending": "estimated",
+-          "why": "open item 16 (the Coming soon list)"
++          "role": "title",
++          "brief": "B2",
++          "content": "option.o4.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o4"
++        },
++        {
++          "role": "size.badge",
++          "brief": "B6",
++          "field": "gfa_max_m2",
++          "rule": "confidence",
++          "key": "o4.size.badge"
++        },
++        {
++          "role": "size.label",
++          "brief": "B6",
++          "content": "tile.size.label"
++        },
++        {
++          "role": "size.value",
++          "brief": "B6",
++          "field": "gfa_max_m2",
++          "rule": "area_sqft",
++          "key": "o4.size.value"
++        },
++        {
++          "role": "size.unit",
++          "brief": "B6",
++          "field": "gfa_max_m2",
++          "rule": "area_sqft",
++          "key": "o4.size.unit"
++        },
++        {
++          "role": "size.m2",
++          "brief": "B6",
++          "field": "gfa_max_m2",
++          "rule": "area_m2",
++          "key": "o4.size.m2"
++        },
++        {
++          "role": "cost.label",
++          "brief": "B7",
++          "content": "tile.cost.label"
++        },
++        {
++          "role": "cost.value",
++          "brief": "B7",
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        }
++      ]
++    },
++    {
++      "kind": "option",
++      "id": "o5",
++      "parts": [
++        {
++          "role": "label",
++          "brief": "B1",
++          "content": "option.o5.label"
++        },
++        {
++          "role": "title",
++          "brief": "B2",
++          "content": "option.o5.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o5"
++        },
++        {
++          "role": "size.badge",
++          "brief": "B6",
++          "pending": "available",
++          "why": "MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655)"
++        },
++        {
++          "role": "size.label",
++          "brief": "B6",
++          "content": "tile.size.label"
++        },
++        {
++          "role": "size.value",
++          "brief": "B6",
++          "pending": "available",
++          "why": "MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655)"
++        },
++        {
++          "role": "cost.label",
++          "brief": "B7",
++          "content": "tile.cost.label"
++        },
++        {
++          "role": "cost.value",
++          "brief": "B7",
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        }
++      ]
++    },
++    {
++      "kind": "option",
++      "id": "o6",
++      "parts": [
++        {
++          "role": "label",
++          "brief": "B1",
++          "content": "option.o6.label"
++        },
++        {
++          "role": "title",
++          "brief": "B2",
++          "content": "option.o6.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o6"
++        },
++        {
++          "role": "size.badge",
++          "brief": "B6",
++          "pending": "available",
++          "why": "MB-107: the laneway suite increment is not built (RR-0654)"
++        },
++        {
++          "role": "size.label",
++          "brief": "B6",
++          "content": "tile.size.label"
++        },
++        {
++          "role": "size.value",
++          "brief": "B6",
++          "pending": "available",
++          "why": "MB-107: the laneway suite increment is not built (RR-0654)"
++        },
++        {
++          "role": "cost.label",
++          "brief": "B7",
++          "content": "tile.cost.label"
++        },
++        {
++          "role": "cost.value",
++          "brief": "B7",
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        }
++      ]
++    },
++    {
++      "kind": "option",
++      "id": "o7",
++      "parts": [
++        {
++          "role": "label",
++          "brief": "B1",
++          "content": "option.o7.label"
++        },
++        {
++          "role": "title",
++          "brief": "B2",
++          "content": "option.o7.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o7"
++        },
++        {
++          "role": "size.badge",
++          "brief": "B6",
++          "pending": "available",
++          "why": "task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c)"
++        },
++        {
++          "role": "size.label",
++          "brief": "B6",
++          "content": "tile.size.label"
++        },
++        {
++          "role": "size.value",
++          "brief": "B6",
++          "pending": "available",
++          "why": "task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c)"
++        },
++        {
++          "role": "cost.label",
++          "brief": "B7",
++          "content": "tile.cost.label"
++        },
++        {
++          "role": "cost.value",
++          "brief": "B7",
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        }
++      ]
++    },
++    {
++      "kind": "option",
++      "id": "o8",
++      "parts": [
++        {
++          "role": "label",
++          "brief": "B1",
++          "content": "option.o8.label"
++        },
++        {
++          "role": "title",
++          "brief": "B2",
++          "content": "option.o8.title"
++        },
++        {
++          "role": "tag",
++          "brief": "B3",
++          "content": "tag.most_space",
++          "when": "most_space_o8"
++        },
++        {
++          "role": "size.badge",
++          "brief": "B6",
++          "pending": "available",
++          "why": "task-186 and task-187: Increment 8 (the sixplex) is not built"
++        },
++        {
++          "role": "size.label",
++          "brief": "B6",
++          "content": "tile.size.label"
++        },
++        {
++          "role": "size.value",
++          "brief": "B6",
++          "pending": "available",
++          "why": "task-186 and task-187: Increment 8 (the sixplex) is not built"
++        },
++        {
++          "role": "cost.label",
++          "brief": "B7",
++          "content": "tile.cost.label"
++        },
++        {
++          "role": "cost.value",
++          "brief": "B7",
++          "pending": "available",
++          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+         }
+       ]
+     },
+@@ -1821,9 +2241,22 @@
+         },
+         {
+           "role": "row.value",
+-          "brief": "F3",
+-          "pending": "estimated",
+-          "why": "frontage / depth: no report field declared (brief: undeclared); len_pair owed; open item 3"
++          "brief": "F3.1",
++          "field": "frontage_m",
++          "rule": "len2",
++          "key": "lot.frontage"
++        },
++        {
++          "role": "row.value",
++          "brief": "F3.2",
++          "content": "lot.fd.sep"
++        },
++        {
++          "role": "row.value",
++          "brief": "F3.3",
++          "field": "depth_m",
++          "rule": "len2",
++          "key": "lot.depth"
+         },
+         {
+           "role": "row.label",
+@@ -1833,8 +2266,9 @@
+         {
+           "role": "row.value",
+           "brief": "F4",
+-          "pending": "estimated",
+-          "why": "zone: no report field declared (brief: undeclared)"
++          "field": "zone_label",
++          "rule": "text",
++          "key": "lot.zone.value"
+         },
+         {
+           "role": "row.label",
+@@ -1875,14 +2309,13 @@
+         {
+           "role": "row.label",
+           "brief": "F8",
+-          "pending": "estimated",
+-          "why": "open item 18 (\"Backs onto\" vs \"Abuts a laneway\")"
++          "content": "lot.laneway"
+         },
+         {
+           "role": "row.value",
+           "brief": "F8",
+-          "pending": "estimated",
+-          "why": "laneway: no report field declared (brief: undeclared); NOT NULL DEFAULT false: never-enriched lots must show the null value (owed server rule)"
++          "pending": "available",
++          "why": "MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13"
+         }
+       ]
+     },
+@@ -1904,8 +2337,9 @@
+         {
+           "role": "sources",
+           "brief": "G2",
+-          "pending": "estimated",
+-          "why": "no data-date field; sources wording not ruled; open item 25"
++          "field": "resolved_at",
++          "rule": "data_date",
++          "key": "footer.date"
+         },
+         {
+           "role": "change",
+@@ -1915,8 +2349,8 @@
+         {
+           "role": "copyright",
+           "brief": "G4",
+-          "pending": "estimated",
+-          "why": "open item 25 (\"© MaxBLD\" not ruled)"
++          "pending": "available",
++          "why": "task-332: the shared footer carries the copyright on the web (MF-91); the phone part waits the same wording (open item 25)"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/report-page.schema.json b/scripts/surfaces/_schema/report-page.schema.json
+index bf11fe26e6e9b5f644158d7baf03e1c78e7da27a..d16daa31945238af5a7cda215b93a07b7cd322f8 100644
+--- a/scripts/surfaces/_schema/report-page.schema.json
++++ b/scripts/surfaces/_schema/report-page.schema.json
+@@ -2,7 +2,7 @@
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "report-page.schema.json",
+   "title": "MaxBLD report page tree (the v21 page contract)",
+-  "$comment": "MF-57 (decision D-A (a), held for the operator): THE one home of the v21 report PAGE tree, beside the node contract report-tree.schema.json, which is unchanged; an ad section reuses its `$defs/slot` (R-17, R-34) by $ref. A page tree = the sections of scripts/surfaces/_schema/report-page.json in screen order; a part is ONE shown text with ONE binding: `value` (a declared field's server-formatted text, sent under `key`; R17, FE-05), `content` (a key of report-presentation.json `page`) or `pending` (Q-G4 a: the ruled text, no value). `brief` names the element of fields/REPORT-LAYOUT-BRIEF-v4.md. Checks the schema cannot say (declared field, role vocabulary, Q-G4 a, the Sponsored disclosure) are in src/lib/surfaces/report/core.ts assertPage and src/tests/surfaces/report-page.logic.test.ts. Dated note 2026-11-14 (MF-83, FE-42): the part kind drawing (server-built lot-view geometry in a 0..1000 frame, an option part only; validated by validDrawing in core.ts, an invalid entry is dropped whole) joins the closed list. Dated note 2026-11-14 (MF-83, FE-41): the section kind summary and the part kind ref (a reference to a built option part, resolved by buildPage; `option` names the option section) are added to the closed lists. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-5): the section kind lot_size_entered (the after-entry line C2) is added to the closed kind list; nothing else changes (the page flags decide which sections are built, never the tree shape).",
++  "$comment": "MF-57 (decision D-A (a), held for the operator): THE one home of the v21 report PAGE tree, beside the node contract report-tree.schema.json, which is unchanged; an ad section reuses its `$defs/slot` (R-17, R-34) by $ref. A page tree = the sections of scripts/surfaces/_schema/report-page.json in screen order; a part is ONE shown text with ONE binding: `value` (a declared field's server-formatted text, sent under `key`; R17, FE-05), `content` (a key of report-presentation.json `page`) or `pending` (Q-G4 a: the ruled text, no value). `brief` names the element of fields/REPORT-LAYOUT-BRIEF-v4.md. Checks the schema cannot say (declared field, role vocabulary, Q-G4 a, the Sponsored disclosure) are in src/lib/surfaces/report/core.ts assertPage and src/tests/surfaces/report-page.logic.test.ts. Dated note 2026-11-14 (MF-83, FE-42): the part kind drawing (server-built lot-view geometry in a 0..1000 frame, an option part only; validated by validDrawing in core.ts, an invalid entry is dropped whole) joins the closed list. Dated note 2026-11-14 (MF-83, FE-41): the section kind summary and the part kind ref (a reference to a built option part, resolved by buildPage; `option` names the option section) are added to the closed lists. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2): the pending text available (\"Not yet available\", a value with no stored field) joins the closed pending list. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-5): the section kind lot_size_entered (the after-entry line C2) is added to the closed kind list; nothing else changes (the page flags decide which sections are built, never the tree shape).",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["page", "sections"],
+@@ -40,7 +40,7 @@
+         "key": { "type": "string", "minLength": 1 },
+         "rule": { "type": "string", "minLength": 1 },
+         "content": { "type": "string", "minLength": 1 },
+-        "pending": { "enum": ["estimated", "classified"] },
++        "pending": { "enum": ["estimated", "classified", "available"] },
+         "text": { "type": "string", "minLength": 1 }
+       }
+     }
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 890659e06156ddef86bb86dcfede86e92715dd11..34347e9459e9a68e208c025c930cb13c96353c31 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -336,6 +336,7 @@
+     "lot.ravine": "Ravine protection area",
+     "lot.corner": "Corner lot",
+     "legal.line": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
++    "footer.data_as_of": "Data as of {date}",
+     "footer.change": "By-laws and maps change and may not show recent amendments. For a formal answer, apply to Toronto Building for a Zoning Applicable Law Certificate.",
+     "sheet.h": "Add your lot size",
+     "sheet.p": "Use the lot width and depth from your survey. They replace the City lot record for this report, and every option is recalculated.",
+@@ -370,7 +371,29 @@
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+-    "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details"
++    "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details",
++    "pending.available": "Not yet available",
++    "option.o1.label": "Option 1",
++    "option.o1.title": "Detached House (Pitched Roof)",
++    "option.o2.label": "Option 2",
++    "option.o2.title": "Detached House (Flat Roof)",
++    "option.o3.label": "Option 3",
++    "option.o3.title": "Houseplex",
++    "option.o4.label": "Option 4",
++    "option.o4.title": "House with a Secondary Suite",
++    "option.o5.label": "Option 5",
++    "option.o5.title": "Garden Suite + Detached house",
++    "option.o6.label": "Option 6",
++    "option.o6.title": "Laneway Suite",
++    "option.o7.label": "Option 7",
++    "option.o7.title": "Renovation (Expand Envelope)",
++    "option.o8.label": "Option 8",
++    "option.o8.title": "Houseplex (6 Units)",
++    "address.city": ", Toronto",
++    "lot.fd.sep": " × ",
++    "lot.laneway": "Backs onto a laneway",
++    "tag.most_space": "Most space",
++    "address.sep": " "
+   },
+   "illustrations": {
+     "ruling": "Q-10",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+index f7f658d8b870480f58da028046bc12a125c9064e..be38a81f93b8e300b8d8b441949950da224cd1df 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
++++ b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+@@ -1254,6 +1254,35 @@
+       "status": "planned",
+       "source": "catalogue:reno_basement_underpinned_m2",
+       "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].rear_yard_fit_m",
++      "name": "rear_yard_fit_m",
++      "label": "rear_yard_fit_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:rear_yard_fit_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].wall_storeys_fit",
++      "name": "wall_storeys_fit",
++      "label": "wall_storeys_fit",
++      "type": "number",
++      "status": "planned",
++      "source": "catalogue:wall_storeys_fit",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].main_wall_height_fit_m",
++      "name": "main_wall_height_fit_m",
++      "label": "main_wall_height_fit_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:main_wall_height_fit_m",
++      "render": "rendered"
+     }
+   ]
+ }
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 251e861ce756111e0f1bfff86e2940cc4f376bf1..6d253c92d11cd6812d80b09ce6b7cd79d7b5eaae 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -56,6 +56,7 @@
+     "lot.ravine": "Ravine protection area",
+     "lot.corner": "Corner lot",
+     "legal.line": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
++    "footer.data_as_of": "Data as of {date}",
+     "footer.change": "By-laws and maps change and may not show recent amendments. For a formal answer, apply to Toronto Building for a Zoning Applicable Law Certificate.",
+     "sheet.h": "Add your lot size",
+     "sheet.p": "Use the lot width and depth from your survey. They replace the City lot record for this report, and every option is recalculated.",
+@@ -90,6 +91,28 @@
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+-    "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details"
++    "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details",
++    "pending.available": "Not yet available",
++    "option.o1.label": "Option 1",
++    "option.o1.title": "Detached House (Pitched Roof)",
++    "option.o2.label": "Option 2",
++    "option.o2.title": "Detached House (Flat Roof)",
++    "option.o3.label": "Option 3",
++    "option.o3.title": "Houseplex",
++    "option.o4.label": "Option 4",
++    "option.o4.title": "House with a Secondary Suite",
++    "option.o5.label": "Option 5",
++    "option.o5.title": "Garden Suite + Detached house",
++    "option.o6.label": "Option 6",
++    "option.o6.title": "Laneway Suite",
++    "option.o7.label": "Option 7",
++    "option.o7.title": "Renovation (Expand Envelope)",
++    "option.o8.label": "Option 8",
++    "option.o8.title": "Houseplex (6 Units)",
++    "address.city": ", Toronto",
++    "lot.fd.sep": " × ",
++    "lot.laneway": "Backs onto a laneway",
++    "tag.most_space": "Most space",
++    "address.sep": " "
+   }
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index df7e8da00004481d9e4fca7a907a5e6f2ac94198..3fc8fdd9b0e64cc9482940473fc7a5ee94094d62 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "e9c6f5069f9eb668"
++    "inputs_sha256_16": "c82a9823b60beb74"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -46,6 +46,36 @@
+           "source": "parcels:parcel_id",
+           "render": "rendered",
+           "note": "S-001 whitelist"
++        },
++        {
++          "path": "parcel.address.address_number",
++          "name": "address_number",
++          "label": "Street number",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:address_number",
++          "render": "rendered",
++          "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
++        },
++        {
++          "path": "parcel.address.linear_name_full",
++          "name": "linear_name_full",
++          "label": "Street name",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:linear_name_full",
++          "render": "rendered",
++          "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
++        },
++        {
++          "path": "parcel.bylaw_results.resolved_at",
++          "name": "resolved_at",
++          "label": "Data as of",
++          "type": "text",
++          "status": "live",
++          "source": "bylaw_resolution_lots:resolved_at",
++          "render": "rendered",
++          "note": "MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value"
+         }
+       ]
+     },
+@@ -147,6 +177,38 @@
+           "source": "parcels:is_corner_lot",
+           "render": "rendered",
+           "note": "K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5"
++        },
++        {
++          "path": "parcel.lot.frontage_m",
++          "name": "frontage_m",
++          "label": "Frontage",
++          "type": "number",
++          "unit": "m",
++          "status": "live",
++          "source": "parcels:frontage_m",
++          "render": "rendered",
++          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
++        },
++        {
++          "path": "parcel.lot.depth_m",
++          "name": "depth_m",
++          "label": "Depth",
++          "type": "number",
++          "unit": "m",
++          "status": "live",
++          "source": "parcels:depth_m",
++          "render": "rendered",
++          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
++        },
++        {
++          "path": "parcel.lot.zone_label",
++          "name": "zone_label",
++          "label": "Zone",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:zoning_zn_string",
++          "render": "rendered",
++          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
+         }
+       ]
+     },
+@@ -1419,6 +1481,35 @@
+           "source": "catalogue:reno_basement_underpinned_m2",
+           "render": "rendered"
+         },
++        {
++          "path": "scenarios.cards[].rear_yard_fit_m",
++          "name": "rear_yard_fit_m",
++          "label": "rear_yard_fit_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:rear_yard_fit_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].wall_storeys_fit",
++          "name": "wall_storeys_fit",
++          "label": "wall_storeys_fit",
++          "type": "number",
++          "status": "planned",
++          "source": "catalogue:wall_storeys_fit",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].main_wall_height_fit_m",
++          "name": "main_wall_height_fit_m",
++          "label": "main_wall_height_fit_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:main_wall_height_fit_m",
++          "render": "rendered"
++        },
+         {
+           "path": "scenarios.cards[].status_text",
+           "name": "status_text",
+@@ -2089,7 +2180,9 @@
+       "basis": "Lot facts measured read-only (REVIEW §5.3 A, parcels.id 5059565). Only paths with a source in the closed binding set are shown (D-3 b, MF-10 D-6+ a): no card, headline or renovation values until their catalogue rows land.",
+       "values": {
+         "parcel.areas.lot_size_sqm": 329,
+-        "parcel.areas.max_buildable_gfa_sqm": 197.5
++        "parcel.areas.max_buildable_gfa_sqm": 197.5,
++        "parcel.lot.zone_label": "RM (f18.0; a665; u4)",
++        "parcel.lot.frontage_m": 9.48
+       },
+       "cards": [],
+       "renovations": [],
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index ddc1b4d1c574cb57997782bf0c1ce02379e69a4b..34253402c671e1b89ed838ff512782994e0d15f7 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -5,19 +5,18 @@
+   "address": "24 Sample Avenue",
+   "illustrative": {
+     "why": "RR-0602, RR-0603, RR-0604, RR-0609 (2026-11-30): the landing sample is the full report, eight options in the operator's order, illustrative throughout (no pending, no coming-soon section); the artifact's own values where it has them (landing-v11/index.html:36-48: Option 2 1,650, Option 3 4,137, the alert 3,122), plain illustrative values elsewhere. Landing-only: applied by captureLandingSample after buildPage; the real report page never reads it.",
+-    "drop": [
+-      "soon"
+-    ],
+     "alert": "o2",
+     "sections": {
+       "summary": {
+         "heading": "8 options"
+       },
+       "address": {
+-        "address": "24 Sample Avenue, Toronto"
++        "address#A2": "24",
++        "address#A2.2": "Sample Avenue"
+       },
+       "lot": {
+-        "row.value#F3": "10.0 m × 28.4 m",
++        "row.value#F3.1": "10.0 m",
++        "row.value#F3.3": "28.4 m",
+         "row.value#F4": "RD",
+         "row.value#F5": "No",
+         "row.value#F6": "No",
+@@ -298,7 +297,10 @@
+     },
+     "not_evaluated": [
+       "o1"
+-    ]
++    ],
++    "flags": {
++      "most_space_o2": true
++    }
+   },
+   "rendered_tree": {
+     "page": "v21",
+@@ -324,7 +326,27 @@
+             "role": "address",
+             "brief": "A2",
+             "kind": "content",
+-            "text": "24 Sample Avenue, Toronto"
++            "text": "24"
++          },
++          {
++            "role": "address",
++            "brief": "A2.1",
++            "kind": "content",
++            "content": "address.sep",
++            "text": " "
++          },
++          {
++            "role": "address",
++            "brief": "A2.2",
++            "kind": "content",
++            "text": "Sample Avenue"
++          },
++          {
++            "role": "address",
++            "brief": "A2.3",
++            "kind": "content",
++            "content": "address.city",
++            "text": ", Toronto"
+           }
+         ]
+       },
+@@ -4512,9 +4534,22 @@
+           },
+           {
+             "role": "row.value",
+-            "brief": "F3",
++            "brief": "F3.1",
++            "kind": "content",
++            "text": "10.0 m"
++          },
++          {
++            "role": "row.value",
++            "brief": "F3.2",
++            "kind": "content",
++            "content": "lot.fd.sep",
++            "text": " × "
++          },
++          {
++            "role": "row.value",
++            "brief": "F3.3",
+             "kind": "content",
+-            "text": "10.0 m × 28.4 m"
++            "text": "28.4 m"
+           },
+           {
+             "role": "row.label",
+@@ -4623,15 +4658,15 @@
+     ]
+   },
+   "fingerprint": {
+-    "response_fixture": "e4d12e852a3ddbb9",
++    "response_fixture": "5fadb4ec1bc3594c",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+-      "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",
+-      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
++      "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
++      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "e94420473d0b7861",
+-      "scripts/surfaces/_schema/report-page.json": "5831e85c75fed373",
+-      "scripts/surfaces/_schema/report-page.schema.json": "e76a40a88ad58031"
++      "scripts/surfaces/_schema/report-v2.decl.json": "efe51460531a9df7",
++      "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
++      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+   }
+ }
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index 1d8fa8e74246d978c18acde9b56ec25ce307868c..ef9fecd6f4896a683e41d903b9788adf9809b50b 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -7,19 +7,45 @@
+ // (`details: collapsed`) or open without them (`expanded`). Every text is a part's text as built on the server; a pending part shows the ruled
+ // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
+ // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
++// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
++// `favourite` to the server action the mount passes; the option id, or empty on the favourite to clear it). No prop: nothing drawn (admin preview and the
++// landing stay as they are; the live web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the
++// phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
+ import Link from 'next/link';
+-import type { ReactElement } from 'react';
++import { Fragment, type ReactElement } from 'react';
+ import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
+ import { ReportPageToggles } from './ReportPageToggles';
+ import { Picture } from './ReportView';
+ import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
+ 
+ type Part = PagePart | undefined;
++/** MF-106: the host's heart (the caller's favourite option id or null, the server action, the two names with {label}). */
++export type ReportHeart = { favourite: string | null; action: (form: FormData) => void | Promise<void>; mark: string; marked: string };
++const HEART_PATH = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
++const Heart = ({ s, heart }: { s: PageSection; heart: ReportHeart }): ReactElement => {
++  const on = heart.favourite === s.id;
++  const name = (on ? heart.marked : heart.mark).replace('{label}', one(s, 'label')?.text ?? '');
++  return (
++    <form action={heart.action} className="flex justify-end">
++      <input hidden readOnly name="favourite" value={on ? '' : s.id} />
++      <button type="submit" data-heart={s.id} aria-pressed={on} aria-label={name} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-report-button-border bg-report-button text-report-muted aria-pressed:text-report-amber-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-ink">
++        <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-[22px] stroke-current ${on ? 'fill-current' : 'fill-none'}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={HEART_PATH} /></svg>
++      </button>
++    </form>
++  );
++};
+ // Important (trailing !): in Tailwind 4 the stylesheet order, not the class order, decides, so the slot's own type would otherwise win (design seat fold 1).
+ const PENDING = 'text-[14px]/[20px]! font-normal! text-report-quiet! normal-case! tracking-normal!';
+ const all = (s: PageSection, role: string): PagePart[] => s.parts.filter((p) => p.role === role);
+ const one = (s: PageSection, role: string): Part => s.parts.find((p) => p.role === role);
+ const pending = (p: Part): boolean => p?.kind === 'pending';
++// task-484 (MF-106): one element drawn from several parts (the address: number, street, city; Frontage × depth: frontage, "×", depth) is one line of
++// those parts in table order, joined with nothing of its own (the spaces, the comma and the "×" are page texts). The parts of one About this lot row
++// are the value parts whose brief is the row label's element id or a sub-id of it (F3 -> F3.1, F3.2, F3.3).
++const ofRow = (label: PagePart) => (v: PagePart): boolean => v.brief === label.brief || v.brief.startsWith(`${label.brief}.`);
++const Line = ({ ps }: { ps: PagePart[] }): ReactElement => (
++  <>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>
++);
+ 
+ const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string; as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'dt' | 'dd' | 'li'; id?: string }): ReactElement | null => {
+   if (!p) return null;
+@@ -84,7 +110,7 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
+   </dialog>
+ );
+ 
+-const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
++const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
+   <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
+     <Badge p={one(s, `${pre}.badge`)} />
+     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
+@@ -160,12 +186,13 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
+   );
+ };
+ 
+-const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean }): ReactElement => {
++const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
+   const id = (x: string): string => `${s.id}-${x}`;
+   const how = one(s, 'bigger.how');
+   return (
+     <article id={s.id} data-section="option" data-scenario={s.scenario} aria-labelledby={id('t')} className="grid gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-3 shadow-report-card">
+       <div className="grid gap-3 pb-[14px]">
++        {heart ? <Heart s={s} heart={heart} /> : null}
+         {/* MF-38 follow-up (operator 2026-11-11): the option's one image is the reused ReportView figure filling this box; with no signed URL yet
+             (MF-44 / MF-22) nothing is drawn in it: no figure, no caption (the ruled empty state). */}
+         <div data-picture className="relative h-60 overflow-hidden rounded-[14px] bg-[linear-gradient(0deg,var(--color-report-line)_0_20%,var(--color-report-sky)_20%)]">
+@@ -180,22 +207,25 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
+         <LotView s={s} />
+         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
+         <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
+-          <Tile s={s} pre="size" panelId={id('size')} open={open} sheet={sheet} />
+-          <Tile s={s} pre="cost" panelId={id('cost')} open={open} sheet={sheet} />
++          {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
++          <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
++          <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
+           {one(s, 'unit.value') ? <Tile s={s} pre="unit" open={open} wide /> : null}
+         </div>
+         {sheet ? (
+           <>
+-            <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail>
+-            <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail>
++            {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
++            {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
+           </>
+         ) : (
+           <>
+-            <SizePanel s={s} id={id('size')} open={open} />
+-            <CostPanel s={s} id={id('cost')} open={open} />
++            {one(s, 'size.button') ? <SizePanel s={s} id={id('size')} open={open} /> : null}
++            {one(s, 'cost.button') ? <CostPanel s={s} id={id('cost')} open={open} /> : null}
+           </>
+         )}
+       </div>
++      {/* task-484: the variances block belongs to an option card that carries it (Options 1 to 3 today). */}
++      {one(s, 'var_label') ? (
+       <div className="grid gap-5 border-t border-report-outer-border px-[2px] pb-[2px] pt-4">
+         <T p={one(s, 'var_label')} as="div" className="mb-1 text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
+         <QA labelId={id('q')}>
+@@ -226,6 +256,7 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
+           </QA>
+         ) : null}
+       </div>
++      ) : null}
+     </article>
+   );
+ };
+@@ -268,12 +299,12 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
+   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
+ };
+ 
+-const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText }): ReactElement | null => {
++const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
+   switch (s.kind) {
+     case 'title':
+       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
+     case 'address':
+-      return <div data-section="address" className="-mt-4"><T p={one(s, 'address')} as="div" className="text-[18px]/[24px] font-semibold" /></div>;
++      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
+     case 'summary': {
+       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
+       const ids = [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
+@@ -300,7 +331,7 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
+       );
+     }
+     case 'option':
+-      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} />;
++      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
+     case 'lot_size':
+       return (
+         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
+@@ -342,10 +373,10 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
+         <section data-section="lot_facts" aria-labelledby="report-lot">
+           <H2 p={one(s, 'heading')} id="report-lot" />
+           <div className="rounded-[14px] bg-report-card px-6 py-1">
+-            {ls.map((l, i) => (
++            {ls.map((l) => (
+               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
+                 <T p={l} className="text-report-muted" />
+-                <T p={vs[i]} className="text-right font-semibold" />
++                <span className="text-right font-semibold"><Line ps={vs.filter(ofRow(l))} /></span>
+               </div>
+             ))}
+           </div>
+@@ -402,14 +433,14 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
+   }
+ };
+ 
+-export function ReportPage({ view, footer }: { view: PageView; footer: FooterText }): ReactElement {
++export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
+   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
+   const open = view.layout.details === 'expanded';
+   const sheet = view.layout.details_view === 'sheet' && !open; // MF-83 (FE-43): the layout row decides; an expanded row prints every panel open
+   return (
+     <ReportPageToggles>
+       <div data-report-page data-target={view.target} data-details={view.layout.details} className="mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink">
+-        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} />)}
++        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
+       </div>
+     </ReportPageToggles>
+   );
+diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
+index 82cefe4a539ffd9c13ff6cdcdf2a7748839be6c9..a393ec7c9e965c19d02efb5df5c855ec234e2765 100644
+--- a/src/lib/report-projection/format.ts
++++ b/src/lib/report-projection/format.ts
+@@ -11,7 +11,9 @@
+ // registered pinned logic variable parcels_sqm_to_sqft (fe.44, core.8), read once by project.ts through pinned-settings.ts and PASSED IN as sqftPerM2. Honest refusals: a non-finite or negative
+ // number, an `int` value that is not a whole number, or an unknown rule format to null (the page shows the ruled null dash).
+ 
+-export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int'] as const;
++// task-484 (MF-106; RR-0661 Q7, operator: "Two, to match the mock"): len2, a length in metres to two decimals ("7.61 m"), half-up on the hundredth,
++// for the About this lot frontage and depth. The one-decimal len1 of src/lib/parcels/display-rules.ts (the map card) is unchanged.
++export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int', 'len2'] as const;
+ export type PageRule = (typeof PAGE_RULES)[number];
+ /** One formatted value: `value` is the text of a value part; `unit` is the text of a `.unit` part (area_sqft only, D-J). */
+ export interface Formatted { value: string; unit?: string }
+@@ -45,6 +47,10 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
+       return { value: `${sqft} sq ft · ${m2}` };
+     case 'int':
+       return Number.isInteger(n) ? { value: grouped(n) } : null;
++    case 'len2': {
++      const hundredths = Math.round(n * 100);
++      return { value: `${grouped(Math.floor(hundredths / 100))}.${String(hundredths % 100).padStart(2, '0')} m` };
++    }
+     default:
+       return null;
+   }
+@@ -53,12 +59,29 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
+ /** K2 (operator 2026-11-13, "a new yes/no page rule ... the existing formatter pattern"): the closed TEXT rules. A text rule formats one stored
+  *  non-number (a yes/no column; a confidence word of a stored reading) to the text of a value part; an unknown rule, or a value of the wrong
+  *  kind, is refused (null: the page shows the ruled dash, Spec 78 section 6.6 rule 5). */
+-export const TEXT_RULES = ['yes_no', 'confidence'] as const;
++// task-484 (MF-106): text, a stored non-empty string shown as stored (the address number and street, the zone string; zoning is passed verbatim
++// elsewhere too, consumer-lookup.ts); an empty or non-string value is refused (the dash).
++export const TEXT_RULES = ['yes_no', 'confidence', 'text'] as const;
+ const CONFIDENCE_WORDS: Record<string, string> = { high: 'High confidence', medium: 'Medium confidence', 'medium-low': 'Medium-low confidence', low: 'Low confidence' };
+ /** The weakest first (M-481 words), so the weakest of several stored readings is the one shown. */
+ export const CONFIDENCE_ORDER = ['low', 'medium-low', 'medium', 'high'] as const;
+ export function formatTextRule(rule: string, v: unknown): string | null {
+   if (rule === 'yes_no') return v === true ? 'Yes' : v === false ? 'No' : null;
++  if (rule === 'text') return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
+   if (rule === 'confidence') return typeof v === 'string' && Object.hasOwn(CONFIDENCE_WORDS, v) ? (CONFIDENCE_WORDS[v] as string) : null;
+   return null;
+ }
++
++/** task-484 (MF-106, the footer date commit; RR-0661 Q2): the page rule of the footer's Data as of date. It binds the bylaw_resolution_lots source only
++ *  (project.ts pageBindings), and the producer fills the page text footer.data_as_of with the date (the words are a page text, never formatted on screen). */
++export const DATA_DATE_RULE = 'data_date';
++/** The day a stored timestamp falls on in Toronto, in the report's D Mon YYYY form ("30 Nov 2026"), as the approved report B.html line 962 draws the
++ *  footer ("Data as of 11 Nov 2026"); task-484 round 1 fix (grounder G8-2, dated 2026-12-01): the day form is PASSED IN (this file imports nothing, as the
++ *  factor is), and project.ts passes formatDateDmyFixed (src/lib/parcels/lot-size-entry.ts: the Toronto calendar day, a fixed month table), replacing the
++ *  en-CA YYYY-MM-DD form of the loading screen's By-law results dated line (src/lib/parcels/what-we-checked.ts fmtDate).
++ *  A value that is not a Date or a date string, or an invalid date, is refused (null: no value is sent). */
++export function formatDataDate(v: unknown, dmy: (d: Date) => string): string | null {
++  if (!(v instanceof Date) && typeof v !== 'string') return null;
++  const d = new Date(v);
++  return Number.isNaN(d.getTime()) ? null : dmy(d);
++}
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 1b1bfe4e9eff52ce87fa218e17eb71fd223848b6..e347a05b13f22ecd4d4860ea280333b7c29197b8 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -24,7 +24,8 @@
+ import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
+ import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
+ import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
+-import { CONFIDENCE_ORDER, PAGE_RULES, formatPageRule, formatTextRule, TEXT_RULES } from './format';
++import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ import seed from '../../../scripts/seeds/logic_variables.json';
+ import { pinnedSetting, pinnedWindow } from './pinned-settings';
+ import type { SeedShas } from './seed-shas';
+@@ -78,11 +79,13 @@ export interface Lineage {
+ export interface RecordStamp { layer2_evaluator_version: string | null; settings_sha: string | null; building_types_sha: string | null; shape_sha: string | null; input_stamp: string | null }
+ /** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
+ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
+-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[] }
++/** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
++export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
+ export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
+ 
+ type Json = Record<string, unknown>;
+-type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'user_input'; member: string };
++// task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
++type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string };
+ export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
+ 
+ /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
+@@ -93,6 +96,9 @@ export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown
+ /** Square feet per square metre: the pinned logic variable parcels_sqm_to_sqft (D2, fe.44, core.8), read once here and passed to the formatter. */
+ export const SQFT_PER_M2: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'parcels_sqm_to_sqft');
+ const LOT_SIZE_COLUMN = 'lot_size_sqm';
++/** task-484 (MF-106; plan question 4 default under RR-0612 2a "no number, lot size included"): the lot measurements withheld with the size on an
++ *  implausible lot (frontage and depth); the zone string and the address stay shown. */
++const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', 'depth_m'];
+ 
+ const declFields = (): Json[] => {
+   const out: Json[] = [];
+@@ -119,11 +125,13 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       const src = String(hits[0]?.source ?? '');
+       if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
+       const [kind, name] = src.split(':');
+-      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
+-      const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' ? { kind, column: name } : { kind, member: name };
++      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
++      const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' ? { kind, column: name } : { kind, member: name };
++      // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
++      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
+       if (kind !== 'user_input') {
+         const rule = String(p.rule);
+-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text';
++        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE;
+         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
+         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
+       }
+@@ -142,6 +150,17 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+   return out;
+ }
+ 
++/**
++ * task-484 (MF-106; task-129 "every option", a tie goes to the lowest option number; RR-0661 Q5: decided by the producer at read time from the stored
++ * sizes): the option that has the most space, from the DISPLAYED sizes of the shown options in table order (so two sizes that read the same are a tie);
++ * an option with no size takes no part; null when none has a size. Pure.
++ */
++export function mostSpaceOption(items: ReadonlyArray<{ id: string; size: number | null }>): string | null {
++  let best: { id: string; size: number } | null = null;
++  for (const x of items) if (x.size !== null && (best === null || x.size > best.size)) best = { id: x.id, size: x.size };
++  return best?.id ?? null;
++}
++
+ /** The option sections of the page table, in table order, with the building type they read. */
+ export function pageOptions(): Array<{ id: string; building_type: string }> {
+   return (reportPage as unknown as { sections: Json[] }).sections
+@@ -151,6 +170,14 @@ export function pageOptions(): Array<{ id: string; building_type: string }> {
+ 
+ const BINDINGS = pageBindings();
+ const OPTIONS = pageOptions();
++/** task-484: every option section of the table (those with no scenario too: they carry no stored rows and are never tagged). */
++const ALL_OPTION_IDS: string[] = (reportPage as unknown as { sections: Json[] }).sections.filter((s) => s.kind === 'option').map((s) => String(s.id));
++/** MF-106 (task-484 commit 4): every option section id of the page table, in page order (o1 to o8): the closed list a favourite may name. */
++export function pageOptionIds(): string[] {
++  return [...ALL_OPTION_IDS];
++}
++/** task-484: the displayed size of an area rule as a comparable number: whole square feet (area_sqft, the size tile) or whole square metres. */
++const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));
+ const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
+ const PERMITTED = 'permitted';
+ const COMPUTED = 'computed';
+@@ -162,6 +189,9 @@ export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
+  *  is outside LOT_SIZE_PLAUSIBLE_M2 (never stored; the producer decides it, and it wins over any other reason). */
+ export const LOT_SIZE_IMPLAUSIBLE = 'lot_size_implausible';
+ const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, string> }).status_text;
++/** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
++const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
++if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
+ const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
+ /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
+ const weakestConfidence = (r: StoredRow): string | null => {
+@@ -264,7 +294,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   const values: Record<string, string> = {};
+   for (const b of BINDINGS) {
+     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
+-    if (implausible && b.source.kind === 'parcels' && b.source.column === LOT_SIZE_COLUMN) continue; // task-74, RR-0612 2a: no lot size number either
++    if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
+     if (b.rule === 'reason_text') {
+       // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
+       const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
+@@ -273,6 +303,12 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+       if (typeof sentence === 'string' && sentence !== '') values[b.key] = sentence;
+       continue;
+     }
++    if (b.source.kind === 'bylaw_resolution_lots') {
++      // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
++      const date = formatDataDate(lot.columns[b.source.column], formatDateDmyFixed); // task-484 round 1 fix (G8-2): the report's D Mon YYYY form
++      if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
++      continue;
++    }
+     if (isTextRule(b.rule)) {
+       let raw: unknown = null;
+       if (b.source.kind === 'parcels') raw = lot.columns[b.source.column];
+@@ -296,6 +332,17 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     if (typeof text === 'string' && text !== '') values[b.key] = text;
+   }
+ 
++  // task-484: the Most space flag, one per option section of the table; true only on the shown option with the largest displayed size (the size tile's rule).
++  const sized = OPTIONS.filter((o) => shownPermitted.has(o.id)).map((o) => {
++    const b = BINDINGS.find((x) => x.section === o.id && x.key === `${o.id}.size.value` && x.source.kind === 'catalogue');
++    const r = b && b.source.kind === 'catalogue' ? rowOf(o.building_type, b.source.field_id) : undefined;
++    const n = r && r.status === COMPUTED ? num(r.value) : null;
++    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2) : null;
++    return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };
++  });
++  const most = mostSpaceOption(sized);
++  const flags: Record<string, boolean> = Object.fromEntries(ALL_OPTION_IDS.map((id) => [`most_space_${id}`, id === most]));
++
+   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
+   const lineage: Lineage = {
+     parcels_id: lot.id,
+@@ -329,5 +376,5 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+         increment: r.increment === null ? null : String(r.increment),
+       })),
+   };
+-  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated }, lineage };
++  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags }, lineage };
+ }
+
