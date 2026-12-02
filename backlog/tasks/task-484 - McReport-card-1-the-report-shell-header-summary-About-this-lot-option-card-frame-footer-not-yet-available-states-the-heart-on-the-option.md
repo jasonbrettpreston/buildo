@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T14:29:00Z'
+updated_date: '2026-12-02T14:39:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -679,4 +679,8 @@ Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676
 Review round 1: 7 fixed, 0 task, 0 ruling, 5 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 407af8040); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/TRIAGE.md
 
 out-code-review-p4#1 MED fixed 37a98fa
+
+Review round 2: 4 fixed, 1 task, 0 ruling, 9 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r2/GROUNDER.md (round 2 as ruled, outputs at 98142aac6); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r2/TRIAGE.md
+
+out-code-review-p3#2 MED fixed f1f6e68
 <!-- SECTION:FINAL_SUMMARY:END -->
