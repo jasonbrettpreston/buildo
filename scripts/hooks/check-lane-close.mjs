@@ -55,6 +55,8 @@ import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
 const PLACEHOLDER_CONTEXT = '(no pasted context provided)';
 const git = (a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }); return { status: r.status ?? 1, stdout: r.stdout ?? '' }; };
+// task-483 item 2: the close's one reader of a repo file (the index first, then HEAD), at module level so the close and --outcomes call the same function
+const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
 const fail = (lines) => { for (const l of lines) process.stderr.write(`check-lane-close: ${l}\n`); return 1; };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -906,8 +908,7 @@ function check(msgFile) {
   }
   const exempt = boardTable.exempt ?? [];
   const codeStaged = staged.filter((f) => /^(src|scripts|mobile|migrations)\//.test(f));
-  const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
-  const readBase = (p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
+  const readBase =(p) => { if (!base) return null; const x = git(['show', `${base}:${p}`]); return x.status === 0 ? x.stdout : null; }; // F10: lens templates from the range base
   const lanePaths = git(['ls-files', '--cached', '-z', '--', 'docs/reports/lanes']).stdout.split('\0').filter(Boolean);
   for (const mv of moves) {
     const id = String(mv.fm.id ?? mv.f).toLowerCase().replace(/^task-0*/, 'task-');
@@ -1064,10 +1065,17 @@ export function outcomesCli(dir) {
     const bf = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
     if (bf) L = launchCommitOf({ ref: boardRef, laneAssign: `@lane-${path.basename(abs)}`, file: bf });
   }
-  const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats: seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } }), seatRoot: `${rel}/` });
+  const seats = seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } });
+  const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats, seatRoot: `${rel}/` });
+  // task-483 item 2 (RR-0680): the close's own grounder check (grounderErrors) with the close's composition: the lens findings and the seat findings under this lane directory; the lane is
+  // the directory name, the assignees come from the HEAD copy of the task file named by TASK, the cited files are read by readRepo (index, then HEAD). One function, so no copy of a rule.
+  const headTask = num ? git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').find((n) => isOwnTaskFile(num, n)) : undefined;
+  const hx = headTask ? git(['show', `HEAD:${headTask}`]) : null;
+  const assignees = hx && hx.status === 0 ? asList(parseFM(hx.stdout).fm.assignee).map(String) : [];
+  const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findingsIn(lensFiles), ...seatFindings(seats, `${rel}/`)], laneName: path.basename(abs), assignees, id: num ? `task-${num}` : 'the task', readRepo });
   // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
   const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]); the close refuses it too`);
-  const all = [...r.errors, ...unruled];
+  const all = [...r.errors, ...ge.errors, ...unruled];
   process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
   return all.length ? 1 : 0;
 }

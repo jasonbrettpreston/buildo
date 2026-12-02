@@ -750,7 +750,37 @@ describe('task-483 item 1: --review-diff prints what the close demands (one shar
   });
 });
 
-const V = (word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
+// task-483 item 2 (RR-0680, RR-0679): --outcomes also runs the close's own grounder check (grounderErrors, the same function and composition), so a verdict line is checked when the
+// grounder file is written, not first at the closing commit. Each O test runs the CLI (exit status and the "checked N ids" line first) on a fixture the close also refuses.
+describe('task-483 item 2: --outcomes checks the grounder file the way the close does', () => {
+  const outLine = (r: { stdout: string }, re: RegExp) => r.stdout.split('\n').find((l) => re.test(l));
+  it('O1: a quote that is not on its cited line: --outcomes prints the close\'s line and exits 1', () => {
+    const r = cli({ g: { verdict: () => 'CONFIRMED src/a.ts:1 "this text is not in the file at all"' } }, 1);
+    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    expect(r.stdout).toMatch(/GROUNDER\.md: finding out-compliance-first#1: the quote is not on src\/a\.ts:1/);
+  });
+  it('O2: a cited line that occurs more than 3 times in its file is refused by --outcomes', () => {
+    const r = cli({ staged: {}, laneWork: { 'src/rep.ts': `${"export const boilerplate = 'same line everywhere';\n".repeat(5)}` }, files: 'src/', g: { verdict: () => `CONFIRMED src/rep.ts:1 "export const boilerplate = 'same line everywhere';"` } }, 1);
+    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    expect(r.stdout).toMatch(/the cited line occurs more than 3 times in src\/rep\.ts/);
+  });
+  it('O3: a verdict that cites a lane report is refused by --outcomes', () => {
+    const r = cli({ g: { verdict: () => `CONFIRMED ${LD}/out-code-review.txt:3 "MET — c — d — e is the line"` } }, 1);
+    expect(r.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    expect(r.stdout).toMatch(/is a lane report; cite the code or the spec/);
+  });
+  it('O4 (no copy): on the O1 fixture the --outcomes refusal line is the close\'s refusal line byte for byte', () => {
+    const o: Opts = { g: { verdict: () => 'CONFIRMED src/a.ts:1 "this text is not in the file at all"' } };
+    const re = /the quote is not on src\/a\.ts:1/;
+    const out = outLine(cli(o, 1), re);
+    const close = scenario(o);
+    expect(close.status, close.stderr).toBe(1);
+    expect(out).toBeDefined();
+    expect(`check-lane-close: ${out}`).toBe(close.stderr.split('\n').find((l) => re.test(l)));
+  });
+});
+
+const V =(word: string, reason = '') => new Map([['id#1', { word, file: 'src/a.ts', line: 1, quote: 'q', reason }]]);
 const K = (kind: string, sev: string) => new Map([['id#1', { kind, sev }]]);
 
 describe('outcome check: every CONFIRMED or CONFLICT finding carries an outcome (task-399)', () => {
