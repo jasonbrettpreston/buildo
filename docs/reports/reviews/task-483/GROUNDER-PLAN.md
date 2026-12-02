@@ -49,4 +49,4 @@ reality-check#9 CONFIRMED scripts/analysis/gates/generated-docs.mjs:53 "file: 'r
 reality-check#10 CONFIRMED scripts/hooks/check-lane-close.mjs:935 "expectedPaths = cov.filter((p) => !matchesAny(exempt, p))" NIT: expectedPaths is :935 and optionalPaths :936, entries is :931, and the two hooks-composition pins are :401-405 and :407-412; cite slips only.
 reality-check#11 REJECTED scripts/analysis/rule-lists.mjs:29 "const BOUND = 120000; // scripts/deepseek-review.js MAX_PROMPT_CHARS" The plan does not claim a test caps notes, it cites RR-0429 which says notes are kept short; a joined-input file-count test does exist at rule-lists.logic.test.ts:950 and has about 140,000 characters of room.
 
-Plan: task-483 sha256:01001ed29276
+Plan: task-483 sha256:e0905a4003b6
