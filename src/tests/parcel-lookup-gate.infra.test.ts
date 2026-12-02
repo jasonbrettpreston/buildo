@@ -23,6 +23,9 @@
 //   rejected-read test is added beside it; "the boundary parse refuses a stray key inside whatWeChecked (strict) as a 500 with nothing counted" is retitled
 //   "the checked view schema refuses a stray key (strict) and accepts the view the route sends" (CheckedViewSchema over the view the route builds; the old body
 //   was vacuous: its stray object lacked every required field).
+//   Dated 2026-12-02 (task-481 A1, MF-109; RR-0667 item 1, MD:3418 "Why would the animation have a 10 second delay?"; RR-0668 Q1, MD:3423 "Q1. approved"):
+//   L1-a to L1-c pin the lookup log's two new time fields: pre_ms (the time inside the handler before t0, a whole number of ms, never below 0) and
+//   started_at (the handler's first stamp as an ISO time); the line still carries no q, address or email.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
@@ -949,5 +952,37 @@ describe('R5 the record write follows the meter (ST.P1)', () => {
     expect(r.body.data?.page).not.toBeNull();
     expect(inserts()).toHaveLength(1);
     expect(logRecord()).toBe('failed');
+  });
+});
+
+describe('task-481 A1 L1: the lookup log carries the handler stamps (RR-0667 item 1; RR-0668 Q1)', () => {
+  beforeEach(() => { ctx(null); parcelTool('active'); });
+  const lookupLog = (): Record<string, unknown> | undefined =>
+    logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Record<string, unknown> | undefined;
+  it('L1-a the lookup log carries pre_ms, a whole number of ms, never below 0', async () => {
+    expect((await call()).status).toBe(200);
+    const pre = lookupLog()?.pre_ms;
+    expect(typeof pre).toBe('number');
+    expect(Number.isInteger(pre)).toBe(true);
+    expect(pre as number).toBeGreaterThanOrEqual(0);
+  });
+  it('L1-b the lookup log carries started_at as an ISO time, at or before the line is written', async () => {
+    const before = Date.now();
+    await call();
+    const after = Date.now();
+    const started = lookupLog()?.started_at;
+    expect(typeof started).toBe('string');
+    expect(new Date(started as string).toISOString()).toBe(started);
+    const at = Date.parse(started as string);
+    expect(at).toBeGreaterThanOrEqual(before);
+    expect(at).toBeLessThanOrEqual(after);
+  });
+  it('L1-c the line still carries no q, address or email (Spec 100 §2.8)', async () => {
+    await call(`q=${encodeURIComponent(RAW_Q)}`);
+    await call('parcelId=P-45');
+    const text = JSON.stringify(logInfo.mock.calls).toLowerCase();
+    expect(text).not.toContain(RAW_Q);
+    expect(text).not.toContain('5 elm st');
+    expect(text).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
   });
 });
