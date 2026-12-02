@@ -320,12 +320,13 @@ describe('T9 the favourite heart (MF-106)', () => {
     expect(within(screen.getByTestId('report-o3')).getByText(CONTENT['heart.failed'] as string)).toBeTruthy();
     expect(screen.getByTestId('report-o1-heart').props.accessibilityState?.selected).toBe(true);
   });
-  it('a failed Tracked Lots read: no heart, one content line on each frame where the heart would be', () => {
+  // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): the unloaded line is drawn once, on the
+  // first option frame, not on every frame.
+  it('a failed Tracked Lots read: no heart, and one content line on the page, on the first option frame', () => {
     host(heart({ unloaded: true }));
-    for (const id of ids) {
-      expect(screen.queryByTestId(`report-${id}-heart`)).toBeNull();
-      expect(within(screen.getByTestId(`report-${id}`)).getByText(CONTENT['heart.unloaded'] as string)).toBeTruthy();
-    }
+    for (const id of ids) expect(screen.queryByTestId(`report-${id}-heart`)).toBeNull();
+    expect(screen.getAllByText(CONTENT['heart.unloaded'] as string).length).toBe(1);
+    expect(within(screen.getByTestId(`report-${ids[0]}`)).getByText(CONTENT['heart.unloaded'] as string)).toBeTruthy();
   });
   describe('useHeart (the screen\'s press: the Track pattern)', () => {
     const list = (favourite: string | null) => ({ lots: [{ parcelId: 'PIN-777', address: null, optionId: null, optionUnits: null, maxBuild: null, maxCoaBuild: null, nearbyCoa: { status: 'none', address: null, date: null }, favourite }], count: 1, jurisdiction: null });

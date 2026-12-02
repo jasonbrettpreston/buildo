@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T23:24:00Z'
+updated_date: '2026-12-02T00:08:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -663,4 +663,6 @@ Footer date commit build (session 8): binding-sources.json new kind bylaw_resolu
 2026-12-01 station fix on 8bfca734b (lane mcreport484, session 8; basis RR-0570): the station run on 8bfca734b (fail file 8bfca734b48a49556d2e482d5d9bb20a2ecc7ae0.fail) failed one web test, src/tests/surfaces/site-footer.ui.test.tsx (c): it pinned the pending marker on the footer G2 part, which the footer date commit made a value (the Data as of date; the golden's response has no by-law results date, so it draws the dash). The test joins the Files line and now asserts G2 is a value and carries no pending marker (dated comment); the order checks are unchanged. Test only.
 
 Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676). Operator, verbatim, RR-0674: "Option 8 name: Houseplex (6 Units)"; RR-0676: "1 belongs to the decision above" (option 1: a new kind "ruled name" holding the one entry). Option 8 title on the report page and its Tracked Lots name read "Houseplex (6 Units)"; Option 3 stays "Houseplex". The B2 digits lock (src/tests/admin-report-preview-live.logic.test.ts) gains the kind ruled_name with the single entry option.o8.title (count 1, why citing RR-0674 and RR-0676), the key list pin gains that key, the no-exception check is unchanged, and the list-only-shrinks comment carries a dated note naming the ruling. Red first: pins in report-shell-fields (o3 Houseplex, o8 Houseplex (6 Units)), the B2 lock, trackedScreens.golden (Option 8 favourite name).
+
+2026-12-01 session 12 (round 1 fix, grounder Cedar-Rule-H9 G7-2): the phone behaviour test T9 now expects the heart.unloaded line once, on the first option frame (plan fold 10, Question 10 'one content line'). Landed red first (the commit hook does not run phone tests); the station shows the red; the fix follows in the round 1 fix commit.
 <!-- SECTION:NOTES:END -->
