@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T02:37:33.276Z file_sha256=faef3d2a65865b7eef4e1bb68fb9a0883eaa98339f02cca568852412a78cedb9 prompt_sha256=88c11a3df9ca3c8348e50b738f24a8e76411fad004fda3947c51db1eca280ccf
+🔍 Lens review of docs/reports/lanes/2026-12-02/mcapp481/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — mobile/src/lib/buildScene.ts:255 "const kept = sp.map[p.id]; if (kept && (!kept.in || kept.in.from !== undefined)) continue;" — for a kept id whose in.from names a different piece, prev's own copy of that id is skipped with no exit motion (it pops at the turn boundary); the self-morph case is already handled by sources.has(p.id), so the in.from clause only fires on the cross-morph case and suppresses the exit — fix by skipping only when the piece continues itself: "if (kept && (!kept.in || kept.in.from === p.id)) continue;" (the retime block at "p.in?.from !== undefined && prevMap[p.in.from] === undefined" shows cross-morphs are an expected data shape).
+DEFER severity=LOW — mobile/src/lib/buildScene.ts:196 "const vol = (b: readonly number[]): number => (ix(b, 1, 0) - ix(b, 0, 0)) * (ix(b, 3, 0) - ix(b, 2, 0)) * (ix(b, 5, 0) - ix(b, 4, 0));" — private helper with no caller anywhere in the file (and it is not exported, so no test can reach it): dead code the diff introduces — delete it, or use it where a piece's box volume is compared.
+DEFER severity=LOW — src/tests/parcel-lookup-gate.infra.test.ts:981 "const text = JSON.stringify(logInfo.mock.calls).toLowerCase();" — the haystack is lower-cased but the needle on the next line "expect(text).not.toContain(RAW_Q);" is not, so a query string with any upper-case character can never match and the assertion passes vacuously — compare against RAW_Q.toLowerCase() (as the '5 elm st' line already does).
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking
+```
+
+---
+⏱  171583ms (171.6s)
+📊 Tokens — total: 55326, input: 26737, output: 28589, reasoning: 28152
