@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:29:25.161Z file_sha256=5cd1e17047de9ca9f65d037c8688ddb3b9e58b785d3e9633ea7620a3ccc547dd prompt_sha256=e598cd8ad2e06267fc1fed8c61e2b9987270d88d4c811199f1812a3147fef589
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/safe-redirect.logic.test.ts "beforeEach(() => {" — the diff introduces a `beforeEach` call but adds no import line, and the file's other globals (`describe`, `it`, `expect`) are not shown being imported either, cannot see the header, so verify `beforeEach` resolves under this file's tsconfig/Jest globals — if the file imports named globals from `@jest/globals`, add `beforeEach` to that import; otherwise no change.
+
+REJECT — src/tests/safe-redirect.logic.test.ts "mockExchange.mockReset();" — looks like it wipes the outer describe's default mock, but Jest runs the outer `beforeEach` before this nested one and the next line reinstalls `mockResolvedValue({ error: new Error('code verifier missing') })`, so the nested cases get a clean call history and a defined implementation and the `expect(mockExchange).not.toHaveBeenCalled()` assertion is trustworthy.
+
+REJECT — src/tests/safe-redirect.logic.test.ts "expect([redirect, await maxbldCallback({ code: 'abc', redirect })]).toEqual([redirect, FAILED]);" — the array wrapping looks like a wrong value comparison, but it is correct: it pins both the leftover `FAILED` location and echoes the offending `redirect` in the failure message, matching the exact-match branch the spec requires.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  41906ms (41.9s)
+📊 Tokens — total: 18345, input: 10610, output: 7735, reasoning: 7411

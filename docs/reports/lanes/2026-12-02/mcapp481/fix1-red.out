@@ -1,0 +1,44 @@
+parent f9520b5f276f1931b25e2197117b44be0f168b85
+RED: S9 with the old walk (integers >= 100 only) and the planted-copy assertion
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci __tests__/buildScene.logic.test.ts
+
+FAIL __tests__/buildScene.logic.test.ts
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S9 buildScene.ts types no number of the timing table (every length is read from BUILD_TIMING)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   4.6,
+    -   0.45,
+    - ]
+    + Array []
+
+      132 |     expect(typedIn(src)).toEqual([]);
+      133 |     // the guard catches a typed table decimal: planted in a copy of the source, never in the file
+    > 134 |     expect(typedIn(`${src}\nconst h = 4.6, k = 0.45;`)).toEqual([4.6, 0.45]);
+          |                                                         ^
+      135 |   });
+      136 |
+      137 |   it('S10 the stops equal the current data rows', () => {
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:134:57)
+
+--------------------|---------|----------|---------|---------|-------------------
+File                | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+--------------------|---------|----------|---------|---------|-------------------
+All files           |   96.79 |    84.06 |   97.75 |      99 |                   
+ constants          |     100 |    83.33 |     100 |     100 |                   
+  buildAnimation.ts |     100 |    83.33 |     100 |     100 | 114               
+ lib                |   96.67 |    84.08 |    97.7 |   98.93 |                   
+  buildScene.ts     |   96.67 |    84.08 |    97.7 |   98.93 | 289-290,320       
+--------------------|---------|----------|---------|---------|-------------------
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 passed, 13 total
+Snapshots:   0 total
+Time:        0.927 s, estimated 1 s
+Ran all test suites matching __tests__/buildScene.logic.test.ts.

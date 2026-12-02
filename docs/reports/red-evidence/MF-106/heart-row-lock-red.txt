@@ -1,0 +1,14 @@
+# MF-106 (task-484 commit 5): red evidence for the favourite heart row lock
+# A refused commit attempt with only the five test files and the task file staged (lane mcreport484, session 7, 2026-12-01; message: test(126_maxbld_surface_standard): the report heart bindings and the heart row lock (task-484 commit 5, red)).
+# The pre-commit typecheck refused it: ReportPage has no heart prop yet (the lock src/tests/surfaces/report-favourite.logic.test.ts and src/tests/surfaces/report-page.ui.test.tsx). Excerpt of the hook output:
+
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+
+src/tests/surfaces/report-favourite.logic.test.ts(50,7): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, and 'heart' does not exist in type 'Attributes & { view: PageView; footer: FooterText; }'.
+src/tests/surfaces/report-page.ui.test.tsx(275,81): error TS2322: Type '{ view: PageView; footer: FooterText; heart: { favourite: string | null; action: (f: FormData) => void; mark: string; marked: string; }; }' is not assignable to type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
+  Property 'heart' does not exist on type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
+src/tests/surfaces/report-page.ui.test.tsx(290,81): error TS2322: Type '{ view: PageView; footer: FooterText; heart: { favourite: string | null; action: (f: FormData) => void; mark: string; marked: string; }; }' is not assignable to type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.
+  Property 'heart' does not exist on type 'IntrinsicAttributes & { view: PageView; footer: FooterText; }'.

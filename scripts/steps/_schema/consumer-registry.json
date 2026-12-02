@@ -6503,6 +6503,22 @@
       "consumer": "src/lib/report-projection/read-stored.ts",
       "producer": "parcels",
       "kind": "table",
+      "key": "parcels.depth_m",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "parcels",
+      "kind": "table",
+      "key": "parcels.frontage_m",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "parcels",
+      "kind": "table",
       "key": "parcels.heritage_dataset_version_when_enriched",
       "value": "any",
       "source": "src_sql"

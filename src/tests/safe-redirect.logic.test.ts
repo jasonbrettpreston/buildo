@@ -169,4 +169,70 @@ describe('auth/callback: redirect param goes through the shared guard', () => {
     mockExchange.mockResolvedValue({ error: new Error('bad code') });
     expect(await callbackLocation('/dashboard')).toBe(`${ORIGIN}/login?error=oauth_callback_failed`);
   });
+
+  // task-476 commit 1: on the Buildo host the MaxBLD email-link targets change nothing (the expired branch is maxbld.ca only).
+  it('task-476: on the Buildo host a failed exchange for a MaxBLD link target still goes to the login error page', async () => {
+    mockExchange.mockResolvedValue({ error: new Error('bad code') });
+    expect(await callbackLocation(encodeURIComponent('/signup?state=confirmed'))).toBe(`${ORIGIN}/login?error=oauth_callback_failed`);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// task-476 commit 1 (MF-105; PLAN-476-v1 section 3 rows 4 and 5, fold 11; RR-0661 Q1): on maxbld.ca an email link whose code is missing or
+// fails to exchange lands on its drawn Link expired page, only when the guarded redirect is EXACTLY one of the email-link targets:
+// /signup?state=confirmed (the confirm link) or the old /terms-accept (confirm emails sent before this card) -> /signup?state=expired;
+// /set-password (the reset link) -> /reset-password?state=expired. A request carrying an OAuth error param keeps the login error page, so a
+// Google failure is never read as Link expired; an unrecognised or crafted redirect keeps it too. The one GoTrue email-link error the branch
+// takes is error_code=otp_expired: the local-stack probe (PROBE-RESULTS.md, RR-0664) showed an expired or superseded email link reaches the
+// callback with error=access_denied&error_code=otp_expired and no code (deviation D1 in the lane report: fold 11 read every error param as
+// OAuth). The tests build their own request with the maxbld.ca host header.
+// ---------------------------------------------------------------------------
+const MAXBLD = 'https://maxbld.ca';
+
+async function maxbldCallback(params: Record<string, string>): Promise<string | null> {
+  const { NextRequest } = await import('next/server');
+  const { GET } = await import('@/app/auth/callback/route');
+  const qs = new URLSearchParams(params).toString();
+  const res = await GET(new NextRequest(`${MAXBLD}/auth/callback?${qs}`, { headers: { host: 'maxbld.ca' } }));
+  return res.headers.get('location');
+}
+
+describe('task-476: maxbld.ca email links that cannot sign in land on Link expired', () => {
+  const FAILED = `${MAXBLD}/login?error=oauth_callback_failed`;
+  beforeEach(() => {
+    mockExchange.mockReset();
+    mockExchange.mockResolvedValue({ error: new Error('code verifier missing') });
+  });
+
+  it('a failed exchange for the confirm link goes to /signup?state=expired', async () => {
+    expect(await maxbldCallback({ code: 'abc', redirect: '/signup?state=confirmed' })).toBe(`${MAXBLD}/signup?state=expired`);
+  });
+  it('no code for the reset link goes to /reset-password?state=expired', async () => {
+    expect(await maxbldCallback({ redirect: '/set-password' })).toBe(`${MAXBLD}/reset-password?state=expired`);
+    expect(mockExchange).not.toHaveBeenCalled();
+  });
+  it('the old confirm target /terms-accept: success still lands there; failure goes to /signup?state=expired', async () => {
+    expect(await maxbldCallback({ code: 'abc', redirect: '/terms-accept' })).toBe(`${MAXBLD}/signup?state=expired`);
+    mockExchange.mockResolvedValue({ error: null });
+    expect(await maxbldCallback({ code: 'abc', redirect: '/terms-accept' })).toBe(`${MAXBLD}/terms-accept`);
+    expect(await maxbldCallback({ code: 'abc', redirect: '/signup?state=confirmed' })).toBe(`${MAXBLD}/signup?state=confirmed`);
+  });
+  it('GoTrue otp_expired on the confirm link (the probe answer) goes to /signup?state=expired', async () => {
+    expect(await maxbldCallback({ redirect: '/signup?state=confirmed', error: 'access_denied', error_code: 'otp_expired', error_description: 'Email link is invalid or has expired' })).toBe(`${MAXBLD}/signup?state=expired`);
+    expect(await maxbldCallback({ redirect: '/set-password', error: 'access_denied', error_code: 'otp_expired', error_description: 'Email link is invalid or has expired' })).toBe(`${MAXBLD}/reset-password?state=expired`);
+  });
+  it('an OAuth error or error_description param keeps the login error page, even on an exact target', async () => {
+    expect(await maxbldCallback({ redirect: '/signup?state=confirmed', error: 'access_denied', error_description: 'The user denied the request' })).toBe(FAILED);
+    expect(await maxbldCallback({ redirect: '/set-password', error_description: 'server_error' })).toBe(FAILED);
+    expect(await maxbldCallback({ code: 'abc', redirect: '/terms-accept', error: 'server_error' })).toBe(FAILED);
+  });
+  it('a crafted, foreign or unrecognised redirect does not branch', async () => {
+    for (const redirect of ['/signup?state=confirmed&x=1', '/signup?state=expired', '//evil.test/signup?state=confirmed', '/account', '/terms-accept?redirect=%2Fparcel-tool', '/set-password?x=1']) {
+      expect([redirect, await maxbldCallback({ code: 'abc', redirect })]).toEqual([redirect, FAILED]);
+    }
+  });
+  it('no redirect param and no error param keep today\'s login error page', async () => {
+    expect(await maxbldCallback({ code: 'abc' })).toBe(FAILED);
+    expect(await maxbldCallback({})).toBe(FAILED);
+  });
 });

@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
 
-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES } from '@/lib/report-projection/format';
+import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE } from '@/lib/report-projection/format';
 import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
@@ -88,7 +88,8 @@ const PARCELS = readJson(`${FIX}/parcels-rows.json`) as unknown as Json[];
 /** As stored: the detached house rows of the house run and the houseplex rows of the houseplex run (what golden-25.logic.test.ts checks). */
 const storedRowsOf = (k: Json): StoredRow[] => {
   const line = CASES.find((c) => c.case === k.case) as Json;
-  const house = (S.buildParcelRows(parcelInput(line, k.parcel_id, false), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_house');
+  // task-484: + the suite house rows of the same house run (Option 4 binds house_with_secondary_suite gfa_max_m2; layer3-catalogue.json gfa_max_m2 lists the type)
+  const house = (S.buildParcelRows(parcelInput(line, k.parcel_id, false), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_house' || r.building_type === 'house_with_secondary_suite');
   const hp = (S.buildParcelRows(parcelInput(line, k.parcel_id, true), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_houseplex');
   // pg returns NUMERIC as a string: store the value the way the read returns it
   return [...house, ...hp].map((r) => ({ ...r, value: r.value === null ? null : String(r.value) }) as StoredRow);
@@ -123,10 +124,11 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', () 
     for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, -1]) expect(formatPageRule('area_m2', bad)).toBeNull();
     expect(formatPageRule('pct0', 3)).toBeNull();
   });
-  it('the five page rules are exactly the rules the page table binds; the 15 flagged rules stay pending', () => {
+  it('the page rules, the text rules, reason_text and data_date are exactly the rules the page table binds; the flagged rules stay pending', () => {
     // D-46 (dated 2026-11-11): a user_input field is never formatted by the preview (never a value), so its rule (date_dmy on entered.date) is not a preview rule.
     const bound = new Set(pageBindings().filter((b) => b.source.kind !== 'user_input').map((b) => b.rule));
-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text'].sort()); // K2: the closed text rules and the reason rule (project.ts)
+    // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + data_date, the footer's Data as of rule (format.ts DATA_DATE_RULE); prior pin without it.
+    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
   });
   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
@@ -204,11 +206,24 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
 // entry: 0) fails; the list only shrinks. Limits: digits only (a number written in words passes); the other registry blocks (status_text,
 // display_label, disclosure_texts, trust_label and the rest) are the next round of this card for fe.05: today their digits are notes, ids and
 // ruling labels, plus one shown status text (not_evaluated:coa_factor_unfitted:suite) that cites Q-4. No renderer code is scanned (task-367, fe.45).
-interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'exception'; why: string }
+// Dated note 2026-12-01 (task-484, MF-106; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676 "1 belongs to the decision above"): the operator
+// ruled the Option 8 title, so the list gains one entry of a new kind ruled_name (option.o8.title, 1 run); no exception entry; otherwise it only shrinks.
+// Dated note 2026-12-01 (task-484, MF-106; RR-0661 Q4 "Fixed"; round 1 fix G10-1): the list also gained the eight fixed position labels "Option N"
+// (option.o1.label .. option.o8.label, 1 run each), a kind position; no exception entry.
+interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'position' | 'ruled_name' | 'exception'; why: string }
 const DIGIT_TEXTS: DigitText[] = [
   { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
   { key: 'sheet.width_placeholder', count: 1, kind: 'input_hint', why: 'an example hint of the lot-size entry box; it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
   { key: 'sheet.depth_placeholder', count: 1, kind: 'input_hint', why: 'an example hint of the lot-size entry box; it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
+  { key: 'option.o1.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 1" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o2.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 2" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o3.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 3" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o4.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 4" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o5.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 5" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
 ];
 /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
 const digitAudit = (texts: Record<string, string>, list: DigitText[]): { problems: string[]; scanned: number } => {
@@ -238,8 +253,9 @@ describe('B2: no number reaches the page through a content text, except the list
     const stale: DigitText = { key: 'row.unit_size_basis', count: 1, kind: 'legal', why: 'planted stale entry' };
     expect(digitAudit(PAGE_TEXT, [...DIGIT_TEXTS, stale]).problems).toEqual(['stale: row.unit_size_basis (listed 1, found 0)']);
   });
-  it('(c) the list holds exactly three entries, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder']);
+  // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
+  it('(c) the list holds exactly the three entries, the eight position labels and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'option.o8.title']);
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });
@@ -363,7 +379,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
   it('never sends synthetic; only page keys; only the page response keys; buildPage passes', () => {
     for (const rows of [base(), [], null]) {
       const { response } = run(rows);
-      expect(Object.keys(response).sort()).toEqual(['hidden', 'not_evaluated', 'page', 'values']);
+      expect(Object.keys(response).sort()).toEqual(['flags', 'hidden', 'not_evaluated', 'page', 'values']); // task-484: + the Most space flags
       expect('synthetic' in response).toBe(false);
       for (const key of Object.keys(response.values)) expect(PAGE_KEYS.has(key), key).toBe(true);
       expect(() => buildPage(response, reportCtx)).not.toThrow();
@@ -435,7 +451,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
   });
   it('a gated lot: every option not evaluated, the gate printed, the lot size still sent', () => {
     const { response, lineage } = run(base(), { ...STAMP, lot_gate: 'exception_not_authored' });
-    expect(response.not_evaluated).toEqual(['o1', 'o2', 'o3']);
+    expect(response.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'sheet.record']);
     expect(lineage.freshness).toMatchObject({ verdict: 'gated', gate: 'exception_not_authored' });
   });
@@ -453,10 +469,10 @@ describe('L4 and ST: the payload contract and the option states', () => {
     expect(lineage.freshness.lost.join(' ')).toMatch(/increment 4, the disclosure words and the suite rows/);
   });
   it('a type the v21 page has no card for (the suite, D-5 a) is listed, not shown', () => {
-    const suite = base().filter((r) => r.building_type === 'detached_house').map((r) => ({ ...r, building_type: 'house_with_secondary_suite' }));
+    const suite = base().filter((r) => r.building_type === 'detached_house').map((r) => ({ ...r, building_type: 'garden_suite' })); // task-484: Option 4 now draws house_with_secondary_suite
     const { response, lineage } = run([...base(), ...suite]);
-    expect(lineage.unbound_types).toEqual(['house_with_secondary_suite']);
-    expect(lineage.fields.some((f) => f.building_type === 'house_with_secondary_suite')).toBe(true);
+    expect(lineage.unbound_types).toEqual(['garden_suite']);
+    expect(lineage.fields.some((f) => f.building_type === 'garden_suite')).toBe(true);
     expect(() => buildPage(response, reportCtx)).not.toThrow();
   });
   it('the implausible lot-size flag (under 50 or over 5,000 m², D-7 a)', () => {
@@ -524,7 +540,7 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
     expect(calls[3]?.sql).toMatch(/to_regclass\('public\.parcel_maxbld_scenarios'\)/);
     if (out.outcome !== 'ok') throw new Error('not ok');
     expect(out.lineage.freshness.verdict).toBe('not_stored');
-    expect(out.response.not_evaluated).toEqual(['o1', 'o2', 'o3']);
+    expect(out.response.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     expect(vi.mocked(logInfo)).toHaveBeenCalledWith('[admin/report-preview]', 'maxbld_internal_preview_view', expect.objectContaining({ uid: 'u1', outcome: 'ok', parcelId: String(P0.parcel_id) }));
   });
   it('switch on with stored rows: the rows are read by parcels.id and projected', async () => {

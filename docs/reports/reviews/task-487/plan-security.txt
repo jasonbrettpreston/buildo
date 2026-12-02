@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-02T00:54:39.226Z file_sha256=9d0e8844e8bbc5124a8d2109930fe0a5d04dd64020e920258e2a4b8ad9400e76 prompt_sha256=0a1fbf8ba565f7b5b9747eb40e2467172f79929c682ba149ffb7abb402c34d91
+🔍 Lens review of docs/reports/reviews/task-487/context-r1.md (model: deepseek-reasoner)
+
+Touches: admin (seven new logic_variables settings rows, the admin group list and control-panel tests) and PII (third-party CoA cards, drawn in Phase B).
+
+DEFER severity=MED — plan §3 "settings_sha hashes the catalogue's own settings only (src/lib/report-projection/settings-sha.ts:5-16): no stored record goes stale." — the seven nearby_coa_reach_* keys are new seed rows and A1 expects settings_sha unchanged, so a later edit to a reach or since value does not move the stored record's stamp while S126 item 12 prints the reach live; a count taken at 1,000 m is then served beside a printed 400 m line, wrong for every stored lot until each is reopened — fold the seven keys into settings_sha (or a neighbours stamp on the record) so a reach edit marks every stored record stale and forces recompute.
+
+DEFER severity=LOW — plan §5 A2 "keeps a floor area only from a linked permit with residential_sqm above 0 (RR-0657)" — each card joins a third party's address, CoA decision and floor area into one record for the public report page (RR-0438, wired at launch) with no redaction or minimum-aggregation rule stated — confirm the public-record basis in the card and emit address plus decision only, keeping application_number and residential_sqm server-side.
+
+DEFER severity=LOW — plan §10 "logError plus NYA on a throw" — the failure log for the neighbours read is unspecified and its inputs are neighbour rows (address, variance text, floor area), so an error path can write third-party permit detail into logs — log key names and internal row ids only, never the variance text or the address.
+
+DEFER severity=LOW — plan §5 A2 "selectNeighbours({ rows, families, approved, refused, since, cardsMax, subjectId })" — subjectId and the approved/refused matchers arrive as arguments and no row is validated against subjectId, so a caller passing the wrong id silently lets the subject lot's own CoA rows appear as neighbour cards — take subjectId from the server-resolved lot in Phase B and never from the request body.
+
+REJECT — plan §1 "It adds no SQL in src, no table, step, route or component, and no frontend path." — looks like an injection or replay surface — Phase A has no request handling, no write and no charge, so there is nothing to inject into or replay; its only output is a typed in-memory selection.
+
+VERDICT: PASS on exploitability
+Surfaces touched: admin, PII
+
+---
+⏱  74473ms (74.5s)
+📊 Tokens — total: 34538, input: 27460, output: 7078, reasoning: 6513

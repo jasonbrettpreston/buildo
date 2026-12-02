@@ -493,6 +493,13 @@ describe('mapSupabaseError', () => {
     expect(mapSupabaseError('email_exists')).toBe('That email is already registered.');
   });
 
+  // task-476 commit 3 (MF-105; PLAN-476-v1 section 3 row 1, fold 17; the local-stack probe PROBE-RESULTS.md, RR-0664: GoTrue answers
+  // email_not_confirmed only for the right password, a wrong one reads invalid_credentials): the unconfirmed sign-in reads the drawn sentence.
+  it('returns "Confirm your email first." for email_not_confirmed (login.html state 4, the web login.unconfirmed words)', () => {
+    expect(mapSupabaseError('email_not_confirmed')).toBe('Confirm your email first.');
+    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
+  });
+
   it('returns generic message for unknown codes', () => {
     expect(mapSupabaseError('some_unknown_code')).toBe('Sign-in failed. Please try again.');
     expect(mapSupabaseError(undefined)).toBe('Sign-in failed. Please try again.');

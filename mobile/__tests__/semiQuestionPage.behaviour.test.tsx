@@ -43,7 +43,7 @@ jest.mock('@/hooks/useParcelLookup', () => {
   return { ParcelLookupSchemaError, useAnswerParcelLookup: () => ({ mutateAsync: (parcelId: string) => { mockAnswerCalls.push(parcelId); return boundedWait(mockFetchLookup({ parcelId, semi: 'answered', fast: '1' }), SEMI_CONTINUE_WAIT_MS); } }), fetchParcelLookup: (...a: unknown[]) => mockFetchLookup(...a), useParcelLookup: (id: string | undefined) => { mockCalls.push(id); return mockHook; }, useReportScreen: (id: string | undefined) => { mockCalls.push(id); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, // task-267: the report route reads useReportScreen
  useStoreAnsweredLookup: () => (id: string, result: unknown, answer: unknown) => mockStore(id, result, answer), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }; // task-452: the report route reads the entitlement through useWallState
 });
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) })); // task-269 M6 (D-90): the route's Track this lot
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }), useHeart: () => null })); // task-269 M6 (D-90): the route's Track this lot
 jest.mock('@/components/surfaces/ReportPageHost', () => {
   const { View } = jest.requireActual('react-native');
   const R = jest.requireActual('react');

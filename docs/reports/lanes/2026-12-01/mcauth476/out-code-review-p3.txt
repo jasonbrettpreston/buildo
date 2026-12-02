@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:33:45.577Z file_sha256=cf6a3bdd880a12afb63736fd968998d43acee2f1484ca622dff28ed415072506 prompt_sha256=d9c6d4ae1ed9f1821fd35817dcf6d3b65d1712296a6ee3dfdc22c5509945f535
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcauth476/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/components/auth/LoginForm.tsx:203 "const notConfirmed = /confirm/i.test(result.error); setUnconfirmed(notConfirmed); if (!notConfirmed) setError(t['login.error']);" — the unconfirmed answer no longer overwrites `error`, so after a wrong password then the right password on an unconfirmed account the banner renders next to the stale red line, breaking the stated "it replaces the red line, never sits with it" (the route-state banner is gated with `!error`, this one is not) — set `setError(notConfirmed ? '' : t['login.error']);` so the two can never coexist.
+DEFER severity=LOW — src/components/auth/LoginForm.tsx:180 "} catch { setResendSent(false); setResendFailed(true); }" — a throw from the server-action call (the call itself failing, not an answer the action logged) is swallowed with no client-side log, so that failure path leaves no trace anywhere — log the caught value before setting the failed state.
+DEFER severity=NIT — src/components/auth/LoginForm.tsx:317 "body: t['signup.sent.body'].replace('{email}', email)" — a string replacement treats `$`, `$&`, `` $` `` and `$'` in the typed address as patterns and prints mangled text for a legal address containing them — use `.replace('{email}', () => email)`.
+DEFER severity=NIT — mobile/src/lib/confirmEmail.ts:129 "outcome: status === 429 ? 'rate-limited' : 'refused'" — the phone 4xx capture keeps only the coarse outcome, while the web sibling logs "code: e.code, status: e.status", so `signup_disabled` and `validation_failed` look identical in Sentry — add the GoTrue `code` and `status` as tags.
+REJECT — mobile/src/lib/auth/decideAuthGateRoute.ts:86 "if (inAuthGroup && input.segments[1] === 'confirm') return { kind: 'wait' };" — looks like it would hold any signed-in user on the server-rendered confirm route — it is correct: the enclosing arm returns the `maxbld-sign-in` and `maxbld-lookup` branches, so the wait is MaxBLD-only and the signed-out arms above it are untouched.
+REJECT — mobile/src/lib/confirmEmail.ts:122 "const status = (error as { status?: unknown }).status;" — looks like an unchecked cast hiding a type — it is correct: the cast is to `unknown` and then narrowed with `typeof status === 'number'`, and anything else (status 0, no status, 5xx) falls to `throw error` and the mapped-text catch.
+
+VERDICT: FAIL on code correctness
+
+Top 3 defects (if FAIL):
+- The unconfirmed sign-in answer no longer clears a previous error, so the "Confirm your email first." banner and the red "Wrong email or password" line render together.
+- A thrown resend call is swallowed on the client with no log, so that failure is invisible in any log.
+- A typed address containing `$&`/`$'` is substituted into the Check your email sentence as a replacement pattern and renders wrong text.
+
+---
+⏱  166346ms (166.3s)
+📊 Tokens — total: 67290, input: 35598, output: 31692, reasoning: 30988

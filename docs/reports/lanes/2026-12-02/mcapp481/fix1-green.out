@@ -1,0 +1,20 @@
+parent f9520b5f276f1931b25e2197117b44be0f168b85
+GREEN: S9 walk also collects non-integer table values; geometry decimals pinned by count; planted 4.6/0.45 caught
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci __tests__/buildScene.logic.test.ts
+
+--------------------|---------|----------|---------|---------|-------------------
+File                | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+--------------------|---------|----------|---------|---------|-------------------
+All files           |   96.79 |    84.06 |   97.75 |      99 |                   
+ constants          |     100 |    83.33 |     100 |     100 |                   
+  buildAnimation.ts |     100 |    83.33 |     100 |     100 | 114               
+ lib                |   96.67 |    84.08 |    97.7 |   98.93 |                   
+  buildScene.ts     |   96.67 |    84.08 |    97.7 |   98.93 | 289-290,320       
+--------------------|---------|----------|---------|---------|-------------------
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        0.356 s, estimated 1 s
+Ran all test suites matching __tests__/buildScene.logic.test.ts.

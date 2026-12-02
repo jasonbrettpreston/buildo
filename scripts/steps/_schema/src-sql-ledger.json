@@ -2766,12 +2766,13 @@
     },
     "src/lib/parcels/tracked.ts": {
       "class": "static",
-      "statements": 4,
+      "statements": 5,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
+        "09d7bb27724b974f",
         "24f75c8cd0febb51",
         "51a87947710e6df4",
         "d4c384af55436561",
@@ -2801,6 +2802,7 @@
       },
       "writes": {
         "user_tracked_lots": [
+          "favourite_scenario_key",
           "parcel_id",
           "user_id"
         ]
@@ -3161,8 +3163,8 @@
         "468788336305f8a3",
         "69f9cf13615dc89b",
         "83cc21ad31fee961",
-        "b1b705ee13f829a0",
-        "f4a6761c3d2146cb"
+        "95518a385ec80534",
+        "b1b705ee13f829a0"
       ],
       "reads": {
         "bylaw_resolution_lot_stamps": [
@@ -3170,6 +3172,10 @@
           "lot_gate",
           "parcel_id",
           "table_version"
+        ],
+        "bylaw_resolution_lots": [
+          "parcel_id",
+          "resolved_at"
         ],
         "parcel_maxbld_scenarios": [
           "building_type",
@@ -3210,6 +3216,8 @@
         ],
         "parcels": [
           "address_number",
+          "depth_m",
+          "frontage_m",
           "heritage_dataset_version_when_enriched",
           "id",
           "is_corner_lot",

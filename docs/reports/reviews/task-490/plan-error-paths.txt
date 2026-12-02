@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-02T16:59:48.189Z file_sha256=dc310c56f8ad813dc5ca8229774f97933c7815ad917965a6311ebf1862944437 prompt_sha256=9aba1fc0b9fc5e21d586398f6dd2ec38b4236d39b05965e659f1fe1fa93cbbcf
+🔍 Lens review of docs/reports/reviews/task-490/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "a running lane whose bound review chunks hold a newly exempt path is forced into a new round, so this card's work folds only when no lane is between its review inputs and its close (task-476 holds the page in its round 1 inputs)" — the fold of step 4 is a one-way write guarded only by prose: nothing fails if the orchestrator folds while 476's round 1 binds (its input file is "written 2026-12-02 11:53, untracked, not yet committed", so a bind between now and step 4 turns the fold into a forced third round), and the damage is discovered by the victim lane after its round budget is spent — add a pre-fold command to step 4 that greps every running lane's uncommitted and bound review inputs for the two new globs, refuses on a hit, and its output is saved in the lane notes beside red.out
+
+DEFER severity=MED — "not run in CI (loop-gate-eval.mjs:20); behaviour pinned in src/tests/mcbylaws-loop-gate-eval.logic.test.ts:1063-1076" — the loop records leave the review range on the strength of a check that "does not run in CI", and the board path in step 4 is a merge commit, so a loop record carried by a merge that skips pre-commit reaches the board with no fresh-run comparison and no station backstop (the page has one, the records do not) — state in the $comment line which check covers a record that lands by merge, or narrow the exempt glob to the paths the gate actually sees
+
+DEFER severity=MED — "**Validate** (rule-lists.mjs:152 and :155 need each glob to match a tracked path; the suite runs validate)" — the empty case is unhandled: 83 tracked loop records today, but no retention rule is cited, and if they ever drop to zero validate exits non-zero inside the suite and every commit through .husky/pre-commit is refused, with the only repair being an edit to a protected table — commit one small tracked fixture record under docs/reports/loop-records/ and have T1 assert it exists, so the glob can never go empty silently
+
+DEFER severity=MED — "const wired = (s: string) => /^[ \t]*node scripts\/analysis\/rule-lists\.mjs page --check && \\$/m.test(s);" — the page canary is bound to the shell line continuation, so any legitimate edit to the .husky/pre-commit chain (a stage added after this call, a reorder, a reformat) turns it red and blocks all commits with a message saying the proving check is missing while it is present — match the command token without the continuation, for example /^[ \t]*node scripts\/analysis\/rule-lists\.mjs page --check\b/m
+
+DEFER severity=LOW — "The page canary pins the hook wiring, not the comparison." — if the comparison at rule-lists.mjs:872 is later weakened or renderPage returns an empty page, the canary stays green and the page keeps its exemption with no proof, a fail-open on the one path this card newly exempts — carry the planted defect into the comparison itself with one page --check case run against a mutated page in the same test file
+
+DEFER severity=LOW — "const line = raw().\$comment.find((l) => l.startsWith('exempt docs/reports/loop-records/**:'));" — only the first comment line with that prefix is inspected, so a later dated note for the same glob (the table's own convention, DN: prior text kept) that claims "byte for byte" or a rebuild passes the honesty check unread — collect all matching lines with filter and assert every one is honest
+
+REJECT — "After the merge, `rule-lists.mjs validate` must be ok and must report no duplicate id." — a row applied twice (board plus lane during the 486 fold) looks like an idempotency hole — it fails closed: duplicate id is refused by validate and a repeated exempt glob moves the golden count off 15 and reddens T3
+
+REJECT — "the red-evidence path pins that red evidence stays reviewed (AC3)" — a red-evidence file now matches a row with `"lists": []`, so a Files line naming one resolves with no lists, which reads as lost review scope — the row is ruled (RR-0666 item 2), the path stays inside the lane range because T2 keeps it out of `exempt`, and only the row match changed, not the range
+
+VERDICT: FAIL on error-path safety
+Paths walked: work-commit fold to board (early and repeated), 486 merge row de-dup, validate on an empty glob set, page --check red before the work commit, loop gate absent on merge and CI, canary false reds, record free text unchecked, red-evidence Files line, red-test refusal and retry
+Unguarded: 3
+
+---
+⏱  47744ms (47.7s)
+📊 Tokens — total: 33095, input: 25724, output: 7371, reasoning: 6293

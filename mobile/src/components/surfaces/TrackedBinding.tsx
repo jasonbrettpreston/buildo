@@ -14,6 +14,10 @@
 //   {"derived": n}   the address of the lot a notice names (the closed list TRACKED_DERIVED_NAMES): a removed lot has left the list.
 // The row's option line is the content string of its optionId (tracked.option_name_<id>, the approved report mock's names, RR-0542), {n} the stored unit
 // count; an id the content file has no name for reads "Not yet evaluated" with no option line, so a number never shows without its name (RR-0538 item 1).
+// Dated 2026-12-01 (MF-106, task-484 commit 4; plan fold 8; RR-0539 Q-A, RR-0542; prior text kept above, "the favourite line is MF-55, so neither is
+// drawn" no longer holds for the favourite): when the row's option is the caller's favourite (lot.favourite === lot.optionId, the server's pick) the
+// option line reads "Your favourite: {v}" (tracked.favourite) in place of "Largest option: {v}", and it is drawn even when the favourite has no stored
+// size, with Max build reading Not yet evaluated; any other option with no size still draws no option line.
 // Classes, hexes, sizes and the drawings come from the layout table (mobile/src/constants/parcelSearch.ts). FE-05: no numeric literal but 0 and 1.
 import slice from '@/generated/surfaces/mobile_tracked_lots.json';
 import { LOT_MAP_BOTTOM_PADDING } from '@/constants/lotMap';
@@ -67,6 +71,7 @@ const addressOf = (lot: TrackedLot, i: number): Child => (lot.address === null ?
 function rowLines(lot: TrackedLot, i: number): PropsNode[] {
   const name = optionNameKey(lot.optionId);
   const sized = lot.maxBuild !== null && name !== null;
+  const favourite = lot.favourite != null && lot.favourite === lot.optionId; // MF-106: the server picked the caller's favourite
   const nearby = lot.nearbyCoa;
   const label = node('Text', { key: 'nearby-label', className: i === 0 ? L.line : L.spokenOnly }, [content('tracked.nearby_label')]);
   const nearbyValue = nearby.status === 'found'
@@ -82,8 +87,8 @@ function rowLines(lot: TrackedLot, i: number): PropsNode[] {
     node('Text', { key: 'address', className: L.address, role: 'header' }, [addressOf(lot, i)]),
     node('Text', { key: 'max-build', className: L.line }, [{ text: content('tracked.max_build'), vars: { v: sized ? lotRef(i, 'maxBuild') : NOT_EVALUATED } }]),
     node('Text', { key: 'max-coa', className: L.line }, [{ text: content('tracked.max_coa'), vars: { v: lot.maxCoaBuild === null ? NOT_EVALUATED : lotRef(i, 'maxCoaBuild') } }]),
-    ...(sized && name !== null
-      ? [node('Text', { key: 'option', className: L.line }, [nested(content('tracked.largest'), { v: { text: content(name), vars: { n: lotRef(i, 'optionUnits') } } })])]
+    ...((sized || favourite) && name !== null
+      ? [node('Text', { key: 'option', className: L.line }, [nested(content(favourite ? 'tracked.favourite' : 'tracked.largest'), { v: { text: content(name), vars: { n: lotRef(i, 'optionUnits') } } })])]
       : []),
     node('View', { key: 'nearby', className: L.nearby }, [label, nearbyValue]),
   ];

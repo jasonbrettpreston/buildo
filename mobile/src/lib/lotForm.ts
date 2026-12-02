@@ -67,3 +67,14 @@ export function reportRouteAfterAnswer(parcelId: string, answer: SemiAnswer, add
 export function lotFormEffective(detected: LotForm, override: LotForm | null | undefined): LotForm {
   return override ?? detected;
 }
+
+/**
+ * task-481 A4 (MF-109; F21): whether the lot plays the loading story (the detached-lot animation). The form rule only: the effective form is
+ * lotFormEffective(detected, answerToOverride(remembered)); the story plays unless that is semi_half (semi lots play their own animation in
+ * increment 7: RR-0527, RR-0579). No lotForm plays: a planner default (F9), revisited when Phase B wires it into useParcelLookup. Whether the
+ * question is asked first stays with needsSemiQuestion, which runs before this.
+ */
+export function playsStory(lotForm: ParcelLotForm | null | undefined, remembered: SemiAnswer | undefined): boolean {
+  if (lotForm === null || lotForm === undefined) return true;
+  return lotFormEffective(lotForm.detected, remembered === undefined ? null : answerToOverride(remembered)) !== 'semi_half';
+}

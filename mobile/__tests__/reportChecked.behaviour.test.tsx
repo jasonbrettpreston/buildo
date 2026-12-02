@@ -32,7 +32,7 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
 // task-480 commit 3: the route reads the remembered semi answers (semiAnswersStore persists to MMKV; mocked here so the real store runs in memory).
 jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(() => null), set: jest.fn(), remove: jest.fn() }) }));
 // task-269 (PLAN-269-v6 M6): the route's Track this lot reads the tracked list; it is held out here, so these cases count the report reads only.
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) }));
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }), useHeart: () => null }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, ReportLimitError } from '@/lib/errors';

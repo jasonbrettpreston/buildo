@@ -5,6 +5,7 @@
 // MF-12 tranche 1 · McFrontend queue · lane T. S-parity (operator D-3 a, 2026-11-08): the four target files of one state agree.
 // Also: every state x target file exists (manifest states.json, F4), the node fields bind only to the declaration plus content (D-3 b),
 // and the fingerprint is fresh. No DB, no network. Renderers (MF-14) compare their own output with these files later.
+// task-484 Option 8 name (dated 2026-12-01; RR-0674, RR-0676): run with the "Houseplex (6 Units)" title and Tracked Lots name and the goldens it moved; no pin moves.
 import { describe, expect, it } from 'vitest';
 import crypto from 'node:crypto';
 import fs from 'node:fs';

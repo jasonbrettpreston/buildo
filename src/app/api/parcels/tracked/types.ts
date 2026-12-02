@@ -3,6 +3,10 @@
 // MF-51 (task-269, PLAN-269-v6 S2) · request and response contract of GET, POST and DELETE /api/parcels/tracked (the sibling-route pattern of
 // /api/parcels/lot-size/types.ts). The bodies are .strict(): the parcel id only (no jurisdiction, no scenario key, no user id from a client).
 // The response is an explicit whitelist: no legacy size column (fe.38, EI-D1) and no key of the admin lineage ever leaves the server.
+// MF-106 (task-484 commit 4, fold 9): PATCH, the heart. Its body is its own .strict() TrackedFavouriteBodySchema { parcel_id, favourite } (the option
+// id or null; checked against the server's closed list in the route); TrackedLotBodySchema is unchanged. Its 200 body is { parcel_id, favourite }.
+// Each listed lot gains `favourite` (optional in the type, so a lot without it still parses; the server always sends it). A row may now carry an
+// option id with no size: the caller's favourite with no stored size (fold 8), never any other option.
 import { z } from 'zod';
 
 /** parcels.parcel_id is VARCHAR(20) (migration 011). */
@@ -10,6 +14,15 @@ const PARCEL_ID_MAX = 20;
 
 export const TrackedLotBodySchema = z.object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX) }).strict();
 export type TrackedLotBody = z.infer<typeof TrackedLotBodySchema>;
+
+/** The longest page option id the body accepts (the ids are o1 to o8; the closed list is checked in the route). */
+const OPTION_ID_MAX = 16;
+export const TrackedFavouriteBodySchema = z
+  .object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX), favourite: z.string().min(1).max(OPTION_ID_MAX).nullable() })
+  .strict();
+export type TrackedFavouriteBody = z.infer<typeof TrackedFavouriteBodySchema>;
+export const TrackedFavouriteResponseSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
+export type TrackedFavouriteResponse = z.infer<typeof TrackedFavouriteResponseSchema>;
 
 export const NearbyCoaSchema = z
   .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
@@ -23,9 +36,11 @@ export const TrackedLotSchema = z
     maxBuild: z.string().min(1).nullable(),
     maxCoaBuild: z.null(),
     nearbyCoa: NearbyCoaSchema,
+    favourite: z.string().min(1).nullable().optional(),
   })
   .strict()
-  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
+  .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
+  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
 export const TrackedListResponseSchema = z
   .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })

@@ -315,10 +315,13 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).toContain('fix-*.txt');
       // V2.WHOLE (task-410): lens-input splits the rule list at its headings AND, when the diff leaves no room for a list part, the DIFF at file boundaries (the tool, never by hand)
       expect(e).toContain('Every output lens reviews the WHOLE change'); // task-460 (plan Q6)
-      expect(e).toContain('git -c core.quotepath=false diff --no-ext-diff --no-textconv --text --full-index --diff-algorithm=myers --indent-heuristic --inter-hunk-context=0 --no-color --no-renames --src-prefix=a/ --dst-prefix=b/ -U3');
-      expect(e).toMatch(/\$\(git log refs\/heads\/\S+ --first-parent --reverse --format=%H -S@lane-\S+ -- 'backlog\/tasks\/[^']+' \| head -1\) HEAD -- /);
+      // task-483 item 1 (L1, fold F5): the brief gives the close check's own command, not a hand-built git diff
+      expect(e).toMatch(/make the diff with `node scripts\/hooks\/check-lane-close\.mjs --review-diff task-\d+ > <diff file>`/);
+      expect(e).not.toContain('git -c core.quotepath=false diff --no-ext-diff');
+      expect(e).not.toContain('-S@lane-');
       expect(e).toContain('the base is the task\'s launch commit on the board');
-      expect(e).toContain("':(exclude,glob)docs/reports/lanes/**' ':(exclude,glob)docs/reports/reviews/**'");
+      expect(e).not.toContain(':(exclude,glob)');
+      expect(e).toContain('the card\'s own task file are left out');
       expect(e).toContain('lens-input splits the rule list at its headings and, when the diff leaves no room for a list part, splits the DIFF at file boundaries into chunks (never by hand, never inside a file)');
       expect(e).toContain('each chunk goes against every list part');
       expect(e).toContain('stamped chunk c of m with its path list');
@@ -329,6 +332,16 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).not.toMatch(/the diff is never split or trimmed to core files/);
       expect(e).not.toMatch(/puts the whole diff in every part/);
       expect(e).not.toMatch(/a diff over the review tool's bound is split/);
+    }
+  });
+  // task-483 item 5b (RR-0679, RR-0683): every generated brief states the three lane practices of the Spec 137 note (2026-12-02); text only, no new check
+  it('L2: every brief, build or record-only, holds the three lane practice lines', () => {
+    for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
+      expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
+      expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
+      expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
+      expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
+      expect(e).toContain('run the station after each large commit, not once at the end');
     }
   });
   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):

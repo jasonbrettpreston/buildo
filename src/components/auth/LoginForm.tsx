@@ -34,11 +34,23 @@
 // MaxBLD actions (src/lib/supabase/maxbld-actions.ts). Without it the Buildo screen below renders exactly as before. The MaxBLD screen
 // has one fixed mode per route (/login, /signup, /reset-password, /set-password): every move between them is a real link (Spec 126 §0b
 // item 11), the order is email, password, Forgot password, Log in, then Google, and no persona or account type is shown or written.
-import { useState } from 'react';
+//
+// task-476 (MF-105 · sign-in email states; PLAN-476-v1 commit 2 with folds 14 to 16, 18 and 19; RR-0661 Q1 to Q3; RR-0662 items 2 and b; dated
+// 2026-12-01; Small Pages v8 login.html state 4, create-account.html states 3 to 5, reset-password.html states 2, 4 and 5): the MaxBLD screen
+// draws the email states. An unconfirmed sign-in answer (or /login?state=unconfirmed) shows the banner with an inline Resend link instead of the
+// red line. Resend (the banner, Check your email, the reset Link sent) goes to the typed address only, reads Sending… while sending, is held
+// RESEND_WAIT_S seconds after every send with the spam line under it; a failed send shows the generic line and starts no hold. A route state
+// (variant.initial, read by initialAuthState) opens Email confirmed or Link expired; Password saved, Link expired and Check your email are drawn
+// with the ok-mark, the primary link and the text button. The sent, done and expired outcomes stay local state (a recorded deviation from
+// fe.36, fold 18); the new states are routes. The mock fills are report-no-fill and report-ok-fill (fold 19).
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { signInAction, signUpAction, mfaChallengeAction, mfaVerifyAction } from '@/lib/supabase/actions';
-import { maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
-import type { AuthKey, AuthText } from '@/lib/surfaces/maxbld-auth';
+import { maxbldResendAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
+import { CONFIRMED_CONTINUE_TARGET, RESEND_WAIT_S, type AuthInitial, type AuthKey, type AuthText } from '@/lib/surfaces/maxbld-auth';
+import { MAXBLD_POST_LOGIN } from '@/lib/auth/host-policy';
+import { StaticIcon } from '@/components/surfaces/web/staticIcons';
 import { createClient } from '@/lib/supabase/browser';
 import type { AccountType } from '@/lib/auth/types';
 
@@ -48,6 +60,8 @@ export interface LoginVariant {
   text: AuthText;
   /** Where a completed sign-in goes (the terms step first, then the MaxBLD target). */
   afterSignIn: string;
+  /** task-476: the drawn email state the route opens on (the `state` param through initialAuthState), else the form. */
+  initial?: AuthInitial | undefined;
 }
 
 interface LoginFormProps {
@@ -134,6 +148,39 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
   const [outcome, setOutcome] = useState<'' | 'sent' | 'done' | 'expired'>('');
   // task-474 step 5c (RR-0586, RR-0605 item 5): the Create account terms box; unticked, the button stays enabled and names the box.
   const [agreed, setAgreed] = useState(false);
+  // task-476: the unconfirmed banner (from the sign-in answer) and the Resend state (sending, held after a send, sent once, failed).
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendHeld, setResendHeld] = useState(false);
+  const [resendSent, setResendSent] = useState(false);
+  const [resendFailed, setResendFailed] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+  }, []);
+
+  /** After every send: the spam line shows and Resend is held RESEND_WAIT_S seconds (label unchanged, no countdown digits). */
+  function afterSend() {
+    setResendSent(true);
+    setResendHeld(true);
+    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setResendHeld(false), RESEND_WAIT_S * 1000);
+  }
+
+  async function handleResend() {
+    if (!variant || email.trim() === '' || resendBusy || resendHeld) return;
+    setResendBusy(true);
+    setResendFailed(false);
+    try {
+      const result = variant.mode === 'reset' ? await maxbldResetAction(email) : await maxbldResendAction(email);
+      if (result.code === 'sent') afterSend();
+      else { setResendSent(false); setResendFailed(true); }
+    } catch {
+      setResendSent(false); setResendFailed(true);
+    } finally {
+      setResendBusy(false);
+    }
+  }
 
   async function handleMaxbldSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -153,7 +200,10 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
       if (variant.mode === 'login') {
         const result = await signInAction(email, password);
         if (result.error) {
-          setError(/confirm/i.test(result.error) ? t['login.unconfirmed'] : t['login.error']);
+          // task-476: the unconfirmed answer shows the banner, never the red line (the probe, RR-0664: only the right password reads it).
+          const notConfirmed = /confirm/i.test(result.error);
+          setUnconfirmed(notConfirmed);
+          if (!notConfirmed) setError(t['login.error']);
           return;
         }
         if (result.mfaRequired && result.factorId) {
@@ -171,7 +221,10 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
           : await maxbldSetPasswordAction(password);
       if (result.code === 'short') setError(t['signup.short']);
       else if (result.code === 'generic') setError(t['error.generic']);
-      else if (result.code === 'sent' || result.code === 'done' || result.code === 'expired') setOutcome(result.code);
+      else if (result.code === 'sent' || result.code === 'done' || result.code === 'expired') {
+        setOutcome(result.code);
+        if (result.code === 'sent') afterSend();
+      }
     } catch {
       setError(t['error.generic']);
     } finally {
@@ -215,7 +268,6 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60';
     const inlineLink = 'font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink'; // a link inside a sentence (.link)
     const link = 'inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink';
-    const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
     const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
     // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
     // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
@@ -236,18 +288,44 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
       set: { title: 'set.title', submit: 'set.submit', busy: 'set.busy' },
     };
     const k = KEYS[v.mode];
-    const status = (title: string, body: string, href: string, link: string) => (
-      <section aria-live="polite">
-        <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{title}</h1>
-        <p className="mt-2 text-report-muted">{body}</p>
-        <Link className={quiet} href={href}>{link}</Link>
+    // task-476 (create-account.html :128-131, :138, :79, :222, :225): the secondary button (.btn.s, as Google), the text button (.btn.g), the
+    // small line, the banner and the ok-mark. The primary link is the primary button drawn as a link.
+    const secondary = 'w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-[16px]/[24px] text-report-ink font-semibold shadow-report-small hover:bg-report-tile disabled:opacity-60';
+    const textButton = 'inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink';
+    const primaryLink = `${primary} inline-flex items-center justify-center`;
+    const small = 'text-[13px]/[18px] text-report-soft';
+    const resendLabel = resendBusy ? t['reset.busy'] : t['resend.link'];
+    const resendOff = resendBusy || resendHeld || email.trim() === '';
+    const resendFailedLine = resendFailed && <p role="alert" className="text-sm text-report-no">{t['error.generic']}</p>;
+    const spamLine = resendSent && <p className={small}>{t['signup.sent.spam']}</p>;
+    const status = (o: { title: string; body: ReactNode; ok?: boolean; go?: { href: string; label: string }; resend?: boolean; back?: boolean }) => (
+      <section aria-live="polite" className="grid gap-6">
+        {o.ok === true && <div className="grid h-12 w-12 place-items-center rounded-full bg-report-ok-fill text-report-ok"><StaticIcon name="tick" className="h-6 w-6" /></div>}
+        <div className="grid gap-2">
+          <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{o.title}</h1>
+          <p className="text-[16px]/[24px] text-report-muted">{o.body}</p>
+        </div>
+        {(o.go !== undefined || o.resend === true || o.back === true) && (
+          <div className="grid gap-3">
+            {o.go !== undefined && <Link className={primaryLink} href={o.go.href}>{o.go.label}</Link>}
+            {o.resend === true && <button type="button" onClick={handleResend} disabled={resendOff} className={secondary}>{resendLabel}</button>}
+            {o.back === true && <Link className={textButton} href="/login">{t['back.login']}</Link>}
+          </div>
+        )}
+        {o.resend === true && spamLine}
+        {o.resend === true && resendFailedLine}
       </section>
     );
+    const expiredPage = (sendNew: string) => status({ title: t['set.expired.title'], body: t['set.expired.body'], go: { href: sendNew, label: t['set.expired.link'] }, back: true });
+    const showBanner = v.mode === 'login' && (unconfirmed || (v.initial === 'unconfirmed' && !error));
     let body;
-    if (outcome === 'sent' && v.mode === 'signup') body = status(t['signup.sent.title'], `${t['signup.sent.body']} ${t['signup.sent.spam']}`, '/login', t['back.login']);
-    else if (outcome === 'sent' && v.mode === 'reset') body = status(t['reset.sent.title'], t['reset.sent.body'], '/login', t['back.login']);
-    else if (outcome === 'done') body = status(t['set.done.title'], t['set.done.body'], '/parcel-tool', t['set.done.link']);
-    else if (outcome === 'expired') body = status(t['set.expired.title'], t['set.expired.body'], '/reset-password', t['set.expired.link']);
+    if (outcome === 'sent' && v.mode === 'signup') body = status({ title: t['signup.sent.title'], body: t['signup.sent.body'].replace('{email}', email), resend: true, back: true });
+    else if (outcome === 'sent' && v.mode === 'reset') body = status({ title: t['reset.sent.title'], body: t['reset.sent.body'], resend: true, back: true });
+    else if (outcome === 'done') body = status({ title: t['set.done.title'], body: t['set.done.body'], ok: true, go: { href: MAXBLD_POST_LOGIN, label: t['set.done.link'] } });
+    else if (outcome === 'expired') body = expiredPage('/reset-password');
+    else if (v.mode === 'signup' && v.initial === 'confirmed') body = status({ title: t['confirmed.title'], body: t['confirmed.body'], ok: true, go: { href: CONFIRMED_CONTINUE_TARGET, label: t['confirmed.continue'] } });
+    else if (v.mode === 'signup' && v.initial === 'expired') body = expiredPage('/login?state=unconfirmed');
+    else if (v.mode === 'reset' && v.initial === 'expired') body = expiredPage('/reset-password');
     else
       body = (
         <>
@@ -257,6 +335,15 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
             {v.mode === 'reset' && <p className="text-report-muted">{t['reset.lead']}</p>}
           </div>
           <form onSubmit={handleMaxbldSubmit} className="grid gap-4">
+            {showBanner && (
+              // task-476 (login.html state 4, :222 .banner): the sentence with Resend inline; it replaces the red line, never sits with it.
+              <div role="alert" className="flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink">
+                <StaticIcon name="warning" className="mt-[2px] h-[18px] w-[18px] flex-none text-report-no" />
+                <span>{t['login.unconfirmed']} <button type="button" onClick={handleResend} disabled={resendOff} className={`${link} disabled:opacity-60`}>{resendLabel}</button></span>
+              </div>
+            )}
+            {showBanner && spamLine}
+            {showBanner && resendFailedLine}
             {v.mode === 'signup' && (
               <div className="grid gap-2">
                 <label htmlFor="mx-name" className={label}>{t['field.name']}</label>
@@ -266,7 +353,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
             {v.mode !== 'set' && (
               <div className="grid gap-2">
                 <label htmlFor="mx-email" className={label}>{t['field.email']}</label>
-                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" autoFocus={showBanner && email === ''} required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
               </div>
             )}
             {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
@@ -284,7 +371,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
               {loading ? t[k.busy] : t[k.submit]}
             </button>
             {/* task-474 step 5d (reset-password.html:268, .btn.g :129, :131): Back to log in, the text button under Send reset link. */}
-            {v.mode === 'reset' && <Link className="inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink" href="/login">{t['back.login']}</Link>}
+            {v.mode === 'reset' && <Link className={textButton} href="/login">{t['back.login']}</Link>}
           </form>
           {(v.mode === 'login' || v.mode === 'signup') && (
             <>

@@ -7,6 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T15:25:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -26,6 +27,7 @@ labels:
   - comp:DN
   - comp:REN
   - comp:BYL
+  - R07
 milestone: m-6
 dependencies: []
 references:

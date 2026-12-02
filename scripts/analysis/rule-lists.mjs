@@ -10,7 +10,7 @@
 //                                                           part, stamped chunk c of m with its path list); one file alone over the room is refused naming it. No --list: the same chunks for
 //                                                           a non-compliance lens template (an empty list part)
 //   check-tasks [--table f] [--root dir]                    every open task of backlog/tasks: resolves (with the every_task and milestone lists verified) or is listed by id as not yet resolvable, with the reason
-//   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents, sizes and part counts
+//   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents and part counts
 //   findings --dir d                                        the finding ids of the lens outputs in d (<file stem>#<ordinal among BUG and DEFER lines>)
 //   plan-prep <review|post|commit> --task task-N --lane <name> [--board dir] [--dry-run]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing
 // Rules: Spec 08 section 7 rule 4 and section 5.3 (08_agents.md), 00_engineering_standards.md section 14, operator 2026-11-20 (see the table's $comment); PLAN-PROTOCOL.md:3 simple.
@@ -28,6 +28,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_TABLE = path.join(HERE, 'rule-lists.json');
 const BOUND = 120000; // scripts/deepseek-review.js MAX_PROMPT_CHARS
 const RESERVE = 800; // stamp, header and separator of one lens input file
+// task-483 item 5c (fold F9; Spec 08 note 2026-12-02): what to do with one file over the room, the tail of both refusals below; a file is never cut inside
+const OVER_ROOM = "report it to the orchestrator: a generated file may get an exempt row by the operator's ruling; a hand-written file is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (never cut inside a file; Spec 08 note 2026-12-02)";
 /** The text a lens sees when no --context is given (the review tool's own placeholder). */
 const NO_CONTEXT = '(no pasted context provided)';
 const MARKER = '\n=== MATERIAL UNDER REVIEW (everything below this line) ===\n';
@@ -436,7 +438,7 @@ export function buildLensInputs({ id, list, root, material, templateFile, contex
     const big = segs.reduce((x, y) => (y.text.length > x.text.length ? y : x));
     let listRoom = list ? Math.max(0, Math.min(Math.floor(avail / 2), avail - RESERVE - big.text.length)) : 0;
     for (;;) {
-      if (avail - RESERVE - listRoom < big.text.length) throw new Error(`file ${big.path} is ${big.text.length} characters of diff and cannot be split inside a file: at most ${avail - RESERVE - listRoom} fit one input beside the rule list part of ${listRoom} (bound ${max}); report it to the orchestrator`);
+      if (avail - RESERVE - listRoom < big.text.length) throw new Error(`file ${big.path} is ${big.text.length} characters of diff and cannot be split inside a file: at most ${avail - RESERVE - listRoom} fit one input beside the rule list part of ${listRoom} (bound ${max}); ${OVER_ROOM}`);
       try { parts = partsFor(listRoom); break; } catch (x) { if (!x.room || !(x.size > listRoom)) throw x; listRoom = x.size; }
     }
     // the room of a chunk is MEASURED (V2.WHOLE fix round): the stamp, the head with the chunk's own path list and the marker are rendered for the longest list part and counted, so a long path list cannot push an input over the bound
@@ -447,7 +449,7 @@ export function buildLensInputs({ id, list, root, material, templateFile, contex
       const last = chunks[chunks.length - 1];
       if (last && promptOf([...last.paths, s.path], last.text + s.text) <= max) { last.text += s.text; last.paths.push(s.path); continue; }
       const alone = promptOf([s.path], s.text);
-      if (alone > max) throw new Error(`file ${s.path} is ${s.text.length} characters of diff and cannot be split inside a file: with the rule list part (${longest.length} characters), the stamp and the head the input would be ${alone} characters, over the ${max} bound; report it to the orchestrator`);
+      if (alone > max) throw new Error(`file ${s.path} is ${s.text.length} characters of diff and cannot be split inside a file: with the rule list part (${longest.length} characters), the stamp and the head the input would be ${alone} characters, over the ${max} bound; ${OVER_ROOM}`);
       chunks.push({ text: s.text, paths: [s.path] });
     }
   }
@@ -546,31 +548,31 @@ const numOf = (id) => Number(/(\d+)$/.exec(String(id))?.[1]);
 const PAGE = 'docs/reports/generated/rule-lists-by-kind.md';
 const NOMINAL = 30000; // characters of material per review (the plan context file of a task is about this size)
 const fmtN = (n) => n.toLocaleString('en-US');
-/** The generated page: per kind of work (table key kinds) the documents its compliance review receives, with characters and lens-input part counts at a nominal material size. */
+/** The generated page: per kind of work (table key kinds) the documents its compliance review receives, with lens-input part counts at a nominal material size (task-483 item 4: no characters column, so a rule line added inside a kept document does not move the page). */
 export function renderPage({ table, root }) {
   const tracked = trackedFiles(root);
   const tmpl = path.join(REPO, '.claude/review-templates/lens-compliance.md');
   const o = [];
   o.push('<!-- GENERATED by scripts/analysis/rule-lists.mjs page --write from scripts/analysis/rule-lists.json and the documents it names. Do not edit; regenerate. -->', '');
   o.push('# What each kind of work receives: the compliance review documents', '');
-  o.push('Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Characters are the text of the list as the review receives it; parts are the lens-input files for one list at a material of ' + fmtN(NOMINAL) + ' characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing or shrunken document shows here as a changed row.', '');
+  o.push('Every task gets the every_task lists (the plan protocol) and the objectives sections of its milestone; the rows add the specs that govern the touched paths; the output review of a build or fix task receives none of the lists (output_off, task-460). Parts are the lens-input files for one list at a material of ' + fmtN(NOMINAL) + ' characters (a list is split by its own headings, never trimmed, when list plus material pass the review tool bound). A missing document or section stops the page (page --check fails naming it); a list whose part count changes shows here as a changed row.', '');
   for (const k of table.kinds ?? []) {
     const r = resolveTask({ table, root, body: `Files: ${k.files}`, type: k.type ?? 'build', letter: k.letter, tracked });
     o.push(`## ${k.label}`, '');
     if (r.error) { o.push(`Not resolvable: ${r.error}`, ''); continue; }
     o.push(`Example Files line: \`${k.files}\`; type ${k.type ?? 'build'}; milestone group [${k.letter ?? 'none'}].`, '');
-    o.push('| list | document | selection | characters | parts |', '| --- | --- | --- | ---: | ---: |');
-    let chars = 0; let parts = 0;
+    o.push('| list | document | selection | parts |', '| --- | --- | --- | ---: |');
+    let parts = 0;
     for (const l of r.lists) {
       const def = table.lists[l.id];
-      const c = listBlocks(def, root, l.id).reduce((n, b) => n + b.text.length, 0);
+      listBlocks(def, root, l.id); // outside the try: a missing file or section throws and stops the page (task-483 item 4)
       let p;
       let err = '';
       try { p = buildLensInputs({ id: l.id, list: def, root, material: 'x'.repeat(NOMINAL), templateFile: tmpl }).length; } catch (e) { p = 0; err = String(e?.message ?? e).split('\n')[0].replace(/\|/g, '/'); } // T10 (task-453): the error text is kept and printed
-      chars += c; parts += p;
-      o.push(`| ${l.id} | ${l.file} | ${def.whole ? 'whole file' : def.sections.join('; ')} | ${fmtN(c)} | ${p || `does not fit${err ? `: ${err}` : ''}`} |`);
+      parts += p;
+      o.push(`| ${l.id} | ${l.file} | ${def.whole ? 'whole file' : def.sections.join('; ')} | ${p || `does not fit${err ? `: ${err}` : ''}`} |`);
     }
-    o.push(`| total | ${r.lists.length} lists | | ${fmtN(chars)} | ${parts} |`, '');
+    o.push(`| total | ${r.lists.length} lists | | ${parts} |`, '');
   }
   return o.join('\n') + '\n';
 }

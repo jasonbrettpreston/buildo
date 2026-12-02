@@ -11,6 +11,7 @@ import {
   answerToOverride,
   lotFormEffective,
   needsSemiQuestion,
+  playsStory,
   reportRouteAfterAnswer,
   semiQuestionRoute,
   semiFromRouteOrStore,
@@ -107,5 +108,36 @@ describe('task-480 addr through the semi detour', () => {
     const a = 'a'.repeat(119) + '\u{1F3E0}';
     expect(() => semiQuestionRoute('PCL 1', a)).not.toThrow();
     expect(semiQuestionRoute('PCL 1', a)).toBe(`/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=${'a'.repeat(119)}`);
+  });
+});
+
+// task-481 A4 (MF-109; PLAN-481-v3 section 5 with folds F9, F21 and launch note N4): who plays the story. playsStory is the form rule only:
+// lotFormEffective(detected, answerToOverride(remembered)); it plays unless that is semi_half (semi lots play their own animation, increment 7:
+// RR-0527 MD:2726, RR-0579 MD:2992). No lotForm plays: a planner default, flagged, revisited in Phase B (F9). needsSemiQuestion runs first (F21).
+describe('task-481 A4 playsStory (the form rule only)', () => {
+  it('PS1 a detached lot plays', () => {
+    expect(playsStory(form(false, 'detached'), undefined)).toBe(true);
+  });
+  it('PS2 a semi_half lot does not play', () => {
+    expect(playsStory(form(false, 'semi_half'), undefined)).toBe(false);
+  });
+  it('PS3 a remembered "no" on a semi-detected lot plays', () => {
+    expect(playsStory(form(true, 'semi_half'), 'no')).toBe(true);
+  });
+  it('PS4 a remembered "yes" on a detached-detected lot does not play', () => {
+    expect(playsStory(form(true, 'detached'), 'yes')).toBe(false);
+  });
+  it('PS5 no lotForm plays (the explicit no-lotForm branch; planner default, F9)', () => {
+    expect(playsStory(null, undefined)).toBe(true);
+    expect(playsStory(undefined, 'yes')).toBe(true);
+  });
+  it('PS6 the result equals the answerToOverride form for every detected form and answer', () => {
+    for (const detected of ['semi_half', 'detached'] as const) for (const r of [undefined, ...SEMI_ANSWERS]) {
+      const eff = lotFormEffective(detected, r === undefined ? null : answerToOverride(r));
+      expect([detected, r, playsStory(form(true, detected), r)]).toEqual([detected, r, eff !== 'semi_half']);
+    }
+  });
+  it('PS7 a lot detected detached and marked unsure, with no remembered answer, plays (the form rule alone; N4)', () => {
+    expect(playsStory(form(true, 'detached'), undefined)).toBe(true);
   });
 });

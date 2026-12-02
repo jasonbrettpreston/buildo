@@ -3,8 +3,8 @@
   "status": "exists",
   "docs": {
     "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
-    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters.",
-    "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a)."
+    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters.",
+    "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite."
   },
   "evidence": {
     "files": [
@@ -13,11 +13,11 @@
       "src/lib/parcels/tracked.ts:1"
     ],
     "contracts": [
-      "src/app/api/parcels/tracked/route.ts:64 (GET export)",
+      "src/app/api/parcels/tracked/route.ts:76 (GET export)",
       "src/lib/api/with-api-envelope.ts:27-52"
     ],
     "tables": [
-      "src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)",
+      "src/lib/parcels/tracked.ts:74-89 (TRACKED_LIST_SQL)",
       "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
       "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
       "migrations/335_user_tracked_lots.sql",
@@ -25,14 +25,14 @@
     ],
     "gate": [
       "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
-      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:35"
+      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41"
     ],
     "states": [
       "hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)",
       "empty: a caller with no rows (count 0, lots [])",
-      "unauthorized: src/app/api/parcels/tracked/route.ts:35",
-      "rate_limited: src/app/api/parcels/tracked/route.ts:47",
-      "error: src/app/api/parcels/tracked/route.ts:72"
+      "unauthorized: src/app/api/parcels/tracked/route.ts:41",
+      "rate_limited: src/app/api/parcels/tracked/route.ts:53",
+      "error: src/app/api/parcels/tracked/route.ts:84"
     ],
     "emits": [
       "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
@@ -70,7 +70,7 @@
     "answer": "app_outputs",
     "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
     "evidence": [
-      "src/lib/parcels/tracked.ts:55-70",
+      "src/lib/parcels/tracked.ts:74-89",
       "src/lib/report-projection/read-stored.ts:60-73",
       "src/lib/entitlements/index.ts:622",
       "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
@@ -88,6 +88,7 @@
       "maxBuild",
       "maxCoaBuild",
       "nearbyCoa",
+      "favourite",
       "status",
       "date",
       "count",
@@ -224,7 +225,7 @@
     "answer": "server_only",
     "why": "A CONTRACT holds no client state: every value is resolved per request on the server.",
     "evidence": [
-      "src/app/api/parcels/tracked/route.ts:64 (GET export)"
+      "src/app/api/parcels/tracked/route.ts:76 (GET export)"
     ],
     "fields": []
   },
@@ -242,9 +243,9 @@
       "why": "classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.",
       "evidence": [
         "src/lib/auth/route-guard.ts:127",
-        "src/app/api/parcels/tracked/route.ts:34 (FIRST await)",
-        "src/app/api/parcels/tracked/route.ts:35 (401)",
-        "src/app/api/parcels/tracked/route.ts:41 (403)"
+        "src/app/api/parcels/tracked/route.ts:40 (FIRST await)",
+        "src/app/api/parcels/tracked/route.ts:41 (401)",
+        "src/app/api/parcels/tracked/route.ts:47 (403)"
       ]
     },
     "rls_class": {
@@ -269,7 +270,7 @@
     },
     "flag": "none",
     "permission": "none",
-    "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:43-44); a bucket of its own, never parcels-entitlement"
+    "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:49); a bucket of its own, never parcels-entitlement"
   },
   "render": {
     "targets": [
@@ -286,7 +287,7 @@
       "severity": "FAIL",
       "blocking": true,
       "when": "pre",
-      "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
+      "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
     },
     {
       "id": "contract_parcels_tracked__error_envelope",
@@ -350,27 +351,27 @@
     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
     "evidence": [
       "src/lib/api/with-api-envelope.ts:27-52",
-      "src/app/api/parcels/tracked/route.ts:35",
       "src/app/api/parcels/tracked/route.ts:41",
       "src/app/api/parcels/tracked/route.ts:47",
-      "src/app/api/parcels/tracked/route.ts:72"
+      "src/app/api/parcels/tracked/route.ts:53",
+      "src/app/api/parcels/tracked/route.ts:84"
     ],
     "classes": [
       {
         "class": "401",
-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:35 (code UNAUTHORIZED)"
+        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:41 (code UNAUTHORIZED)"
       },
       {
         "class": "403",
-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:41 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
+        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:47 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
       },
       {
         "class": "429",
-        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:47 (code RATE_LIMITED)"
+        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:53 (code RATE_LIMITED)"
       },
       {
         "class": "500",
-        "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:72 (code INTERNAL_ERROR)"
+        "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:84 (code INTERNAL_ERROR)"
       }
     ]
   },
@@ -404,7 +405,7 @@
     "answer": "logic_variables",
     "why": "One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500.",
     "evidence": [
-      "src/app/api/parcels/tracked/route.ts:43",
+      "src/app/api/parcels/tracked/route.ts:49",
       "scripts/seeds/logic_variables.json parcel_entitlement_read_per_min"
     ],
     "logic_variables": [
@@ -452,7 +453,7 @@
     }
   ],
   "interpretation": "none",
-  "notes": "MF-51 (task-269, McApp card 3, \"saving a lot\"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and \"Your favourite\" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot).",
+  "notes": "MF-51 (task-269, McApp card 3, \"saving a lot\"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and \"Your favourite\" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the heart is built (MF-106; the write is contract_parcels_tracked_favourite) and the list sends favourite_scenario_key as favourite.",
   "x-draft": {
     "shard": "contracts",
     "files": [

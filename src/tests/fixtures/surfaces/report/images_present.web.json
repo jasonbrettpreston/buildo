@@ -80,10 +80,10 @@
     "response_fixture": "3b02595398a7ad12",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
-      "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",
-      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
+      "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
+      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "c9ffa4966c548ff1"
+      "scripts/surfaces/_schema/report-v2.decl.json": "efe51460531a9df7"
     }
   }
 }

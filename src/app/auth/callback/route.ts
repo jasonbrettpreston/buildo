@@ -22,6 +22,17 @@ import { createClient } from '@/lib/supabase/server';
 import { logError } from '@/lib/logger';
 import { safeRedirectPath } from '@/lib/auth/safe-redirect';
 import { MAXBLD_HOST, normalizeHost } from '@/lib/auth/host-policy';
+import { expiredLinkTarget } from '@/lib/auth/maxbld-recovery';
+
+/**
+ * task-476 (MF-105; PLAN-476-v1 fold 11; dated 2026-12-01): true when the request carries an OAuth error (a Google failure), which keeps the
+ * login error page. The one GoTrue email-link error that does not count is error_code=otp_expired: the local-stack probe (task-476
+ * PROBE-RESULTS.md, RR-0664) showed an expired or superseded confirm link reaches this route with error=access_denied&error_code=otp_expired.
+ */
+function oauthError(params: URLSearchParams): boolean {
+  if (params.get('error_code') === 'otp_expired') return false;
+  return params.has('error') || params.has('error_description') || params.has('error_code');
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -46,5 +57,11 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // task-476: on maxbld.ca an email link that cannot sign in (no code, a failed exchange, or GoTrue's otp_expired) opens its drawn Link
+  // expired page, only on an exact link target; everything else keeps the login error page (Buildo unchanged).
+  if (maxbld && !oauthError(searchParams)) {
+    const expired = expiredLinkTarget(redirectTo);
+    if (expired !== null) return NextResponse.redirect(`${origin}${expired}`);
+  }
   return NextResponse.redirect(`${origin}/login?error=oauth_callback_failed`);
 }

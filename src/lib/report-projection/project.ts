@@ -24,7 +24,8 @@
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
-import { CONFIDENCE_ORDER, PAGE_RULES, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import seed from '../../../scripts/seeds/logic_variables.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
@@ -78,11 +79,13 @@ export interface Lineage {
 export interface RecordStamp { layer2_evaluator_version: string | null; settings_sha: string | null; building_types_sha: string | null; shape_sha: string | null; input_stamp: string | null }
 /** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
 export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[] }
+/** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
+export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
 export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
 
 type Json = Record<string, unknown>;
-type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'user_input'; member: string };
+// task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
+type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string };
 export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
 
 /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
@@ -93,6 +96,9 @@ export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown 
 /** Square feet per square metre: the pinned logic variable parcels_sqm_to_sqft (D2, fe.44, core.8), read once here and passed to the formatter. */
 export const SQFT_PER_M2: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'parcels_sqm_to_sqft');
 const LOT_SIZE_COLUMN = 'lot_size_sqm';
+/** task-484 (MF-106; plan question 4 default under RR-0612 2a "no number, lot size included"): the lot measurements withheld with the size on an
+ *  implausible lot (frontage and depth); the zone string and the address stay shown. */
+const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', 'depth_m'];
 
 const declFields = (): Json[] => {
   const out: Json[] = [];
@@ -119,11 +125,13 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       const src = String(hits[0]?.source ?? '');
       if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
       const [kind, name] = src.split(':');
-      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
-      const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' ? { kind, column: name } : { kind, member: name };
+      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
+      const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' ? { kind, column: name } : { kind, member: name };
+      // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
+      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
       if (kind !== 'user_input') {
         const rule = String(p.rule);
-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text';
+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE;
         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
       }
@@ -142,6 +150,17 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
   return out;
 }
 
+/**
+ * task-484 (MF-106; task-129 "every option", a tie goes to the lowest option number; RR-0661 Q5: decided by the producer at read time from the stored
+ * sizes): the option that has the most space, from the DISPLAYED sizes of the shown options in table order (so two sizes that read the same are a tie);
+ * an option with no size takes no part; null when none has a size. Pure.
+ */
+export function mostSpaceOption(items: ReadonlyArray<{ id: string; size: number | null }>): string | null {
+  let best: { id: string; size: number } | null = null;
+  for (const x of items) if (x.size !== null && (best === null || x.size > best.size)) best = { id: x.id, size: x.size };
+  return best?.id ?? null;
+}
+
 /** The option sections of the page table, in table order, with the building type they read. */
 export function pageOptions(): Array<{ id: string; building_type: string }> {
   return (reportPage as unknown as { sections: Json[] }).sections
@@ -151,6 +170,14 @@ export function pageOptions(): Array<{ id: string; building_type: string }> {
 
 const BINDINGS = pageBindings();
 const OPTIONS = pageOptions();
+/** task-484: every option section of the table (those with no scenario too: they carry no stored rows and are never tagged). */
+const ALL_OPTION_IDS: string[] = (reportPage as unknown as { sections: Json[] }).sections.filter((s) => s.kind === 'option').map((s) => String(s.id));
+/** MF-106 (task-484 commit 4): every option section id of the page table, in page order (o1 to o8): the closed list a favourite may name. */
+export function pageOptionIds(): string[] {
+  return [...ALL_OPTION_IDS];
+}
+/** task-484: the displayed size of an area rule as a comparable number: whole square feet (area_sqft, the size tile) or whole square metres. */
+const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));
 const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
 const PERMITTED = 'permitted';
 const COMPUTED = 'computed';
@@ -162,6 +189,9 @@ export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
  *  is outside LOT_SIZE_PLAUSIBLE_M2 (never stored; the producer decides it, and it wins over any other reason). */
 export const LOT_SIZE_IMPLAUSIBLE = 'lot_size_implausible';
 const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, string> }).status_text;
+/** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
+const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
+if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
 const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
 /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
 const weakestConfidence = (r: StoredRow): string | null => {
@@ -264,13 +294,19 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   const values: Record<string, string> = {};
   for (const b of BINDINGS) {
     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
-    if (implausible && b.source.kind === 'parcels' && b.source.column === LOT_SIZE_COLUMN) continue; // task-74, RR-0612 2a: no lot size number either
+    if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
     if (b.rule === 'reason_text') {
       // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
       const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
       const reason = options[b.section]?.reason ?? (r && r.status === NOT_EVALUATED ? r.reason : null); // MB-94 (c): the producer's own reason first (no stored rows at all), else the stored row's
       const sentence = reason ? STATUS_TEXT[`not_evaluated:${reason}`] : undefined;
       if (typeof sentence === 'string' && sentence !== '') values[b.key] = sentence;
+      continue;
+    }
+    if (b.source.kind === 'bylaw_resolution_lots') {
+      // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
+      const date = formatDataDate(lot.columns[b.source.column], formatDateDmyFixed); // task-484 round 1 fix (G8-2): the report's D Mon YYYY form
+      if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
       continue;
     }
     if (isTextRule(b.rule)) {
@@ -295,6 +331,17 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
     if (typeof text === 'string' && text !== '') values[b.key] = text;
   }
+
+  // task-484: the Most space flag, one per option section of the table; true only on the shown option with the largest displayed size (the size tile's rule).
+  const sized = OPTIONS.filter((o) => shownPermitted.has(o.id)).map((o) => {
+    const b = BINDINGS.find((x) => x.section === o.id && x.key === `${o.id}.size.value` && x.source.kind === 'catalogue');
+    const r = b && b.source.kind === 'catalogue' ? rowOf(o.building_type, b.source.field_id) : undefined;
+    const n = r && r.status === COMPUTED ? num(r.value) : null;
+    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2) : null;
+    return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };
+  });
+  const most = mostSpaceOption(sized);
+  const flags: Record<string, boolean> = Object.fromEntries(ALL_OPTION_IDS.map((id) => [`most_space_${id}`, id === most]));
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
@@ -329,5 +376,5 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
         increment: r.increment === null ? null : String(r.increment),
       })),
   };
-  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated }, lineage };
+  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags }, lineage };
 }

@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-19T12:10:00Z'
+updated_date: '2026-12-02T16:24:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -24,6 +24,8 @@ labels:
   - comp:BLD
   - comp:HS
   - comp:FIT
+  - R04
+  - LANE-ENGINE
 milestone: m-3
 dependencies:
   - TASK-62
@@ -43,10 +45,10 @@ references:
     sha256=d135bbb42913
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
-priority: medium
+priority: high
 type: build
 project: McIncrement
-ordinal: 4006
+ordinal: 2030
 ---
 
 ## Description
@@ -95,4 +97,8 @@ element ids delivered: B12
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-19 (BL-R7b, draft-20): self-fold resolved from the snapshot. sequence.json CO.2 entry reads 'Replaces SL-COA-LOCK' and the fold line 'FOLDED into CO.2 (coa: the lock is part of the mechanism build (red first))' is the fold of the lock item SL-COA-LOCK into CO.2; CO.2 is the target, not a folded task. CO.2 stays its own task (docs/reports/plan-import/raw/2026-11-19/sequence.json#CO.2; import report 2026-11-19-import-report.md:122).
+
+DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card does NOT join task-487; it stays its own engine card with task-189. Until it lands the build-bigger field on the report shows Not yet available.
+
+DATED NOTE 2026-12-02 (board record by the orchestrator): Q-COA and Q-COAN are RULED. RR-0696 item 7, operator, verbatim '7y': build the CoA answer rows now, each option showing Not yet evaluated until the CoA factor is fitted (~/Buildo-scratch/lanes-20261117/inc-plan/coa/SITTING.md:24 option (a)). RR-0697, verbatim '8. a 10 a': item 8 (a): the size row is coa_gfa_max_m2, the other four keep the Spec 78 names, and Spec 78 records the mapping to coa_gfa_sqm (SITTING.md:25 option (a)).
 <!-- SECTION:NOTES:END -->

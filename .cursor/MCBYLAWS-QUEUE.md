@@ -696,6 +696,7 @@ Status: RUNNING · since 2026-11-13 · expires 2026-11-20 · next: G1 #7 · Buil
   - (b) Spec 88: the L-1 `area_confidence` fix with its lock; L-2 kept admin-only (option A); the EI-D3 cost basis (no income premium in the customer figure) applied before any engine cost shows.
   - (c) The producer (MB-93 extension) binds the headline field set: size, status, reason and CoA size per option from Layer 3; cost per option from the `scenario:*` lines (EI-D8). Absence maps to `not_evaluated` with the `not_in_engine_population` reason. The EI-D7 copy goes in.
   - (d) The reach settings migration (operator DB job) and the server count (EI-D5).
+    - Dated note 2026-12-02 (M-246, prior text kept; MB-94 (d) · McBylaws queue · lane mcreport487, task-487; plan fold F9): the reach settings migration is migration 338 (migrations/338_nearby_coa_reach_settings.sql; id mig-338 claimed in the ID ledger). It is written by task-487 Phase A and NOT applied to any database; the test-stack rehearsal and the operator's typed GO are owed.
   - (e) "Can you build bigger?" is declared and shows `not_evaluated` (EI-D4).
   - (f) The tester surface: golden 25 + the MB-35 cohort, behind its own switch, with the Preview banner, no charge and no lead flow (EI-D2, R-6). The migration 309 header note and the second, tester-scoped import fence beside lock L1 land with this part's build commit.
 - Locks:

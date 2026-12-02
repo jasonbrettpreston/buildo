@@ -71,6 +71,8 @@ const TAG = '[api/parcel-lookup]';
 const RATE_WINDOW_SEC = 60; // the window of both buckets ("a minute"); the counts are settings (task-454)
 
 export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+  // task-481 A1 (RR-0667 item 1): the handler's first stamp, before auth; pre_ms below is the time inside the handler before t0 (it cannot see a wait before the handler runs).
+  const tArrive = Date.now();
   // 1. Auth — Firebase uid + profile (Bearer for mobile). The first call (Spec 90 §11).
   const ctx = await getCurrentUserContext(request, pool, { needsTrade: false });
   if (!ctx) return unauthorized();
@@ -160,6 +162,8 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
       compute_ms: computeMs, // LOAD.1: the compute entry's time when it ran (about 0 while the switch is off), null when W served the page
       fast: fast === '1', // task-267: the fast read (stored page or the checked view, never a compute)
       checked: response.whatWeChecked !== null, // task-267: whether the checked view was sent (never its content)
+      pre_ms: Math.max(0, t0 - tArrive), // task-481 A1: auth, access, the query parse, the settings read and the rate limit, in ms (a time only)
+      started_at: new Date(tArrive).toISOString(), // task-481 A1: the handler's first stamp, to line up with another lot's compute line (a time only)
     });
     // task-267: a checked view the fast read could not build is logged here (the flow imports no logger); the lookup still answers, with no lines.
     if (checkedProblem !== null) logWarn(TAG, 'fast read: checked view unusable; no lines', { parcelId: parcelRef, error: checkedProblem });

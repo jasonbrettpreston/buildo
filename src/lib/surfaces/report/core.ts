@@ -604,7 +604,9 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
       if (x) ordered.push(x);
       shown.push(t.id);
       for (const a of anchored) if (a[0].after_option === shown.length) place(a);
-      if (!notEvaluated.includes(t.id)) for (const a of built) if (scenarioOf(a) === t.scenario) place(a);
+      // task-484 (MF-106): an option section with no scenario (Options 5 to 8 today) has no scenario ad; without this guard every unplaced section
+      // (scenarioOf undefined) would match it and be placed again.
+      if (!notEvaluated.includes(t.id) && t.scenario !== undefined) for (const a of built) if (scenarioOf(a) === t.scenario) place(a);
       return;
     }
     if (i > lastOption) for (const a of anchored) if (!placed.has(a)) place(a);

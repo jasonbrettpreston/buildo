@@ -155,7 +155,7 @@ describe('C2 parity: the computed page is the page W projects from the same rows
     const lot = await computeLot(REF);
     expect(lot).not.toBeNull();
     const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
-    expect(pending?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']);
+    expect(pending?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
     use({ batch: [ROW] }, pending?.options ?? []);
     const stored = await readCustomerRecord(REF);
     expect(stored?.lineage.freshness.verdict).toBe('current');
@@ -228,7 +228,7 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
     use({ batch: [{ ...ROW, lot: { ...ROW.lot, lot_gate: 'under_min_area' } }] });
     const r = (await computeCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
     expect(r).not.toBeNull();
-    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3']);
+    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
   }, SLOW);
 });

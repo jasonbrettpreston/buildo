@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T23:48:13.994Z file_sha256=9e502247d5a276d49862300c8723b97eb429bf65e5a004f8ed421432295c7326 prompt_sha256=9afd14d00b0dcb2e8d9138f0f40f7ef27b716697afc46006c9d8738b4cd66b5c
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-82 Description "timed on 100 lots (named list, fixed seed; includes random lots outside the cohort spread across zone-pool sizes, a proposal) before MB-38 (L.5); acceptance: stored-record reads p95 <= 1 s (ruled)" — plan "Q1 YES the lane closes at BUILT with the 100-lot timing owed to a later read-only run that is not this lane's" and "The three open questions are decided (operator away; logged for him under "Orchestrator decisions 2026-12-01 evening")" — the card's timed-on-100-lots acceptance is left as an owed TODO and its deferral rests on an orchestrator decision taken with the operator away, with no decision-log or register row named — add the read-only 100-lot timing to this lane, or commit the deferral as a decision-log row (decision-log.mjs --write) before the lane closes at BUILT.
+
+BUG severity=HIGH — x-captures.3 (R-C) "The golden differential is a mechanical fingerprint gate (G8, #38/#40). Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id" — plan "The two shas must be equal" resting on "Script: ~/Buildo-scratch/lanes-20261202/task82/dump-split.cjs" plus "No hash is pinned in the repo" — the byte-identical claim, which is the card's central promise, is proven only by an uncommitted out-of-repo script and a one-time manual sha compare, and no G8 differential or explained-diffs path is named — commit the dump script and both .out files under docs/reports/lanes/2026-12-02/task82/ with an in-tree sha guard, or route the equality check through G8 and name the explained-diffs file.
+
+DEFER severity=MED — x-captures.1 (R-AC) "Captures are reproducible from committed data alone" — plan "Also the same lots with synthetic neighbour pools: zone and ring lists of 145, 450, 900 and 1,271 entries from a fixed-seed generator" — the fixed-seed generator is not on the Files line, so dump-before.out and dump-after.out cannot be retaken from committed data alone — commit the fixed-seed pool generator next to the outputs.
+
+DEFER severity=MED — core.7 (Rule-4) "A rule kept inside compute is still written down: as a check's `why`, or as an Intent Ledger row naming where it lives, never only as a code comment" — plan "It is exact: the memo is deterministic per (row, run), so a shared memo returns the same result as a fresh one" — the memo-equivalence rule lives only in plan prose, the helper and a test, with no check `why` and no Intent Ledger row on the affected step — declare the equivalence as a check `why` or an Intent Ledger row.
+
+DEFER severity=MED — x-validate.1 (R-R) "One command grades a step: `node scripts/analysis/step-validate.mjs --step=<slug>`" — plan "Pre-commit: typecheck, lint, and vitest related on the staged files" with the rest of section 9 listing arms C, P, L, the loop gate and G3 only — the step whose compute library is edited is never graded by the one command — add `step-validate --step=compute_maxbld_scenarios` to the build commit gate list.
+
+DEFER severity=LOW — x-rulings.4 (R-IZ) "no change adds a tool, field or rule its card or ruling did not name" — plan "S2: trimming the crossing-bracket evaluations to rows a and b only. It is small and optional; do it only if the measure shows it is worth it." — an unnamed second edit kept optional inside the card widens scope past the named R1-R3/S1 and would invalidate the one-time dump that proves byte-identity — keep S2 out of this card the way Q2 keeps S3 out.
+
+MET — core.8 — plan "No new string or number literal. Arm L is shrink-only: split.js may hold only "base"×2 and "/"×1 (mcbylaws/literal-allow.json:13810-13815), and rows.js only its baseline" — R1-R3/S1 introduce no literal and no unregistered number.
+MET — core.12 — plan "Edits: scripts/lib/compute/maxbld/rows.js and scripts/lib/compute/maxbld/split.js" — no write target, guard or batch is touched, so per-target write discipline is unchanged.
+MET — x-tooling.2 — plan commits 0 launch, 1 prereg alone, 2 build commit (one commit), 4 closing records — a compressed-form landing with the build as a single commit.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: core.1, core.8, core.12, x-tooling.2
+
+---
+⏱  57704ms (57.7s)
+📊 Tokens — total: 35444, input: 24939, output: 10505, reasoning: 9376

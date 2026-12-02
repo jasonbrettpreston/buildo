@@ -1,0 +1,1159 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0a0c828f1e78dead430efa83e5a5c6d7dd485e4ddb63e425980d326c63e16a7c part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/logic-variables-registry.md","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","migrations/338_nearby_coa_reach_settings.sql","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json","scripts/generate-logic-variable-groups.mjs","scripts/seeds/logic_variables.json","src/features/admin-controls/generated/logic-variable-groups.json","src/lib/report-projection/neighbours.ts","src/tests/control-panel.logic.test.ts","src/tests/db/nearby-coa-reach-settings.db.test.ts","src/tests/migration-338-nearby-coa-reach.infra.test.ts","src/tests/property/report-neighbours.property.test.ts","src/tests/report-neighbours.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/logic-variables-registry.md b/docs/reference/logic-variables-registry.md
+index 9c73932a9403c0732236cdab4726aa71894358b9..1fa89484b43fd5da36828f436e534bdc9c948aec 100644
+--- a/docs/reference/logic-variables-registry.md
++++ b/docs/reference/logic-variables-registry.md
+@@ -7,14 +7,14 @@ bounds, numeric-vs-JSONB, description, and the pipeline scripts that consume it.
+ Values are operator-tunable at runtime via the Spec 86 Control Panel; the
+ defaults below are the seed / migration baselines.
+ 
+-- **Numeric vars** (1122) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
++- **Numeric vars** (1129) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
+ - **JSONB vars** (13) carry non-numeric values in `logic_variables.variable_value_json`; they are migration-seeded (never in the seed JSON — a JSONB value cannot live in the numeric `variable_value` column) and read directly (config-loader passes object JSON through untouched).
+ - **Consuming scripts** are derived from each script's local `LOGIC_VARS_SCHEMA = z.object({...})` Zod union. A blank cell means no static consumer was found; some consumers read **computed keys** (e.g. `assert-lifecycle-phase-distribution.js` builds `lifecycle_band_${…}` at runtime) invisible to a static scan — those are named in the seed JSON's `CONSUMED by …` annotation, surfaced in the Description.
+ - **Admin** is the declared `admin` field on each seed key (WF2 "Admin Tunable Coverage" / "ADMIN-1 ratchet to zero"): `group: <label>` means the key renders in `GlobalConfigCard`'s GROUPS under that label; `hidden: <reason>` means it does not render there, with `reason` ∈ `derived | internal | deprecated | migration-only` — the closed enum's transitional `unclassified` marker was RETIRED once programme-backlog item `ADMIN-1` reached 0 (every key now carries a real group or a reviewed hidden reason; declaring `unclassified` is now a structural error, not merely ratcheted). Migration-only / JSONB vars are absent from the seed file, so this column reads "— (governed by GROUPS only)" for them — their admin visibility is unchanged and ungoverned by this declaration.
+ 
+ **Cross-refs:** Spec 40 (`docs/specs/01-pipeline/40_pipeline_system.md`, config-loader / logicVars contract) · Spec 86 (`docs/specs/02-web-admin/86_control_panel.md`, the Control Panel that edits these).
+ 
+-Total: **1140** logic variables (1122 numeric, 13 JSONB, 5 string).
++Total: **1147** logic variables (1129 numeric, 13 JSONB, 5 string).
+ 
+ ---
+ 
+@@ -973,6 +973,13 @@ Total: **1140** logic variables (1122 numeric, 13 JSONB, 5 string).
+ | `min_soft_landscaping_pct` | numeric | 0.3 | 0.05 – 0.9 | — | seed | group: Spatial & Massing | Spec 65 §7 (Phase 3) — share of the lot that must remain soft landscaping; an accessory pushing greenspace below this is buildable only via a CoA minor variance (drives garage_permission / rear_suite_permission). CONSUMED by enrich-parcels.js (max-build pass). |
+ | `mislink_footprint_lot_tol` | numeric | 0.05 | 0 – 1 | — | seed | group: Data Quality Thresholds | Spec 65 §5 (WF3-A) — mislink guard tolerance: existing_footprint > lot_size_sqm × (1 + this) means the WRONG building was linked (block/neighbour attribution); the whole existing structure is NULLed + existing_data_quality_flag='footprint_exceeds_lot'. CONSUMED by enrich-parcels.js. Operator-tunable. |
+ | `model_range_pct` | numeric | 0.2 | 0 – 1 | — | seed | group: Cost Tuning | CoA cost model ±range for a model-priced estimate (seeded by migration 156; added to the seeds registry by CCCE-D8, McDonald's Airtight V3 R-CV). LEGACY name: still read by the legacy compute-coa-cost-estimates.js until the ③ cutover, which retires it in favour of compute_coa_cost_estimates_model_range_pct (copied by migration 275). |
++| `nearby_coa_cards_max` | numeric | 10 | 1 – 10 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the value and bounds are RR-0685 and RR-0686 Q5, up to 10): the most project cards the neighbours strip shows, newest first; the summary counts every decided application in reach, so a count can exceed the cards. Default 10. Bounds 1 to 10. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
++| `nearby_coa_reach_m_detached` | numeric | 400 | 50 – 3000 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the detached-house family (structure_type SFD - Detached, not tagged secondary-suite) for "Did the neighbours build bigger?" on Options 1 and 2. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
++| `nearby_coa_reach_m_houseplex` | numeric | 1000 | 50 – 3000 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the houseplex family (structure_type 3+ Unit - Detached, 3 or 4 units, not tagged secondary-suite; RR-0685 and RR-0686 Q3, for the neighbours only) for "Did the neighbours build bigger?" on Option 3. Starting value 1000. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
++| `nearby_coa_reach_m_rear_suite` | numeric | 750 | 50 – 3000 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the garden-suite family (structure_type Laneway / Rear Yard Suite) for "Did the neighbours build bigger?" on Option 5. Starting value 750. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
++| `nearby_coa_reach_m_renovation_expand` | numeric | 400 | 50 – 3000 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the renovation that expands the envelope family (scope_tags holds addition on a residential application, mixed project types included; RR-0656 item 3 and RR-0685 Q1) for "Did the neighbours build bigger?" on Option 7. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
++| `nearby_coa_reach_m_secondary_suite` | numeric | 400 | 50 – 3000 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only) for "Did the neighbours build bigger?" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
++| `nearby_coa_since_date` | numeric | 0 | 0 – 99991231 | — | seed | group: MaxBLD Report | MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the stored form is RR-0686 Q2): the earliest decision date the neighbours count and cards include, as a number written YYYYMMDD (for example 20200101); 0 = all years. Default 0. Bounds 0 to 99991231; a value that is not a real calendar date, or is after today, is bad. The reach and any date window are always printed (Spec 126 item 12). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own. |
+ | `neighbourhoods_dead_tuple_ratio_warn_max` | numeric | 0.3 | 0 – 5 | — | seed | group: Data Quality Thresholds | WF3 EP-D17 naming convention (2026-09-10) / Spec 124 Rule 3 (row 3.8, INGESTOR) — trigger bound on neighbourhoods' pg_stat_user_tables dead_ratio, read by scripts/lib/step/plausibility.js's runMaintenance executor by naming convention ("${table}_dead_tuple_ratio_warn_max", the same convention as building_footprints_dead_tuple_ratio_warn_max) as the execution.maintenance VACUUM ANALYZE trigger (N-D9, the massing M-D12 precedent). 0.3 = the parcels precedent (parcels_dead_tuple_ratio_warn_max), chosen over the fleet's own auto-VACUUM trigger because the legacy step vacuumed on EVERY run (N-D9), so a looser-than-auto-VACUUM bound is the faithful conversion of that unconditional maintenance into a trigger. The legacy unconditional VACUUM is gone; this ratio bound replaces it (data-invisible, N-D9). on_invalid fail (gate B). CONSUMED by scripts/lib/step/plausibility.js (runMaintenance) via neighbourhoods' config. Operator-tunable. |
+ | `neighbourhoods_download_timeout_ms` | numeric | 60000 | 1000 – 1800000 | — | seed | group: Source Ingestion | Spec 124 Rule 3 (row 3.8, INGESTOR) — AbortController budget for ONE attempt at either neighbourhoods CKAN download (the 2,141,269 B boundary GeoJSON, sha256 b0cb5807…0233, and the 1,763,175 B census-profile XLSX, sha256 9a3c3729…45eb). 60000 = the fleet INGESTOR default (the same 60000 as massing_download_timeout_ms), adopted because the legacy neighbourhoods fetch carried NO timeout at all (there is no legacy literal or anchor to carry), and it is ≥ 5× the ~4 s PRE-measured run, so the default externalizes a bound that did not previously exist. This ONE variable is shared by both externals (the primary GeoJSON and the census XLSX lookup, which the runner acquires with the same timeout), so a slow edge is tuned in one place. on_invalid fail (gate B). CONSUMED by neighbourhoods (scripts/lib/step/acquire.js download, via execution.network.timeout_from_config). Operator-tunable. |
+ | `neighbourhoods_maintenance_timeout_minutes` | numeric | 15 | 1 – 60 | — | seed | group: Source Ingestion | WF3 EP-D17 naming convention (2026-09-10) / Spec 124 Rule 3 (row 3.8, INGESTOR) — declared ceiling, in minutes, for the execution.maintenance VACUUM/ANALYZE statement scripts/lib/step/plausibility.js's runMaintenance issues on neighbourhoods (keyed by "${table}_maintenance_timeout_minutes", the same table-keyed runMaintenance convention as neighbourhoods_dead_tuple_ratio_warn_max). Applied via SET statement_timeout on a dedicated autocommit client (VACUUM forbids an enclosing transaction). 15 = the parcels precedent (parcels_maintenance_timeout_minutes), carrying real margin over the few minutes a VACUUM was estimated to take for the dead tuples that motivated the EP-D17 work. The key is the TABLE name by the shared runMaintenance naming convention (it coincides with the step slug here). on_invalid fail (gate B). CONSUMED by scripts/lib/step/plausibility.js (runMaintenance). Operator-tunable. |
+@@ -1163,4 +1170,4 @@ Total: **1140** logic variables (1122 numeric, 13 JSONB, 5 string).
+ 
+ ---
+ 
+-*Generated from 1097 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
++*Generated from 1104 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index b1f0a47e46c62cf8b35f0c6f361667f5ee7e201e..a613f2b4d9a37dfe26f4d37fc2bc9691362f4351 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -186,7 +186,7 @@
+     },
+     {
+       "path": "scripts/seeds/logic_variables.json",
+-      "sha256": "7f7051ea17653faa"
++      "sha256": "4d6656052409aaf6"
+     },
+     {
+       "path": "scripts/surfaces/_schema/report-fields.decl.json",
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index f1d8be4289c770406b48f3e1c875a15d562e864f..3b68ed84ee9155ddd9cc6f49e5eacb00fff8ab8c 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -105,6 +105,6 @@ none
+ - `scripts/lib/zoning-precedence.js` sha256 `e16e85624e597d70`
+ - `scripts/seeds/bylaw/vocab.json` sha256 `4963665b3644145a`
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+-- `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
++- `scripts/seeds/logic_variables.json` sha256 `4d6656052409aaf6`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+ - `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `bd29f9937bc2b135`
+diff --git a/migrations/338_nearby_coa_reach_settings.sql b/migrations/338_nearby_coa_reach_settings.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..be1e7943f052235d2614484798bf8f57c9813c20
+--- /dev/null
++++ b/migrations/338_nearby_coa_reach_settings.sql
+@@ -0,0 +1,34 @@
++-- 338: the seven settings of "Did the neighbours build bigger?" (MF-110, task-487 Phase A part A3; ledger claim ~/Buildo-scratch/ids/mig-338).
++-- The five reaches (whole metres from the subject lot centroid), the since date and the card count, in the admin group "MaxBLD Report".
++--   Spec 126 item 12 names four reaches (detached 400, secondary suite 400, rear suite 750, houseplex 1000) and a since date, "seeded by one settings
++--   migration (an operator DB job)". The fifth reach (renovation_expand, 400), cards_max and the since form rest on ASK 3 as put to the operator,
++--   approved by RR-0667 (MORNING-DECISIONS.md:3418 "ASK 3 Approved."), and on his answers of 2026-12-02: the since date stored as a number written
++--   YYYYMMDD, 0 = all years (RR-0686 Q2); up to 10 cards (RR-0685 and RR-0686 Q5). The Spec 126 item 12 dated note that adds the fifth key, cards_max
++--   and the since form is owed by the orchestrator and lands before the operator's typed GO for this job (plan fold F5).
++-- Mirrors scripts/seeds/logic_variables.json entry for entry; the descriptions are byte-identical to the seed (the seed is the test truth,
++-- src/tests/migration-338-nearby-coa-reach.infra.test.ts). Number rows: variable_value_json NULL (the 306 and 312 form).
++-- Idempotent: ON CONFLICT (variable_key) DO NOTHING keeps any operator-set value. No table or column changes; schema.ts does not move.
++-- WRITTEN, NOT APPLIED here: the orchestrator's DB job MF110-338 rehearses it on the test stack with the real hooks, then the operator's typed GO on dev.
++--
++-- SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md item 12
++-- SPEC LINK: docs/specs/02-web-admin/86_control_panel.md section 5
++
++-- UP
++BEGIN;
++
++INSERT INTO logic_variables (variable_key, variable_value, variable_value_json, description) VALUES
++  ('nearby_coa_reach_m_detached', 400, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the detached-house family (structure_type SFD - Detached, not tagged secondary-suite) for "Did the neighbours build bigger?" on Options 1 and 2. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
++  ('nearby_coa_reach_m_secondary_suite', 400, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only) for "Did the neighbours build bigger?" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
++  ('nearby_coa_reach_m_rear_suite', 750, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the garden-suite family (structure_type Laneway / Rear Yard Suite) for "Did the neighbours build bigger?" on Option 5. Starting value 750. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
++  ('nearby_coa_reach_m_houseplex', 1000, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the houseplex family (structure_type 3+ Unit - Detached, 3 or 4 units, not tagged secondary-suite; RR-0685 and RR-0686 Q3, for the neighbours only) for "Did the neighbours build bigger?" on Option 3. Starting value 1000. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
++  ('nearby_coa_reach_m_renovation_expand', 400, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the renovation that expands the envelope family (scope_tags holds addition on a residential application, mixed project types included; RR-0656 item 3 and RR-0685 Q1) for "Did the neighbours build bigger?" on Option 7. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
++  ('nearby_coa_since_date', 0, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the stored form is RR-0686 Q2): the earliest decision date the neighbours count and cards include, as a number written YYYYMMDD (for example 20200101); 0 = all years. Default 0. Bounds 0 to 99991231; a value that is not a real calendar date, or is after today, is bad. The reach and any date window are always printed (Spec 126 item 12). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
++  ('nearby_coa_cards_max', 10, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the value and bounds are RR-0685 and RR-0686 Q5, up to 10): the most project cards the neighbours strip shows, newest first; the summary counts every decided application in reach, so a count can exceed the cards. Default 10. Bounds 1 to 10. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.')
++ON CONFLICT (variable_key) DO NOTHING;
++
++COMMIT;
++
++-- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path.
++-- BEGIN;
++--   DELETE FROM logic_variables WHERE variable_key IN ('nearby_coa_reach_m_detached', 'nearby_coa_reach_m_secondary_suite', 'nearby_coa_reach_m_rear_suite', 'nearby_coa_reach_m_houseplex', 'nearby_coa_reach_m_renovation_expand', 'nearby_coa_since_date', 'nearby_coa_cards_max');
++-- COMMIT;
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f452d9a4878b1d682dcd40969b942730554cb2ec
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json
+@@ -0,0 +1,126 @@
++{
++ "$comment": "Pre-registration, task MF-110 (task-487, McReport card 4: the CoA answer and the neighbours' project cards, per option; lane mcreport487), prereg 1, round 229 (claimed in ~/Buildo-scratch/ids/round-229), committed alone with the card's own task file only (the RR-0666 allowance, task-488, scripts/analysis/mcbylaws-loop/loop-task-file.mjs soleOrWithOwnTaskFile), before any MF-110 work commit (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched (Phase A adds one pure selection module, src/lib/report-projection/neighbours.ts, and seven reach settings rows; Phase B reads decided coa_applications rows at report time), so every CoA total below is copied from prereg-MF-102-1.json (round 220, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement, cite-arms.mjs): FE-05 (no maths in the UI; counts are server counts), FE-06 (honest display: a value with no stored source shows not yet available), FE-18 (every displayed field binds to a source in the closed set), FE-31, FE-34, FE-41, FE-42. FE-39 (EI-D4, the build-bigger catalogue row) is OWED and so is not listed. The surface and settings moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 229,
++ "task": "MF-110",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-31",
++  "FE-34",
++  "FE-41",
++  "FE-42"
++ ],
++ "rulings": [
++  "RR-0634 (MD:3242-3243 \"After these changes to the reprot  - and we confirm the exact renovation scenario - that increment is complete - then we can build and leave any chages until the after its built\"): the round 4 report mock is the design",
++  "RR-0646 (MD:3299-3300 \"the report should be a schema and match to the existing database fields\"): the card's field table",
++  "RR-0652 (MD:3335-3336 \"COA - No stored link for this scenario - what is the plan to capture these fields - scenario specific cases.\")",
++  "RR-0653 (MD:3339-3340 \"Build the shell of the report and then move along option to option to make it operational.\")",
++  "RR-0654 items 4 and 5 (MD:3343-3344 \"4. Not necessarily, we need to investigate more - but it a good starting point to get it working 5. yes\"); mapping items 4 and 5 to the reach and the one-lot pilot is the orchestrator's reading (MD:3345), not the operator's words",
++  "RR-0655 items 1 and 2 (MD:3347-3348 \"1 decided only 2. Add it? if we have it\"): decided applications only; the variance asked and allowed line only when a notice variance is stored",
++  "RR-0656 item 3 (MD:3351-3352 \"3. yes - here were are referring to expanding the envelope for the renovation scenario - still need the same COA approach as the other options\"): Option 7 gets the same approach, scoped to applications that expand the envelope",
++  "RR-0657 (MD:3355-3356 \"yes leave off - Floor area on a neighbour's card when no City permit is linked\"): the floor-area line only with a linked City permit",
++  "RR-0667 (MD:3417-3418 \"ASK 3 Approved. DEFAULTS APPROVED\"): the seven settings (ASK 3 as put: five reach keys, the since date, cards_max 5) and the v1 defaults Q3 to Q10",
++  "Operator 2026-11-10 (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:655-661 \"1. 5 2. let's not do the link yet\"): the newest 5 cards, no cost"
++ ],
++ "plan_ref": "backlog task-487 Implementation Plan (PLAN REVIEW ROUND 1 FOLDS F1 to F18 and launch notes N1 to N7 win over READ FIRST, which wins over PLAN-487-v3); docs/reports/reviews/task-487/GROUNDER-PLAN.md, TRIAGE-PLAN.md; full draft ~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v2.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/report-neighbours.logic.test.ts (a) three decided detached rows in reach give approved 2, refused 1, 3 cards newest first; the cards' classes equal the counts (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (b) seven rows give counts over all 7 and 5 cards from those 7 (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (c) an undecided row is neither counted nor carded (RR-0655 item 1) (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (d) a variance row is left off when retired, unmapped, not a pair, mixed units or refused; the floor area is left off with no linked permit (RR-0655 item 2, RR-0657) (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (e) a missing or out-of-bounds setting gives bad naming the reason, no throw (new, A2b)",
++  "src/tests/report-neighbours.logic.test.ts (f) a secondary-suite row on an SFD - Detached lot goes to secondary_suite, not detached (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (g) the same application_number twice gives one card and one count (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (h) the subject lot's own application is excluded (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (i) the seven key names and bounds equal the seed rows (new, red on A2b, green with A3)",
++  "src/tests/report-neighbours.logic.test.ts (j) a missing or non-finite reach gives bad for that family; a row beyond reach is dropped; zero kept rows give counts 0 and no cards (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts (k) a secondary-suite row with structure_type 2 Unit - Detached counts under secondary_suite only (new, A2a)",
++  "src/tests/report-neighbours.logic.test.ts the approved pattern of S126 item 12 is a superset of the report's decided pattern in src/lib/parcels/what-we-checked.ts (new, A2a)",
++  "src/tests/property/report-neighbours.property.test.ts approved + refused = the decided kept rows; cards are a subset; card count min(rows, cardsMax); newest first; no application_number twice (new, A2a)",
++  "src/tests/migration-338-nearby-coa-reach.infra.test.ts one INSERT, keys and values equal the seed, descriptions byte-identical, ON CONFLICT DO NOTHING (new, A3)",
++  "src/tests/control-panel.logic.test.ts, src/tests/logic-var-admin-declarations.logic.test.ts, src/tests/logic-vars-registry.infra.test.ts and the two generator --check runs (guards, A3)"
++ ],
++ "expected_other_moves": [
++  "Phase A: logic_variables gains 7 keys (migration 338, written not applied; the seed, the MaxBLD Report group list, the groups file and the registry doc follow); no stored record goes stale (settings_sha hashes the catalogue's own settings only)",
++  "Phase B (own plan round): binding-sources gains one source (nine); decl gains 2 fields; presentation gains digit-free texts; the page table gains the o1 to o8 neighbours parts (o2's pointer replaced; flags nbr_cards_o1..o8); core.ts response key projects; report goldens restamped; report-page goldens recaptured plus 2 states x 4 targets plus props; the landing fingerprint; src-sql-ledger and consumer-registry",
++  "every neighbours value shows not yet available until Phase B and the settings job are both done; nothing is estimated"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file; RECORD_SHAPE_SHA; every Layer 3 row, settings_sha and the catalogue sha; report-page.schema.json; bindings.json and SurfaceRenderer.tsx; the B2 digit list; Tracked Lots output"
++}
+diff --git a/scripts/generate-logic-variable-groups.mjs b/scripts/generate-logic-variable-groups.mjs
+index db4088def30c7c091d1c70c847eb39ff5237ab9d..24afc5ecbe898d8c6c4bc58654454a862f99e058 100644
+--- a/scripts/generate-logic-variable-groups.mjs
++++ b/scripts/generate-logic-variable-groups.mjs
+@@ -1300,7 +1300,14 @@ const GROUP_ORDER = [
+     "keys": [
+       "report_check_min_ms",
+       "report_check_skip_after_ms",
+-      "report_check_ready_hold_ms"
++      "report_check_ready_hold_ms",
++      "nearby_coa_reach_m_detached",
++      "nearby_coa_reach_m_secondary_suite",
++      "nearby_coa_reach_m_rear_suite",
++      "nearby_coa_reach_m_houseplex",
++      "nearby_coa_reach_m_renovation_expand",
++      "nearby_coa_since_date",
++      "nearby_coa_cards_max"
+     ]
+   },
+   {
+diff --git a/scripts/seeds/logic_variables.json b/scripts/seeds/logic_variables.json
+index 33c3c1b1f36b8b37f8dbae8bfeadcce46120ad17..c43e462b05585583e9a363777ccfcbae3a8925dc 100644
+--- a/scripts/seeds/logic_variables.json
++++ b/scripts/seeds/logic_variables.json
+@@ -10538,6 +10538,76 @@
+       "group": "MaxBLD Report"
+     }
+   },
++  "nearby_coa_reach_m_detached": {
++    "default": 400,
++    "type": "number",
++    "min": 50,
++    "max": 3000,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the detached-house family (structure_type SFD - Detached, not tagged secondary-suite) for \"Did the neighbours build bigger?\" on Options 1 and 2. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "nearby_coa_reach_m_secondary_suite": {
++    "default": 400,
++    "type": "number",
++    "min": 50,
++    "max": 3000,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only) for \"Did the neighbours build bigger?\" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "nearby_coa_reach_m_rear_suite": {
++    "default": 750,
++    "type": "number",
++    "min": 50,
++    "max": 3000,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the garden-suite family (structure_type Laneway / Rear Yard Suite) for \"Did the neighbours build bigger?\" on Option 5. Starting value 750. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "nearby_coa_reach_m_houseplex": {
++    "default": 1000,
++    "type": "number",
++    "min": 50,
++    "max": 3000,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the houseplex family (structure_type 3+ Unit - Detached, 3 or 4 units, not tagged secondary-suite; RR-0685 and RR-0686 Q3, for the neighbours only) for \"Did the neighbours build bigger?\" on Option 3. Starting value 1000. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "nearby_coa_reach_m_renovation_expand": {
++    "default": 400,
++    "type": "number",
++    "min": 50,
++    "max": 3000,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the renovation that expands the envelope family (scope_tags holds addition on a residential application, mixed project types included; RR-0656 item 3 and RR-0685 Q1) for \"Did the neighbours build bigger?\" on Option 7. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "nearby_coa_since_date": {
++    "default": 0,
++    "type": "number",
++    "min": 0,
++    "max": 99991231,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the stored form is RR-0686 Q2): the earliest decision date the neighbours count and cards include, as a number written YYYYMMDD (for example 20200101); 0 = all years. Default 0. Bounds 0 to 99991231; a value that is not a real calendar date, or is after today, is bad. The reach and any date window are always printed (Spec 126 item 12). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "nearby_coa_cards_max": {
++    "default": 10,
++    "type": "number",
++    "min": 1,
++    "max": 10,
++    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the value and bounds are RR-0685 and RR-0686 Q5, up to 10): the most project cards the neighbours strip shows, newest first; the summary counts every decided application in reach, so a count can exceed the cards. Default 10. Bounds 1 to 10. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
+   "parcel_map_neighbour_radius_m": {
+     "default": 25,
+     "type": "number",
+diff --git a/src/features/admin-controls/generated/logic-variable-groups.json b/src/features/admin-controls/generated/logic-variable-groups.json
+index 379ceac8a7c3004fcb73348e7f94cab95b10ad59..673ddc1818aa62f5eab751465c7c61b94897c7b8 100644
+--- a/src/features/admin-controls/generated/logic-variable-groups.json
++++ b/src/features/admin-controls/generated/logic-variable-groups.json
+@@ -1239,7 +1239,14 @@
+     "keys": [
+       "report_check_min_ms",
+       "report_check_skip_after_ms",
+-      "report_check_ready_hold_ms"
++      "report_check_ready_hold_ms",
++      "nearby_coa_reach_m_detached",
++      "nearby_coa_reach_m_secondary_suite",
++      "nearby_coa_reach_m_rear_suite",
++      "nearby_coa_reach_m_houseplex",
++      "nearby_coa_reach_m_renovation_expand",
++      "nearby_coa_since_date",
++      "nearby_coa_cards_max"
+     ]
+   },
+   {
+diff --git a/src/lib/report-projection/neighbours.ts b/src/lib/report-projection/neighbours.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffe28af63a89391999427a6b7b17bca5d1e429b3
+--- /dev/null
++++ b/src/lib/report-projection/neighbours.ts
+@@ -0,0 +1,275 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md items 9 and 12 ("Did the neighbours build bigger?": the summary answer and the
++//            cards use the same per-scenario set; "Decided" is keyed on the classified decision text only, never on decision_date);
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (counts are server counts), FE-06 (a line with no stored source is left off).
++//
++// MF-110 (task-487, Phase A parts A2a and A2b) · the pure neighbour selection of McReport card 4. It reads no database, formats nothing and holds no
++// policy literal: every rule comes in as data (the families with their filters and reach_m, the approved and refused patterns, the since date,
++// cardsMax and the subject lot's id), and each row carries its own distance_m. Rulings: decided applications only (RR-0655 item 1); the variance
++// asked and allowed line only when a notice variance is stored (RR-0655 item 2); the floor area only from a linked City permit (RR-0657).
++// The patterns are matched case-insensitively and the refused pattern is tested first, so a refused pattern that names Not Approved and Disapproved
++// classes them refused (RR-0686 Q4, "Q4 approved"); the module adds no negation guard of its own (F8). A family may hold includeAny (at least one
++// condition matches), so an OR across fields stays data (RR-0685 and RR-0686 Q3: the secondary-suite family is the tag OR 2 Unit - Detached).
++// The report's citywide count uses a different, narrower definition of decided (src/lib/parcels/what-we-checked.ts DECIDED_COA_PATTERN), which this
++// module does not import (F15). It imports nothing and writes nothing (the report-projection fence, customer-report-read.logic.test.ts T6).
++// A2b: the seven setting key names, their bounds (F11, mirroring the seed rows that migration 338 inserts) and neighbourSettings, the bounds check.
++
++/** One coa_applications row as the neighbours read hands it over, with the distance from the subject lot's centroid and its linked evidence. */
++export interface NeighbourRow {
++  application_number: string;
++  address: string | null;
++  description: string | null;
++  decision: string | null;
++  decision_date: string | null;
++  hearing_date: string | null;
++  structure_type: string | null;
++  scope_tags: string[] | null;
++  project_type: string | null;
++  coa_type_class: string | null;
++  zoning_dominant_parcel_id: number | null;
++  distance_m: number | null;
++  variances: NeighbourVariance[];
++  permits: NeighbourPermit[];
++}
++
++/** One coa_notice_variances item of the application (migrations/252_coa_notice_variances.sql). */
++export interface NeighbourVariance {
++  target: string;
++  target_status: string;
++  parse_status: string;
++  decision: string;
++  required_value: number | null;
++  required_unit: string | null;
++  proposed_value: number | null;
++  proposed_unit: string | null;
++  retired_at: string | null;
++}
++
++/** One permits row reached through coa_applications.linked_permit_num (permits.residential_sqm: new-build total / addition delta). */
++export interface NeighbourPermit { permit_num: string; residential_sqm: number | null }
++
++/** The row fields a family filter may test; a list field (scope_tags) matches when any of its entries is in the list. */
++export type NeighbourFilterField = 'structure_type' | 'scope_tags' | 'project_type' | 'coa_type_class';
++export interface NeighbourCondition { field: NeighbourFilterField; anyOf: string[] }
++
++/** One family (data): a row belongs when every `include` condition matches, at least one `includeAny` condition matches (when it holds any) and
++ *  no `exclude` condition does; reach_m is the family's setting. */
++export interface NeighbourFamily { id: string; include: NeighbourCondition[]; includeAny?: NeighbourCondition[]; exclude: NeighbourCondition[]; reach_m: number | null | undefined }
++
++export interface NeighbourInput {
++  rows: NeighbourRow[];
++  families: NeighbourFamily[];
++  /** The approved and refused patterns, as S126 item 12 words them; matched case-insensitively. */
++  approved: string;
++  refused: string;
++  /** ISO date (YYYY-MM-DD) or null for all years; when set, a row with no decision_date or one before it is left out. */
++  since: string | null;
++  cardsMax: number;
++  subjectId: number | null;
++}
++
++export type NeighbourClass = 'approved' | 'refused';
++
++export interface NeighbourCard {
++  application_number: string;
++  address: string | null;
++  description: string | null;
++  decision_class: NeighbourClass;
++  decision_date: string | null;
++  variances: { target: string; required_value: number; proposed_value: number; unit: string }[];
++  floor_area_sqm: number | null;
++}
++
++export interface NeighbourFamilyResult { approved: number; refused: number; cards: NeighbourCard[] }
++export type NeighbourResult = Record<string, NeighbourFamilyResult | { bad: string[] }>;
++
++/** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary). */
++const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions'] } as const;
++
++function fieldValues(row: NeighbourRow, field: NeighbourFilterField): string[] {
++  const v = row[field];
++  if (v === null || v === undefined) return [];
++  return Array.isArray(v) ? v : [v];
++}
++
++function matches(row: NeighbourRow, c: NeighbourCondition): boolean {
++  const vals = fieldValues(row, c.field);
++  return vals.some((v) => c.anyOf.includes(v));
++}
++
++function inFamily(row: NeighbourRow, f: NeighbourFamily): boolean {
++  const any = f.includeAny ?? [];
++  return f.include.every((c) => matches(row, c)) && (any.length === 0 || any.some((c) => matches(row, c))) && !f.exclude.some((c) => matches(row, c));
++}
++
++/** Newest decision_date first, then newest hearing_date, then application_number; nulls last. For ordering only, never to decide a row. */
++function newestFirst(a: NeighbourRow, b: NeighbourRow): number {
++  for (const k of ['decision_date', 'hearing_date'] as const) {
++    const x = a[k];
++    const y = b[k];
++    if (x === y) continue;
++    if (x === null) return 1;
++    if (y === null) return -1;
++    return x < y ? 1 : -1;
++  }
++  return a.application_number < b.application_number ? -1 : a.application_number > b.application_number ? 1 : 0;
++}
++
++function keptVariances(row: NeighbourRow): NeighbourCard['variances'] {
++  const out: NeighbourCard['variances'] = [];
++  for (const v of row.variances) {
++    if (v.retired_at !== null) continue;
++    if (v.target_status !== VARIANCE_KEEP.targetStatus || v.parse_status !== VARIANCE_KEEP.parseStatus) continue;
++    if (!(VARIANCE_KEEP.decisions as readonly string[]).includes(v.decision)) continue;
++    if (v.required_unit === null || v.required_unit !== v.proposed_unit) continue;
++    if (v.required_value === null || v.proposed_value === null || !Number.isFinite(v.required_value) || !Number.isFinite(v.proposed_value)) continue;
++    out.push({ target: v.target, required_value: v.required_value, proposed_value: v.proposed_value, unit: v.required_unit });
++  }
++  return out;
++}
++
++/** The floor area of the linked City permit, or null: never estimated (RR-0657). The read hands the permit rows newest revision first; the first
++ *  with residential_sqm above 0 is used. */
++function floorArea(row: NeighbourRow): number | null {
++  const p = row.permits.find((x) => x.residential_sqm !== null && Number.isFinite(x.residential_sqm) && x.residential_sqm > 0);
++  return p ? (p.residential_sqm as number) : null;
++}
++
++/**
++ * Per family: the decided rows of that family within its reach, not the subject lot's own and not before `since`, one per application_number;
++ * approved and refused are counted over those rows and the cards are the newest `cardsMax` of the same rows (so a count can exceed the cards).
++ * A missing or non-finite reach returns `bad` for that family; a bad cardsMax returns `bad` for every family. Never throws.
++ */
++export function selectNeighbours(input: NeighbourInput): NeighbourResult {
++  const { rows, families, approved, refused, since, cardsMax, subjectId } = input;
++  const out: NeighbourResult = {};
++  const approvedRe = new RegExp(approved, 'i');
++  const refusedRe = new RegExp(refused, 'i');
++  const classOf = (d: string | null): NeighbourClass | null => {
++    if (d === null) return null;
++    if (refusedRe.test(d)) return 'refused';
++    if (approvedRe.test(d)) return 'approved';
++    return null;
++  };
++  const cardsOk = Number.isInteger(cardsMax) && cardsMax >= 1;
++  for (const f of families) {
++    if (!cardsOk) { out[f.id] = { bad: ['cards_max'] }; continue; }
++    const reach = f.reach_m;
++    if (reach === null || reach === undefined || !Number.isFinite(reach)) { out[f.id] = { bad: [`reach_m:${f.id}`] }; continue; }
++    const kept: { row: NeighbourRow; cls: NeighbourClass }[] = [];
++    for (const row of rows) {
++      if (!inFamily(row, f)) continue;
++      if (row.distance_m === null || !Number.isFinite(row.distance_m) || row.distance_m > reach) continue;
++      if (subjectId !== null && row.zoning_dominant_parcel_id === subjectId) continue;
++      if (since !== null && (row.decision_date === null || row.decision_date < since)) continue;
++      const cls = classOf(row.decision);
++      if (cls === null) continue;
++      kept.push({ row, cls });
++    }
++    kept.sort((a, b) => newestFirst(a.row, b.row));
++    const seen = new Set<string>();
++    const one = kept.filter((k) => (seen.has(k.row.application_number) ? false : (seen.add(k.row.application_number), true)));
++    out[f.id] = {
++      approved: one.filter((k) => k.cls === 'approved').length,
++      refused: one.filter((k) => k.cls === 'refused').length,
++      cards: one.slice(0, cardsMax).map(({ row, cls }) => ({
++        application_number: row.application_number,
++        address: row.address,
++        description: row.description,
++        decision_class: cls,
++        decision_date: row.decision_date,
++        variances: keptVariances(row),
++        floor_area_sqm: floorArea(row),
++      })),
++    };
++  }
++  return out;
++}
++
++/** The seven settings of the neighbours (scripts/seeds/logic_variables.json, admin group "MaxBLD Report"; inserted by migration 338). */
++export const NEIGHBOUR_SETTING_KEYS = {
++  reachDetached: 'nearby_coa_reach_m_detached',
++  reachSecondarySuite: 'nearby_coa_reach_m_secondary_suite',
++  reachRearSuite: 'nearby_coa_reach_m_rear_suite',
++  reachHouseplex: 'nearby_coa_reach_m_houseplex',
++  reachRenovationExpand: 'nearby_coa_reach_m_renovation_expand',
++  sinceDate: 'nearby_coa_since_date',
++  cardsMax: 'nearby_coa_cards_max',
++} as const;
++
++/** Each family id and the key of its reach, in the order the bad list names them. */
++export const NEIGHBOUR_REACH_KEYS: Record<string, string> = {
++  detached: NEIGHBOUR_SETTING_KEYS.reachDetached,
++  secondary_suite: NEIGHBOUR_SETTING_KEYS.reachSecondarySuite,
++  rear_suite: NEIGHBOUR_SETTING_KEYS.reachRearSuite,
++  houseplex: NEIGHBOUR_SETTING_KEYS.reachHouseplex,
++  renovation_expand: NEIGHBOUR_SETTING_KEYS.reachRenovationExpand,
++};
++
++/** Mirrors scripts/seeds/logic_variables.json min/max for the seven keys (pinned equal by report-neighbours.logic.test.ts test (i); F11, the
++ *  REPORT_CHECK_BOUNDS form). The since date is a number written YYYYMMDD, 0 = all years (RR-0686 Q2); cards_max 1 to 10 (RR-0686 Q5). */
++export const NEIGHBOUR_SETTING_BOUNDS: Record<string, { min: number; max: number }> = {
++  nearby_coa_reach_m_detached: { min: 50, max: 3000 },
++  nearby_coa_reach_m_secondary_suite: { min: 50, max: 3000 },
++  nearby_coa_reach_m_rear_suite: { min: 50, max: 3000 },
++  nearby_coa_reach_m_houseplex: { min: 50, max: 3000 },
++  nearby_coa_reach_m_renovation_expand: { min: 50, max: 3000 },
++  nearby_coa_since_date: { min: 0, max: 99991231 },
++  nearby_coa_cards_max: { min: 1, max: 10 },
++};
++
++/** One logic_variables row as read (variable_value is numeric; the driver may hand it over as text). */
++export interface NeighbourSettingRow { variable_key: string; variable_value: string | number | null }
++export interface NeighbourCentroid { lat: number | null; lng: number | null }
++export interface NeighbourSettings { reach: Record<string, number>; since: string | null; cardsMax: number }
++
++const pad2 = (n: number): string => String(n).padStart(2, '0');
++
++/** The ISO date (YYYY-MM-DD) of a whole number written YYYYMMDD when it names a real calendar day, else null. */
++function isoOfNumber(n: number): string | null {
++  if (n < 10000101 || n > 99991231) return null;
++  const y = Math.floor(n / 10000);
++  const m = Math.floor(n / 100) % 100;
++  const d = n % 100;
++  const t = new Date(Date.UTC(y, m - 1, d));
++  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return null;
++  return `${y}-${pad2(m)}-${pad2(d)}`;
++}
++
++/** True when s is an ISO date (YYYY-MM-DD) naming a real calendar day. */
++function isIsoDate(s: string): boolean {
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
++  return isoOfNumber(Number(s.replace(/-/g, ''))) === s;
++}
++
++/**
++ * The bounds check of the seven settings before the neighbours read: each reach a whole number of metres within its bounds, the since date 0 (all
++ * years) or a real YYYYMMDD date not after `today` (ISO), cards_max within its bounds, and a finite centroid for the subject lot. A missing or bad
++ * value is reported back as `key:reason` (missing, not_whole, out_of_bounds, not_a_date, after_today; centroid:missing; today:not_a_date), never thrown.
++ */
++export function neighbourSettings(rows: NeighbourSettingRow[], ctx: { today: string; centroid: NeighbourCentroid | null }): NeighbourSettings | { bad: string[] } {
++  const byKey = new Map(rows.map((r) => [r.variable_key, r.variable_value === null ? Number.NaN : Number(r.variable_value)]));
++  const bad: string[] = [];
++  const read = (k: string): number => {
++    const v = byKey.get(k);
++    const b = NEIGHBOUR_SETTING_BOUNDS[k];
++    if (v === undefined) { bad.push(`${k}:missing`); return Number.NaN; }
++    if (!Number.isInteger(v)) { bad.push(`${k}:not_whole`); return Number.NaN; }
++    if (!b || v < b.min || v > b.max) { bad.push(`${k}:out_of_bounds`); return Number.NaN; }
++    return v;
++  };
++  const reach: Record<string, number> = {};
++  for (const [id, k] of Object.entries(NEIGHBOUR_REACH_KEYS)) reach[id] = read(k);
++  const todayOk = isIsoDate(ctx.today);
++  const sinceNum = read(NEIGHBOUR_SETTING_KEYS.sinceDate);
++  let since: string | null = null;
++  if (Number.isInteger(sinceNum) && sinceNum !== 0) {
++    since = isoOfNumber(sinceNum);
++    if (since === null) bad.push(`${NEIGHBOUR_SETTING_KEYS.sinceDate}:not_a_date`);
++    else if (todayOk && since > ctx.today) bad.push(`${NEIGHBOUR_SETTING_KEYS.sinceDate}:after_today`);
++  }
++  const cardsMax = read(NEIGHBOUR_SETTING_KEYS.cardsMax);
++  const c = ctx.centroid;
++  if (c === null || c.lat === null || c.lng === null || !Number.isFinite(c.lat) || !Number.isFinite(c.lng)) bad.push('centroid:missing');
++  if (!todayOk) bad.push('today:not_a_date');
++  return bad.length ? { bad } : { reach, since, cardsMax };
++}
+diff --git a/src/tests/control-panel.logic.test.ts b/src/tests/control-panel.logic.test.ts
+index bac04deb601e6a0f0ae34bbe242211b7f6b2e292..ccce6b5cd3a5627a86ef411ab42e1c2fa7b896fa 100644
+--- a/src/tests/control-panel.logic.test.ts
++++ b/src/tests/control-panel.logic.test.ts
+@@ -239,6 +239,14 @@ const EXPECTED_LOGIC_VAR_KEYS = [
+   'report_check_skip_after_ms',
+   // MF-62 follow-up (operator 2026-11-11, the processing sequence: a pause, the ready line, then the report): the ready-line hold, migration 312
+   'report_check_ready_hold_ms',
++  // MF-110 (task-487; RR-0667 ASK 3; RR-0686 Q2 and Q5) the neighbours settings: five reaches, the since date, the card count; admin group "MaxBLD Report", migration 338
++  'nearby_coa_reach_m_detached',
++  'nearby_coa_reach_m_secondary_suite',
++  'nearby_coa_reach_m_rear_suite',
++  'nearby_coa_reach_m_houseplex',
++  'nearby_coa_reach_m_renovation_expand',
++  'nearby_coa_since_date',
++  'nearby_coa_cards_max',
+   // MF-53 the choose-your-lot map neighbours (DECISIONS-v3 item 2, operator 2026-11-11 "b"): admin group "Parcel Lookup", migration 307
+   'parcel_map_neighbour_radius_m',
+   'parcel_map_neighbour_limit',
+diff --git a/src/tests/db/nearby-coa-reach-settings.db.test.ts b/src/tests/db/nearby-coa-reach-settings.db.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d42361d726a459e7942801ee00c71761b7310df9
+--- /dev/null
++++ b/src/tests/db/nearby-coa-reach-settings.db.test.ts
+@@ -0,0 +1,58 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md item 12 (the reach settings "seeded by one settings migration (an operator DB job)");
++//            docs/specs/02-web-admin/86_control_panel.md section 5.
++//
++// MF-110 (task-487, Phase A part A3) · migration 338 on the repo's disposable testcontainer (every migration applied by the harness). Run by the
++// DB job MF110-338's rehearsal driver (red before its c2, green after its c3), never by the lane. Checks: the seven rows exist with the seed default
++// as variable_value, variable_value_json NULL and the seed description; neighbourSettings reads them as good; a re-apply of the migration's UP text
++// inserts nothing and changes no value (ON CONFLICT (variable_key) DO NOTHING). Read-only apart from the idempotent re-apply.
++import fs from 'node:fs';
++import path from 'node:path';
++import type { Pool } from 'pg';
++import { beforeAll, describe, expect, it } from 'vitest';
++import { dbAvailable, getTestPool } from './setup-testcontainer';
++import { neighbourSettings, NEIGHBOUR_SETTING_KEYS, type NeighbourSettingRow } from '@/lib/report-projection/neighbours';
++
++const ROOT = path.resolve(__dirname, '..', '..', '..');
++const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/seeds/logic_variables.json'), 'utf8')) as Record<string, { default: number; description: string }>;
++const MIGRATION = fs.readFileSync(path.join(ROOT, 'migrations/338_nearby_coa_reach_settings.sql'), 'utf8');
++const UP = (MIGRATION.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
++const KEYS: string[] = Object.values(NEIGHBOUR_SETTING_KEYS);
++
++const readRows = async (pool: Pool) =>
++  (await pool.query<{ variable_key: string; variable_value: string; variable_value_json: unknown; description: string }>(
++    'SELECT variable_key, variable_value::text AS variable_value, variable_value_json, description FROM logic_variables WHERE variable_key = ANY($1::text[]) ORDER BY variable_key',
++    [KEYS],
++  )).rows;
++
++describe.skipIf(!dbAvailable())('MF-110 migration 338: the seven neighbours settings (live DB)', () => {
++  let pool: Pool;
++  beforeAll(() => {
++    pool = getTestPool() as Pool;
++  });
++
++  it('the seven rows exist with the seed values and descriptions, number rows with variable_value_json NULL', async () => {
++    const rows = await readRows(pool);
++    expect(rows.map((r) => r.variable_key)).toEqual([...KEYS].sort());
++    for (const r of rows) {
++      expect(Number(r.variable_value), r.variable_key).toBe(SEED[r.variable_key]?.default);
++      expect(r.variable_value_json, r.variable_key).toBeNull();
++      expect(r.description, r.variable_key).toBe(SEED[r.variable_key]?.description);
++    }
++  });
++
++  it('neighbourSettings reads the stored rows as good (reach per family, all years, 10 cards)', async () => {
++    const rows: NeighbourSettingRow[] = (await readRows(pool)).map((r) => ({ variable_key: r.variable_key, variable_value: r.variable_value }));
++    expect(neighbourSettings(rows, { today: '2026-12-02', centroid: { lat: 43.65, lng: -79.38 } })).toEqual({
++      reach: { detached: 400, secondary_suite: 400, rear_suite: 750, houseplex: 1000, renovation_expand: 400 }, since: null, cardsMax: 10,
++    });
++  });
++
++  it('a re-apply of the UP text inserts nothing and changes no value', async () => {
++    const before = await readRows(pool);
++    const count = async () => Number((await pool.query<{ n: string }>('SELECT count(*)::text AS n FROM logic_variables')).rows[0]?.n);
++    const n0 = await count();
++    await pool.query(UP);
++    expect(await count()).toBe(n0);
++    expect(await readRows(pool)).toEqual(before);
++  });
++});
+diff --git a/src/tests/migration-338-nearby-coa-reach.infra.test.ts b/src/tests/migration-338-nearby-coa-reach.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..58db7baafb9f28b0c4839a42b52ad1e5754a21d7
+--- /dev/null
++++ b/src/tests/migration-338-nearby-coa-reach.infra.test.ts
+@@ -0,0 +1,82 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md item 12 (the reach settings "seeded by one settings migration (an operator DB job)");
++//            docs/specs/02-web-admin/86_control_panel.md section 5; docs/specs/02-web-admin/128_surface_standard_policy.md Rule 3 (values as data).
++//
++// MF-110 (task-487, Phase A part A3) · reads migrations/338_nearby_coa_reach_settings.sql as text (no DB; the orchestrator's DB job MF110-338 applies it).
++// The seven settings approved by RR-0667 ASK 3, with the operator's answers of 2026-12-02: the since date a number written YYYYMMDD, 0 = all years
++// (RR-0686 Q2); up to 10 cards (RR-0685 and RR-0686 Q5). Checks: exactly one INSERT of the seven keys; each value the seed default; each description
++// byte-identical to the seed; number rows with variable_value_json NULL; ON CONFLICT (variable_key) DO NOTHING; no UPDATE; one transaction; a
++// comment-only DOWN. Each RED plant is an in-memory copy of the text, never a file edit.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const ROOT = process.cwd();
++const MIGRATION = 'migrations/338_nearby_coa_reach_settings.sql';
++const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
++const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
++const SEED = JSON.parse(read('scripts/seeds/logic_variables.json')) as Record<string, { default: number; type: string; min: number; max: number; description: string; admin?: { group?: string } }>;
++const sql = (t: string): string => t.replace(/'/g, "''");
++const KEYS = [
++  'nearby_coa_reach_m_detached', 'nearby_coa_reach_m_secondary_suite', 'nearby_coa_reach_m_rear_suite', 'nearby_coa_reach_m_houseplex',
++  'nearby_coa_reach_m_renovation_expand', 'nearby_coa_since_date', 'nearby_coa_cards_max',
++];
++
++export const migrationProblems = (s: string): string[] => {
++  const up = upOf(s);
++  const out: string[] = [];
++  const inserts = up.match(/INSERT INTO/g) ?? [];
++  if (inserts.length !== 1) out.push(`expected exactly one INSERT, found ${inserts.length}`);
++  const m = /INSERT INTO logic_variables \(variable_key, variable_value, variable_value_json, description\) VALUES\s+([\s\S]*?)\s+ON CONFLICT \(variable_key\) DO NOTHING;/.exec(up);
++  if (!m) { out.push('no INSERT ... ON CONFLICT (variable_key) DO NOTHING'); return out; }
++  const rows = [...(m[1] ?? '').matchAll(/\('([a-z_]+)', (-?\d+(?:\.\d+)?), NULL, '((?:[^']|'')*)'\)/g)];
++  const keys = rows.map((r) => r[1]);
++  if (JSON.stringify(keys) !== JSON.stringify(KEYS)) out.push(`keys ${keys.join(',')} are not the seven in order`);
++  for (const r of rows) {
++    const k = r[1] as string;
++    const s0 = SEED[k];
++    if (!s0) { out.push(`${k}: not in the seed`); continue; }
++    if (Number(r[2]) !== s0.default) out.push(`${k}: the value is not the seed default`);
++    if (r[3] !== sql(s0.description)) out.push(`${k}: the description is not byte-identical to the seed`);
++  }
++  if (/\bUPDATE\b/i.test(up)) out.push('an UPDATE');
++  if (/ALTER TABLE|DROP |DELETE FROM/i.test(up)) out.push('a table altered or rows deleted');
++  if (!up.trim().startsWith('BEGIN;') || !up.trim().endsWith('COMMIT;')) out.push('not one transaction');
++  const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);
++  if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');
++  return out;
++};
++
++describe('migration 338: the seven neighbours settings (data, not code)', () => {
++  it('the seed holds the seven rows in "MaxBLD Report" with the ruled values and bounds (RR-0667 ASK 3; RR-0686 Q2 and Q5)', () => {
++    const want: Record<string, [number, number, number]> = {
++      nearby_coa_reach_m_detached: [400, 50, 3000], nearby_coa_reach_m_secondary_suite: [400, 50, 3000], nearby_coa_reach_m_rear_suite: [750, 50, 3000],
++      nearby_coa_reach_m_houseplex: [1000, 50, 3000], nearby_coa_reach_m_renovation_expand: [400, 50, 3000], nearby_coa_since_date: [0, 0, 99991231],
++      nearby_coa_cards_max: [10, 1, 10],
++    };
++    for (const k of KEYS) {
++      const [d, mn, mx] = want[k] as [number, number, number];
++      expect(SEED[k], k).toMatchObject({ default: d, type: 'number', min: mn, max: mx, admin: { group: 'MaxBLD Report' } });
++    }
++  });
++  it('the committed migration is clean', () => {
++    expect(migrationProblems(read(MIGRATION))).toEqual([]);
++  });
++  it('RED: a value that differs from the seed', () => {
++    expect(migrationProblems(read(MIGRATION).replace("('nearby_coa_reach_m_houseplex', 1000,", "('nearby_coa_reach_m_houseplex', 900,"))).toContain('nearby_coa_reach_m_houseplex: the value is not the seed default');
++  });
++  it('RED: a description that drifts from the seed', () => {
++    expect(migrationProblems(read(MIGRATION).replace("('nearby_coa_cards_max', 10, NULL, '", "('nearby_coa_cards_max', 10, NULL, 'x")).length).toBeGreaterThan(0);
++  });
++  it('RED: the insert without ON CONFLICT DO NOTHING', () => {
++    expect(migrationProblems(read(MIGRATION).replace(/\s+ON CONFLICT \(variable_key\) DO NOTHING;/, ';')).length).toBeGreaterThan(0);
++  });
++  it('RED: an UPDATE, a second INSERT or a missing key', () => {
++    const t = read(MIGRATION);
++    expect(migrationProblems(t.replace('COMMIT;', "UPDATE logic_variables SET variable_value = 1 WHERE variable_key = 'nearby_coa_cards_max';\nCOMMIT;"))).toContain('an UPDATE');
++    expect(migrationProblems(t.replace('COMMIT;', "INSERT INTO logic_variables (variable_key) VALUES ('x');\nCOMMIT;")).length).toBeGreaterThan(0);
++    expect(migrationProblems(t.replace(/,\n\s+\('nearby_coa_cards_max'[^\n]*/, '')).length).toBeGreaterThan(0);
++  });
++  it('RED: an uncommented DOWN line', () => {
++    expect(migrationProblems(`${read(MIGRATION)}\nDELETE FROM logic_variables WHERE variable_key = 'nearby_coa_cards_max';\n`).length).toBeGreaterThan(0);
++  });
++});
+diff --git a/src/tests/property/report-neighbours.property.test.ts b/src/tests/property/report-neighbours.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..45e0187c03c0d9d9970c5a222d125b6ab9aa961d
+--- /dev/null
++++ b/src/tests/property/report-neighbours.property.test.ts
+@@ -0,0 +1,58 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md items 9 and 12 (the summary and the cards use the same per-scenario set;
++//            decided keyed on the decision text); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (server counts).
++//
++// MF-110 (task-487, Phase A part A2a; A2b: the refused pattern of RR-0686 Q4): over random planted rows, approved + refused = the decided kept rows; the cards are a subset of the rows; the
++// card count is min(kept rows, cardsMax); the cards are newest first; no application_number appears twice. Rules are planted data (S126 item 12 patterns).
++import { describe, it, expect } from 'vitest';
++import fc from 'fast-check';
++import { selectNeighbours, type NeighbourFamily, type NeighbourRow } from '@/lib/report-projection/neighbours';
++
++const APPROVED = 'approv|conditional|condition|modified';
++// RR-0686 Q4 ("Q4 approved"; RR-0685 Q4): a decision reading Not Approved or Disapproved is a refusal; the refused pattern is tested first.
++const REFUSED = 'refus|disapprov|not\\s+approv';
++const FAMILY: NeighbourFamily = { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 };
++
++const dateArb = fc.option(fc.integer({ min: 0, max: 3650 }).map((d) => new Date(Date.UTC(2016, 0, 1) + d * 86_400_000).toISOString().slice(0, 10)), { nil: null });
++const rowArb: fc.Arbitrary<NeighbourRow> = fc.record({
++  application_number: fc.integer({ min: 1, max: 40 }).map((i) => `A${i}`),
++  address: fc.constant('1 Planted St'),
++  description: fc.constant(null),
++  decision: fc.constantFrom('Approved', 'Approved with conditions', 'Refused', 'Deferred', 'Withdrawn', null, 'Modified', 'Not Approved', 'Disapproved'),
++  decision_date: dateArb,
++  hearing_date: dateArb,
++  structure_type: fc.constantFrom('SFD - Detached', '2 Unit - Detached', null),
++  scope_tags: fc.constantFrom<string[] | null>([], ['secondary-suite'], null, ['addition']),
++  project_type: fc.constant(null),
++  coa_type_class: fc.constant('residential'),
++  zoning_dominant_parcel_id: fc.integer({ min: 1, max: 5 }),
++  distance_m: fc.option(fc.double({ min: 0, max: 800, noNaN: true }), { nil: null }),
++  variances: fc.constant([]),
++  permits: fc.constant([]),
++});
++
++const DECIDED = new RegExp(`${APPROVED}|${REFUSED}`, 'i');
++
++describe('MF-110 selectNeighbours (property, task-487 A2a)', () => {
++  it('counts equal the decided kept rows; cards are a newest-first subset of min(rows, cardsMax), one per application_number', () => {
++    fc.assert(fc.property(fc.array(rowArb, { maxLength: 30 }), fc.integer({ min: 1, max: 10 }), (rows, cardsMax) => {
++      const res = selectNeighbours({ rows, families: [FAMILY], approved: APPROVED, refused: REFUSED, since: null, cardsMax, subjectId: 1 });
++      const r = res.detached;
++      if (!r || 'bad' in r) throw new Error('unexpected bad');
++      const kept = rows.filter((x) => x.structure_type === 'SFD - Detached' && !(x.scope_tags ?? []).includes('secondary-suite')
++        && x.distance_m !== null && x.distance_m <= 400 && x.zoning_dominant_parcel_id !== 1 && x.decision !== null && DECIDED.test(x.decision));
++      const keptIds = new Set(kept.map((x) => x.application_number));
++      expect(r.approved + r.refused).toBe(keptIds.size);
++      expect(r.cards.length).toBe(Math.min(keptIds.size, cardsMax));
++      const cardIds = r.cards.map((c) => c.application_number);
++      expect(new Set(cardIds).size).toBe(cardIds.length);
++      for (const id of cardIds) expect(keptIds.has(id)).toBe(true);
++      const dates = r.cards.map((c) => c.decision_date);
++      for (let i = 1; i < dates.length; i++) {
++        const a = dates[i - 1] ?? null;
++        const b = dates[i] ?? null;
++        if (a === null) expect(b).toBeNull();
++        else if (b !== null) expect(a >= b).toBe(true);
++      }
++    }));
++  });
++});
+diff --git a/src/tests/report-neighbours.logic.test.ts b/src/tests/report-neighbours.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e500a75bff03b13d680b5bc500680054fc73bcbc
+--- /dev/null
++++ b/src/tests/report-neighbours.logic.test.ts
+@@ -0,0 +1,272 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md items 9 and 12 (the per-scenario set; "Decided" keyed on the classified
++//            decision text only: approved `approv|conditional|condition|modified`, refused `refus`); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++//            FE-05 (server counts), FE-06 (a line with no stored source is left off).
++//
++// MF-110 (task-487, Phase A parts A2a and A2b; plan folds F2, F6, F7, F8, F11, F13, F15, F16): selectNeighbours over planted rows and neighbourSettings
++// over planted setting rows. Every rule is data planted here: the families, the patterns, reach_m per family, distance_m per row. Rulings: RR-0655
++// items 1 and 2, RR-0657; the operator's answers of 2026-12-02: Option 7's family (RR-0685 Q1), the since date as a number and cards_max bounded
++// (RR-0686 Q2), the houseplex and secondary-suite families for the neighbours only (RR-0685 and RR-0686 Q3), Not Approved and Disapproved are refusals
++// (RR-0685 and RR-0686 Q4), up to 10 cards (RR-0685 and RR-0686 Q5). Test (i), the key names and bounds against the seed, lands in A3.
++import fs from 'node:fs';
++import path from 'node:path';
++import { describe, it, expect } from 'vitest';
++import {
++  selectNeighbours, neighbourSettings, NEIGHBOUR_SETTING_KEYS, NEIGHBOUR_SETTING_BOUNDS,
++  type NeighbourFamily, type NeighbourFamilyResult, type NeighbourInput, type NeighbourRow, type NeighbourVariance, type NeighbourSettingRow,
++} from '@/lib/report-projection/neighbours';
++import { DECIDED_COA_PATTERN } from '@/lib/parcels/what-we-checked';
++
++const ROOT = path.resolve(__dirname, '../..');
++// S126 item 12's approved pattern, as worded (docs/specs/02-web-admin/126_maxbld_surface_standard.md:1196).
++const APPROVED = 'approv|conditional|condition|modified';
++// RR-0686 Q4 ("Q4 approved"; RR-0685 Q4 "disapproved and refused are the same thing different from approved"): S126's refus, plus Disapproved and Not Approved.
++const REFUSED = 'refus|disapprov|not\\s+approv';
++
++// RR-0685 Q3 ("Houseplex is 3 or 4 Units ... the two 2 unit detached should be classified as a detached house iwth a secondary suite") and RR-0686 Q3
++// ("yes neighbors only"): houseplex is 3+ Unit - Detached (the classifier's 3 or 4 units; 5 or more is Multiple Unit Building); secondary_suite is
++// the secondary-suite tag OR 2 Unit - Detached. RR-0685 Q1 ("Q1 y"): Option 7 is the addition tag on a residential application, any project_type.
++const FAM = {
++  detached: { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 },
++  houseplex: { id: 'houseplex', include: [{ field: 'structure_type', anyOf: ['3+ Unit - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 1000 },
++  secondary_suite: { id: 'secondary_suite', include: [], includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached'] }], exclude: [], reach_m: 400 },
++  rear_suite: { id: 'rear_suite', include: [{ field: 'structure_type', anyOf: ['Laneway / Rear Yard Suite'] }], exclude: [], reach_m: 750 },
++  renovation_expand: { id: 'renovation_expand', include: [{ field: 'scope_tags', anyOf: ['addition'] }, { field: 'coa_type_class', anyOf: ['residential'] }], exclude: [], reach_m: 400 },
++} satisfies Record<string, NeighbourFamily>;
++
++let n = 0;
++function row(o: Partial<NeighbourRow> = {}): NeighbourRow {
++  n += 1;
++  return {
++    application_number: `A${String(n).padStart(4, '0')}/26EYK`, address: `${n} Planted St`, description: 'To construct a rear addition.',
++    decision: 'Approved', decision_date: '2025-06-01', hearing_date: '2025-05-01', structure_type: 'SFD - Detached', scope_tags: [], project_type: null,
++    coa_type_class: 'residential', zoning_dominant_parcel_id: 9000 + n, distance_m: 100, variances: [], permits: [], ...o,
++  };
++}
++function variance(o: Partial<NeighbourVariance> = {}): NeighbourVariance {
++  return { target: 'height_m', target_status: 'mapped', parse_status: 'pair', decision: 'approved', required_value: 10, required_unit: 'm', proposed_value: 10.9, proposed_unit: 'm', retired_at: null, ...o };
++}
++function input(rows: NeighbourRow[], o: Partial<NeighbourInput> = {}): NeighbourInput {
++  return { rows, families: Object.values(FAM), approved: APPROVED, refused: REFUSED, since: null, cardsMax: 5, subjectId: 1, ...o };
++}
++function fam(res: ReturnType<typeof selectNeighbours>, id: string): NeighbourFamilyResult {
++  const r = res[id];
++  if (!r || 'bad' in r) throw new Error(`family ${id} is bad or missing: ${JSON.stringify(r)}`);
++  return r;
++}
++
++describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', () => {
++  it('(a) three decided detached rows in reach: approved 2, refused 1, three cards newest first, the cards\' classes equal the counts (AC #1)', () => {
++    const rows = [
++      row({ decision: 'Approved', decision_date: '2024-03-01' }),
++      row({ decision: 'Approved with conditions', decision_date: '2025-09-15' }),
++      row({ decision: 'Refused', decision_date: '2025-01-10' }),
++    ];
++    const r = fam(selectNeighbours(input(rows)), 'detached');
++    expect([r.approved, r.refused]).toEqual([2, 1]);
++    expect(r.cards.map((c) => c.decision_date)).toEqual(['2025-09-15', '2025-01-10', '2024-03-01']);
++    expect(r.cards.filter((c) => c.decision_class === 'approved')).toHaveLength(r.approved);
++    expect(r.cards.filter((c) => c.decision_class === 'refused')).toHaveLength(r.refused);
++  });
++
++  it('(b) seven rows: counts over all 7, five cards from those same 7 (F2: the same row set, not equal numbers)', () => {
++    const rows = Array.from({ length: 7 }, (_, i) => row({ decision: i < 5 ? 'Approved' : 'Refused', decision_date: `2025-0${i + 1}-01` }));
++    const r = fam(selectNeighbours(input(rows)), 'detached');
++    expect(r.approved + r.refused).toBe(7);
++    expect([r.approved, r.refused]).toEqual([5, 2]);
++    expect(r.cards).toHaveLength(5);
++    const ids = new Set(rows.map((x) => x.application_number));
++    for (const c of r.cards) expect(ids.has(c.application_number)).toBe(true);
++    expect(r.cards.map((c) => c.decision_date)).toEqual(['2025-07-01', '2025-06-01', '2025-05-01', '2025-04-01', '2025-03-01']);
++    // RR-0686 Q5 ("Q5 approved"): up to 10 cards; the summary keeps the full count.
++    const twelve = Array.from({ length: 12 }, (_, i) => row({ decision: i < 9 ? 'Approved' : 'Refused', decision_date: `2024-${String(i + 1).padStart(2, '0')}-01` }));
++    const r12 = fam(selectNeighbours(input(twelve, { cardsMax: 10 })), 'detached');
++    expect([r12.approved, r12.refused, r12.cards.length]).toEqual([9, 3, 10]);
++  });
++
++  it('(c) an undecided row (Deferred, null, Withdrawn) is neither counted nor carded (RR-0655 item 1)', () => {
++    const rows = [row({ decision: 'Deferred' }), row({ decision: null }), row({ decision: 'Withdrawn' }), row({ decision: 'Approved' })];
++    const r = fam(selectNeighbours(input(rows)), 'detached');
++    expect([r.approved, r.refused, r.cards.length]).toEqual([1, 0, 1]);
++    expect(r.cards[0]?.application_number).toBe(rows[3]?.application_number);
++  });
++
++  it('(d) a variance is kept only live, mapped, a pair, one unit and granted; the floor area only from a linked permit; neither is estimated (AC #2)', () => {
++    const rows = [
++      row({
++        decision_date: '2025-08-01',
++        variances: [variance(), variance({ retired_at: '2025-01-01T00:00:00Z' }), variance({ target_status: 'unmapped', target: 'unmapped' }), variance({ parse_status: 'no_required_value' }), variance({ proposed_unit: 'sqm' }), variance({ decision: 'refused' }), variance({ decision: 'unknown' })],
++        permits: [{ permit_num: 'P1', residential_sqm: 320 }],
++      }),
++      row({ decision_date: '2025-07-01', variances: [variance({ decision: 'approved_with_conditions', target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 })], permits: [] }),
++      row({ decision_date: '2025-06-01', variances: [variance({ retired_at: '2025-02-01T00:00:00Z' })], permits: [{ permit_num: 'P3', residential_sqm: 0 }, { permit_num: 'P3', residential_sqm: null }] }),
++    ];
++    const r = fam(selectNeighbours(input(rows)), 'detached');
++    expect(r.cards[0]?.variances).toEqual([{ target: 'height_m', required_value: 10, proposed_value: 10.9, unit: 'm' }]);
++    expect(r.cards[0]?.floor_area_sqm).toBe(320);
++    expect(r.cards[1]?.variances).toEqual([{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio' }]);
++    expect(r.cards[1]?.floor_area_sqm).toBeNull();
++    expect(r.cards[2]?.variances).toEqual([]);
++    expect(r.cards[2]?.floor_area_sqm).toBeNull();
++  });
++
++  it('(f) a secondary-suite row on an SFD - Detached lot goes to secondary_suite, not detached (S126 item 9)', () => {
++    const rows = [row({ structure_type: 'SFD - Detached', scope_tags: ['secondary-suite'] })];
++    const res = selectNeighbours(input(rows));
++    expect(fam(res, 'secondary_suite').approved).toBe(1);
++    expect(fam(res, 'detached').approved + fam(res, 'detached').refused).toBe(0);
++  });
++
++  it('(g) the same application_number twice gives one card and one count (a defensive guard; application_number is unique)', () => {
++    const a = row({ decision_date: '2025-02-01' });
++    const b = { ...a, decision: 'Approved with conditions', decision_date: '2025-04-01' };
++    const r = fam(selectNeighbours(input([a, b])), 'detached');
++    expect([r.approved, r.refused, r.cards.length]).toEqual([1, 0, 1]);
++    expect(r.cards[0]?.decision_date).toBe('2025-04-01');
++  });
++
++  it('(h) the subject lot\'s own application is excluded', () => {
++    const rows = [row({ zoning_dominant_parcel_id: 1 }), row({ zoning_dominant_parcel_id: 2 })];
++    const r = fam(selectNeighbours(input(rows, { subjectId: 1 })), 'detached');
++    expect(r.cards.map((c) => c.application_number)).toEqual([rows[1]?.application_number]);
++    expect(r.approved).toBe(1);
++  });
++
++  it('(j) a missing or non-finite reach gives bad for that family only; a row beyond reach is dropped; zero kept rows give counts 0 and no cards', () => {
++    const rows = [row({ distance_m: 400 }), row({ distance_m: 400.01 }), row({ distance_m: null }), row({ structure_type: 'Laneway / Rear Yard Suite', distance_m: 10 })];
++    const families: NeighbourFamily[] = [FAM.detached, { ...FAM.houseplex, reach_m: undefined }, { ...FAM.secondary_suite, reach_m: Number.NaN }, { ...FAM.rear_suite, reach_m: null }, FAM.renovation_expand];
++    const res = selectNeighbours(input(rows, { families }));
++    expect(fam(res, 'detached').approved).toBe(1);
++    expect(fam(res, 'detached').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
++    expect(res.houseplex).toEqual({ bad: ['reach_m:houseplex'] });
++    expect(res.secondary_suite).toEqual({ bad: ['reach_m:secondary_suite'] });
++    expect(res.rear_suite).toEqual({ bad: ['reach_m:rear_suite'] });
++    expect(fam(res, 'renovation_expand')).toEqual({ approved: 0, refused: 0, cards: [] });
++    expect(() => selectNeighbours(input(rows, { cardsMax: 0 }))).not.toThrow();
++    expect(selectNeighbours(input(rows, { cardsMax: 0 })).detached).toEqual({ bad: ['cards_max'] });
++  });
++
++  it('(k) a 2 Unit - Detached row, tagged secondary-suite or not, counts under secondary_suite only (F7; RR-0685 and RR-0686 Q3)', () => {
++    const rows = [row({ structure_type: '2 Unit - Detached', scope_tags: ['secondary-suite'] }), row({ structure_type: '2 Unit - Detached', scope_tags: null })];
++    const res = selectNeighbours(input(rows));
++    expect(fam(res, 'secondary_suite').approved).toBe(2);
++    expect(fam(res, 'houseplex').approved).toBe(0);
++    expect(fam(res, 'detached').approved).toBe(0);
++  });
++
++  it('Q3: houseplex is 3+ Unit - Detached (3 or 4 units) only; a Multiple Unit Building row is in no family; a tagged 3+ Unit row is a secondary suite', () => {
++    const rows = [row({ structure_type: '3+ Unit - Detached' }), row({ structure_type: 'Multiple Unit Building' }), row({ structure_type: '3+ Unit - Detached', scope_tags: ['secondary-suite'] })];
++    const res = selectNeighbours(input(rows));
++    expect(fam(res, 'houseplex').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
++    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([rows[2]?.application_number]);
++    for (const id of ['detached', 'rear_suite', 'renovation_expand']) expect(fam(res, id).approved + fam(res, id).refused).toBe(0);
++  });
++
++  it('includeAny: with no includeAny every row passing include and exclude belongs; with one, at least one of its conditions must match', () => {
++    const rows = [row({ structure_type: 'SFD - Detached', scope_tags: ['garage'] }), row({ structure_type: 'SFD - Detached', scope_tags: ['basement'] })];
++    const any: NeighbourFamily = { id: 'any', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], includeAny: [{ field: 'scope_tags', anyOf: ['garage'] }], exclude: [], reach_m: 400 };
++    const none: NeighbourFamily = { ...any, id: 'none', includeAny: [] };
++    const res = selectNeighbours(input(rows, { families: [any, none] }));
++    expect(fam(res, 'any').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
++    expect(fam(res, 'none').cards).toHaveLength(2);
++  });
++
++  it('Q4: the exact strings in mixed letter case: Not Approved, Disapproved and Refused class refused; Approved and Approved with Conditions class approved (RR-0686)', () => {
++    const decisions = ['not APPROVED', 'Not Approved', 'DisApproved', 'disapproved', 'REFUSED', 'Refused', 'approved', 'APPROVED', 'Approved With CONDITIONS', 'approved with conditions'];
++    const want = ['refused', 'refused', 'refused', 'refused', 'refused', 'refused', 'approved', 'approved', 'approved', 'approved'];
++    const rows = decisions.map((d, i) => row({ decision: d, decision_date: `2025-01-${String(20 - i).padStart(2, '0')}` }));
++    const r = fam(selectNeighbours(input(rows, { cardsMax: 10 })), 'detached');
++    expect(r.cards.map((c) => c.decision_class)).toEqual(want);
++    expect([r.approved, r.refused]).toEqual([4, 6]);
++    // The refused pattern is tested before the approved one: Not Approved and Disapproved also match the approved pattern.
++    for (const d of decisions.slice(0, 4)) expect(new RegExp(APPROVED, 'i').test(d), d).toBe(true);
++    // The patterns stay data: S126's bare refus would class them approved.
++    const bare = fam(selectNeighbours(input(rows, { cardsMax: 10, refused: 'refus' })), 'detached');
++    expect([bare.approved, bare.refused]).toEqual([8, 2]);
++  });
++
++  it('Option 7\'s family (RR-0685 Q1): an addition-tagged residential row counts, mixed project types included; project_type alone does not (F6)', () => {
++    const rows = [row({ structure_type: null, scope_tags: ['addition'], coa_type_class: 'residential' }), row({ structure_type: null, scope_tags: [], project_type: 'Addition' }), row({ structure_type: null, scope_tags: ['addition'], coa_type_class: 'commercial' })];
++    expect(fam(selectNeighbours(input(rows)), 'renovation_expand').approved).toBe(1);
++    const mixed = [row({ structure_type: null, scope_tags: ['addition', 'demolition'], project_type: 'Mixed', coa_type_class: 'residential' })];
++    expect(fam(selectNeighbours(input(mixed)), 'renovation_expand').approved).toBe(1);
++    const alt = selectNeighbours(input(rows, { families: [{ id: 'renovation_expand', include: [{ field: 'project_type', anyOf: ['Addition'] }], exclude: [], reach_m: 400 }] }));
++    expect(fam(alt, 'renovation_expand').approved).toBe(1);
++  });
++
++  it('since (an ISO date) leaves out rows decided before it and rows with no decision date; null means all years', () => {
++    const rows = [row({ decision_date: '2020-01-01' }), row({ decision_date: '2024-06-30' }), row({ decision_date: '2024-07-01' }), row({ decision_date: null })];
++    expect(fam(selectNeighbours(input(rows, { since: '2024-07-01' })), 'detached').approved).toBe(1);
++    expect(fam(selectNeighbours(input(rows)), 'detached').approved).toBe(4);
++  });
++
++  it('(e) neighbourSettings: a missing setting, a reach outside 50 to 3,000, a since date that is not a real date or is after today, a cards_max outside 1 to 10, or no centroid each give bad naming the reason; no throw', () => {
++    const K = NEIGHBOUR_SETTING_KEYS;
++    const good: Record<string, number | string | null> = {
++      [K.reachDetached]: 400, [K.reachSecondarySuite]: '400', [K.reachRearSuite]: 750, [K.reachHouseplex]: 1000, [K.reachRenovationExpand]: 400, [K.sinceDate]: 0, [K.cardsMax]: 10,
++    };
++    const rows = (o: Record<string, number | string | null | undefined> = {}): NeighbourSettingRow[] =>
++      Object.entries({ ...good, ...o }).filter(([, v]) => v !== undefined).map(([variable_key, variable_value]) => ({ variable_key, variable_value: variable_value as number | string | null }));
++    const ctx = { today: '2026-12-02', centroid: { lat: 43.65, lng: -79.38 } };
++    expect(neighbourSettings(rows(), ctx)).toEqual({ reach: { detached: 400, secondary_suite: 400, rear_suite: 750, houseplex: 1000, renovation_expand: 400 }, since: null, cardsMax: 10 });
++    expect(neighbourSettings(rows({ [K.sinceDate]: 20240701, [K.cardsMax]: 1, [K.reachDetached]: 50, [K.reachHouseplex]: 3000 }), ctx)).toMatchObject({ since: '2024-07-01', cardsMax: 1, reach: { detached: 50, houseplex: 3000 } });
++    expect(neighbourSettings(rows({ [K.sinceDate]: 20261202 }), ctx)).toMatchObject({ since: '2026-12-02' });
++    const bad = (o: Record<string, number | string | null | undefined>, c: typeof ctx | { today: string; centroid: null } = ctx): string[] => {
++      const r = neighbourSettings(rows(o), c);
++      return 'bad' in r ? r.bad : [];
++    };
++    expect(bad({ [K.reachRearSuite]: undefined })).toEqual([`${K.reachRearSuite}:missing`]);
++    expect(bad({ [K.reachDetached]: 49 })).toEqual([`${K.reachDetached}:out_of_bounds`]);
++    expect(bad({ [K.reachHouseplex]: 3001 })).toEqual([`${K.reachHouseplex}:out_of_bounds`]);
++    expect(bad({ [K.reachSecondarySuite]: 400.5 })).toEqual([`${K.reachSecondarySuite}:not_whole`]);
++    expect(bad({ [K.reachRenovationExpand]: null })).toEqual([`${K.reachRenovationExpand}:not_whole`]);
++    expect(bad({ [K.reachDetached]: 'abc' })).toEqual([`${K.reachDetached}:not_whole`]);
++    expect(bad({ [K.sinceDate]: 20230229 })).toEqual([`${K.sinceDate}:not_a_date`]);
++    expect(bad({ [K.sinceDate]: 2024071 })).toEqual([`${K.sinceDate}:not_a_date`]);
++    expect(bad({ [K.sinceDate]: 20241301 })).toEqual([`${K.sinceDate}:not_a_date`]);
++    expect(bad({ [K.sinceDate]: 20261203 })).toEqual([`${K.sinceDate}:after_today`]);
++    expect(bad({ [K.sinceDate]: 100000000 })).toEqual([`${K.sinceDate}:out_of_bounds`]);
++    expect(bad({ [K.cardsMax]: 0 })).toEqual([`${K.cardsMax}:out_of_bounds`]);
++    expect(bad({ [K.cardsMax]: 11 })).toEqual([`${K.cardsMax}:out_of_bounds`]);
++    expect(bad({}, { today: '2026-12-02', centroid: null })).toEqual(['centroid:missing']);
++    expect(bad({}, { today: '2026-12-02', centroid: { lat: Number.NaN, lng: -79.38 } })).toEqual(['centroid:missing']);
++    expect(bad({}, { today: '2026-02-30', centroid: ctx.centroid })).toEqual(['today:not_a_date']);
++    expect(bad({ [K.cardsMax]: 11, [K.reachDetached]: undefined })).toEqual([`${K.reachDetached}:missing`, `${K.cardsMax}:out_of_bounds`]);
++    expect(() => neighbourSettings([], { today: 'x', centroid: null })).not.toThrow();
++  });
++
++  it('F11: the bounds are exported constants (reach 50 to 3,000 m; since 0 or YYYYMMDD up to 99991231; cards_max 1 to 10, RR-0686 Q5)', () => {
++    const K = NEIGHBOUR_SETTING_KEYS;
++    expect(Object.values(K)).toHaveLength(7);
++    for (const k of [K.reachDetached, K.reachSecondarySuite, K.reachRearSuite, K.reachHouseplex, K.reachRenovationExpand]) expect(NEIGHBOUR_SETTING_BOUNDS[k]).toEqual({ min: 50, max: 3000 });
++    expect(NEIGHBOUR_SETTING_BOUNDS[K.sinceDate]).toEqual({ min: 0, max: 99991231 });
++    expect(NEIGHBOUR_SETTING_BOUNDS[K.cardsMax]).toEqual({ min: 1, max: 10 });
++    expect(Object.keys(NEIGHBOUR_SETTING_BOUNDS).sort()).toEqual(Object.values(K).sort());
++  });
++
++  it('(i) the seven key names equal the seed\'s nearby_coa_ keys, and the bounds equal the seed min and max (A3; F11)', () => {
++    const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/seeds/logic_variables.json'), 'utf8')) as Record<string, { min: number; max: number; admin?: { group?: string } }>;
++    const seedKeys = Object.keys(seed).filter((k) => k.startsWith('nearby_coa_'));
++    expect(seedKeys.sort()).toEqual(Object.values(NEIGHBOUR_SETTING_KEYS).sort());
++    for (const k of seedKeys) {
++      expect(NEIGHBOUR_SETTING_BOUNDS[k], k).toEqual({ min: seed[k]?.min, max: seed[k]?.max });
++      expect(seed[k]?.admin?.group, k).toBe('MaxBLD Report');
++    }
++  });
++
++  it('F15: S126 item 12\'s decided set (approved or refused) is a superset of the report\'s decided pattern, and its approved pattern covers approv', () => {
++    const report = new RegExp(DECIDED_COA_PATTERN, 'i');
++    const s126 = new RegExp(`${APPROVED}|${REFUSED}`, 'i');
++    const approvedRe = new RegExp(APPROVED, 'i');
++    const samples = ['Approved', 'APPROVED WITH CONDITIONS', 'Approved on condition', 'Refused', 'refusal', 'Not Approved', 'Disapproved', 'Modified approval', 'Deferred', 'Withdrawn', '', 'Closed', 'Conditional approval', 'Modified'];
++    for (const s of samples) if (report.test(s)) expect(s126.test(s), s).toBe(true);
++    for (const s of samples) if (/approv/i.test(s)) expect(approvedRe.test(s), s).toBe(true);
++    expect(samples.filter((s) => s126.test(s) && !report.test(s))).toEqual(['Modified']);
++  });
++
++  it('F16: neighbours.ts imports nothing, names no admin, auth, usage or entitlement path, and holds no capitalised write verb', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/neighbours.ts'), 'utf8');
++    expect(src).not.toMatch(/^\s*import\s/m);
++    expect(src).not.toMatch(/\b(INSERT|UPDATE|DELETE|TRUNCATE)\b/);
++    expect(src).not.toMatch(/@\/lib\/(admin|auth)|entitlement|usage/);
++  });
++});
+

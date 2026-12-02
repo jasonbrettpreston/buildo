@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:58:44.587Z file_sha256=05eb0506be0794a300a743341e427e45b04708283b6b5399775d3da1e48a2c91 prompt_sha256=dcca4c2a5e4a15fb8b2351c9c2833ff3fa37e3b0ac8c3ce613ac1de98352d483
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description, "Added by RR-0575: find and fix the cause of the ten-second spinner before the checks begin (walk finding L1, 17 Derwyn; his question Why is that is still owed an answer)" — plan "**A1: L1, measure only, the route half**" and "the worker, on its own card (RR-0668 Q1)" — the card requires find and fix, the plan measures and answers only and moves any fix off this card, while the pasted ruling text is only "Q1. approved" so no pasted words authorize that move — add the fix, or a pasted operator ruling that the fix moves to its own card, to Phase A or the Phase B outline before plan-lock.
+
+BUG severity=HIGH — card Description item 3, "3 one wheel under it carrying only this lot's real check lines, finished lines dim, no illustrated numbers", plus RR-0517 "loading keeps the approved animation, the wheel of checks and the late button" — plan "Phase A adds no page text, no checked-view text and no phone content key." and the §3 element table has no wheel row — neither A1-A5 nor the Phase B outline builds the wheel, its per-lot check lines or the dim state (the Phase B wiring names options, bylaws, ready.name and ready.rest only) — name the wheel element, its check-line source and a test in the Phase B outline.
+
+DEFER severity=MED — card Description item 6, "6 it stops on the cover, the approved report's own top, with the options at a glance; RR-0575 item 3: the cover shows the six-unit houseplex and the report carries it as not yet evaluated", and RR-0534 "the animation's end cover is the approved report's own top with the landing-page icon" — plan "| Cover mark | drawing | the bpr-mark drawing as data in buildAnimation.ts |" — only the mark is planned; the end cover, the options-at-a-glance rows and the six-unit houseplex "not yet evaluated" row appear in no step of either phase — add the end cover as a named Phase B deliverable with its row source before the Phase B round.
+
+DEFER severity=MED — card Description item 5, "5 about 39 seconds, runs full length, View report appears only when the checks are done and the report is loaded" — NONE — the 39 s half is met by "T_OPEN = STORY_MS 38,770", but no step in A1-A5 or the Phase B outline gates the View report button on checks done plus report loaded, and RR-0518 "stops on the cover with the live button" is likewise unnamed — name the View report gate and its test in the Phase B outline.
+
+DEFER severity=MED — card Description item 9, "9 plays for a lot not stored or opened before" — plan "the effective form is the remembered answer through answerToOverride (:56); if that gives null, lotForm.detected; if there is no lotForm, detached;" — playsStory takes only the semi answer and the detected form, so the "not stored or opened before" condition has no input and PS1-PS6 test nothing about a first-time lot — add a first-time-lot case to A4's tests or state which input carries that condition.
+
+MET — card Description item 2, "2 eight options in his order, both houseplexes", and RR-0609 "yes 8 options - the master will be the phone version" — mobile/__tests__/buildScene.logic.test.ts "S1 (red): eight options, in the ruled order." — eight sequences held once as data rows and pinned by a red test.
+
+MET — RR-0666 "the loop check accepts a pre-registration commit that also holds the card's own task file, and nothing else" — "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json and the task file. Nothing else." — A0a commit contents match the ruling exactly.
+
+MET — doc-3 built state, "counts: {"BUILT":0,"BUILT-NO-DATA":0,"NOT BUILT":0}" — plan "Phase A adds no page text, no checked-view text and no phone content key." — the change adds no report element or row to the increment group.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 5
+Rules met: none
+
+---
+⏱  53921ms (53.9s)
+📊 Tokens — total: 22832, input: 13429, output: 9403, reasoning: 8426

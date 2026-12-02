@@ -9,6 +9,8 @@
 // task-269 T3 (MF-51, PLAN-269-v6 section 5): the Tracked Lots route (GET, POST, DELETE /api/parcels/tracked) joins the list: 401 first, the
 // uid parameter ignored, 403 for a no-plan and a cancelled_pending_deletion account on every verb before any tracked-lot read or write, 400, 429,
 // a 500 with no raw error text, the meter untouched by POST and DELETE, and no admin lineage key in a GET body.
+// MF-106 (task-484 commit 4, fold 9): the heart's PATCH joins the Tracked Lots list (every case above), its UPDATE is scoped by the session uid
+// and a strict body { parcel_id, favourite } refuses an extra key, and it never meters.
 // task-454: the lookup and entitlement routes read their limits through readSearchSettings (one shared ANY read on logic_variables, told from
 // the other reads by its bound keys) and answer 500 when a row is missing, so the pool answers that read with the seed defaults, and every served
 // case also asserts the status is not 500 (a missing settings answer cannot pass as a handled request). No database, no network.
@@ -55,7 +57,7 @@ import { LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
 import { GET as lookupGET } from '@/app/api/parcels/lookup/route';
 import { GET as entitlementGET } from '@/app/api/parcels/entitlement/route';
 import { POST as lotSizePOST } from '@/app/api/parcels/lot-size/route';
-import { GET as trackedGET, POST as trackedPOST, DELETE as trackedDELETE } from '@/app/api/parcels/tracked/route';
+import { GET as trackedGET, POST as trackedPOST, DELETE as trackedDELETE, PATCH as trackedPATCH } from '@/app/api/parcels/tracked/route';
 
 const UID = '00000000-0000-0000-0000-0000000456a1';
 const OTHER = '00000000-0000-0000-0000-0000000456ff';
@@ -88,6 +90,7 @@ function db(): void {
     if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: [{ '?column?': 1 }], rowCount: 1 };
     if (/INSERT INTO user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1] }], rowCount: 1 };
     if (/DELETE FROM user_tracked_lots/.test(text)) return { rows: [], rowCount: 0 };
+    if (/UPDATE user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1], favourite_scenario_key: (params as unknown[])[2] }], rowCount: 1 };
     // task-271 T1: the entitlement route reads account_deleted_at by the session uid (default: no row)
     if (/FROM user_profiles/.test(text)) return { rows: [], rowCount: 0 };
     if (/FROM entitlements/.test(text)) {
@@ -120,6 +123,7 @@ const ROUTES: Array<[string, () => Promise<Response>, (qs: string) => Promise<Re
   ['GET /api/parcels/tracked', () => trackedGET(req('/api/parcels/tracked', '', 'GET')), (qs) => trackedGET(req('/api/parcels/tracked', qs, 'GET'))],
   ['POST /api/parcels/tracked', () => trackedPOST(req('/api/parcels/tracked', '', 'POST', { parcel_id: 'P-1' })), (qs) => trackedPOST(req('/api/parcels/tracked', qs, 'POST', { parcel_id: 'P-1' }))],
   ['DELETE /api/parcels/tracked', () => trackedDELETE(req('/api/parcels/tracked', '', 'DELETE', { parcel_id: 'P-1' })), (qs) => trackedDELETE(req('/api/parcels/tracked', qs, 'DELETE', { parcel_id: 'P-1' }))],
+  ['PATCH /api/parcels/tracked', () => trackedPATCH(req('/api/parcels/tracked', '', 'PATCH', { parcel_id: 'P-1', favourite: 'o1' })), (qs) => trackedPATCH(req('/api/parcels/tracked', qs, 'PATCH', { parcel_id: 'P-1', favourite: 'o1' }))],
 ];
 const TRACKED = ROUTES.slice(3);
 
@@ -202,6 +206,20 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => 
     expect(res.status).toBe(403);
     expect(trackedCalls()).toHaveLength(0);
   });
+  it('MF-106: the PATCH UPDATE carries the session uid, never a ?uid parameter, and is scoped by user and lot', async () => {
+    const res = await TRACKED[3]![2](`uid=${OTHER}`);
+    expect(res.status).toBe(200);
+    const upd = poolQuery.mock.calls.find((c) => /UPDATE user_tracked_lots/.test(String(c[0])))!;
+    expect(String(upd[0])).toMatch(/WHERE user_id = \$1 AND parcel_id = \$2/);
+    expect(upd[1]).toEqual([UID, 'P-1', 'o1']);
+  });
+  it('MF-106: a bad PATCH body is 400 (strict parse: an extra key, a user id, a missing favourite, an option off the closed list)', async () => {
+    for (const body of [{ parcel_id: 'P-1', favourite: 'o1', user_id: OTHER }, { parcel_id: 'P-1' }, { parcel_id: 'P-1', favourite: 'o99' }, {}, null]) {
+      const res = await trackedPATCH(req('/api/parcels/tracked', '', 'PATCH', body));
+      expect(res.status).toBe(400);
+    }
+    expect(trackedCalls()).toHaveLength(0);
+  });
   it.each(['POST', 'DELETE'] as const)('%s: a bad body is 400 (strict parse: an extra key, a missing id)', async (verb) => {
     const call = verb === 'POST' ? trackedPOST : trackedDELETE;
     for (const body of [{ parcel_id: 'P-1', user_id: OTHER }, {}, { parcel_id: 7 }, null]) {
@@ -231,6 +249,7 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => 
     await TRACKED[1]![1]();
     await TRACKED[2]![1]();
     await TRACKED[2]![1]();
+    await TRACKED[3]![1](); // MF-106: the PATCH never meters
     const writes = [...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /INSERT INTO usage_events|UPDATE entitlements|INSERT INTO entitlements/.test(String(c[0])));
     expect(writes).toHaveLength(0);
   });

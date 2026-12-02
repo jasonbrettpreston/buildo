@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-02T00:54:39.226Z file_sha256=9d0e8844e8bbc5124a8d2109930fe0a5d04dd64020e920258e2a4b8ad9400e76 prompt_sha256=acaeb45e7ae6d2abdd6fa5318b85c3e0540aa0a81411da5a6e0fcd43496ebcd6
+🔍 Lens review of docs/reports/reviews/task-487/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "`selectNeighbours({ rows, families, approved, refused, since, cardsMax, subjectId })`" — no reach value (section 4 "distance within reach") is an input, so a missing or bad reach cannot return `bad`; the distance filter is applied with nothing or defaults wide and the whole city's decided CoA rows pass as neighbours — pass the settings object and return `bad` (drop the family, show NYA) when that family's reach is missing, with a test
+BUG severity=HIGH — "keeps one row per application_number (newest decision_date, then hearing_date)" — the dedup and the newest-first card order tiebreak on decision_date, which S126 says decided is never keyed on ("never on `decision_date`"), and both dates can be null, so two rows for one application_number or two cards with equal dates resolve in undefined order, giving counts/cards that differ between runs — add an explicit deterministic last key (application_number, then coa id) and a test with equal and null dates
+DEFER severity=MED — "approved + refused = the decided kept rows; cards are a subset of the rows; the card count is min(rows, cardsMax)" — no test or stated output for the empty set (zero rows in reach, or the subject lot's only row dropped by test h), so a real count of 0 and a query that came back empty on a fault look the same at the page — specify zero rows as count 0, no cards, never NYA, and add case (j)
+DEFER severity=MED — "settings_sha hashes the catalogue's own settings only (src/lib/report-projection/settings-sha.ts:5-16): no stored record goes stale" — an operator reach edit after Job 1 leaves already-stored neighbour sets at the old reach unless the 7 new keys enter settings_sha; nothing in A3 tests that they do — add an A3 assertion that the 7 keys are in the hashed set, or a restamp on change
+DEFER severity=MED — "the read (REACH_SQL and one parameterised NEIGHBOURS_SQL, counted and capped by neighbours.ts; logError plus NYA on a throw)" — NYA covers a throw only; a blocked or slow neighbours query has no named bound, so the per-lot render can hang instead of degrading — state a statement/lookup time bound and show NYA when it expires
+DEFER severity=LOW — "since_date 0 or a real YYYYMMDD date" — a real but future date passes the bounds check and silently drops every row, so the page reads 0 decided applications with no `bad` reason — reject a date after today (or badge it) as a bad setting
+DEFER severity=LOW — "`neighbourSettings(rows)`: bounds check" — duplicate rows for one key (a pre-existing value plus one edited elsewhere) have no stated winner and no test, so the reach used is whichever row the code happens to read — fix last-wins or return `bad` on duplicate keys, with a test
+REJECT — "one `INSERT ... ON CONFLICT (variable_key) DO NOTHING` of nearby_coa_reach_m_detached 400" — looks like a repeatable write that could double-insert or overwrite an operator edit — handled: key is variable_key, re-apply inserts 0 (proved by the DB test) and the values are pinned to the seed
+
+VERDICT: FAIL on error-path safety
+Paths walked: bad/missing setting on read, empty (zero rows in reach, subject-lot-only), retry/re-apply of migration 338, double-submit of the settings write, degrade when reach or query fails, dedup by application_number, stale stored set after a settings change   Unguarded: 3
+
+---
+⏱  39592ms (39.6s)
+📊 Tokens — total: 33396, input: 27470, output: 5926, reasoning: 5100

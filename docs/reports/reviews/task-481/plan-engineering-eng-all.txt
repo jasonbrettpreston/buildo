@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-02T00:58:44.588Z file_sha256=e4f9a9b589179d97aa20ffb508a2333b621db47359464a3d4f321b5648ee8cda prompt_sha256=c2463486f78c50990529b8d0d459d9ec49219380c6560ecab29a1817780c4ec7
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.2 Frontend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — PLAN-481-v3 §4 A0a "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json and the task file. Nothing else." — Phase A writes a file under scripts/ and the plan records no exemption against this clause (§11 Frontend Boundary Check also lists "No modifications to scripts/") — Fix: record the loop-artifact exemption with the operator ruling (p5#1 already names "a loop record at the loop owner's seat") beside 10.2, or route A0a through the loop owner's seat.
+
+DEFER severity=MED — 2.1 Unhappy Path "When writing integration tests (`.infra.test.ts`), you MUST include tests for error paths and silent failures." — PLAN-481-v3 §5 A1 "L1-a (red): the lookup log carries pre_ms, a whole number ≥ 0." — A1 adds only success-log assertions to parcel-lookup-gate.infra.test.ts and lists no error path or silent failure (§11 API checklist item "Unhappy-path test cases listed: 400, 404, 500" is also unaddressed) — Fix: add one unhappy-path case (missing or invalid q returns the error envelope and still logs) or state in the plan why the modified route exposes no new failing path.
+
+DEFER severity=MED — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — PLAN-481-v3 §4 A2 "camAt, thetaAt, piecesAt, modelSVG, thumbSVG;" — the new pure maths (theta monotonicity, one-way camera scale, roller uniqueness and land-on-target) are covered only by sampled example tests S3, S4, S5, with no src/tests/property/*.property.test.ts — Fix: add one property test with forAll invariants (theta never rises in [7000, T_FOLD], rollerAt never repeats within a turn) or record in the plan why these are not arithmetic invariants.
+
+DEFER severity=LOW — 14 Prevention Loop "Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**" — PLAN-481-v3 §4 A3 "It carries a SPEC LINK to Spec 126 §11a.7 and FE-35." — only build-card.ts gets a SPEC LINK step; A2's new buildScene.ts and buildAnimation.ts carry none — Fix: add a SPEC LINK header (spec and section) to both A2 files, as A3 does.
+
+DEFER severity=LOW — 5.3 Red-Green Test Cycle "you MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code." — PLAN-481-v3 §5 A2 "S8 (guard): the same t gives the same paths." — S8, S9, K3 and PS6 are labelled guards over modules absent on the parent, so they cannot be "green before and after"; guard status is claimed, not proven — Fix: relabel each as part of the red set or fold the guard assertion into the first commit that lands the module with its red test.
+
+DEFER severity=LOW — 5.1 Typed Factories Only "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — PLAN-481-v3 §5 A4 "PS1 (red): a detached lot plays." — the plan names no factory for the lotForm and remembered fixtures these five cases build, and no factory file is on the Files line — Fix: name the typed factory and its file that PS1 to PS5 use, or add it to the Files line.
+
+MET — 2.3 Assumption Documentation — PLAN-481-v3 §4 A2 "rollerAt(t, turn, target | null)" — nullable target and the A4 case "if there is no lotForm, detached" are guarded, no non-null assertion used.
+
+MET — 6.1 logError Mandate — PLAN-481-v3 §4 A1 "There is no new catch; any catch would use logError." — no bare console.error added, A2 to A4 are pure with no I/O.
+
+MET — 5.2 Test File Pattern (parity battery) — PLAN-481-v3 §5 A3 "K1 (red): every pair exists, with that title, in docs/reference/bylaw-provisions.json." — build-card data is pinned to the provision reference as a drift guard.
+
+MET — 4.1 Route Guarding — PLAN-481-v3 §2 "ROUTE:75-76 is auth and :83 is access." — A1 adds only log fields to the existing guarded handler, no new endpoint.
+
+MET — 8.1 API Route Export Rule — PLAN-481-v3 §4 A1 "`const tArrive = Date.now()` becomes the handler's first statement" — the change lives inside GET, no other export from route.ts.
+
+MET — 10.3 API Route Discipline — PLAN-481-v3 §4 A1 "Times only. No q, address or email is added." — the handler stays thin, no business logic moved into it.
+
+REJECT — 11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`" — the timing table is held as a literal in mobile/src/constants/buildAnimation.ts with no contracts row — not a real issue: the pasted clause scopes to spec, SQL, Zod and migration thresholds, and the plan states "An animation timing does not cross that line."
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 6
+
+---
+⏱  127979ms (128.0s)
+📊 Tokens — total: 38812, input: 24966, output: 13846, reasoning: 12554

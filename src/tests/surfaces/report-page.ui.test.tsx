@@ -48,7 +48,7 @@ describe('the v21 page, four layout rows', () => {
     it(`${target}: details panels follow the layout row (${L[target].details})`, () => {
       const { container } = mount(target);
       const panels = [...container.querySelectorAll('[data-panel]')] as HTMLElement[];
-      expect(panels.length).toBe(6);
+      expect(panels.length).toBe(6); // Options 1 to 3 (task-484: Options 4 to 8 draw the frame only, no details panel)
       const open = L[target].details === 'expanded';
       const sheet = L[target].details_view === 'sheet' && !open;
       for (const p of panels) expect(p.hidden).toBe(sheet ? false : !open); // a sheet panel is not hidden: its dialog is closed until its address is opened
@@ -85,7 +85,7 @@ describe('the v21 page, four layout rows', () => {
     const { container } = mount('web');
     const pend = [...container.querySelectorAll('[data-pending="true"]')] as HTMLElement[];
     expect(pend.length).toBeGreaterThan(0);
-    for (const e of pend) expect(['not yet estimated', 'not yet classified']).toContain(e.textContent);
+    for (const e of pend) expect(['not yet estimated', 'not yet classified', 'Not yet available']).toContain(e.textContent); // task-484: + Not yet available
   });
   it('the component source holds no field name, no target literal and no hex colour (named theme colours only)', () => {
     const dir = path.join(process.cwd(), 'src/components/report');
@@ -197,9 +197,9 @@ describe('MF-83 (FE-41) the summary on the page', () => {
     for (const t of TARGETS as string[]) {
       const { container, unmount } = mount(t);
       const links = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
-      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3']);
+      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']); // task-484: eight options
       for (const a of links) expect(container.querySelector(a.getAttribute('href') as string)?.getAttribute('data-section'), t).toBe('option');
-      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('3 options');
+      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('8 options'); // task-484
       unmount();
     }
   });
@@ -209,7 +209,10 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
   for (const target of TARGETS as string[]) {
     it(`${target}: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style`, () => {
       const { container } = mount(target);
-      const units = [...container.querySelectorAll('[data-part="size.unit"], [data-part="unit.unit"]')] as HTMLElement[];
+      const found = [...container.querySelectorAll('[data-part="size.unit"], [data-part="unit.unit"]')] as HTMLElement[];
+      // task-484: + Option 4's size unit, which the synthetic v21 response does not send (the ruled dash); the four sent units keep the rule below
+      expect(found.filter((u) => u.textContent === '—').length).toBe(1);
+      const units = found.filter((u) => u.textContent !== '—');
       expect(units.length).toBe(4);
       for (const u of units) {
         expect(u.textContent).toBe('sq ft');
@@ -256,5 +259,38 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
     expect(token('report-outer').toLowerCase()).toBe('#ffffff');
     expect(ratio(token('report-soft'), token('report-outer'))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(token('report-soft'), '#ffffff')).toBeGreaterThanOrEqual(4.5); // the earlier dark-theme control (soft fails on white) no longer holds: light only
+  });
+});
+
+// MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1): the web heart, from an optional host prop (the FE-60 act shape: a form posting to the
+// action the mount passes). No prop: nothing drawn (admin preview and landing unchanged). The name is the same page text as the phone.
+describe('MF-106 the favourite heart on the web page', () => {
+  const HEART_TEXT = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json'), 'utf8')) as Record<string, string>;
+  const heart = (favourite: string | null, action: (f: FormData) => void = () => undefined) =>
+    ({ favourite, action, mark: HEART_TEXT['heart.mark'] as string, marked: HEART_TEXT['heart.marked'] as string });
+  it('no prop: no heart; with the prop: one button per option frame, in the frame head and not in the picture, the favourite pressed', () => {
+    const plain = mount('web');
+    expect(plain.container.querySelectorAll('[data-heart]').length).toBe(0);
+    cleanup();
+    const { container } = render(<ReportPage view={view('web')} footer={FOOTER} heart={heart('o3')} />);
+    const opts = [...container.querySelectorAll('article[data-section="option"]')] as HTMLElement[];
+    const btns = [...container.querySelectorAll('button[data-heart]')] as HTMLButtonElement[];
+    expect(btns.map((b) => b.dataset.heart)).toEqual(opts.map((o) => o.id));
+    for (const b of btns) {
+      expect(b.closest('[data-picture]')).toBeNull();
+      expect(b.getAttribute('aria-pressed')).toBe(b.dataset.heart === 'o3' ? 'true' : 'false');
+      expect(b.className).toMatch(/min-h-11/);
+      expect(b.className).not.toMatch(/text-(gray|red|pink)-/);
+    }
+    expect(btns.find((b) => b.dataset.heart === 'o3')?.getAttribute('aria-label')).toBe('Your favourite, Option 3');
+    expect(btns.find((b) => b.dataset.heart === 'o1')?.getAttribute('aria-label')).toBe('Mark as favourite, Option 1');
+  });
+  it('a press posts the option id; on the favourite it posts an empty value (clear)', async () => {
+    const sent: (string | null)[] = [];
+    const { container } = render(<ReportPage view={view('web')} footer={FOOTER} heart={heart('o3', (f) => { sent.push(f.get('favourite') as string | null); })} />);
+    const btn = (id: string) => container.querySelector(`button[data-heart="${id}"]`) as HTMLButtonElement;
+    await act(async () => { fireEvent.click(btn('o1')); });
+    await act(async () => { fireEvent.click(btn('o3')); });
+    expect(sent).toEqual(['o1', '']);
   });
 });

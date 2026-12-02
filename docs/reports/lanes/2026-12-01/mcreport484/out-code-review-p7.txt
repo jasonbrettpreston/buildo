@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.418Z file_sha256=c9dd4d5f2c0e36c076b206529b715fc77c4171a4cbec8f5862a1dc16cb86e622 prompt_sha256=49e41e2238309cbca595b1e83787e476c5f8773e149f724c9822b9d07db2badb
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/parcels/tracked.ts "const HIDDEN = 'hidden';" — the hidden-favourite fallback keys on one bare literal, while project.ts derives hidden states from the page presentation ("const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;"); if a not-permitted option's shown_as is any other value, the guard below ("if (!o || state !== SHOWN) return nameOnly;") returns the id for a favourite of o1/o2/o4 instead of the largest drawn option (only o3 falls back, through its unitsField) — compare state against HIDDEN_STATES (or verify 'hidden' is the stored literal) before returning nameOnly.
+
+DEFER severity=MED — src/lib/report-projection/read-stored.ts "       (SELECT l.resolved_at FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS resolved_at" — the correlated subquery has no LIMIT 1 while the sibling read of the same family guards itself ("const STAMP_SQL = 'SELECT lot_gate, table_version, evaluator_version FROM bylaw_resolution_lot_stamps WHERE parcel_id = $1 LIMIT 1';"); a second results row per parcel turns every report read of that lot into "more than one row returned by a subquery used as an expression" — add LIMIT 1 (with an ORDER BY on the date) or cite the unique constraint in the comment.
+
+DEFER severity=LOW — src/lib/report-projection/format.ts "  const d = new Date(v);" — formatDataDate documents that it accepts "a date string", but a zone-less string ('2026-11-11' or '2026-11-11 09:00:00') is parsed as UTC/local and then converted to the Toronto day by formatDateDmyFixed, sending the previous day; resolved_at is a pg Date today, so the blast radius is bounded — refuse strings without a zone, or parse date-only strings as a Toronto calendar day.
+
+DEFER severity=LOW — src/lib/report-projection/format.ts "      const hundredths = Math.round(n * 100);" — the comment claims "half-up on the hundredth", but a binary float such as 1.005 (or a frontage of 7.615) yields 100.49999999999999 / 761.4999999999999 and rounds down, so the drawn length can differ from the stated rule by one centimetre — round from the decimal string (for example via toFixed on the scaled value) if the half-up wording is binding.
+
+DEFER severity=LOW — src/lib/report-projection/project.ts "const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));" — the tag's tie-break re-implements the formatter's rounding instead of reading the string the formatter produced, so any later change to formatPageRule's area rounding (or a rule whose displayed part is not sq ft) makes the Most space tag disagree with the number beside it — derive the comparable size from formatPageRule's returned value (parse the grouped digits) or share one rounding helper.
+
+DEFER severity=NIT — src/lib/report-projection/project.ts "    return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };" — the cast asserts n non-null because the `f &&` truthiness does not narrow it; the assertion is sound here but hides the invariant from the reader — test `n !== null` directly in the branch condition.
+
+DEFER severity=NIT — src/lib/parcels/tracked.ts "/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero." — pickRowOption is still documented as pure, but it now calls favouritePick, which can log ("logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest', ...)") — update the doc to say it may log, or move the warning to the caller.
+
+DEFER severity=NIT — src/lib/parcels/tracked.ts "  if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);" — this guard throws an unlogged Error from the DB layer (every other failure in this file is logged), so a caller other than the validated route turns an argument mistake into a bare 500 — logError before throwing, or return a typed refusal the caller must handle.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  292729ms (292.7s)
+📊 Tokens — total: 73065, input: 38236, output: 34829, reasoning: 33781

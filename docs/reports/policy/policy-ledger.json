@@ -36,6 +36,12 @@
       "item": "mobile/src/components/surfaces/TrackedBinding.tsx",
       "ruling": "MD:2026-11-26:2760",
       "quote": "Q0 A Q1 A Q2 A"
+    },
+    {
+      "rule": "chk3-binding-source",
+      "item": "binding-sources.json",
+      "ruling": "MD:2026-12-01:3400",
+      "quote": "1. Go 2. why is this protected? What are you talking about. approved"
     }
   ]
 }

@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T17:22:59.681Z file_sha256=80414e7d33633dc411654b7d25006c454892e123fa48e398a61bb642506a86f1 prompt_sha256=ac6c7cccc899afbc77220ec9eebbee3a26893928cec32f71ed2a0e6db11b62cb
+🔍 Lens review of docs/reports/lanes/2026-12-02/mctool490/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 9842 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 20550 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 31014 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 42354 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 53090 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 63800 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 74218 chars, answer 0 chars, 105s
+DEFER severity=MED — src/tests/backlog/rule-lists-table.logic.test.ts "expect(wired(hook.replace(/^([ \t]*)node scripts\/analysis\/rule-lists/m, '$1# node scripts/analysis/rule-lists'))).toBe(false);" — the planting mutation comments out the first rule-lists line in the hook, not the page --check line, so a hook that runs another rule-lists subcommand above the page check makes this expectation red while the check is wired — comment out the page line itself, e.g. /^([ \t]*)(node scripts\/analysis\/rule-lists\.mjs page --check)/m with the '#' group.
+
+DEFER severity=LOW — src/tests/backlog/rule-lists-table.logic.test.ts "expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/mcbylaws/gate.mjs'), 'utf8')).toContain(\"loop: { file: 'scripts/analysis/mcbylaws-loop/loop-gate.mjs'\");" — this pins one arm's wiring by an exact substring with fixed spacing and quote style and has no planted-defect variant, so a reformat of gate.mjs goes red though the arm is registered — use a whitespace-tolerant regex and assert a mutant with the loop entry removed fails.
+
+REJECT — src/tests/backlog/rule-lists-table.logic.test.ts "expect(honest(line!)).toBe(true);" — the "!" looks like a non-null assertion over the string | undefined returned by "$comment.find" — it is safe because the preceding "expect(line).toBeDefined();" throws first, so undefined never reaches honest.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  116117ms (116.1s)
+📊 Tokens — total: 32801, input: 11259, output: 21542, reasoning: 21169

@@ -123,6 +123,8 @@ interface Contracts {
     mean_warn: number;
     mean_fail: number;
   };
+  // task-476 (MF-105; RR-0661 Q8): the one resend wait of the sign-in email states, web and phone.
+  auth: { email_resend_wait_sec: number };
 }
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -584,6 +586,19 @@ const rules: Rule[] = [
     file: 'scripts/classify-permits.js',
     pattern: new RegExp(`INFERENCE_MEAN_FAIL\\s*=\\s*${contracts.p16_gate.mean_fail}\\b`),
   },
+  // ---- sign-in email resend wait (task-476, MF-105; RR-0661 Q8: one shared setting, web and phone; Spec 93:295 the 30 s wait) ----
+  {
+    name: 'auth.email_resend_wait_sec → web RESEND_WAIT_S constant',
+    value: contracts.auth.email_resend_wait_sec,
+    file: 'src/lib/surfaces/maxbld-auth.ts',
+    pattern: new RegExp(`RESEND_WAIT_S\\s*=\\s*${contracts.auth.email_resend_wait_sec}\\b`),
+  },
+  {
+    name: 'auth.email_resend_wait_sec → phone CONTRACTS mirror',
+    value: contracts.auth.email_resend_wait_sec,
+    file: 'mobile/src/constants/contracts.ts',
+    pattern: new RegExp(`email_resend_wait_sec:\\s*${contracts.auth.email_resend_wait_sec}\\b`),
+  },
   // ---- engine health threshold family (Spec 26 §3.4 / POST-B1-2) ----
   // Two consumers per value: the seed the STEP ships with, and the admin's
   // missing-row fallback. They diverged silently before POST-B1-2; this makes
@@ -623,6 +638,7 @@ describe('contracts.json — drift enforcement across spec/SQL/Zod/migration', (
     expect(contracts.parcel_cost_model).toBeDefined();
     expect(contracts.engine_health).toBeDefined();
     expect(contracts.parcels_geom_change_tolerance_deg).toBeDefined();
+    expect(contracts.auth).toBeDefined();
   });
 
   it('permit pillar maxes sum to permit_total_max (spec 70 §4 invariant)', () => {

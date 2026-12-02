@@ -6,6 +6,8 @@
 //   (a) web search: a real <footer>, the legal sentence once in the whole markup, three real links, the copyright, in that order, live while the switch is off;
 //   (b) static page: the same three links and texts in the same order;
 //   (c) web report: G2 (pending) FIRST inside the same footer, then G3, the three links (G5), the copyright (G4) once; the mobile G4 part is not shown twice;
+//       task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): G2 is now a value, the Data as of date (the golden's response carries no
+//       by-law results date, so it draws the dash), no longer the pending text; prior: G2 (pending) and the pending marker on G2.
 //   (d) cross-user equality: the three renders list the same hrefs and link texts in the same order;
 //   RED: a footer text with a missing key throws a named error in the report.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -71,7 +73,7 @@ describe('(b) static page', () => {
 
 describe('(c) web report', () => {
   const mount = (footer = FOOTER) => render(h(ReportPage, { view: view('web'), footer }));
-  it('one footer holds G2 (pending) first, G3, the three links, the copyright once', () => {
+  it('one footer holds G2 (the data date value) first, G3, the three links, the copyright once', () => {
     const { container } = mount();
     const footers = container.querySelectorAll('footer[data-section="footer"]');
     expect(footers.length).toBe(1);
@@ -81,7 +83,8 @@ describe('(c) web report', () => {
     const g3 = sec.parts.find((p: Json) => p.brief === 'G3').text as string;
     const text = f.textContent ?? '';
     expect([text.indexOf(g2) >= 0, text.indexOf(g2) < text.indexOf(g3), text.indexOf(g3) < text.indexOf(C['footer.terms'] as string), text.indexOf(C['footer.help'] as string) < text.indexOf(C['footer.copyright'] as string)]).toEqual([true, true, true, true]);
-    expect(f.querySelector('[data-pending="true"]')?.textContent).toBe(g2);
+    expect(sec.parts.find((p: Json) => p.brief === 'G2').kind).toBe('value');
+    expect([...f.querySelectorAll('[data-pending="true"]')].map((e) => e.textContent)).not.toContain(g2);
     expect(linksOf(f)).toEqual(HREFS.map((x, i) => [x, TEXTS[i]]));
     expect((text.match(/© MaxBLD/g) ?? []).length).toBe(1);
     expect(f.querySelector('footer')).toBeNull();

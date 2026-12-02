@@ -13,6 +13,8 @@
 // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot. The list query ['parcel-tracked'] says
 // whether the lot is tracked already (it opens reading Tracked); a press posts once (a second press while it runs posts nothing); a 200 reads Tracked and
 // refreshes the list; a failure leaves Track this lot with "We couldn't track this lot. Try again.".
+// MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart on each option frame, for a saved lot only, from useHeart (the
+// Track pattern: one press at a time, busy, the cache written on 200, haptics; no offline queue).
 import React, { useCallback, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
@@ -20,7 +22,7 @@ import { REPORT_SLICE, reportScreenState } from '@/components/surfaces/ReportBin
 import { useReportScreen } from '@/hooks/useParcelLookup';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
-import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+import { useHeart, useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ADDR_PARAM, needsSemiQuestion, semiFromRouteOrStore, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 
@@ -64,12 +66,13 @@ export default function ParcelReportScreen() {
       .finally(() => { saving.current = false; });
   }, [parcelId, postTrack]);
   const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);
+  const heart = useHeart(parcelId, trackedList, tracked);
   const waiting = view === null && wallKind === 'wait';
   return (
     <ReportPageHost
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
-      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }}
+      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart}
     />
   );
 }

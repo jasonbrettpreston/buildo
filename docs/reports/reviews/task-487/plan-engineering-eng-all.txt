@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-02T00:54:39.226Z file_sha256=fbd212ba81f3b23b47fbf69a44b0431ec621ecef85fbc975138d81120bc32d79 prompt_sha256=86e0d8813391494c84c97de228d84a1a62dc38ebac89ff6dfb2e777a7040586a
+🔍 Lens review of docs/reports/reviews/task-487/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 3.2 "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback." — migration 338 step in the plan, A3 "DOWN is a comment only." — the new migration ships without a reversing DOWN, so the seven seeded rows cannot be rolled back by the file itself — write the DOWN as a real statement, for example `DELETE FROM logic_variables WHERE variable_key IN ('nearby_coa_reach_m_detached','nearby_coa_reach_m_secondary_suite','nearby_coa_reach_m_rear_suite','nearby_coa_reach_m_houseplex','nearby_coa_reach_m_renovation_expand','nearby_coa_since_date','nearby_coa_cards_max');`
+
+BUG severity=HIGH — 12.8 "All NEW migration files must pass `sqlfluff lint --dialect postgres`." and "All NEW migrations must pass `scripts/validate-migration.js`" plus 11 Database/Migration Check "SQLFluff lint passes for new migration files (§12.8) · `validate-migration.js` passes" — plan A3 "Every code commit shows its new or changed tests red on its parent, then green through the real hooks" with no sqlfluff or validate-migration step named anywhere in the plan — the two migration gates the checklist requires the plan to address are absent, so a fail on 338 would be found only at push — add both as named A3 steps, with the DOWN-block and no-DROP/no-non-CONCURRENT-index assertions of `validate-migration.js` stated explicitly.
+
+DEFER severity=MED — 5.1 "You MUST always import typed factories from `src/tests/factories.ts`." and 11 "`src/tests/factories.ts` updated with new fields (§5.1)" — plan section 6 "src/tests/report-neighbours.logic.test.ts (planted rows; A2)" and the Files line, which omits `src/tests/factories.ts` — the Phase A tests are built from unnamed planted row literals and the required factory file is not on the Files line despite Database Impact = YES — name `src/tests/factories.ts` on the Files line and state that the neighbour row builders come from typed factories.
+
+DEFER severity=MED — 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — pasted card header "labels: McFrontend" against plan A3 "New migrations/338_nearby_coa_reach_settings.sql" and "scripts/seeds/logic_variables.json: the same 7 rows" — Phase A edits `migrations/` and `scripts/` under a frontend-labelled card and the plan never states why 10.2 does not bite — add one line to the plan recording that the settings migration and seed are the operator-approved DB job (RR-0667 ASK 3), not frontend data-entry work.
+
+DEFER severity=LOW — 11 "`npm run typecheck` planned after `db:generate` (§8.2)" — plan section 5, "The station runs after A3. One full suite runs on the tip before 'ready'." — typecheck is never named for a DB-touching change — add the typecheck command to the pre-ready step.
+
+MET — 5.3 — plan section 5 — "Every code commit shows its new or changed tests red on its parent, then green through the real hooks", and A3's red-first `.infra.test.ts` for a database mutation matches the mandated layer.
+
+MET — 12.10 — plan section 6 "src/tests/db/nearby-coa-reach-settings.db.test.ts: run only by the rehearsal driver; red before c2, green after c3." — the new migration lands with a real-Postgres replay test under `src/tests/db/`.
+
+MET — 9.3 — plan A3 "one `INSERT ... ON CONFLICT (variable_key) DO NOTHING`", tested by "a re-apply inserts 0" — the seed path is re-runnable.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 4
+
+---
+⏱  29918ms (29.9s)
+📊 Tokens — total: 28537, input: 23493, output: 5044, reasoning: 4102

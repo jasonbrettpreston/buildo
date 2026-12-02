@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:58:44.587Z file_sha256=82f5f49bc3e04d767b511be9f3f15986c1db12bc2102ec82eca2629d0833690f prompt_sha256=64f2b90a9e10965e29f7c7575a368c2de96c9c3f50112a2b41682eb887316e73
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Card Description, RR-0575 added clause "find and fix the cause of the ten-second spinner before the checks begin" — PLAN-481-v3 §4 A1 "A1: L1, measure only, the route half" and "the worker, on its own card (RR-0668 Q1)" — the clause requires find and fix, but the plan only measures, no commit fixes it and no worker card is named, and the only support is the pasted "Q1. approved" whose question text is not pasted — record the Q1 verbatim against the card's find-and-fix line, or add the fix commit and name the worker card.
+
+DEFER severity=MED — RR-0584/RR-0585 "this card covers phone and web: the loading animation is also built for the web loading page" — PLAN-481-v3 §8 "The web loading mode in SS, with the timing imported from buildAnimation.ts." — the web clause appears only inside the Phase B outline, which has no reviewed plan, so nothing in the reviewed text delivers it — carry the web loading mode into a reviewed plan before claiming the card's phone-and-web scope is met.
+
+DEFER severity=MED — Card Description Done-when 6 "it stops on the cover, the approved report's own top, with the options at a glance" — PLAN-481-v3 §3 "Phase A adds no page text, no checked-view text and no phone content key." and the mock "It is one look, not a GO." — the cover is not delivered in Phase A and is explicitly a non-committed mock — state that Done-when 6 closes in Phase B and is not part of Phase A acceptance.
+
+DEFER severity=MED — Card Description Done-when 4 "the counter under each option reads Finding the max build and lands only on this lot's real number" — PLAN-481-v3 open question 2 "May the counter read this lot's real number from the report text only to know where to roll" — the real-number source is left as an open question, so Phase A's rollerAt has no real target and Done-when 4 is not satisfied — answer open question 2 now or record that the resting frame is the server text verbatim and that Done-when 4 closes in Phase B.
+
+DEFER severity=LOW — Card Description Done-when 2 "eight options in his order, both houseplexes" — PLAN-481-v3 §5 S1 "eight options, in the ruled order" — no plan step or test asserts the two houseplexes are among the eight, and RR-0667 item 6 names only the six-unit houseplex — add an assertion (or a data check on SS:324-365) that both houseplexes are present.
+
+REJECT — RR-0667 item 6 "none of the options should have Not yet or Not yet available" — accused of letting the cover read Not yet evaluated — not a real issue because RR-0668 scopes sample numbers to the landing page, RR-0669 A rules Not yet evaluated for a phone option with no real number, and RR-0575 item 3 names not yet evaluated on the cover.
+
+MET — RR-0580 "it starts moving up slowly and keeps going until the number arrives like a roller on a pinball machine and it may need to rool back down" — PLAN-481-v3 §4 A2 and §5 S5-S7 — rollerAt rises with no target and never rests, lands exactly on target, and rolls back down if past it.
+
+MET — RR-0579 "the by-law card inside the animation keeps its regulation ids and titles as the approved demo draws them" — PLAN-481-v3 §4 A3 and §5 K1 — build-card.ts data pairs pinned to docs/reference/bylaw-provisions.json with K1 asserting every pair and title.
+
+MET — RR-0666 "the loop check accepts a pre-registration commit that also holds the card" — PLAN-481-v3 §4 A0a "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json and the task file. Nothing else." — A0a holds only the prereg and the task file.
+
+MET — RR-0609 "yes 8 options - the master will be the phone version" — PLAN-481-v3 §4 A2 "RR-0609 'the master will be the phone version'" — the timing table, eight sequences and marks live on the phone.
+
+MET — Card Description Done-when 8 "the turn never reverses and option six zooms out like the others" — PLAN-481-v3 §4 A2 "the stops 118, 108, 100, 92, 80, 68, 56, 44" and §5 S3/S4 — monotonic stops plus one-way camera scale so option six zooms out.
+
+MET — Spec 99 §10 Out-of-Scope Files "All `mobile/src/store/*.ts`" — PLAN-481-v3 Files line — the plan touches none of the listed out-of-scope files (no store, no _layout.tsx, no (onboarding)/*.tsx, no useUserProfile.ts, no stateDebug.ts).
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 5
+Rules met: none
+
+---
+⏱  103675ms (103.7s)
+📊 Tokens — total: 39028, input: 18913, output: 20115, reasoning: 18963

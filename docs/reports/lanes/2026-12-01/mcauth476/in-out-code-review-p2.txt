@@ -1,0 +1,1059 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9a08d3d98443cff65832bcdc9bd7abd26065bc4f7303fd8f83648af55c8e1112 part 1 of 1 chunk 2 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/93_mobile_auth.md","docs/specs/03-mobile/99_mobile_state_architecture.md","docs/specs/_contracts.json","mobile/__tests__/authGate.test.ts","mobile/__tests__/confirmEmail.test.ts","mobile/__tests__/confirmScreen.behaviour.test.tsx","mobile/__tests__/signIn.behaviour.test.tsx","mobile/__tests__/signUp.behaviour.test.tsx","mobile/__tests__/useAuth.test.ts","mobile/app/(auth)/confirm.tsx","mobile/app/(auth)/sign-in.tsx","mobile/app/(auth)/sign-up.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/contracts.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 3d3c20f57a46e92b3dcb72d9d596f240e40a4936..14616a9d31000d2055cac8d0781a201a2e1e8233 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -81,7 +81,7 @@
+ | FE-59 | The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role `action` (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles `link` and `mark` (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key `look` closed to `daylight` (the Daylight class table whole, from the report-* tokens; a page with no look draws as before). | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-34; FE-37 | D pass (schema enums + page table), P pass (values server-formatted, FE-05), F pass (one plan key list, one look list), S pass (the retry and link patterns reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0541, MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (the plan button, the prose link button, the green check mark and the Daylight look value, put to him as card 7 Q4 and Q2). | RULED 2026-11-28 (RR-0541), lock lands with the task-466 B2 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (MORNING-DECISIONS.md:2824)): the page key `look` is retired by FE-61: every MaxBLD web page draws from the one Daylight table, so the key and its dark fallback are gone; the plans role `action`, the prose `link` and `mark` and the prose value stand unchanged. The lock `src/tests/surfaces/static-web-binding.ui.test.tsx` stays and is rewritten in the FE-61 commit. |
+ | FE-60 | The static page `action` part grows by one closed key for the web Account page: an `action` part carries exactly one of `plan` (basic or pro, in a plans section; FE-59 unchanged) or `act` (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An `act` part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library. | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-36 (an action is a post, not a navigation); FE-59 | D pass (schema enums + page table), P pass (no field posted, the server reads the session), F pass (one act list, one action part), S pass (the plan action pattern reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0547, MORNING-DECISIONS.md:2830): "1. approved - form button on web Account page 2. approved 3. done." (the form button with its four closed actions, Log out, Manage plan, Payment methods and Invoices, put to him as card 8 Q4). | RULED 2026-11-28 (RR-0547), lock lands with the task-468 B3 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (MORNING-DECISIONS.md:2840)): the act list is six: `delete_account` and `keep_account` join (part N5 of FE-62); an act is drawn in a prose section of any page (the Daylight-only throw goes with the retired `look`, FE-61). |
+ | FE-61 | Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css): the static page binding and the web search binding each hold one table, the parcel-tool layout forces the light scheme, the page key `look` is retired (a page carrying `look` of any value fails the schema) and no dark class (`zinc-`, `bg-black`, `text-white`, `amber-500`) and no dark scheme is left in the two web bindings, the parcel-tool tree or the MaxBLD branch of the shared sign-in form. No theme switch, no dark fallback. | 128 §4 (closed lists, fail closed); FE-07 (one declaration); FE-59 (look retired); Spec 117 §3.4 by dated note | D pass (one table per binding; schema refuses look), P n/a, F pass (one table, no switch), S pass (card 7's Daylight table reused), H n/a, E n/a (web STATIC and web search) | Operator, verbatim (2026-11-28, RR-0546, MORNING-DECISIONS.md:2824): "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"; restated (2026-11-28, RR-0558, MORNING-DECISIONS.md:2886): "2. There are no dark pages - stop creating them - there is only daylight". | RULED 2026-11-29 (RR-0546), lock lands with the task-474 Group A commit. Lock: `src/tests/surfaces/web-daylight.logic.test.ts` |
+-| FE-62 | The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in `src/components/surfaces/web/staticIcons.tsx`; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, `delete_account` and `keep_account`. No other new component, library or binding. | 128 §4 (closed lists, fail closed); FE-31 (library imports only); fe.46 (new part is an operator ruling); FE-60 | D pass (schema enums + page table), P pass (no field posted, the server reads the session), F pass (one icon list, one act list), S pass (existing parts reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0549, MORNING-DECISIONS.md:2840): "1-5 the with examples are much better. They are all approved" (the five parts, each shown without and with on the card 9 parts page). | RULED 2026-11-29 (RR-0549), lock lands with the task-474 Group C and D commits. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` Dated note 2026-12-01 (M-246, prior text kept; MF-102 · McFrontend queue · lane mcapp480, task-480 commit 6; RR-0575, operator, verbatim: "1. yes 2. yes 3. yes ..." (item 2, the clock icon; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971); RR-0587 D2, the web search page keeps "glass right and clock rows as on the phone"): N1 gains `clock` (the accepted search mock's clock, search-loading-v2/index.html:123), used by the search page only; the web SEARCH binding is a second reader of the list (the glass and the clock rows), admitted by the C-8 exception SHARED_REPORT_RENDERERS.SEARCH (StaticIcon only, exact module). Lock: the web search render test, cases (f) and (f2) (task-480 commit 6). |
++| FE-62 | The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in `src/components/surfaces/web/staticIcons.tsx`; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, `delete_account` and `keep_account`. No other new component, library or binding. | 128 §4 (closed lists, fail closed); FE-31 (library imports only); fe.46 (new part is an operator ruling); FE-60 | D pass (schema enums + page table), P pass (no field posted, the server reads the session), F pass (one icon list, one act list), S pass (existing parts reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0549, MORNING-DECISIONS.md:2840): "1-5 the with examples are much better. They are all approved" (the five parts, each shown without and with on the card 9 parts page). | RULED 2026-11-29 (RR-0549), lock lands with the task-474 Group C and D commits. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` Dated note 2026-12-01 (M-246, prior text kept; MF-102 · McFrontend queue · lane mcapp480, task-480 commit 6; RR-0575, operator, verbatim: "1. yes 2. yes 3. yes ..." (item 2, the clock icon; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971); RR-0587 D2, the web search page keeps "glass right and clock rows as on the phone"): N1 gains `clock` (the accepted search mock's clock, search-loading-v2/index.html:123), used by the search page only; the web SEARCH binding is a second reader of the list (the glass and the clock rows), admitted by the C-8 exception SHARED_REPORT_RENDERERS.SEARCH (StaticIcon only, exact module). Lock: the web search render test, cases (f) and (f2) (task-480 commit 6). Dated note 2026-12-02 (M-246, prior text kept; MF-105 · McFrontend queue · lane mcauth476, task-476 commit 2b and commit 6; RR-0661, operator, verbatim: "All recommendations are approved for these" (item O1, the banner triangle; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376); RR-0696 item 2, verbatim: "2y", :3589): N1 gains `warning`, the Small Pages v8 banner triangle (~/Buildo-scratch/mcfrontend/small-pages-v8/login.html:318, viewBox 0 0 24 24, stroke 1.75), drawn by the MaxBLD Log in banner of the shared `LoginForm` only (Spec 126 §11b.3 web_login note of this date); LoginForm is not a binding module, so the C-8 closed mapping is unchanged. The list in `src/components/surfaces/web/staticIcons.tsx` now holds nine names: house, arrow, tick, bell, search, chevron, skip, clock, warning; an unknown name still throws. Lock: `src/tests/LoginForm.ui.test.tsx` (the banner's first child is the warning icon). |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index e4d4c9f51b18ded99e88a79b8fb0fed1a75f9bea..bf73d42ff88e496ca99bd5cfdefda1cbd2b4111b 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -215,7 +215,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
+ 
+ - **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
+-  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
++  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/LoginForm.ui.test.tsx · +2 dated notes
+ 
+ ## 3. History
+ 
+diff --git a/docs/specs/03-mobile/93_mobile_auth.md b/docs/specs/03-mobile/93_mobile_auth.md
+index f6175181334b854203bd26eb81c52a82e70e160a..302e1666545d8cbd5773db2fa92082b7b7643cee 100644
+--- a/docs/specs/03-mobile/93_mobile_auth.md
++++ b/docs/specs/03-mobile/93_mobile_auth.md
+@@ -207,6 +207,8 @@ The auth screens are the first branded experience. They must feel premium and tr
+ 
+ > Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 4; M-246, prior text kept; RR-0575 (b), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971, operator, verbatim: "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN"; RR-0582, :3006, "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0583, :3010, "MAX BLD logo and tagline line need to be in the same place - modularize the build"; RR-0546, :2824): the MaxBLD Log in page is Small Pages v8 login.html in Daylight, value by value; the dark design language, the sign-in layout, the Apple and Google button blocks and the shared TextInput style of this section are superseded for `mobile/app/(auth)/sign-in.tsx` and kept as written. Paper ground, top aligned on the left axis (48 under the safe area, 16 at the sides, 24 between groups); the two-tone lockup (Max in ink, BLD #b45309) and the tagline Lot Intelligence, from one set of classes in `mobile/src/constants/authPage.ts` used by the three auth pages; the title Log in; labelled boxes (white, 1 px #8a8172, radius 12; a 2 px #9a4a07 border when focused; #b3261e when wrong) with Show; Forgot password? opening the web reset page (maxbld.ca/reset-password, `openResetPassword` in `mobile/src/lib/maxbldHelp.ts`) in the in-app browser sheet; Log in (amber, ink 700 16/24, 48 high) that reads Logging in… at 0.85 while busy, in place of the spinner; the error 14/20 on the left under the password box, the password cleared and the email kept; "or"; Continue with Google (white, 1 px #d9d0c1, the words only); Apple's own button, type CONTINUE, style WHITE_OUTLINE, radius 12, height 48, iPhone only; "New to MaxBLD? Create account"; the footer Terms of Service, Privacy Policy, Help & Support and © MaxBLD. `mapSupabaseError` takes the mock's words for `invalid_credentials` ("Wrong email or password. Try again or reset your password.") and `weak_password` ("Use at least 6 characters."); the code sample of section 5 keeps the old words as written. Named departures: plan section 9B of task-479 (D1 font, D3 Apple, D4 underline offset, D5 letter spacing in points, D6 focus border).
+ 
++> Dated note 2026-12-01 (task-476, MF-105 · sign-in email states; M-246, prior text kept; RR-0661, operator, verbatim: "All recommendations are approved for these", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376; RR-0664, verbatim: "1. Go", :3400; PLAN-476-v1 folds 14, 15 and 19): **the email states of the MaxBLD phone auth pages, as Small Pages v8 login.html frames 2 to 4 draw them.** Log in (`mobile/app/(auth)/sign-in.tsx`): the `email_not_confirmed` answer, or the route param `state=unconfirmed`, shows the banner above the boxes (report-no-ring on report-no-fill, lucide AlertTriangle first, "Confirm your email first." with an inline 44 px Resend link) in place of the red error line, never with it. Resend goes to the typed address only (an empty box takes focus and nothing is sent), reads Sending…, gives a light haptic, then is held `RESEND_WAIT_S` seconds with the line "Not there? Check your spam folder." (no countdown digits); a failed send shows its line and starts no hold. Create account (`sign-up.tsx`): Check your email reads "We sent a link to {email}. Open it on this device to finish." (RR-0661 Q2); its Resend is held `RESEND_WAIT_S` after every send, the sign-up send included. Confirm (`confirm.tsx`): a good link draws Email confirmed (the 48 round ok-mark, "Email confirmed", "Your account is ready.", Continue: success haptic, `router.replace` to the Lookup; Spec 99 §5.3 note of the same date); Link expired gains the primary Send a new link (light haptic, `router.replace` to Log in with `state=unconfirmed`, RR-0661 Q1) above Back to log in; the same-device page is unchanged. Phone Password saved is the web page (RR-0661 Q5). The SMS code waits of both pages read `RESEND_WAIT_S` (RR-0661 Q8), so the 30 s of the OTP Resend above is the shared contract value `auth.email_resend_wait_sec` (`docs/specs/_contracts.json`); fe.47 (an admin logic variable) stays OWED. Named departure (fold 19): the mock fills #fbeceb and #e3f0e7 are not tokens; report-no-fill and report-ok-fill are used. Locks: `mobile/__tests__/signIn.behaviour.test.tsx`, `signUp.behaviour.test.tsx`, `confirmScreen.behaviour.test.tsx`. Maestro is NOT RUN and no phone build is claimed.
++
+ ### Sign-In Screen Layout
+ 
+ File: `mobile/app/(auth)/sign-in.tsx`
+@@ -569,6 +571,8 @@ This section records where the shipped Phase 2 implementation deliberately amend
+ 
+ `supabase/config.toml` ships `[auth.email] enable_confirmations = true` (verified live: `MAILER_AUTOCONFIRM=false`). `signUp()` is called with `options: { emailRedirectTo: 'maxbld://auth/confirm' }` (`mobile/app/(auth)/sign-up.tsx` — the post-rename scheme from day one; no `com.buildo://` link was ever in flight). Because confirmation is pending, `signUp()` resolves with `session: null`; `sign-up.tsx` renders an explicit **"check your email" state** with a **"Resend confirmation email"** action (`supabase.auth.resend({ type: 'signup', email })`) — the resend mitigates mail-provider security scanners prefetching and consuming the one-time code (documented Supabase limitation, not preventable in code). Cloud-dashboard parity (redirect-URL allowlist carrying `maxbld://auth/confirm`, confirmations ON) is a Phase 2 close-out human step.
+ 
++> Dated note 2026-12-01 (task-476, MF-105 · sign-in email states; M-246, prior text kept; RR-0661, operator, verbatim: "All recommendations are approved for these", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376; RR-0664, verbatim: "1. Go", :3400; PLAN-476-v1 folds 9 and 12): **the resend carries the confirm link, and one outcome per address.** The resend above sent no `emailRedirectTo`, so a resent link landed on the project Site URL (the proven cause of the broken phone resend). `resendSignupConfirmation` (`mobile/src/lib/confirmEmail.ts`) now calls `supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: EMAIL_CONFIRM_REDIRECT } })`, the one constant `'maxbld://auth/confirm'` that `sign-up.tsx` also passes. Every GoTrue 4xx answer for an address, the 429 `over_email_send_rate_limit` among them, reads sent (no account enumeration; Sentry tags only: layer auth, op resendSignupConfirmation, outcome); a 5xx, a transport failure or a throw keeps the mapped error text and starts no hold. The local-stack probe (RR-0664; task-476 Implementation Notes, "probe record") showed resend() keeps PKCE (?code= at the callback) and that a resend makes the earlier link fail with `otp_expired`; whether the cloud honours an allow-listed `emailRedirectTo` on resend, and the cloud's limits, stay UNVERIFIED. Lock: `mobile/__tests__/confirmEmail.test.ts`.
++
+ ### 8.2 Deep-link catch mechanism (P2-F3.4 resolution)
+ 
+ With the client factory's **explicit `flowType: 'pkce'`** (`mobile/src/lib/supabase.ts` — supabase-js's base client defaults to *implicit* on native, unlike `@supabase/ssr`), GoTrue emits a one-time `?code=` param on the confirmation redirect. Mechanism, verified against expo-router `~6.0.23`'s own `extractPathFromURL` fork: custom-scheme URLs extract as `host + pathname`, so `maxbld://auth/confirm` maps to route path `/auth/confirm` — unreachable by any file inside the stripped `(auth)` route group. The catch is therefore a **root-layout `Linking` listener** (`EmailConfirmLinkCatcher` in `mobile/app/_layout.tsx`) that parses the URL (`parseConfirmDeepLink`, `mobile/src/lib/confirmEmail.ts` — unit-testable leaf module) and forwards to the **`mobile/app/(auth)/confirm.tsx`** route (path `/confirm`), which calls `exchangeCodeForSession(code)` exactly once (one-time-code re-run guard). On success the session is established, `onAuthStateChange` fires, and AuthGate's existing 5-branch routing takes over unchanged. Two distinct failure states: `'invalid'` (expired/consumed/malformed link → generic copy) and `'same-device'` (`pkce_code_verifier_not_found`/`bad_code_verifier` — link opened on a different device/install or AsyncStorage cleared since `signUp()` → "open this link on the device you signed up with" copy). **Android scheme-squatting on `maxbld://` is a knowingly accepted interim risk**; verified App Links (HTTPS) are the tracked post-launch hardening (`docs/reports/review_followups.md`).
+diff --git a/docs/specs/03-mobile/99_mobile_state_architecture.md b/docs/specs/03-mobile/99_mobile_state_architecture.md
+index 94f4afa85ab96a3e19787adb4b4bb900c691cfc2..47bb83a787d4c4674c38c683ffbb53b48e1ad277 100644
+--- a/docs/specs/03-mobile/99_mobile_state_architecture.md
++++ b/docs/specs/03-mobile/99_mobile_state_architecture.md
+@@ -472,6 +472,8 @@ This subsection is the canonical AuthGate matrix. Any change to AuthGate's branc
+ 
+ > Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0503 Q1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2618, "until card 2 lands"; RR-0505, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2628): the note above says the parcel_tool plan is checked by the server gate and that the forced sign-out of a deleted account waits for card 2. Both are closed by this card: MaxbldAppGate draws the no-plan page at the front door for a person with no parcel_tool plan (Account and Delete account still open), and Keep your account? for a served 403 ACCOUNT_DELETED; a person with status cancelled_pending_deletion and no served deletion date is held at the no-plan page (no app content, Spec 96 section 10 step 2), not signed out (a forced sign-out would loop on the next sign-in). A no-plan person no longer reaches search.
+ 
++> Dated note 2026-12-01 (task-476, MF-105 · sign-in email states; M-246, prior text kept; RR-0661, operator, verbatim: "All recommendations are approved for these", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376; PLAN-476-v1 fold 13): **a fourth MaxBLD arm.** With `product: 'parcel_tool'`, a signed-in person on `(auth)/confirm` (segments `['(auth)', 'confirm']`) gets `wait`, so the Confirm screen draws Email confirmed after the code exchange instead of AuthGate moving on at once; every other `(auth)` screen, `(onboarding)` and the root still navigate to `/(app)/parcel-tool` (branch `maxbld-lookup`), and no user on Confirm waits as before (arm 1). The Confirm screen's Continue (`router.replace` to the Lookup on a press, not a routing `useEffect`) is the one named exception to AuthGate owning `(auth)` to `(app)` (§5.1). Counting convention for §8.2: 9 lead arms plus 4 MaxBLD arms (sign-in, Lookup, wait in `(app)`, wait on Confirm), each with its Jest case (`mobile/__tests__/authGate.test.ts`, "MaxBLD front door", "signed in on (auth)/confirm"). The §10 amendment rule (a WF1 amendment with adversarial review) is met by the task-476 plan review (lenses, seats, grounder: `docs/reports/reviews/task-476/GROUNDER-PLAN.md`). A person who never taps Continue stays on Email confirmed (plan risk R5).
++
+ ### 5.4 Lint rule: router useEffect dependency hygiene
+ 
+ Router `useEffect` dependency arrays MUST NOT contain Zustand fields read inside the effect body. Use lazy `useStore.getState().field` instead. **Exception:** the dep array MUST contain values that — when changed — should cause the routing decision to be re-evaluated (e.g., `segments`, `user`, `profile`). The distinction: `user.uid` is a routing input (in deps); `currentStep` is informational for the destination (lazy read).
+diff --git a/docs/specs/_contracts.json b/docs/specs/_contracts.json
+index 416156782f5b168727f49f03e71614055864e469..6c44418bbe55de27200671d92bc7a632e5590d7b 100644
+--- a/docs/specs/_contracts.json
++++ b/docs/specs/_contracts.json
+@@ -119,6 +119,10 @@
+     "mean_warn": 11,
+     "mean_fail": 13
+   },
++  "auth": {
++    "$comment": "task-476 (MF-105; RR-0661 Q8, operator 2026-12-01 \"All recommendations are approved for these\": the 30-second wait is one shared setting). email_resend_wait_sec: the seconds the sign-in email Resend is held after each send, web and phone (Spec 93:295, the 30 s wait). A client convenience: GoTrue's own per-address limits are the server bound. Consumers: src/lib/surfaces/maxbld-auth.ts RESEND_WAIT_S and the phone mirror mobile/src/constants/contracts.ts CONTRACTS.auth (both pinned by contracts.infra.test.ts). fe.47 (an admin logic variable) stays OWED.",
++    "email_resend_wait_sec": 30
++  },
+   "db_target": {
+     "$comment": "WF3 PostGIS pin (2026-10-03) — the ONE declared database engine the DB-tier tests must match. Consumers: src/tests/db/setup-testcontainer.ts (reads test_image from this file via fs at runtime — no literal), .github/workflows/db-tests.yml services.postgres.image (literal), src/tests/db/db-target-version.db.test.ts (T-PIN-2, live container), scripts/ai-env-check.mjs (dev-DB drift WARN); pinned statically by src/tests/db-test-harness-target.infra.test.ts (T-PIN-1). pg_major must equal supabase/config.toml [db] major_version. test_image is an exact tag, never a floating one.",
+     "pg_major": 17,
+diff --git a/mobile/__tests__/authGate.test.ts b/mobile/__tests__/authGate.test.ts
+index 0e0c085185cb96a16bedb7360ab82d5c1923db6b..48a00440adcddaa9b4c4c0757c1ee3e131156681 100644
+--- a/mobile/__tests__/authGate.test.ts
++++ b/mobile/__tests__/authGate.test.ts
+@@ -351,6 +351,17 @@ describe('decideAuthGateRoute — MaxBLD front door (product parcel_tool)', () =
+       });
+     }
+   }
++  // task-476 commit 3 (MF-105; PLAN-476-v1 fold 13; Spec 99 §5.3 amendment of the same commit): a signed-in person on the Confirm screen
++  // waits there, so Email confirmed is drawn and its Continue (the one named exception to AuthGate owning (auth) to (app), Spec 99 §5.1)
++  // replaces to the Lookup; every other (auth) screen still navigates to the Lookup, and the root and onboarding too.
++  it('signed in on (auth)/confirm: wait (Email confirmed is drawn; Continue moves on)', () => {
++    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'confirm'] })).toEqual({ kind: 'wait' });
++    expect(maxbld({ user: null, segments: ['(auth)', 'confirm'] })).toEqual({ kind: 'wait' });
++    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'sign-in'] })).toEqual(LOOKUP);
++    expect(maxbld({ user: mkUser(), segments: ['(auth)', 'sign-up'] })).toEqual(LOOKUP);
++    expect(maxbld({ user: mkUser(), segments: [] })).toEqual(LOOKUP);
++    expect(maxbld({ user: mkUser(), segments: ['(onboarding)', 'profession'] })).toEqual(LOOKUP);
++  });
+   it('signed in, already in (app)/parcel-tool: wait (the front door owns what is drawn)', () => {
+     expect(maxbld({ user: mkUser(), segments: ['(app)', 'parcel-tool'] })).toEqual({ kind: 'wait' });
+   });
+diff --git a/mobile/__tests__/confirmEmail.test.ts b/mobile/__tests__/confirmEmail.test.ts
+index a73b16d6f8c9ad30b463e2b972da86d17b2966bd..30f68852987cf9b3d904bc93ddfab2aae6dfb289 100644
+--- a/mobile/__tests__/confirmEmail.test.ts
++++ b/mobile/__tests__/confirmEmail.test.ts
+@@ -28,7 +28,10 @@ import {
+   classifyConfirmError,
+   parseConfirmDeepLink,
+   resendSignupConfirmation,
++  EMAIL_CONFIRM_REDIRECT,
++  RESEND_WAIT_S,
+ } from '@/lib/confirmEmail';
++import { CONTRACTS } from '@/constants/contracts';
+ 
+ beforeEach(() => {
+   mockExchangeCodeForSession.mockReset();
+@@ -150,23 +153,52 @@ describe('parseConfirmDeepLink — root-layout catcher URL matcher (P2-F3.4)', (
+   });
+ });
+ 
++// task-476 commit 3 (MF-105; PLAN-476-v1 folds 9 and 12, READ FIRST item 3; RR-0661 Q3 and Q8). The proven cause of the broken phone resend:
++// it sent no emailRedirectTo, so a resent link landed on the project Site URL (the local-stack probe, PROBE-RESULTS.md and RR-0664, saw
++// the stack's site URL in redirect_to; whether resend carries an allow-listed emailRedirectTo stays UNVERIFIED, so the call shape is pinned
++// here). Every GoTrue answer for an address reads ok with the spam line (one outcome, no enumeration); a rate limit is reported with tags only;
++// a transport or 5xx failure keeps the mapped text and ok false (no hold, no spam line). Prior pins, kept as text: the bare call
++// { type: 'signup', email }, and a rate limit that read ok false with "Too many attempts. Try again in a few minutes." (f1473bc95, never ruled).
+ describe('resendSignupConfirmation — [verify-pass fold] resend affordance', () => {
+-  it('calls supabase.auth.resend({ type: "signup", email }) and reports success', async () => {
++  const SPAM = 'Not there? Check your spam folder.';
++  it('calls resend with the typed address and the confirm deep link, and reports ok with the spam line', async () => {
+     mockResend.mockResolvedValueOnce({ data: {}, error: null });
+     const result = await resendSignupConfirmation('new-user@example.com');
+-    expect(mockResend).toHaveBeenCalledWith({ type: 'signup', email: 'new-user@example.com' });
+-    expect(result.ok).toBe(true);
+-    expect(result.message.length).toBeGreaterThan(0);
++    expect(mockResend).toHaveBeenCalledWith({ type: 'signup', email: 'new-user@example.com', options: { emailRedirectTo: 'maxbld://auth/confirm' } });
++    expect(EMAIL_CONFIRM_REDIRECT).toBe('maxbld://auth/confirm');
++    expect(result).toEqual({ ok: true, message: SPAM });
+   });
+ 
+-  it('maps a rate-limit failure through mapSupabaseError copy', async () => {
++  it('a rate limit (429 over_email_send_rate_limit) reads ok, reported with tags only and no address', async () => {
+     mockResend.mockResolvedValueOnce({
+       data: {},
+-      error: Object.assign(new Error('rate limit'), { code: 'over_email_send_rate_limit' }),
++      error: Object.assign(new Error('For security purposes, you can only request this after 0 seconds.'), { code: 'over_email_send_rate_limit', status: 429 }),
+     });
+     const result = await resendSignupConfirmation('new-user@example.com');
+-    expect(result.ok).toBe(false);
+-    expect(result.message).toBe('Too many attempts. Try again in a few minutes.');
++    expect(result).toEqual({ ok: true, message: SPAM });
++    expect(mockCaptureException).toHaveBeenCalledTimes(1);
++    const [, hint] = mockCaptureException.mock.calls[0] as [Error, { tags: Record<string, string> }];
++    expect(hint.tags).toEqual({ layer: 'auth', op: 'resendSignupConfirmation', outcome: 'rate-limited' });
++    expect(JSON.stringify(mockCaptureException.mock.calls)).not.toContain('new-user@example.com');
++  });
++
++  it('any other 4xx answer for an address also reads ok', async () => {
++    mockResend.mockResolvedValueOnce({ data: {}, error: Object.assign(new Error('invalid'), { code: 'validation_failed', status: 400 }) });
++    expect(await resendSignupConfirmation('new-user@example.com')).toEqual({ ok: true, message: SPAM });
++  });
++
++  it('a 5xx, a transport failure (status 0) or a throw reads ok false with the mapped text', async () => {
++    mockResend.mockResolvedValueOnce({ data: {}, error: Object.assign(new Error('Error sending confirmation email'), { code: 'unexpected_failure', status: 500 }) });
++    expect(await resendSignupConfirmation('new-user@example.com')).toEqual({ ok: false, message: 'Sign-in failed. Please try again.' });
++    mockResend.mockResolvedValueOnce({ data: {}, error: Object.assign(new Error('Failed to fetch'), { status: 0 }) });
++    expect((await resendSignupConfirmation('new-user@example.com')).ok).toBe(false);
++    mockResend.mockRejectedValueOnce(new Error('network down'));
++    expect((await resendSignupConfirmation('new-user@example.com')).ok).toBe(false);
++  });
++
++  it('the hold is the one shared setting (CONTRACTS.auth.email_resend_wait_sec, 30 s)', () => {
++    expect(RESEND_WAIT_S).toBe(CONTRACTS.auth.email_resend_wait_sec);
++    expect(RESEND_WAIT_S).toBe(30);
+   });
+ });
+ 
+@@ -179,9 +211,12 @@ describe('sign-up.tsx confirmations-ON wiring (source lock — P2-D4)', () => {
+   const path = require('path') as typeof import('path');
+   const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf-8');
+ 
++  // task-476 commit 3 (fold 9): the one EMAIL_CONFIRM_REDIRECT is exported by confirmEmail.ts and imported by sign-up.tsx. Prior pin, kept
++  // as text: the constant was defined in sign-up.tsx (/EMAIL_CONFIRM_REDIRECT\s*=\s*'maxbld:\/\/auth\/confirm'/ on its source).
+   it('signUp() is called with emailRedirectTo maxbld://auth/confirm (post-rename scheme, day one)', () => {
+     expect(src).toMatch(/emailRedirectTo:\s*EMAIL_CONFIRM_REDIRECT/);
+-    expect(src).toMatch(/EMAIL_CONFIRM_REDIRECT\s*=\s*'maxbld:\/\/auth\/confirm'/);
++    expect(src).toMatch(/import \{[^}]*\bEMAIL_CONFIRM_REDIRECT\b[^}]*\} from '@\/lib\/confirmEmail'/);
++    expect(src).not.toMatch(/EMAIL_CONFIRM_REDIRECT\s*=/);
+   });
+ 
+   it('renders the "check your email" state when signUp resolves with session: null (UX HIGH — no stranding)', () => {
+diff --git a/mobile/__tests__/confirmScreen.behaviour.test.tsx b/mobile/__tests__/confirmScreen.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7e4142b45839e6ec2570d3554f98bae2e0f1124
+--- /dev/null
++++ b/mobile/__tests__/confirmScreen.behaviour.test.tsx
+@@ -0,0 +1,113 @@
++// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §5 Step 5 (the email-confirmation deep link), docs/specs/03-mobile/99_mobile_state_architecture.md
++//            §5.1 and §5.3 (dated note 2026-12-01: AuthGate waits on the Confirm screen for a signed-in person; Continue is the one named exception),
++//            docs/specs/03-mobile/98_mobile_testing_protocol.md §4 (behaviour tests).
++//
++// task-476 (MF-105; PLAN-476-v1 commit 4, folds 10, 13 and 15; RR-0661 Q1, verbatim "All recommendations are approved for these"): the Confirm screen
++// of Small Pages v8 create-account.html. A good link shows Email confirmed (state 4: the ok-mark, "Email confirmed", "Your account is ready.") and does
++// not navigate on its own; Continue gives the success haptic and replaces to the Lookup. A failed or missing link shows Link expired (state 5) with the
++// primary Send a new link (a light haptic, then Log in showing Confirm your email first) above Back to log in. The same-device failure keeps its own
++// words. Every control is 44 px or more (fold 15).
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { View } from 'react-native';
++import { act, fireEvent, render, screen } from '@testing-library/react-native';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
++let mockParams: Record<string, string> = {};
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
++const mockNotify = jest.fn(async () => undefined);
++const mockImpact = jest.fn(async () => undefined);
++jest.mock('expo-haptics', () => ({
++  notificationAsync: (...a: unknown[]) => mockNotify(...(a as [])),
++  impactAsync: (...a: unknown[]) => mockImpact(...(a as [])),
++  NotificationFeedbackType: { Success: 'success', Error: 'error' },
++  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
++}));
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
++jest.mock('@/lib/supabase', () => ({ supabase: { auth: {} } }));
++const mockExchange = jest.fn();
++jest.mock('@/lib/confirmEmail', () => ({ ...jest.requireActual<Record<string, unknown>>('@/lib/confirmEmail'), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
++jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: jest.fn(async () => undefined), openResetPassword: jest.fn() }));
++
++const Confirm = require('../app/(auth)/confirm').default as React.ComponentType;
++const Page = () => <View style={{ width: 375 }}><Confirm /></View>;
++const cls = (id: string) => String(screen.getByTestId(id).props.className);
++
++beforeEach(() => {
++  mockParams = {};
++  mockExchange.mockReset(); mockNotify.mockClear(); mockImpact.mockClear();
++  mockRouter.push.mockClear(); mockRouter.replace.mockClear();
++});
++
++describe('Email confirmed (create-account.html state 4)', () => {
++  it('a good link: the ok-mark, Email confirmed, Your account is ready., Continue; nothing navigates on its own', async () => {
++    mockParams = { code: 'good' };
++    mockExchange.mockResolvedValue({ ok: true });
++    render(<Page />);
++    await act(async () => undefined);
++    expect(mockExchange).toHaveBeenCalledWith('good');
++    expect(screen.getByTestId('confirm-confirmed')).toBeTruthy();
++    expect(screen.queryByTestId('confirm-exchanging')).toBeNull();
++    expect(screen.getByRole('header', { name: 'Email confirmed' })).toBeTruthy();
++    expect(screen.getByText('Your account is ready.')).toBeTruthy();
++    expect(cls('confirm-ok-mark')).toContain('rounded-full bg-report-ok-fill');
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    expect(mockRouter.replace).not.toHaveBeenCalled();
++    expect(mockRouter.push).not.toHaveBeenCalled();
++  });
++  it('Continue: the primary button, 44 px or more, success haptic, replaces to the Lookup', async () => {
++    mockParams = { code: 'good' };
++    mockExchange.mockResolvedValue({ ok: true });
++    render(<Page />);
++    await act(async () => undefined);
++    const c = screen.getByRole('button', { name: 'Continue' });
++    expect(String(c.props.className)).toContain('min-h-[48px]');
++    expect(String(c.props.className)).toContain('bg-report-amber');
++    await act(async () => { fireEvent.press(c); });
++    expect(mockNotify).toHaveBeenCalledWith('success');
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(app)/parcel-tool');
++  });
++});
++
++describe('Link expired (create-account.html state 5) adds Send a new link (RR-0661 Q1)', () => {
++  it('a failed link: Send a new link (primary, 44 px, light haptic) opens Log in in the Confirm your email first state', async () => {
++    mockParams = { code: 'old' };
++    mockExchange.mockResolvedValue({ ok: false, reason: 'invalid' });
++    render(<Page />);
++    await act(async () => undefined);
++    expect(screen.getByRole('header', { name: 'Link expired' })).toBeTruthy();
++    expect(screen.getByText('Ask for a new link.')).toBeTruthy();
++    const s = screen.getByRole('button', { name: 'Send a new link' });
++    expect(String(s.props.className)).toContain('min-h-[48px]');
++    expect(String(s.props.className)).toContain('bg-report-amber');
++    await act(async () => { fireEvent.press(s); });
++    expect(mockImpact).toHaveBeenCalledWith('light');
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in?state=unconfirmed');
++    const b = screen.getByRole('button', { name: 'Back to log in' });
++    expect(String(b.props.className)).toContain('min-h-[44px]');
++    fireEvent.press(b);
++    expect(mockRouter.replace).toHaveBeenLastCalledWith('/(auth)/sign-in');
++  });
++  it('a missing code shows the same Link expired page with Send a new link', async () => {
++    render(<Page />);
++    await act(async () => undefined);
++    expect(mockExchange).not.toHaveBeenCalled();
++    expect(screen.getByTestId('confirm-error-invalid')).toBeTruthy();
++    expect(screen.getByRole('button', { name: 'Send a new link' })).toBeTruthy();
++  });
++  it('the same-device failure (a resend rewrote the verifier, fold 10) keeps its own words and no Send a new link', async () => {
++    const { classifyConfirmError } = jest.requireActual<{ classifyConfirmError: (e: unknown) => string }>('@/lib/confirmEmail');
++    expect(classifyConfirmError({ code: 'pkce_code_verifier_not_found', message: 'PKCE code verifier not found in storage.' })).toBe('same-device');
++    mockParams = { code: 'x' };
++    mockExchange.mockResolvedValue({ ok: false, reason: 'same-device' });
++    render(<Page />);
++    await act(async () => undefined);
++    expect(screen.getByTestId('confirm-error-same-device')).toBeTruthy();
++    expect(screen.getByRole('header', { name: 'Almost there' })).toBeTruthy();
++    expect(screen.queryByRole('button', { name: 'Send a new link' })).toBeNull();
++  });
++});
+diff --git a/mobile/__tests__/signIn.behaviour.test.tsx b/mobile/__tests__/signIn.behaviour.test.tsx
+index 2257f171c635ac9d5b8d47e0cf0e62fd1b9b9871..3df6b18c13851f6fc55141cb04546260f95715ff 100644
+--- a/mobile/__tests__/signIn.behaviour.test.tsx
++++ b/mobile/__tests__/signIn.behaviour.test.tsx
+@@ -26,8 +26,10 @@ jest.mock('react-native-safe-area-context', () => {
+   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+ });
+ const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
+-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
+-jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
++let mockParams: Record<string, string> = {};
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
++const mockImpact = jest.fn(async () => undefined);
++jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), impactAsync: (...a: unknown[]) => mockImpact(...(a as [])), NotificationFeedbackType: { Success: 'success', Error: 'error' }, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' } }));
+ const mockAppleSignIn = jest.fn();
+ jest.mock('expo-apple-authentication', () => {
+   const R = jest.requireActual('react');
+@@ -48,6 +50,9 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureM
+ const mockSignIn = jest.fn();
+ const mockIdToken = jest.fn();
+ jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithPassword: (...a: unknown[]) => mockSignIn(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
++// task-476 commit 4: the banner's Resend is the one phone resend of confirmEmail.ts (the real constants, the call mocked).
++const mockResend = jest.fn();
++jest.mock('@/lib/confirmEmail', () => ({ ...jest.requireActual<Record<string, unknown>>('@/lib/confirmEmail'), resendSignupConfirmation: (...a: unknown[]) => mockResend(...a) }));
+ const mockTrack = jest.fn();
+ jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
+ jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
+@@ -85,6 +90,7 @@ beforeEach(() => {
+   mockSignIn.mockReset();
+   mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
+   mockOpenPage.mockClear(); mockOpenReset.mockClear();
++  mockParams = {}; mockResend.mockReset(); mockImpact.mockClear();
+   mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
+ });
+ 
+@@ -422,3 +428,91 @@ describe('task-271 sign-up: the link back to log in (nav lock row 22)', () => {
+     expect(block).toContain('className="min-h-[44px] justify-center"');
+   });
+ });
++
++// task-476 (MF-105; PLAN-476-v1 commit 4, folds 14 and 15; RR-0661 Q1 and Q3, verbatim "All recommendations are approved for these"; RR-0664 the probe,
++// verbatim "1. Go": only the right password reads email_not_confirmed): Log in state 4 of login.html. The unconfirmed answer, or the route param
++// state=unconfirmed (Send a new link on the Confirm screen), shows the banner (the warning triangle, "Confirm your email first." and an inline Resend
++// link) above the boxes, in place of the red line. Resend goes to the typed address only, reads Sending… while sending, gives a light haptic, then is
++// held RESEND_WAIT_S (30 s, the one shared setting) with the spam line under the banner; a failed send shows its line, starts no hold and no spam line.
++describe('task-476 Confirm your email first on Log in (login.html state 4)', () => {
++  const unconfirmedAnswer = async (email = 'new@example.invalid') => {
++    mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'email_not_confirmed', message: 'Email not confirmed', status: 400 } });
++    render(<Page />);
++    fireEvent.changeText(screen.getByTestId('email-input'), email);
++    fireEvent.changeText(screen.getByTestId('password-input'), 'the-right-password');
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++  };
++  beforeEach(() => { jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined); });
++  afterEach(() => { jest.useRealTimers(); });
++
++  it('the unconfirmed answer shows the banner with an inline 44 px Resend link and no red line', async () => {
++    await unconfirmedAnswer();
++    const banner = screen.getByTestId('sign-in-unconfirmed');
++    expect(banner.props.accessibilityRole).toBe('alert');
++    expect(cls('sign-in-unconfirmed')).toContain('border border-report-no-ring bg-report-no-fill');
++    expect(within(banner).getByText('Confirm your email first.')).toBeTruthy();
++    expect(within(banner).getByTestId('sign-in-unconfirmed-icon')).toBeTruthy();
++    const r = within(banner).getByRole('button', { name: 'Resend link' });
++    expect(String(r.props.className)).toContain('min-h-[44px]');
++    expect(screen.queryByTestId('sign-in-error')).toBeNull();
++    expect(screen.queryByText('Sign-in failed. Please try again.')).toBeNull();
++  });
++  it('Resend: the typed address only, Sending… while sending, a light haptic, then held 30 s with the spam line', async () => {
++    jest.useFakeTimers();
++    await unconfirmedAnswer('  new@example.invalid ');
++    let finish: (v: { ok: boolean; message: string }) => void = () => undefined;
++    mockResend.mockImplementation(() => new Promise((r) => { finish = r; }));
++    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++    expect(mockResend).toHaveBeenCalledWith('new@example.invalid');
++    expect(mockImpact).toHaveBeenCalledWith('light');
++    expect(screen.getByText('Sending…')).toBeTruthy();
++    await act(async () => { finish({ ok: true, message: 'Not there? Check your spam folder.' }); });
++    expect(screen.getByTestId('sign-in-resend-spam').props.children).toBe('Not there? Check your spam folder.');
++    const held = screen.getByRole('button', { name: 'Resend link' });
++    expect(held.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
++    expect(screen.queryByText(/\d+ ?s\b/)).toBeNull();
++    await act(async () => { fireEvent.press(held); });
++    expect(mockResend).toHaveBeenCalledTimes(1);
++    await act(async () => { jest.advanceTimersByTime(29_000); });
++    expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
++    await act(async () => { jest.advanceTimersByTime(1_000); });
++    expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
++  });
++  it('a failed send shows its line, starts no hold and shows no spam line', async () => {
++    await unconfirmedAnswer();
++    mockResend.mockResolvedValue({ ok: false, message: 'Something went wrong. Please try again.' });
++    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++    expect(screen.getByTestId('sign-in-resend-failed').props.children).toBe('Something went wrong. Please try again.');
++    expect(screen.queryByTestId('sign-in-resend-spam')).toBeNull();
++    expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
++  });
++  it('state=unconfirmed (Send a new link) shows the banner on first render; with an empty email box Resend waits for an address', async () => {
++    mockParams = { state: 'unconfirmed' };
++    render(<Page />);
++    expect(screen.getByTestId('sign-in-unconfirmed')).toBeTruthy();
++    expect(mockSignIn).not.toHaveBeenCalled();
++    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++    expect(mockResend).not.toHaveBeenCalled();
++    fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
++    mockResend.mockResolvedValue({ ok: true, message: 'Not there? Check your spam folder.' });
++    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
++  });
++  it('an unknown state param shows the plain form', () => {
++    mockParams = { state: 'confirmed' };
++    render(<Page />);
++    expect(screen.queryByTestId('sign-in-unconfirmed')).toBeNull();
++  });
++  it('the banner replaces the red line and never sits with it: a later wrong password shows the red line only', async () => {
++    await unconfirmedAnswer();
++    mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
++    fireEvent.changeText(screen.getByTestId('password-input'), 'wrong');
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    expect(screen.queryByTestId('sign-in-unconfirmed')).toBeNull();
++    expect(screen.getByTestId('sign-in-error')).toBeTruthy();
++  });
++  it('the SMS code wait reads the one shared setting (Q8: no 30 literal left on the page)', () => {
++    expect(SRC).not.toMatch(/setResendCooldown\(30\)/);
++    expect(SRC).toMatch(/setResendCooldown\(RESEND_WAIT_S\)/);
++  });
++});
+diff --git a/mobile/__tests__/signUp.behaviour.test.tsx b/mobile/__tests__/signUp.behaviour.test.tsx
+index 563fb336c03d8ffecdcad7cf74000b919e75a893..9158463c9ff759ad22a4da2ee581b2fb3e23f658 100644
+--- a/mobile/__tests__/signUp.behaviour.test.tsx
++++ b/mobile/__tests__/signUp.behaviour.test.tsx
+@@ -28,7 +28,8 @@ jest.mock('react-native-safe-area-context', () => {
+ const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
+ let mockParams: Record<string, string> = {};
+ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
+-jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
++const mockImpact = jest.fn(async () => undefined);
++jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), impactAsync: (...a: unknown[]) => mockImpact(...(a as [])), NotificationFeedbackType: { Success: 'success', Error: 'error' }, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' } }));
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
+ const mockAppleSignIn = jest.fn();
+@@ -70,7 +71,8 @@ const mockTrack = jest.fn();
+ jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
+ const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));
+ const mockExchange = jest.fn();
+-jest.mock('@/lib/confirmEmail', () => ({ resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
++// task-476 commit 3 (fold 9): the confirm deep link and the wait are the real constants of confirmEmail.ts (sign-up.tsx imports them now).
++jest.mock('@/lib/confirmEmail', () => ({ ...jest.requireActual<Record<string, unknown>>('@/lib/confirmEmail'), resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
+ const mockOpenPage = jest.fn(async () => undefined);
+ jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: jest.fn() }));
+ jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));
+@@ -88,7 +90,7 @@ const fill = (name: string, email: string, pw: string) => {
+ 
+ beforeEach(() => {
+   mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
+-  mockSignUp.mockReset(); mockResend.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
++  mockSignUp.mockReset(); mockResend.mockClear(); mockImpact.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
+   mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
+   jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
+ });
+@@ -339,13 +341,59 @@ describe('Check your email (create-account.html state 3)', () => {
+     expect(screen.getByText('a@example.invalid')).toBeTruthy();
+     expect(screen.getByText(/Open it on this device to finish\./)).toBeTruthy();
+     expect(cls('signup-resend')).toContain('bg-report-button border border-report-button-border');
+-    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+-    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
+-    expect(screen.getByTestId('signup-resend-message')).toBeTruthy();
++    expect(cls('signup-resend')).toContain('min-h-[48px]');
+     fireEvent.press(screen.getByRole('button', { name: 'Back to log in' }));
+     expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
+     expect(String(screen.getByText(/Not there\? Check your spam folder\. Wrong address\?/).props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
+   });
++  // task-476 (MF-105; PLAN-476-v1 commit 4, R2 to R4 and fold 15; RR-0661 Q3 and Q8, verbatim "All recommendations are approved for these"): Resend
++  // is held RESEND_WAIT_S (30 s, the one shared setting) after every send, the sign-up send included, with the label unchanged and no digits; it reads
++  // Sending… while sending and gives a light haptic; a good send adds no second spam line (the Not there? line is already drawn); a failed send shows
++  // its line and starts no hold. The old sentence "Confirmation email sent — check your inbox." is gone (commit 3).
++  it('Resend: held 30 s after the sign-up send, then Sending…, a light haptic, the typed address, and held again', async () => {
++    jest.useFakeTimers();
++    try {
++      await toCheck();
++      const r0 = screen.getByRole('button', { name: 'Resend link' });
++      expect(r0.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
++      await act(async () => { fireEvent.press(r0); });
++      expect(mockResend).not.toHaveBeenCalled();
++      await act(async () => { jest.advanceTimersByTime(30_000); });
++      let finish: (v: { ok: boolean; message: string }) => void = () => undefined;
++      mockResend.mockImplementationOnce(() => new Promise((res) => { finish = res; }));
++      await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++      expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
++      expect(mockImpact).toHaveBeenCalledWith('light');
++      expect(screen.getByText('Sending…')).toBeTruthy();
++      await act(async () => { finish({ ok: true, message: 'Not there? Check your spam folder.' }); });
++      expect(screen.queryByTestId('signup-resend-message')).toBeNull();
++      expect(screen.getAllByText(/Not there\? Check your spam folder\./)).toHaveLength(1);
++      expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
++      await act(async () => { jest.advanceTimersByTime(30_000); });
++      expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
++    } finally {
++      jest.useRealTimers();
++    }
++  });
++  it('a failed Resend shows its line and starts no hold', async () => {
++    jest.useFakeTimers();
++    try {
++      await toCheck();
++      await act(async () => { jest.advanceTimersByTime(30_000); });
++      mockResend.mockResolvedValueOnce({ ok: false, message: 'Something went wrong. Please try again.' });
++      await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++      expect(screen.getByTestId('signup-resend-message').props.children).toBe('Something went wrong. Please try again.');
++      expect(String(screen.getByTestId('signup-resend-message').props.className)).toContain('text-report-no');
++      expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
++    } finally {
++      jest.useRealTimers();
++    }
++  });
++  it('the SMS code wait reads the one shared setting (Q8: no 30 literal left on the page)', () => {
++    const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
++    expect(src).not.toMatch(/setResendCooldown\(30\)/);
++    expect(src).toMatch(/setResendCooldown\(RESEND_WAIT_S\)/);
++  });
+   it('Use a different email returns to the form with the typed values', async () => {
+     await toCheck();
+     fireEvent.press(screen.getByTestId('signup-different-email'));
+diff --git a/mobile/__tests__/useAuth.test.ts b/mobile/__tests__/useAuth.test.ts
+index 5ff0df9ca3fdba2096297680e290a10bb06814aa..74a9f1a5366dda44eba5d5ca84280e62b4dd9297 100644
+--- a/mobile/__tests__/useAuth.test.ts
++++ b/mobile/__tests__/useAuth.test.ts
+@@ -493,6 +493,13 @@ describe('mapSupabaseError', () => {
+     expect(mapSupabaseError('email_exists')).toBe('That email is already registered.');
+   });
+ 
++  // task-476 commit 3 (MF-105; PLAN-476-v1 section 3 row 1, fold 17; the local-stack probe PROBE-RESULTS.md, RR-0664: GoTrue answers
++  // email_not_confirmed only for the right password, a wrong one reads invalid_credentials): the unconfirmed sign-in reads the drawn sentence.
++  it('returns "Confirm your email first." for email_not_confirmed (login.html state 4, the web login.unconfirmed words)', () => {
++    expect(mapSupabaseError('email_not_confirmed')).toBe('Confirm your email first.');
++    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
++  });
++
+   it('returns generic message for unknown codes', () => {
+     expect(mapSupabaseError('some_unknown_code')).toBe('Sign-in failed. Please try again.');
+     expect(mapSupabaseError(undefined)).toBe('Sign-in failed. Please try again.');
+diff --git a/mobile/app/(auth)/confirm.tsx b/mobile/app/(auth)/confirm.tsx
+index 110d783ef7e1e7ede7c97ce68a90b54f77064756..552c9340110e6af92e586aac7c56b9bb9f43fccf 100644
+--- a/mobile/app/(auth)/confirm.tsx
++++ b/mobile/app/(auth)/confirm.tsx
+@@ -8,9 +8,9 @@
+ // `maxbld://auth/confirm` maps to `/auth/confirm` — unreachable by any file
+ // inside the stripped `(auth)` group; a Linking listener bridges the gap).
+ //
+-// On success: `exchangeCodeForSession` establishes the session,
+-// `onAuthStateChange` fires, and AuthGate's existing 5-branch routing takes
+-// over unchanged — this screen never navigates on success.
++// On success: `exchangeCodeForSession` establishes the session and
++// `onAuthStateChange` fires; since task-476 (dated note below) AuthGate waits
++// here and the screen draws Email confirmed, whose Continue navigates.
+ // On failure, TWO distinct error states ([verify-pass fold]):
+ //   - 'invalid'      — expired/invalid/consumed link → generic copy + back to sign-in
+ //   - 'same-device'  — PKCE code verifier missing/mismatched (link opened on a
+@@ -20,15 +20,24 @@
+ // Small Pages v8 (create-account.html state 5): the Log in lockup in the same place, the title (Link expired, or Almost there for the same-device
+ // case) and its lead, and Back to log in as the mock's text button. Link expired takes the mock's words (Ask for a new link.); its Send a new link
+ // button is task-476's (departure D9). While the code is exchanged the frame shows the lockup and Confirming your email…
++// Dated 2026-12-01 (task-476, MF-105, PLAN-476-v1 commit 4, folds 13 and 15; RR-0661 Q1, MORNING-DECISIONS.md:3376 "All recommendations are approved
++// for these"): on success the screen no longer keeps the spinner: it draws Email confirmed (create-account.html state 4: the ok-mark, "Email
++// confirmed", "Your account is ready.", Continue). AuthGate waits on this screen for a signed-in person (Spec 99 §5.3 dated note 2026-12-01), and
++// Continue (success haptic) replaces to the Lookup, the one named exception to AuthGate owning (auth) to (app) (Spec 99 §5.1). Link expired gains the
++// primary Send a new link (a light haptic), which opens Log in showing Confirm your email first (sign-in?state=unconfirmed), where the typed address
++// gets the new link. The same-device case is unchanged.
+ import { View, Text, Pressable, ActivityIndicator, ScrollView } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import { useEffect, useRef, useState } from 'react';
+ import { useRouter, useLocalSearchParams } from 'expo-router';
++import { Check } from 'lucide-react-native';
+ import { exchangeConfirmationCode, type ConfirmFailureReason } from '@/lib/confirmEmail';
+ import { openMaxbldPage } from '@/lib/maxbldHelp';
+-import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE } from '@/constants/authPage';
++import { lightImpact, successNotification } from '@/lib/haptics';
++import { MAXBLD_LOOKUP_ROUTE } from '@/lib/appShell';
++import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
+ 
+-type ConfirmStatus = 'exchanging' | ConfirmFailureReason;
++type ConfirmStatus = 'exchanging' | 'confirmed' | ConfirmFailureReason;
+ 
+ export default function ConfirmScreen() {
+   const router = useRouter();
+@@ -49,8 +58,8 @@ export default function ConfirmScreen() {
+       return;
+     }
+     void exchangeConfirmationCode(code).then((result) => {
+-      if (!result.ok) setStatus(result.reason);
+-      // ok: session established — AuthGate routes away; keep the spinner.
++      // task-476: ok draws Email confirmed (AuthGate waits on this screen; Continue moves on).
++      setStatus(result.ok ? 'confirmed' : result.reason);
+     });
+   }, [params.code]);
+ 
+@@ -78,6 +87,57 @@ export default function ConfirmScreen() {
+     );
+   }
+ 
++  const footer = (
++    <View className={AUTH_PAGE.foot}>
++      <View className={AUTH_PAGE.footLinks}>
++        {AUTH_COPY.footer.map((f) => (
++          <Pressable
++            key={f.page}
++            onPress={() => { void openMaxbldPage(f.page); }}
++            className={AUTH_PAGE.footLink}
++            accessibilityRole="link"
++            accessibilityLabel={f.label}
++            testID={`auth-footer-${f.page}`}
++          >
++            <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
++          </Pressable>
++        ))}
++      </View>
++      <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
++    </View>
++  );
++
++  if (status === 'confirmed') {
++    return (
++      <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
++        <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE} testID="confirm-confirmed">
++          {lockup}
++          <View className={AUTH_PAGE.okMark} testID="confirm-ok-mark">
++            <Check size={24} color={AUTH_HEX.ok} strokeWidth={2.5} />
++          </View>
++          <View className={AUTH_PAGE.head}>
++            <Text className={AUTH_PAGE.title} accessibilityRole="header">Email confirmed</Text>
++            <Text className={AUTH_PAGE.lead}>Your account is ready.</Text>
++          </View>
++          <Pressable
++            onPress={() => {
++              successNotification();
++              router.replace(MAXBLD_LOOKUP_ROUTE);
++            }}
++            style={{ boxShadow: AUTH_SHADOW.primary }}
++            className={AUTH_PAGE.primary}
++            accessibilityRole="button"
++            accessibilityLabel="Continue"
++            testID="confirm-continue"
++          >
++            <Text className={AUTH_PAGE.primaryText}>Continue</Text>
++          </Pressable>
++          {footer}
++        </ScrollView>
++      </SafeAreaView>
++    );
++  }
++
+   const isSameDevice = status === 'same-device';
+   return (
+     <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
+@@ -92,6 +152,21 @@ export default function ConfirmScreen() {
+           </Text>
+         </View>
+         <View className={AUTH_PAGE.buttons}>
++          {!isSameDevice && (
++            <Pressable
++              onPress={() => {
++                lightImpact();
++                router.replace('/(auth)/sign-in?state=unconfirmed');
++              }}
++              style={{ boxShadow: AUTH_SHADOW.primary }}
++              className={AUTH_PAGE.primary}
++              accessibilityRole="button"
++              accessibilityLabel="Send a new link"
++              testID="confirm-send-new-link"
++            >
++              <Text className={AUTH_PAGE.primaryText}>Send a new link</Text>
++            </Pressable>
++          )}
+           <Pressable
+             onPress={() => router.replace('/(auth)/sign-in')}
+             className={AUTH_PAGE.textButton}
+@@ -102,23 +177,7 @@ export default function ConfirmScreen() {
+             <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Back to log in</Text>
+           </Pressable>
+         </View>
+-        <View className={AUTH_PAGE.foot}>
+-          <View className={AUTH_PAGE.footLinks}>
+-            {AUTH_COPY.footer.map((f) => (
+-              <Pressable
+-                key={f.page}
+-                onPress={() => { void openMaxbldPage(f.page); }}
+-                className={AUTH_PAGE.footLink}
+-                accessibilityRole="link"
+-                accessibilityLabel={f.label}
+-                testID={`auth-footer-${f.page}`}
+-              >
+-                <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
+-              </Pressable>
+-            ))}
+-          </View>
+-          <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
+-        </View>
++        {footer}
+       </ScrollView>
+     </SafeAreaView>
+   );
+diff --git a/mobile/app/(auth)/sign-in.tsx b/mobile/app/(auth)/sign-in.tsx
+index 50e2eab9bbc9b9d4d1ca71d4f19d69019e9be8a8..00b00c0991e98011affd2a742a510d0782f909d3 100644
+--- a/mobile/app/(auth)/sign-in.tsx
++++ b/mobile/app/(auth)/sign-in.tsx
+@@ -13,6 +13,13 @@
+ // Handlers, test ids and call order are unchanged. Departures: plan section 9B (D1 font, D3 Apple, D4 underline offset, D5 points, D6 focus border).
+ // Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): the Apple and Google handlers, the account-linking state, the sheet ref and the in-flight
+ // guard moved unchanged to src/hooks/useProviderSignIn.ts, which Create account uses too; this page passes its own busy flags and error line in.
++// Dated 2026-12-01 (task-476, MF-105, PLAN-476-v1 commit 4, folds 14 and 15; RR-0661 Q1, Q3 and Q8, MORNING-DECISIONS.md:3376 "All recommendations
++// are approved for these"; RR-0664, :3400 "1. Go"): Log in state 4 of login.html. The email_not_confirmed answer (only the right password reads it,
++// the probe) or the route param state=unconfirmed (Send a new link on Confirm) shows the banner above the boxes (lucide AlertTriangle, "Confirm your
++// email first." and an inline Resend link) in place of the red line; the two never sit together. Resend sends to the typed address only (an empty
++// box takes focus and nothing is sent), reads Sending…, gives a light haptic, then is held RESEND_WAIT_S seconds (the one shared setting,
++// auth.email_resend_wait_sec) with the spam line under the banner, label unchanged and no digits; a failed send shows its line and starts no hold.
++// The SMS code wait reads the same setting (Q8).
+ import {
+   View,
+   Text,
+@@ -25,8 +32,8 @@ import {
+   ScrollView,
+ } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+-import { useState, useRef, useEffect, useCallback } from 'react';
+-import { useRouter } from 'expo-router';
++import { useState, useRef, useEffect, useCallback, type ComponentRef } from 'react';
++import { useRouter, useLocalSearchParams } from 'expo-router';
+ import * as Haptics from 'expo-haptics';
+ import * as AppleAuthentication from 'expo-apple-authentication';
+ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+@@ -35,6 +42,9 @@ import { track } from '@/lib/analytics';
+ import { useProviderSignIn } from '@/hooks/useProviderSignIn';
+ import { PHONE_AUTH_ENABLED } from '@/lib/featureFlags';
+ import { openMaxbldPage, openResetPassword } from '@/lib/maxbldHelp';
++import { RESEND_WAIT_S, resendSignupConfirmation } from '@/lib/confirmEmail';
++import { lightImpact } from '@/lib/haptics';
++import { AlertTriangle } from 'lucide-react-native';
+ import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
+ import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+ import { PhoneInputField } from '@/components/auth/PhoneInputField';
+@@ -45,9 +55,22 @@ type AuthMode = 'idle' | 'phone-input' | 'phone-otp'; // task-271 M9: 'email' re
+ 
+ export default function SignInScreen() {
+   const router = useRouter();
++  const params = useLocalSearchParams<{ state?: string }>();
+   const [mode, setMode] = useState<AuthMode>('idle');
+   const [errorMessage, setErrorMessage] = useState<string>('');
+ 
++  // task-476: the Confirm your email first banner (from the answer or the route param) and its Resend (sending, held after a send, sent, failed).
++  const [unconfirmed, setUnconfirmed] = useState(params.state === 'unconfirmed');
++  const [resendBusy, setResendBusy] = useState(false);
++  const [resendHeld, setResendHeld] = useState(false);
++  const [resendSent, setResendSent] = useState(false);
++  const [resendFailed, setResendFailed] = useState('');
++  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
++  const emailInputRef = useRef<ComponentRef<typeof TextInput>>(null); // the instance type of the installed react-native (TextInputInstance on 0.88)
++  useEffect(() => () => {
++    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
++  }, []);
++
+   // Per-method loading flags so the right button shows a spinner without
+   // disabling the whole stack (Apple and Google: useProviderSignIn).
+   const [emailLoading, setEmailLoading] = useState(false);
+@@ -97,6 +120,7 @@ export default function SignInScreen() {
+   // the four sign-in flows.
+   const resetTransientState = useCallback(() => {
+     setErrorMessage('');
++    setUnconfirmed(false);
+     setFieldsBad(false);
+     setOtpError(false);
+   }, []);
+@@ -121,6 +145,7 @@ export default function SignInScreen() {
+     try {
+       setEmailLoading(true);
+       setErrorMessage('');
++      setUnconfirmed(false);
+       setFieldsBad(false);
+       setLinkingNewMethod('email');
+       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+@@ -130,6 +155,12 @@ export default function SignInScreen() {
+       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+     } catch (err) {
+       track('auth_method_failed', { method: 'email', code: (err as { code?: string }).code ?? 'unknown' });
++      if ((err as { code?: string }).code === 'email_not_confirmed') {
++        // task-476: the right password of an unconfirmed account: the banner, not the red line; the boxes and the password stay.
++        setUnconfirmed(true);
++        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
++        return;
++      }
+       // task-479 (login.html:301-302, mock note A23): both boxes red, the password clears, the email stays.
+       setPassword('');
+       setFieldsBad(true);
+@@ -139,6 +170,32 @@ export default function SignInScreen() {
+     }
+   }, [email, password, handleAuthError, linkPendingIdentity, isAuthenticating, setLinkingNewMethod]);
+ 
++  // task-476: the banner's Resend (R1 to R6): the typed address only; held RESEND_WAIT_S after a good send; a failed send starts no hold.
++  const handleResend = useCallback(async () => {
++    const address = email.trim();
++    if (address === '') {
++      emailInputRef.current?.focus();
++      return;
++    }
++    if (resendBusy || resendHeld) return;
++    lightImpact();
++    setResendBusy(true);
++    setResendFailed('');
++    try {
++      const result = await resendSignupConfirmation(address);
++      if (result.ok) {
++        setResendSent(true);
++        setResendHeld(true);
++        if (holdTimer.current !== null) clearTimeout(holdTimer.current);
++        holdTimer.current = setTimeout(() => setResendHeld(false), RESEND_WAIT_S * 1000);
++      } else {
++        setResendFailed(result.message);
++      }
++    } finally {
++      setResendBusy(false);
++    }
++  }, [email, resendBusy, resendHeld]);
++
+   const handleSendCode = useCallback(async () => {
+     if (isAuthenticating) return;
+     if (!phoneNumber || phoneNumber.length < 12) {
+@@ -158,7 +215,7 @@ export default function SignInScreen() {
+       if (error) throw error;
+       pendingPhoneRef.current = phoneNumber;
+       setMode('phone-otp');
+-      setResendCooldown(30);
++      setResendCooldown(RESEND_WAIT_S);
+     } catch (err) {
+       track('auth_method_failed', { method: 'phone', code: (err as { code?: string }).code ?? 'unknown' });
+       await handleAuthError(err, 'phone');
+@@ -216,6 +273,9 @@ export default function SignInScreen() {
+     setMode('idle');
+   }, [resetTransientState, closeLinkingSheet]);
+ 
++  const showBanner = unconfirmed && errorMessage.length === 0;
++  const resendOff = resendBusy || resendHeld;
++
+   const boxClass = (field: 'email' | 'password') =>
+     fieldsBad ? AUTH_PAGE.boxBad : focused === field ? AUTH_PAGE.boxFocus : AUTH_PAGE.box;
+ 
+@@ -238,10 +298,39 @@ export default function SignInScreen() {
+         {/* task-271 M9 (RR-0524 choice B): the boxes first; task-479: the form of login.html:265-270 */}
+         {mode === 'idle' && (
+           <View className={AUTH_PAGE.form}>
++            {showBanner && (
++              // task-476 (login.html state 4, :222 .banner): the triangle, the sentence and Resend inline; it replaces the red line.
++              <View className={AUTH_PAGE.banner} accessibilityRole="alert" testID="sign-in-unconfirmed">
++                <View className={AUTH_PAGE.bannerIcon} testID="sign-in-unconfirmed-icon">
++                  <AlertTriangle size={20} color={AUTH_HEX.warn} />
++                </View>
++                <View className={AUTH_PAGE.bannerBody}>
++                  <Text className={AUTH_PAGE.bannerText}>Confirm your email first.</Text>
++                  <Pressable
++                    onPress={() => { void handleResend(); }}
++                    disabled={resendOff}
++                    className={resendOff ? AUTH_PAGE.linkHeld : AUTH_PAGE.link}
++                    accessibilityRole="button"
++                    accessibilityLabel="Resend link"
++                    accessibilityState={{ disabled: resendOff, busy: resendBusy }}
++                    testID="sign-in-resend"
++                  >
++                    <Text className={AUTH_PAGE.linkText} style={{ textDecorationColor: AUTH_HEX.underline }}>{resendBusy ? 'Sending…' : 'Resend link'}</Text>
++                  </Pressable>
++                </View>
++              </View>
++            )}
++            {showBanner && resendSent && resendFailed.length === 0 && (
++              <Text className={AUTH_PAGE.hint} testID="sign-in-resend-spam">Not there? Check your spam folder.</Text>
++            )}
++            {showBanner && resendFailed.length > 0 && (
++              <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="sign-in-resend-failed">{resendFailed}</Text>
++            )}
+             <View className={AUTH_PAGE.field}>
+               <Text className={AUTH_PAGE.label} nativeID="sign-in-email-label">Email</Text>
+               <View className={boxClass('email')} testID="email-box">
+                 <TextInput
++                  ref={emailInputRef}
+                   className={AUTH_PAGE.input}
+                   placeholder="you@example.com"
+                   placeholderTextColor={AUTH_HEX.placeholder}
+diff --git a/mobile/app/(auth)/sign-up.tsx b/mobile/app/(auth)/sign-up.tsx
+index a36c027abe337b9c16cc26a45c0a04d6ac425dc6..44329ef5702affd9cacf150ec5e799e5d42ead2a 100644
+--- a/mobile/app/(auth)/sign-up.tsx
++++ b/mobile/app/(auth)/sign-up.tsx
+@@ -21,7 +21,8 @@ import * as AppleAuthentication from 'expo-apple-authentication';
+ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+ import { supabase } from '@/lib/supabase';
+ import { mapSupabaseError } from '@/lib/supabaseErrors';
+-import { resendSignupConfirmation } from '@/lib/confirmEmail';
++import { EMAIL_CONFIRM_REDIRECT, RESEND_WAIT_S, resendSignupConfirmation } from '@/lib/confirmEmail';
++import { lightImpact } from '@/lib/haptics';
+ import { PHONE_AUTH_ENABLED, resolveSignUpMethod, type SignUpMethod } from '@/lib/featureFlags';
+ import { track } from '@/lib/analytics';
+ import { PhoneInputField } from '@/components/auth/PhoneInputField';
+@@ -40,7 +41,12 @@ type PhoneStage = 'input' | 'otp' | 'backup-email';
+ // before this ships; zero installed users means no in-flight link under the
+ // old scheme). The deep-link catch is app/(auth)/confirm.tsx via the root
+ // layout's EmailConfirmLinkCatcher (P2-F3.4 resolution — see confirmEmail.ts).
+-const EMAIL_CONFIRM_REDIRECT = 'maxbld://auth/confirm';
++// task-476 (fold 9): EMAIL_CONFIRM_REDIRECT is the one constant exported by confirmEmail.ts, shared with the resend (it was defined here).
++// task-476 (MF-105, PLAN-476-v1 commit 4, R2 to R4 and fold 15; RR-0661 Q3 and Q8, MORNING-DECISIONS.md:3376 "All recommendations are approved for
++// these"; dated 2026-12-01): Check your email keeps the mock words; Resend link is held RESEND_WAIT_S seconds (the one shared setting) after every
++// send, the sign-up send included, label unchanged and no digits; it reads Sending… and gives a light haptic; a good send adds no second spam line
++// (the Not there? line is drawn under the buttons); a failed send shows its line in the error colour and starts no hold. The SMS code wait reads the
++// same setting.
+ 
+ export default function SignUpScreen() {
+   const router = useRouter();
+@@ -69,6 +75,17 @@ export default function SignUpScreen() {
+   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+   const [resendLoading, setResendLoading] = useState(false);
+   const [resendMessage, setResendMessage] = useState('');
++  const [resendHeld, setResendHeld] = useState(false);
++  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
++  useEffect(() => () => {
++    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
++  }, []);
++  /** task-476: after every send Resend is held RESEND_WAIT_S seconds. */
++  const holdResend = useCallback(() => {
++    setResendHeld(true);
++    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
++    holdTimer.current = setTimeout(() => setResendHeld(false), RESEND_WAIT_S * 1000);
++  }, []);
+ 
+   // Phone state
+   const [phoneStage, setPhoneStage] = useState<PhoneStage>('input');
+@@ -172,6 +189,7 @@ export default function SignUpScreen() {
+         // tapped on this device. Render the explicit "check your email"
+         // state (UX reviewer HIGH: never strand the user on a dead form).
+         setAwaitingConfirmation(true);
++        holdResend();
+       }
+       // If a session DID arrive (confirmations toggled off in some env),
+       // the auth listener fires and AuthGate routes to onboarding.
+@@ -181,22 +199,25 @@ export default function SignUpScreen() {
+     } finally {
+       setEmailLoading(false);
+     }
+-  }, [email, password, requireTerms, fullName, isAuthenticating, handleAuthError]);
++  }, [email, password, requireTerms, fullName, isAuthenticating, handleAuthError, holdResend]);
+ 
+   const handleResendConfirmation = useCallback(async () => {
+     // [verify-pass fold] Resend affordance: mail-provider security scanners
+     // can prefetch/consume the one-time PKCE code before the real tap —
+     // resend mints a fresh link. Logic lives in confirmEmail.ts (unit-tested).
+-    if (resendLoading) return;
++    if (resendLoading || resendHeld) return;
++    lightImpact();
+     setResendLoading(true);
+     setResendMessage('');
+     const result = await resendSignupConfirmation(email);
+-    setResendMessage(result.message);
+-    if (!result.ok) {
++    if (result.ok) {
++      holdResend();
++    } else {
++      setResendMessage(result.message);
+       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+     }
+     setResendLoading(false);
+-  }, [email, resendLoading]);
++  }, [email, resendLoading, resendHeld, holdResend]);
+ 
+   const handleSendCode = useCallback(async () => {
+     if (!phoneNumber || phoneNumber.length < 12) {
+@@ -214,7 +235,7 @@ export default function SignUpScreen() {
+       if (error) throw error;
+       pendingPhoneRef.current = phoneNumber;
+       setPhoneStage('otp');
+-      setResendCooldown(30);
++      setResendCooldown(RESEND_WAIT_S);
+     } catch (err) {
+       track('auth_method_failed', { method: 'phone', code: (err as { code?: string }).code ?? 'unknown' });
+       await handleAuthError(err);
+@@ -338,18 +359,18 @@ export default function SignUpScreen() {
+                 onPress={() => {
+                   void handleResendConfirmation();
+                 }}
+-                disabled={resendLoading}
+-                style={{ opacity: resendLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.secondary }}
++                disabled={resendLoading || resendHeld}
++                style={{ opacity: resendLoading ? 0.85 : resendHeld ? 0.6 : 1, boxShadow: AUTH_SHADOW.secondary }}
+                 className={AUTH_PAGE.secondary}
+                 accessibilityRole="button"
+                 accessibilityLabel="Resend link"
+-                accessibilityState={{ busy: resendLoading }}
++                accessibilityState={{ busy: resendLoading, disabled: resendLoading || resendHeld }}
+                 testID="signup-resend"
+               >
+                 <Text className={AUTH_PAGE.secondaryText}>{resendLoading ? 'Sending…' : 'Resend link'}</Text>
+               </Pressable>
+               {resendMessage.length > 0 && (
+-                <Text className={AUTH_PAGE.hint} testID="signup-resend-message">{resendMessage}</Text>
++                <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="signup-resend-message">{resendMessage}</Text>
+               )}
+               <Pressable
+                 onPress={() => router.replace('/(auth)/sign-in')}
+diff --git a/mobile/src/constants/authPage.ts b/mobile/src/constants/authPage.ts
+index 1a774168b6d2e64bf2ca9d8247384341ae974a48..ba89706782204fc62d247bf2f797ee06325bef6b 100644
+--- a/mobile/src/constants/authPage.ts
++++ b/mobile/src/constants/authPage.ts
+@@ -30,6 +30,10 @@ export const AUTH_HEX = {
+   tick: '#ffffff',
+   /** The account-linking sheet's mark (--amber-t). */
+   mark: '#9a4a07',
++  /** task-476: the banner's warning triangle (report-no, the twin of the web banner's report-no ink). */
++  warn: '#b3261e',
++  /** task-476: the ok-mark's tick (report-ok, the twin of the web ok-mark's text-report-ok). */
++  ok: '#1a7340',
+ } as const;
+ 
+ /** The mock's shadow lists (React Native 0.88 boxShadow takes the whole CSS list). */
+@@ -101,6 +105,16 @@ export const AUTH_PAGE = {
+   termsMarkOn: 'h-[22px] w-[22px] items-center justify-center rounded-[2px] border border-report-ink bg-report-ink',
+   termsText: 'flex-1 text-[14px] leading-[20px] text-report-muted',
+   termsLink: 'font-semibold text-report-ink underline',
++  /** task-476 (MF-105; login.html state 4 .banner :222; fold 19: the mock fill #fbeceb is report-no-fill, its border report-no-ring): the Confirm your
++   *  email first banner above the boxes, the triangle first, 12/16 inside, 14/20 ink; the sentence and its inline Resend link wrap together. */
++  banner: 'flex-row items-start gap-[12px] rounded-[12px] border border-report-no-ring bg-report-no-fill px-[16px] py-[12px]',
++  bannerIcon: 'pt-[12px]',
++  bannerBody: 'flex-1 flex-row flex-wrap items-center gap-x-[4px]',
++  bannerText: 'text-[14px] leading-[20px] text-report-ink',
++  /** The Resend link after a send (.btn:disabled tone on a link): the label is unchanged, no digits. */
++  linkHeld: 'min-h-[44px] justify-center opacity-60',
++  /** task-476 (create-account.html state 4 :225 .ok; fold 19: the mock fill #e3f0e7 is report-ok-fill): the 48 round ok-mark with the tick. */
++  okMark: 'h-[48px] w-[48px] items-center justify-center rounded-full bg-report-ok-fill',
+   /** .btns (:138). */
+   buttons: 'gap-[12px]',
+   /** .or (:170-171). */
+diff --git a/mobile/src/constants/contracts.ts b/mobile/src/constants/contracts.ts
+index 1cab5a349184cc6eec51dc4fe49b3fd8dcbec68d..df766acf7cadb326e7122478210b735b61f3b8cf 100644
+--- a/mobile/src/constants/contracts.ts
++++ b/mobile/src/constants/contracts.ts
+@@ -40,4 +40,8 @@ export const CONTRACTS = {
+     lead_views_days: 90,
+     grace_purge_days: 180,
+   },
++  // task-476 (MF-105; RR-0661 Q8): the seconds Resend is held after each send, web and phone.
++  auth: {
++    email_resend_wait_sec: 30,
++  },
+ } as const;
+

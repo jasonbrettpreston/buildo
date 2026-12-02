@@ -7,11 +7,13 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-02T14:45:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
   - plan:LINK.MF-71
   - unverified
+  - dead
 milestone: m-3
 dependencies:
   - TASK-217
@@ -69,3 +71,9 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card joins task-487; the neighbour card rows fold into it there. Labelled dead; no longer its own work.
+<!-- SECTION:NOTES:END -->

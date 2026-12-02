@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-02T00:58:44.589Z file_sha256=a01b9b31f34eb264374bb62079e15b3522bd1ca156f25ef865dab3102377c8ee prompt_sha256=5119e03bc631b861053edf94fb462207693d3c1f5a4fb61f2bb3dc0e854f0ad3
+🔍 Lens review of docs/reports/reviews/task-481/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description (RR-0575) "Added by RR-0575: find and fix the cause of the ten-second spinner before the checks begin (walk finding L1, 17 Derwyn; his question Why is that is still owed an answer)." — plan §4 A1 "A1: L1, measure only, the route half" and "the worker, on its own card (RR-0668 Q1)" — the card clause asks find AND fix; the plan measures only and puts the fix on another card, and the ruling it leans on is quoted as bare "Q1. approved" with no question text, so the split is not shown authorized by anything pasted — add the fix to this card's Phase B, or paste the RR-0668 question that authorizes the off-card move, before plan-lock.
+
+DEFER severity=MED — pasted Implementation Notes item (3) "Stale comment at mobile/src/components/surfaces/ReportBinding.tsx:423 (the dates line no longer waits on delay_ms)." — NONE — no step in A0a through A5 and no line of the Phase B outline touches this carried item, and ReportBinding.tsx is not on the Files line — add it to A5 with the Files-line widening through the backlog CLI, or record a dated note saying why it waits.
+
+DEFER severity=MED — RR-0518 "Loading animation stops on the cover with the live button, builds all options as a fixed set, button timing kept" and card item 5 "View report appears only when the checks are done and the report is loaded" — plan §8 "RB checkedProps and reportScreenState" and "the four loading props goldens" — neither phase names the signal set for the View report appearance or a lock that keeps the button timing; the clause is carried only by a goldens line — name the stable signals (checks done, report loaded) and the button-timing lock in the Phase B plan text.
+
+DEFER severity=LOW — RR-0584/RR-0585 "this card covers phone and web: the loading animation is also built for the web loading page." — plan §8 "The web loading mode in SS, with the timing imported from buildAnimation.ts." — the web half is one outline line with no test named in this plan (its tests sit in the unseen v2 scratch file), so the clause cannot be shown met from what is pasted — name the web test id in the Phase B outline.
+
+REJECT — Spec 99 §3 "Adding a field to the mobile app requires adding a row here." — accused: A4 `playsStory` adds a mobile field requiring a matrix row — it is a pure predicate over an existing lot form and the existing semi answer, no store field is added.
+
+MET — RR-0666 "the loop check accepts a pre-registration commit that also holds the card task file, and nothing else" — plan §4 A0a — "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-109-1.json and the task file. Nothing else."
+
+MET — RR-0579 "the by-law card inside the animation keeps its regulation ids and titles as the approved demo draws them" — plan §4 A3 — "the 14 roll pairs and 4 settle pairs (id, title) from DEMO:318-322, as data" with K1 pinned to bylaws-provisions.json.
+
+MET — RR-0580 "it starts moving up slowly and keeps going until the number arrives like a roller on a pinball machine and it may need to rool back down" — plan §4 A2 — "with a target, it lands exactly at the turn's last piece, and rolls down if it has passed the target."
+
+MET — RR-0532 "W4 B" "W3 I'm confused here - the only one that looks good is the one in the animation - you either use real numbers in that one or none at all." — plan §2 and §8 — T_FOLD 34,600, T_READY 35,850, T_OPEN = STORY_MS 38,770 and "the 38.77 s run", with RR-0669 A (not yet evaluated, counter never lands) as the answer for an option with no number.
+
+MET — Spec 99 §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing useEffect requires either matching an existing pattern in §3-§5 or amending this spec." — plan §4 A2 "pure functions of t, with no DOM and no React" and A4 "It is pure" — no store, no MMKV blob, no bridge, no routing effect is added.
+
+MET — Spec 99 §3.4c note "The native MMKV is loaded on first use, not at import, because the report route and the lookup hook module are imported by many test files with no native MMKV." — plan §4 A4 — "playsStory(lotForm, remembered)" takes the remembered answer as a parameter, so lotForm.ts imports no MMKV.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 1
+Rules met: none
+
+---
+⏱  127107ms (127.1s)
+📊 Tokens — total: 55315, input: 32629, output: 22686, reasoning: 21566

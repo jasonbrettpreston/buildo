@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.417Z file_sha256=d4ec1e21440b96e29f433dd224f350e547d6db5c9e34d49e3307a81e86113adb prompt_sha256=c4b1cfdb1f1ad33b3fe5b89b7df83d854b5442cb2ee54cce39fbede982e4ac1b
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/analysis/report-schema.mjs:164 "if (src.resolver === 'migration_column' && src.table && !(inputs.table_columns?.[src.table] ?? []).includes(ref))" — a migration_column source that names table "parcels" explicitly would be validated against table_columns, which loadInputs builds with the filter "s.table !== 'parcels'", so that entry is absent and every member fails RS-1 — in the evaluate branch, treat src.table === 'parcels' by falling back to pcols, or drop the '!== "parcels"' exclusion in table_columns.
+
+DEFER severity=LOW — mobile/src/hooks/useTrackedLots.ts: "if (!tracked) return list.isError && list.data === undefined ? { state: { favourite: null, busy: false, failed: null, unloaded: true }, onHeart } : null;" — the unloaded state is returned only when the lot is not tracked, so a tracked lot whose list read failed with nothing cached renders an ordinary unselected heart ("unloaded: false") even though its favourite is unknown — also return the unloaded state when list.isError && list.data === undefined regardless of tracked, so an unknown favourite never reads as "no favourite".
+
+NIT severity=NIT — scripts/surfaces/_schema/report-page.json: "why": "MB-107: the laneway suite increment is not built (RR-0654)" — the owner id is written MB-107 while the sibling o5 why uses MF-107 and the queue defines MF-107, so this names a task that does not exist — change it to the correct owner id (MF-107 or the actual laneway owner).
+
+REJECT — mobile/src/hooks/useTrackedLots.ts: ".refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' });" — replacing the old mutual-null refine "(l.optionId === null) === (l.maxBuild === null)" looks like the invariant was dropped — it is preserved: the first refine forbids optionId null with maxBuild set, and this second refine rejects optionId set with maxBuild null unless optionId === favourite, so the only new allowance is the intended favourite-with-no-size row.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- (none blocking)
+
+---
+⏱  112009ms (112.0s)
+📊 Tokens — total: 57416, input: 37702, output: 19714, reasoning: 19178

@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "ba239ee23c33e396"
+    "inputs_sha256_16": "c82a9823b60beb74"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -46,6 +46,36 @@
           "source": "parcels:parcel_id",
           "render": "rendered",
           "note": "S-001 whitelist"
+        },
+        {
+          "path": "parcel.address.address_number",
+          "name": "address_number",
+          "label": "Street number",
+          "type": "text",
+          "status": "live",
+          "source": "parcels:address_number",
+          "render": "rendered",
+          "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
+        },
+        {
+          "path": "parcel.address.linear_name_full",
+          "name": "linear_name_full",
+          "label": "Street name",
+          "type": "text",
+          "status": "live",
+          "source": "parcels:linear_name_full",
+          "render": "rendered",
+          "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
+        },
+        {
+          "path": "parcel.bylaw_results.resolved_at",
+          "name": "resolved_at",
+          "label": "Data as of",
+          "type": "text",
+          "status": "live",
+          "source": "bylaw_resolution_lots:resolved_at",
+          "render": "rendered",
+          "note": "MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value"
         }
       ]
     },
@@ -147,6 +177,38 @@
           "source": "parcels:is_corner_lot",
           "render": "rendered",
           "note": "K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5"
+        },
+        {
+          "path": "parcel.lot.frontage_m",
+          "name": "frontage_m",
+          "label": "Frontage",
+          "type": "number",
+          "unit": "m",
+          "status": "live",
+          "source": "parcels:frontage_m",
+          "render": "rendered",
+          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
+        },
+        {
+          "path": "parcel.lot.depth_m",
+          "name": "depth_m",
+          "label": "Depth",
+          "type": "number",
+          "unit": "m",
+          "status": "live",
+          "source": "parcels:depth_m",
+          "render": "rendered",
+          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
+        },
+        {
+          "path": "parcel.lot.zone_label",
+          "name": "zone_label",
+          "label": "Zone",
+          "type": "text",
+          "status": "live",
+          "source": "parcels:zoning_zn_string",
+          "render": "rendered",
+          "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
         }
       ]
     },
@@ -2118,7 +2180,9 @@
       "basis": "Lot facts measured read-only (REVIEW §5.3 A, parcels.id 5059565). Only paths with a source in the closed binding set are shown (D-3 b, MF-10 D-6+ a): no card, headline or renovation values until their catalogue rows land.",
       "values": {
         "parcel.areas.lot_size_sqm": 329,
-        "parcel.areas.max_buildable_gfa_sqm": 197.5
+        "parcel.areas.max_buildable_gfa_sqm": 197.5,
+        "parcel.lot.zone_label": "RM (f18.0; a665; u4)",
+        "parcel.lot.frontage_m": 9.48
       },
       "cards": [],
       "renovations": [],

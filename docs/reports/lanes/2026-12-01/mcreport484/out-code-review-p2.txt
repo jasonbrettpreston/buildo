@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T14:54:55.415Z file_sha256=3ca2858298c5ceb3642fe2195a196c48227845cfccd6b26b5461304ce547b0dc prompt_sha256=216939e99b93ffccb78316448b8c010de567c6e630015fd7910d1f694ec18591
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport484/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+REJECT — docs/specs/01-pipeline/55_source_parcels.md:113 "src/lib/report-projection/read-stored.ts (table parcels: 9 columns)" — the count rising 7 to 9 (delta 2) looks inconsistent with the widening described as four columns (frontage_m, depth_m, address_number, linear_name_full) — it is correct because the line sits inside `<!-- /generated:target-files -->` and the note states `npm run target-files` rewrote it from the actual SELECT, so 9 is authoritative and the prose is a conceptual summary, not a strict add count.
+REJECT — docs/specs/00-architecture/00_system_map.md:97 "src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-footer-date.logic.test.ts" — the two new explicit paths look redundant beside the earlier `src/tests/surfaces/*.test.ts` glob in the same row — it is correct because every row in this table lists named lock files alongside the glob as the house pattern, and both new names end in `.test.ts` in the same directory, matching that pattern.
+
+VERDICT: PASS on code correctness
+
+No BUG/HIGH findings: the material under review is documentation only (generated system-map row, generated target-files count, and one prose dated note), with no executable code, types, error handling, or dead code to judge; the two changes that could look inconsistent are output of the repo's own generators and are correct-by-construction per the pasted notes.
+
+---
+⏱  46103ms (46.1s)
+📊 Tokens — total: 23550, input: 15870, output: 7680, reasoning: 7338
