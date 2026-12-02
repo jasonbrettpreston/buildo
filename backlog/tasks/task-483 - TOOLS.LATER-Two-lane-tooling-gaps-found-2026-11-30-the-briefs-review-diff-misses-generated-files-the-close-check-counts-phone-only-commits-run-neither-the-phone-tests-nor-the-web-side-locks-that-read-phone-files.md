@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T19:41:00Z'
+updated_date: '2026-12-01T20:08:00Z'
 labels:
   - McFixV2
 dependencies: []
@@ -42,3 +43,9 @@ Files: scripts/analysis/backlog-brief.mjs, .husky/pre-commit
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01 operator ruling RR-0672 (verbatim: "1 yes as long as these dont circumvent the interntion of the rules") and RR-0671 ("Move it to right after task 488"): this card runs right after task-488 and gains eight measured improvements (measurement: ~/Buildo-scratch/lanes-20261201/PROCESS-MEASUREMENT-20261201.md). (1) a station pass carries over when only records files changed since the passed commit [needs a ruling when planned]; (2) every later review round, plan and output, is given the earlier rejected findings with the grounder's evidence (scripts/lib/review-template.js CONTEXT_SECTIONS; scripts/analysis/backlog-brief.mjs Prior reviews); (3) a later round reviews only what changed since the last round [needs a ruling when planned]; (4) a plan-time preflight: from the Files line, print the generated files that will move and what the gates will require (trailers, preregs, panel, loop and ledger records, commit order, which ids a message may name); (5) a resolver for the card-file conflict on board merges and one owner per card file after launch; (6) the grounder file checked for citation format and a leading severity word when written, and a dry-run mode on check-lane-close; the card's own file out of the review binding; (7) the scheduled board commit (scripts/board/board-commit.zsh) pauses during a fold; (8) BOARD-STATUS built from the working board. Condition from the operator: the plan states, for each item, which rule's intention it keeps and how; none may circumvent a rule. Also carried from 2026-12-01: the plan's Files list kept in two places; the decision-record requirement; whether the citation gate may accept a commit naming a row it adds itself (an operator question).
+<!-- SECTION:NOTES:END -->

@@ -23,7 +23,7 @@ type Pre = {
   increment: string;
   group?: string;
 };
-type PreregCommit = { sha: string; files: string[] };
+type PreregCommit = { sha: string; files: string[]; message?: string };
 type HistoryInput = { preregCommits: PreregCommit[]; roundCommit: { sha: string } | null; isStrictAncestor: (a: string, b: string) => boolean; preregFile: string };
 type History = { preregCommits: PreregCommit[]; roundCommit: { sha: string } | null; isStrictAncestor: (a: string, b: string) => boolean; preregFile: string };
 
@@ -200,13 +200,125 @@ describe('checkPreregHistory: committed alone and before the round (M-321)', () 
   });
 });
 
+// RR-0666 (backlog/decisions/decision-341; task-488): the prereg's first commit may also hold the ONE backlog/tasks file named by that
+// commit's own Task: trailer, and nothing else. "Own" means only that: the trailer names it (loop-task-file.mjs header).
+describe('checkPreregHistory: the first commit may also hold the trailer-named task file, nothing else (RR-0666)', () => {
+  const PREREG = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MB-68-1.json';
+  const TASK = 'backlog/tasks/task-9 - card.md';
+  const MSG = 'prereg\n\nTask: task-9';
+  const heir = (sha: string, files: string[], message?: string): PreregCommit => ({ sha, files, ...(message === undefined ? {} : { message }) });
+  const hist = (first: PreregCommit, more: PreregCommit[] = []): HistoryInput => ({
+    preregCommits: [first, ...more],
+    roundCommit: { sha: 'r1' },
+    isStrictAncestor: (a: string, b: string) => a === 'a1' && b === 'r1',
+    preregFile: PREREG,
+  });
+  const NOT_ALONE = ['prereg_commit_not_alone'];
+  it('T1: prereg plus the trailer-named task file is green', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], MSG)))).toEqual([]);
+  });
+  it('T2: the git order (backlog/ before scripts/) is green too', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [TASK, PREREG], MSG)))).toEqual([]);
+  });
+  it('T3: the plain task-N.md name form is green', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/tasks/task-9.md'], MSG)))).toEqual([]);
+  });
+  it('T4: another task file than the trailer names is refused', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/tasks/task-8 - x.md'], MSG)))).toEqual(NOT_ALONE);
+  });
+  it('T5: the prefix trap (task-90 for a task-9 trailer) is refused', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/tasks/task-90 - x.md'], MSG)))).toEqual(NOT_ALONE);
+  });
+  it('T6: the task file plus any third path is refused', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK, 'src/x.ts'], MSG)))).toEqual(NOT_ALONE);
+  });
+  it('T7: the task file plus a second task file is refused', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK, 'backlog/tasks/task-8 - x.md'], MSG)))).toEqual(NOT_ALONE);
+  });
+  it('T8: no message, or a message with no trailer, is refused', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK])))).toEqual(NOT_ALONE);
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], 'prereg only')))).toEqual(NOT_ALONE);
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], 'prereg\n\nsee Task: task-9 later')))).toEqual(NOT_ALONE);
+  });
+  it('T9: a draft trailer with its backlog/drafts file is refused (the ruling says task file)', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/drafts/draft-9 - d.md'], 'prereg\n\nTask: draft-9')))).toEqual(NOT_ALONE);
+  });
+  it('T10: the task file without the prereg is refused', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [TASK], MSG)))).toEqual(NOT_ALONE);
+    expect(M.checkPreregHistory(hist(heir('a1', [TASK, TASK], MSG)))).toEqual(NOT_ALONE);
+  });
+  it('T11: an own-task first commit with a later prereg commit is only the edit (M-321)', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [TASK, PREREG], MSG), [heir('a2', [PREREG], 'edit')]))).toEqual(['prereg_edited_after_first_commit']);
+  });
+  it('T12: a prereg alone is still green, with or without a message', () => {
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG])))).toEqual([]);
+    expect(M.checkPreregHistory(hist(heir('a1', [PREREG], 'prereg')))).toEqual([]);
+  });
+});
+
+type TaskFileModule = {
+  trailerTaskId: (text: unknown) => string | null;
+  isTaskFileOf: (id: unknown, f: unknown) => boolean;
+  soleOrWithOwnTaskFile: (files: unknown, sole: unknown, message: unknown) => boolean;
+};
+const TF_REL = 'scripts/analysis/mcbylaws-loop/loop-task-file.mjs';
+const TF = (await import(path.join(ROOT, TF_REL)).catch(() => null)) as unknown as TaskFileModule | null;
+const tf = (): TaskFileModule => {
+  expect(TF, `${TF_REL} loads`).not.toBeNull();
+  return TF as TaskFileModule;
+};
+
+describe('loop-task-file.mjs: the trailer parse and the task-file test (RR-0666)', () => {
+  it('trailerTaskId reads the hook form, lowercased; anything else is null', () => {
+    expect(tf().trailerTaskId('x\n\nTask: TASK-9')).toBe('task-9');
+    expect(tf().trailerTaskId('x\n\nTask: draft-3')).toBe('draft-3');
+    expect(tf().trailerTaskId('x\n\nno trailer')).toBeNull();
+    expect(tf().trailerTaskId('Task: task-9 and more')).toBeNull();
+    expect(tf().trailerTaskId(undefined)).toBeNull();
+    expect(tf().trailerTaskId(42)).toBeNull();
+  });
+  it('isTaskFileOf: task, draft and the prefix trap', () => {
+    expect(tf().isTaskFileOf('task-9', 'backlog/tasks/task-9 - card.md')).toBe(true);
+    expect(tf().isTaskFileOf('task-9', 'backlog/tasks/task-9.md')).toBe(true);
+    expect(tf().isTaskFileOf('draft-9', 'backlog/drafts/draft-9 - d.md')).toBe(true);
+    expect(tf().isTaskFileOf('task-9', 'backlog/tasks/task-90 - x.md')).toBe(false);
+    expect(tf().isTaskFileOf('task-9', 'backlog/drafts/task-9 - x.md')).toBe(false);
+    expect(tf().isTaskFileOf(null, 'backlog/tasks/task-9.md')).toBe(false);
+  });
+  it('soleOrWithOwnTaskFile never throws on bad input and answers strict', () => {
+    expect(tf().soleOrWithOwnTaskFile(null, 'p', 'Task: task-9')).toBe(false);
+    expect(tf().soleOrWithOwnTaskFile(['p', 7], 'p', 'Task: task-9')).toBe(false);
+    expect(tf().soleOrWithOwnTaskFile(['p'], 'p', undefined)).toBe(true);
+    expect(tf().soleOrWithOwnTaskFile(['p', 'backlog/tasks/task-9.md'], 'p', 'Task: task-9')).toBe(true);
+  });
+  // Round 1 fold F2: the hooks are NOT edited; the module holds its own copy, and this pins the three copies equal.
+  it('parity: the module and both hooks hold the same trailer regex and the same task-file test', () => {
+    const REGEX = String.raw`/^Task:\s*((?:task|draft)-\d+)\s*$/im`;
+    const D = '$' + '{dir}';
+    const I = '$' + '{id}';
+    const TEST = `f.toLowerCase().startsWith(\`${D}${I} -\`) || f.toLowerCase() === \`${D}${I}.md\``;
+    const DIR = "const dir = id.startsWith('task') ? 'backlog/tasks/' : 'backlog/drafts/';";
+    for (const rel of ['scripts/hooks/check-backlog-task.mjs', 'scripts/hooks/check-task-files.mjs', TF_REL]) {
+      const text = fs.existsSync(path.join(ROOT, rel)) ? fs.readFileSync(path.join(ROOT, rel), 'utf8') : '';
+      expect(text, `${rel}: trailer regex`).toContain(REGEX);
+      expect(text, `${rel}: task-file test`).toContain(TEST);
+      expect(text, `${rel}: task or draft dir`).toContain(DIR);
+    }
+  });
+});
+
 // The history reader on four throw-away repositories. Every git call runs with the GIT_* variables removed: inside a hook git exports
 // GIT_DIR / GIT_INDEX_FILE, and a git -C <tmp> call would then commit into the CALLING repository (src/tests/bylaw-use-scope-prereg.infra.test.ts).
 const cleanEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) as NodeJS.ProcessEnv;
 const gitQ = (dir: string, args: string[]): string => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', env: cleanEnv() }).trim();
 const gitRaw = (dir: string, args: string[]): string => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', env: cleanEnv() });
 
-type Twin = 'honest' | 'no_round' | 'same_commit' | 'not_alone' | 'edited_after';
+type Twin = 'honest' | 'no_round' | 'same_commit' | 'not_alone' | 'edited_after' | 'own_task' | 'own_task_nonascii' | 'other_task';
+// RR-0666 twins: the prereg committed with a task file under a Task: task-9 trailer (own, own with a non-ASCII name, another card's)
+const OWN_TASK_REL = 'backlog/tasks/task-9 - card.md';
+const OWN_TASK_NONASCII_REL = 'backlog/tasks/task-9 - card\u00b7A.md';
+const OTHER_TASK_REL = 'backlog/tasks/task-8 - x.md';
+const TASK_MSG = 'prereg\n\nTask: task-9';
 const PREREG_REL = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MB-68-1.json';
 const RECORD_REL = 'docs/reports/loop-records/1/round-01.json';
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'playout-prereg-'));
@@ -242,6 +354,9 @@ function twinRepo(mutate: Twin): string {
     seed(); prereg(); commit([PREREG_REL], 'prereg');
   } else if (mutate === 'same_commit') {
     seed(); prereg(); record(); commit([PREREG_REL, RECORD_REL], 'prereg and round together');
+  } else if (mutate === 'own_task' || mutate === 'own_task_nonascii' || mutate === 'other_task') {
+    const task = mutate === 'own_task' ? OWN_TASK_REL : mutate === 'own_task_nonascii' ? OWN_TASK_NONASCII_REL : OTHER_TASK_REL;
+    seed(); write(task, 'card'); prereg(); commit([PREREG_REL, task], TASK_MSG); record(); commit([RECORD_REL], 'round');
   } else if (mutate === 'not_alone') {
     seed(); write('unrelated.txt', 'x'); prereg(); commit([PREREG_REL, 'unrelated.txt'], 'prereg plus code'); record(); commit([RECORD_REL], 'round');
   } else {
@@ -292,6 +407,19 @@ describe('gitPreregHistory: the real repository argument, then the four twins', 
   });
   it('twin: a prereg edited after its first commit is refused', () => {
     expect(M.checkPreregHistory(M.gitPreregHistory(twinRepo('edited_after'), PREREG_REL, RECORD_REL) as History)).toEqual(['prereg_edited_after_first_commit']);
+  });
+  it('twin (RR-0666): a prereg committed with its own trailer-named task file is green, and the first commit carries its message', () => {
+    const h = M.gitPreregHistory(twinRepo('own_task'), PREREG_REL, RECORD_REL) as History;
+    expect(h.preregCommits[0]?.message).toContain('Task: task-9');
+    expect(M.checkPreregHistory(h)).toEqual([]);
+  });
+  it('twin (RR-0666): a non-ASCII own task file name is read unquoted and is green', () => {
+    const h = M.gitPreregHistory(twinRepo('own_task_nonascii'), PREREG_REL, RECORD_REL) as History;
+    expect(h.preregCommits[0]?.files).toContain(OWN_TASK_NONASCII_REL);
+    expect(M.checkPreregHistory(h)).toEqual([]);
+  });
+  it('twin (RR-0666): a prereg committed with another card task file is not alone', () => {
+    expect(M.checkPreregHistory(M.gitPreregHistory(twinRepo('other_task'), PREREG_REL, RECORD_REL) as History)).toEqual(['prereg_commit_not_alone']);
   });
   it('no git written outside the temp dirs: every twin commits to itself', () => {
     for (const d of twins) expect(fs.realpathSync(gitQ(d, ['rev-parse', '--absolute-git-dir']))).toBe(path.join(fs.realpathSync(d), '.git'));

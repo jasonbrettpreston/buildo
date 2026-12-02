@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-01T20:09:47.315Z file_sha256=0be83594fd00c6bb862e5666d8ba6f089c6d8971135af47170751502d3ff198e prompt_sha256=0922d9d31d46d9826b21496225f1d37888d16c186fbf80ff2c6fbdec0d7ac3e3
+🔍 Lens review of docs/reports/reviews/task-488/context-r1.md (model: deepseek-reasoner)
+
+Surfaces touched: admin, internal commit gate and loop-authority check. No money, authentication, entitlements or PII.
+
+DEFER severity=MED — plan THE CHANGE, "- `files` has exactly 2 strings, one is `sole`, `trailerTaskId(message)` starts with `task-`, and the other file passes `isTaskFileOf(id, other)`." — the id is taken from the commit message the committer writes, so nothing establishes "the card's own": a lane prereg commit can carry `backlog/tasks/task-8 - other card.md` simply by declaring `Task: task-8`, and any other card's record rides into the frozen first commit unseen by every other check — gate the id to the card the prereg belongs to, or resolve it from the prereg path rather than the message.
+BUG severity=MED — plan THE CHANGE, "`soleOrWithOwnTaskFile(files, sole, message)` returns true when:" with "exactly 2 strings" — the test looks at paths only, not at status, so the second path may be an already committed task file whose content is *changed* in the prereg first commit; the "alone" invariant is then defeated by content, not by file count, and no later arm compares that blob — require the second path to be added in this commit (diff-filter=A) and refuse a modification.
+DEFER severity=LOW — plan FACTS FOUND 1, "`trailerTaskId(text)` holds the hook's :25 regex, moved here (not copied)." — that regex is `/^Task:\s*(...)$/im`, so any line of the body matches, including quoted text such as this plan's own note ("N from the commit's Task: trailer"); a prereg commit whose message quotes the pattern, plus a matching second file, is accepted as the loosened case by accident — anchor the trailer to the last paragraph (git interpret-trailers) or to `/^Task:/` without the body-line match.
+REJECT — plan THE CHANGE, "It never throws: non-arrays and non-strings return false." — looks like a fail-open on malformed git output — it returns false, so the strict `prereg_commit_not_alone` fires, this is fail-closed.
+REJECT — plan THE CHANGE, "Draft trailers stay refused, because the ruling says \"task file\"." — looks like a smuggling path via `backlog/drafts/` — `trailerTaskId` still matches `draft-n` but the caller requires `startsWith('task-')`, so the draft branch is dead in the loop and the hook keeps its own behaviour.
+
+VERDICT: FAIL on exploitability
+Surfaces touched: admin
+
+---
+⏱  46453ms (46.5s)
+📊 Tokens — total: 25140, input: 20726, output: 4414, reasoning: 3837
