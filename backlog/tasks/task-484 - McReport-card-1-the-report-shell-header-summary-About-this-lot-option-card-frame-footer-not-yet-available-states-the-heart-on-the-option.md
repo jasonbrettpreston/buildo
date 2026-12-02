@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T00:21:00Z'
+updated_date: '2026-12-02T00:39:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -670,3 +670,11 @@ Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676
 
 2026-12-01 session 12 round 1 fix commit (grounder Cedar-Rule-H9, FIX-LIST items 1-4): footer date in the report's D Mon YYYY form through formatDateDmyFixed, passed in by project.ts (format.ts imports nothing; two locks), Spec 135 FE-64 dated note, Spec 136 regenerated; favouritePick gives null for an Option 3 favourite with no usable count, size or shown state (falls back to the largest); the heart.unloaded line on the first option section only; pictures length assertion (green at red time: the lock was not vacuous); four test retitles; the position-kind dated sentence; the re-measure header sentence; the MF-106 Status line. No golden moved.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 7 fixed, 0 task, 0 ruling, 5 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 407af8040); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcreport484/grounder-r1/TRIAGE.md
+
+out-code-review-p4#1 MED fixed 37a98fa
+<!-- SECTION:FINAL_SUMMARY:END -->
