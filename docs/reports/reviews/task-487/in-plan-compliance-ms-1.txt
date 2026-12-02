@@ -1,0 +1,233 @@
+LIST ms-1 sha256:51574672fa8f15b0d4e0eba8d12d986753bd95c0f779323a7eca90edcd0d8660 material sha256:ab1808c3509ca18eb66b71ef62a96ac440e2a28743151a0a43e7a7889f8992a9 part 1 of 1
+RULE LIST ms-1 (backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md, sections Project objectives; Increment objectives), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## Project objectives
+- Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+- The database exists to service the designed report, details and search page (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:635) "the database is created to service the existing report and details as clairfied in the McFrontend. This includes the search page"
+- A task that serves neither a designed element nor a supporting function is most likely not relevant (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:635) "If the ultimate numbers are not servicing this... or a supporting function the task most likely is not relevant or feeds old code"
+- Five principles, keep it simple, no scope creep (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:3) "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep"
+- One plan only (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "we need one plan - we can only execute one plan"
+
+## Increment objectives
+- Increment 1 adds the detached house core numbers only; cases are the 25 golden cases (origin:.cursor/MCBYLAWS-QUEUE.md:87) "Detached house, core numbers only"
+- Increment 2 adds the clause-required refinements only (origin:.cursor/MCBYLAWS-QUEUE.md:88) "Detached house, clause-required refinements only"
+- What the customer sees: Option 1 pitched roof and Option 2 flat roof (~/Buildo-scratch/lanes-20261117/req-elements/elements-by-inc.json:3) "Detached house (Option 1 pitched roof, Option 2 flat roof)"
+- The shared slice pieces are built once with this first slice (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:11) "the route (MB-44 W), the headline table (MB-38), the text registry, the cost capture, the CoA mechanism, the check"
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: the build-bigger CoA answer and Did the neighbours build bigger, per option (Spec 126 items 9, 12, 13; operator 2026-11-11), with real project cards. A query takes one lot and one option and returns the decided CoA applications within that option's reach; the counts come from the same rows as the cards. Ruled: decided applications only (RR-0655 item 1); the variance asked and allowed line is shown when a notice variance is stored and left off when not (RR-0655 item 2); the floor-area line is shown only when a City permit is linked (RR-0657); the reaches 400, 400, 750 and 1,000 m are a starting point, not final (RR-0654); a one-lot pilot goes ahead before MB-94 e (RR-0654); Option 7 gets the same approach, scoped to applications that expand the envelope (RR-0656 item 3). The reach settings are a DB job (operator's typed GO). Joins: task-188, task-189, task-124, task-218, task-219 (the card rows fold into 219), task-263.
+
+Approach ruled by the operator (RR-0653, RR-0656, verbatim: "Build the shell of the report and then move along option to option to make it operational"; "I like this approach - take on the shell and then we move through by option"). One larger card (RR-0544); the existing tasks named below JOIN this card and their text that contradicts later rulings is corrected as they join. The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why (RR-0646: "the report should be a schema and match to the existing database fields"). A value with no stored field shows not yet available, never a sample number. The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 at ~/Buildo-scratch/lanes-20261201/BL-REPORTFILL/B-filled.html, FILL-REPORT.md). Draft card list and field tables (read-only drafter, not re-checked): ~/Buildo-scratch/lanes-20261201/REPORT-CARDS/CARD-LIST-draft1.md; research: RESEARCH-engine-fields.md and RESEARCH-neighbours-coa.md in the same folder. Rulings file: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md.
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/lib/report-projection/neighbours.ts, src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts, migrations/338_nearby_coa_reach_settings.sql, scripts/seeds/logic_variables.json, scripts/generate-logic-variable-groups.mjs, src/features/admin-controls/generated/logic-variable-groups.json, src/features/admin-controls/generated/logic-variable-effect.json, docs/reference/logic-variables-registry.md, src/tests/migration-338-nearby-coa-reach.infra.test.ts, src/tests/db/nearby-coa-reach-settings.db.test.ts, src/tests/logic-var-admin-declarations.logic.test.ts, src/tests/logic-vars-registry.infra.test.ts, src/tests/control-panel.logic.test.ts
+
+
+## Acceptance criteria
+- #1 For one lot and one option the page shows decided applications within the reach, and the summary counts equal the cards
+- #2 A line with no stored source is left off, never estimated
+
+
+## Implementation Plan
+READ FIRST (2026-12-01 night): this is plan v3, the same decisions and build as v2, cut so the plan review fits the tool's size bound (the size setting was not raised). Phase A is planned in full and is what this lane builds now. Phase B is an outline: it gets its own plan text and its own plan review round on this card before any Phase B commit. The full v2 text stays at ~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v2.md. Id MF-110 is claimed for this card; lane name mcreport487.
+One change to commit A0: the notes on the OTHER cards (tasks 218, 219, 124, 188, 189, 263, 142) and the archiving of draft-12 are board records, so the ORCHESTRATOR makes them on the board through the backlog CLI before launch, not the lane; the lane's A0 is only its own card's note. So no other card's file is on the Files line, which holds plain repo paths only:
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/lib/report-projection/neighbours.ts, src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts, migrations/338_nearby_coa_reach_settings.sql, scripts/seeds/logic_variables.json, scripts/generate-logic-variable-groups.mjs, src/features/admin-controls/generated/logic-variable-groups.json, src/features/admin-controls/generated/logic-variable-effect.json, docs/reference/logic-variables-registry.md, src/tests/migration-338-nearby-coa-reach.infra.test.ts, src/tests/db/nearby-coa-reach-settings.db.test.ts, src/tests/logic-var-admin-declarations.logic.test.ts, src/tests/logic-vars-registry.infra.test.ts, src/tests/control-panel.logic.test.ts
+The lane runs no database. Migration 338 is written, not applied; Job 1 is rehearsed by the orchestrator on the test stack and run on dev only on the operator's own typed GO. Lane practices (RR-0679): only the lane writes this card's file after launch; the orchestrator starts the grounder when the review inputs are committed; commit at a boundary, write NEXT.md early, run the station after each large commit.
+
+#### PLAN-487-v3
+
+PLAN: task-487, McReport card 4: the CoA answer and the neighbours' project cards, per option. Queue id MF-110 (claimed: ~/Buildo-scratch/ids/MF-110/owner).
+
+v3 is v2 cut to fit the plan review. Same decisions, same build. Phase A is planned in full. Phase B is an outline. The full v2 text (82,495 characters) stays at ~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v2.md as the starting draft for the Phase B plan.
+
+Planned read-only in /Users/brettpreston_macmini/Buildo-wt-board. Board and origin: 738e5145c. Lane tips: task-484 wf2/mcreport484 2d479ff88; task-486 wf2/mcreport486 a3521ff67; task-476 wf2/mcauth476 4d0614d30; task-481's Files lines are on its card at the board (lines 24, 49). I wrote nothing and ran nothing. Every file:line below was re-read at 738e5145c.
+
+Short names: MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md; QB = .cursor/MCBYLAWS-QUEUE.md; S126 = docs/specs/02-web-admin/126_maxbld_surface_standard.md; S135 = docs/specs/02-web-admin/135_mcfrontend_decisions_register.md; PP = mcbylaws/protected-paths.json; NYA = the ruled pending text "Not yet available".
+
+Settled overlaps (as v2): draft-12 is the duplicate of this card's migration, so it joins as migration 338 and is archived in A0; task-188 and task-189 do not join (v1 Q9 default, approved by RR-0667 "DEFAULTS APPROVED") and keep the build-bigger field, which shows NYA.
+
+#### 1. Phase A in short
+
+Phase A builds the reach settings and the pure neighbour selection: one settings migration (338, seven logic_variables rows), the same rows in the seed, the admin group list, and one pure module that classes, counts and picks neighbour CoA rows from given input. It adds no SQL in src, no table, step, route or component, and no frontend path. It touches no file held by tasks 484, 486, 476 or 481. It runs under the existing QB row MB-94 part (d), "The reach settings migration (operator DB job) and the server count (EI-D5)" (QB:698; row :688, status :689). The lane runs no database.
+
+Why only this much: any SQL text in src regenerates scripts/steps/_schema/src-sql-ledger.json (src-sql-ledger.mjs --check at .husky/pre-commit:23), which task-484 holds. So the reads, the formatting, the source and every report file wait for Phase B.
+
+#### 2. Rulings Phase A rests on (verbatim)
+
+- RR-0667 (MD:3417-3418): "ASK 1 approved.  ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy ASK 3 Approved. DEFAULTS APPROVED". ASK 3 is the seven settings (~/Buildo-scratch/lanes-20261201/mcreport487/OPERATOR-ANSWERS.md: "Q2 settings: \"ASK 3 Approved.\""). "DEFAULTS APPROVED" covers v1 Q3 to Q10, including Q9. The rest of the line is about task-481.
+- RR-0666 (MD:3413-3414): "Approved - 9 sessions is absurd to close a task approved 1. Which check gives way. Recommendation (UNVERIFIED): the loop check accepts a pre-registration commit that also holds the card's own task file, and nothing else." Built by task-488: soleOrWithOwnTaskFile (scripts/analysis/mcbylaws-loop/loop-task-file.mjs:28).
+- RR-0655 (MD:3347-3348): "1 decided only 2. Add it? if we have it".
+- RR-0657 (MD:3355-3356): "yes leave off - Floor area on a neighbour's card when no City permit is linked ...".
+- RR-0656 (MD:3351-3352): "3. yes - here were are referring to expanding the envelope for the renovation scenario - still need the same COA approach as the other options ... the most pertenient is expanding the envelope." Hence Option 7's own reach key.
+- RR-0654 (MD:3343-3344): "COa decisions - 1 yes 2. No 3. yes 4. Not necessarily, we need to investigate more - but it a good starting point to get it working 5. yes". Mapping items 4 and 5 to the reach and the pilot is the orchestrator's reading (MD:3345), not his words.
+- RR-0646 (MD:3299-3300): "the report should be a schema and match to the existing database fields. I'm unclear when you talk about compute happening elsewhere to do a calculation.  I want a match with the existing database tables".
+- RR-0652 (MD:3335-3336): "COA - No stored link for this scenario - what is the plan to capture these fields - scenario specific cases. ..."
+- RR-0653 (MD:3339-3340): "Build the shell of the report and then move along option to option to make it operational."
+- RR-0634 (MD:3242-3243): "After these changes to the reprot  - and we confirm the exact renovation scenario - that increment is complete - then we can build and leave any chages until the after its built".
+- Operator 2026-11-10 (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:655-661): "1. 5 2. let's not do the link yet - also how should they be presented mini cards?" and "... With five projects this may take up too much space swieable sideways will work better." So the newest 5 (nearby_coa_cards_max 5), no cost.
+
+Phase B rulings, by id only: RR-0664, RR-0668, RR-0672, RR-0681, RR-0632 (reading only), RR-0679 (lane practice).
+
+#### 3. Rules and facts Phase A relies on (board 738e5145c)
+
+Design rules:
+- S126 item 12 (:1189-1196): `nearby_coa_reach_m_detached` 400, `_secondary_suite` 400, `_rear_suite` 750, `_houseplex` 1000, `nearby_coa_since_date` NULL (all years), group "MaxBLD Report", "seeded by one settings migration (an operator DB job)". "The reach, and any date window, is always printed. \"Decided\" is keyed on the classified decision text only (approved: `approv|conditional|condition|modified`; refused: `refus`), never on `decision_date`. Counts are server counts (FE-05)."
+- S126 item 9 (:1184): summary and cards "use the same per-scenario set"; the secondary-suite house is found by the `scope_tags` pattern, "moved out of the detached set".
+- S126 §0b item 1 (:72): "No McFrontend work starts without its row in `.cursor/MCFRONTEND-QUEUE.md`". Phase A does no McFrontend work; its row is QB MB-94 (d).
+- Spec 137 Rule 9 (docs/specs/00-architecture/137_mcqueue.md:122): "The DB writer is ONE lane, runs on an operator go, and holds the DB lock. Every DB job is rehearsed on the local test stack first".
+- migrations/336_maxbld_plan_display_prices.sql:9-10: "Idempotent: ON CONFLICT (variable_key) DO NOTHING." and "WRITTEN, NOT APPLIED here: the orchestrator's DB job rehearses it on the test stack with the real hooks, then the operator's typed GO on dev."
+
+Gate facts:
+- PP "protected" (:35-45) holds scripts/seeds/logic_variables.json and scripts/analysis/bylaw-validation/coa-expected/**. PP "layer23" (:4-10) holds scripts/analysis/bylaw-validation/**. PP "frontend" (:20-31) holds no Phase A path.
+- A layer23 commit needs a McBylaws-Task trailer and a prereg, except "a sole-parsed-prereg commit with no cite" (scripts/analysis/mcbylaws/cite-arms.mjs:103-110, :186). The panel record is needed only for frontend paths (scripts/analysis/mcbylaws/panel.mjs:72-75); the sole prereg is exempt (panel.mjs:7, :103).
+- soleOrWithOwnTaskFile allows the prereg plus one other file: the backlog/tasks file of the `Task: task-N` trailer (loop-task-file.mjs:28-38). So A1 must carry `Task: task-487`.
+- S135 at the board: FE-05 :27, FE-06 :28, FE-18 :40, FE-31 :53, FE-34 :56, FE-41 :63, FE-42 :64 are RULED. FE-39 :61 is OWED: not in rules[] and named by no message (cite-arms.mjs:160-167, FAIL:C:not-ruled, FAIL:C:owed).
+- The policy check flags an ADDED non-test file under the component globs and any binding-sources change (scripts/analysis/policy-checks/chk3-nothing-new.mjs:3-7; docs/reports/policy/policy-config.json:3-8). Phase A does neither.
+- Rule-list rows (scripts/analysis/rule-lists.json): queue-records :161-162; step-pipeline :90-91; storage :136-137; ui-app :110-111; reference-docs :199-200; panel-records :205-206; tests :235-236. No Phase A path needs the red-evidence row that only lane mcreport486 holds.
+- Phase A paths against the Files lines (task-484 line 51 at 2d479ff88; task-486 lines 48, 516 at a3521ff67; task-476 lines 47, 399 at 4d0614d30; task-481 lines 24, 49 at the board): 0 hits, including task-124/142/188/189/218/219/263 and draft-12.
+
+Settings facts:
+- No nearby_coa_reach key exists (grep of src, scripts, migrations, mobile: 0 hits).
+- Seed kinds are closed: 1092 number, 1 string, 4 list (scripts/seeds/logic_variables.json); the one string has an enum (:9702-9705). Free-text settings live only in src/lib/admin/text-settings.json, group "MaxBLD Stripe" (:3; src/lib/admin/control-panel.ts:183). So a NULL date has no clean home: Open question 1.
+- .husky/pre-commit:28-29 runs generate-logic-variable-groups.mjs --check and generate-logic-vars-docs.mjs --check. The "MaxBLD Report" keys are data at scripts/generate-logic-variable-groups.mjs:1299-1304. src/tests/control-panel.logic.test.ts:238-241 lists them.
+- Variable-effect (#53; scripts/analysis/gates/variable-effect.mjs:4-18): every seed key must be read by live code or badged; "A read is a whole-word occurrence of the key" in non-test source. Badge file: src/features/admin-controls/generated/logic-variable-effect.json.
+- settings_sha hashes the catalogue's own settings only (src/lib/report-projection/settings-sha.ts:5-16): no stored record goes stale.
+- Precedents: REPORT_CHECK_KEYS and readReportCheckPace (src/lib/parcels/report-check-pace.ts:13, :24) return `{ bad: string[] }` on a missing or out-of-bounds key; pinnedSetting (src/lib/report-projection/pinned-settings.ts:9).
+- The DB-job form: ~/Buildo-scratch/dbjobs/_gen/j336.zsh (JOB and GO_WANT :2, NEED_APPLIED :6, DBTESTS :32) with restore336.sql; job folder ~/Buildo-scratch/dbjobs/MF86-336 (rehearse.zsh, REHEARSAL.pass, RUN.md). DB test form: src/tests/db/text-settings.db.test.ts.
+- task-142 (WAITS) is "7.2 Rehearse J3: MB-94(d) reach settings". draft-12 (Draft) is "7.2a Write the MB-94(d) reach settings migration". task-218 (:19) and task-219 (:18) list DRAFT-12 as a dependency.
+- The card's Joins sentence today: "Joins: task-188, task-189, task-124, task-218, task-219 (the card rows fold into 219), task-263."
+
+Data facts the module's inputs mirror:
+- coa_applications (src/lib/db/generated/schema.ts:1213): linked_permit_num :1226, scope_tags :1239, structure_type :1242, zoning_dominant_parcel_id :1269, rear_suite_type :1323.
+- rear_suite_type is copied lot eligibility, not the application's subject: "'laneway'|'garden'|NULL (mutually exclusive by abuts_laneway)" (migrations/191_parcels_accessory_columns.sql:22; to coa by migrations/192_permits_coa_accessory_columns.sql:35). So the rear-suite family filters on structure_type.
+- Classifier values (scripts/lib/coa-scope-classifier.js): project_type :20 (Addition), tag secondary-suite :156, Laneway / Rear Yard Suite :250, 3+ Unit - Detached :276, 2 Unit - Detached :277, SFD - Detached :286.
+- coa_notice_variances (schema.ts:2849): target_status :2864, parse_status :2870, retired_at :2877; "retired_at IS NULL" for readers (migrations/252_coa_notice_variances.sql:17). permits.residential_sqm is "new-build total / addition delta" (migrations/198_permits_occupancy_columns.sql:24).
+
+Ids (~/Buildo-scratch/ids): mig-337 is the highest claim and migrations/337 the last file, so 338; round-228 is the highest numeric round, so 229. Both are claimed by mkdir at use.
+
+#### 4. The families (passed to the module as data)
+
+Every family also needs: decided (RR-0655 item 1), distance within reach, not the subject lot's own rows, and the since window when set.
+
+| Option | Family and filter | Reach key (default) |
+|---|---|---|
+| o1, o2 Detached | detached: structure_type SFD - Detached, not tagged secondary-suite | nearby_coa_reach_m_detached (400) |
+| o3 Houseplex | houseplex: structure_type 2 Unit - Detached or 3+ Unit - Detached | nearby_coa_reach_m_houseplex (1000) |
+| o4 Secondary suite | secondary_suite: scope_tags holds secondary-suite | nearby_coa_reach_m_secondary_suite (400) |
+| o5 Garden Suite + Detached | rear_suite: structure_type Laneway / Rear Yard Suite | nearby_coa_reach_m_rear_suite (750) |
+| o7 Renovation (Expand Envelope) | renovation_expand: project_type Addition (v1 Q5) | nearby_coa_reach_m_renovation_expand (400) |
+| o6, o8 | none: NYA (v1 Q6) | none |
+
+#### 5. Commits (Phase A)
+
+Every commit carries `Task: task-487`. No Phase A commit touches a frontend path, so none carries McFrontend-Task or needs the panel record. Messages cite only RULED ids in the prereg's rules[]; A1 cites none. Every code commit shows its new or changed tests red on its parent, then green through the real hooks; the red output is kept in the lane folder. The station runs after A3. One full suite runs on the tip before "ready".
+
+A0, records (backlog CLI only; queue-records row).
+- The card: this plan, the Phase A Files line, and a dated note correcting the Joins sentence: "Dated note 2026-12-0x (RR-0667, MD:3418, 'DEFAULTS APPROVED', which approves PLAN-487 Q9 'no, they stay their own engine card'): the Joins line now reads: task-218 and task-219 join (the card rows fold into 219); draft-12 joins (it is migration 338); task-124 joins for the neighbours words only. task-188, task-189 and task-263 do not join: 188 and 189 stay their own engine card (the build-bigger field shows Not yet available), and 263 (the CoA cost line) stays WAITS in m-13." Via `backlog task edit 487 --append-notes` (flag UNVERIFIED; read --help first).
+- Notes, prior text kept: task-218 (wording and the B15 redesign come into MF-110; the ruled copy replaces "Yes, N did"); task-219 (counts and cards come into MF-110; it cites S126 item 12, fixed reach, not "widen"); task-124 (the neighbours words register here; EI-D7 filled CoA copy stays with task-188); task-188 and task-189 (do not join; they own the build-bigger field); task-263 (does not join; the cost line shows NYA, RR-0656 item 2); task-142 (its J3 part is done by job MF110-338; its J4 part, absorbed task-144, stays open).
+- draft-12: archived through the CLI (`backlog draft archive 12`, UNVERIFIED) with the note "joined task-487: migration 338 is this draft's work"; DRAFT-12 leaves the dependencies of task-218 and task-219. Counts: tasks added 0, archived 1.
+
+A1, pre-registration (the prereg and the card's own task file only; RR-0666 / task-488; panel-records row).
+- New scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, round 229, in the form of prereg-MF-104-1.json (board) and prereg-MF-108-1.json (lane mcreport486).
+- The message cites no ids (cite-arms.mjs:103-110). Trailer `Task: task-487`.
+- rules[]: FE-05, FE-06, FE-18, FE-31, FE-34, FE-41, FE-42. FE-39 is left out (OWED).
+- rulings[]: RR-0634, RR-0646, RR-0652, RR-0653, RR-0654 (4, 5), RR-0655 (1, 2), RR-0656 (3), RR-0657, RR-0667 and the 2026-11-10 "1. 5" ruling, each with MD line and words (section 2).
+- expected moves (whole card): logic_variables +7 keys, the groups file and the registry doc; binding-sources +1 source (nine); decl +2 fields; presentation +N digit-free texts; the page table (o1 to o8 neighbours parts, o2's pointer replaced, flags nbr_cards_o1..o8, new option roles); core.ts response key `projects`; report goldens re-stamped; report-page goldens recaptured plus 2 states x 4 targets plus props; the landing fingerprint (and words, Open question 3); src-sql-ledger and consumer-registry.
+- expected unchanged: RECORD_SHAPE_SHA; every Layer 3 row, settings_sha and the catalogue sha; report-page.schema.json; bindings.json and SurfaceRenderer.tsx; the B2 digit list; Tracked Lots output.
+
+A2, the pure selection module (red first).
+- New src/lib/report-projection/neighbours.ts. No SQL, no formatting, no policy literals: every rule comes in as an argument.
+- It exports the seven key names as constants (the REPORT_CHECK_KEYS style).
+- `neighbourSettings(rows)`: bounds check. Reach 50 to 3,000 m; since_date 0 or a real YYYYMMDD date (Open question 1); cards_max 1 to 10. A bad or missing value returns `{ bad: [...] }` with the reason, never a throw.
+- `selectNeighbours({ rows, families, approved, refused, since, cardsMax, subjectId })`: classes each row (refused when it matches `refused`; else approved when it matches `approved`; else dropped); keeps one row per application_number (newest decision_date, then hearing_date); drops the subject lot's rows and rows before `since`; counts approved and refused over the same kept rows; picks the newest `cardsMax` as cards; keeps a variance row only when retired_at is null, target_status is mapped, parse_status is pair, the units are equal and the item was approved or approved with conditions (RR-0655 item 2); keeps a floor area only from a linked permit with residential_sqm above 0 (RR-0657).
+- Output is typed (numbers, ISO dates). Strings come in Phase B.
+- New tests: src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts.
+
+A3, the settings migration and the seed (protected-path edit, signed off by RR-0667 ASK 3).
+- New migrations/338_nearby_coa_reach_settings.sql in the 336 form: one `INSERT ... ON CONFLICT (variable_key) DO NOTHING` of nearby_coa_reach_m_detached 400, _secondary_suite 400, _rear_suite 750, _houseplex 1000, nearby_coa_reach_m_renovation_expand 400, nearby_coa_since_date 0 (all years; Open question 1 default), nearby_coa_cards_max 5. Descriptions byte-identical to the seed. Group "MaxBLD Report". Header: claim mig-338, SPEC LINK S126 item 12, "WRITTEN, NOT APPLIED here". DOWN is a comment only.
+- scripts/seeds/logic_variables.json: the same 7 rows, type number, bounds as in A2.
+- scripts/generate-logic-variable-groups.mjs: the 7 keys under "MaxBLD Report". Regenerated: src/features/admin-controls/generated/logic-variable-groups.json, docs/reference/logic-variables-registry.md, and logic-variable-effect.json only if it moves.
+- src/tests/control-panel.logic.test.ts: the 7 keys join its list.
+- New src/tests/migration-338-nearby-coa-reach.infra.test.ts (red first).
+- Written, not run by the lane: src/tests/db/nearby-coa-reach-settings.db.test.ts: the 7 rows exist with the seed values; a re-apply inserts 0.
+- Written outside the repo, not run: ~/Buildo-scratch/dbjobs/_gen/j338.zsh and restore338.sql in the j336 form. JOB=MF110-338, `GO_WANT="OPERATOR-GO MF110-338"`, PIN = the A3 commit, NEED_APPLIED "092 316" (plus 337 only if c1 shows it is needed, UNVERIFIED). Before: the 7 keys absent. After: the 7 keys present; rows equal the migration (md5 of each description); the ledger checksum equals the pin; seed and DB equal; row count is c1's plus 7; every other row unchanged. DBTESTS names the DB test. The undo refuses if any value differs from the migration's (an operator edit). The lane's only check is `zsh -n`.
+- Trailers: `Operator-Ruling: RR-0667 (MD:2026-12-01:3418, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418, "ASK 3 Approved.")` and `Task: task-487`. The protected seed edit also needs the operator's y at push.
+
+#### 6. Tests (Phase A; RED = red on the parent, then green; G = stays green)
+
+src/tests/report-neighbours.logic.test.ts (planted rows; A2):
+- (a) RED. Three decided detached rows in reach (two approved, one of them "Approved with conditions"; one refused) give approved 2, refused 1, 3 cards newest first; the cards' classes equal the counts (AC #1).
+- (b) RED. Seven rows give counts over all 7 and 5 cards from those 7.
+- (c) RED. An undecided row ("Deferred", null) is neither counted nor carded (RR-0655 item 1).
+- (d) RED. A variance row is left off when retired, unmapped, not a pair, mixed units, or refused. The floor area is left off with no linked permit. Neither is estimated (AC #2).
+- (e) RED. A missing setting, a reach outside 50 to 3,000, a since date that is not a real date, or no centroid each give `bad` naming the reason. No throw.
+- (f) RED. A secondary-suite row on an SFD - Detached lot goes to secondary_suite, not detached (S126 item 9).
+- (g) RED. The same application_number twice gives one card and one count.
+- (h) RED. The subject lot's own application is excluded.
+- (i) RED in A3, then G. The seven key names equal the seed keys (Cut notes).
+
+src/tests/property/report-neighbours.property.test.ts (A2, RED): approved + refused = the decided kept rows; cards are a subset of the rows; the card count is min(rows, cardsMax); newest first; no application_number twice.
+
+src/tests/migration-338-nearby-coa-reach.infra.test.ts (A3, RED): exactly one INSERT; keys and values equal the seed; descriptions byte-identical; no UPDATE; ON CONFLICT DO NOTHING. A planted value that differs from the seed goes red.
+
+Guards (A3): src/tests/logic-var-admin-declarations.logic.test.ts, src/tests/logic-vars-registry.infra.test.ts, the two generator --check runs and #53 (G); src/tests/control-panel.logic.test.ts (G, edited; the edit is shown red on the parent).
+
+src/tests/db/nearby-coa-reach-settings.db.test.ts: run only by the rehearsal driver; red before c2, green after c3.
+
+#### 7. Failure paths (Phase A)
+
+- Until Phase B and Job 1 are both done, every neighbours value stays NYA, as today. Nothing is estimated.
+- A bad or missing setting: `neighbourSettings` returns `bad` with key and reason; Phase B shows NYA with an admin lineage reason. Tested by (e).
+- If #53 refuses the key names in code before they are in the seed: swap A2 and A3. Seed keys cannot be unread at A3, because A2 lands first.
+- If the loop check refuses A1: stop and report; do not add files to A1.
+- If any Phase A path appears on a lane's Files line before launch: stop and ask the orchestrator.
+
+#### 8. Database jobs Phase A does NOT run
+
+- The lane never touches a database, not even a test container. It writes the DB test and the job constants and checks them by reading and `zsh -n`.
+- Job 1 = MF110-338 (apply migration 338). The orchestrator, the one DB lane, rehearses first on the test stack: pin the A3 commit; `_gen/build.zsh` for 338 makes ~/Buildo-scratch/dbjobs/MF110-338/blocks with BLOCKS.sha256; `JOB_TARGET=teststack zsh -f rehearse.zsh` runs c1, c2, c3 with the real hooks, the DB test on a throw-away container (red before c2, green after c3), then r-restore with the fingerprint equal to c1's; then REHEARSAL.pass and RUN.md.
+- The dev run needs the operator's own typed GO, while present, after REHEARSAL.pass, holding the DB lock:
+`cd ~/Buildo-scratch/dbjobs/MF110-338/blocks`
+`export JOB_TARGET=dev GO='OPERATOR-GO MF110-338'`
+`zsh -f c1.zsh && zsh -f c2.zsh && zsh -f c3.zsh && zsh -f c4.zsh`
+On a STOP, HELD/STOP names the next file: r-release before the first write, r-restore after c2 started.
+- The build is not held by the GO. Phase B is built on planted rows.
+
+#### 9. What the operator must do (Phase A)
+
+1. Answer Open question 1. The default is built meanwhile; Phase A is not held.
+2. Nothing else before launch: the seed sign-off is RR-0667 ASK 3.
+3. After the station, answer y at push for the protected seed edit.
+4. After the orchestrator's REHEARSAL.pass, while present, type the three lines in section 8.
+
+#### 10. Phase B (outline only)
+
+What it builds: the binding source `coa_neighbours` (the ninth) with its contract file and register row; decl fields and digit-free page texts; the read (REACH_SQL and one parameterised NEIGHBOURS_SQL, counted and capped by neighbours.ts; logError plus NYA on a throw); the projection, formatting and flags; the `projects` response key and validator in the drawing pattern; the cards drawn by the existing renderers as ordinary value and content parts (brief B15.n); neighbours parts on o1 to o8 (o2's pointer replaced; o6, o8 NYA; build-bigger NYA everywhere); queue row MF-110 with the MF-71 and MB-94 notes; the panel record; the S126 and FE-39 notes; goldens; the McTest row; the pilot read on lot 173273 under the operator's GO; the close.
+
+Phase B files: v2's "Phase B Files" line: the two queues, docs/reports/panels/MF-110.json, Specs 126, 135, 136 and their generated files, the policy ledger, two red-evidence files, binding-sources.json and a new coa-neighbours-contract.json, the report seed, decl, presentation, page table and reference schema files, report-schema.mjs, core.ts, read-stored.ts, neighbours.ts, project.ts, format.ts, report-page.ts, stored-page.ts, src-sql-ledger.json, consumer-registry.json, ReportPage.tsx, ReportBinding.tsx, mobile reportPage.ts, the capture script, the landing sample, the report and report-page goldens, factories.ts and the report tests.
+
+Depends on: task-484's fold (B0 to B2); task-486's report half folding (B3, B4; B2 waits if it is in flight the same day); the red-evidence rule-list row (task-486 f5dab2670, or Open question 4); FE-65 and FE-66 free at claim; Job 1 for real reach values on dev; Open questions 2 and 3.
+
+Phase B gets its own plan text and its own plan review round on this card before any Phase B commit. Its Files line is widened then, through the backlog CLI. The starting draft is ~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v2.md (B0 to B5, the field table, the existing-pieces proof, the Phase B tests, the file-list check).
+
+#### 11. Unverified
+
+- That mig-338 and round-229 are still free when claimed by mkdir.
+- The backlog CLI flags for notes, draft archive and dependency removal.
+- Whether #53 counts key names in a module with no importer as reads, and whether logic-variable-effect.json moves.
+- Whether any gate refuses key names in code before they are in the seed (the A2/A3 order).
+- Whether migration 337 must be applied before 338 on dev.
+
+#### Cut notes
+
+- v2 wrote the Phase B Files line on the card as text at A0. v3 drops that: Phase B's Files line is widened at its own plan round.
+- v2 marked test (i) a guard that "becomes equal at A3". A guard cannot be red in A2's commit, so v3 lands (i) in A3: red on A2, green with A3.
+- Dropped: v1 history, the field table, the existing-pieces proof, the walk, the Phase B tests. All stay in v2.
+
+See the Files line in READ FIRST and the Description (plain repo paths only).
+
+Open questions (each default is built meanwhile):
+1. Store nearby_coa_since_date as a number written YYYYMMDD, 0 = all years, in "MaxBLD Report" (the seed has no empty-date kind)? Recommend yes.
+2. Count the phone's sideways strip, the existing ScrollView with its horizontal setting (first use in mobile/src), as an existing component under RR-0667 ASK 2? Recommend yes.
+3. May the landing sample's neighbours words follow the mock (Option 2's pointer line goes; the sample card reads "12 Sample Ave", "Approved", "2025")? Recommend yes.
+4. Optional: may the red-evidence rule-list row (lane mcreport486, f5dab2670) land on the board as its own one-row commit, so Phase B can start sooner? Recommend yes.
+
