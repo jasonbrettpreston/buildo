@@ -33,5 +33,5 @@ reality-check#10 pile:"cite fix only, the layer23 range is :4-19; the gate claim
 regression#1 folded:"a test pins S126's approved pattern as a superset of the report's decided pattern"
 regression#2 folded:"neighbours.ts imports nothing from admin, auth, usage or entitlement paths"
 regression#3 folded:"number rows insert NULL for variable_value_json, the 306 and 312 form"
-regression#5 folded:"the key-name constants ride in A2b, so A3 lands only after A2b"
+regression#5 folded:"key-name constants ride in A2b, so A3 lands only after A2b"
 regression#6 pile:"seed-driven defaults load the 7 keys alone; only the expected list needs them, no plan text"

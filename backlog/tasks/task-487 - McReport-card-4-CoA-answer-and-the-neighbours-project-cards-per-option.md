@@ -4,7 +4,7 @@ title: 'McReport card 4: CoA answer and the neighbours'' project cards, per opti
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T01:10:00Z'
+updated_date: '2026-12-02T01:17:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -51,7 +51,7 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json, src/
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN REVIEW ROUND 1 FOLDS (2026-12-01 night; these override the READ FIRST block and the body where they differ; each fold names the text it makes void). Ruled by the separate plan grounder Alder-Rule-N6 (docs/reports/reviews/task-487/GROUNDER-PLAN.md): 60 findings, 32 confirmed, 28 rejected.
+PLAN REVIEW ROUND 1 FOLDS (2026-12-01 night; these override the READ FIRST block and the body where they differ; each fold names the text it makes void). Ruled by the separate plan grounder Alder-Rule-N6 (docs/reports/reviews/task-487/GROUNDER-PLAN.md): 66 findings, 37 confirmed, 29 rejected.
 WHAT THIS LANE BUILDS NOW (F14): A0, A1 and A2a only. A2b and A3 wait for the operator's answers to Questions 1 to 4 below; the lane stops after A2a, runs the station, and reports. The Files line is unchanged; the lane touches no A3 path until told.
 Open for the operator (the grounder's questions; each recommended yes; none is decided): Question 1: Option 7's neighbours are residential applications carrying the addition tag, mixed ones included, not project type Addition alone. Question 2: the since date stored as a number, 0 for all years, and cards_max bounds 1 to 10. Question 3: rows tagged secondary-suite are left out of houseplex. Question 4: a decision reading Not Approved or Disapproved counts as refused. Question 5: the summary count covers every decided row in reach while the strip shows the newest 5, so acceptance 1 means the same row set, not equal numbers.
 F1 (voids Cut notes: "Dropped: v1 history, the field table, the existing-pieces proof, the walk, the Phase B tests. All stay in v2."; goes in A0 and the Cut notes): "A0's note on the card's own file carries the field table from PLAN-487-v2, each value mapped to table.column or building_type/field_id and stored, or missing with its reason, prior text kept; the existing-pieces proof and the walk stay in v2 for Phase B."
@@ -68,7 +68,11 @@ F11 (goes in A2, with test (i)): "Bounds are exported constants in neighbours.ts
 F12 (goes in section 5, before ready): "Pre-ready also runs the sql lint script on migration 338, and a createNeighbourRow factory goes in src/tests/factories.ts, whose path joins the Files line once no lane is found to hold it."
 F13 (goes in A2 and section 6 as test (j)): "selectNeighbours also takes each family's reach_m and each row's distance_m: a missing or non-finite reach returns bad for that family and a row beyond reach is dropped; the order key is decision_date newest, then hearing_date, then application_number, nulls last, used for ordering only and never to decide a row; zero kept rows returns counts 0 and no cards, never NYA (test j); test (g) is a defensive guard because application_number is unique, not a model of re-hearings."
 F14 (replaces section 5's single Phase A order; goes in section 5 and section 9): "Phase A runs in two parts: A0, A1 and A2a (selectNeighbours and its tests, rules passed as data) launch now; A2b (neighbourSettings) and A3 (migration, seed, generator, registry, control-panel and migration tests, DB test, job files) wait for the operator's answers to Questions 1 to 4 and the queue line in F9."
-Outcome of plan review round 1: 28 folded, 4 pile.
+F15 (goes in A2 beside F8; voids nothing, adds): "The two definitions of decided are deliberately different, the report's citywide count uses (approv|refus) and the neighbours count uses S126 item 12's patterns, and a test pins S126's approved pattern as a superset of the report's decided pattern in src/lib/parcels/what-we-checked.ts, which neighbours.ts does not import."
+F16 (goes in A2): "neighbours.ts imports nothing from admin, auth, usage or entitlement paths and writes no capitalised INSERT, UPDATE, DELETE or TRUNCATE even in a comment, because test T6 in customer-report-read.logic.test.ts scans every file of src/lib/report-projection."
+F17 (goes in A3; voids the unqualified A3 words in the 336 form for the value column): "In A3 the number rows insert NULL for variable_value_json, the 306 and 312 form, and keep 336's header, ON CONFLICT DO NOTHING and comment-only DOWN."
+F18 (goes in F14 and A3; refines F4 and F10): "The seven key-name constants ride in A2b, so A3 lands only after A2b, because the consumers scan counts migration 338 as a reader and only gate #53 on non-test source catches an unread seed key."
+Outcome of plan review round 1: 32 folded, 5 pile.
 plan-compliance-inc-1#2 MED folded A0's note on the car
 plan-compliance-inc-1#3 MED folded the cards are the ne
 plan-compliance-ms-1#1 MED folded A0's note on the car
