@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T19:08:19.665Z file_sha256=f8959c9ff75fc47d39aa74b953334fdff1149862a9b70c145bd947b92aaf6f77 prompt_sha256=5ed99bde6b37400a906dca3a33971d76c4ec9e08b31eea7691663d6a4eb5ddb4
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport486/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts "expect([lot, type, sf > ws!]).toEqual([lot, type, num(r.upper_storey_depth_fit_m)! < num(r.depth_fit_m)!]);" — the `!` on `num()` results hides a null: JS coerces `null < 5` to `0 < 5`, so when `upper_storey_depth_fit_m` is not computed the "top storey is set back" identity passes vacuously instead of failing — assert both are numbers first (e.g. `expect(num(r.upper_storey_depth_fit_m)).not.toBeNull()`) before the comparison.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts "const sw = (board.rows as Json[]).find((x) => x.id === catalogueRow('storeys_fit').reading) as Json;" — `as Json` on a `.find()` result converts a missing reading row into a TypeError at `sw.kind` rather than a readable assertion failure — use `expect(sw).toBeDefined()` or `sw?.kind` in the tuple, as the neighbouring assertions do with `?.`.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "mark: HEART_TEXT['heart.mark'] as string, marked: HEART_TEXT['heart.marked'] as string" — `JSON.parse(...) as Record<string, string>` plus a per-key `as string` asserts the content shape without checking it, so a renamed key yields `undefined` labels and the aria-label pin then compares against "undefined, Option 1" — read the two keys and assert `typeof === 'string'` once at load.
+
+DEFER severity=NIT — src/tests/customer-report-read.logic.test.ts "flags: { ...{ most_space_o1: false, most_space_o2: false, ... most_space_o8: false }, most_space_o1: true }" — the spread of an inline literal immediately overwritten by `most_space_o1: true` is dead code — write the eight keys once with `most_space_o1: true` in place.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "// The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet." — the comment still lists Coming soon while the value below it now drops `coming_soon` and the new line says that list is retired — update or delete the stale comment so the two do not contradict.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);" — unlike the three assertions above it, which use `...tail`, this one inlines `rest` and the tail, so `rest` is used only once and the expected order can drift from the other cases — use `['title', 'address', 'summary', 'o4', 'lot_size', ...rest.slice(1), ...tail]` or equivalent shared list.
+
+REJECT — src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts "if (i >= 128) { ... } else if (i >= 107) {" — looks like an off-by-one against `toHaveLength(131)` — the branch split is correct: with 131 rows indices 128..130 are the three appended increment-5 rows and 107..127 stay the 21 increment-6 renovation rows.
+
+REJECT — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts "expect(computed).toBe(LOTS.size * 3 - 3); // only A0166 is not evaluated" — looks like a miscount against the fixture's three `not_evaluated` lines — it is correct: the fixture names A0166 for all three principal types, so the three skipped rows are one lot times three types.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; the only real hole is the null-coercion in the storey-setback identity (MED, deferrable to the next touch of that file)
+
+---
+⏱  83290ms (83.3s)
+📊 Tokens — total: 59886, input: 36084, output: 23802, reasoning: 22781

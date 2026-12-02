@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T19:08:19.664Z file_sha256=d014589c1f2874bb5e6ffcc2d227813ccf9a1d85161b1620dad56d1797edce45 prompt_sha256=a2c02f540f6d37292e122d27332a1bd4848def16b5018b7c9f3628ba8a11eaba
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport486/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/report-projection/format.ts "const d = new Date(v);" — a date-only string such as "2026-11-30" parses as UTC midnight, so the Toronto calendar day handed to dmy is 29 Nov 2026, one day early — treat a YYYY-MM-DD string as a calendar day before calling dmy, or refuse it.
+
+DEFER severity=MED — src/lib/report-projection/project.ts "const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));" — the tie is decided on Math.round of the sq ft, while the tile prints whatever formatPageRule's area_sqft branch produced (that branch is above the hunk, cannot see it), so if it floors or keeps a fraction the Most space tag can land on a different option than the numbers on screen — compare the size value produced by the same formatPageRule call that fills "<id>.size.value", not a second rounding here.
+
+DEFER severity=LOW — src/lib/report-projection/project.ts "return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };" — the "as number" asserts what the f computation already guarantees but tsc cannot propagate, a cast hiding a null rather than narrowing it — hold the number in a local (const size = b && n !== null ? n : null) and test that.
+
+DEFER severity=LOW — src/lib/report-projection/format.ts:51 "const hundredths = Math.round(n * 100);" — float scaling breaks the promised half-up at exact hundredths (7.615 * 100 = 761.4999...), drawing "7.61" where the ruled hundredth is 62 — shift on a scaled integer or add Number.EPSILON, and pin one boundary case in the rounding property test.
+
+DEFER severity=LOW — src/components/report/ReportPage.tsx:47 "<>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>" — Line (and Heart at :27, "one(s, 'label')?.text") call helpers declared further down the module, unlike every other helper in this file, so today it only works because the calls happen at render time, and a top-level call or a no-use-before-define lint turns it into a TDZ failure — move Line and Heart below T and one.
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.json "\"kind\": \"coming_soon\"," — the page table's only coming_soon section is retired here, so the closed section-kind list in report-page.schema.json and the renderer's case for it become an unreachable kind (cannot see either region in this chunk) — retire the kind in the schema note or drop the kind and its case so no dead branch is left behind.
+
+REJECT — src/lib/report-projection/project.ts "if (x.size !== null && (best === null || x.size > best.size)) best = { id: x.id, size: x.size };" — the strict ">" looks like it discards ties — it keeps the first winner and the items arrive in page order, which is exactly the documented "a tie goes to the lowest option number".
+
+VERDICT: PASS on code correctness
+
+---
+⏱  180937ms (180.9s)
+📊 Tokens — total: 65217, input: 32515, output: 32702, reasoning: 31950
