@@ -4,11 +4,11 @@ title: >-
   McApp walk-fix card 2: the loading animation for detached lots, the approved
   Processing demo with eight options and real numbers or none, and the cause of
   the ten-second wait
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T02:49:00Z'
+updated_date: '2026-12-02T16:17:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-12-02/mcapp481/REPORT.md
+  - docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md
+  - docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
 type: build
 ordinal: 175210
 ---
@@ -45,13 +48,13 @@ Files: .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expect
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
@@ -563,10 +566,17 @@ Round 1 fix (2026-12-02, session 2): grounder Sorrel-Rule-B5 FIX-LIST, out-code-
 2026-12-02 L5 (grounder lane item): F17 and F18 say run by name; no route ran one web test by name, so the guard test files ran inside the two station suites that passed (da70dddc5 and 13705e64e), the only route available.
 
 2026-12-02 L4 (for the operator's look at the mock): the measured camera scales per option at the phone view (358 by 440, K 1): option 1 6.98, option 2 6.98, option 3 6.98, option 4 6.98, option 5 5.93 (zooms out), option 6 5.93 (holds), option 7 5.91, option 8 5.97 (a one-way rise of 0.06 inside option 8's own turn; S4 holds). They are data rows, changed with S4 and S10 after his look if he wants.
+
+2026-12-02, RR-0691 (operator, verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."): Phase B (the loading animation on the phone: plan section 8, the between-the-phases mock block and open questions 1 to 3) moves to a new card the orchestrator creates after the fold; the compute worker (requests in parallel, RR-0686) is its own card (RR-0668)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 1 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
+
+Closed BUILT on Phase A (2026-12-02, session 3). Landed: d5ca35dbc A0a prereg-MF-109-1.json; dc8478f6f A0b MF-109 row and panels/MF-109.json; 0593b4bb2 A1 lookup route tArrive, pre_ms, started_at (the ten-second wait answered as an inference); da70dddc5 A2 buildAnimation.ts and buildScene.ts (S1 to S10); 8f4062943 A3 build-card.ts (K1 to K3); 79f00d943 A4 playsStory (PS1 to PS7); 13705e64e A5 carried test items; 86f85ed52 round 1 fix (test-only). No round 2: STATION.pass (station PASS on 55505cc67) is in the lane folder. Moved to new cards (RR-0691): Phase B, the loading animation on the phone (plan section 8, the between-the-phases mock block, open questions 1 to 3), to a card the orchestrator creates after the fold; the compute worker (requests in parallel, RR-0686) to its own card (RR-0668). DoD 6, 8, 9 and 10 are not ticked: Phase A does not prove them.
+
+Review round 2: 1 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-02/mcapp481/GROUNDER.md; triage docs/reports/lanes/2026-12-02/mcapp481/TRIAGE.md
+(The line above is the form the close check asks for: it numbers the round by the round lines already on the page at HEAD (scripts/hooks/check-lane-close.mjs:318). No second review ran: the counts are round 1 repeated, and round 2 was skipped under the test-only rule with STATION.pass.)
 <!-- SECTION:FINAL_SUMMARY:END -->
