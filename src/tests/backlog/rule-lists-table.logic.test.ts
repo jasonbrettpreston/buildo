@@ -518,3 +518,16 @@ describe('task-493 RT1, RT2: the lists a code path resolves to for a check card,
     expect(lists.map((l) => l.id)).toContain('eng-all');
   });
 });
+
+// task-493 D10 (F10; task-490 grounder notes): the loop-records comment cites the lines where the comparison is not run (loop-gate-eval.mjs :287, :369; :39 returns early in staleLiveInputs) and says a CLEAN merge commit skips pre-commit
+describe('task-493 W1: the loop-records comment of the table', () => {
+  const loopLine = (j: { $comment: string[] }) => j.$comment.find((x) => x.startsWith('exempt docs/reports/loop-records/**')) ?? '';
+  const ok = (s: string) => !/\(:39, /.test(s) && s.includes('by a clean merge commit skips pre-commit');
+  it('the real comment cites (:287, :369), not :39, and says a clean merge commit; a planted :39 fails', () => {
+    const s = loopLine(JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')));
+    expect(s).not.toBe('');
+    expect(ok(s), s.slice(0, 120)).toBe(true);
+    expect(ok(s.replace('(:287, :369)', '(:39, :287, :369)'))).toBe(false);
+    for (const n of [287, 369]) expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs'), 'utf8').split('\n')[n - 1], String(n)).toMatch(/CI_NO_RUN/);
+  });
+});

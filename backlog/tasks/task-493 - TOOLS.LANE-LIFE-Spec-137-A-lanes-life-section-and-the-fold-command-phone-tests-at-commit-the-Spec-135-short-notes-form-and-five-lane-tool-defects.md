@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T17:32:00Z'
+updated_date: '2026-12-03T17:44:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -724,4 +724,8 @@ A3 (D7, D8, D13 with F7, F15, F17): red on the parent in red-A3.out (KT1, SP1, S
 A4 red attempt: V1, V1 control, V2 (check-lane-close.logic.test.ts), M1, E1, V-brief (backlog-lane.logic.test.ts), staged alone with this task file.
 
 A4 (D9 with F9, the :209 part of D10 with F10): red on the parent in red-A4.out (M1, E1, V-brief, V1, V2). The G1 lines of ~/.claude/hooks/lane-guard.mjs:37-44 were read in place before the sentence landed.
+
+A4 note: E1 first ran on a Files line whose rule-lists page entry matches a row (not exempt), so its red on the parent was the missing line itself; the case was moved to the exempt path docs/reports/lanes/x/, where the parent prints the old sentence. A5 red attempt: W1 (rule-lists-table.logic.test.ts) and TC1-TC4 (check-backlog-task.logic.test.ts), staged alone with this task file.
+
+A5 (D10 rule-lists.json line 23 with F10; D14 with F8): red on the parent in red-A5.out (W1, TC1). The lines were re-read at this head: loop-gate-eval.mjs:287 and :369 set CI_NO_RUN; :39 returns early in staleLiveInputs. Deviation: the existing chain test of check-backlog-task.logic.test.ts ran .husky/commit-msg on the live index of the repo, so it failed in any commit that stages code (seen on the parent in red-A5.out); it now runs on an index copy equal to HEAD. D14 look-back: of the last 200 commits with a Task: trailer, 6 stage another card (510e2427a, b383cf1ce, 948728f02, 65fbdc49f, 05a8f9172, 550358a3a); the check would have refused those, none of them a lane code commit of this card.
 <!-- SECTION:NOTES:END -->
