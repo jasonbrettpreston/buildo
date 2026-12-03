@@ -107,3 +107,5 @@ reality-check#5 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-sp
 reality-check#6 CONFIRMED scripts/analysis/mcbylaws/panel.mjs:30 "export function recordOk(text, task) {" NIT: HEAD already holds the MB-114 row and Next free id MB-115; mark O1 (a) done and give the queue path as .cursor/MCBYLAWS-QUEUE.md (F14).
 reality-check#7 REJECTED scripts/analysis/rule-lists.mjs:32 "a hand-written file is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS" The seat states no defect and confirms the 13,961 figure; the size estimates are labelled estimates in section 8 and sit inside the bound.
 reality-check#8 CONFIRMED scripts/lib/compute/maxbld/split.js:40 "One candidate depth in one context: the footprint, the main and the suite" NIT: Add "not the pass mark" to the closing record's use of the synthetic figure (F7).
+
+Plan: task-82 sha256:5fbddac7b0a4

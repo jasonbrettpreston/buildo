@@ -117,3 +117,5 @@ The pile item (integration#6) has a reason in TRIAGE-PLAN.md: "the no-new-litera
 3. The trailing block at :458-485 was not in the folds. It lists 27 of the 52 folded findings. Its phrases are cut at about 20 characters ("folded every rule list is o"). It is labelled "round 1", while :108 says the review is "redone in full". If check-lane-close or another gate parses these lines, confirm the format. The block is outside the plan text, so it is not a contradiction.
 4. :250 now ends with "It passes the values to candidateDepths as a required sixth argument ...". The F3 replacement ends with the G4 sentence, so "It" refers to the helper only by inference. Suggest "The helper's values are passed to candidateDepths ...". Separately, :354 and :362 say "dump shas equal". "dump body shas equal" would match F6.
 5. :336 correctly marks the :70, :142 and :143 numbers in :329 as stale, but :329 itself still reads "(Description :70 ... READ FIRST :142)". That is fine, because (b) is marked done.
+
+Plan: task-82 sha256:5fbddac7b0a4
