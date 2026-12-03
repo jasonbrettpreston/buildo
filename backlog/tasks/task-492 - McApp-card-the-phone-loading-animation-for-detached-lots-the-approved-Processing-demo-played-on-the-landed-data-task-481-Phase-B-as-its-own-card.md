@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp492'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T15:44:00Z'
+updated_date: '2026-12-03T15:47:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -741,4 +741,6 @@ regression#8 MED folded Every re-pinned line
 2026-12-03 C2: BuildAnimation.behaviour red with the module absent (C2-red.out), SR1 red on the old renderer (C2-SR1-red.out), the conformance pins red by a refused commit (C2-conformance-red.out).
 
 2026-12-03 C2 landed: BuildAnimation.tsx (binding module, owner binding_mobile_report, COMPONENTS = the eleven REPORT parts), SvgXml on the REPORT list and in SurfaceRenderer's table, the two-file SvgXml import lock, the stage class table BUILD_STAGE_LAYOUT in reportPage.ts (moved forward from W: the component needs its classes), the policy-ledger chk3 row, panels/MF-111.json and the Spec 126 §11b.2 note. The stage's screen-reader label is a prop the host gives (plan section 13 item 1 is the operator's); the by-law card shows id and title only (item 2 not built). Phone tests green 92 of 92 (C2-green.out); no react-native-svg mock was needed.
+
+2026-12-03 fold F12 measure after C2: the Part 1 review diff is 90,300 characters (check-lane-close --review-diff, head 7457f9328; docs/reports/lanes/2026-12-03/mcapp492/PART1-SIZE.txt); with the Part 2 estimate of at least 81,000 the card passes 140,000, so the lane stops before S and the C2|S split goes to the operator (plan section 13 item 4). W is not started (the operator's look at the playing mock and the device frame-rate measure are owed).
 <!-- SECTION:NOTES:END -->
