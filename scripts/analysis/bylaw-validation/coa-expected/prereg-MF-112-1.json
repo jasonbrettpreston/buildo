@@ -1,0 +1,99 @@
+{
+ "$comment": "Pre-registration, task MF-112 (task-494, engine card A: the generated surface files move with MB-115; lane mcengine494), prereg 1, round 233 (claimed in ~/Buildo-scratch/ids/round-233), committed in the MF-112 records commit (commit A) before any surface path of task-494 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-112-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed: the declaration gains the nine new catalogue rows as planned fields (seed-report-v2.mjs), the reference files follow their generators, and the golden fingerprints and the web landing sample re-read the declaration sha. Every CoA total is copied from prereg-MB-114-1.json (round 228), not typed. rules[] holds RULED Spec 135 rows only, as prereg-MF-108-1.json: FE-05, FE-06, FE-18, FE-24, FE-30.",
+ "schema": "coa-round-prereg-v1",
+ "round": 233,
+ "task": "MF-112",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-24",
+  "FE-30"
+ ],
+ "rulings": [
+  "RR-0708 (MD:3648, \"yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority ... the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error.\"): item 4, card A first",
+  "RR-0716 (MD:3689, \"yes to all\"): the seven items of the task-494 plan section 19 as put (the copy reads the main with the suite and refuses where the pitched form leads; the total keeps its value; the customer wording; the rear id and the two labels; medium; expected refusal; the four report-line locks)"
+ ],
+ "plan_ref": "backlog task-494 Implementation Plan (PLAN-494-v2: PLAN-FITA-v1 with the section 18 folds F1 to F21; section 19 answered by RR-0716); docs/reports/reviews/task-494/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_tests": [
+  "E (commit D, carries McFrontend-Task: MF-112): catalogue-fields.json and report-v2.decl.json gain one field per new effective-ON catalogue row (the seven addon_*_fit copies and addon_total_gfa_a_m2, addon_total_gfa_b_m2) by seed-report-v2.mjs --write, --check clean; row-labels.json gains their nine labels; report-schema.mjs --write, --check clean; the 104 report golden fingerprints and web_landing.sample.json re-captured (report-capture.ts, report-page-capture.ts, --check clean) (FE-24, FE-30)"
+ ],
+ "expected_other_moves": [
+  "nine planned fields in the declaration and the reference schema, markdown and types; no page part binds them (report-line lock R1 in increment5-fitted-family.logic.test.ts); no value on any golden lot moves on any report target"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
+}
