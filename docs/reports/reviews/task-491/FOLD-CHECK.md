@@ -79,3 +79,4 @@ Tidy points (not blocking):
 - F5 cites :308-309 for G25 where v2 said :306-310. The lane should check the line numbers.
 - F4 gives the o2.above.footprint string with a dot, '825 sq ft · 77 m²', and the o2.row.footprint string with brackets, '825 sq ft (77 m²)'. This is correct for two different rules, but T6 should be written carefully.
 Verdict: PASS
+Plan: task-491 sha256:db878eec9f18
