@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine82'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-03T13:22:00Z'
+updated_date: '2026-12-03T13:24:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -501,4 +501,6 @@ reality-check#4 MED folded sha256 of the bytes
 Dated note 2026-11-18 (M-246, prior text kept; RR-0164 · task-82 · Backlog; operator, verbatim: "ONE-4 a")
 
 2026-12-03 taken on the board at lane launch (lane mcengine82, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine82, branch wf2/mcengine82), RR-0240
+
+2026-12-03 session 1 (lane mcengine82): step 1 of plan section 6, prereg-MB-114-1.json (round 228, zero moves, totals copied from prereg-MF-110-1.json) committed alone with this task file.
 <!-- SECTION:NOTES:END -->
