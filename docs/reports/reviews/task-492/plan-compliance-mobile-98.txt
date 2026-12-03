@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.584Z file_sha256=3f7779c1a45c3883b35da344f1d2016b421f080f846bf301ae7479d7a17b3368 prompt_sha256=4e40709d17228044d330ff0b62ac8e46cbea3bff62d7a6545e79d3433494fab6
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Scope "the animation component built from existing kinds, registered and wrapped in the error boundary" — plan C2 "The keys equal mapping.mobile.REPORT; per Open Question 1 that is the current ten plus react-native-svg's SvgXml." — the plan draws with a part the card's scope excludes and widens MOBILE_HOSTS/REPORT extras, and its own §9 still says "Not settled: the drawing part and the host list", relieved only by "yes to all" which names neither the part nor the lock change — record a dated operator ruling whose words name SvgXml and the widened host list, then cite it in C2.
+BUG severity=HIGH — RR-0519 "Just one animation" / "one animation for every lot" — plan W "W9: a semi lot and a stored lot get no stage." — the story gate is narrowed to a detached, never-opened lot (story = playsStory(data.lotForm, remembered) && !reduceMotion) and W9 pins the narrowing, with no pasted ruling resolving it against RR-0519 — obtain a dated ruling narrowing RR-0519 to detached lots, or play the story for semi and stored lots.
+DEFER severity=MED — card Size "the planner's estimate is 110,000 to 140,000 characters, two review parts; the plan states the measured size and where to cut if it is over" — plan §8 "estimated from real file sizes; UNVERIFIED until measured" and "Total about 145,000-155,000 in two parts, at the ceiling" — the size is estimated, not measured, and the estimate sits above the card's band — measure both parts on a plan branch and record the figure, applying the §8 C2|S cut if it is over.
+DEFER severity=MED — RR-0704 item 3 "one look at the playing mock today" — plan Step 0 "The lane does not wait for it for commits P, C1, C2 and S." and "Step 0. The look (any time; W waits for it)." — the look is deferred indefinitely, so "today" is not met and C2's lock changes land before any look at all — fix a date for the look and record it as a dated note before C2, not only before W.
+DEFER severity=MED — RR-0534 "the covr the animation ends on is not the report we agreed on - this is very ugly" (cover is the approved report's own top) — plan Not built "The heart and footer date on the stage." — parts of the report top are dropped from the cover without any cited ruling, while other exclusions carry cites (RR-0176, RR-0518 item 2) — include the heart and footer date, or paste the operator's words authorising their absence.
+DEFER severity=LOW — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)" — plan W "the five loading props goldens ... their `props` member is regenerated from checkedProps" and "the ready end-area pin (:161) becomes the name, rest, open, dates keys" — the phone's UI assertion load grows through serialised props goldens, which §4 excludes and the M-246 note does not carve out (it names only render smoke and screen-behaviour tests) — say in the plan why the props golden is a Spec 126 fixture and not a UI snapshot, or move the ready-line assertion solely to W11.
+DEFER severity=LOW — card Scope "The data rows it plays are already on the board (task-481: mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildScene.ts)." — plan D "buildAnimation.ts BUILD_STOPS / BUILD_CAMERA, with S4 and S10 in buildScene.logic.test.ts in the same commit." — commit D edits rows the card treats as fixed, a change the Scope line does not name — hold D until the operator's look produces words naming the new stops as a dated ruling, or move D to its own card.
+DEFER severity=LOW — Spec 98 §4 dated note "React Native Testing Library is the tool Spec 90 names for logic hooks (90:88); MF-35 extends its use to the mobile binding ... (@testing-library/react-native 13.3.3 with react-test-renderer 19.1.0)" — plan C2 "mobile/__tests__/buildAnimation.behaviour.test.tsx (new; fake timers and a requestAnimationFrame spy; red = module absent)" — the tool and its pinned versions are never named or checked for the three new phone test files — name RNTL and the pinned versions in §4 and confirm mobile/package.json carries them.
+
+MET — RR-0704 item 1 — plan S "story.options: eight {label, title} read from ctx.content.page option.oN.label and option.oN.title, in key order o1..o8" — names read from the report, one home.
+MET — RR-0704 item 2 — plan C1 "returns `{ rest: targetText }` once landed, which is the server text verbatim" — the counter rests on the report's own text.
+MET — RR-0696 item 11 — plan Step 0 "W starts only after the look." — the look precedes the phone wiring and is a look, not a GO.
+MET — RR-0668 Q7 — plan C2 "Under reduceMotion it starts no loop and draws the still cover" — reduced motion gives the still cover.
+MET — RR-0669 — plan C1 "returns no landing when the number arrives after the turn ends (RR-0669)" — a number that has not arrived does not land.
+MET — RR-0578 — plan W "`ready` also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517)" — full length even when the report is early.
+MET — RR-0579 — plan S "bylaws: {roll, settled} from build-card.ts (14 and 4)" — the by-law wheel content is bound to its one source.
+MET — Spec 98 §5 dated note (task-462) — plan Standing lane rules "The phone suite runs through the hooks and the push station only." — `mobile-typecheck` and `mobile-tests` in pre-push-checks.sh are left as the phone gate.
+
+REJECT — Spec 98 §3.2 — no Maestro flow added for the new loading animation — the §3.2 list "The following YAML flows must pass cleanly before any production release" is closed (auth, onboarding-leads, onboarding-tracking, scroll-feed, subscription-paywall) and the pasted note records "No Maestro flow covers parcel-tool today".
+REJECT — Spec 98 §5 dated note (MF-101, task-467) — the plan ships no fresh-build proof and no Node 22 job change — the plan adds no native module (react-native-svg 15.16.0 is already in mobile/package.json:62) and touches no CI job, so the proof condition never arises.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 3
+Rules met: none
+
+---
+⏱  75400ms (75.4s)
+📊 Tokens — total: 37813, input: 22387, output: 15426, reasoning: 13863

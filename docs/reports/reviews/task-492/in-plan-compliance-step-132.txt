@@ -1,0 +1,1006 @@
+LIST step-132 sha256:24c4c710133ae4b359d5152281d799c142397c8c546c1c93f43d0a8d33033cc1 material sha256:daa708288bac04faa2d878164dc25f881c310d94a200ce964bd7e921dcd1fd14 part 1 of 1
+RULE LIST step-132 (docs/specs/01-pipeline/132_step_standard_handbook.md, sections 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Every step
+
+What every step declares and does, whatever its archetype.
+
+- **core.1** A step is three files: a descriptor (data only), a compute module and a thin shell that exports `pipeline.step(descriptor, compute)`. File names are hyphenated and need not match the slug; §1 table 1b lists every step's real paths. `scripts/steps/_schema/step.schema.json` is the vocabulary; prose never adds a field. Behaviour lives in descriptor data, a declared check, a shape rule or (last resort) a new schema field, never only in code (Rule 1).
+  *Why:* One place says what a step is, and the schema, not a reviewer, decides what is valid.
+  Rules: `Rule-1` `A1` `R2` · history: `P1` `GAP-G-1`
+
+- **core.2** All 20 categories are present and every field is answered; write `"none"` (with a why where the schema asks) instead of leaving a field out. Declare at least one check.
+  *Why:* An omitted field cannot be told apart from a forgotten one; "none" is a decision someone made.
+  Rules: `Rule-5` `Rule-6` · history: `R-Y` `K1`
+
+- **core.3** Use the closed vocabulary: full-word archetypes; a lock id unique across manifest, one-time and backfill scripts; `guards.schema_drift` none/propagate/pause (rule id V3, alias SPEC122A-V3, which is not the V3 standard); staleness as scope × trigger; typed `empty_source`; and the cross-step majority forms (`batch`, `spec_version`, terminal ids, flat emits with every declared emit present on every run and an empty cursor reading 0 (CHAT-90), notes keys). The old `outputs.writes[].replay` / `append_unsafe` field is deleted (V4, now history).
+  *Why:* Shared names let one library, one gate and one admin page read every step the same way.
+  Rules: `R-DE` `V1` (SPEC122A-V1) `V2` (SPEC122A-V2) `V3` (SPEC122A-V3) `V5` (SPEC122A-V5) `V6` (SPEC122A-V6) · history: `V4` (SPEC122A-V4)
+
+- **core.4** Take the archetype from the code: PH-0 derives it, and the census (`step-archetype-census.json`) must agree with the descriptor (#25). The archetype selects the required and forbidden categories. A step whose only write is a snapshot it exists to record is a RECORDER, not an ASSERT with a hidden write.
+  *Why:* The archetype drives which fields are required, so a wrong label silently drops checks.
+  Rules: `R-AE` `R-AO` `Rule-7`
+
+- **core.5** Where a machine can derive a descriptor value, it is gated rather than trusted: `mode_select` per archetype and emit types that match the captures (#47).
+  *Why:* A value the machine can check should never be the author's word alone.
+  Rules: `R-BH`
+
+- **core.6** The verdict comes only from check rows. Each row is PASS, WARN (through `warn_limit` / `warn_limit_from_config`) or its declared severity. `checks_failed` counts FAIL rows and `checks_warned` counts WARN rows. A metric that is never zero is WARN with a stated retighten condition; INFO is only for a purely descriptive counter. A uniqueness invariant is a check row, not a throw. A legacy exclusive ceiling becomes an inclusive `ceiling_max` with a declared deviation.
+  *Why:* A parallel boolean or a severity chosen to dodge red hides failures from the run row and the admin page.
+  Rules: `R-H` `R-Q` `R-AD` `R-CL` `Rule-10` `Rule-10-addendum-R-H` `GAP-G-5` `R-FD` `R-JV` `R-KD` · history: `W4A-R2`
+
+- **core.7** A rule kept inside compute is still written down: as a check's `why`, or as an Intent Ledger row naming where it lives, never only as a code comment (`checkPreservedInComputeHasWhy`).
+  *Why:* Nothing about a step's behaviour may live only in code.
+  Rules: `Rule-4` · history: `P5` `GAP-G-2`
+
+- **core.8** EXTERNALIZED. Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero. Step variables are named `<slug>_<name>`; a name shared by two or more steps comes only from the closed `SHARED_LOGIC_VARIABLES` map, and legacy shared names are renamed by migration with values carried. Unit constants and definitional windows are pinned (min = max). Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables. A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable. A variable is retired by a `config.retired[]` declaration, never deleted. A model constant ratified elsewhere becomes a variable with its existing value as default.
+  *Why:* The operator tunes the system from the admin page; a literal in code is a setting nobody can see or change.
+  Rules: `R-A` `R-G` `R-AW` `R-CV` `R-DR` `R-EB` `Rule-3` `R-FC` `R-FE` `R-JW` `R-KN` `R-KR` `R-LA` · history: `R-AU` `Rule-3-addendum-R-AU` `P4` `GAP-G-4` `W4A-R1` `W4A-R3` `Q-C3`
+
+- **core.9** Compute is pure. It receives `ctx` (config with `$meta`, clock, catalog, descriptor, `withinLimit`), reports every check value through `ctx.report(id, value)` and returns rows, a `write_plan` or `records_meta`. The runner owns every read set-up, write, transaction, session GUC (`execution.read_gucs`), catalog probe (`guards.requires` / `ctx.catalog`), calendar date (`ctx.clock` in `pipeline_timezone`) and the verdict. An ASSERT may read `ctx.pool` read-only over declared relations (R-CA (i)). Compute never branches on PostGIS; it never reads `logic_variables` SQL; a config value aliased inside a check body still counts as compute deciding (PURITY-G7). Gate E purity codes PURITY-G0…PURITY-G13 must read zero for a new conversion; the escape-hatch ban is an ast-grep rule.
+  *Why:* Pure compute can be tested with plain inputs, replayed from captures and reviewed without a database.
+  Rules: `R-W` `R-BZ` `R-CA` `R-CE` `R-CF` `R-CM` `R-CX` `R-CY` `R-DC` `Rule-2` `Rule-2-addendum-R-W` `A2` `K3` `R-KF` `R-KJ` `R-KT` · history: `P2`
+
+- **core.10** Compute reads the `ctx` shape the runner's dispatch for its descriptor actually builds (a multi-primary INGESTOR gets `acquired.primaries[id]` and `written.by_target.<table>`, not the flat shape), and its compute lock builds that ctx through the real dispatch, stubbing only DB and network answers.
+  *Why:* A hand-built ctx in a test can pass while the real run reads zeros.
+  Rules: `R-EW` `R-FG`
+
+- **core.11** Output is observable. `emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable. A step that can skip declares a `when:"pre"` check; one that can scope-defer also declares a `deferred_to_full` terminal. Every run row carries the propagated `chain_run_id`.
+  *Why:* A skipped or deferred run must say why in its own audit table, and runs correlate by id, not by time window.
+  Rules: `R-P` `R-U` `R-BU` `R-EP` `R-KS` · history: `Q-W4G-3`
+
+- **core.12** Declare write discipline per write target, never per step: mechanic ⊥ guard ⊥ scope ⊥ retract. A banned write shape ships only with a dated, SHA-anchored `grandfathered.json` entry naming its why; guard `none` needs a why. A target on an RLS-enabled table declares `guards.requires: rls_bypass_or_policy`. One upsert binds at most 65,535 parameters, so the batch keeps the measured worst case under it.
+  *Why:* Write safety differs per table; a per-step answer is wrong for at least one target.
+  Rules: `R-CT` `R-CU` `Rule-8` `Rule-9` `V7` (SPEC122A-V7) `R-KB`
+
+- **core.13** A destructive retraction declares a truthful crash posture (`recovery.interrupted`) and a `recovery.before_image`; the library writes the before-image before retracting, and the runner forces FULL after an interrupted run.
+  *Why:* A run killed half-way must never leave a half-retracted table that the next run calls unchanged.
+  Rules: `R-B` `R-M` `Rule-12`
+
+- **core.14** Declared equals witnessed. Acquisition reads go in `inputs.reads`; measurement reads (check SQL, emits) in `checks[].reads`; per-mode statement counts in `outputs.write_inventory.by_mode`; version pins in `staleness.pins`; invalidators in `outputs.invalidates[]` with a closed `by`. Fast invariant #44 traces what the step really runs and fails any gap; an unresolved invalidator fails (#44 (i)); a pin on a producer still awaiting captures prints OWED. Prior-run baselines accept only completed/completed_with_warnings runs.
+  *Why:* The cross-step ledger is only true if it is measured, never re-typed.
+  Rules: `R-BF` `R-BG` `R-BJ` `R-BK` `R-BL` `R-BM` `R-BW` `R-CB` `R-CW` `R-DB` `R-DG` `R-DI` `R-DO` `R-EA` `R-ER` `R-ES` `R-FF` `R-GP` `R-HA` `R-JF` · history: `W4A-R4`
+
+- **core.15** Every frozen enum value and every `execution.*` declaration has a disposition in its registry: executed (with a named executor or check), descriptive, or retired.
+  *Why:* A field that looks enforced but has no executor is a promise nobody keeps.
+  Rules: `R-X` `R-AJ` `R-AX` · history: `M4` (SPEC121-M4)
+
+- **core.16** The step is admin-verifiable: its registry, description, table-map and telemetry entries are derived from the descriptor (#51); range badges come from declared check bounds; each logic variable shows whether it is in effect (#53).
+  *Why:* The operator checks a step's output on the admin page, so the page must be derived, not hand-kept.
+  Rules: `R-DL` `R-DV` `R-DW` `R-EO`
+
+- **core.17** A priced or modelled output declares the population it is for, as a query bound on the producing step.
+  *Why:* A number without its population cannot be checked or compared.
+  Rules: `R-AY` `R-BT`
+
+- **core.18** Overrides are honest: `override.dry_run` is `"none"` unless the step honours it, and per-invocation row caps (`--limit=N`) are retired by deviation.
+  *Why:* A dry run that writes, or a cap that hides rows, makes the run report false.
+  Rules: `R-AV` `R-AZ` `R-GS` `R-GT`
+
+## 3. By archetype
+
+The archetype comes from `identity.archetype` (see `step-archetype-census.json`); it selects the required fields, and `execution.shape` selects the phase (§1). Every line in section 2 applies too.
+
+### INGESTOR
+
+Acquires an outside source and writes it into its own tables.
+
+- **ingestor.1** Phases run acquire → validate → write → score. Every "before X" guarantee in the owner spec becomes a `pre_write` check carrying an `order_guarantee` whose anchor is a literal sentence of that spec.
+  *Why:* A FAIL reported after rows are already written is a guarantee broken.
+  Rules: `Rule-11` `GAP-G-3`
+
+- **ingestor.2** A source-version skip is taken only when the target is non-empty.
+  *Why:* Skipping on an unchanged hash over an empty table leaves it empty for good.
+  Rules: `R-DD`
+
+- **ingestor.3** Primaries: a `ckan_datastore` primary is first-class (null geometry, targetless, union groups, per-member truth); a PDF document set is an acquisition format.
+  *Why:* Each source form gets one library path instead of a per-step reader.
+  Rules: `R-BY` `R-DX`
+
+- **ingestor.4** Derived secondary targets are written from a runner-owned prior-state read inside the primary transaction; one may be non-fatal (`on_error: warn_row`) with a declared zero-bound WARN check.
+  *Why:* The derived write stays atomic with its source and a failure still shows up as a row.
+  Rules: `R-DM` `R-DY`
+
+- **ingestor.5** A `written:"seen"` column is a runner-clock column touched for every fed key and excluded from the guard; its target declares `idempotent_rerun: "declared_drift"`, and the rerun proof passes only when rewritten == touched exactly.
+  *Why:* The touch rewrites rows on every run by design, so `zero_writes` would be a false claim.
+  Rules: `R-DZ` `R-EX`
+
+- **ingestor.6** Worked examples (one step each): load_parcels replaces geometry only on a material change beyond a variable tolerance; close_stale_permits folds into load_permits' declared retraction; coa made its change-detection hash timezone-independent at the cost of one measured re-upsert.
+  *Why:* Shows how the general rules were applied where they were first needed.
+  Rules: `R-BS` `R-BX` `R-EN` `R-EV` `R-JB`
+
+### LINK
+
+Joins two populations and writes the link rows or columns.
+
+- **link.1** `mode_select` is `tri_state`, or `none` with a `full_rescan` invalidator (the mode gate itself is R-BH (i), on core.5). Crash posture is `force_full_on_next_run`, and an autonomous FULL run happens only on a chain whose `chain_args` declare `--full`.
+  *Why:* A destructive rescan must be chosen on purpose, never by accident after a crash.
+  Rules: `R-L`
+
+- **link.2** `runLinkPhase` (shape `link`) serves more than one LINK family through opt-in arms; counter names come from the match plan. Other LINK steps run their own phase: shape `link_keyed` (`runLinkKeyedPhase`), `link_column` (`runLinkColumnPhase`); a MATCHER runs `runCascadePhase` (shape `cascade`), which hosts any declared cascade target, link_coa among them (R-JY, from the bundled runner night). §1 table 1a lists which step uses which. A match plan may also declare a closed `extra_counters` set, summed per batch (R-IG, from the bundled RE-FREEZE night).
+  *Why:* One library path, not a copy per link step.
+  Rules: `R-EG` `R-IG` `R-JY`
+
+- **link.3** Worked examples: a link-rate floor's denominator is the entity population, not the source-row count (link_wsib); a full-rescan LINK may keep its junction current with a declared material-geometry trigger (`guards.requires`, link_parcel_abutments).
+  *Why:* Shows the rules applied where they were first needed.
+  Rules: `R-N` `R-CR`
+
+- **link.4** Open operator question Q-B1: a better neighbour front-setback estimator (`front_setback_est_m`; owed to the Spec 130 lane). Since 2026-10-19 (operator ruling; Spec 130:93, Spec 131 LC-58, Spec 69a M-205(1) dated note) averaging is evaluated: max(neighbour estimate + `fya_porch_allowance_m`, the zone default), always "needs survey"; Q-B1 stays open only for a better estimator. A reader must not read a parcel with no abutment pairs (deleted until the next run by R-CR's trigger) as "no neighbours". Separately, R-CR's trigger form is replaced by the fleet keyed-delete arm when that lands; that does not close Q-B1. (124a R-CR's own cell still says averaging stays `not_evaluated` until Q-B1; that cell is stale, owed to a ruling lane.)
+  *Why:* An unanswered question stays visible on its own line, next to the rule that raised it.
+  Rules: `Q-B1`
+
+### MATCHER
+
+A LINK whose join is a fuzzy, tiered match. Everything under LINK applies except the phase: a MATCHER declares shape `cascade` and runs `runCascadePhase`, not `runLinkPhase`.
+
+- **matcher.1** Accuracy is a sampled precision/recall against a before-image, recorded at each repair, never a self-consistent predicate.
+  *Why:* A matcher graded against itself always passes.
+  Rules: `R-O`
+
+### ENRICHER
+
+Adds derived columns to rows another step owns, in scoped passes.
+
+- **enricher.1** No Layer-1 skip: a legacy skip gate moves into the write scope as a declared deviation, or, if it has no runner home and no lineage column, is knowingly retired.
+  *Why:* An ENRICHER that skips whole runs hides rows that changed upstream.
+  Rules: `R-AR` `R-AR.1`
+
+- **enricher.2** `runEnrichPhase` is generic: hooks are optional `enrich_hooks` declarations and intervals come from config. Pass DML goes through `ctx.exec(writesRef, sql, params)`; scope-ledger hygiene DELETEs are library-owned, and a guard-suppressed hygiene action emits one WARN row. Updated counters belong to whichever mechanism wrote the rows this run. One per-batch transaction may carry a step's statements (`ctx.flushBatch([...])`, a SAVEPOINT per warn_row statement), and an ENRICHER may write derived rows (R-JZ, from the bundled runner night). (Dated note 2026-10-26, `2026-10-26-batch-m#CHAT-174.ENRICHER2-HELD-NOTE`: the ENRICHER derive arm is held by CHAT-167 until designed with CLP ②; validate refuses `derive` on an ENRICHER by name.) (Dated note 2026-10-26, `2026-10-26-batch-r#CHAT-189.CLPD-Q4`, `2026-10-26-batch-r#CHAT-189.CLPD-Q5`: the ENRICHER derive arm is ruled for CLP ②; the list form's SAVEPOINT per warn_row statement is retired (a named refusal; the savepoint is the runner's derived-history write), and in an ENRICHER that declares derived rows `ctx.exec`, `joinUpdate` and `retract` refuse its root and history tables.)
+  *Why:* Writes stay behind the runner seam, and counters are not double-counted.
+  Rules: `R-AK` `R-AT` `R-CI` `R-CJ` `R-CK` `R-JZ`
+
+- **enricher.3** `execution.maintenance` may declare a dead-tuple-ratio dynamic-target arm, measured once and shared.
+  *Why:* Vacuum decisions follow the table's real state, from one measurement.
+  Rules: `R-CG`
+
+### MATERIALIZER
+
+Rebuilds a derived table from tables other steps own.
+
+- **materializer.1** `recovery.reset` is not none. `materialize_form` is `insert_select` or `rows` (rows computed in JS; the runner owns reads, writes and transactions), or `replace` (the whole table replaced through the existing staging executor in one transaction; zero rows leave it untouched; R-JX, from the bundled runner night); batch size comes from config.
+  *Why:* Rebuilds must be resumable, and JS rows must not bring their own I/O.
+  Rules: `R-EH` `R-JG` `R-JX` · history: `Q-MZ`
+
+### BACKFILL
+
+Fills historical rows in batches.
+
+- **backfill.1** Batch size comes from config. A one-time backfill leaves its chain once a measured run inserts 0 rows (backfill_realtor_permit_trades).
+  *Why:* A finished backfill should stop costing a chain slot.
+  Rules: `R-EM`
+
+### ASSERT
+
+Measures data quality and writes nothing but its own run row.
+
+- **assert.1** `outputs`, `recovery` and `counters` are none. Compute may read `ctx.pool` read-only over declared relations (R-CA (i), on core.9, corrects older text that says no pool is reachable); vocabulary-coverage reads use a runner-owned READ ONLY snapshot.
+  *Why:* An ASSERT measures; it must not change what it measures.
+  Rules: `R-CH`
+
+- **assert.2** Worked example: assert_schema checks at chain start that every declared logic variable has a DB row.
+  *Why:* A missing variable is caught before any step reads it.
+  Rules: `R-D`
+
+### RECORDER
+
+Records a snapshot it exists to publish.
+
+- **recorder.1** A RECORDER's `outputs` is an object (never `none`) and its snapshot write is declared in `outputs.writes[]`. Either `runRecorderPhase` executes it (shape `recorder`), or the step declares no shape and compute returns a `write_plan` that the runner executes after compute (`runWritePlan`, R-CD). (`outputs.publish` was deleted at a RE-FREEZE; Spec 124 §3's Rule 7 table still names it.)
+  *Why:* The snapshot is the step's purpose, so it is declared, not hidden.
+  Rules: `R-CD`
+
+### EFFECTOR
+
+Acts on the outside world (sends, calls, notifies). Census only until its first RE-FREEZE; not yet in the step.schema.json enum.
+
+- **effector.1** Four gates: a kill switch or injected transport, an exactly-once ledger, captured intended effects, and a dry run. Outside calls are replayed from recorded responses.
+  *Why:* An effect on the outside world cannot be rolled back, so it must be switchable, counted once and rehearsable.
+  Rules: `R-EI`
+
+### RUNNER (a home, not an archetype)
+
+Concerns the runner owns for every step.
+
+- **runner.1** Reconcile runs as a step at the head of the sources chain. A slug whose concern the runner owns (`reconcile`, `observe_chain`) is a declared `runner_owned` exemption, not a conversion; a step is retired, not converted, only under a closed predicate.
+  *Why:* Every chained slug has exactly one honest status.
+  Rules: `R-AP` `R-EJ` `R-EK` `A3`
+
+- **runner.2** Seam validation and chain-end synthesis derive from declared step edges; a chain step row's status is derived from its verdict (PASS → completed, WARN → completed_with_warnings, a covered FAIL → completed_with_errors); a hard-coded `'completed'` is retired.
+  *Why:* A chain that says completed after a FAIL is lying.
+  Rules: `R-V` `R-CC` `Q-S1-a`
+
+## 4. Cross-cutting
+
+### Lifecycle stages
+
+How a step moves from legacy script to converted.
+
+- **x-stages.1** A step's stage is declared data in `converted.json` `pending[]`: `red_suite` → `descriptor_only` → `compute_ported` → `runner_wired` → `shape_clean` (or `shape_clean_pending_recapture`) → converted. Red tests are declared there, never a code skip. The declared stage alone decides which gates cannot yet be answered (`stageAwaitsCaptures`); a pending row with no descriptor file does not block whole-registry selection.
+  *Why:* Progress is visible and a half-built step is graded for what it is.
+  Rules: `R-K` `R-K.1` `R-DU` `R-EF` `R-K.2` · history: `M5` (SPEC121-M5)
+
+- **x-stages.2** The commits are ① red suite + descriptor, ② compute + runner (the shell swap), ③ cutover into `converted[]`. A pending step lands ② at `compute_ported` with its legacy shell live, and may swap its shell before ③ only once every declared upstream (`inputs.reads.steps`) is converted, or pending past ② and not awaiting captures (`stageAwaitsCaptures`); fast invariant #54 checks this, and an unregistered or unknown upstream fails.
+  *Why:* A downstream step never runs on a converted shell before its producer.
+  Rules: `R-EQ` `Q-R-EQ-1` `R-FH` `R-JQ` · history: `W4A-R6`
+
+- **x-stages.3** A net-new step (no legacy predecessor) has no PRE capture; its G8 reference is its committed POST. It is accepted as net-new only with the full R-DK evidence set: census `legacy: "none"`, no git history of the script before its descriptor, no `legacy_citation`, a `recapture.json` entry with `via` bracket or env, a red-evidence artifact (gate K) and a rerun-zero proof on every POST. Otherwise fast invariant #22 refuses it by name, and any PRE file on an accepted slug is RED.
+  *Why:* There is nothing older to compare against.
+  Rules: `R-DK` · history: `R-CS`
+
+- **x-stages.4** A cutover stages every owner spec named in the system map, or declares `Spec-diff: N-A` (#43). Target Files are generated into the owner spec; every spec that names a chained step classifies it; fleet counts are derived from registries, never retyped.
+  *Why:* Specs and registries stay in step with the code without anyone remembering to update them.
+  Rules: `R-AF` `R-AN` `R-BB` `R-BE`
+
+### Captures, goldens and proof
+
+How a conversion proves it changed nothing it did not mean to.
+
+- **x-captures.1** Captures are reproducible from committed data alone: every capture has a `recapture.json` entry, and `node scripts/analysis/capture-step-golden.js --replay-all` prints the retake commands from those entries (plain and env captures first, then brackets; a ledger-gated step whose bracket recipe passes no force env has that bracket retaken before its standalone capture, CHAT-89); capture pairs follow the declared chain variance. Every harness run is ledgered as captured, never a baseline. PRE captures are committed before re-runs. A post witness trace with no golden capture and no `recapture.json` entry is an orphan: it is deleted by literal path only when a recipe-backed trace of the same slug witnesses a superset of its statement fingerprints, otherwise it gets a recipe and is retaken (R-IJ).
+  *Why:* A capture nobody can retake proves nothing.
+  Rules: `R-AC` `R-AI` `R-BQ` `R-CZ` `R-DQ` `R-IJ` `R-JP` `R-KC`
+
+- **x-captures.2** A forced-write table is proven by a bracket: a perturbation cohort (when a guard includes the step's own stamp), delete-and-reinsert (INSERT-only), or derived-status (derived targets), counted through gate G's `count_path`. A PRE taken with a retired input argv stands in only under a closed predicate.
+  *Why:* A rerun that writes nothing proves nothing about a guarded write path.
+  Rules: `R-AS` `R-BD` `R-BR` `R-DN` `R-DP` `R-ET` `R-GZ` `R-JH` `R-KA`
+
+- **x-captures.3** The golden differential is a mechanical fingerprint gate (G8, #38/#40). Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work.
+  *Why:* A commit message saying "diff is fine" is not evidence.
+  Rules: `R-C` `R-DA` `K4` `G8` (SCORECARD-G8) `R-GR`
+
+- **x-captures.4** A step that calls a paid or outside API is captured and replayed from committed recorded responses.
+  *Why:* Tests and captures must not spend money or depend on someone else's uptime.
+  Rules: `R-EL`
+
+- **x-captures.5** A class-A behaviour (Spec 123 risk class A) is proven by a both-directions lock, shown red then green (scorecard G7; mutation testing is not a gate). Tests write before-images into a per-file sandbox, never the real golden tree. A live test proves its child process completed before asserting on its output.
+  *Why:* A test that cannot fail, or that reads output that never arrived, proves nothing.
+  Rules: `R-E` `R-CO` `R-CP` `G7` (SCORECARD-G7) · history: `M7` (SPEC121-M7)
+
+### Cross-step order
+
+How steps that share tables are ordered and checked.
+
+- **x-crossstep.1** A same-statement write guard is not a chain-order edge. ORDER rows with neither endpoint converted and unproduced reads whose inserter is unconverted are counted against a shrink-only ceiling, not hard. Gate D reads one converted-set view.
+  *Why:* The ledger stays strict for converted steps without blocking on legacy ones.
+  Rules: `R-BN` `R-BO` `R-BP` `R-EE`
+
+### step-validate and the scorecard
+
+The one command that grades a step.
+
+- **x-validate.1** One command grades a step: `node scripts/analysis/step-validate.mjs --step=<slug>` (or `--all`, `--staged`, `--fast`). It validates the DATA (descriptor, fast invariants) and the scorecard grades the PROCESS; it runs in the hooks, never as a separate track.
+  *Why:* One integrated answer, the same at the desk and in the hook.
+  Rules: `R-R` `Rule-13` `Rule-13-addendum-R-T`
+
+- **x-validate.2** The scorecard gates G0–G9 (Spec 123 §6; aliases SCORECARD-G0…SCORECARD-G9, not the Gate E purity codes): G0 boundary freeze, G1 archaeology, G2 churn × complexity, G3 Intent Ledger (only tables with a Disposition column are scored), G4 risk class, G5 seam map, G6 classification with Defect Ledger ids, G7 test adequacy, G8 differential, G9 §R Reflection. Ship bar: ≥14/17 with G6–G8 full; with E3 on it is 17/17. Markdown header and separator rows are never counted as data.
+  *Why:* The assessment is graded by machine, the same for every step.
+  Rules: `R-F` `R-FA` `G0` (SCORECARD-G0) `G1` (SCORECARD-G1) `G2` (SCORECARD-G2) `G3` (SCORECARD-G3) `G4` (SCORECARD-G4) `G5` (SCORECARD-G5) `G6` (SCORECARD-G6) `G9` (SCORECARD-G9) `SHIP-BAR` `R-FB` `R-JD` `R-KM` `R-LC`
+
+### The V3 label
+
+What `standard=V3` means and how it is enforced.
+
+- **x-v3.1** `standard=V3` prints only when all nine R-EY conditions hold, fail closed: (1) compute purity clean, (2) no gate-ledger allowance, (3) #44 PASS with nothing attributed, (4) no blocking registry failure, (5) no stage-gated red, (6) G0–G8 at max with no other hard stop, (7) the five words all PASS with nothing deferred, (8) no unmet `cutover_prereq`, (9) every exception naming the step cites a register id. Otherwise it prints `standard=V2 (fails: …)`. E1 (ratchet: a step that read V3 never drops) and E2 (cutover gate) are on; E3 (every converted step V3) is built off behind `gate_v3_hard_gate_enabled`. R-IH stage 1: `step-validate` prints an advisory `R-EY (9) why-only` line for each step with a deviation whose only register id is in `why`, plus a run total; no verdict changes until stage 3 reads `adjudicated_by` only.
+  *Why:* One list replaces the older "five words", "six parts" and "four conditions"; the label means the same thing everywhere.
+  Rules: `R-IH` `R-IK` `R-JC` `R-BA` `R-CN` `R-DT` `R-EY` `STD-VERSIONS`
+
+- **x-v3.2** An operator decision found only in a plan or assessment (a pilot plan's rulings, an accepted deviation) is recorded as a register row before a step can cite it: the V3 condition-9 backfill recorded 33 such decisions as rows R-FI…R-GO (124a §B21/§B22), and each exception entry they govern cites its row. A citation on a converted descriptor's `deviations[]` entry is appended on the bundled RE-FREEZE night, because the edit moves the capture fingerprint. That night is split (R-II): night 1 carries the citations, and the refresh_snapshot producer-read waits for its own RE-FREEZE at permits ③.
+  *Why:* Condition (9) needs a resolvable id on every exception, and a decision that lives only in a plan file is invisible to the gate.
+  Rules: `R-FI` `R-FJ` `R-FK` `R-FL` `R-FM` `R-FN` `R-FO` `R-FP` `R-FQ` `R-FR` `R-FS` `R-FT` `R-FU` `R-FV` `R-FW` `R-FX` `R-FY` `R-FZ` `R-GA` `R-GB` `R-GC` `R-GD` `R-GE` `R-GG` `R-GH` `R-GI` `R-GJ` `R-GK` `R-GL` `R-GM` `R-GN` `R-GO` `R-II` `R-KG` `R-KH` `R-KV` `R-KX` `R-LE` `R-LS` `R-LT` `R-LU` `R-LV` `R-LW` `R-LX` `R-LY` `R-LZ` `R-MA` `R-MB` `R-MC` · history: `R-GF`
+
+- **x-v3.3** An exception entry with no operator decision found (the condition-9 census class c) goes to the operator as a family ruling, recorded by decision log and register row like any other: the 2026-10-20 rulings are R-HN…R-HZ (V3 Exception Rulings page and chat CHAT-22) and the CoA cutover rulings R-IA…R-IF (R-IB and R-IC also cover enrich_permits' twin deviations, operator CHAT-24). A conversion retires a legacy audit row, `records_meta` key, constant row or log-only query only when the entry cites a consumer grep with zero readers or shows the counted mechanism is gone (R-HR, a named exception to Spec 123 §3.1); a legacy defect corrected inline is ratified per entry, never as a general rule (R-HQ). Citations on a fingerprint-locked descriptor ride the bundled RE-FREEZE night.
+  *Why:* Condition (9) needs every exception to cite a ruling, and a family ruling with its evidence condition stated once is cheaper to check than one ruling per entry.
+  Rules: `R-HN` `R-HO` `R-HP` `R-HQ` `R-HR` `R-HS` `R-HT` `R-HU` `R-HV` `R-HW` `R-HX` `R-HY` `R-HZ` `R-IA` `R-IB` `R-IC` `R-ID` `R-IE` `R-IF` `R-JE` `R-JK` `R-JL` `R-JM` `R-JU` `R-KE`
+
+### Rulings protocol and the resolution ladder
+
+What to do when the standard does not answer your question.
+
+- **x-rulings.1** When no rung answers, use the protocol: one pass discovers and proposes (closed Intent Ledger vocabulary); a different party adjudicates, named and dated; the ruling gets a dated register row in Spec 124 §5 (or a 124a LIVE REGISTER section) that answers the seven admission questions and names a lock; the same commit adds the both-directions test and amends the spec; a pilot-local defect becomes a ruling only if it will recur in another archetype; a document move is tool-performed and verified by a line-set diff. Cited ids must resolve.
+  *Why:* A rule without a lock is not a rule, and the person who found a problem does not get to rule on it.
+  Rules: `R-I` `R-J` `R-AA` `R-AM` `R-DF` `P4-1` `P4-2` `P4-3` `P4-4` `P4-5` `P4-6` `P4-7` `R-KO`
+
+- **x-rulings.2** Resolution ladder: ground the problem (query, grep, read; cite the owner spec from the system map); classify it CONTRACT / INCIDENTAL / DEFECT; resolve at the first fitting rung (descriptor, declared check, logic variable, library change, shape rule, new schema field); if none fits or two conflict, go to the protocol; add a both-directions test and re-run the golden capture; record a Defect Ledger id and a §R Reflection entry when it may recur. Route each learning to the most enforced artifact that can hold it.
+  *Why:* The cheapest enforced answer wins, and lessons are kept where a machine reads them.
+  Rules: `L7-0` `L7-1` `L7-2` `L7-3` `L7-4` `L7-5` · history: `M9` (SPEC121-M9) `M10` (SPEC121-M10)
+
+- **x-rulings.3** Where the standard is written: Spec 122 is the standard (the live schema and behaviour) and the Spec 124 register is the policy; on policy the register governs, on the schema and behaviour Spec 122 does. Spec 123 is the standard for the conversion procedure and its G0–G9 gates. This handbook is Spec 132, generated from both through the rule map; cite a line as `Spec 132 §<line id> (R-xx)`. Every spec opens with one role banner (authority register, standard, design, historical, generated handbook); a historical spec adds no rule id, so a new rule goes to the register.
+  *Why:* Each question has one home, and a reader knows from the first lines what a spec may decide.
+  Rules: `R-GU` `R-GV` `R-GW` `R-GX` `R-HH` `R-HI` `R-HJ` `R-IY`
+
+- **x-rulings.4** Operator decisions are transferred by generator, never by hand: each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`; `node scripts/analysis/decision-log.mjs --write` emits a register-row skeleton per approved decision, and every approved decision becomes a register row (Spec 124, Spec 69a or Spec 131 by subject) that cites `<log stem>#<decision id>`; `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one. Each log is re-derived at `--check` from its raw record under `docs/reports/decisions/raw/`, so a hand-edited log fails. Rulings recorded this way for a step not yet built (resolve_bylaws, Spec 134) govern its plan; a report surface has one declaration (R-RS).
+  *Why:* A ruling transferred by hand is a ruling that can be forgotten; the log is the operator's own words and the check proves each one landed.
+  Rules: `R-GY` `R-HB` `R-HC` `R-HD` `R-HE` `R-HF` `R-HG` `R-HK` `R-HL` `R-HM` `R-IL` `R-IM` `R-IN` `R-IO` `R-IP` `R-IQ` `R-IR` `R-IS` `R-IT` `R-IU` `R-IV` `R-IW` `R-IX` `R-IZ` `R-JA` `R-JI` `R-JJ` `R-JN` `R-JO` `R-JR`
+
+### Verification before integration and acceptance
+
+What must be independently checked before work lands.
+
+- **x-verify.1** Before an integrate-N branch is built, a fresh lane that did not write the work verifies every landing lane's claims read-only (cited ids and quotes, red-first tests red on the parent, counts and exit codes reproduced). The report lives at `docs/reports/verification/<branch>.md` and every integrate commit cites it (`.husky/commit-msg`).
+  *Why:* Self-reported results are not evidence; an independent re-check is.
+  Rules: `R-EZ` · history: `M14` (SPEC121-M14)
+
+- **x-verify.2** Cloud acceptance runs are pinned to a commit sha, use partial `--only` / `--from` runs, and form one end-of-sources acceptance set; ceilings are never raised (resize instead); EP-PIN-D17 blocks every post-sources legacy slug. A chain is complete only when converted, with no ledger rows, LDG-10 complete, cloud accepted and tooling integrated.
+  *Why:* Acceptance grades the code that will ship, once, with nothing waved through.
+  Rules: `R-AB` `R-AL` `R-AQ` `R-AQ.1` `R-BC` `R-ED`
+
+### Tooling, hooks and commit form
+
+How the repo machinery runs.
+
+- **x-tooling.1** Pre-commit is file-only, staged-scoped and inside a pinned time budget (#52), and runs every generator `--check`. The full suite runs at pre-push (8 forks; pre-commit 4; never above 10). Tests needing Postgres are `*.db.test.ts` and run only under `npm run test:db`. Lanes serialise DB writers, full suites and landings on the host (R-CQ, a process rule; nothing enforces it). `migrate.js --only` applies chosen migrations in order, failing closed on dependencies.
+  *Why:* Commits stay fast and safe on the shared host; slow and DB work runs where it belongs.
+  Rules: `R-GQ` `R-AG` `R-CQ` `R-DH` `R-DJ` `R-DS` `R-EC` `R-EU` `R-KI` `R-KL` `R-KP` `R-KY` `R-LB` `R-LF` `R-LG` `R-LH` `R-LI` `R-LJ` `R-LK` `R-LL` `R-LM` `R-LN` `R-LO` `R-LP` `R-LQ` · history: `R-BV`
+
+- **x-tooling.2** Commit form: after two full-form conversions of an archetype, later ones may land compressed (three commits), and compressed is then the default; full form needs a stated reason in the assessment.
+  *Why:* Ceremony is spent where an archetype is still new.
+  Rules: `R-PACE-1` `R-AH`
+
+- **x-tooling.3** Programme promises are declared data in `programme-items.json`, generated and gated; a programme-gate precondition is locked both directions, never a printed count. A proposal to add a box states its measured read/write cost at production scale. Stop and redesign if a per-step override is needed.
+  *Why:* Promises that live only in prose get forgotten.
+  Rules: `R-T` `R-Z` `P3` `K2` `R-KK` `R-KQ` `R-KU` `R-LR` `R-KW` `R-KZ` `R-LD`
+
+- **x-tooling.4** This handbook's own success test: a new engineer can build, read and diagnose a step from it alone.
+  *Why:* Spec 120's test, kept from Spec 121 M2.
+  Rules: history: `M2` (SPEC121-M2)
+
+## 6. Rules with no or partial machine check (80 in force)
+
+"A step-standard item that no machine checks is not part of the standard" (R-BA). These in-force rules are not fully machine-checked yet. The list only shrinks: `src/tests/handbook-rule-map.logic.test.ts` caps it, and `step-validate --all` prints the count. 50 have no check and 30 are partial; 20 more entries are retired ids kept so the seed count reconciles.
+
+Enforcement across all 444 mapped ids: 296 lock, 1 lock-db, 37 check, 0 hook, 30 partial (any kind, listed below or retired), 80 none (see the glossary).
+
+| Rule | Class | Line | Reason |
+|---|---|---|---|
+| R-H | partial | core.6 | partial: skip-row WARN locked (skipRecordsMeta); the INFO-vs-WARN choice itself is unchecked (GAP G-5, 124:137) |
+| R-J | none | x-rulings.1 | no machine check: document governance |
+| R-N | none | link.3 | no lock named (commit e01cad11) |
+| R-O | none | matcher.1 | no machine check: assessment-report narrative only |
+| R-AB | partial | x-verify.2 | partial: chain-sources-workflow.infra warns that an unpinned run is "NOT valid as an R-AB acceptance run"; acceptance-set completeness unchecked |
+| R-BT | none | core.17 | no lock: "no lock yet — PLANNED with the step" (124a:237) |
+| R-BY | partial | ingestor.3 | partial: ingest-prereq-pdf-acquire.logic (not named in row) |
+| R-CJ | partial | enricher.2 | partial: purity-s3-exec-seam.logic (scope_retire_lock_held; not named in row) |
+| R-CT | partial | core.12 | partial: per-step locks only (steps/coa/violations D3 and the classify_coa_* violations assert their targets declare rls_bypass_or_policy); write.js assertWritePrivileges checks declared tables at runtime; fleet gate owed (V3 lane C1) |
+| R-CU | partial | core.12 | partial: generator-locked execution.batch (INGESTOR); library split owed (V3 lane C2) |
+| R-DF | partial | x-rulings.1 | partial: spec124-register-locks.logic now reads every register row (widened 2026-10-20, observe-1), but 101 unlabelled and 15 lockless pre-R-CX rows sit on its shrink-only grandfather lists |
+| R-EL | partial | x-captures.4 | partial: c6-rulings.infra; live-call FAIL owed (PIN C6-6-RECORDED) |
+| R-EW | partial | core.10 | partial: src/tests/steps/coa/dispatch.logic.test.ts locks (i) for coa only; (ii) every other converted step's compute lock built through the real dispatch is not asserted (older hand-built locks on the closed list PIN R-EW-LOCKS) |
+| R-EX | partial | ingestor.5 | partial: src/tests/capture-rerun-proof.logic.test.ts locks the seen_drift proof (rewritten == touched, row delta 0, projected hash) and the zero_writes FAIL; no static check that every seen-column target declares declared_drift (caught only when the POST proof runs) |
+| Rule-11 | partial | ingestor.1 | partial: checkOrderGuaranteesCited (declared half only; GAP G-3 open) |
+| Rule-10-addendum-R-H | none | core.6 | no machine check for INFO-vs-WARN (GAP G-5) |
+| P4-1 | none | x-rulings.1 | no machine check: procedural |
+| P4-2 | none | x-rulings.1 | no machine check except R-EZ commit-msg citation for integrate branches |
+| P4-4 | partial | x-rulings.1 | partial: spec124-register-locks.logic names-a-lock arm covers every row, with 15 lockless pre-R-CX rows grandfathered (shrink-only) |
+| P4-6 | none | x-rulings.1 | no machine check: G9 checks the Reflection section exists |
+| L7-0 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| L7-3 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| K2 | none | x-tooling.3 | no machine check: programme stop criterion; UNCERTAIN who checks |
+| GAP-G-3 | none | ingestor.1 | no machine check: completeness half open |
+| GAP-G-5 | none | core.6 | no machine check: author judgment |
+| R-FD | none | core.6 | no machine check: assert-coa-freshness.infra locks the two bounds' externalization, not the inclusive form or the retired fail>warn refusal (moved from W4A-R2, whose register row R-FD is) |
+| Q-B1 | none | link.4 | no machine check: an open operator question; its interim constraint (averaging not_evaluated) is prose in the 124a R-CR row |
+| Rule-1 | partial | core.1 | partial: step-conformance.infra — compute-shape rules fire on the known-bad fixture (the compute slice of Rule 1 only) |
+| Rule-5 | partial | core.2 | partial: step-schema.logic — checks may never be "none" (checks:[] minItems not fixture-tested) |
+| V6 | partial | core.3 | partial: s4-empty-source-guard-real-descriptors.logic — typed empty_source string and array forms halt end-to-end (illegal form rejection untested) |
+| R-AW | partial | core.8 | partial: logic-var-parity.logic — seed/code literal parity for the founding instance only; no fleet check |
+| R-FC | partial | core.8 | partial: r-de-vocabulary.logic — <slug>_<name> end-state naming; migration with values carried not asserted (moved from W4A-R1, whose register row R-FC is) |
+| R-CF | partial | core.9 | partial: refresh-snapshot-query-consolidation.logic — one step declares execution.read_gucs and sets no GUC in compute; runner issuing the GUC not asserted |
+| Rule-8 | partial | core.12 | partial: step-schema.logic — per-target guard_why if/then fires; step-level discipline refusal untested |
+| R-FF | none | core.14 | no machine check: classify-coa-scope.infra asserts the legacy script contract, not the by:"pin" watermark form; only the reader side is locked (R-DO/R-ER) (moved from W4A-R4, whose register row R-FF is) |
+| R-AY | partial | core.17 | partial: steps/compute_parcel_cost_estimates/violations — founding step's population bound only; not required fleet-wide |
+| R-EV | partial | ingestor.6 | partial: steps/coa/compute.logic — TZ-independent data_hash; admission conditions (a)-(d) not asserted |
+| R-CR | partial | link.3 | partial: migration-255-parcel-abutments.infra — trigger installed; guards.requires declaration not asserted |
+| R-CI | partial | enricher.2 | partial: purity-s3-exec-seam.logic — undeclared writesRef refused; library-owned hygiene DELETEs not asserted |
+| R-AI | partial | x-captures.1 | partial: step-conformance.infra — indirect: step-validate self-test (expectedCaptureChains fixtures) passes |
+| R-CP | partial | x-captures.5 | partial: gate-score-floor.infra — notLookedReasons locked both ways; not that every live test calls it |
+| Rule-13 | partial | x-validate.1 | partial: step-conformance.infra — scorecard block staleness only |
+| Rule-13-addendum-R-T | partial | x-validate.1 | partial: step-library.logic — invariants/plausibility EVERY_RUN executor rows; DATA-vs-PROCESS split not asserted |
+| P4-3 | partial | x-rulings.1 | partial: spec124-register-locks.logic — register rows parse with unique ids; statement/amends columns unchecked |
+| L7-2 | none | x-rulings.2 | no machine check: rung ordering is a judgement call; no test (verify-12 N1 re-audit) |
+| R-AQ | partial | x-verify.2 | partial: run-chain-selection.logic — --only/--from partial-run mechanism; "one acceptance set" not asserted |
+| R-AH | partial | x-tooling.2 | partial: step-conformance.infra — indirect: step-validate self-test (checkCompressedFormDefault fixtures) passes |
+| R-KF | none | core.9 | OWED MB-31: step-closure.logic.test.ts (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KI | none | x-tooling.1 | OWED MB-68: hook arms; hooks-composition.infra (MB-68) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KJ | none | core.9 | OWED MB-31: the R4-09 input-allowlist test (step-closure.logic.test.ts) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KK | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs (MB-67) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KQ | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts (MB-73) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KS | none | core.11 | OWED MB-31: trace test in catalogue lock (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KT | none | core.9 | OWED MB-31: step-closure.logic.test.ts input allowlist (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KU | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts red fixtures (MB-73) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-LR | none | x-tooling.3 | OWED MB-67: gate arm (MB-67) refuses any McBylaws script or night whose database target is not 127.0.0.1:54322, red fixture a remote target (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KW | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs on temp repos Q1..Q5 (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KX | none | x-v3.2 | OWED MB-67: hold.mjs H1..H7 per-commit parent-tree check (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LB | none | x-tooling.1 | OWED MB-67: precommit-budget.mjs --measure with a re-pinned evidence file (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LG | none | x-tooling.1 | OWED MB-68: loop-gate record schema tests (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LH | none | x-tooling.1 | OWED MB-68: loop-gate regression-ratchet and oracle-first red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LI | none | x-tooling.1 | OWED MB-68: loop-gate oracle-first red fixtures, split-commit and glob-miss cases (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LJ | none | x-tooling.1 | OWED MB-68: loop-gate one-increment fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LK | none | x-tooling.1 | OWED MB-68: loop-gate floor_fell fixture on an OWED line (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LL | none | x-tooling.1 | OWED MB-68: loop-gate --mode ci prints "external groups: not run in CI" (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LM | none | x-tooling.1 | OWED MB-68: loop-gate canary fixture (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LN | none | x-tooling.1 | OWED MB-68: hooks-composition.infra: the loop arm is wired by MB-67 only (MB-67, MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LO | none | x-tooling.1 | OWED MB-68: loop-gate verify --json prints rounds_since_thresholds (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LP | none | x-tooling.1 | OWED MB-68: loop-gate fast-set and full-set runs (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LQ | none | x-tooling.1 | OWED MB-68: loop-gate reason-length red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LS | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LT | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LU | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LV | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LW | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LX | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LY | none | x-v3.2 | OWED MB-67: the gate tests do not yet name R-LY (recorded 2026-10-31-batch-an) |
+| R-LZ | none | x-v3.2 | OWED MB-79: no test names R-LZ yet (recorded 2026-10-31-batch-an) |
+| R-MB | none | x-v3.2 | OWED MB-84: the lock is the gate exceptions test and the MB-84 push-gate run (recorded 2026-11-03-batch-av) |
+| R-MC | none | x-v3.2 | OWED MB-79 (f): no test names R-MC yet (recorded 2026-11-03-batch-aw) |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: on a detached lot not opened before, the phone plays the approved loading animation for about 39 seconds: the city, the lot lifts, eight options build on a turntable that never reverses, option 6 zooms out, the counters roll and land only on this lot's real numbers, the cover is the report top with real values or "Not yet evaluated", the branded ready line, then View report. This is Phase B of task-481, as its own card (operator, RR-0691, verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."; RR-0693: a new card only when it replaces part of a running card).
+
+type: build
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json, docs/reports/panels/MF-111.json, mobile/src/lib/buildFrame.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, scripts/surfaces/_schema/bindings.json, scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/surfaces/surface-conformance.logic.test.ts, src/lib/surfaces/report/core.ts, src/app/api/parcels/lookup/types.ts, mobile/src/lib/schemas.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, src/tests/surfaces/report-checked.logic.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useParcelLookup.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md, mobile/src/constants/buildAnimation.ts, mobile/__tests__/buildScene.logic.test.ts
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0704 "1 y 2. y 3. y 4,. y 5. y 6. y" (1: the animation shows the report's own option names, read from the report; 2: the counter reads this lot's real number only to know where to roll and rests on the report's own text; 3: one look at the playing mock today). RR-0696 "11. y" (one look at the playing mock before the phone wiring, a look and not a GO). RR-0667 item 4 (the turntable never reverses), RR-0668 Q7 (reduced motion shows the still cover), RR-0669 (a number that has not arrived does not land), RR-0578 (the full length even when the report is early), RR-0579 (the by-law wheel), RR-0580 (the roller).
+
+Scope: from PLAN-481 Phase B (~/Buildo-scratch/lanes-20261201/mcapp481/PLAN-481-v3.md) and the planner block PHONE 3: the animation component built from existing kinds, registered and wrapped in the error boundary; the option, by-law and ready-line content; the loading goldens; the host page wiring. The data rows it plays are already on the board (task-481: mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildScene.ts).
+
+Not in scope: the web loading mode (a line on task-287); the compute worker and the compute phases (their own card, RR-0668); any database step.
+
+Before the phone wiring: the operator's one look at the playing mock (~/Buildo-scratch/lanes-20261203/mock-animation/loading-animation-mock.html), a look and not a GO.
+
+Queue row: MF-111 (claimed in ~/Buildo-scratch/ids; the orchestrator writes the row on the board before launch).
+
+Size: the planner's estimate is 110,000 to 140,000 characters, two review parts; the plan states the measured size and where to cut if it is over.
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+Plan id: PLAN-492-v1
+
+PLAN-492-v1 for task-492, "McApp card: the phone loading animation for detached lots" (task-481 Phase B as its own card). Queue row MF-111.
+
+Planner: a read-only planner (not the lane and not the grounder). I wrote no file. I ran no test, hook, generator, checkout or database command, and I opened no env file. I used git reads, grep, awk and wc. I also ran in-memory `node -e` reads of committed JSON (report-presentation.json, prereg-MF-109-1.json, rule-lists.json, mcbylaws/protected-paths.json, the generated slices and loading_checked.web.json).
+
+Head read: wf2/board 7b0f48378 (/Users/brettpreston_macmini/Buildo-wt-board; `git rev-parse --short HEAD` = 7b0f48378). The task-492 card file and the task-493 card file are untracked in this worktree (`git status`), so neither is on the board commit yet.
+
+#### 0. What moved since the PHONE 3 block (2 Dec) and PLAN-481-v2/v3
+
+- **The data rows are on the board, unchanged since task-481.**
+  - mobile/src/constants/buildAnimation.ts (185 lines) holds BUILD_TIMING :12, BUILD_STOPS [118,108,100,92,80,68,56,44] :59, BUILD_CAMERA :66, BUILD_SEQUENCES :127 and BUILD_BPR_MARK :171.
+  - mobile/src/lib/buildScene.ts (446 lines) holds marks :48, optionAt :54, turnStart :60, cityLayer :151, piecesAt :275, thetaAt :309, PHONE_VIEW :326, camAt :352, rollerAt :384, modelSVG :398 and thumbSVG :442.
+  - Last commits: da70dddc5 and 86f85ed52.
+  - Test mobile/__tests__/buildScene.logic.test.ts: S1 :41, S4 :69-79, S9 :126, S10 :140.
+- **New fact: the engine draws SVG markup strings, not component nodes.**
+  - cityLayer, modelSVG and thumbSVG return `<path>`, `<g>`, `<ellipse>` and `<circle>` text (buildScene.ts:151-160, :398-438, :442-446).
+  - The only SVG kinds on the phone today are Svg, SvgPolygon and SvgLine (SurfaceRenderer.tsx:21, :29; bindings.json:82).
+  - So the approved picture cannot be drawn from existing kinds without either a new react-native-svg part or a change to the engine. This is Open Question 1. The PHONE 3 block and PLAN-481-v2 B1 ("built from existing kinds only") did not see this.
+- **New fact: a binding module may draw only through its own COMPONENTS table.**
+  - The table's keys must equal mapping.mobile.<archetype>. Its values must be library parts (surface-conformance.logic.test.ts:789-852: MOBILE_PARTS :797, MOBILE_HOSTS :801, mobileMappingProblems :803).
+  - A component of our own (BuildAnimation) or the app's ErrorBoundary inside a COMPONENTS table fails C-8m ("is not an imported library part", :836) unless the host list is widened. That widening is a change to a RULED lock (FE-31), so it is part of Open Question 1.
+- **Moved lines, re-read at 7b0f48378:**
+  - The stale comment is at ReportBinding.tsx:475 ("the dates line from its delay_ms"). It was cited as :422-423 and then :423.
+  - checkedProps is at RB:489, reportScreenState at RB:580, SCREEN_CONTENT_KEYS at RB:564.
+  - In useParcelLookup.ts: TICK_MS :138, useReportScreen :177, linesDone :203, running :205, the tick :207-211, the give-up :213, ready :221, the Reduce Motion announcement :222, the lineElapsedMs return :239.
+  - The REPORT mapping pin is at surface-conformance.logic.test.ts:872. The mobile module list pin is at :862.
+  - p2#5 is still at reportChecked.behaviour.test.tsx:390 (`OWN["checks.label"]`, double quotes).
+- **The checked view grows at the view level, not in the tree.**
+  - viewOf adds `paced` and `href` to `tree.checked` at core.ts:400-403 (ViewChecked :31). The tree schema is not involved there: scripts/surfaces/_schema/report-tree.schema.json $defs.checked has additionalProperties false (:30-62), and its $comment (:5) says "Extended only by a dated note, a register row and a lock".
+  - So this plan adds its `story` member in viewOf, next to paced/href. Effects:
+    - report-tree.schema.json is not edited.
+    - The fingerprint restamp of about 117 goldens is avoided (report-checks.mjs:22-28 FP_FILES includes report-tree.schema.json).
+    - Of the goldens, only the five loading props goldens change, because only they hold the view's `checked` (loading_checked.web.json keys are harness/spec/surface/state/target/response_fixture/rendered_tree/fingerprint, with no "paced"; "paced" appears only in props/{checking,holding,ready,miss_lines,error_lines}.mobile.json).
+  - Correction to PHONE 3 item 6: miss_lines.mobile.json changes too, because its `checked` member is the core's output (report-mobile.logic.test.ts:47-50). The `loading` and `miss` props goldens stay byte-equal.
+- **Where the checked view is parsed:**
+  - lookup-flow.ts:45-56 readFastChecked parses the view through the strict CheckedViewSchema (src/app/api/parcels/lookup/types.ts:198-214, `.strict()` at every level). If types.ts is not changed with core.ts, every fast read returns `checked: null` and the lines disappear. parcel-lookup-gate.infra.test.ts:704-706 pins that strict parse.
+  - The phone mirror mobile/src/lib/schemas.ts:435-446 is a plain z.object, which strips unknown keys. It must gain `story` or the phone never sees it.
+- **The contract whitelist names every checked member.**
+  - contract_parcels_lookup.descriptor.json:175-189 lists the members. The why line (:666) states the count, which consumer-parcel-lookup.infra.test.ts:152-153 pins. :140-141 pins that census/contracts.json equals the descriptor.
+- **Rules and tools since 2 December:**
+  - RR-0704 (MD:3631) answers PLAN-481-v3 open questions 1 to 3.
+  - RR-0696 item 11 (MD:3589): one look before the phone wiring.
+  - RR-0691 (MD:3564): no phases.
+  - RR-0690 decision 4: the orchestrator writes queue rows (PLAN-82-v3 §0 form).
+  - MD item 34(b): folds are merge commits. MD item 37: on a test-only skip the round line goes only in the closing commit.
+  - The exempt list now has the props goldens, the 127 pages and rule-lists-by-kind.md (rule-lists.json:255).
+- **Ids and queue.**
+  - .cursor/MCFRONTEND-QUEUE.md:5 reads "Next free id: **MF-111**". No MF-111 row is there yet (grep).
+  - ~/Buildo-scratch/ids/MF-111/owner reads "task-492 (phone loading animation), lane mcapp492, claimed by the orchestrator 2026-12-03".
+  - The rounds ledger tops at round-230. The newest MF prereg is prereg-MF-110-1.json; the shape to copy is prereg-MF-109-1.json (round 230, rules FE-05/18/31/35/36/41/54/61, 7,821 characters).
+- **The card's Files line would refuse every code commit.**
+  - The card's first "Files:" line (Description) reads "(set at the plan stage; ...)". check-task-files reads the FIRST Files line and parses its entries (check-task-files.mjs:4-9, :62-70). Until the orchestrator replaces it, every code commit is refused.
+- **Phone tests still do not run at commit.** .husky/pre-commit has no mobile step (grep). RR-0704 item 5 is built by task-493 (LATER, untracked), not here. The phone suite runs only at pre-push and at the station (.husky/pre-push-checks.sh: mobile-typecheck and mobile-tests steps).
+
+#### 1. Rules quoted first
+
+- **Spec 126 §0b item 4** (126:75): "Existing components only. Every build reuses the existing components, bindings and patterns; ... a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built."
+- **fe.31** (136:124, RULED, lock surface-conformance.logic.test.ts): "every string from content ... library imports only in binding modules ... Every build reuses existing components ...; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out."
+- **fe.46** (136:169, OWED; cited in words only): "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built".
+- **fe.05** (136:46, RULED, lock report-no-maths.logic.test.ts): "every number from McBylaws; no maths in the UI."
+  - report-no-maths also scans every bindings.json module (report-no-maths.logic.test.ts:15-17, :96-104, :230-245).
+  - So BuildAnimation.tsx, once it is a module, must carry no arithmetic, Math, toLocaleString, or numeric literal other than 0 and 1 (:7-10).
+- **fe.18** (136:85): every displayed field binds to a closed source.
+- **fe.33** (136:130): one render smoke per archetype per platform.
+- **fe.35** (136:136; Spec 135:57): one root-only checked object on a loading tree; "each line a content template (... no digits)".
+- **fe.36** (136:139): navigation is a route; a view is never swapped by local state.
+- **fe.41** (136:154): summary items are references to the option's parts, never a copied value.
+- **fe.54** (136:193): "An unhandled state is a FAIL, not a blank screen."
+- **Cited in words only (OWED; a commit message naming them fails `FAIL:C:owed`, cite-arms.mjs:163-166):**
+  - fe.45 (136:166): the client is glass, but animation may stay client-side.
+  - fe.47 (136:172): tunables are data.
+  - fe.48 (136:175): scratch mocks are references, never copied into the repo.
+  - fe.56 (136:199): locks are proven red.
+  - fe.57 (136:202): accessibility, the 44 px floor and reduced motion. The floor is also at 00_engineering_standards.md:14.
+- **Spec 99:25:** animation is one of the five client-side things.
+- **Spec 99:101:** "Layer 5 (Reanimated SharedValues) NEVER drives routing, gating, or business logic."
+- **Spec 90:39:** react-native-reanimated named. The app swaps it for a JS shim (mobile/metro.config.js:9-15).
+- **Spec 100 §4 (100:139):** the phone parcel screen. Its loading-screen dated notes are at :133 and :151. This is the mobile rule home for the loading page; no other docs/specs/03-mobile file names a processing or loading animation (grep).
+- **Spec 135, rules of the register (135:5-16):**
+  - Rule 2: "A rule without a lock is not yet a rule".
+  - Rule 3: status words.
+  - The register is the authority (136:5).
+- **Spec 137:**
+  - Rule 3 (137:98) with the two-commit close (137:100).
+  - Rule 9 (137:122): no database job by a build lane.
+  - Rule 10 (137:125): a ruling enters as a verbatim dated note.
+  - The RR-0679 lane practices (137:154).
+- **Spec 08:**
+  - :500 "Every lock is proven in BOTH directions".
+  - :503 "The failing tests ... are written INTO the plan".
+  - :528 "Red tests first, then the code, through the real hooks."
+- **Queue process:**
+  - .cursor/MCBYLAWS-QUEUE.md:107 "Quote the rule first".
+  - :109 "Plan with the tests in it", with the prereg committed alone (:232 item 6).
+  - 124a:992 R-IZ: nothing added the card or ruling did not name.
+- **Rulings, verbatim** (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+  - RR-0704 (MD:3631): "1 y 2. y 3. y 4,. y 5. y 6. y". Reading at MD:3632:
+    - item 1 = the animation shows the report's own option names, read from the report, one source;
+    - item 2 = the counter may read this lot's real number only to know where to roll, always resting on the report's own text;
+    - item 3 = one look at the playing mock today.
+  - RR-0696 (MD:3589): "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y". Item 11 = one look at the playing mock before the phone wiring, a look not a GO (MD:3590).
+  - RR-0667 (MD:3418): "... TASK 481 ... 2. yes 3. yes 4. yes 5. no 6. I think you are not understanding - the animation is a sample report ... 8. approved". Item 4 = the falling stops; item 5 was re-asked and settled by RR-0669 (MD:3424).
+  - RR-0668 (MD:3423): "Q1. approved Q7. approved . Hold on - are we talking about the sample animation for the landing page or the one that runs on the phone - everytime - because that needs the real numbers...". Q7 = the still cover under Reduce Motion.
+  - RR-0669 (MD:3427): "A - related point yes that's right". A = "Not yet evaluated"; a counter whose number has not arrived does not land and hands off (MD:3428).
+  - RR-0674 (MD:3451): "Option 8 name: Houseplex (6 Units) - ..."
+  - RR-0575 (MD:2971): "... 3. yes - the cover shold show it but the report will have not yet evaluate. ..."
+  - RR-0578 (MD:2987): "... all options will show on the report but will say not yet evalauted. that's fine if the report build takes less time - the animation is important to run anyways till its length."
+  - RR-0579 (MD:2992): "... We are keeping these calculations because these apply to all builds ..."
+  - RR-0580 (MD:2997): "1. I think it starts moving up slowly and keeps going until the number arrives like a roller on a pinball machine and it may need to rool back down.."
+  - RR-0515 (MD:2673): "Any other sceanrios I should try - Good progress! While we make these changes let's start 1C". The reading at MD:2674 says "We need to mock this again" means a new mock before a build.
+  - RR-0517 (MD:2681): "... Screen 3 - that's not the approved animation ... the previous one dimmed as they completed. Also this view report button only appears after the check are completed. ..." The approved artifact is what-we-checked-demo.html.
+  - RR-0532 (MD:2747): "... W8 A (isnt it almost already built ...". W8 A = "the animation as one new component" (MD:2748).
+  - RR-0534 (MD:2756): the cover is the approved report's own top, with the wordmark.
+  - RR-0609 (MD:3128): "yes 8 options - the master will be the phone version."
+  - RR-0519 (MD:2693): the counter as a search, "Finding the max build…".
+  - RR-0691 (MD:3564): no phases.
+  - RR-0693 (MD:3574): new cards only to replace part of a running card.
+- **Principles served:** accurate (resting figures are server text only), standardized (one engine, one content home, one source for names), scalable (no new route and no database).
+
+#### 2. Facts found (executed reads)
+
+**The engine and the frame.**
+- The marks come from the table: T_FOLD 34,600, T_READY 35,850, STORY_MS 38,770 (buildScene.ts:48; S2).
+- rollerAt(t, turn, target|null) (buildScene.ts:384) lands on target at the turn's last piece and rolls down if it has passed (S6, S7). With no target it never rests (S5).
+- S9 pins the five geometry decimals of buildScene.ts by count (buildScene.logic.test.ts:126-139). **buildScene.ts is not edited by this plan.**
+
+**The screen today.**
+- checkedProps (RB:489-534) draws the label, the lines (tick and text when done, spinner and verb when not), and one end area: ready :502-509, holding :510-514, error :515-519, or miss → missProps.
+- The ready line is one Text of `checked.ready.text` (RB:503).
+- reportScreenState (RB:580-589) is total over the signals.
+- useReportScreen holds the gate clock (useParcelLookup.ts:177-243): `linesDone` by `checked.min_ms` (:203), a 250 ms tick (:138, :207-211), the 60 s give-up (:213), and Reduce Motion showing all lines and announcing `checked.summary` (:222, :239).
+
+**The host and the route.**
+- ReportPageHost.tsx draws `checkedProps(...)` through SurfaceRenderer when a checked view and a non-view screen are present (:83).
+- Its COMPONENTS is { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop } (:31), equal to bindings.json mapping.mobile.REPORT_HOST (:85).
+- [parcelId].tsx calls useReportScreen(parcelId, semiParam) (:38) with `remembered` from the semi store (:36). playsStory(lotForm, remembered) exists and has no caller (lotForm.ts:77; grep: only lotForm.test.ts).
+
+**Registration.**
+- bindings.json lists the modules: SurfaceRenderer :17, ReportBinding :26, ReportPageHost :27. Owner binding_mobile_report is promoted (C-3, surface-conformance.logic.test.ts:180-196).
+- The owner descriptor's owns.components (binding_mobile_report.descriptor.json:28-33) must list every module it owns (:186). The census copy of that descriptor is in census/mobile-product.json.
+- reportScreens.golden.test.ts T4 / report-mobile.logic.test.ts:68-72 require every component of a props tree to be in mapping.mobile.REPORT.
+
+**Texts.**
+- report-presentation.json holds:
+  - states.checked.ready "The Building Possibilities Report for {address} is ready." (:141);
+  - page.title "The Building Possibilities Report" (:284);
+  - summary.max "Max build:" and summary.not_evaluated "Not yet estimated" (:369);
+  - the 16 page texts option.o1..o8.label and .title (:376 on).
+- The phone content mobile_parcel_detail.content.json has 12 keys. The generated slice (mobile/src/generated/surfaces/mobile_parcel_detail.json) has 15 keys: those 12 plus the three lifecycle texts.
+- No report text holds the wordmark "MaxBLD" (grep report-presentation.json, reportPage.ts).
+- The tracked-lots slice already carries "tracked.not_evaluated": "Not yet evaluated" (mobile_tracked_lots.json).
+
+**By-law card data.** BUILD_CARD_ROLL (14 pairs) and BUILD_CARD_SETTLED (4 pairs) are in src/lib/parcels/build-card.ts:17-39, pinned by src/tests/build-card.logic.test.ts. No consumer reads them (grep).
+
+**The approved design** (what-we-checked-demo.html, RR-0517):
+- The stage (svg plus overlays: wordmark, option label with "Max build" counter, the by-law card, the cover) is above a clipped facts window and the end area (ready line, View report) (:274-291).
+- TIMING is at :303, READY_HTML (the name with ™) at :315, calm() at :977.
+- The stage is `role="img"` with one aria-label (:275).
+
+**Checks and gates.**
+- **Arm C, McFrontend:**
+  - A commit touching a frontend path needs `McFrontend-Task: MF-111`.
+  - The newest prereg-MF-111-<k>.json must be in the PARENT commit's tracked tree (any earlier commit; cite-arms.mjs:83-101, :147-157).
+  - Every rules[] id must be RULED (:159-162).
+  - Every FE id cited in a message must be in rules[] and not OWED (:163-169).
+  - Frontend globs (mcbylaws/protected-paths.json `frontend`): scripts/surfaces/**, src/lib/surfaces/**, src/tests/surfaces/**, mobile/src/components/surfaces/**. Not frontend: mobile/src/lib, mobile/src/hooks, mobile/app, mobile/src/constants, src/app/api, mobile/__tests__.
+- **The loop arm.**
+  - The direct-parent join applies only when a loop record lands (loop-gate-context.mjs:217-233 headPreregTask; :299-320 findPreregFor needs a record).
+  - checkPreregHistory returns [] with no round commit (loop-prereg.mjs:91).
+  - This card lands no loop record, so the prereg need not be the direct parent of the first build commit. It is still committed alone with the task file (RR-0666; loop-prereg.mjs:89, "the first commit may also hold the ONE backlog/tasks file its own Task: trailer names").
+  - The prereg path is under scripts/analysis/bylaw-validation/** (layer23), so arm C's McBylaws half runs on it. It passes as the sole-prereg bootstrap with no cite (cite-arms.mjs:103-111, :187).
+- **Push approval.** Push asks for the owner's tty "y" on any protected, layer23 or frontend path (gate.mjs:552-563 askTty; :566 isProtected; :571-582 push). The prereg path is both `protected` and layer23; every frontend path above also asks.
+- **Commit messages.**
+  - Types feat|fix|refactor|test|docs|chore with a `(NN_name)` scope (validate-commit-msg.sh:24).
+  - Any staged `*.descriptor.json` needs a `Spec-diff:` trailer unless a docs/specs file is staged too (check-spec-diff.mjs:11-14).
+- **Scope check.** check-task-files applies when a src, scripts, mobile or migrations path is staged. It always allows the task file, docs/reports/reviews/task-492/ and docs/reports/lanes/ (check-task-files.mjs:52, :69).
+- **Generated pages at commit.** Pre-commit runs `generate-surface-registry.mjs --check` and `rule-lists.mjs page --check` (.husky/pre-commit:38, :44).
+- **Non-null assertions.** non-null-assertion-comment.logic.test.ts:24-31: any undocumented `!` in a file not on its list turns the test red, and no number is ever raised. The new files carry none, or a why comment.
+
+**Rule lists.** Every Files path below matches a row of scripts/analysis/rule-lists.json or the exempt list (rows read from the table; the exempt list is at :255):
+
+| Path | Row |
+|---|---|
+| mobile/** | mobile |
+| scripts/surfaces/** | surfaces (frontend globs) |
+| src/lib/** | api-lib, surface-importers, compute-import |
+| src/app/api/parcels/lookup/types.ts | api-lib, storage, compute-import |
+| src/tests/** | tests (src/tests/surfaces also surfaces) |
+| docs/specs/02-web-admin/** | specs-web-admin |
+| docs/specs/03-mobile/** | specs-mobile |
+| docs/specs/00-architecture/** | queue-records |
+| prereg-MF-*.json and docs/reports/panels/** | panel-records |
+| props/*.mobile.json, the two 127 pages, rule-lists-by-kind.md | exempt |
+
+Unmatched: none (by reading; `rule-lists.mjs resolve` was not run).
+
+**Conflicting open cards** (Files lines grepped in backlog/tasks):
+- task-491 (LATER, LANE-REPORT, MF-108) shares ReportBinding.tsx, surface-conformance.logic.test.ts, reportScreens.golden.test.ts, Spec 135, Spec 136 and rule-lists-by-kind.md.
+- task-493 (LATER, untracked) rewrites Spec 135 line 17 and regenerates 136.
+- task-287 holds the web loading mode; its card has no Files line.
+- No compute-worker card was found by path (UNVERIFIED).
+
+#### 3. The change, in build order
+
+**Shared limits**
+- No migration, database step, new route, new library or new setting.
+- No timing literal outside buildAnimation.ts.
+- BuildAnimation.tsx is maths-free (report-no-maths scans it): every subtraction, number parse, digit formatting and transform string comes from the pure library buildFrame.ts.
+- Daylight report-* classes only.
+- 44 px on every press.
+
+**Step 0. The operator's one look at the playing mock (no commit; fe.48).**
+- The mock is ~/Buildo-scratch/lanes-20261203/mock-animation/loading-animation-mock.html (97,504 bytes, 2026-12-03 09:23). It is built separately and is never copied into the repo (126:79).
+- It is a look, not a GO (RR-0696 item 11; RR-0704 item 3).
+- The lane does not wait for it for commits P, C1, C2 and S.
+- **"The phone wiring" is commit W.** W is the first commit that makes a homeowner's phone play the animation: useParcelLookup.ts, ReportBinding.tsx, ReportPageHost.tsx, [parcelId].tsx, the content keys and the props goldens. W starts only after the look.
+- His words, if any, go into W as a dated note (Spec 100 §4). If he changes the stops or the scales, commit D lands first: buildAnimation.ts and S4/S10 change together.
+
+**P. The prereg** (alone with the task file): see §6.
+
+**C1. The pure frame library (phone only, new file mobile/src/lib/buildFrame.ts).**
+- elapsedAt(now, mark): never below 0.
+- frameOf(t, view): composes the camera transform string from camAt, which option is up (optionAt, turnStart), the label's enter and exit times, the by-law card index into ROLL then SETTLED, and the cover, ready and open times from marks().
+- counterAt(t, turn, targetText):
+  - parses the server's figure text ("2,670") into a number for motion only (RR-0704 item 2);
+  - returns rolling digits from rollerAt while not landed;
+  - returns `{ rest: targetText }` once landed, which is the server text verbatim;
+  - returns no landing when the number arrives after the turn ends (RR-0669) or never arrives (RR-0580).
+- It imports buildScene.ts and buildAnimation.ts only and types no table number (the S9 form).
+- buildScene.ts is untouched, so S9's count pin holds.
+
+**C2. The one new component and its registration (RR-0532 W8 A; Open Question 1).** New file mobile/src/components/surfaces/BuildAnimation.tsx, a binding module owned by binding_mobile_report, archetype REPORT.
+
+What it draws:
+- It renders only through its own COMPONENTS table. The keys equal mapping.mobile.REPORT; per Open Question 1 that is the current ten plus react-native-svg's SvgXml.
+- The city and the model are SvgXml of cityLayer() (cached) and modelSVG(...).
+- The turntable angle, camera and pieces come from buildFrame.
+- The option label shows the label and title text (props, server strings) and the counter: "Finding the max build…" while rolling, the server value and unit at rest.
+- The by-law card shows id and title (props, server data).
+- The cover shows the bpr mark (BUILD_BPR_MARK), the wordmark, the report name, the address, eight rows (label, title, value, unit, or "Not yet evaluated" or "Finding the max build…") and thumbnails (thumbSVG via SvgXml).
+
+How it runs:
+- requestAnimationFrame draws at t = elapsedAt(Date.now(), startAt) (a buildFrame call).
+- It cancels the frame on unmount.
+- It requests no frames in the background (AppState) and resumes at now − mark.
+- Under reduceMotion it starts no loop and draws the still cover, calm() (DEMO:977; RR-0668 Q7).
+- The stage is `accessibilityRole="image"` with one content label (DEMO:275).
+- It never gates anything (Spec 99:101). The gate stays the hook's 250 ms clock (useParcelLookup.ts:138); TICK_MS is not changed.
+
+Registration:
+- bindings.json:
+  - modules gains `{ path: mobile/src/components/surfaces/BuildAnimation.tsx, platform: mobile, archetypes: [REPORT], owner: binding_mobile_report, exports: [BuildAnimation] }` after :27;
+  - mapping.mobile.REPORT gains "SvgXml" (:82).
+  - The $comment line (:2, 15,615 characters) is NOT edited.
+- SurfaceRenderer.tsx imports SvgXml from react-native-svg (:21) and adds it to COMPONENTS (:29), so its table still equals the union of mapping.mobile SEARCH, REPORT and LIST (C-8m).
+- binding_mobile_report.descriptor.json owns.components gains the file (:29-32). The census mobile-product.json entry for binding_mobile_report is copied byte-equal.
+- No new library (react-native-svg 15.16.0 is in mobile/package.json:62).
+
+**S. The server's story member (one source for names and by-law ids; RR-0704 item 1, RR-0579).**
+- core.ts viewOf (:400-403) gains, beside paced and href, `story`:
+  - `options`: eight {label, title} read from ctx.content.page option.oN.label and option.oN.title, in key order o1..o8 (report-presentation.json:376 on). There is one home; no value is copied (fe.41).
+  - `bylaws`: {roll, settled} from build-card.ts (14 and 4).
+  - `ready`: {name, rest}. name is the content page.title; rest is the filled ready text after the name. Both are cut from the existing ruled sentence, which is unchanged (`checked.ready.text` stays as built).
+- The tree is not changed: buildChecked, checkedProblems and report-tree.schema.json are untouched (FE-35's tree contract unchanged).
+- types.ts CheckedViewSchema (:198-214) gains the strict `story` object. mobile/src/lib/schemas.ts CheckedViewSchema (:435-446) gains it as optional, so an older server parses to undefined.
+- The contract whitelist (contract_parcels_lookup.descriptor.json:175-189) gains the new member names, with the count in the parity why (:666). census/contracts.json is copied equal.
+- core.ts stays at zero report-no-maths findings: no `+` (template literals), no slice arithmetic (the string API only).
+- Spec 126 §11a.7 dated note: a new line after :869, the MF-62 follow-up form. Operator words RR-0704 item 1 and RR-0579 verbatim; FE-35 register. Prior text kept.
+
+**D. Only if the look changes them:** buildAnimation.ts BUILD_STOPS / BUILD_CAMERA, with S4 and S10 in buildScene.logic.test.ts in the same commit.
+
+**W. The phone wiring (after Step 0).**
+- **useParcelLookup.ts useReportScreen:**
+  - story = playsStory(data.lotForm, remembered) && !reduceMotion;
+  - storyDone = !story || elapsed ≥ marks().STORY_MS;
+  - `running` continues until storyDone;
+  - `ready` also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517);
+  - returns startAt (the mark) and story.
+  - The give-up of 60 s is unchanged (> 38,770). No new typed number: STORY_MS is read from the table.
+- **ReportBinding.tsx:**
+  - storyRows(view): per option, the summary item.label, title, value and unit texts by role, and pending by isPending (RB:67). It is pure and reads by role and kind, never by name.
+  - reportScreenState: ScreenSignals gains storyDone.
+  - checkedProps: done lines carry the dim class, so the wheel dims finished checks (RR-0517). The ready line becomes two Texts: `checked.story.ready.name` (brand class, then the ™ key) and `checked.story.ready.rest`. When a view has no `story` (an older server), the existing single line stays.
+  - SCREEN_CONTENT_KEYS (:564) gains the new keys.
+  - The stale comment at :475 is corrected.
+- **reportPage.ts:** the stage, label, card, cover and dim classes (Daylight report-* only).
+- **ReportPageHost.tsx:**
+  - For a story lot it draws `<Stage startAt reduceMotion options bylaws rows .../>` inside `<Boundary>` above the SurfaceRenderer tree. These are its COMPONENTS entries BuildAnimation and ErrorBoundary, which needs Open Question 1.
+  - On a throw, the existing ErrorBoundary (mobile/src/components/ErrorBoundary.tsx, unchanged) shows its own failure view in the stage's place. The lines and the end area stay (fe.54).
+  - The stage unmounts on error, give-up, miss and view.
+- **[parcelId].tsx:** passes remembered and lotForm through to the hook, and the story signals to the host.
+- **Content:** mobile_parcel_detail.content.json gains five keys, each with no digit:
+  - "Finding the max build…" (RR-0519 item 1);
+  - "Not yet evaluated" (RR-0669 A, RR-0575 item 3);
+  - the stage's screen-reader label (DEMO:275);
+  - "MaxBLD" (RR-0534);
+  - "™" (DEMO:315).
+- The slice is regenerated (`node scripts/surfaces/emit-mobile-surfaces.mjs --write`).
+- The five loading props goldens (checking, holding, ready, error_lines, miss_lines): their `checked` member is rewritten by `npx tsx scripts/surfaces/report-page-capture.ts`, and their `props` member is regenerated from checkedProps (the task-480 d8d8eb04c form). loading.mobile.json and miss.mobile.json stay byte-equal.
+- p2#5: single quotes at reportChecked.behaviour.test.tsx:390 (test only).
+- Spec 100 §4 dated note: the story on the phone and his words at the look.
+
+**N. Notes and regenerated outputs.**
+- Spec 135 FE-05 dated note inside the row (135:27): the roller reads the server figure for motion only and rests on the server text. RR-0704 item 2 verbatim; BuildAnimation.tsx scanned at zero.
+- Spec 90 dated note after :39: react-native-svg on a JS frame clock, because reanimated is a shim (metro.config.js:9-15).
+- Spec 99 dated note at Layer 5 (:101): the frame clock is not a SharedValue and never gates.
+- Regenerated: Spec 136 and surface-rule-map.json (`node scripts/surfaces/generate-surface-handbook.mjs --write`), rule-lists-by-kind.md (`node scripts/analysis/rule-lists.mjs page --write`), the 127 pages (`node scripts/violations/generate-surface-registry.mjs --write`), and the system map (`npm run system-map`, because new files carry Spec 135/126 SPEC LINKs; precedent 884ce675b).
+
+**Not built:**
+- The web loading mode (task-287). sampleScene.ts stays a drifting port of the phone rows; the card says so.
+- The compute phases and the worker (own card).
+- Any database step.
+- The heart and footer date on the stage.
+- Demo chrome: Replay, Skip, calm box (RR-0176, RR-0518 item 2).
+- Any text with no source (fe.48).
+
+#### 4. Tests first: red, then green
+
+**How red is shown.**
+- Web tests: a refused commit attempt with only the test file and the task file staged. The pre-commit related run fails; it is saved as docs/reports/lanes/<date>/mcapp492/<step>-red.out.
+- Phone tests: pre-commit runs no jest (.husky/pre-commit). Red is shown as the task-481 F8 form: `npm --prefix mobile run test:ci -- --coverage=false <one file>` on the parent, saved to <step>-red.out. The whole phone suite runs only through the hooks (pre-push) and the push station.
+- If red cannot be shown for a case, the lane STOPS. It never drops a case (08:500).
+
+**C1. mobile/__tests__/buildFrame.logic.test.ts (new; red = module absent). 10 cases, fixed.**
+- F1: elapsedAt is never below 0 and equals now − mark.
+- F2: the option up at t equals optionAt for 8 options, in order.
+- F3: the label enters and exits within each turn.
+- F4: a null target: the counter never rests and never repeats within a turn.
+- F5: a target "2,670" present all turn: it lands at landAt and then returns `{rest: "2,670"}` verbatim.
+- F6: a target arriving after the turn ends: no landing (hand-off).
+- F7: a passed target rolls down.
+- F8: a non-figure text ("Not yet available") gives no target.
+- F9: the by-law index walks 14 roll then 4 settle.
+- F10 (guard, red on a planted copy): the file types no number of the timing table.
+
+**C2.**
+- mobile/__tests__/buildAnimation.behaviour.test.tsx (new; fake timers and a requestAnimationFrame spy; red = module absent). 6 cases:
+  - BA1: the frame is cancelled on unmount.
+  - BA2: Reduce Motion requests no frame and draws the still cover with all eight rows.
+  - BA3: the stage is role image with one label.
+  - BA4: the resting counter text equals the server text verbatim.
+  - BA5: in background no frame is requested; on active, t = now − mark.
+  - BA6: "Not yet evaluated" shows at a pending option's turn end with the page in.
+- surfaceRenderer.smoke.test.tsx, SR1: an SvgXml node renders through COMPONENTS. Red: "unmapped component".
+- surface-conformance.logic.test.ts:
+  - :862 the module list gains BuildAnimation.tsx;
+  - :872 REPORT extras become ['Svg','SvgPolygon','SvgLine','SvgXml'];
+  - C-8m holds on BuildAnimation.tsx.
+  - Red: the pins committed before the module exists ("C-3 module ...: missing").
+- Guards: report-no-maths, with BuildAnimation.tsx scanned at zero findings (its existing planted cases prove the scan), and C-3.
+
+**S.**
+- src/tests/surfaces/report-checked.logic.test.ts. 4 cases (red on the parent: no `story`):
+  - CS1: story.options equals the 16 page texts in o1..o8 order, both houseplexes included.
+  - CS2: story.bylaws equals BUILD_CARD_ROLL and BUILD_CARD_SETTLED.
+  - CS3: `${name} ${rest}` equals checked.ready.text, name equals page.title, and ready.text is unchanged.
+  - CS4 (guard): buildTree's checked carries no story; report-tree.schema.json is unchanged.
+- mobile/__tests__/useParcelLookup.test.ts, SP1: the phone schema keeps `story` (red: stripped).
+- Guards that must stay green: parcel-lookup-gate.infra.test.ts:704-706 (the strict parse) and consumer-parcel-lookup.infra.test.ts:140-153 (census equal, whitelist count).
+
+**W.**
+- mobile/__tests__/reportChecked.behaviour.test.tsx. 11 cases, each red on the parent (no story gate):
+  - W1: page early: the ready line at T_READY, View report at STORY_MS and not before.
+  - W2: page during the cover: rows fill, View report at STORY_MS.
+  - W3: page late (after STORY_MS): holding shows and rows read "Finding the max build…"; on arrival the ready line and View report appear together.
+  - W4: option pending: "Not yet evaluated".
+  - W5: error or give-up: the stage is removed; error and Try again show.
+  - W6: Try again: the still cover and holding, then ready.
+  - W7: miss mid-story: the stage unmounts; the centred no-report screen shows.
+  - W8: Reduce Motion: the still cover, all lines, no story gate.
+  - W9: a semi lot and a stored lot get no stage.
+  - W10: a throw in the stage is caught; the lines and the end area stay.
+  - W11: the ready line is name (brand) plus rest.
+  - p2#5 is a quote fix with no case change.
+- mobile/__tests__/reportScreen.mount.behaviour.test.tsx. 3 cases (red): a story lot mounts the stage; a semi lot does not; a stored or cached lot does not.
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx. 2 cases (red): View report never before STORY_MS under an isFetching toggle; the gate reads no frame value.
+- mobile/__tests__/useParcelLookup.test.ts. 3 cases (red) beside SP1: the story gate; a remount resumes from the kept mark; Reduce Motion skips the story gate.
+- mobile/__tests__/reportScreens.golden.test.ts:
+  - T1 against the re-captured props;
+  - the ready end-area pin (:161) becomes the name, rest, open, dates keys;
+  - the content-ref pins (:132-140) gain the new keys.
+  - Red: the old pins on the new binding.
+- src/tests/surfaces/build-animation-content.logic.test.ts (new). 3 cases:
+  - BC1: no digit in the five new keys (red on a planted digit).
+  - BC2: SCREEN_CONTENT_KEYS and the slice carry them (red).
+  - BC3: the not-evaluated key reads "Not yet evaluated", never "Not yet available" or "Not yet estimated" (red on a planted copy).
+- surface-conformance.logic.test.ts: MOBILE_HOSTS (:801) and mapping.mobile.REPORT_HOST gain BuildAnimation and ErrorBoundary. C-8m on ReportPageHost (red before the host edit).
+- Guards: report-mobile.logic.test.ts (13 goldens, checked equals the core) and nav-by-route.logic.test.ts.
+
+**Unedited guards (green before and after).** reportPage.behaviour, semiQuestionPage.behaviour, report-failure.logic, non-null-assertion-comment.logic, buildScene.logic (unless D), build-card.logic, lotForm.test, report-page.logic, web-daylight.logic, handbook-rule-map.logic.
+
+#### 5. Gates each commit meets
+
+- **Every commit:** `Task: task-492` (check-backlog-task.mjs); a type and scope per validate-commit-msg.sh:24; every staged path on the Files line (check-task-files.mjs).
+- **P:** the prereg and the task file only (the task file moves LATER → RUNNING). No FE id in the message. Arm C McBylaws half: the sole-prereg bootstrap (cite-arms.mjs:187). No McFrontend trailer is needed: no frontend path is staged.
+- **C1:** phone files only. Not frontend, so arm C does not run. The hook runs no phone test; red and green go to out files.
+- **C2, S, W, N** stage frontend paths, so each needs:
+  - `McFrontend-Task: MF-111`;
+  - prereg-MF-111-1.json in the parent tree (P);
+  - docs/reports/panels/MF-111.json (arm P; committed in C2, the first frontend commit; `output` reads "OUTPUT review owed ..." in the MF-109 form);
+  - only FE ids from rules[] in the message.
+- **Descriptor commits:** C2 and S stage descriptors and carry `Spec-diff:` (or stage the spec note in the same commit; S does).
+- **Arm Q:** the MF-111 row is present with Next free id MF-112 (orchestrator O1).
+- **Push:** the owner's tty "y" (gate.mjs:566-582) because of the prereg (protected, layer23) and the frontend paths. The station runs the gate in --ci (no tty).
+
+#### 6. Ordered commits
+
+- **O1. Orchestrator, on the board, before launch (decision 4):**
+  - (a) commit the task-492 card (untracked now);
+  - (b) through the backlog CLI, replace its first "Files:" line with the Files line below (check-task-files reads the first);
+  - (c) the queue heading MF-111 "MaxBLD mobile app: the phone loading animation for detached lots (task-492) — RUNNING" after MF-110, and .cursor/MCFRONTEND-QUEUE.md:5 first value → MF-112 with an M-246 dated note;
+  - (d) the plan review (integration, reality-check, regression, FOLD-CHECK, a separate grounder), then the launch gate. The OPT label goes on only after that (RR-0695).
+- **Step 0. The look** (any time; W waits for it).
+- **P.** prereg-MF-111-1.json in the prereg-MF-109-1.json shape:
+  - round = the next free round at claim (mkdir in ~/Buildo-scratch/ids; round-230 is the newest taken);
+  - task MF-111;
+  - rules ["FE-05","FE-18","FE-31","FE-33","FE-35","FE-36","FE-41","FE-54"] (all RULED, 136);
+  - rulings = §1;
+  - expected_tests = §4;
+  - expected_other_moves: the five loading props goldens, the slice, the 127 pages, Spec 136 and the rule map; "no by-law, lot-size or engine move";
+  - totals copied from the newest prereg and named in $comment; no block copied from another prereg's moves.
+  - Message: `docs(135_mcfrontend_decisions_register): MF-111 prereg 1, committed alone with the task file (task-492)`.
+- **C1:** `feat(90_mobile_engineering_protocol): ...`. Red first (§4).
+- **C2:** `feat(126_maxbld_surface_standard): ...`, with panels/MF-111.json. Red first. **Needs Open Question 1.** Station after.
+- **S:** `feat(126_maxbld_surface_standard): ...`, with the Spec 126 note. Red first. src/app/api is on this commit, so the security items apply in review. Station after.
+- **D** (only if the look changes the rows).
+- **W:** `feat(100_mobile_parcel_cost_tool): ...`. Red first. Starts after Step 0. Station after.
+- **N:** `docs(135_mcfrontend_decisions_register): ...`. Regenerated files in the same commit. Station after.
+- **Review:** the review inputs, a separate grounder, TRIAGE.md, and fixes if any.
+- **Close:** records only. The task file goes to BUILT with evidence. On a test-only skip, the "Review round" line goes only in this closing commit (MD item 37). No queue edit by the lane.
+
+**Standing lane rules:**
+- The lane merges no other lane and not the board. The orchestrator makes board merges into the lane (137:154).
+- On a test-only skip, the round line goes only in the closing commit.
+- The phone suite runs through the hooks and the push station only.
+- mobile/node_modules must be the link to the board's packages. pre-push stops at mobile-typecheck without it (CLAUDE.md item 5, dated 2026-11-24).
+- The station runs after each large commit (137:154).
+
+#### 7. Generated outputs and the integration check
+
+**Generated, with generator commands:**
+
+| Output | Command |
+|---|---|
+| mobile/src/generated/surfaces/mobile_parcel_detail.json | `node scripts/surfaces/emit-mobile-surfaces.mjs --write` |
+| props `checked` member | `npx tsx scripts/surfaces/report-page-capture.ts` (props member from checkedProps) |
+| Spec 136 and surface-rule-map.json | `node scripts/surfaces/generate-surface-handbook.mjs --write` |
+| rule-lists-by-kind.md | `node scripts/analysis/rule-lists.mjs page --write` |
+| 127 registry and review queue | `node scripts/violations/generate-surface-registry.mjs --write` |
+| 00_system_map.md | `npm run system-map` |
+
+census/mobile-product.json and census/contracts.json are hand-copied equal to their descriptors (consumer-parcel-lookup.infra.test.ts:140-141; C-3 at surface-conformance.logic.test.ts:186-191).
+
+**What imports or pins what this plan changes, and which turn red:**
+- SurfaceRenderer COMPONENTS and bindings.json: surface-conformance :862, :872 and C-8m (red, updated in C2); surfaceRenderer.smoke; reportScreens.golden T4; report-mobile.logic :68-72; report-no-maths module scan (guard).
+- core.ts viewOf: report-checked.logic (red, CS1-CS3); report-mobile.logic :47-50 (red until the props `checked` is re-captured, same commit); parcel-lookup-gate.infra :704-706 (red if types.ts lags); readFastChecked lookup-flow.ts:45-56 (behaviour: null checked if types.ts lags).
+- The contract whitelist: consumer-parcel-lookup.infra :140-153 (red if the count or the census lags).
+- checkedProps / reportScreenState: reportScreens.golden, reportChecked.behaviour, gateStability, report-failure.logic (guard), report-page-capture.ts.
+- useReportScreen: mount, gateStability, semiQuestionPage.behaviour (guard), useParcelLookup.test.
+- The content keys: build-animation-content.logic (new), reportScreens.golden :132-140, the slice --check in surface-validate S-gen.
+- MOBILE_HOSTS / REPORT_HOST: surface-conformance C-8m (red, W).
+- non-null-assertion ceiling: no new `!` (guard).
+- Spec edits: handbook-rule-map.logic (if 136 is not regenerated), and `rule-lists.mjs page --check` and `generate-surface-registry.mjs --check` at pre-commit.
+
+#### 8. Size, conflicts, risks
+
+**Size** (non-exempt diff characters, estimated from real file sizes; UNVERIFIED until measured):
+
+| Part | Files and estimates | Total |
+|---|---|---|
+| Part 1 (P, C1, C2) | prereg ~8,000 (MF-109 is 7,821); panel ~3,000 (MF-109 is 2,762); buildFrame.ts ~7,000; its test ~8,000; BuildAnimation.tsx ~14,000; its test ~11,000; SurfaceRenderer ~1,500 (13,593-char file); smoke ~2,500; bindings.json ~2,000 (lines :26-27 about 300; :82 about 200); binding descriptor plus census ~3,000; surface-conformance ~5,000 (:862 is 709 characters) | ~65,000-70,000 |
+| Part 2 (S, W, N) | core.ts ~4,000; types.ts ~1,500; schemas.ts ~1,200; contract plus census ~5,000 (why line 784); report-checked test ~4,000; ReportBinding ~10,000 (45,278 file); reportPage ~2,500; useParcelLookup ~4,000; host ~4,000; [parcelId] ~1,200; content plus slice ~1,500; phone tests ~27,000; content test ~4,000; specs ~10,000 (135:27 is 1,458 chars, so the row diff is ~3,700; 126, 100, 90, 99 notes ~1,500 each; 136 and rule map ~1,000); system map ~1,000 | ~80,000-84,000 |
+
+Total about 145,000-155,000 in two parts, at the ceiling. Exempt and outside the count: props goldens, 127 pages, rule-lists-by-kind.md.
+
+**Where to cut if the measured range exceeds two parts:** STOP before S. Put to the operator a split at the C2|S line: task-492 keeps P, C1, C2; S, W and N go to a successor card. That is a new card, so it is his ruling (RR-0693, RR-0700). No phase, and no third part.
+
+**Conflicts:**
+- task-491 shares ReportBinding.tsx, surface-conformance, reportScreens.golden, Spec 135/136 and rule-lists-by-kind.md. The second to fold merges the board, regenerates and re-captures.
+- task-493 rewrites Spec 135:17 and 136. This plan edits only 135:27, so regenerate at the fold. If task-493 lands first, phone red is shown by a refused commit instead.
+
+**Risks:**
+- SvgXml re-parses the model string every frame. The lane measures fps on a simulator: at least 30 fps, no gap over 100 ms. If that fails it STOPS and asks; Path, G, Ellipse and Circle would need an engine change and S9.
+- C-8m changes are lock changes: done only under Open Question 1.
+- Option names on the cover come from page texts during the turns and from summary refs once the page is in. They are identical texts from one registry.
+- The cover reads "Not yet evaluated" while the opened report reads "Not yet estimated" or "Not yet available". This is as ruled (RR-0578 reading MD:2988; RR-0575 item 3).
+
+#### 9. Operator rulings and acceptance
+
+- **Settled:**
+  - names from the report (RR-0704 item 1);
+  - counter motion (RR-0704 item 2, RR-0580, RR-0669);
+  - the look (RR-0704 item 3, RR-0696 item 11);
+  - eight options and the falling stops (RR-0609, RR-0667 item 4);
+  - full length (RR-0578);
+  - by-law ids (RR-0579);
+  - still cover (RR-0668 Q7);
+  - "Not yet evaluated" (RR-0669 A, RR-0575 item 3);
+  - one new component (RR-0532 W8 A).
+- **Not settled:** the drawing part and the host list (Open Question 1).
+- **Acceptance mapped:**
+  - DoD 1: §1.
+  - DoD 2: §4.
+  - DoD 3: §5 and §6.
+  - DoD 4: the station pass.
+  - DoD 5: Spec 126, 135 and 100 notes.
+  - DoD 6: O1 and the fold under decision 4.
+  - DoD 7: the close.
+  - DoD 8: §3, nothing unnamed.
+  - DoD 9: §1.
+  - DoD 10: the close reply.
+- **Walk after fold** (Release build, a never-opened detached lot): city, lift, eight options turning one way, option 6 zooming out, counters landing only on real numbers, the cover, the brand ready line, View report at about 39 s; Reduce Motion gives the still cover; a semi lot gets no stage.
+
+Files: the 49 paths of the Files line in the card Description above (one list, kept in one place).
+
+(The last two are touched only by commit D. The queue file is not on the line; the orchestrator writes the row.)
+
+Operator steps:
+- the look (Step 0);
+- Open Question 1 before C2;
+- "y" at push.
+
+STATUS: ready
+
+#### 10. The question answered at the plan stage (RR-0708)
+1. **May the phone animation use one more drawing part from react-native-svg, the library the app already has?**
+   - The part is SvgXml. It would be added to the report's part list, and the report screen's host would be allowed to place the new animation and the app's existing error catcher.
+   - Why it is needed: the approved animation's engine already on the board draws its city, houses and turntable as SVG text with curves, circles and groups (mobile/src/lib/buildScene.ts:151-160, :398-446). The report can draw only three SVG parts today (scripts/surfaces/_schema/bindings.json:82). The test lock lets a screen draw only listed library parts (src/tests/surfaces/surface-conformance.logic.test.ts:797, :801, :836).
+   - Your RR-0532 W8 A (MORNING-DECISIONS.md:2747) approved "the animation as one new component". It did not approve a new drawing part. Spec 126:75 says a new component kind is your ruling.
+   - Recommendation: yes. It adds no library, keeps the engine you will see in the mock unchanged, and is limited to the one animation file.
+   - If you answer no, the engine must be rewritten into the three existing parts, and curves and circles cannot be drawn exactly. That is a larger card.
+
+Answer: yes. RR-0708, operator, verbatim: "yes to all." The question was put to him in the same reply with the planner recommendation of yes (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, RR-0708; the orchestrator reads yes to all as covering it and has told him so).
+
+#### 11. UNVERIFIED (the planner could not confirm these by reading)
+- The real diff sizes of both parts (§8); nothing was measured on a plan branch.
+- That SvgXml in react-native-svg 15.16.0 renders the engine strings at 30 fps or better on the phone, and under jest-expo.
+- Which whitelist names the `story` member adds that are not already present (label and title are present at contract_parcels_lookup.descriptor.json:165-189); the exact new count.
+- That no other test compares a whole view.checked with toEqual (report-checked.logic.test.ts was read only in part).
+- That report-fields.mjs --check and report-schema.mjs --check (.husky/pre-commit:35, :42) do not move when the view gains `story`.
+- How the props member of the five loading goldens is regenerated (the capture carries it over, report-page-capture.ts:13-15; the task-480 commit says "regenerated from the binding" with no named command).
+- Whether a compute-worker card exists with useParcelLookup.ts or lookup-flow.ts on its Files line (none found by path).
+- That `rule-lists.mjs resolve` on the Files line exits 0 (matched by reading the table only).
+- The next free round id at claim time.
+- That the no-lotForm default of playsStory (lotForm.ts:77, "no lotForm plays") still holds when the fast answer carries lotForm null for an older server.
+

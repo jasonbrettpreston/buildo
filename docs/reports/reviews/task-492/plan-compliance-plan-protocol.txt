@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.603Z file_sha256=d14c4a1560b931fbf8ffa57e73b2b3f4d05207f7dab7d289dcfd463e275b2640 prompt_sha256=e5048cfac995dbe1eeb37a92a9fb3ffb2128292916aea456c5571f6c9f4b266c
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Scope "the animation component built from existing kinds, registered and wrapped in the error boundary" — plan §3 C2 "The keys equal mapping.mobile.REPORT; per Open Question 1 that is the current ten plus react-native-svg's SvgXml." — the plan adds a new drawing part and widens two ruled locks (FE-31, MOBILE_HOSTS) on the strength of RR-0708, which is not in the pasted rulings (the card's Rulings line stops at RR-0580); the "existing kinds" clause is therefore unmet as pasted — put the operator's RR-0708 words into the card's Rulings line and a plan §1 verbatim entry before plan-lock, or build from the three existing SVG kinds.
+
+BUG severity=HIGH — RR-0704 "1 y 2. y 3. y 4,. y 5. y 6. y" with the card gloss "(1: the animation shows the report's own option names ... 2: ... 3: one look at the playing mock today)" — plan §1 "Reading at MD:3632: item 1 = the animation shows the report's own option names ...; item 3 = one look at the playing mock today." — items 4, 5 and 6 are pasted as ruled "y" answers but nothing pasted says what they asked and no plan step claims them — record the asked questions at MD:3632 for items 4 to 6 in §1 and name the step or test that satisfies each.
+
+BUG severity=MED — card Size "the planner's estimate is 110,000 to 140,000 characters, two review parts; the plan states the measured size and where to cut if it is over" — plan §11 "The real diff sizes of both parts (§8); nothing was measured on a plan branch." with §8 "Total about 145,000-155,000 in two parts" — the size is an unmeasured estimate already above the card's 140,000 ceiling and the cut is deferred to a later operator ruling — measure both parts on the plan branch before lock, or take the C2|S cut now and say so.
+
+BUG severity=MED — RR-0519 "Just one animation" under the card gloss "one animation for every lot" — plan §4 W9 "a semi lot and a stored lot get no stage." — the plan narrows "every lot" to detached lots with no pasted words recorded for the narrowing — state in §1 which pasted clause governs (the card's "for detached lots") and quote the operator, or show the still cover on a semi lot.
+
+DEFER severity=LOW — RR-0534 "the covr the animation ends on is not the report we agreed on" with the card gloss "the animation's end cover is the approved report's own top with the landing-page icon" — plan §3 C2 "the cover shows the bpr mark (BUILD_BPR_MARK), the wordmark, the report name, the address, eight rows ... and thumbnails" — no cover item is named as the landing-page icon — name the icon in the cover list or state that the bpr mark is it.
+
+DEFER severity=LOW — card "## Acceptance criteria" (empty in the pasted card) — plan §9 "DoD 1: §1. DoD 2: §4. ... DoD 10: the close reply." — the plan maps acceptance to ten DoD items that the pasted card does not contain, so the mapping cannot be checked — paste the ten items into the card or map to the clauses that exist.
+
+MET — card Scope "wrapped in the error boundary" — plan §3 W "On a throw, the existing ErrorBoundary (mobile/src/components/ErrorBoundary.tsx, unchanged) shows its own failure view in the stage's place" plus W10 — a throw in the stage is caught and the lines and end area stay.
+MET — RR-0704 item 1 "the animation shows the report's own option names, read from the report" — plan §3 S "options: eight {label, title} read from ctx.content.page option.oN.label and option.oN.title, in key order o1..o8" with CS1 — one home, no copied value.
+MET — RR-0704 item 2 "the counter reads this lot's real number only to know where to roll and rests on the report's own text" — plan §3 C1 "returns { rest: targetText } once landed, which is the server text verbatim" with F5 — resting text is the server string.
+MET — RR-0669 "a number that has not arrived does not land" — plan §3 C1 "returns no landing when the number arrives after the turn ends ... or never arrives" with F6 and W4 — late and absent figures hand off.
+MET — RR-0668 Q7 "reduced motion shows the still cover" — plan §3 C2 "Under reduceMotion it starts no loop and draws the still cover, calm()" with BA2 and W8 — no loop, still cover, all eight rows.
+MET — RR-0578 "the full length even when the report is early" — plan §3 W "ready also needs storyDone (View report never before STORY_MS)" with W1 — the button waits for STORY_MS.
+MET — RR-0667 item 4 "the turntable never reverses" — plan §2 "buildScene.ts is not edited by this plan" and S9 count pin, F2 option order — the engine rows and pin are untouched.
+MET — card "Before the phone wiring: the operator's one look at the playing mock ... a look and not a GO" and RR-0696 item 11 — plan §3 Step 0 "It is a look, not a GO" and "W starts only after the look" — the look gates only the wiring commit.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 4
+Rules met: none
+
+---
+⏱  67873ms (67.9s)
+📊 Tokens — total: 35564, input: 21276, output: 14288, reasoning: 12981

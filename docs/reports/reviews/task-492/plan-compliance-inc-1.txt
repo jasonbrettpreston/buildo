@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.594Z file_sha256=3ea59d9c13076bec31b03bb61c4a80146812695609aeae4accc253193003cd3f prompt_sha256=6902e97d3f714010525a9871e5884a5fbf678094c7b00a58ff26dab6eaf2ac33
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Size clause "the planner's estimate is 110,000 to 140,000 characters, two review parts; the plan states the measured size and where to cut if it is over" — plan §8 "Size (non-exempt diff characters, estimated from real file sizes; UNVERIFIED until measured)" and plan §8 "Total about 145,000-155,000 in two parts, at the ceiling." — no measured size is stated, the estimate exceeds the card band and is called "at the ceiling" anyway — measure both parts on a plan branch before plan-lock, or restate the band and the C2|S cut against the measured number.
+
+BUG severity=HIGH — F-REPORT-MOBILE "the customer producer answers null for every lot (miss text) until MB-44" and Built state "everything renders on goldens and the admin preview only" — plan §3 W "story = playsStory(data.lotForm, remembered) && !reduceMotion" against plan §9 "Walk after fold (Release build, a never-opened detached lot): city, lift, eight options turning one way" — the stage needs a lotForm the producer never sends, so no customer lot can play the story and the recorded walk cannot be run — name the path that exercises the story (golden or admin preview) and record the MB-44 dependency in the acceptance walk.
+
+DEFER severity=MED — F-CHECKED "the mobile binding maps lifecycle loading to its approved text only (no checked lines in ReportBinding)" — plan §3 W "checkedProps: done lines carry the dim class, so the wheel dims finished checks (RR-0517)." — the plan adds per-option summary rows and dimmed check lines to ReportBinding, past the approved-text-only state the clause records, and doc-4 is not on the Files line so the clause is not moved with it — add the doc-4 F-CHECKED dated note and the file to the Files line, or cite the ruling that widens the mobile loading binding.
+
+DEFER severity=MED — RR-0519 "counter never lands on a made-up number, real sizes on the cover; one animation for every lot" with "Just one animation" — plan §4 W9 "W9: a semi lot and a stored lot get no stage." — the plan refuses the stage on semi and stored lots while the ruling says one animation for every lot and no pasted words narrow it to detached — cite the operator words that narrow the animation, or widen playsStory to every lot.
+
+DEFER severity=MED — F-CHECKED "checked tree, paced lines, Skip, ready line" — plan §3 "Demo chrome: Replay, Skip, calm box (RR-0176, RR-0518 item 2)." — Skip is a named part of the loading state and neither cited ruling names Skip (RR-0518 pasted text names "the live button", "builds all options as a fixed set", "button timing kept") — cite the ruling that drops Skip on the phone, or build it.
+
+DEFER severity=LOW — RR-0696 item 11 "one look at the playing mock before the phone wiring, a look and not a GO" — plan §3 "The lane does not wait for it for commits P, C1, C2 and S." — C2 lands the whole stage, cover, counter and registration before the look because the plan defines "the phone wiring" as commit W only — record the operator's words that the look gates only W, or move Step 0 ahead of C2.
+
+MET — RR-0669 "a number that has not arrived does not land" — plan §4 "F6: a target arriving after the turn ends: no landing (hand-off)." — the counter hands off instead of landing.
+MET — RR-0704 item 2 "the counter ... rests on the report's own text" — plan §3 C1 "returns `{ rest: targetText }` once landed, which is the server text verbatim" — resting value is the server string.
+MET — RR-0578 "the animation is important to run anyways till its length" — plan §3 W "`ready` also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517)" — full length even when the page is early.
+MET — RR-0668 Q7 (reduced motion still cover) — plan §3 C2 "Under reduceMotion it starts no loop and draws the still cover, calm()" — still cover, no loop.
+MET — RR-0667 item 4 (turntable never reverses) — plan §2 "buildScene.ts is not edited by this plan." — one-way turn kept and S9 pin holds.
+MET — R+7 "Status word for a number with no row: 'Not yet evaluated'" — plan §4 "BC3: the not-evaluated key reads 'Not yet evaluated', never 'Not yet available' or 'Not yet estimated'" — the ruled status word only.
+MET — F-REPORT-TREE "ReportView (admin and pdf tree renderer ...)" — plan §3 S "The tree is not changed: buildChecked, checkedProblems and report-tree.schema.json are untouched" — tree contract unchanged.
+MET — F-PREVIEW "internal preview producer (stored rows -> v21 page payload)" — plan §6 O1 and §3 W keep the preview path untouched as the only place the stage renders — preview path preserved.
+
+REJECT — card Scope "the animation component built from existing kinds" — accused of adding a new drawing part SvgXml outside the existing kinds — not a real issue: RR-0708 "yes to all." quoted in plan §10 answers exactly that question, so the widening is authorised.
+REJECT — RR-0691 "Rather than using phase for the larger cards" — accused of re-introducing a phase by splitting S, W and N to a successor card — not a real issue: the plan only puts the split to the operator ("Put to the operator a split at the C2|S line") and commits nothing under a phase label.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 6
+Rules met: F-REPORT-TREE, F-PREVIEW, R+5, R+7
+
+---
+⏱  73303ms (73.3s)
+📊 Tokens — total: 38650, input: 23260, output: 15390, reasoning: 14037

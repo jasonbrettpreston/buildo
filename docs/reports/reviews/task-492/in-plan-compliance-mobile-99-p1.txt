@@ -1,0 +1,1063 @@
+LIST mobile-99 sha256:8be9336abbd670c91551128219b0338dbca4fee1b509b1a7d78e3cdf5ff328b7 material sha256:daa708288bac04faa2d878164dc25f881c310d94a200ce964bd7e921dcd1fd14 part 1 of 2
+RULE LIST mobile-99 (docs/specs/03-mobile/99_mobile_state_architecture.md, whole file), part 1 of 2. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 99 — Mobile State Architecture & Ownership Protocol
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+> Dated note 2026-11-09 (McFrontend Phase 2, MF-41; M-246, prior text kept; operator, verbatim: "1. confirmed" (Part B incl. D-5), record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: Part B confirmed, Spec 126 standard section, MF-20 D-7"): the MaxBLD app (a separate Expo project, Spec 116 §3 dated note 2026-11-09; MF-49) owns its own state and routing: its own root layout and a `parcel_tool` gate, not `decideAuthGateRoute`. The §5 routing arms govern the Buildo app.
+
+**Status:** ACTIVE
+**Cross-references:** Spec 90 (Engineering Protocol §7), Spec 93 (Auth & AuthGate routing), Spec 94 (Onboarding), Spec 95 (User Profiles — server is canonical), Spec 96 (Subscription gate)
+**As-is audit:** `docs/reports/mobile_state_audit_2026-05-02.md`
+
+> ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — max-server-side impact. Additive: no rule below is rewritten, and §3 stays normative.**
+>
+> Spec 126 makes Spec 90 §3's "Dumb Glass" prime directive *enforceable* rather than merely stated: under max-server-side the client renders a **fetched projection** — the server owns section order, labels, formatting decisions and which lines render — and the archetype component set draws it. That moves the Layer-2 / Layer-3 boundary in §2, and it does so in a direction this spec already anticipates.
+>
+> **Sections affected, and how:**
+>
+> | §  | Effect |
+> |---|---|
+> | **§2** (the five layers) | Layer 1 **grows** — canonical for the *projection*, not only the data. Layer 2's role is unchanged, but the cached object becomes a projected screen rather than a raw payload. Layer 3 **shrinks to device + ephemeral state only**. Layers 4a/4b and 5 are untouched, and §2.1's hard rules all still hold. |
+> | **§3** (the field ownership matrix) | Stays **normative**, and becomes **descriptor data**: the `Field / Server Type / Local Mirror / Owner Layer / Canonical Writer / Authorized Readers / Bridge` row is the SURFACE descriptor's `state` category verbatim (Spec 126 §4.1). Rows for fields that are Layer-3 *mirrors* of Layer-1 data retire as those mirrors collapse. Measured: **4 of the 7 stores are MMKV-persisted mirrors of server fields** — `filterStore` (139L) mirrors 6 `user_profiles` columns, `userProfileStore` (156L) mirrors 5 notification-preference columns. |
+> | **§4** (the six bridge patterns) | **B2** (TanStack→Zustand) and **B3** (Zustand→Server) retire *for the mirrored fields only*. B1 is unchanged and its query-key hygiene rule becomes a schema constraint: `inputs.query_key` is single-param on the DETAIL archetype. The six patterns are not reduced to four — they are unused for fields that no longer have a Layer-3 home. |
+> | **§7.7** (funnel ratio invariants) | Unchanged in substance; the per-method attempted/succeeded/failed contract becomes `emits.counters` with the ratio stated as a declared invariant, so the drift it warns about is checked rather than greppped. |
+> | **§8.6** (the schema-vs-matrix drift check) | **The gap is confirmed, not closed, by this amendment.** `mobile/scripts/check-spec99-matrix.mjs` exists and **nothing runs it** — re-verified 2026-09-15: no match in `.husky/`, `.github/`, `mobile/package.json` or `package.json`; `mobile/__tests__/spec99.mandates.lint.test.ts:335-346` only asserts the file *exists*. Wiring it into `mobile-ci.yml` is Spec 126 §12 phase **P0b**. |
+>
+> **What deliberately stays client-side** — these five are the boundary, and each is declared per surface rather than assumed: device state (GPS, push token, permission status) · optimistic UI (Spec 90 §3 encourages it by name) · the 24 h MMKV offline cache · animation/gesture (Layer 5, §2.1's hard rule) · navigation position (`expo-router` owns it). Anything else computed on the client is a Spec 128 rule-2 violation needing a dated `deviations[]` row.
+>
+> **The three auth screens are out of scope entirely** (1,302 lines): they talk to the Supabase Auth SDK, not to our contracts.
+
+
+## 1. Goal & Anti-Patterns This Prevents
+
+**Goal:** A single normative document that, for every piece of mobile state, answers four questions:
+1. **Who owns it?** (single layer)
+2. **Who can write it?** (single function)
+3. **Who can read it?** (typed contract)
+4. **What bridges are allowed?** (enumerated patterns)
+
+**This spec is the gate-keeper.** Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing `useEffect` requires either matching an existing pattern in §3-§5 or amending this spec.
+
+### 1.1 Three documented incidents this protocol prevents
+
+| Incident | Date | Pattern | Spec rule that would have prevented it |
+|----------|------|---------|----------------------------------------|
+| `currentStep` selector subscription loop | 2026-05-02 (commit `3727ceb` → fixed `6c5d085`) | Routing `useEffect` subscribed to a Zustand field it ALSO mutated via `router.replace`-induced cascade | §6.4 (lazy `getState()` for state read in router effects) |
+| Dual-router (AuthGate ↔ OnboardingLayout) loop | 2026-05-02 (fixed same day, WF3) | Two layout-level `router.replace` effects reading DIFFERENT sources of truth (server profile vs local store) for the same routing decision | §5.1 (one router per gate boundary) + §5.2 (read canonical source) |
+| `isFetching` / Tabs flicker loop | 2026-05-02 (current — fix scheduled as §9.4a P0 BLOCKING) | Render gate condition included an unstable signal (`isFetching` toggles on every refetch); flips AppLayout between `<SubscriptionLoadingGuard/>` and `<Tabs>` ~80×/sec, mounting/unmounting LeadFeedScreen continuously | §6.5 (gate conditions must be stable; never gate on `isFetching`) |
+
+### 1.2 The six user-stated quality goals (verbatim)
+
+1. **Observability (maximum)** — every state mutation, every gate decision, every cache invalidation must leave a trace. Codified in §7.
+2. **Clear ownership** — for every field, exactly ONE store owns the canonical value. Codified in §3.
+3. **Where bridges are allowed** — only the patterns in §4. Anything else is a spec amendment.
+4. **Canonical write path** — for every field, exactly one function writes it. Codified in §3 column "Canonical Writer".
+5. **Clear structure / clear logic / similar approach / one approach** — codified in §2 (layer hierarchy), §6 (selector hygiene), §8 (test mandates).
+
+---
+
+
+## 2. Layer Hierarchy
+
+State flows top-down. A lower layer NEVER initiates a write to an upper layer except via the bridges in §4.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 1 — SERVER (Postgres user_profiles, Firebase Auth)   │  ← canonical for ALL account-scoped data
+└─────────────────────────────────────────────────────────────┘
+                         ↓ (Bridge B1: useQuery)
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 2 — TanStack Query cache (in-memory + MMKV persist)  │  ← canonical for CACHED server state
+└─────────────────────────────────────────────────────────────┘
+                         ↓ (Bridge B2: hydrate effect)
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 3 — Zustand stores (typed, scoped, never reactive    │  ← canonical for LOCAL UX state
+│           to themselves)                                     │
+└─────────────────────────────────────────────────────────────┘
+                         ↓ (Zustand `persist` middleware)
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 4a — MMKV (UNENCRYPTED, plaintext on disk)           │  ← persistence for non-sensitive UX state
+│           Persists Zustand stores + TanStack Query cache.   │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 4b — Expo SecureStore / iOS Keychain / Android       │  ← persistence for sensitive credentials
+│            Keystore (ENCRYPTED, hardware-backed where avail)│
+│            Currently used only by RNFirebase native module  │
+│            for the Firebase auth session — no app code      │
+│            touches it directly today.                        │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 5 — Reanimated SharedValues (UI-only, never gated    │  ← orthogonal to layers 1-4
+│           on for routing or business logic)                  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 2.1 Hard rules
+
+- **Layer 4a (MMKV) is NEVER read directly outside Zustand `persist` middleware or TanStack `Persister`.** Direct `createMMKV().getString()` in component / hook code is BANNED. (Closes the `user-profile-cache` duplicate-blob anti-pattern.) The Zustand `persist` middleware's own rehydration read (via the configured `storage.getString`) is the sole exempt pathway — it is the canonical mechanism by which persisted Zustand state hydrates on cold boot. The TanStack `Persister`'s rehydration read is similarly exempt for the same reason.
+- **Layer 4a (MMKV) is UNENCRYPTED.** Anything sensitive — Firebase ID tokens, refresh tokens, API keys, payment credentials, government IDs, photo content — MUST go into Layer 4b (SecureStore/Keychain), NEVER into MMKV. The current allowlist of sensitive-but-OK-in-MMKV items is empty. Adding a new persisted field with credential-like content requires a Spec 99 amendment naming it explicitly.
+- **Layer 4b (SecureStore) is the ONLY place sensitive credentials may live on disk.** RNFirebase handles its own session storage natively (Keychain on iOS, EncryptedSharedPreferences on Android) — app code does NOT manage Firebase tokens directly. Adding any new app-managed credential (e.g., a third-party API key) requires using `expo-secure-store` + a Spec 99 amendment.
+- **The `['user-profile']` TanStack query is excluded from MMKV persistence** via `dehydrateOptions.shouldDehydrateQuery` on the `PersistQueryClientProvider` (`mobile/app/_layout.tsx`). The query payload carries 5 PII identity fields (`full_name`, `phone_number`, `company_name`, `email`, `backup_email`); persisting it to Layer 4a would violate this section. The query stays in-memory normally; cold-boot mobile re-fetches from server (the canonical source) — adds ~50–200 ms to the first profile-dependent render but eliminates the on-disk PII surface. Other queries (`['lead-feed']`, `['flight-board']`, `['notification-prefs']`) carry only public permit data or non-PII toggles and continue to persist normally. The full encryption-at-rest path (passing `encryptionKey` to `createMMKV` in `mmkvPersister.ts`) is a future hardening that would let other PII-adjacent queries persist safely; the dehydrate filter is the immediate fix.
+- **Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror, with a declared bridge (§4) as the canonical writer.**
+- **Layer 5 (Reanimated SharedValues) NEVER drives routing, gating, or business logic.** SharedValues exist on the UI thread; reading them on the JS thread is racy.
+
+---
+
+
+## 3. Field Ownership Matrix
+
+This table is **normative**. Adding a field to the mobile app requires adding a row here. Modifying ownership requires a spec amendment.
+
+### 3.1 Server-Authoritative Profile Fields (Spec 95 §6)
+
+| Field | Server Type | Local Mirror | Owner Layer | Canonical Writer | Authorized Readers | Bridge |
+|-------|-------------|--------------|-------------|------------------|---------------------|--------|
+| `user_id` | text PK | — (no mirror; equal to `authStore.user.uid`) | Server | Server insert on first PATCH | apiClient (Bearer routing), AuthGate | — |
+| `trade_slug` | text (immutable post-set) | `filterStore.tradeSlug` | Server | Server PATCH `/api/user-profile` from `profession.tsx` | filterStore consumers (LeadFeedScreen, LeadFilterSheet, settings) | B2 |
+| `default_tab` | enum | `filterStore.defaultTab` | Server | Server PATCH from settings | AppLayout default-route, settings | B2 |
+| `location_mode` | enum | `filterStore.locationMode` | Server | Server PATCH from `address.tsx` or settings | useLocation, LeadFeedScreen | B2 |
+| `home_base_lat` / `home_base_lng` | numeric | `filterStore.homeBaseLocation{lat,lng}` | Server | Server PATCH from `address.tsx` or settings | useLocation (fallback when GPS denied) | B2 |
+| `radius_km` | int | `filterStore.radiusKm` | Server | `usePatchProfile()` mutation hook (Spec 99 §9.16, B3 with rollback) — called from LeadFilterSheet preset buttons, settings slider, `(app)/index.tsx` widen-radius shortcuts | useLeadFeed params, LeadFilterSheet UI | B2 read + B3 write |
+| `supplier_selection` | text | `filterStore.supplierSelection` | Server | Server PATCH from `supplier.tsx` or settings | settings, future supplier-tagged feed | B2 |
+| `full_name` / `company_name` / `phone_number` / `backup_email` | text | `userProfileStore.{fullName,companyName,phoneNumber,backupEmail}` | Server | Server PATCH from settings | settings forms, NotificationToast (display only) | B2 |
+| `new_lead_min_cost_tier` | enum (`low`/`medium`/`high`) | `userProfileStore.newLeadMinCostTier` | Server | Server PATCH from settings notifications | settings cost-tier slider, push-notification dispatch (lifecycle classifier) | B2 |
+| `phase_changed` | bool | `userProfileStore.phaseChanged` | Server | Server PATCH from settings notifications | settings toggle, push-notification dispatch | B2 |
+| `lifecycle_stalled_pref` | bool | `userProfileStore.lifecycleStalled` | Server | Server PATCH from settings notifications | settings toggle, push-notification dispatch (suffix `_pref` on server side avoids collision with `permits.lifecycle_stalled`) | B2 |
+| `start_date_urgent` | bool | `userProfileStore.startDateUrgent` | Server | Server PATCH from settings notifications | settings toggle, push-notification dispatch | B2 |
+| `notification_schedule` | enum (`morning`/`anytime`/`evening`) | `userProfileStore.notificationSchedule` | Server | Server PATCH from settings notifications | settings segmented control, push-notification dispatch | B2 |
+| `onboarding_complete` | bool | **NONE** (was `onboardingStore.isComplete` until 2026-05-02; see §3.5 deprecation) | Server | Server PATCH in `complete.tsx` | AuthGate (Branch 5), `IncompleteBanner` (read server profile directly per §9.2) | B2 |
+| `tos_accepted_at` | timestamptz | — | Server | Server PATCH from `terms.tsx` | AuthGate fallback, audit | — |
+| `account_preset` | enum | — | Server (admin-set) | Admin tool | AuthGate manufacturer branch (Branch 4.5) | — |
+| `account_deleted_at` | timestamptz | — | Server | DELETE intent endpoint | apiClient → AccountDeletedError → AuthGate reactivation modal; dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): in the MaxBLD build MaxbldAppGate is also a reader, through the 403 ACCOUNT_DELETED of GET /api/parcels/entitlement (Keep your account?); made under the card's plan review as the adversarial review (the section 10 amendment rule; the card 1 precedent) | — |
+| `subscription_status` | enum | — | Server (Stripe webhook + admin) | Stripe webhook handler | AppLayout subscription gate, PaywallScreen | — |
+| `lead_views_count` | int | — | Server (incremented on lead view API) | Lead view endpoint | PaywallScreen copy | — |
+| `trial_started_at` | timestamptz | — | Server | server / admin | settings, internal logic | — |
+<!-- WF3 2026-05-04 hardening (review_followups.md mobile-PII bundle + Phase 7 amendment): `stripe_customer_id`, `trade_slugs_override`, and `radius_cap_km` removed from this matrix and from `mobile/src/lib/userProfile.schema.ts`. All three are server-only / admin-internal — `stripe_customer_id` is PII (Spec 99 §2.1 violation if persisted to MMKV), the other two are admin-managed fields with no mobile consumer (verified by grep). The corresponding API route's `CLIENT_SAFE_COLUMNS` whitelist (Phase 2, commit 08ff823) excludes all three from GET / PATCH responses to mobile clients. The Phase 7 amendment caught a CRITICAL bug where the mobile schema still declared `trade_slugs_override` and `radius_cap_km` as required-but-nullable — Zod v4's `.nullable()` permits `null` but NOT a missing key, so every API response would have failed schema parse and broken every profile-dependent screen. -->
+
+| `display_name` | text | — | Server | Server insert on first PATCH (typically derived from auth provider) | settings (display only) | — |
+| `email` | text | — | Server (Firebase auth claim) | Server insert on first PATCH | settings (display only), notification dispatch | — |
+| `created_at` / `updated_at` | timestamptz | — | Server (Postgres trigger) | Postgres `NOW()` on insert/update | observability only — never read by client routing | — |
+
+### 3.2 Auth / Identity (Firebase + apiClient)
+
+| Field | Owner Layer | Canonical Writer | Authorized Readers | Persistence |
+|-------|-------------|------------------|---------------------|-------------|
+| `user.uid` | `authStore` (Layer 3) | `authStore.setAuth()` — invoked ONLY from `initFirebaseAuthListener` | AuthGate (gate Branch 1), apiClient (Bearer Authorization), useUserProfile (`enabled` gate), settings/account screens (display) | MMKV `auth-store` (uid only — Spec 93 §3.4 partialize strips PII) |
+| `user.email` | `authStore` | `authStore.setAuth()` | reactivation modal copy, settings | NOT persisted |
+| `user.displayName` | `authStore` | `authStore.setAuth()` | settings | NOT persisted |
+| `idToken` | `authStore` | `authStore.setAuth()` (init + 401 retry) | apiClient `Authorization: Bearer` only | NOT persisted (short-lived) |
+| `isLoading` | `authStore` | `authStore.setAuth()` / `clearAuth()` / `setLoading()` (init defaults to `true`; cleared to `false` on first auth resolve) | AuthGate (initial-load gate before hydrate completes) | NOT persisted (process-local) |
+| `_hasHydrated` | `authStore` | `onRehydrateStorage` callback (sole production writer); `setHasHydrated(true)` permitted ONLY in tests to bypass MMKV | AuthGate (Branch 0 — wait-for-hydrate gate) | NOT persisted (process-local) |
+
+### 3.3 Onboarding-Local State (no server mirror)
+
+After §9.3 deduplication, `onboardingStore` holds ONLY these two genuinely-local fields. `selectedTradeName` (display-only mirror) was removed — display sites derive the trade label from the canonical `filterStore.tradeSlug` via `getTradeLabel(slug)` in `mobile/src/lib/onboarding/tradeData.ts`.
+
+| Field | Owner Layer | Canonical Writer | Authorized Readers |
+|-------|-------------|------------------|---------------------|
+| `currentStep` | `onboardingStore` | each onboarding screen calls `setStep('next')` AFTER its PATCH succeeds (Spec 94 §10 Step 11) | AuthGate `getResumePath()` — **MUST be read via `useOnboardingStore.getState().currentStep` inside the effect closure (NEVER subscribed via `useStore((s) => s.currentStep)` per §6.4)** |
+| `selectedPath` | `onboardingStore` | `setPath()` in `path.tsx` | `address.tsx`, `supplier.tsx` (skip-suppliers branch), `terms.tsx` (Path L vs Path T branch), `complete.tsx` (display) |
+
+### 3.4 Engagement (Zustand, in-memory)
+
+| Field | Owner Layer | Writer | Readers |
+|-------|-------------|--------|---------|
+| `unreadFlightBoard` | `notificationStore` (in-memory) | `incrementUnread()` in `NotificationHandlers` foreground push handler; `clearUnread()` on Flight Board tab focus | AppLayout tab badge |
+| `paywall.visible` | `paywallStore` (in-memory — Spec 96 §9 explicit) | `show()` — called by `InlineBlurBanner.tsx:12` on banner tap (verified 2026-05-03 §9.9 audit). The original §3.4 audit incorrectly flagged this as caller-less; the grep missed `usePaywallStore((s) => s.show)` selector usage. | AppLayout subscription gate, PaywallScreen |
+| `paywall.dismissed` | `paywallStore` (in-memory) | `dismiss()` (PaywallScreen "Maybe later" tap), `reset()` (signOut per §B5; `expired→active` transition in AppLayout — renamed from `clear()` 2026-05-03 for §B5 naming uniformity) | AppLayout subscription gate, InlineBlurBanner |
+
+### 3.4c Engagement (Zustand, MMKV-persisted)
+<!-- Subsection number is `3.4c`, not `3.4b`, because §3.4a (UI-Only SharedValues, below) was already taken by an existing subsection. Document order in this section: §3.4 → §3.4a (existing) → §3.4c (this section). -->
+
+These stores survive app close and are reset on sign-out via §B5. Spec 77 §3.2 prescribes the persistence — same-user re-sign-in re-seeds via the gate (no server source of truth to re-hydrate from, so first-sight semantics protect post-reset UX).
+
+| Field | Owner Layer | Writer | Readers | Persistence | Sign-out reset |
+|-------|-------------|--------|---------|-------------|----------------|
+| `seenMap` (`Record<permitId, ISO8601>`) | `flightBoardSeenStore` (Zustand + persist→MMKV `flight-board-last-seen` blob) | `markSeen(permitId, updatedAt)` from `[flight-job].tsx` on detail-open | `flight-board.tsx` `renderItem` to compute `hasUpdate = updated_at !== seenMap[permitId]` per Spec 77 §3.2 | Layer 4a (MMKV plaintext — non-PII; just permit IDs + ISO timestamps) | Required (§B5) — `clearLocalSessionState` calls `useFlightBoardSeenStore.getState().reset()` |
+| `recent` (`string[]`, newest first, at most `SEARCH_RECENT_MAX` = 3) | `recentSearchesStore` (Zustand + persist→MMKV `parcel-recent-searches` blob) | `add(query)` from `parcel-tool/index.tsx`, only when a search opens a page (the lot report, SELECT on the address list, the map page) | `parcel-tool/index.tsx` recent-search chips | Layer 4a (MMKV plaintext — a searched street address; not in the Layer 4b list above) | Required (§B5) — `clearLocalSessionState` calls `useRecentSearchesStore.getState().reset()` |
+| `answers` (`Record<parcelId, 'yes' \| 'no' \| 'not_sure'>`, no cap, no address) | `semiAnswersStore` (Zustand + persist→MMKV `parcel-semi-answers` blob; the native store loaded on first use; a corrupt payload discarded to empty on read) | `set(parcelId, answer)` from `storeAnsweredLookup` (`useParcelLookup.ts`), only on the success path of the semi page's answered lookup (a failed tap writes nothing; the same answer twice writes nothing) | `parcel-tool/[parcelId].tsx` by selector (`semiFromRouteOrStore`: the question, the fast read and the report read take `semi=answered` from it when the route has none) | Layer 4a (MMKV plaintext — a lot id and an answer; not in the Layer 4b list above) | Required (§B5) — `clearLocalSessionState` calls `useSemiAnswersStore.getState().reset()`, so the forced sign-out clears it too |
+
+> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 3, item 10 · MF-102 · lane mcapp480; RR-0532 W1 A, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2747, operator, verbatim: "W1 A W2 A"): the `semiAnswersStore` row above is added: an answered lot reopened on the same phone is not asked again. The answer is not server-known (O-12: no server store), so no mirror; it is keyed by lot with no cap (one small entry per answered lot), holds the answer only (no address), is written only when the answered read comes back (its one writer is `storeAnsweredLookup`, the success path of `useAnswerParcelLookup`'s run on the semi page), and a repeat of the same answer writes nothing and notifies no subscriber (§6.3, §8.1). Readers use a selector. A stored payload is shape-checked on read and a corrupt one is discarded to empty (Engineering Standards 1.3). The native MMKV is loaded on first use, not at import, because the report route and the lookup hook module are imported by many test files with no native MMKV. A wrong tap stays until sign-out (RR-0651 item 4); account-wide memory is increment 7. Locks: `mobile/__tests__/semiAnswersStore.test.ts`, `storeReset.coverage.test.ts`, `lotForm.test.ts`, `reportScreen.mount.behaviour.test.tsx`, `reportChecked.behaviour.test.tsx` (C13).
+
+> Dated note 2026-11-25 (M-246, prior text kept; McFixV2.1 · task-465; operator, verbatim: "your typed search does not execute until you press enter or select an address. And if you press enter with an incomplete address - you get the error" (RR-0483, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2523`); "1 inside" and "6. Open that lot - they need to press enter - after filling out the address in the search box." (RR-0485, `:2533`); "465 Mock  approved" (RR-0487, `:2543`; the mock `~/Buildo-scratch/lanes-20261125/mcfixv2-465/MOCK-465-approved.html`, sha256 05b387fa3304, "replaces the approved search page design where the two differ", `:2544`); "correct" (RR-0495, `:2579`, dropping the type-more line)): the `add(query)` triggers are now a tap on a drop-down row or Enter (on a lot, or on a map kind), not SELECT on the address list (the radio cards and SELECT are gone); a chip tap runs its saved address as Enter does. The recorded text is the submitted text when there is one (an Enter before the debounce), else the debounced query. The screen also holds `submitted` (component state, Layer 1): the text run with Enter, cleared by the next keystroke; after the screen opened a page, its next focus empties the box and `submitted` (a tab switch does not).
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; operator, verbatim: "D15 b, D16 a, D17 a D18 a, D-2 a , D-9 a, D-1 a"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-10: MF-35 v3 and MF-51 decisions"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): the `recentSearchesStore` row above is added by MF-35 (P35-D16 a: the MaxBLD search page's recent searches on the phone, max 3, newest first, duplicates ignoring case removed, saved only when a search opens a page, cleared at sign-out). A searched street address is none of the Layer 4b items (tokens, keys, payment credentials, government IDs, photo content; :97), so Layer 4a applies. `storeReset.coverage.test.ts` finds the new store with no count change (its guard is `>= 6`).
+
+> Dated note 2026-11-25 (task-454): SEARCH_RECENT_MAX is now the setting maxbld_page_recent_max.
+
+### 3.4a UI-Only SharedValues (Layer 5 — orthogonal to Layers 1-4)
+
+These are NOT Zustand stores. They use `react-native-reanimated`'s `makeMutable()` and live exclusively on the UI thread. They are **never** read by router effects, hydrated from server, persisted to MMKV, or reset in §B5 sign-out — they are process-local UI state for animations.
+
+| Field | File | Writer | Readers | Sign-out reset |
+|-------|------|--------|---------|----------------|
+| `tabBarScrollY` | `tabBarStore.ts` | `onScroll` worklets in `(app)/index.tsx`, `flight-board.tsx`, `map.tsx` | `AnimatedTabBar` `useDerivedValue` | NOT required (process-local, not user-scoped) |
+| `tabBarVisible` | `tabBarStore.ts` | derived from `tabBarScrollY` direction | `AnimatedTabBar` `translateY` | NOT required |
+
+### 3.5 Deprecated mirrors (migration targets per §9)
+
+| Mirror | Replacement | Migration WF |
+|--------|-------------|--------------|
+| `onboardingStore.isComplete` | Read `useUserProfile().data.onboarding_complete` directly | WF2 §9.2a-c |
+| `onboardingStore.locationMode` / `homeBaseLat` / `homeBaseLng` / `supplierSelection` (the duplicates) | Use `filterStore` exclusively (already populated by B2 hydration) | WF2 §9.3 |
+| `onboardingStore.selectedTrade` (duplicate of `filterStore.tradeSlug`) | Use `filterStore.tradeSlug` | WF2 §9.3 |
+| `onboardingStore.selectedTradeName` (display-only mirror of server `display_name` lookup) | Read from server profile or extract from trade catalog at display site | WF2 §9.3 |
+| `useUserProfile.readCachedProfile` MMKV blob (`user-profile-cache`) | Eliminated — TanStack persister covers fast-hydration | WF3 §9.1 (✅ done — see `mobile/src/lib/migrations/userProfileCacheCleanup.ts` for the one-time orphan-file cleanup) |
+| `userProfileStore.hydrate` non-idempotent set | Migrate to deep-equal-before-set per §6.6 | WF2 §9.8 |
+| `filterStore.hydrate` non-idempotent set | Same | WF2 §9.8 |
+| ~~`paywallStore.show()` action with no caller~~ | RESOLVED — §9.9 audit (2026-05-03) confirmed `InlineBlurBanner.tsx:12` calls it. The original audit grep missed the selector form. | WF3 §9.9 ✅ |
+
+---
+
+
+## 4. The Six Bridge Patterns
+
+These are the **only** allowed cross-layer flows. A seventh pattern requires a spec amendment.
+
+### B1 — Server → TanStack Query
+
+**Pattern:**
+```ts
+const query = useQuery({
+  queryKey: ['user-profile'],
+  queryFn: fetchProfile,
+  staleTime: 300_000,
+  enabled: !!user,
+});
+```
+
+**Rules:**
+- Every server fetch MUST go through TanStack Query — never raw `fetch()` in components.
+- `queryKey` MUST be a stable, parameterized array. Object literals with closure refs are BANNED (cache fragmentation).
+- `enabled` gates: use `!!user` for user-scoped queries; never `enabled: someChangingValue` that toggles continuously.
+- **`refetchOnReconnect` defaults to `true` and MUST stay enabled** for `['user-profile']` so a returning-from-offline user gets a fresh profile (Stripe webhook may have flipped `subscription_status` during the offline window). The 2026-05-02 incident #3 root cause is **not** `refetchOnReconnect` — it's that AppLayout's render gate gates on `isFetching` (per §6.5 BANNED). Surgical fix: strip `isFetching` from the gate condition (§9.4); `refetchOnReconnect` stays on.
+- Validation: every response MUST be parsed through a Zod schema before TanStack stores it (Spec 90 §13 Zod Boundary).
+
+**Query-key registry (the stable, parameterized keys in use).** Adding a new server query requires a row here:
+
+| Query key | Owner hook | Notes |
+|-----------|-----------|-------|
+| `['user-profile']` | `useUserProfile` | PII — excluded from MMKV persistence (§2.1) |
+| `['lead-feed', params]` | `useLeadFeed` | public permit data; persists normally |
+| `['flight-board']` | `useFlightBoard` | saved-board rows |
+| `['lead-detail', id]` | `useLeadDetail` | single lead |
+| `['parcel-search', q]` | `useParcelSearch` (Spec 100) | debounced typeahead; public cadastral data; persists normally |
+| `['parcel-lookup', parcelId]` | `useParcelLookup` (Spec 100) | the parcel detail; depends ONLY on `parcelId` (query-key hygiene — never on the search string) |
+| `['parcel-checking', parcelId]` | `useParcelChecking` via `useReportScreen` (Spec 100; task-267 LOAD.2, dated 2026-11-25) | the report screen's fast read (`fast=1`): the stored page or the What we checked view; sent first at the pick, no retry; a page it finds is stored under `['parcel-lookup', parcelId]`; for this visit only, so not persisted (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED) |
+| `['parcel-entitlement']` | `useParcelEntitlement` (Spec 100; SRCH.A6, task-320) | the caller's plan and this month's report count ("N of M reports left until <date>"); a display, never a gate; the caller's own, so no parameter; not persisted across a restart (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED). Dated 2026-11-26 (task-313, M-246, prior text kept): also read by the MaxBLD front door (`MaxbldAppGate`) for offline and error only, the one gate use of the read; the plan is still the server 403 Dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): the sentences "a display, never a gate" and "offline and error only, the one gate use of the read; the plan is still the server 403" are superseded for the MaxBLD front door: the read's status also picks the no-plan page (status null or cancelled_pending_deletion) and its 403 ACCOUNT_DELETED picks Keep your account?; the server 403s stay the control. |
+| `['parcel-tracked']` | `useTrackedLots` (Spec 100; task-269, McApp card 3, dated 2026-11-28, M-246; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760) | the caller's Tracked Lots (GET /api/parcels/tracked), parsed by a strict schema; the caller's own, so no parameter, and cleared at sign-out with the rest of the cache; persisted (it is not in NOT_PERSISTED), so a phone with no network draws the last list. The page state comes from data presence and the settled status, never isFetching (§6.5). A track (POST) or remove (DELETE) that answers 200 updates the cache (a removed lot leaves it at once) and then invalidates the key (logged, §7.2). The report's top bar reads the same key to draw "Track this lot" or "Tracked". Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0662, operator, verbatim: "1. reco approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3384)): each lot of the list gains an optional `favourite` (the hearted page option id or null; FE-63); the heart's PATCH answering 200 writes the new favourite into this cache and then invalidates the key with one logged line; a failed PATCH leaves the cache unchanged. Exception to Spec 90 sections 7 and 14 for the heart (RR-0662): no offline queue, no instant flip; the press waits for the server with a busy state, as Track this lot does. |
+
+### B2 — TanStack → Zustand (server-to-local hydration)
+
+**Pattern:**
+```ts
+useEffect(() => {
+  if (query.data) {
+    hydrateFilter(query.data);
+    hydrateUserProfile(query.data);
+  }
+}, [query.data, hydrateFilter, hydrateUserProfile]);
+```
+
+**Rules:**
+- The hydrate effect MUST live in exactly ONE hook (`useUserProfile` for the profile bridge). Multiple components calling that hook share the same TanStack cache, but each runs the effect once on mount — that's fine; the hydrate functions are idempotent.
+- Hydrate functions MUST be **idempotent** — calling twice with identical data MUST result in zero observable state change. Specifically: object-valued fields MUST use deep-equal-before-set per §6.6.
+- Hydrate MUST NOT call `router.replace` or trigger any navigation. Routing happens in §5 routers, not in hydrate effects.
+- The `markComplete()` bridge call (currently in `useUserProfile.ts:101-103`) is DEPRECATED — see §9.2.
+
+### B3 — Zustand → Server (mutation with optimistic update)
+
+**Pattern:**
+```ts
+const mutation = useMutation({
+  mutationFn: (patch) => fetchWithAuth('/api/user-profile', { method: 'PATCH', body: JSON.stringify(patch) }),
+  onMutate: async (patch) => {
+    // Optimistic update: write to filterStore immediately
+    useFilterStore.getState().setRadiusKm(patch.radius_km);
+    return { previous: prevValue };
+  },
+  onError: (_err, _patch, ctx) => {
+    // Rollback
+    useFilterStore.getState().setRadiusKm(ctx.previous);
+  },
+  onSettled: () => queryClient.invalidateQueries({ queryKey: ['user-profile'] }),
+});
+```
+
+**Rules:**
+- Optimistic local writes MUST go through the field's canonical writer per §3.
+- Rollback MUST be paired with every optimistic write.
+- `onSettled` MUST invalidate the relevant query so the next render reads server truth.
+
+> **Rollback race acknowledgement 2026-05-05 (originally amended to mandate re-read; revised same day to match `usePatchProfile.ts` §9.16 implementation):** the naive rollback pattern above CAN overwrite legitimate concurrent writes when the same field is mutated more than once in flight. Concrete scenario: user adjusts the radius slider (mutation A starts; `onMutate` captures `previous = 10`, applies optimistic = 20). Before A's network call resolves, user adjusts again (mutation B starts; B's `onMutate` reads `useFilterStore.getState().radiusKm` = 20 — A's optimistic value — applies optimistic = 30). Mutation A errors. A's `onError` restores 10. The user's screen flips 30 → 10; B's eventual `onSettled` invalidate refetches and restores 30 from the server (B's PATCH succeeded), so the FINAL state is correct — but the user sees a one-frame flicker during the rollback.
+>
+> **Canonical pattern: naive rollback** (what `usePatchProfile.ts:onError` currently does — restore `previous` unconditionally on error). Acceptable for low-contention fields where the user is unlikely to fire a second mutation before the first resolves.
+>
+> **Recommended for high-contention fields: re-read-before-rollback.** When a field is prone to rapid concurrent user input (slider drags, type-ahead, multi-step forms), augment `onError` to read the current Zustand value first; only restore `previous` if it equals the optimistic value the mutation set:
+> ```ts
+> onError: (_err, patch, ctx) => {
+>   const current = useFilterStore.getState().radiusKm;
+>   if (current === patch.radius_km) {
+>     useFilterStore.getState().setRadiusKm(ctx.previous);
+>   }
+>   // else: a newer write landed — do not clobber (last-write-wins).
+> },
+> ```
+>
+> **Alternative for stricter correctness: per-field version counter.** Each `onMutate` increments a counter; `onError` only restores if the counter at error-time matches. Handles the edge case where a concurrent write happens to set the same value as the optimistic (which the equality check above misses). More elaborate; only justified if the equality-miss case is observed in production.
+>
+> **For deep-equal fields** (e.g., `homeBaseLocation`), the equality check uses `fast-deep-equal/es6` per §6.6.
+>
+> **Per-field decision matrix:** review each existing `useMutation` site for contention. `usePatchProfile.ts` currently mutates `radius_km` only; user-facing surfaces are slider + preset buttons + settings page. Slider drag is a high-contention shape (multiple mutations in flight while the user holds + drags). Decision recorded here: **re-read-before-rollback IS recommended for `radius_km` if the slider's mutation cadence is observed to fire concurrent mutations in production.** Until that observation, the naive pattern is the canonical default — promoting re-read prematurely creates spec-vs-code drift the M1+M2+M3 batch was designed to close.
+
+### B4 — Auth Listener → Cache Invalidation
+
+**Pattern:** (current implementation in `mobile/src/store/authStore.ts`)
+```ts
+auth().onAuthStateChanged((firebaseUser) => {
+  if (firebaseUser) {
+    const expectedUid = firebaseUser.uid;
+    const isUidChange = lastKnownUid !== expectedUid;
+    if (isUidChange) {
+      lastKnownUid = expectedUid;
+    }
+    void firebaseUser.getIdToken().then((idToken) => {
+      if (lastKnownUid !== expectedUid) return; // stale
+      useAuthStore.getState().setAuth({...}, idToken);
+      // Invalidate AFTER setAuth so the refetch uses the NEW bearer token.
+      // Pre-§9.1-amend, invalidate fired synchronously and raced setAuth
+      // (Gemini WF3-§9.1 review F7).
+      if (isUidChange) {
+        void queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      }
+    });
+  }
+});
+```
+
+**Rules:**
+- Triggers: cold-boot first-fire (`lastKnownUid === null`) AND genuine UID change.
+- `lastKnownUid` is NOT reset on sign-out (Spec 93 §3.4 fast-path preservation).
+- Stale-resolution guard: `getIdToken().then()` MUST verify `lastKnownUid === expectedUid` before calling `setAuth` (race-prevention per WF3 review).
+- Telemetry: emit `Sentry.addBreadcrumb({category:'auth', message:'uid_change_cache_invalidated'})` only on genuine UID change (not first-fire) per §7.
+- **HMR caveat (DEV only):** `lastKnownUid` is module-scoped `let`, so Metro Fast Refresh resets it on hot reload of `authStore.ts` while in-flight `getIdToken().then()` closures from the OLD module retain the stale binding. The stale-resolution guard above mitigates the late-write race. The cache-invalidation re-fire is acceptable (extra refetch, not data loss). DO NOT move `lastKnownUid` into Zustand state to "fix" HMR — that would defeat the cold-boot first-fire detection (Zustand persist would rehydrate it from MMKV).
+
+### B5 — Sign-out Reset (the global fan-out)
+
+**Pattern:** (current implementation in `mobile/src/store/authStore.ts:signOut` after the §9.19 unification)
+```ts
+// Module-scope helper — shared between explicit signOut() and the
+// onAuthStateChanged(null) listener branch (forced sign-outs). Both
+// paths invoke this AFTER auth().signOut() resolves (or fails — see
+// the try/finally in signOut below).
+function clearLocalSessionState(): void {
+  usePaywallStore.getState().reset();      // Spec 96 §9 — fast shared-device handoff
+  queryClient.clear();                     // §9.10 — purge ALL TanStack queries
+  mmkvPersister.removeClient();            // §9.18 — purge persister disk blob
+  useFilterStore.getState().reset();
+  useNotificationStore.getState().reset();
+  useOnboardingStore.getState().reset();
+  useUserProfileStore.getState().reset();
+  useAuthStore.setState({ user: null, idToken: null, isLoading: false });
+  resetIdentity();
+}
+
+signOut: async () => {
+  track('signout_initiated');
+  // §9.19 (also DeepSeek WF2 P2 review #11): try/finally guarantees the
+  // PIPEDA-critical local cleanup runs even if Firebase signOut throws
+  // (network blip, expired refresh token, Firebase unreachable). Pre-fix
+  // a thrown signOut() left the user logged in locally with stale
+  // Zustand + TanStack caches.
+  try {
+    await auth().signOut();
+  } catch (err) {
+    Sentry.captureException(err, {
+      extra: { context: 'authStore.signOut: firebase signOut failed; running cleanup anyway' },
+    });
+  } finally {
+    clearLocalSessionState();
+  }
+}
+```
+
+**Rules:**
+- Order WAS normative (paywall reset BEFORE firebase signOut) but the §9.19 unification moved the entire fan-out into `clearLocalSessionState()` which runs in `finally` (i.e., AFTER `auth().signOut()` resolves or throws). This is intentional: the try/finally guarantees cleanup on Firebase failure (the PIPEDA-critical case), and the paywall reset still runs before any subsequent code observes the cleared session because both branches reach `finally` synchronously. The "BEFORE firebase signOut" rule for paywall reset (Spec 96 §9 anti-flicker) is preserved by Spec 96 §9's separate guard, not by the order in `signOut()`.
+- All in-memory Zustand stores MUST be enumerated in `clearLocalSessionState()`. Adding a new store with user-scoped state requires adding a `.reset()` call there. **Enforcement:** §8.5 store-enumeration test grep-asserts that every `create<*Store>(` in `mobile/src/store/*.ts` has a corresponding `.getState().reset()` call in `clearLocalSessionState()` (or in `signOut()` directly for stores explicitly excluded from the helper — currently none).
+- **`queryClient.clear()` MUST fire** as part of `clearLocalSessionState()`. Reason: `enabled: !!user` only stops *new* fetches — in-flight fetches resolve and write to the cache, attributing the previous user's data to the next sign-in. Additionally, the MMKV-persisted TanStack cache (`mmkvPersister`, 24h `maxAge`) survives the sign-out and rehydrates on next mount, leaking previous-user `['user-profile']` to a different user signing in on a shared device — a privacy violation under PIPEDA (the same reason `userProfileStore.partialize` strips PII). The B4 invalidate-on-uid-change is defense-in-depth; this `clear()` call is the primary fix. **§9.10 ✅ DONE** — implementation chose `queryClient.clear()` (broader purge) over the originally-specified scoped `removeQueries({queryKey: ['user-profile']})`; broader purge is defense-in-depth (cancels in-flight refetches across all queries, not just `['user-profile']`) and is stricter than the §B5 PIPEDA letter requires. Spec amended 2026-05-05 to match implementation. The MMKV blob is purged separately via `mmkvPersister.removeClient()` (added §9.18, consolidated into `clearLocalSessionState()` by §9.19) — orthogonal mechanism, both required.
+
+### B6 — API Client → Auth Listener (mid-session token refresh on 401)
+
+Spec 99 amendment 2026-05-05 (resolves WF2 M1+M2+M3 #6, DeepSeek): Firebase ID tokens expire after ~1 hour. `onAuthStateChanged` does NOT fire on token expiry — Firebase only fires it on USER state changes (sign-in / sign-out / forced revocation). Pre-amend, B4 covered cold-boot/UID-change invalidation but the spec said nothing about mid-session refresh; the apiClient's existing 401 interceptor was implicit. A future contributor removing the interceptor "because it's not in the spec" would silently break the app at the 1-hour mark. B6 documents the interceptor as a normative bridge.
+
+**Pattern:** (current implementation in `mobile/src/lib/apiClient.ts:65-84`)
+```ts
+async function fetchWithAuthInternal<T>(path, options, isRetry = false): Promise<T> {
+  const { idToken } = useAuthStore.getState();
+  const headers = { Authorization: `Bearer ${idToken}`, ... };
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+
+  // 401 intercept: force-refresh idToken and retry once.
+  if (response.status === 401 && !isRetry) {
+    try {
+      const { user } = useAuthStore.getState();
+      const newToken = await auth().currentUser?.getIdToken(true);
+      if (newToken && user) {
+        useAuthStore.getState().setAuth(user, newToken);
+        return fetchWithAuthInternal<T>(path, options, /* isRetry */ true);
+      }
+    } catch {
+      // Token refresh failed (Firebase unreachable, refresh token revoked) —
+      // fall through to throw ApiError(401).
+    }
+    throw new ApiError(401, 'Unauthorized');
+  }
+  // ...
+}
+```
+
+**Rules:**
+- 401 from server MUST trigger `auth().currentUser?.getIdToken(true)` (force-refresh) exactly once. The `isRetry` boolean parameter is the cycle guard — recursive call sets `isRetry: true`, the second 401 propagates `ApiError(401)` instead of looping.
+- Refreshed token MUST be written to `useAuthStore` via `setAuth(user, newToken)` BEFORE the retry. The retry uses the new bearer because `fetchWithAuthInternal` re-reads `idToken` from the store at line 20.
+- Refresh failure (Firebase unreachable, `currentUser` null, `getIdToken` rejection) MUST propagate as `ApiError(401)` — the apiClient does NOT call `clearAuth()` directly. The error propagates to TanStack Query → consumer → AuthGate, which routes via Branch 4 (other profileError) to the retry UI per §5.3. A second 401 after the user-initiated retry would mean the refresh token itself is invalid — at that point the user is effectively signed out, and the next foreground/AppState event would let the listener detect the broken session.
+- This bridge is mid-session ONLY. Cold-boot UID-change invalidation belongs to B4; sign-out cleanup belongs to B5. B6 fires when the app already has a logged-in `user` and just needs a fresh `idToken`.
+- This section is the canonical (and sole) normative source for the 401 interceptor contract; `mobile/src/lib/apiClient.ts:65-84` is the implementation site. Removing the interceptor without a corresponding B6 spec amendment is forbidden.
+- **Known limitation:** concurrent 401s each call `getIdToken(true)` independently. Firebase deduplicates the network refresh internally, but the store receives two `setAuth` writes. Low risk in practice (Zustand `set` is sync; second write is a no-op if newToken is identical). Tracked in `docs/reports/review_followups.md` as "concurrent 401 mutex" for future hardening.
+
+---
+
+
+## 5. Routing Authority Rules
+
+### 5.1 One router per gate boundary
+
+The mobile app has exactly TWO routing boundaries:
+
+| Boundary | Sole Authority | File | Spec |
+|----------|----------------|------|------|
+| `(auth)` ↔ `(onboarding)` ↔ `(app)` | **AuthGate** | `mobile/app/_layout.tsx` AuthGate component | Spec 93 §5 Step 6 + Spec 94 §10 |
+| `(app)` trial / expired / paywall | **AppLayout** | `mobile/app/(app)/_layout.tsx` | Spec 96 §10 Step 2 |
+
+**Other layouts (`(auth)/_layout.tsx`, `(onboarding)/_layout.tsx`, `(app)/[lead]`/`[flight-job]` modals) MUST NOT have routing `useEffect`s.** They render their `<Stack/>` and let AuthGate / AppLayout govern transitions.
+
+### 5.2 Routers MUST read from the canonical source
+
+For each routing decision, the router MUST read from the field's owner per §3:
+
+| Decision | Read from |
+|----------|-----------|
+| Is user authenticated? | `authStore.user` (canonical) |
+| Has onboarding completed? | `useUserProfile().data.onboarding_complete` (canonical = server profile) — NEVER `useOnboardingStore.isComplete` |
+| Which onboarding step to resume? | `useOnboardingStore.getState().currentStep` (lazy read per §6.4) |
+| Account in deletion window? | `profileError instanceof AccountDeletedError` |
+| Subscription status? | `useUserProfile().data.subscription_status` (canonical) — NEVER mirrored locally |
+
+**Stale-profile guard (CRITICAL):** Routers MUST NOT make a routing decision against a `profile` whose `user_id !== authStore.user?.uid`. When the UID changes (B4 cache invalidation in flight), TanStack returns the previous user's `query.data` until the new fetch resolves; using it would route the new user based on the old user's `onboarding_complete` / `subscription_status`. AuthGate's existing `profileLoading && !profile` guard only defends the cold-boot case — it does NOT defend the UID-change-mid-fetch case. Implementation: `if (profile && (!profile.user_id || profile.user_id !== user?.uid)) return;` placed after the `profileLoading` guard.
+
+**Hardening beyond spec letter (Gemini WF2 §9.6 F1 + DeepSeek #2 consensus, landed in `mobile/src/lib/auth/decideAuthGateRoute.ts`):** the falsy-uid pre-check (`!profile.user_id`) is stricter than the §5.2 `!==` letter required and rejects a corrupted/poisoned cache where `user_id` is `null` / `''` / `undefined` while attesting to `onboarding_complete: true`. Without the falsy guard, `null !== 'real-uid'` evaluates `true` so the inequality check ALSO returns `wait` for this case — *but only by accident*: a future cache-shape change that surfaced `user_id: ''` (empty string, not null) coupled with the same falsy assertion would still bypass the inequality (empty string `!== 'real-uid'` is also `true`, so the path appears safe — but a future predicate that read `profile.user_id` for routing would see the empty string and fail open). The explicit `!profile.user_id` falsy guard rejects the entire "corrupted cache" attack class regardless of which falsy value the corruption produces. AuthGate's caller emits a Sentry `stale_profile_missing_user_id` breadcrumb in this branch (caller-side side effect) so cache corruption is observable without routing on it. **§9.11 ✅ DONE.**
+
+### 5.3 The 9 routing arms (AuthGate, Spec 93 §5 Step 6)
+
+This subsection is the canonical AuthGate matrix. Any change to AuthGate's branches requires updating this section. **Counting convention:** 9 distinct routing arms (1, 2, 3, 4, 4.5, 5a, 5b, 5c, 5d). §8.2 test mandate covers all 9. Branch 5 has 4 sub-cases (5a-5d) because the destination depends on which group the user is currently in × `onboarding_complete`; collapsing them in tests would mask sub-case-specific bugs.
+
+```
+1.   !user                                           → /(auth)/sign-in
+2.   AccountDeletedError                             → reactivation modal (no nav)
+3.   ApiError 404                                    → /(onboarding)/profession
+4.   profileError (other)                            → retry UI (no nav)
+4.5. profile.account_preset='manufacturer' && !complete  → /(onboarding)/manufacturer-hold
+5a.  profile && inAuthGroup && !complete             → getResumePath(profile, currentStep)
+5b.  profile && inAuthGroup && complete              → /(app)/ + registerPushToken
+5c.  profile && inOnboardingGroup && complete        → /(app)/
+5d.  profile && !auth && !onboarding && !complete    → getResumePath(profile, currentStep)
+```
+
+> Dated note 2026-11-26 (task-313, McApp card 1; M-246, prior text kept; operator RR-0499 "1a", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598; RR-0503 Q1 A, :2618): **the MaxBLD arm.** `decideAuthGateRoute` takes an optional `product` (default `lead_gen`: the 9 arms above, unchanged). With `product: 'parcel_tool'` (`APP_PRODUCT` in `mobile/src/lib/appShell.ts`) the profile is never read (§5.2: the MaxBLD app reads no Spec 95 profile; AuthGate calls `useUserProfile` only for `lead_gen`): no user → `/(auth)/sign-in` (arm 1, branch `maxbld-sign-in`); a user in `(auth)`, `(onboarding)` or the root → `/(app)/parcel-tool` with no `registerPushToken` (branch `maxbld-lookup`, named in the DEV `route_decision`); a user in `(app)` → wait. The lead arms the MaxBLD product skips: 2 reactivation modal, 3 profile 404, 4 retry, 4.5 manufacturer hold, 5a-5d, and the stale-profile wait. Inside `(app)` the front door `MaxbldAppGate` reads the `['parcel-entitlement']` answer for offline and error only (`decideMaxbldGate`: loading, offline, error, redirect, enter; status and fetchStatus, never isFetching, §6.5); the `parcel_tool` plan is checked by the server gate (RR-0503 Q1 A). Spec 96 §10 step 2 (the forced sign-out of a deleted account) waits for card 2 (task-271; RR-0505). Counting convention for §8.2: 9 lead arms plus 3 MaxBLD arms (sign-in, Lookup, wait in `(app)`), each with its Jest case (`mobile/__tests__/authGate.test.ts`, "MaxBLD front door"). The Spec 99 §10 amendment rule (a WF1 amendment with adversarial review) is met by card 313's plan review (lenses, seats, grounder: `docs/reports/reviews/task-313/GROUNDER-PLAN.md`).
+
+> Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0503 Q1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2618, "until card 2 lands"; RR-0505, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2628): the note above says the parcel_tool plan is checked by the server gate and that the forced sign-out of a deleted account waits for card 2. Both are closed by this card: MaxbldAppGate draws the no-plan page at the front door for a person with no parcel_tool plan (Account and Delete account still open), and Keep your account? for a served 403 ACCOUNT_DELETED; a person with status cancelled_pending_deletion and no served deletion date is held at the no-plan page (no app content, Spec 96 section 10 step 2), not signed out (a forced sign-out would loop on the next sign-in). A no-plan person no longer reaches search.
+
+> Dated note 2026-12-01 (task-476, MF-105 · sign-in email states; M-246, prior text kept; RR-0661, operator, verbatim: "All recommendations are approved for these", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376; PLAN-476-v1 fold 13): **a fourth MaxBLD arm.** With `product: 'parcel_tool'`, a signed-in person on `(auth)/confirm` (segments `['(auth)', 'confirm']`) gets `wait`, so the Confirm screen draws Email confirmed after the code exchange instead of AuthGate moving on at once; every other `(auth)` screen, `(onboarding)` and the root still navigate to `/(app)/parcel-tool` (branch `maxbld-lookup`), and no user on Confirm waits as before (arm 1). The Confirm screen's Continue (`router.replace` to the Lookup on a press, not a routing `useEffect`) is the one named exception to AuthGate owning `(auth)` to `(app)` (§5.1). Counting convention for §8.2: 9 lead arms plus 4 MaxBLD arms (sign-in, Lookup, wait in `(app)`, wait on Confirm), each with its Jest case (`mobile/__tests__/authGate.test.ts`, "MaxBLD front door", "signed in on (auth)/confirm"). The §10 amendment rule (a WF1 amendment with adversarial review) is met by the task-476 plan review (lenses, seats, grounder: `docs/reports/reviews/task-476/GROUNDER-PLAN.md`). A person who never taps Continue stays on Email confirmed (plan risk R5).
+
+### 5.4 Lint rule: router useEffect dependency hygiene
+
+Router `useEffect` dependency arrays MUST NOT contain Zustand fields read inside the effect body. Use lazy `useStore.getState().field` instead. **Exception:** the dep array MUST contain values that — when changed — should cause the routing decision to be re-evaluated (e.g., `segments`, `user`, `profile`). The distinction: `user.uid` is a routing input (in deps); `currentStep` is informational for the destination (lazy read).
+
+---
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: on a detached lot not opened before, the phone plays the approved loading animation for about 39 seconds: the city, the lot lifts, eight options build on a turntable that never reverses, option 6 zooms out, the counters roll and land only on this lot's real numbers, the cover is the report top with real values or "Not yet evaluated", the branded ready line, then View report. This is Phase B of task-481, as its own card (operator, RR-0691, verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."; RR-0693: a new card only when it replaces part of a running card).
+
+type: build
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json, docs/reports/panels/MF-111.json, mobile/src/lib/buildFrame.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, scripts/surfaces/_schema/bindings.json, scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/surfaces/surface-conformance.logic.test.ts, src/lib/surfaces/report/core.ts, src/app/api/parcels/lookup/types.ts, mobile/src/lib/schemas.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, src/tests/surfaces/report-checked.logic.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useParcelLookup.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md, mobile/src/constants/buildAnimation.ts, mobile/__tests__/buildScene.logic.test.ts
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0704 "1 y 2. y 3. y 4,. y 5. y 6. y" (1: the animation shows the report's own option names, read from the report; 2: the counter reads this lot's real number only to know where to roll and rests on the report's own text; 3: one look at the playing mock today). RR-0696 "11. y" (one look at the playing mock before the phone wiring, a look and not a GO). RR-0667 item 4 (the turntable never reverses), RR-0668 Q7 (reduced motion shows the still cover), RR-0669 (a number that has not arrived does not land), RR-0578 (the full length even when the report is early), RR-0579 (the by-law wheel), RR-0580 (the roller).
+
+Scope: from PLAN-481 Phase B (~/Buildo-scratch/lanes-20261201/mcapp481/PLAN-481-v3.md) and the planner block PHONE 3: the animation component built from existing kinds, registered and wrapped in the error boundary; the option, by-law and ready-line content; the loading goldens; the host page wiring. The data rows it plays are already on the board (task-481: mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildScene.ts).
+
+Not in scope: the web loading mode (a line on task-287); the compute worker and the compute phases (their own card, RR-0668); any database step.
+
+Before the phone wiring: the operator's one look at the playing mock (~/Buildo-scratch/lanes-20261203/mock-animation/loading-animation-mock.html), a look and not a GO.
+
+Queue row: MF-111 (claimed in ~/Buildo-scratch/ids; the orchestrator writes the row on the board before launch).
+
+Size: the planner's estimate is 110,000 to 140,000 characters, two review parts; the plan states the measured size and where to cut if it is over.
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+Plan id: PLAN-492-v1
+
+PLAN-492-v1 for task-492, "McApp card: the phone loading animation for detached lots" (task-481 Phase B as its own card). Queue row MF-111.
+
+Planner: a read-only planner (not the lane and not the grounder). I wrote no file. I ran no test, hook, generator, checkout or database command, and I opened no env file. I used git reads, grep, awk and wc. I also ran in-memory `node -e` reads of committed JSON (report-presentation.json, prereg-MF-109-1.json, rule-lists.json, mcbylaws/protected-paths.json, the generated slices and loading_checked.web.json).
+
+Head read: wf2/board 7b0f48378 (/Users/brettpreston_macmini/Buildo-wt-board; `git rev-parse --short HEAD` = 7b0f48378). The task-492 card file and the task-493 card file are untracked in this worktree (`git status`), so neither is on the board commit yet.
+
+#### 0. What moved since the PHONE 3 block (2 Dec) and PLAN-481-v2/v3
+
+- **The data rows are on the board, unchanged since task-481.**
+  - mobile/src/constants/buildAnimation.ts (185 lines) holds BUILD_TIMING :12, BUILD_STOPS [118,108,100,92,80,68,56,44] :59, BUILD_CAMERA :66, BUILD_SEQUENCES :127 and BUILD_BPR_MARK :171.
+  - mobile/src/lib/buildScene.ts (446 lines) holds marks :48, optionAt :54, turnStart :60, cityLayer :151, piecesAt :275, thetaAt :309, PHONE_VIEW :326, camAt :352, rollerAt :384, modelSVG :398 and thumbSVG :442.
+  - Last commits: da70dddc5 and 86f85ed52.
+  - Test mobile/__tests__/buildScene.logic.test.ts: S1 :41, S4 :69-79, S9 :126, S10 :140.
+- **New fact: the engine draws SVG markup strings, not component nodes.**
+  - cityLayer, modelSVG and thumbSVG return `<path>`, `<g>`, `<ellipse>` and `<circle>` text (buildScene.ts:151-160, :398-438, :442-446).
+  - The only SVG kinds on the phone today are Svg, SvgPolygon and SvgLine (SurfaceRenderer.tsx:21, :29; bindings.json:82).
+  - So the approved picture cannot be drawn from existing kinds without either a new react-native-svg part or a change to the engine. This is Open Question 1. The PHONE 3 block and PLAN-481-v2 B1 ("built from existing kinds only") did not see this.
+- **New fact: a binding module may draw only through its own COMPONENTS table.**
+  - The table's keys must equal mapping.mobile.<archetype>. Its values must be library parts (surface-conformance.logic.test.ts:789-852: MOBILE_PARTS :797, MOBILE_HOSTS :801, mobileMappingProblems :803).
+  - A component of our own (BuildAnimation) or the app's ErrorBoundary inside a COMPONENTS table fails C-8m ("is not an imported library part", :836) unless the host list is widened. That widening is a change to a RULED lock (FE-31), so it is part of Open Question 1.
+- **Moved lines, re-read at 7b0f48378:**
+  - The stale comment is at ReportBinding.tsx:475 ("the dates line from its delay_ms"). It was cited as :422-423 and then :423.
+  - checkedProps is at RB:489, reportScreenState at RB:580, SCREEN_CONTENT_KEYS at RB:564.
+  - In useParcelLookup.ts: TICK_MS :138, useReportScreen :177, linesDone :203, running :205, the tick :207-211, the give-up :213, ready :221, the Reduce Motion announcement :222, the lineElapsedMs return :239.
+  - The REPORT mapping pin is at surface-conformance.logic.test.ts:872. The mobile module list pin is at :862.
+  - p2#5 is still at reportChecked.behaviour.test.tsx:390 (`OWN["checks.label"]`, double quotes).
+- **The checked view grows at the view level, not in the tree.**
+  - viewOf adds `paced` and `href` to `tree.checked` at core.ts:400-403 (ViewChecked :31). The tree schema is not involved there: scripts/surfaces/_schema/report-tree.schema.json $defs.checked has additionalProperties false (:30-62), and its $comment (:5) says "Extended only by a dated note, a register row and a lock".
+  - So this plan adds its `story` member in viewOf, next to paced/href. Effects:
+    - report-tree.schema.json is not edited.
+    - The fingerprint restamp of about 117 goldens is avoided (report-checks.mjs:22-28 FP_FILES includes report-tree.schema.json).
+    - Of the goldens, only the five loading props goldens change, because only they hold the view's `checked` (loading_checked.web.json keys are harness/spec/surface/state/target/response_fixture/rendered_tree/fingerprint, with no "paced"; "paced" appears only in props/{checking,holding,ready,miss_lines,error_lines}.mobile.json).
+  - Correction to PHONE 3 item 6: miss_lines.mobile.json changes too, because its `checked` member is the core's output (report-mobile.logic.test.ts:47-50). The `loading` and `miss` props goldens stay byte-equal.
+- **Where the checked view is parsed:**
+  - lookup-flow.ts:45-56 readFastChecked parses the view through the strict CheckedViewSchema (src/app/api/parcels/lookup/types.ts:198-214, `.strict()` at every level). If types.ts is not changed with core.ts, every fast read returns `checked: null` and the lines disappear. parcel-lookup-gate.infra.test.ts:704-706 pins that strict parse.
+  - The phone mirror mobile/src/lib/schemas.ts:435-446 is a plain z.object, which strips unknown keys. It must gain `story` or the phone never sees it.
+- **The contract whitelist names every checked member.**
+  - contract_parcels_lookup.descriptor.json:175-189 lists the members. The why line (:666) states the count, which consumer-parcel-lookup.infra.test.ts:152-153 pins. :140-141 pins that census/contracts.json equals the descriptor.
+- **Rules and tools since 2 December:**
+  - RR-0704 (MD:3631) answers PLAN-481-v3 open questions 1 to 3.
+  - RR-0696 item 11 (MD:3589): one look before the phone wiring.
+  - RR-0691 (MD:3564): no phases.
+  - RR-0690 decision 4: the orchestrator writes queue rows (PLAN-82-v3 §0 form).
+  - MD item 34(b): folds are merge commits. MD item 37: on a test-only skip the round line goes only in the closing commit.
+  - The exempt list now has the props goldens, the 127 pages and rule-lists-by-kind.md (rule-lists.json:255).
+- **Ids and queue.**
+  - .cursor/MCFRONTEND-QUEUE.md:5 reads "Next free id: **MF-111**". No MF-111 row is there yet (grep).
+  - ~/Buildo-scratch/ids/MF-111/owner reads "task-492 (phone loading animation), lane mcapp492, claimed by the orchestrator 2026-12-03".
+  - The rounds ledger tops at round-230. The newest MF prereg is prereg-MF-110-1.json; the shape to copy is prereg-MF-109-1.json (round 230, rules FE-05/18/31/35/36/41/54/61, 7,821 characters).
+- **The card's Files line would refuse every code commit.**
+  - The card's first "Files:" line (Description) reads "(set at the plan stage; ...)". check-task-files reads the FIRST Files line and parses its entries (check-task-files.mjs:4-9, :62-70). Until the orchestrator replaces it, every code commit is refused.
+- **Phone tests still do not run at commit.** .husky/pre-commit has no mobile step (grep). RR-0704 item 5 is built by task-493 (LATER, untracked), not here. The phone suite runs only at pre-push and at the station (.husky/pre-push-checks.sh: mobile-typecheck and mobile-tests steps).
+
+#### 1. Rules quoted first
+
+- **Spec 126 §0b item 4** (126:75): "Existing components only. Every build reuses the existing components, bindings and patterns; ... a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built."
+- **fe.31** (136:124, RULED, lock surface-conformance.logic.test.ts): "every string from content ... library imports only in binding modules ... Every build reuses existing components ...; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out."
+- **fe.46** (136:169, OWED; cited in words only): "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built".
+- **fe.05** (136:46, RULED, lock report-no-maths.logic.test.ts): "every number from McBylaws; no maths in the UI."
+  - report-no-maths also scans every bindings.json module (report-no-maths.logic.test.ts:15-17, :96-104, :230-245).
+  - So BuildAnimation.tsx, once it is a module, must carry no arithmetic, Math, toLocaleString, or numeric literal other than 0 and 1 (:7-10).
+- **fe.18** (136:85): every displayed field binds to a closed source.
+- **fe.33** (136:130): one render smoke per archetype per platform.
+- **fe.35** (136:136; Spec 135:57): one root-only checked object on a loading tree; "each line a content template (... no digits)".
+- **fe.36** (136:139): navigation is a route; a view is never swapped by local state.
+- **fe.41** (136:154): summary items are references to the option's parts, never a copied value.
+- **fe.54** (136:193): "An unhandled state is a FAIL, not a blank screen."
+- **Cited in words only (OWED; a commit message naming them fails `FAIL:C:owed`, cite-arms.mjs:163-166):**
+  - fe.45 (136:166): the client is glass, but animation may stay client-side.
+  - fe.47 (136:172): tunables are data.
+  - fe.48 (136:175): scratch mocks are references, never copied into the repo.
+  - fe.56 (136:199): locks are proven red.
+  - fe.57 (136:202): accessibility, the 44 px floor and reduced motion. The floor is also at 00_engineering_standards.md:14.
+- **Spec 99:25:** animation is one of the five client-side things.
+- **Spec 99:101:** "Layer 5 (Reanimated SharedValues) NEVER drives routing, gating, or business logic."
+- **Spec 90:39:** react-native-reanimated named. The app swaps it for a JS shim (mobile/metro.config.js:9-15).
+- **Spec 100 §4 (100:139):** the phone parcel screen. Its loading-screen dated notes are at :133 and :151. This is the mobile rule home for the loading page; no other docs/specs/03-mobile file names a processing or loading animation (grep).
+- **Spec 135, rules of the register (135:5-16):**
+  - Rule 2: "A rule without a lock is not yet a rule".
+  - Rule 3: status words.
+  - The register is the authority (136:5).
+- **Spec 137:**
+  - Rule 3 (137:98) with the two-commit close (137:100).
+  - Rule 9 (137:122): no database job by a build lane.
+  - Rule 10 (137:125): a ruling enters as a verbatim dated note.
+  - The RR-0679 lane practices (137:154).
+- **Spec 08:**
+  - :500 "Every lock is proven in BOTH directions".
+  - :503 "The failing tests ... are written INTO the plan".
+  - :528 "Red tests first, then the code, through the real hooks."
+- **Queue process:**
+  - .cursor/MCBYLAWS-QUEUE.md:107 "Quote the rule first".
+  - :109 "Plan with the tests in it", with the prereg committed alone (:232 item 6).
+  - 124a:992 R-IZ: nothing added the card or ruling did not name.
+- **Rulings, verbatim** (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+  - RR-0704 (MD:3631): "1 y 2. y 3. y 4,. y 5. y 6. y". Reading at MD:3632:
+    - item 1 = the animation shows the report's own option names, read from the report, one source;
+    - item 2 = the counter may read this lot's real number only to know where to roll, always resting on the report's own text;
+    - item 3 = one look at the playing mock today.
+  - RR-0696 (MD:3589): "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y". Item 11 = one look at the playing mock before the phone wiring, a look not a GO (MD:3590).
+  - RR-0667 (MD:3418): "... TASK 481 ... 2. yes 3. yes 4. yes 5. no 6. I think you are not understanding - the animation is a sample report ... 8. approved". Item 4 = the falling stops; item 5 was re-asked and settled by RR-0669 (MD:3424).
+  - RR-0668 (MD:3423): "Q1. approved Q7. approved . Hold on - are we talking about the sample animation for the landing page or the one that runs on the phone - everytime - because that needs the real numbers...". Q7 = the still cover under Reduce Motion.
+  - RR-0669 (MD:3427): "A - related point yes that's right". A = "Not yet evaluated"; a counter whose number has not arrived does not land and hands off (MD:3428).
+  - RR-0674 (MD:3451): "Option 8 name: Houseplex (6 Units) - ..."
+  - RR-0575 (MD:2971): "... 3. yes - the cover shold show it but the report will have not yet evaluate. ..."
+  - RR-0578 (MD:2987): "... all options will show on the report but will say not yet evalauted. that's fine if the report build takes less time - the animation is important to run anyways till its length."
+  - RR-0579 (MD:2992): "... We are keeping these calculations because these apply to all builds ..."
+  - RR-0580 (MD:2997): "1. I think it starts moving up slowly and keeps going until the number arrives like a roller on a pinball machine and it may need to rool back down.."
+  - RR-0515 (MD:2673): "Any other sceanrios I should try - Good progress! While we make these changes let's start 1C". The reading at MD:2674 says "We need to mock this again" means a new mock before a build.
+  - RR-0517 (MD:2681): "... Screen 3 - that's not the approved animation ... the previous one dimmed as they completed. Also this view report button only appears after the check are completed. ..." The approved artifact is what-we-checked-demo.html.
+  - RR-0532 (MD:2747): "... W8 A (isnt it almost already built ...". W8 A = "the animation as one new component" (MD:2748).
+  - RR-0534 (MD:2756): the cover is the approved report's own top, with the wordmark.
+  - RR-0609 (MD:3128): "yes 8 options - the master will be the phone version."
+  - RR-0519 (MD:2693): the counter as a search, "Finding the max build…".
+  - RR-0691 (MD:3564): no phases.
+  - RR-0693 (MD:3574): new cards only to replace part of a running card.
+- **Principles served:** accurate (resting figures are server text only), standardized (one engine, one content home, one source for names), scalable (no new route and no database).
+
+#### 2. Facts found (executed reads)
+
+**The engine and the frame.**
+- The marks come from the table: T_FOLD 34,600, T_READY 35,850, STORY_MS 38,770 (buildScene.ts:48; S2).
+- rollerAt(t, turn, target|null) (buildScene.ts:384) lands on target at the turn's last piece and rolls down if it has passed (S6, S7). With no target it never rests (S5).
+- S9 pins the five geometry decimals of buildScene.ts by count (buildScene.logic.test.ts:126-139). **buildScene.ts is not edited by this plan.**
+
+**The screen today.**
+- checkedProps (RB:489-534) draws the label, the lines (tick and text when done, spinner and verb when not), and one end area: ready :502-509, holding :510-514, error :515-519, or miss → missProps.
+- The ready line is one Text of `checked.ready.text` (RB:503).
+- reportScreenState (RB:580-589) is total over the signals.
+- useReportScreen holds the gate clock (useParcelLookup.ts:177-243): `linesDone` by `checked.min_ms` (:203), a 250 ms tick (:138, :207-211), the 60 s give-up (:213), and Reduce Motion showing all lines and announcing `checked.summary` (:222, :239).
+
+**The host and the route.**
+- ReportPageHost.tsx draws `checkedProps(...)` through SurfaceRenderer when a checked view and a non-view screen are present (:83).
+- Its COMPONENTS is { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop } (:31), equal to bindings.json mapping.mobile.REPORT_HOST (:85).
+- [parcelId].tsx calls useReportScreen(parcelId, semiParam) (:38) with `remembered` from the semi store (:36). playsStory(lotForm, remembered) exists and has no caller (lotForm.ts:77; grep: only lotForm.test.ts).
+
+**Registration.**
+- bindings.json lists the modules: SurfaceRenderer :17, ReportBinding :26, ReportPageHost :27. Owner binding_mobile_report is promoted (C-3, surface-conformance.logic.test.ts:180-196).
+- The owner descriptor's owns.components (binding_mobile_report.descriptor.json:28-33) must list every module it owns (:186). The census copy of that descriptor is in census/mobile-product.json.
+- reportScreens.golden.test.ts T4 / report-mobile.logic.test.ts:68-72 require every component of a props tree to be in mapping.mobile.REPORT.
+
+**Texts.**
+- report-presentation.json holds:
+  - states.checked.ready "The Building Possibilities Report for {address} is ready." (:141);
+  - page.title "The Building Possibilities Report" (:284);
+  - summary.max "Max build:" and summary.not_evaluated "Not yet estimated" (:369);
+  - the 16 page texts option.o1..o8.label and .title (:376 on).
+- The phone content mobile_parcel_detail.content.json has 12 keys. The generated slice (mobile/src/generated/surfaces/mobile_parcel_detail.json) has 15 keys: those 12 plus the three lifecycle texts.
+- No report text holds the wordmark "MaxBLD" (grep report-presentation.json, reportPage.ts).
+- The tracked-lots slice already carries "tracked.not_evaluated": "Not yet evaluated" (mobile_tracked_lots.json).
+
+**By-law card data.** BUILD_CARD_ROLL (14 pairs) and BUILD_CARD_SETTLED (4 pairs) are in src/lib/parcels/build-card.ts:17-39, pinned by src/tests/build-card.logic.test.ts. No consumer reads them (grep).
+
+**The approved design** (what-we-checked-demo.html, RR-0517):
+- The stage (svg plus overlays: wordmark, option label with "Max build" counter, the by-law card, the cover) is above a clipped facts window and the end area (ready line, View report) (:274-291).
+- TIMING is at :303, READY_HTML (the name with ™) at :315, calm() at :977.
+- The stage is `role="img"` with one aria-label (:275).
+
+**Checks and gates.**
+- **Arm C, McFrontend:**
+  - A commit touching a frontend path needs `McFrontend-Task: MF-111`.
+  - The newest prereg-MF-111-<k>.json must be in the PARENT commit's tracked tree (any earlier commit; cite-arms.mjs:83-101, :147-157).
+  - Every rules[] id must be RULED (:159-162).
+  - Every FE id cited in a message must be in rules[] and not OWED (:163-169).
+  - Frontend globs (mcbylaws/protected-paths.json `frontend`): scripts/surfaces/**, src/lib/surfaces/**, src/tests/surfaces/**, mobile/src/components/surfaces/**. Not frontend: mobile/src/lib, mobile/src/hooks, mobile/app, mobile/src/constants, src/app/api, mobile/__tests__.
+- **The loop arm.**
+  - The direct-parent join applies only when a loop record lands (loop-gate-context.mjs:217-233 headPreregTask; :299-320 findPreregFor needs a record).
+  - checkPreregHistory returns [] with no round commit (loop-prereg.mjs:91).
+  - This card lands no loop record, so the prereg need not be the direct parent of the first build commit. It is still committed alone with the task file (RR-0666; loop-prereg.mjs:89, "the first commit may also hold the ONE backlog/tasks file its own Task: trailer names").
+  - The prereg path is under scripts/analysis/bylaw-validation/** (layer23), so arm C's McBylaws half runs on it. It passes as the sole-prereg bootstrap with no cite (cite-arms.mjs:103-111, :187).
+- **Push approval.** Push asks for the owner's tty "y" on any protected, layer23 or frontend path (gate.mjs:552-563 askTty; :566 isProtected; :571-582 push). The prereg path is both `protected` and layer23; every frontend path above also asks.
+- **Commit messages.**
+  - Types feat|fix|refactor|test|docs|chore with a `(NN_name)` scope (validate-commit-msg.sh:24).
+  - Any staged `*.descriptor.json` needs a `Spec-diff:` trailer unless a docs/specs file is staged too (check-spec-diff.mjs:11-14).
+- **Scope check.** check-task-files applies when a src, scripts, mobile or migrations path is staged. It always allows the task file, docs/reports/reviews/task-492/ and docs/reports/lanes/ (check-task-files.mjs:52, :69).
+- **Generated pages at commit.** Pre-commit runs `generate-surface-registry.mjs --check` and `rule-lists.mjs page --check` (.husky/pre-commit:38, :44).
+- **Non-null assertions.** non-null-assertion-comment.logic.test.ts:24-31: any undocumented `!` in a file not on its list turns the test red, and no number is ever raised. The new files carry none, or a why comment.
+
+**Rule lists.** Every Files path below matches a row of scripts/analysis/rule-lists.json or the exempt list (rows read from the table; the exempt list is at :255):
+
+| Path | Row |
+|---|---|
+| mobile/** | mobile |
+| scripts/surfaces/** | surfaces (frontend globs) |
+| src/lib/** | api-lib, surface-importers, compute-import |
+| src/app/api/parcels/lookup/types.ts | api-lib, storage, compute-import |
+| src/tests/** | tests (src/tests/surfaces also surfaces) |
+| docs/specs/02-web-admin/** | specs-web-admin |
+| docs/specs/03-mobile/** | specs-mobile |
+| docs/specs/00-architecture/** | queue-records |
+| prereg-MF-*.json and docs/reports/panels/** | panel-records |
+| props/*.mobile.json, the two 127 pages, rule-lists-by-kind.md | exempt |
+
+Unmatched: none (by reading; `rule-lists.mjs resolve` was not run).
+
+**Conflicting open cards** (Files lines grepped in backlog/tasks):
+- task-491 (LATER, LANE-REPORT, MF-108) shares ReportBinding.tsx, surface-conformance.logic.test.ts, reportScreens.golden.test.ts, Spec 135, Spec 136 and rule-lists-by-kind.md.
+- task-493 (LATER, untracked) rewrites Spec 135 line 17 and regenerates 136.
+- task-287 holds the web loading mode; its card has no Files line.
+- No compute-worker card was found by path (UNVERIFIED).
+
+#### 3. The change, in build order
+
+**Shared limits**
+- No migration, database step, new route, new library or new setting.
+- No timing literal outside buildAnimation.ts.
+- BuildAnimation.tsx is maths-free (report-no-maths scans it): every subtraction, number parse, digit formatting and transform string comes from the pure library buildFrame.ts.
+- Daylight report-* classes only.
+- 44 px on every press.
+
+**Step 0. The operator's one look at the playing mock (no commit; fe.48).**
+- The mock is ~/Buildo-scratch/lanes-20261203/mock-animation/loading-animation-mock.html (97,504 bytes, 2026-12-03 09:23). It is built separately and is never copied into the repo (126:79).
+- It is a look, not a GO (RR-0696 item 11; RR-0704 item 3).
+- The lane does not wait for it for commits P, C1, C2 and S.
+- **"The phone wiring" is commit W.** W is the first commit that makes a homeowner's phone play the animation: useParcelLookup.ts, ReportBinding.tsx, ReportPageHost.tsx, [parcelId].tsx, the content keys and the props goldens. W starts only after the look.
+- His words, if any, go into W as a dated note (Spec 100 §4). If he changes the stops or the scales, commit D lands first: buildAnimation.ts and S4/S10 change together.
+
+**P. The prereg** (alone with the task file): see §6.
+
+**C1. The pure frame library (phone only, new file mobile/src/lib/buildFrame.ts).**
+- elapsedAt(now, mark): never below 0.
+- frameOf(t, view): composes the camera transform string from camAt, which option is up (optionAt, turnStart), the label's enter and exit times, the by-law card index into ROLL then SETTLED, and the cover, ready and open times from marks().
+- counterAt(t, turn, targetText):
+  - parses the server's figure text ("2,670") into a number for motion only (RR-0704 item 2);
+  - returns rolling digits from rollerAt while not landed;
+  - returns `{ rest: targetText }` once landed, which is the server text verbatim;
+  - returns no landing when the number arrives after the turn ends (RR-0669) or never arrives (RR-0580).
+- It imports buildScene.ts and buildAnimation.ts only and types no table number (the S9 form).
+- buildScene.ts is untouched, so S9's count pin holds.
+
+**C2. The one new component and its registration (RR-0532 W8 A; Open Question 1).** New file mobile/src/components/surfaces/BuildAnimation.tsx, a binding module owned by binding_mobile_report, archetype REPORT.
+
+What it draws:
+- It renders only through its own COMPONENTS table. The keys equal mapping.mobile.REPORT; per Open Question 1 that is the current ten plus react-native-svg's SvgXml.
+- The city and the model are SvgXml of cityLayer() (cached) and modelSVG(...).
+- The turntable angle, camera and pieces come from buildFrame.
+- The option label shows the label and title text (props, server strings) and the counter: "Finding the max build…" while rolling, the server value and unit at rest.
+- The by-law card shows id and title (props, server data).
+- The cover shows the bpr mark (BUILD_BPR_MARK), the wordmark, the report name, the address, eight rows (label, title, value, unit, or "Not yet evaluated" or "Finding the max build…") and thumbnails (thumbSVG via SvgXml).
+
+How it runs:
+- requestAnimationFrame draws at t = elapsedAt(Date.now(), startAt) (a buildFrame call).
+- It cancels the frame on unmount.
+- It requests no frames in the background (AppState) and resumes at now − mark.
+- Under reduceMotion it starts no loop and draws the still cover, calm() (DEMO:977; RR-0668 Q7).
+- The stage is `accessibilityRole="image"` with one content label (DEMO:275).
+- It never gates anything (Spec 99:101). The gate stays the hook's 250 ms clock (useParcelLookup.ts:138); TICK_MS is not changed.
+
+Registration:
+- bindings.json:
+  - modules gains `{ path: mobile/src/components/surfaces/BuildAnimation.tsx, platform: mobile, archetypes: [REPORT], owner: binding_mobile_report, exports: [BuildAnimation] }` after :27;
+  - mapping.mobile.REPORT gains "SvgXml" (:82).
+  - The $comment line (:2, 15,615 characters) is NOT edited.
+- SurfaceRenderer.tsx imports SvgXml from react-native-svg (:21) and adds it to COMPONENTS (:29), so its table still equals the union of mapping.mobile SEARCH, REPORT and LIST (C-8m).
+- binding_mobile_report.descriptor.json owns.components gains the file (:29-32). The census mobile-product.json entry for binding_mobile_report is copied byte-equal.
+- No new library (react-native-svg 15.16.0 is in mobile/package.json:62).
+
+**S. The server's story member (one source for names and by-law ids; RR-0704 item 1, RR-0579).**
+- core.ts viewOf (:400-403) gains, beside paced and href, `story`:
+  - `options`: eight {label, title} read from ctx.content.page option.oN.label and option.oN.title, in key order o1..o8 (report-presentation.json:376 on). There is one home; no value is copied (fe.41).
+  - `bylaws`: {roll, settled} from build-card.ts (14 and 4).
+  - `ready`: {name, rest}. name is the content page.title; rest is the filled ready text after the name. Both are cut from the existing ruled sentence, which is unchanged (`checked.ready.text` stays as built).
+- The tree is not changed: buildChecked, checkedProblems and report-tree.schema.json are untouched (FE-35's tree contract unchanged).
+- types.ts CheckedViewSchema (:198-214) gains the strict `story` object. mobile/src/lib/schemas.ts CheckedViewSchema (:435-446) gains it as optional, so an older server parses to undefined.
+- The contract whitelist (contract_parcels_lookup.descriptor.json:175-189) gains the new member names, with the count in the parity why (:666). census/contracts.json is copied equal.
+- core.ts stays at zero report-no-maths findings: no `+` (template literals), no slice arithmetic (the string API only).
+- Spec 126 §11a.7 dated note: a new line after :869, the MF-62 follow-up form. Operator words RR-0704 item 1 and RR-0579 verbatim; FE-35 register. Prior text kept.
+
+**D. Only if the look changes them:** buildAnimation.ts BUILD_STOPS / BUILD_CAMERA, with S4 and S10 in buildScene.logic.test.ts in the same commit.
+
+**W. The phone wiring (after Step 0).**
+- **useParcelLookup.ts useReportScreen:**
+  - story = playsStory(data.lotForm, remembered) && !reduceMotion;
+  - storyDone = !story || elapsed ≥ marks().STORY_MS;
+  - `running` continues until storyDone;
+  - `ready` also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517);
+  - returns startAt (the mark) and story.
+  - The give-up of 60 s is unchanged (> 38,770). No new typed number: STORY_MS is read from the table.
+- **ReportBinding.tsx:**
+  - storyRows(view): per option, the summary item.label, title, value and unit texts by role, and pending by isPending (RB:67). It is pure and reads by role and kind, never by name.
+  - reportScreenState: ScreenSignals gains storyDone.
+  - checkedProps: done lines carry the dim class, so the wheel dims finished checks (RR-0517). The ready line becomes two Texts: `checked.story.ready.name` (brand class, then the ™ key) and `checked.story.ready.rest`. When a view has no `story` (an older server), the existing single line stays.
+  - SCREEN_CONTENT_KEYS (:564) gains the new keys.
+  - The stale comment at :475 is corrected.
+- **reportPage.ts:** the stage, label, card, cover and dim classes (Daylight report-* only).
+- **ReportPageHost.tsx:**
+  - For a story lot it draws `<Stage startAt reduceMotion options bylaws rows .../>` inside `<Boundary>` above the SurfaceRenderer tree. These are its COMPONENTS entries BuildAnimation and ErrorBoundary, which needs Open Question 1.
+  - On a throw, the existing ErrorBoundary (mobile/src/components/ErrorBoundary.tsx, unchanged) shows its own failure view in the stage's place. The lines and the end area stay (fe.54).
+  - The stage unmounts on error, give-up, miss and view.
+- **[parcelId].tsx:** passes remembered and lotForm through to the hook, and the story signals to the host.
+- **Content:** mobile_parcel_detail.content.json gains five keys, each with no digit:
+  - "Finding the max build…" (RR-0519 item 1);
+  - "Not yet evaluated" (RR-0669 A, RR-0575 item 3);
+  - the stage's screen-reader label (DEMO:275);
+  - "MaxBLD" (RR-0534);
+  - "™" (DEMO:315).
+- The slice is regenerated (`node scripts/surfaces/emit-mobile-surfaces.mjs --write`).
+- The five loading props goldens (checking, holding, ready, error_lines, miss_lines): their `checked` member is rewritten by `npx tsx scripts/surfaces/report-page-capture.ts`, and their `props` member is regenerated from checkedProps (the task-480 d8d8eb04c form). loading.mobile.json and miss.mobile.json stay byte-equal.
+- p2#5: single quotes at reportChecked.behaviour.test.tsx:390 (test only).
+- Spec 100 §4 dated note: the story on the phone and his words at the look.
+
+**N. Notes and regenerated outputs.**
+- Spec 135 FE-05 dated note inside the row (135:27): the roller reads the server figure for motion only and rests on the server text. RR-0704 item 2 verbatim; BuildAnimation.tsx scanned at zero.
+- Spec 90 dated note after :39: react-native-svg on a JS frame clock, because reanimated is a shim (metro.config.js:9-15).
+- Spec 99 dated note at Layer 5 (:101): the frame clock is not a SharedValue and never gates.
+- Regenerated: Spec 136 and surface-rule-map.json (`node scripts/surfaces/generate-surface-handbook.mjs --write`), rule-lists-by-kind.md (`node scripts/analysis/rule-lists.mjs page --write`), the 127 pages (`node scripts/violations/generate-surface-registry.mjs --write`), and the system map (`npm run system-map`, because new files carry Spec 135/126 SPEC LINKs; precedent 884ce675b).
+
+**Not built:**
+- The web loading mode (task-287). sampleScene.ts stays a drifting port of the phone rows; the card says so.
+- The compute phases and the worker (own card).
+- Any database step.
+- The heart and footer date on the stage.
+- Demo chrome: Replay, Skip, calm box (RR-0176, RR-0518 item 2).
+- Any text with no source (fe.48).
+
+#### 4. Tests first: red, then green
+
+**How red is shown.**
+- Web tests: a refused commit attempt with only the test file and the task file staged. The pre-commit related run fails; it is saved as docs/reports/lanes/<date>/mcapp492/<step>-red.out.
+- Phone tests: pre-commit runs no jest (.husky/pre-commit). Red is shown as the task-481 F8 form: `npm --prefix mobile run test:ci -- --coverage=false <one file>` on the parent, saved to <step>-red.out. The whole phone suite runs only through the hooks (pre-push) and the push station.
+- If red cannot be shown for a case, the lane STOPS. It never drops a case (08:500).
+
+**C1. mobile/__tests__/buildFrame.logic.test.ts (new; red = module absent). 10 cases, fixed.**
+- F1: elapsedAt is never below 0 and equals now − mark.
+- F2: the option up at t equals optionAt for 8 options, in order.
+- F3: the label enters and exits within each turn.
+- F4: a null target: the counter never rests and never repeats within a turn.
+- F5: a target "2,670" present all turn: it lands at landAt and then returns `{rest: "2,670"}` verbatim.
+- F6: a target arriving after the turn ends: no landing (hand-off).
+- F7: a passed target rolls down.
+- F8: a non-figure text ("Not yet available") gives no target.
+- F9: the by-law index walks 14 roll then 4 settle.
+- F10 (guard, red on a planted copy): the file types no number of the timing table.
+
+**C2.**
+- mobile/__tests__/buildAnimation.behaviour.test.tsx (new; fake timers and a requestAnimationFrame spy; red = module absent). 6 cases:
+  - BA1: the frame is cancelled on unmount.
+  - BA2: Reduce Motion requests no frame and draws the still cover with all eight rows.
+  - BA3: the stage is role image with one label.
+  - BA4: the resting counter text equals the server text verbatim.
+  - BA5: in background no frame is requested; on active, t = now − mark.
+  - BA6: "Not yet evaluated" shows at a pending option's turn end with the page in.
+- surfaceRenderer.smoke.test.tsx, SR1: an SvgXml node renders through COMPONENTS. Red: "unmapped component".
+- surface-conformance.logic.test.ts:
+  - :862 the module list gains BuildAnimation.tsx;
+  - :872 REPORT extras become ['Svg','SvgPolygon','SvgLine','SvgXml'];
+  - C-8m holds on BuildAnimation.tsx.
+  - Red: the pins committed before the module exists ("C-3 module ...: missing").
+- Guards: report-no-maths, with BuildAnimation.tsx scanned at zero findings (its existing planted cases prove the scan), and C-3.
+
+**S.**
+- src/tests/surfaces/report-checked.logic.test.ts. 4 cases (red on the parent: no `story`):
+  - CS1: story.options equals the 16 page texts in o1..o8 order, both houseplexes included.
+  - CS2: story.bylaws equals BUILD_CARD_ROLL and BUILD_CARD_SETTLED.
+  - CS3: `${name} ${rest}` equals checked.ready.text, name equals page.title, and ready.text is unchanged.
+  - CS4 (guard): buildTree's checked carries no story; report-tree.schema.json is unchanged.
+- mobile/__tests__/useParcelLookup.test.ts, SP1: the phone schema keeps `story` (red: stripped).
+- Guards that must stay green: parcel-lookup-gate.infra.test.ts:704-706 (the strict parse) and consumer-parcel-lookup.infra.test.ts:140-153 (census equal, whitelist count).
+
+**W.**
+- mobile/__tests__/reportChecked.behaviour.test.tsx. 11 cases, each red on the parent (no story gate):
+  - W1: page early: the ready line at T_READY, View report at STORY_MS and not before.
+  - W2: page during the cover: rows fill, View report at STORY_MS.
+  - W3: page late (after STORY_MS): holding shows and rows read "Finding the max build…"; on arrival the ready line and View report appear together.
+  - W4: option pending: "Not yet evaluated".
+  - W5: error or give-up: the stage is removed; error and Try again show.
+  - W6: Try again: the still cover and holding, then ready.
+  - W7: miss mid-story: the stage unmounts; the centred no-report screen shows.
+  - W8: Reduce Motion: the still cover, all lines, no story gate.
+  - W9: a semi lot and a stored lot get no stage.
+  - W10: a throw in the stage is caught; the lines and the end area stay.
+  - W11: the ready line is name (brand) plus rest.
+  - p2#5 is a quote fix with no case change.
+- mobile/__tests__/reportScreen.mount.behaviour.test.tsx. 3 cases (red): a story lot mounts the stage; a semi lot does not; a stored or cached lot does not.
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx. 2 cases (red): View report never before STORY_MS under an isFetching toggle; the gate reads no frame value.
+- mobile/__tests__/useParcelLookup.test.ts. 3 cases (red) beside SP1: the story gate; a remount resumes from the kept mark; Reduce Motion skips the story gate.
+- mobile/__tests__/reportScreens.golden.test.ts:
+  - T1 against the re-captured props;
+  - the ready end-area pin (:161) becomes the name, rest, open, dates keys;
+  - the content-ref pins (:132-140) gain the new keys.
+  - Red: the old pins on the new binding.
+- src/tests/surfaces/build-animation-content.logic.test.ts (new). 3 cases:
+  - BC1: no digit in the five new keys (red on a planted digit).
+  - BC2: SCREEN_CONTENT_KEYS and the slice carry them (red).
+  - BC3: the not-evaluated key reads "Not yet evaluated", never "Not yet available" or "Not yet estimated" (red on a planted copy).
+- surface-conformance.logic.test.ts: MOBILE_HOSTS (:801) and mapping.mobile.REPORT_HOST gain BuildAnimation and ErrorBoundary. C-8m on ReportPageHost (red before the host edit).
+- Guards: report-mobile.logic.test.ts (13 goldens, checked equals the core) and nav-by-route.logic.test.ts.
+
+**Unedited guards (green before and after).** reportPage.behaviour, semiQuestionPage.behaviour, report-failure.logic, non-null-assertion-comment.logic, buildScene.logic (unless D), build-card.logic, lotForm.test, report-page.logic, web-daylight.logic, handbook-rule-map.logic.
+
+#### 5. Gates each commit meets
+
+- **Every commit:** `Task: task-492` (check-backlog-task.mjs); a type and scope per validate-commit-msg.sh:24; every staged path on the Files line (check-task-files.mjs).
+- **P:** the prereg and the task file only (the task file moves LATER → RUNNING). No FE id in the message. Arm C McBylaws half: the sole-prereg bootstrap (cite-arms.mjs:187). No McFrontend trailer is needed: no frontend path is staged.
+- **C1:** phone files only. Not frontend, so arm C does not run. The hook runs no phone test; red and green go to out files.
+- **C2, S, W, N** stage frontend paths, so each needs:
+  - `McFrontend-Task: MF-111`;
+  - prereg-MF-111-1.json in the parent tree (P);
+  - docs/reports/panels/MF-111.json (arm P; committed in C2, the first frontend commit; `output` reads "OUTPUT review owed ..." in the MF-109 form);
+  - only FE ids from rules[] in the message.
+- **Descriptor commits:** C2 and S stage descriptors and carry `Spec-diff:` (or stage the spec note in the same commit; S does).
+- **Arm Q:** the MF-111 row is present with Next free id MF-112 (orchestrator O1).
+- **Push:** the owner's tty "y" (gate.mjs:566-582) because of the prereg (protected, layer23) and the frontend paths. The station runs the gate in --ci (no tty).
+
+#### 6. Ordered commits
+
+- **O1. Orchestrator, on the board, before launch (decision 4):**
+  - (a) commit the task-492 card (untracked now);
+  - (b) through the backlog CLI, replace its first "Files:" line with the Files line below (check-task-files reads the first);
+  - (c) the queue heading MF-111 "MaxBLD mobile app: the phone loading animation for detached lots (task-492) — RUNNING" after MF-110, and .cursor/MCFRONTEND-QUEUE.md:5 first value → MF-112 with an M-246 dated note;
+  - (d) the plan review (integration, reality-check, regression, FOLD-CHECK, a separate grounder), then the launch gate. The OPT label goes on only after that (RR-0695).
+- **Step 0. The look** (any time; W waits for it).
+- **P.** prereg-MF-111-1.json in the prereg-MF-109-1.json shape:
+  - round = the next free round at claim (mkdir in ~/Buildo-scratch/ids; round-230 is the newest taken);
+  - task MF-111;
+  - rules ["FE-05","FE-18","FE-31","FE-33","FE-35","FE-36","FE-41","FE-54"] (all RULED, 136);
+  - rulings = §1;
+  - expected_tests = §4;
+  - expected_other_moves: the five loading props goldens, the slice, the 127 pages, Spec 136 and the rule map; "no by-law, lot-size or engine move";
+  - totals copied from the newest prereg and named in $comment; no block copied from another prereg's moves.
+  - Message: `docs(135_mcfrontend_decisions_register): MF-111 prereg 1, committed alone with the task file (task-492)`.
+- **C1:** `feat(90_mobile_engineering_protocol): ...`. Red first (§4).
+- **C2:** `feat(126_maxbld_surface_standard): ...`, with panels/MF-111.json. Red first. **Needs Open Question 1.** Station after.
+- **S:** `feat(126_maxbld_surface_standard): ...`, with the Spec 126 note. Red first. src/app/api is on this commit, so the security items apply in review. Station after.
+- **D** (only if the look changes the rows).
+- **W:** `feat(100_mobile_parcel_cost_tool): ...`. Red first. Starts after Step 0. Station after.
+- **N:** `docs(135_mcfrontend_decisions_register): ...`. Regenerated files in the same commit. Station after.
+- **Review:** the review inputs, a separate grounder, TRIAGE.md, and fixes if any.
+- **Close:** records only. The task file goes to BUILT with evidence. On a test-only skip, the "Review round" line goes only in this closing commit (MD item 37). No queue edit by the lane.
+
+**Standing lane rules:**
+- The lane merges no other lane and not the board. The orchestrator makes board merges into the lane (137:154).
+- On a test-only skip, the round line goes only in the closing commit.
+- The phone suite runs through the hooks and the push station only.
+- mobile/node_modules must be the link to the board's packages. pre-push stops at mobile-typecheck without it (CLAUDE.md item 5, dated 2026-11-24).
+- The station runs after each large commit (137:154).
+
+#### 7. Generated outputs and the integration check
+
+**Generated, with generator commands:**
+
+| Output | Command |
+|---|---|
+| mobile/src/generated/surfaces/mobile_parcel_detail.json | `node scripts/surfaces/emit-mobile-surfaces.mjs --write` |
+| props `checked` member | `npx tsx scripts/surfaces/report-page-capture.ts` (props member from checkedProps) |
+| Spec 136 and surface-rule-map.json | `node scripts/surfaces/generate-surface-handbook.mjs --write` |
+| rule-lists-by-kind.md | `node scripts/analysis/rule-lists.mjs page --write` |
+| 127 registry and review queue | `node scripts/violations/generate-surface-registry.mjs --write` |
+| 00_system_map.md | `npm run system-map` |
+
+census/mobile-product.json and census/contracts.json are hand-copied equal to their descriptors (consumer-parcel-lookup.infra.test.ts:140-141; C-3 at surface-conformance.logic.test.ts:186-191).
+
+**What imports or pins what this plan changes, and which turn red:**
+- SurfaceRenderer COMPONENTS and bindings.json: surface-conformance :862, :872 and C-8m (red, updated in C2); surfaceRenderer.smoke; reportScreens.golden T4; report-mobile.logic :68-72; report-no-maths module scan (guard).
+- core.ts viewOf: report-checked.logic (red, CS1-CS3); report-mobile.logic :47-50 (red until the props `checked` is re-captured, same commit); parcel-lookup-gate.infra :704-706 (red if types.ts lags); readFastChecked lookup-flow.ts:45-56 (behaviour: null checked if types.ts lags).
+- The contract whitelist: consumer-parcel-lookup.infra :140-153 (red if the count or the census lags).
+- checkedProps / reportScreenState: reportScreens.golden, reportChecked.behaviour, gateStability, report-failure.logic (guard), report-page-capture.ts.
+- useReportScreen: mount, gateStability, semiQuestionPage.behaviour (guard), useParcelLookup.test.
+- The content keys: build-animation-content.logic (new), reportScreens.golden :132-140, the slice --check in surface-validate S-gen.
+- MOBILE_HOSTS / REPORT_HOST: surface-conformance C-8m (red, W).
+- non-null-assertion ceiling: no new `!` (guard).
+- Spec edits: handbook-rule-map.logic (if 136 is not regenerated), and `rule-lists.mjs page --check` and `generate-surface-registry.mjs --check` at pre-commit.
+
+#### 8. Size, conflicts, risks
+
+**Size** (non-exempt diff characters, estimated from real file sizes; UNVERIFIED until measured):
+
+| Part | Files and estimates | Total |
+|---|---|---|
+| Part 1 (P, C1, C2) | prereg ~8,000 (MF-109 is 7,821); panel ~3,000 (MF-109 is 2,762); buildFrame.ts ~7,000; its test ~8,000; BuildAnimation.tsx ~14,000; its test ~11,000; SurfaceRenderer ~1,500 (13,593-char file); smoke ~2,500; bindings.json ~2,000 (lines :26-27 about 300; :82 about 200); binding descriptor plus census ~3,000; surface-conformance ~5,000 (:862 is 709 characters) | ~65,000-70,000 |
+| Part 2 (S, W, N) | core.ts ~4,000; types.ts ~1,500; schemas.ts ~1,200; contract plus census ~5,000 (why line 784); report-checked test ~4,000; ReportBinding ~10,000 (45,278 file); reportPage ~2,500; useParcelLookup ~4,000; host ~4,000; [parcelId] ~1,200; content plus slice ~1,500; phone tests ~27,000; content test ~4,000; specs ~10,000 (135:27 is 1,458 chars, so the row diff is ~3,700; 126, 100, 90, 99 notes ~1,500 each; 136 and rule map ~1,000); system map ~1,000 | ~80,000-84,000 |
+
+Total about 145,000-155,000 in two parts, at the ceiling. Exempt and outside the count: props goldens, 127 pages, rule-lists-by-kind.md.
+
+**Where to cut if the measured range exceeds two parts:** STOP before S. Put to the operator a split at the C2|S line: task-492 keeps P, C1, C2; S, W and N go to a successor card. That is a new card, so it is his ruling (RR-0693, RR-0700). No phase, and no third part.
+
+**Conflicts:**
+- task-491 shares ReportBinding.tsx, surface-conformance, reportScreens.golden, Spec 135/136 and rule-lists-by-kind.md. The second to fold merges the board, regenerates and re-captures.
+- task-493 rewrites Spec 135:17 and 136. This plan edits only 135:27, so regenerate at the fold. If task-493 lands first, phone red is shown by a refused commit instead.
+
+**Risks:**
+- SvgXml re-parses the model string every frame. The lane measures fps on a simulator: at least 30 fps, no gap over 100 ms. If that fails it STOPS and asks; Path, G, Ellipse and Circle would need an engine change and S9.
+- C-8m changes are lock changes: done only under Open Question 1.
+- Option names on the cover come from page texts during the turns and from summary refs once the page is in. They are identical texts from one registry.
+- The cover reads "Not yet evaluated" while the opened report reads "Not yet estimated" or "Not yet available". This is as ruled (RR-0578 reading MD:2988; RR-0575 item 3).
+
+#### 9. Operator rulings and acceptance
+
+- **Settled:**
+  - names from the report (RR-0704 item 1);
+  - counter motion (RR-0704 item 2, RR-0580, RR-0669);
+  - the look (RR-0704 item 3, RR-0696 item 11);
+  - eight options and the falling stops (RR-0609, RR-0667 item 4);
+  - full length (RR-0578);
+  - by-law ids (RR-0579);
+  - still cover (RR-0668 Q7);
+  - "Not yet evaluated" (RR-0669 A, RR-0575 item 3);
+  - one new component (RR-0532 W8 A).
+- **Not settled:** the drawing part and the host list (Open Question 1).
+- **Acceptance mapped:**
+  - DoD 1: §1.
+  - DoD 2: §4.
+  - DoD 3: §5 and §6.
+  - DoD 4: the station pass.
+  - DoD 5: Spec 126, 135 and 100 notes.
+  - DoD 6: O1 and the fold under decision 4.
+  - DoD 7: the close.
+  - DoD 8: §3, nothing unnamed.
+  - DoD 9: §1.
+  - DoD 10: the close reply.
+- **Walk after fold** (Release build, a never-opened detached lot): city, lift, eight options turning one way, option 6 zooming out, counters landing only on real numbers, the cover, the brand ready line, View report at about 39 s; Reduce Motion gives the still cover; a semi lot gets no stage.
+
+Files: the 49 paths of the Files line in the card Description above (one list, kept in one place).
+
+(The last two are touched only by commit D. The queue file is not on the line; the orchestrator writes the row.)
+
+Operator steps:
+- the look (Step 0);
+- Open Question 1 before C2;
+- "y" at push.
+
+STATUS: ready
+
+#### 10. The question answered at the plan stage (RR-0708)
+1. **May the phone animation use one more drawing part from react-native-svg, the library the app already has?**
+   - The part is SvgXml. It would be added to the report's part list, and the report screen's host would be allowed to place the new animation and the app's existing error catcher.
+   - Why it is needed: the approved animation's engine already on the board draws its city, houses and turntable as SVG text with curves, circles and groups (mobile/src/lib/buildScene.ts:151-160, :398-446). The report can draw only three SVG parts today (scripts/surfaces/_schema/bindings.json:82). The test lock lets a screen draw only listed library parts (src/tests/surfaces/surface-conformance.logic.test.ts:797, :801, :836).
+   - Your RR-0532 W8 A (MORNING-DECISIONS.md:2747) approved "the animation as one new component". It did not approve a new drawing part. Spec 126:75 says a new component kind is your ruling.
+   - Recommendation: yes. It adds no library, keeps the engine you will see in the mock unchanged, and is limited to the one animation file.
+   - If you answer no, the engine must be rewritten into the three existing parts, and curves and circles cannot be drawn exactly. That is a larger card.
+
+Answer: yes. RR-0708, operator, verbatim: "yes to all." The question was put to him in the same reply with the planner recommendation of yes (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, RR-0708; the orchestrator reads yes to all as covering it and has told him so).
+
+#### 11. UNVERIFIED (the planner could not confirm these by reading)
+- The real diff sizes of both parts (§8); nothing was measured on a plan branch.
+- That SvgXml in react-native-svg 15.16.0 renders the engine strings at 30 fps or better on the phone, and under jest-expo.
+- Which whitelist names the `story` member adds that are not already present (label and title are present at contract_parcels_lookup.descriptor.json:165-189); the exact new count.
+- That no other test compares a whole view.checked with toEqual (report-checked.logic.test.ts was read only in part).
+- That report-fields.mjs --check and report-schema.mjs --check (.husky/pre-commit:35, :42) do not move when the view gains `story`.
+- How the props member of the five loading goldens is regenerated (the capture carries it over, report-page-capture.ts:13-15; the task-480 commit says "regenerated from the binding" with no named command).
+- Whether a compute-worker card exists with useParcelLookup.ts or lookup-flow.ts on its Files line (none found by path).
+- That `rule-lists.mjs resolve` on the Files line exits 0 (matched by reading the table only).
+- The next free round id at claim time.
+- That the no-lotForm default of playsStory (lotForm.ts:77, "no lotForm plays") still holds when the fast answer carries lotForm null for an older server.
+

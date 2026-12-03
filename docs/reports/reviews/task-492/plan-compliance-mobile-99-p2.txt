@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.598Z file_sha256=13d82c67120f0aec10515f58ad5d62c4ec84ac79d2b67e8289c68f1577a35bab prompt_sha256=35a9879a7445621cfc487abc7c3427085e50237ddc30b8aeef3b031cf2e9ae63
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0668 Q7 "RR-0668 Q7 (reduced motion shows the still cover)" — plan §W "story = playsStory(data.lotForm, remembered) && !reduceMotion" and "For a story lot it draws `<Stage startAt reduceMotion options bylaws rows .../>`" — the only mount flag the plan names is defined to exclude Reduce Motion, so the host's "story lot" test is false under Reduce Motion, no Stage mounts, and the still cover never appears, failing the ruling and the plan's own BA2/W8 cases — return a playsStory flag (lot form present) separate from the loop flag and mount the Stage on playsStory, passing reduceMotion to BuildAnimation to draw the still cover.
+
+DEFER severity=LOW — §8.3 "Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate." — plan W "mobile/__tests__/reportScreen.mount.behaviour.test.tsx. 3 cases (red): a story lot mounts the stage; a semi lot does not; a stored or cached lot does not." — the Stage mount gate is a render gate condition with no isFetching-toggle case, so a refetch that flips the mount would silently restart the animation — add one gateStability case that toggles isFetching with the stage mounted and asserts the same tree.
+
+MET — RR-0704 item 1 — plan §S "options: eight {label, title} read from ctx.content.page option.oN.label and option.oN.title" — the option names come from the report content, one source.
+MET — RR-0704 item 2 — plan §C1 "returns `{ rest: targetText }` once landed, which is the server text verbatim" — the counter rests on the report's own text, the figure is read only for motion.
+MET — RR-0669 — plan §C1 F6 "a target arriving after the turn ends: no landing (hand-off)" — a number that has not arrived does not land.
+MET — RR-0578 — plan §W "ready also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517)" — the full length plays even when the report is early.
+MET — RR-0667 item 4 — plan §C1 F2 "the option up at t equals optionAt for 8 options, in order" — the turntable never reverses.
+MET — RR-0696 item 11 and RR-0704 item 3 — plan §3 "W starts only after the look" — one look at the playing mock before the phone wiring, a look not a GO.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 2
+Rules met: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6
+
+---
+⏱  126679ms (126.7s)
+📊 Tokens — total: 54602, input: 29702, output: 24900, reasoning: 24257

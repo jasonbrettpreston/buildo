@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-03T15:00:05.604Z file_sha256=330d065f61693c132803618f31399f4f4fcf5850db3e67bfe5bb56c028c9fef7 prompt_sha256=7436b25d08cfcee2bca38f7f4346a1be7f89fd209a457511d52e07974482547f
+🔍 Lens review of docs/reports/reviews/task-492/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §3 W (useParcelLookup.ts, ReportPageHost.tsx) "story = playsStory(data.lotForm, remembered) && !reduceMotion;" and "For a story lot it draws `<Stage startAt reduceMotion options bylaws rows .../>`" vs design "RR-0668 Q7 (reduced motion shows the still cover)" — with that formula a Reduce Motion lot is never a story lot, so the host has no signal to mount the stage and the person gets the plain lines instead of the approved still cover, while the Stage's own reduceMotion prop can never be true — mount the Stage whenever playsStory is true and let reduceMotion suppress only the frame loop and the 39 s gate, which is what BA2 and W8 already test.
+
+DEFER severity=MED — plan §3 C2 "eight rows (label, title, value, unit, or "Not yet evaluated" or "Finding the max build…")" vs design "the cover is the report top with real values or "Not yet evaluated"" — at about 39 s with the page still out the person sees cover rows that say a build is still being found, a third cover text the card does not give — keep "Finding the max build…" for the running counter only and show "Not yet evaluated" on the still cover.
+
+DEFER severity=MED — plan §8 "The cover reads "Not yet evaluated" while the opened report reads "Not yet estimated" or "Not yet available". This is as ruled" vs "the cover shold show it but the report will have not yet evaluate." (RR-0575 item 3) — the person reads two words for the same absence one screen apart, and the report's "Not yet estimated" is not the word the ruling gives — record the clash in the Spec 100 dated note and raise the report-side word instead of presenting it as settled.
+
+DEFER severity=MED — plan §3 W "On a throw, the existing ErrorBoundary (mobile/src/components/ErrorBoundary.tsx, unchanged) shows its own failure view in the stage's place." — a person on a healthy lookup can see the app's failure copy on the loading screen with the wheel still dimming and View report still to come, and the fallback's text is not shown in the plan (cannot see ErrorBoundary.tsx) — fall back to the approved still cover so no failure copy appears for a fault that leaves the report intact.
+
+DEFER severity=MED — plan §4 W "W6: Try again: the still cover and holding, then ready." vs design "the animation keeps its own length (23 s today, may change later) and always runs to completion" — a person whose failure lands mid-story and taps Try again never sees the animation at all, only a still cover, though the card gives the animation for every detached lot not opened before — play the story on retry or put the skip in the dated note for the operator to rule.
+
+DEFER severity=LOW — plan §4 W BA5 "in background no frame is requested; on active, t = now − mark." — a person who leaves the app for 30 s returns to the last few seconds and never sees the rest of the story; design silent on an interrupted story — record the wall-clock resume in the Spec 100 dated note as a ruled behaviour.
+
+REJECT — plan §3 C2 "The stage is `accessibilityRole="image"` with one content label (DEMO:275)." — a screen-reader person hears one label, not the landed values, which looks like a gap — it matches the approved demo, whose stage is one image, and the same values sit on the report the person opens next, so it is as designed.
+
+REJECT — plan §3 W "the ready line becomes two Texts: `checked.story.ready.name` (brand class, then the ™ key) and `checked.story.ready.rest`" — the person sees the report name with ™ on the phone and the same sentence without ™ in report-presentation.json — harmless, the approved demo's READY_HTML carries the name with ™, so it follows the design text.
+
+VERDICT: FAIL on the person's experience
+States checked: first view, story playing (checked view present), page early, page late (holding), option pending, Reduce Motion, story end with cover and View report, error mid-story, give-up at 60 s, miss/no report, semi lot, stored lot on repeat visit, background and return, throw in the stage, Try again, View report   Dead ends found: 0
+
+---
+⏱  112415ms (112.4s)
+📊 Tokens — total: 58729, input: 36044, output: 22685, reasoning: 21711

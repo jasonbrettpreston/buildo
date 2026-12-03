@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.597Z file_sha256=95d89da0eb15e916722b8ad4b3c7fb86aa5d0ad6a4e6e567181337f791eded3a prompt_sha256=9fc2115545df4771502abd4298dbde5542105fff0e834ea99c72931bd666e929
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Scope, "the animation component built from existing kinds, registered and wrapped in the error boundary" — PLAN-492-v1 §3 C2 "per Open Question 1 that is the current ten plus react-native-svg's SvgXml" — the approved picture cannot be drawn from existing kinds, so C2 adds a new drawing part and widens MOBILE_HOSTS/REPORT_HOST, and the only permitting ruling (RR-0708) is not among the pasted rulings while §9 still reads "Not settled: the drawing part and the host list (Open Question 1)" — paste the RR-0708 ruling into the card Rulings line and settle §9 before lock, or restate C2 to draw only Svg, SvgPolygon and SvgLine.
+BUG severity=HIGH — card Size, "the planner's estimate is 110,000 to 140,000 characters, two review parts; the plan states the measured size and where to cut if it is over." — §8 "Total about 145,000-155,000 in two parts, at the ceiling" with "estimated from real file sizes; UNVERIFIED until measured" — no measured size is stated and the estimate sits above the card's 110,000 to 140,000 band, so the measured-size clause is unmet — measure both parts on a plan branch and state the measured number, or put the C2 to S cut to the operator before lock.
+DEFER severity=MED — RR-0668 Q7, "reduced motion shows the still cover" — §3 W "story = playsStory(data.lotForm, remembered) && !reduceMotion;" against §3 W "For a story lot it draws <Stage startAt reduceMotion options bylaws rows .../>" — under Reduce Motion story is false, so the condition the host uses to mount the stage is false and the still cover that W8 asserts would never draw — mount on playsStory and use story only for the gate, or state the mount condition separately in W.
+DEFER severity=MED — RR-0704 item 1, "the animation shows the report's own option names, read from the report" — §8 "Option names on the cover come from page texts during the turns and from summary refs once the page is in." — one displayed field has two read paths, so the one-source reading holds only while the two texts stay equal — read the option names from the story member for the whole story, or add a case that asserts the two reads are equal.
+DEFER severity=LOW — card Files line, "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json, docs/reports/panels/MF-111.json, mobile/src/lib/buildFrame.ts, ..." — §6 O1(b) "through the backlog CLI, replace its first "Files:" line with the Files line below" — the pasted card already carries the 49 path Files line, so O1(b) and the §0 claim that every code commit is refused rest on a stale read — drop O1(b) or re-read the board card at launch.
+DEFER severity=LOW — card Acceptance criteria, "## Acceptance criteria" with no entries — §9 "DoD 1: §1 ... DoD 10: the close reply" — the plan maps acceptance to DoD 1 to 10 that the pasted card does not carry, so the mapping cannot be checked against the card — name where the DoD list lives or fill the card's criteria at O1.
+MET — RR-0696 item 11 "one look at the playing mock before the phone wiring, a look and not a GO" — §3 "W starts only after the look" and Step 0 "no commit; fe.48" — wiring waits on the look and the look is not treated as a GO.
+MET — RR-0704 item 2 — §3 C1 "returns `{ rest: targetText }` once landed, which is the server text verbatim" with BA4 — the figure is parsed for motion only and the rest is the server text.
+MET — RR-0669 "a number that has not arrived does not land" — §4 F6 "a target arriving after the turn ends: no landing (hand-off)" — late and missing figures never rest.
+MET — RR-0578 "the full length even when the report is early" — §3 W "ready also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517)" — the run keeps its length and the button waits.
+MET — RR-0579 "the by-law wheel" — §4 CS2 "story.bylaws equals BUILD_CARD_ROLL and BUILD_CARD_SETTLED" — the wheel plays the existing by-law pairs.
+MET — RR-0667 item 4 "the turntable never reverses" — §2 "buildScene.ts is not edited by this plan" — the turn engine that was approved is untouched.
+MET — RR-0532 W8 A "the animation as one new component" — §3 C2 "New file mobile/src/components/surfaces/BuildAnimation.tsx" — one new component, not a set.
+MET — card Not in scope, "any database step" — §3 "No migration, database step, new route, new library or new setting." — nothing of the excluded work is built.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 6
+Rules met: none
+
+---
+⏱  95498ms (95.5s)
+📊 Tokens — total: 39059, input: 19510, output: 19549, reasoning: 18367

@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-03T15:00:05.608Z file_sha256=330d065f61693c132803618f31399f4f4fcf5850db3e67bfe5bb56c028c9fef7 prompt_sha256=6812eb0cb90240da3e325410ad079e6b54cc4f6fdb847966b0be4ba40351d9b8
+🔍 Lens review of docs/reports/reviews/task-492/context-r1.md (model: deepseek-reasoner)
+
+Surfaces touched: PII (a lot address rendered on the animation cover and captured into test goldens). No money, auth, entitlements or admin surface is in this change: no new route, no identity or session read, no charge, no count, no server flag derived from the client.
+
+DEFER severity=LOW — PLAN-492-v1 §3 W "the five loading props goldens (checking, holding, ready, error_lines, miss_lines): their `checked` member is rewritten by `npx tsx scripts/surfaces/report-page-capture.ts`" — the new `story.ready.rest` is the filled ready sentence, so re-capturing these fixtures drops a lot's full address into committed JSON where before only the label and line texts sat — capture with a synthetic lot so a real address is not committed — rationale: bounded (repo-only, address is already public permit data) but it is a new PII copy with no need.
+
+DEFER severity=LOW — PLAN-492-v1 §3 C2 "The city and the model are SvgXml of cityLayer() (cached) and modelSVG(...)." — SvgXml turns a string into parsed markup, and the stage also shows server strings (option label and title, by-law id and title, the address); if any of those are ever interpolated into the SVG string instead of drawn as Text, a server-side value becomes markup in the stage — keep every content string in Text nodes and let modelSVG/cityLayer/thumbSVG take geometry only, with one test that no content key reaches the SvgXml source — rationale: display spoof only, and the plan does not show content going into the markup, so this is a guard to hold not a defect.
+
+REJECT — PLAN-492-v1 §3 W "`ready` also needs storyDone (View report never before STORY_MS; RR-0578, RR-0517)" — looks like a gate a client could skip to reach View report early — it is not a control: `playsStory`, `startAt` and `storyDone` are all computed on the device from data already delivered by the lookup, nothing server-side is unlocked, and the 250 ms clock at useParcelLookup.ts:138 is unchanged.
+
+REJECT — PLAN-492-v1 §3 S "`options`: eight {label, title} read from ctx.content.page option.oN.label and option.oN.title" and "`bylaws`: {roll, settled} from build-card.ts (14 and 4)" — looks like the anonymous lookup response grows with new members an attacker could harvest — it carries public display content only (option names, by-law ids and titles already shown on the open report), the tree schema and buildChecked are untouched, and the strict parse in lookup-flow.ts:45-56 keeps the phone from seeing anything types.ts does not name.
+
+VERDICT: PASS
+Surfaces touched: PII
+
+---
+⏱  23331ms (23.3s)
+📊 Tokens — total: 39775, input: 36035, output: 3740, reasoning: 3118

@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-03T15:00:05.604Z file_sha256=cb073273c7db8f36b70e71f9db719d5ebeebbbbaaed29c0bb54ceca76d57a84f prompt_sha256=80de705e9b5da0d9f0181ed87aed5ca68b6e6f33d572bf6c45b25e6995535f4f
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — plan Files: "scripts/surfaces/_schema/bindings.json, scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json" — the plan edits nine files under scripts/ (bindings, descriptors, both censuses, the content file, the rule map, the prereg) yet §3 "Shared limits" only says "No migration, database step, new route, new library or new setting" and never addresses §10.2 — fix: add a dated §10.2 note (spec 126) recording that scripts/surfaces/** registry files are the UI surface contract, not pipeline/DB ingestion, or obtain the operator exemption named in the plan.
+
+BUG severity=HIGH — 10.2 "If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression." — plan "**S.** core.ts viewOf (:400-403) gains, beside paced and href, `story`" and the §5 commit gates for S list no such run — core.ts is read by the API path (lookup-flow.ts:45-56) and the phone, so the cross-boundary command is mandatory and absent from every commit's gate list — fix: add `npx vitest related src/lib/surfaces/report/core.ts` to the S commit in §5 and to §7's turn-red list.
+
+DEFER severity=MED — 4.4 "Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it." — plan "`ready`: {name, rest}. name is the content page.title; rest is the filled ready text after the name." — name/rest exists only so ReportBinding can draw two Texts, a component-shaped field on the API view — fix: return the name and the full ruled sentence and split on the client, or land a dated note saying why the split must be server-side.
+
+DEFER severity=MED — 11 Plan Compliance "375px viewport test in test plan" — plan "mobile/__tests__/reportChecked.behaviour.test.tsx. 11 cases, each red on the parent (no story gate)" (W1 to W11, none a viewport case) — a new UI component ships with no 375px case — fix: add a 375px viewport case to the W list and to the prereg expected_tests.
+
+DEFER severity=MED — 12.12 "Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant." — plan "F1: elapsedAt is never below 0 and equals now − mark." — buildFrame.ts carries the elapsed floor and the roll-ordering comparator, but all ten cases are example-based and no property file is planned — fix: add mobile/__tests__/buildFrame.property.test.ts with fast-check for elapsedAt >= 0 and monotonic roller ordering.
+
+DEFER severity=MED — 5.3 "you MUST include tests for error paths and silent failures" / 11 "Unhappy-path test cases listed: 400, 404, 500 (§2.1)" — plan "**S.** src/tests/surfaces/report-checked.logic.test.ts. 4 cases (red on the parent: no `story`)" — no case forces a malformed or partial `story` through the strict fast parse, where a mismatch returns `checked: null` and the lines silently vanish — fix: add one case that a malformed story either degrades safely or is dropped with logError, and state the chosen behaviour in §3 S.
+
+MET — 5.3 "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code." — plan §4 "Tests first: red, then green", per-step red files and "If red cannot be shown for a case, the lane STOPS."
+
+MET — 2.3 "Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step." — plan "non-null-assertion-comment.logic.test.ts:24-31 ... The new files carry none, or a why comment."
+
+MET — 2.1 "you MUST include tests for error paths and silent failures" — plan "W10: a throw in the stage is caught; the lines and the end area stay." plus W5 (error or give-up) and W7 (miss mid-story).
+
+MET — 5.5 "generated doc ↔ its generator (the drift guard — regenerate to a buffer, diff the committed file)" — plan §7 names every generator and the pre-commit `--check` gates.
+
+MET — 1.1 "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of 44px x 44px." — plan "44 px on every press."
+
+REJECT — 1.2 "Shared UI components (`src/components/ui/`) must remain pure and stateless where possible." — BuildAnimation is stateful (requestAnimationFrame loop, AppState) — not a real issue: it lives at mobile/src/components/surfaces/, outside src/components/ui/, so §1.2 does not bind it.
+
+REJECT — 5.2 "`*.ui.test.tsx` | React component rendering, interactions | Any new/changed component" — the plan tests changed components with *.behaviour.test.tsx — not a real issue: that is the mobile suite's established rendered-component pattern and the cases do assert render and interaction state.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 16   Unmet: 6
+
+---
+⏱  59800ms (59.8s)
+📊 Tokens — total: 42981, input: 30847, output: 12134, reasoning: 10844

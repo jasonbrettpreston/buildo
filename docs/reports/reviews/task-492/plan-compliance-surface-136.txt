@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.599Z file_sha256=13f04ca506fb3bdc50703dffa2827ce3c58442099a716e8433ce127f533137fb prompt_sha256=f01ed7ff74fcba0ce6ceb457adc1b66136900cfd56167b866830c07e24349c8c
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21); the schema references the field only (no old engine names, no older-rule text, no code)" — PLAN-492-v1 §2 "BUILD_CARD_ROLL (14 pairs) and BUILD_CARD_SETTLED (4 pairs) are in src/lib/parcels/build-card.ts:17-39, pinned by src/tests/build-card.logic.test.ts. No consumer reads them (grep)" — clause unmet: the by-law ids and titles the stage shows (C2, "The by-law card shows id and title") are served from a typed code table, none of the six closed sources, and story.bylaws declares no source per field — fix: bind the 14+4 cards to a closed source (catalogue or content) with a source per field, or add a dated note and register row naming the source before S.
+
+DEFER severity=MED — fe.29 "The report node contract has ONE home, scripts/surfaces/_schema/report-tree.schema.json ... each node requires field, source, label, value ... and disclosures" — PLAN-492-v1 §0 "So this plan adds its `story` member in viewOf, next to paced/href" — shown text (option labels and titles, by-law ids, the ready name and rest) now travels in a fourth view member with no field, source or status per value, chosen so the tree's additionalProperties false and its "$comment" procedure are not engaged — bounded to the loading view and settleable at C2 by carrying the text as tree nodes or page parts, or by extending the contract with the dated note, register row and lock its $comment names.
+
+DEFER severity=MED — fe.31 "a new library, a new component kind or a new binding is an operator ruling first" — PLAN-492-v1 §3 C2 "per Open Question 1 that is the current ten plus react-native-svg's SvgXml" — a new drawing part and a widened MOBILE_HOSTS/REPORT_HOST change a RULED lock on "yes to all" that the orchestrator reads as covering it, while the pasted Scope line says "the animation component built from existing kinds" — get the Scope amendment and the operator words on the record (dated note naming SvgXml and the host list) before C2, else draw from the existing Svg, SvgPolygon and SvgLine.
+
+DEFER severity=MED — fe.33 "One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo)" — PLAN-492-v1 §4 C2 "mobile/__tests__/buildAnimation.behaviour.test.tsx (new; fake timers and a requestAnimationFrame spy; red = module absent)" — the new REPORT binding module BuildAnimation gets behaviour tests only, with no render smoke that renders the REPORT goldens under jest-expo, and src/tests/surfaces/render-smoke.logic.test.ts is not on the Files line — add the mobile render smoke for BuildAnimation and put the lock path on the Files line.
+
+DEFER severity=MED — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — PLAN-492-v1 §9 "Acceptance mapped: DoD 1: §1. DoD 2: §4. ... DoD 10: the close reply." — the plan's acceptance criteria hold no canaries a-f — add the six canaries with their planted-defect and clean-copy exits to the acceptance mapping.
+
+DEFER severity=MED — fe.05 "every number from McBylaws; no maths in the UI" — PLAN-492-v1 §3 "BuildAnimation.tsx is maths-free (report-no-maths scans it): every subtraction, number parse, digit formatting and transform string comes from the pure library buildFrame.ts" — the arithmetic is relocated into mobile/src/lib/buildFrame.ts, which the RULED lock does not scan, so the clause rests on file placement and counterAt still parses the displayed figure ("2,670") — put the motion maths in buildScene.ts, already ruled and pinned by S9, or extend report-no-maths to buildFrame.ts under a dated note and register row.
+
+DEFER severity=LOW — fe.48 "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out" — PLAN-492-v1 §3 W "the stage's screen-reader label (DEMO:275); "MaxBLD" (RR-0534); "™" (DEMO:315)" — the trade mark sign has no source but a line in the scratch demo, which this clause calls a reference only — source it to a ruling or content decision, or leave it out.
+
+MET — fe.54 — PLAN-492-v1 §3 W "On a throw, the existing ErrorBoundary ... shows its own failure view in the stage's place. The lines and the end area stay (fe.54)" — every stage failure has a declared visible state (W5, W7, W10).
+MET — fe.56 — PLAN-492-v1 §4 "BC1: no digit in the five new keys (red on a planted digit)" and F10 "red on a planted copy" — new locks are shown red on the parent or a planted defect.
+MET — fe.57 — PLAN-492-v1 §3 "44 px on every press" and "Under reduceMotion it starts no loop and draws the still cover" — the 44 px floor and the reduced-motion still cover are held.
+MET — fe.45 — PLAN-492-v1 §3 N "the frame clock is not a SharedValue and never gates" — the animation stays inside the five client-side things and the gate stays the hook's server projection.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 7
+Rules met: fe.45, fe.54, fe.56, fe.57
+
+---
+⏱  137960ms (138.0s)
+📊 Tokens — total: 56417, input: 28303, output: 28114, reasoning: 26756

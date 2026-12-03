@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:00:05.592Z file_sha256=f95db076b4a177702894f0567b40bfda10662527c20058c0a21f643aaca07855 prompt_sha256=8285ff18e72e6d1161697b72748a3406aa25b78a1788a8dbb63b1340e5ac07e2
+🔍 Lens review of docs/reports/reviews/task-492/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 90 §3 "Rendering the UI at 60fps" — plan §8 "The lane measures fps on a simulator: at least 30 fps, no gap over 100 ms" — the plan's acceptance rate is half the clause's, so a story that misses 60 fps still ships — Fix: set the fps gate at 60 (a 55 floor at most) and STOP before W on any run below it.
+
+BUG severity=HIGH — Spec 90 §4 "`react-native-reanimated` v3 and `react-native-gesture-handler` (required for 60fps animations and swipe gestures)" — plan N "Spec 90 dated note after :39: react-native-svg on a JS frame clock, because reanimated is a shim (metro.config.js:9-15)" — the build leaves the named animation stack and legitimises it by editing the governing spec itself, and no pasted ruling names the stack or the substitution — Fix: put the substitution to the operator and land his verbatim words as the Spec 90 dated note before C2, or drive the frames through the named stack.
+
+DEFER severity=MED — Spec 90 §7 "Adding a new field, store, or bridge requires either matching an existing pattern in Spec 99 §3-§5 or a Spec 99 amendment" — plan W "returns startAt (the mark) and story" plus plan N "Spec 99 dated note at Layer 5 (:101)" — the new `story` view field and the new hook signals get only a Layer 5 note, with no §3-§5 pattern named and no Spec 99 amendment — Fix: name in W the Spec 99 §3-§5 pattern each new field and signal matches.
+
+DEFER severity=MED — Spec 90 §10 "Minimum 80% coverage threshold" — plan §4 "`npm --prefix mobile run test:ci -- --coverage=false <one file>`" — every red and green run disables coverage and no step proves the threshold after two new source files land — Fix: run the phone suite with coverage at the station and record the pass in W or N.
+
+DEFER severity=MED — Spec 90 §10 "Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing" — plan §9 "Walk after fold (Release build, a never-opened detached lot)" — no Maestro YAML step is added for the new 39 s loading state on a never-opened lot; the only proof is a manual walk — Fix: add the airplane-mode Maestro step for a detached never-opened lot.
+
+DEFER severity=LOW — Spec 90 §2 "UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts" — plan W "reportPage.ts: the stage, label, card, cover and dim classes (Daylight report-* only)" — no tablet layout or breakpoint is stated for the stage or the eight cover rows — Fix: state the tablet layout, or the reason the stage ships unchanged at md.
+
+DEFER severity=LOW — Spec 90 §9 "Accommodate device Safe Areas using `react-native-safe-area-context`" — plan C2 "The stage is `accessibilityRole=\"image\"` with one content label (DEMO:275)" — a new full-height stage is added with no inset handling named — Fix: name the safe-area insets the stage consumes.
+
+REJECT — Scope "the animation component built from existing kinds" — the added SvgXml part and the widened host list are accused of breaking scope — RR-0708 "yes to all" answers the question that named both the part and the app's existing error catcher, so the deviation is ruled, not invented.
+
+MET — RR-0704 item 2 — plan C1 "returns `{ rest: targetText }` once landed, which is the server text verbatim" — the counter rests on the report's own text.
+MET — RR-0669 — plan F6 "a target arriving after the turn ends: no landing (hand-off)" — a number that has not arrived does not land.
+MET — RR-0578 — plan W1 "the ready line at T_READY, View report at STORY_MS and not before" — the full length runs even when the report is early.
+MET — RR-0668 Q7 — plan BA2 "Reduce Motion requests no frame and draws the still cover with all eight rows" — reduced motion shows the still cover.
+MET — RR-0579 — plan S "`bylaws`: {roll, settled} from build-card.ts (14 and 4)" — the by-law wheel is carried.
+MET — RR-0580 — plan F7 "A passed target rolls down" — the roller behaviour is kept.
+MET — RR-0696 item 11 — plan Step 0 "W is the first commit that makes a homeowner's phone play the animation ... W starts only after the look" — the look precedes the phone wiring and is not a GO.
+MET — Spec 90 §2 as amended 2026-11-30 "the MaxBLD phone app is Daylight only" — plan Shared limits "Daylight report-* classes only" — no dark-mode requirement is breached.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 36   Unmet: 7
+Rules met: none
+
+---
+⏱  74621ms (74.6s)
+📊 Tokens — total: 38521, input: 23405, output: 15116, reasoning: 13944
