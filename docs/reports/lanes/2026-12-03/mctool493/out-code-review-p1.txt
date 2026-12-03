@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T19:13:03.682Z file_sha256=d38c65066b1c60ecc1005befaabce1ef3eed93a38829989c1001cfc61193391c prompt_sha256=066f3e11e5d596b6ed8a400420e6026a3ad96dbee841cee9b17021873a99be31
+🔍 Lens review of docs/reports/lanes/2026-12-03/mctool493/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/rule-lists.mjs:697 "if (bound.raised) Object.assign(env, { DEEPSEEK_REVIEW_MAX_CHARS: String(bound.max), DEEPSEEK_REVIEW_RULING: bound.ruling });" — sizeBound accepts a lowered bound (--max-chars 50000 passes, raised stays false), so the FINDINGS-PLAN line records "Size bound: 50000 (default)" while the child runs (lens-input, deepseek-review) get no DEEPSEEK_REVIEW_MAX_CHARS and fall back to 120000, so the enforced bound disagrees with the recorded bound — assign the bound whenever it differs from BOUND (or refuse a lower bound), not only when raised
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs:827 "if (dry) { console.log(`plan-prep review: would keep GROUNDER-PLAN.md as GROUNDER-PLAN-r${N}.md and remove ${all.length} files of the earlier round (in history at ${at})`); return; }" — the return leaves newRound only, and reviewPhase has no other dry check, so plan-prep review --new-round --dry-run prints "would remove" and then runs the brief, lens-input, the review calls and the FINDINGS write for real with the old round still in place — refuse --dry-run together with --new-round (or throw a Stop) instead of returning
+DEFER severity=LOW — scripts/hooks/check-backlog-task.mjs:27 "const n = /^backlog\/tasks\/task-0*(\d+)( -.*)?\.md$/i.exec(f)?.[1];" — a staged card path that git quotes (non-ASCII title under the default core.quotepath) or one not shaped "task-N - Title.md" gives n undefined and the loop skips it, so the new D14 guard fails open on exactly the commits it was added to refuse — run the diff with -c core.quotepath=false and refuse a staged backlog/tasks/ entry the regex cannot read
+DEFER severity=NIT — scripts/analysis/backlog-brief.mjs:33 "die('backlog-brief: usage: --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD]')" — the usage line still omits the new --planner flag, while the neighbouring change in this diff does list its new flags ("plan-prep: usage: ... [review: --new-round]") — add [--planner] to the usage string
+DEFER severity=NIT — scripts/hooks/check-lane-close.mjs:712 "if (build && i.validationRequired) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }" — the new field has no default, so any other closeErrors caller (the exported push-range arm) that was not updated silently skips the Validation check, unlike the neighbouring optional fields that default explicitly (round2: i.round2 ?? ROUND2) — default it fail-closed inside closeErrors (i.validationRequired !== false) rather than relying on the one call site
+
+VERDICT: PASS on code correctness
+
+---
+⏱  241562ms (241.6s)
+📊 Tokens — total: 85380, input: 34088, output: 51292, reasoning: 50581

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T19:10:37.059Z file_sha256=e5318689c83d56e444eb06c07be701eac2fb986e7f42444338a6383c44c3fc54 prompt_sha256=eae068858320550edd7474f288e2edbc4cc35070d4410d177f94ca57b9ea4cd4
+🔍 Lens review of docs/reports/lanes/2026-12-03/mctool493/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/backlog/backlog-lane.logic.test.ts "+const KT = (() => { try { const r = run('node', ['-e', ...` ... `} catch { return null; } })();" — the catch swallows a non-zero exit and any parse failure, r.status is never checked and nothing is logged, so a broken or renamed rule-lists.mjs call turns every KT case into a misleading "lacks the known-traps line" red — check r.status and throw with r.stdout plus r.stderr instead of returning null.
+
+DEFER severity=LOW — src/tests/backlog/backlog-lane.logic.test.ts "+    const k = f.args.indexOf('--main');" — no guard for k === -1, which makes the next line build `f.args.slice(0, -1)` and `f.args.slice(1)`, a silent nonsense argv that can pass for the wrong reason — assert k is >= 0 before slicing.
+
+DEFER severity=LOW — src/tests/backlog/check-lane-close.logic.test.ts "+  it('R2: a prior line with other counts still requires round 2; the :907 priorRound case is unchanged'" and "+  it('R2: plan mode with an equal prior line still requires round 2 (no skipped fact at the plan)'" — two different cases in one describe share the R2 label, so a failure report names the wrong expectation — rename the plan-mode case R2b.
+
+DEFER severity=LOW — src/tests/backlog/backlog-lane.logic.test.ts "+  it('T10 control: a check brief keeps the list text and carries no validation duty sentence'" with body "+    const x = extraOf({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' });" — the title still promises a check-brief control while the body now runs a record brief, so the named control is no longer covered — retitle to the record brief or keep a check-card case that names no code files.
+
+DEFER severity=LOW — src/tests/backlog/backlog-lane.logic.test.ts "+    refusal(one(ktBlock({ short: 3 })), /trap 3: the reason is 29 characters/);" built by "+`${n}: not applicable, ${'x'.repeat(29)}`" — that reason text is 45 characters (the 16 of "not applicable, " plus 29), so the case refuses only if the gate measures the text after the marker, which I cannot see in this chunk — build the short reason as the 29 characters alone so the case is what its name says.
+
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "+    const n = names(f, /^plan-.*\.txt$/)[0]!;" — the non-null assertion hides an empty list, which then throws an opaque fs ENOENT on appendFileSync rather than a clear failure — assert the list is non-empty first and index after that.
+
+REJECT — src/tests/backlog/backlog-lane.logic.test.ts "+  const type = opts.type ?? 'build'; // task-493 F4 (pending open item 9): ... type '' asks for the typeless case" — it looks like fixture({ type: '' }) would now silently become a build card — `??` falls back only on null and undefined, so '' survives and the typeless cases TY1d and TY2 still get a typeless card, which is what they assert.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, all findings are deferrable
+
+---
+⏱  109468ms (109.5s)
+📊 Tokens — total: 44934, input: 21240, output: 23694, reasoning: 22890
