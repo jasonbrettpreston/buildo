@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.445Z file_sha256=983fe1290997af775d29c3235ff60373d072786ba500fcc4e0ef102fc3d91ce0 prompt_sha256=ce5c842642bb15f618f65f9bd50fef69440bc18f603314dc685e2f5dac5dad93
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope item 7 "Each new stored row: its switchboard reading row with confidence, its McProof answer key lines on the golden lots, and its label." — plan §3.1 "No new reading row. The copies carry the medium `reading:fitted_house_storey_rule`" — the eight new stored split outputs (total_with_suite_sqm and the seven main_*_fit_with_suite* ids) have no switchboard reading row of their own, so item 7's first element is met only by inheritance from the source copy row, while §12's table claims "7 | switches and reading, the S1 key, labels" as met — add one switchboard reading row per new split output id with medium confidence (C16), or add a Q7 asking the operator to defer those reading rows to task-78 in writing.
+
+DEFER severity=MED — x-captures.3 "Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work." — plan §9 "the 104 golden fixtures (exempt) ... they pin the decl sha (v21.web.json holds it)" — 104 fixtures plus web_landing.sample.json move with no explained-diffs.json entry and no Defect Ledger id named in the plan or the Files line — the diff is mechanical (decl sha) so the artifact is cheap, and it is the only place the handbook allows the explanation to live.
+
+DEFER severity=MED — x-rulings.2 "add a both-directions test and re-run the golden capture; record a Defect Ledger id and a §R Reflection entry when it may recur." — plan §2 "The same holds for house_with_secondary_suite on A0175 and A0561, and for every type on A0097." — the mixed-roof headline defect is explicitly shown to recur across three types and two options, and the plan locks it with R2, yet no Defect Ledger id and no §R Reflection entry appear in the plan or the Files line — add the Defect Ledger id for the mixed-roof class and a §R entry beside the R2 lock, or name the card that owns them.
+
+DEFER severity=MED — x-verify.1 "The report lives at `docs/reports/verification/<branch>.md` and every integrate commit cites it (`.husky/commit-msg`)." — plan §8 "Fold: a merge commit on wf2/board, board as first parent." — no docs/reports/verification/<branch>.md is named anywhere in the plan, which offers GROUNDER.md and TRIAGE.md instead — if the board fold is an integrate commit the hook refuses, so name the verification report path and the fresh lane that writes it.
+
+DEFER severity=MED — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero." — plan §6 "W1. evaluated ≤ 400 per (lot, type); Σ per lot ≤ 1,100; runRowsIn calls in chooseSplit Σ per lot ≤ 5,000." — the guard bounds and DECLARED_RUNS live as literals in the test file, so the operator cannot tune them and every new option forces a test edit — read the four bounds from a pinned tooling_* variable (or an exact-zero style declaration beside the split config) and have the test assert the declared value.
+
+DEFER severity=LOW — card scope item 4 "Option 5 total: the house plus suite row (MF-107 names it as the missing stored total)." — plan §3.1 "`paths[B].total_row = \"addon_total_gfa_b_m2\"` and `paths[A].total_row = \"addon_total_gfa_a_m2\"`" — the scope names one total row, the plan adds two catalogue rows and two new path keys, and no pasted ruling names the arm-A total or the total_row key — either cite the arm split as implied by existing per-arm suite rows, or add the arm-A total to Q1's basis so the operator sees it.
+
+DEFER severity=LOW — x-stages.4 "fleet counts are derived from registries, never retyped." — plan §7 "customer-report-compute.logic.test.ts:293: CORE_ROWS 334 → 385" — six fleet counts (131→140, 173→182, 312→339, 334→385 and two multiple-of-334 pins) are retyped by hand rather than derived from the registry — deferrable because the repo's house style pins them, but the derivation route should at least be named as owed.
+
+MET — RR-0708 "Reality check will be key" — plan §4 — worked numbers on golden-25 lots for five lots, set beside the existing Option 2 fitted figures and the split's own outputs, and stated as carried by both review stages.
+MET — RR-0708 report-line check "a double check on which report line is reading it" — plan §5 — table naming each new row's option, section and part, the rows read today, and the o3/o4 mixed-roof lines.
+MET — card scope item 2 "The family lock test, written first" — plan §7 F1-F3 — red on the parent at a designed assertion, with planted changed-token, extra-substitution and undeclared-copy cases.
+MET — card scope item 5 "instead of the six hard-coded fields" — plan §3.1 — the emit list is read from the declared list with no new literal and no new require.
+MET — x-captures.5 "proven by a both-directions lock, shown red then green" — plan §7 — F3, W1 and W3 each carry a planted case that goes red.
+MET — x-tooling.1 "runs every generator `--check`" — plan §8 — the seed-report-v2 and report-schema `--check` runs are named before staging.
+MET — RR-0707 "the report to be calculated within 40 seconds" — plan §6 — 38,770 ms budget against a measured at_choice read cost of about 0.6 ms per lot, with the new rows proven absent from the per-candidate search.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 1
+Rules met: core.1, core.9, x-captures.5, x-tooling.1
+
+---
+⏱  104186ms (104.2s)
+📊 Tokens — total: 59870, input: 36944, output: 22926, reasoning: 21505

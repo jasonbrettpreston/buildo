@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.453Z file_sha256=b3f83c5d802d3cf0e277602c5ed412ba0851bbeac3f2419d8bbc6c812337d88e prompt_sha256=d8e51ee24c0818ba95cd44d53d9dd9f030d655d4d961a916f5c938d297bddb02
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG none refused — see findings. Below are the bound clauses and their status.
+
+DEFER severity=LOW — fe.30 "scripts/surfaces/_schema/report-v2-seed/row-presentation.json holds one ORDERED headline list per scenario (building_type plus design_option)" — PLAN-FITA-v1 §3.1 "**The new catalogue rows** (all ... `design_option {"roof_form":"flat_or_shallow_roof"}` ...)" — the header tags all nine rows flat yet the totals a few lines later read "Neither is tagged, so it runs in the arm's run", so the report-field scenario of the two total rows is left ambiguous, a lane following the header would tag them flat and drop them from the arm run — state one tagging for the totals and remove them from the "all ... design_option flat" parenthetical.
+
+DEFER severity=MED — RR-0663 "Option 2 size sheet reads the fitted house rows" ("Decisions naming this task", RR-0663) — PLAN-FITA-v1 §5 "task-491 will bind them on o2, all with scenario detached_house/flat_or_shallow_roof" — the decision the register attributes to task-494 is not delivered by this change, the o2 binding is punted to task-491 — either bind the o2 size sheet here or move RR-0663 off this card in the register so it is not credited to a change that does not do it.
+
+REJECT — fe.24 — the nine new catalogue rows do not reach mobile, web, admin and PDF because page binding is deferred to task-78/task-135 — the generator declares every effective-ON row as a field with zero front-end code (PLAN-FITA-v1 §2, "seed-report-v2.mjs makes every effective-ON catalogue row a declared field"), and binding is a page card the card's scope explicitly defers.
+
+REJECT — fe.18 — the split outputs (total_with_suite_sqm, main_*_with_suite) carry no declared binding source — the displayed binding is deferred to task-78/135 ("the page cards bind after the dev re-run") and the values derive from catalogue rows, so no source outside the closed set is introduced.
+
+MET — fe.05 — PLAN-FITA-v1 §4 — the total and fitted figures are server-computed ("the total equals main + suite exactly in 66 of 66"), the page only reads a stored value, no UI maths.
+MET — fe.06 — PLAN-FITA-v1 §5, §4 — the oracle is the catalogue flag ("the `addon_main_gfa_m2` flags at the choice carry a `headline:`") and refusals are emitted as "all 8 new outputs not_evaluated".
+MET — fe.56 — PLAN-FITA-v1 §7 — locks are proven red on the parent ("W2 is **red on the parent**") and by planted defects ("F3 (both ways): a planted copy with one changed token ... fail").
+MET — RR-0708 — PLAN-FITA-v1 §0, §4, §5 — the study is used and corrected and both named checks are carried ("the Reality check ... §4" and the report-line table in §5).
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 0
+Rules met: fe.05, fe.06, fe.18, fe.24, fe.56
+
+---
+⏱  90995ms (91.0s)
+📊 Tokens — total: 52046, input: 31865, output: 20181, reasoning: 19439

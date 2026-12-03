@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.466Z file_sha256=89e693d4ca004a0c0e25f6ce84f908ba722f34bfc11c10dce4326d8c96d9efd1 prompt_sha256=8a2ce6d6afd1e6ef551b38344261b95082d61c8b80cee910be3362e464748d78
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0708 report-line check "any line whose headline and fitted rows come from different roofs or options is named" — plan §5 "o5 has no mixed line from this card: the flat copy refuses where pitched leads." and plan §4 "all 7 not_evaluated `fitted_storeys_above_max` | 594.133" — o5's total_with_suite_sqm (summary A4 / o5 B6, §5 row 1) carries 594.133 taken from the pitched-led 532.60 main on the 25 refusing cases while every o5 fitted row refuses, so o5 does have a mixed-roof line and §5 does not name it — fix: list the o5 A4/B6 total in §5's mixed-line table for the 25 refusing cases, or gate total_with_suite_sqm on the copy's refusal and carry the headline: flag with it.
+
+DEFER severity=MED — card scope 7 "its McProof answer key lines on the golden lots" — plan §7 "the McProof answer-key lines = §4's five lots" — the key lines cover 5 lots on one garden-suite type (5 of 75 (lot, type) cases) while S2 asserts identities on 25 x 3 — fix: add key lines per garden-suite type for the remaining golden lots that have a chosen candidate, or record in the prereg the McProof rule that five suffice.
+
+DEFER severity=MED — card scope 7 "Each new stored row: its switchboard reading row with confidence ... and its label" — plan §3.1 "Labels (C21): a `label` on each new split output entry (below). The page reads the split outputs, not the copies." — the nine new catalogue rows are stored rows by the plan's own words, "a catalogue copy on the garden-suite types is ALSO stored at the type's own full-depth inputs", and they receive no label — fix: give the nine rows labels, or state in the prereg why a stored row that no page may read needs none.
+
+DEFER severity=MED — RR-0708 "We are lmiting new Tasks but these two are approved and do not ride n other Cards" — plan §8 "Claim MF-112 and write its row in .cursor/MCFRONTEND-QUEUE.md (Next free id MF-113)." — card A claims a new McFrontend task with its prereg, panel and round, a task the ruling did not name — fix: record MF-112 as a zero-move protected-path gate record with the RR-0708 cite, or move the frontend fixture regeneration to the page card.
+
+DEFER severity=LOW — RR-0708 report-line check "exactly which report option and line will read it (scenario, report-page.json part, brief)" — plan §5 "The parts do not exist yet; they mirror o2 B9.2 and the side Storeys of the task-491 table." — six of the eight new stored outputs name no report-page.json part or line, only a mirror element and a future card — fix: name the o2 reference lines (B9.2, B9.3, B9.11, B9.15, B9.17, B9.18) with their line numbers beside each row.
+
+DEFER severity=LOW — card Size "the plan says where to cut if it is over" — plan §10 "Never cut inside a file and never split into phases." — the plan names no cut point, only an escalation to an operator exemption — fix: name the generated files that would be held back if the measured diff at commit D exceeds 160,000.
+
+DEFER severity=LOW — RR-0708 "the calculations are accurate and properly correspeond with the optin" — plan §17 "Why `front_rear_wall_width_m` is wider at the shorter chosen depth on A0170 (12.14 vs 9.733)." — one new Option 5 figure's geometry is unexplained at plan lock, so its accuracy against its option is not evidenced — fix: resolve the width-at-depth cause before commit D, or add it to the lane's named STOP list so the reality seat must close it.
+
+MET — card scope 5 — plan §3.1 "const fields = [...toList(o.emit).map((k) => o[k]), ...atChoice]; // was the six hard-coded fields (:230)" — the emitted output list comes from building-types.json split.outputs, not six literals.
+MET — card scope 3 — plan §6 "With a spy on runRowsIn, 0 calls during chooseSplit held any new row id, over all 75 (lot, type) passes" — the fitted rows read the chosen candidate once, never inside the per-candidate search.
+MET — card scope 6 and RR-0707 "within 40 seconds" — plan §6 "W1. evaluated ≤ 400 per (lot, type); Σ per lot ≤ 1,100" and "No wall clock" — the work guard is in the task-82 count form and the budget is pinned to 38,770 of 40,000.
+MET — card scope 2 — plan §7 F3 "a planted copy with one changed token, a planted extra substitution, and a planted undeclared copy each fail" — the family lock is written first and proven both ways.
+MET — RR-0708 "ensure to use the study as well with the plan" — plan §0 "Corrections to the study (STUDY.md)" with A, B and C cites replaced — the study is used and its stale cites are corrected, not silently copied.
+MET — doc-4 F-LOOKUP "web report route answers not found while MAXBLD_WEB_LIVE is false" — plan §5 "Every report-page.json part named below is future: a page card binds it after the dev re-run." — no customer-facing line reads the new rows in this card.
+
+REJECT — RR-0663 "approved Recommendation: the fitted house" — the plan leaves the Option 2 size sheet unbound — the card's own Not-in-scope names the report page bindings and task-491 already owns o2, so nothing is unmet here.
+REJECT — card scope 1 "no new engine path" — the split.js at_choice read is accused of being a new engine path — the read at split.js:250 already exists and scope item 3 requires exactly that read at the chosen candidate.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 4
+Rules met: none
+
+---
+⏱  89815ms (89.8s)
+📊 Tokens — total: 47378, input: 26822, output: 20556, reasoning: 19133

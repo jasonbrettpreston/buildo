@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.460Z file_sha256=91a86d3547f3e369e877ad7a19543efb8c99ddeff984780aa156d19066377589 prompt_sha256=0b568767516f99e5431da91919ce13879eda4d7a448e9429d116f5a5a5be6a5a
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 08 §11.9 TKT-1 note (task-375 item 2) "the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md" — plan §8 "L. Launch. Lane name `mcengine494`. The lane merges no other lane and not the board." — the plan never seats Integration, Reality-Check and Regression at plan altitude and has no step that writes GROUNDER-PLAN.md Seat lines or the FOLD-CHECK.md required of a plan launch, so the required launch gate has nothing to read — add a launch step: the plan grounder runs the three tool-having seats on Claude Sonnet, writes GROUNDER-PLAN.md with their Seat lines and writes FOLD-CHECK.md after the last fold, before plan review.
+
+BUG severity=HIGH — 08 §11.9 (TKT-2) "Every reply ends with one line `STATUS: ready|blocked|failed|dropped` and carries at most one question." — plan §16 "Questions put to the operator on 2026-12-03 (not yet answered)" lists Q1 to Q6 while the reply closes "STATUS: ready" — six open questions and a ready status, one of them (Q1) already settled by the card's scope item 3, so the reply is not a TKT-2 reply and the operator cannot act on it as one — carry one question, record Q1 as ruled by scope item 3, and either fold Q2 to Q6 as recorded assumptions or close the reply blocked.
+
+DEFER severity=MED — card Scope item 7 "Each new stored row: its switchboard reading row with confidence, its McProof answer key lines on the golden lots, and its label." — plan §3.1 "Labels (C21): a `label` on each new split output entry (below). The page reads the split outputs, not the copies." — the nine new catalogue rows (the seven copies and the two total rows) are stored by runAllRows on the three garden-suite types per plan §2, and they receive no label, so the label half of scope item 7 covers only the eight split outputs — add a label to each of the nine rows, or put the omission to the operator as a named scope change.
+
+DEFER severity=MED — 08 §11.1 "a census grep runs at the **full scope its conclusion covers**" — plan §4 "In every refusal checked (A0097, A0179 and others), `addon_main_gfa_m2` carries a `headline:gfa_pitched_*` flag" against plan §17 "Whether every refusal on all 25 lots × 3 types carries a pitched `headline:` flag." — a universal over 66 cases is asserted from two lots while the harness that produced the other 66-case counts was already loaded — run the flag census across all 66 cases and state the count.
+
+DEFER severity=MED — 08 §11.1 "A plan or fold may not contain a claim that COULD be executed but wasn't" — plan §17 "Whether increment5-through-lot (:102 n=12), increment5-two-structure (:83 n=75) or other tests count garden-suite rows and need named re-pins." — the re-pin list in §7 is closed while two known tests that may count garden-suite rows were never run, and a missed re-pin turns the build red inside commit D — run both on the parent now and either add them to the named re-pins or record that they count no garden-suite rows.
+
+DEFER severity=MED — 08 §7 rule 10 (a) "No recommendation goes to the operator without its rule quoted with `file:line`" — plan §16 Q4 "Basis: the base audit at layer3-catalogue.json `audit_counts` ("cannot by construction") is false for the copy (§4: 25 refusals)." — Q4 carries a recommendation with no rule id and no file:line, and Q3 cites "R-IZ" with no line, unlike Q1, Q2 and Q5 which do carry one — quote the governing rule with id, anchor and file:line in the C2 form for Q3 and Q4.
+
+DEFER severity=LOW — 08 §7 rule 6 note (task-470) "the plan folds PLAN_FOLD (CRITICAL, HIGH, MED); others are TRIAGE-PLAN.md pile lines" — plan §8 "Plan review, then the OPT label (RR-0695)." — the plan stage names no PLAN_FOLD record and no TRIAGE-PLAN.md, only the output stage's TRIAGE.md, so the plan fold has no named triage form — name the plan fold record and the plan pile file in the O1 step.
+
+REJECT — card Scope item 3 "reading the split's chosen depth and the main floor area with the suite" — accused of departing from CONDITIONS C7 "read `gfa_flat_m2`" — the card's own scope names the main floor area with the suite, so Q1 asks for a ruling the card already gives and the departure is not a compliance breach.
+
+MET — 08 §11.3 "Every lock is proven in BOTH directions (fails on the old shape, passes on the new)" — plan §7 "F3 (both ways) ... W1 and W3 are green-both guards, stated as such (08:500)" — every new lock carries a planted red case plus its parent red.
+
+MET — 08 §11.4 "The failing tests ... are written INTO the plan and reviewed at PLAN altitude" — plan §7 lists F1-F3, S1-S5 and W1-W3 with tolerances, red expectations and the parent red.
+
+MET — card Scope item 2 — plan §7 "F1: `fitted_family` is declared with 7 rows and at least 1 copy. **Red on the parent:** undefined" — the family lock test is written first and is red on the parent.
+
+MET — card Scope item 5 — plan §3.1 "const fields = [...toList(o.emit).map((k) => o[k]), ...atChoice]; // was the six hard-coded fields (:230)" — the emitted output list comes from the declared list, with no new id in code.
+
+MET — card Scope item 6 — plan §6 "W2. Zero at_choice row ids read inside chooseSplit ... W3. Σ over the 6 types of runAllRows length × declared runs ≤ 1,700" — the work guard is counts only, no wall clock.
+
+MET — RR-0707 "we still need the report to be calculated within 40 seconds" — plan §6 "7,000 + 8 × 3,450 = 34,600 ms, then +1,250 = 35,850, then +420 + 2,500 = 38,770 ms" — the animation budget is read against the measured cost of the one read at the choice.
+
+MET — RR-0708 "Reality check will be key but also a double check on which report line is reading it." — plan §4 worked golden-lot table and plan §5 report-line table naming the o3 and o4 roof mismatch — both named checks are carried by the plan and by both review stages.
+
+MET — RR-0708 "ensure to use the study as well with the plan" — plan §0 "The study cited :508-511 for runAllRows; that cite is stale." — the study is used and its stale cites are corrected.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 7
+Rules met: 11.3, 11.4, TKT-3, TKT-4
+
+---
+⏱  103048ms (103.0s)
+📊 Tokens — total: 59894, input: 35973, output: 23921, reasoning: 22217

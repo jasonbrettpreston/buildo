@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-03T15:16:44.451Z file_sha256=2f7e5aab5d8289d258a5f1b3deb3ed7694b49d1167fb289474748dcbb9780419 prompt_sha256=127a01e941c61d487db9b00098a5d829b8f3aa3969d4c7be068b85ca828357f3
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11 Plan Compliance Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests" — plan "STATUS: ready" (with the completeness claim "**Gates commit D meets:**") — the plan's gate set (§8) and acceptance table (§12) contain no 5-10 item spec-derived PASS/FAIL self-checklist and no WF3 sibling-bug list, so an always-applicable §11 item is unaddressed — add a commit-D gate step that outputs the spec-derived PASS/FAIL self-checklist before J2, plus a WF3 sibling-bug line for the shared split/rows path.
+
+BUG severity=MED — 2.3 Assumption Documentation "Before accessing nested object properties, explicitly check for `null` or `undefined`" — plan "for (const a of atChoice) out.push({ building_type: bt.id, increment: bt.increment, result: { ...ev.got[rowAt(a, path)], row: a.id, unit: a.unit } });" — `rowAt` resolves `path[a.path_row]` unchecked and `ev.got[...]` is spread unchecked, so a declared `at_choice` entry whose row no run produced emits a result with no status instead of a refusal — assert the resolved id and that `ev.got[id]` exists (or emit a named refusal reason), and add a planted test for a declared output id absent from `got`.
+
+DEFER severity=LOW — 11 Cross-Layer Contracts Check "If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure" — plan "Σ over the 6 types of runAllRows length × declared runs ≤ 1,700. After this card it is 339 × 5 = 1,695" versus "`DECLARED_RUNS = 5` at :103" — the run-count factor and the 1,700 bound are literals in the new guard test while the same 5 already lives in increment5-split-speed.logic.test.ts, so the threshold is duplicated across two files — source both from one constant so the two guards cannot drift apart and silently loosen.
+
+DEFER severity=LOW — 5.2 Test File Pattern "`*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire" and "Authored whenever the Regression Guardian finds an unguarded fence" — plan "S3, C12 guard: the six existing outputs are byte-identical with `at_choice` emptied in a seeds copy" — the card retires the six hard-coded split fields (split.js:230) and pins them only inside a logic test, and the plan never states the Guardian's verdict on that fence — have the lane record the Guardian pass, or add the regression test that names the six split outputs.
+
+REJECT — 9.4 Pipeline SDK Mandate "All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK" — that scripts/lib/compute/maxbld/split.js is edited without `pipeline.run`/`withTransaction` — not a real issue: split.js is a pure compute module under scripts/lib/compute, not a `scripts/*.js` DB-writing pipeline script, and the diff writes nothing to a database.
+
+REJECT — 10.2 Boundary Rules "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — that commit D carries "McFrontend-Task: MF-112" while editing scripts/lib/compute/maxbld/split.js and scripts/seeds/bylaw — not a real issue: MB-115 is an engine card (McBylaws, LANE-ENGINE, scope item 5 puts split.js there), and MF-112 exists only because the auto-generated surface fixtures sit on frontend protected paths.
+
+MET — 5.3 Red-Green Test Cycle — plan "Commit C: red attempt" and "The pre-commit related run refuses (F1, S1, W2 red)" — the failing tests are run and observed before the build commit D.
+
+MET — 5.2 Test File Pattern — plan "increment5-fitted-family.logic.test.ts, increment5-fitted-suite.logic.test.ts, increment5-work-guard.logic.test.ts" — the new derivation logic lands in `*.logic.test.ts` at the mandated layer.
+
+MET — 5.5 Test-Layer Map, generated doc parity "regenerate to a buffer, diff the committed file" — plan "The seed-report-v2 and report-schema `--check` runs" — the generated decl/schema artifacts are gated by a drift check, not hand-edited.
+
+MET — 3.2 Migration Rollback Safety — task scope "Not in scope: ... any migration" and no migration file on the Files line — no UP/DOWN obligation binds, so the plan incurs no unpaired migration.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 14   Unmet: 3
+
+---
+⏱  70739ms (70.7s)
+📊 Tokens — total: 50000, input: 34409, output: 15591, reasoning: 14474

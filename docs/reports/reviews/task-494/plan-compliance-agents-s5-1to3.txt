@@ -1,0 +1,38 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.444Z file_sha256=f46dd566272387fbc18521b96a75d598da0a3409a0e93f4c05c58670b12805bd prompt_sha256=cdcfabacda120aae64d104fd2f8ed15ad46c6aadfa780e131b6f0bb3692baeac
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card report-line check "any line whose headline and fitted rows come from different roofs or options is named (the Options 3 and 4 case in the study)" — plan §4 A0097 row "all 7 not_evaluated `fitted_storeys_above_max`" with total "594.133" — the untagged total rows emit 594.133 from the pitched-led main (532.60) and §5 binds total_with_suite_sqm to the o5 summary A4, while §5 asserts "o5 has no mixed line from this card: the flat copy refuses where pitched leads", so o5 does carry a mixed line the table does not name — refuse or flag total_with_suite_sqm on every lot where addon_storeys_fit refuses, and name that line in §5 with a lock.
+
+BUG severity=HIGH — CONDITIONS-FD1-6 C7 as transcribed in the plan "C7: tagged flat." and "C7's letter says "read gfa_flat_m2"" — plan §3.1 "addon_main_gfa_m2 (= gfa_max_m2 at the injected footprint = the main GFA with the suite)" — the flat-tagged Option 5 copy reads a best-of-roofs figure against the condition's letter, and the plan is marked ready while Q1 is "not yet answered" — obtain Q1's yes before plan-lock or write the copy to gfa_flat_m2.
+
+DEFER severity=MED — agents-s5-1to3 (task-366 note) "holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:` ... one `<finding id> CONFIRMED|REJECTED <file:line> [reason]` line per BUG or DEFER finding" — plan §8 "the code-review lens on the diff, in two parts (§10); one separate grounder (GROUNDER.md); TRIAGE.md" — the output review names neither the compliance runs for the nine lists §13 resolves (eng-all, bylaw-133, agents-s5-1to3, agents-s7-s11, step-132, surface-136, plan-protocol, inc-5, ms-5) nor the grounder's per-finding line form — add both to §8.
+
+DEFER severity=MED — agents-s5-1to3 (task-483 note) "into chunks at FILE boundaries, the tool and never by hand" — plan §10 "Part 1: engine and tests, about 80,000. Part 2: re-pins, generated files and records, about 65,000." — the part boundary is a hand cut by content category and the plan never takes the diff from `--review-diff <task-N>` — at commit D run lens-input and check-lane-close --review-diff and take the tool's stamped chunks as the review parts.
+
+DEFER severity=MED — card scope item 7 "Each new stored row: its switchboard reading row with confidence" — plan §3.1 "No new reading row. The copies carry the medium `reading:fitted_house_storey_rule`" — one shared reading id for all seven copies contradicts the plan's own F2 "reading are equal" to each base row, so the per-row reading with confidence is unstated for six of them — state each copy's reading (its base row's, medium confidence) and the switch rows it carries, or get a ruling.
+
+DEFER severity=MED — agents-s5-1to3 5.2 "Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction" — plan §0 "what I did run: git reads, grep, `node scripts/analysis/rule-lists.mjs resolve` (read-only), and in-memory `node -e` runs" — no Ground-truth pass on Spec 78 :1226 and :1230 is scheduled before the compliance run or before §3.2's Spec 78 edit — run and record a §5.2 pass on Spec 78's load-bearing lines first.
+
+DEFER severity=LOW — card report-line check "a table naming, for each new row, exactly which report option and line will read it" — plan §5 "(R2) For every option section with a `scenario`, a bound family row or copy must carry the section's design option" — R2 turns the named table and review check into a committed guard over report-page.json that no pasted clause names, with Q5 still unanswered — hold R2 until Q5 is ruled or keep it as the table and the review-stage check.
+
+DEFER severity=LOW — agents-s5-1to3 (task-366 note) "The lane that wrote the work leaves the task RUNNING with "grounder owed"." — plan §8 "Closing commit: records only, the card at BUILT." — the lane's closing commit sets BUILT although the pasted note leaves the task RUNNING with grounder owed, and the plan also has the orchestrator set BUILT at fold — leave the closing commit RUNNING and let the orchestrator set BUILT at fold.
+
+MET — card scope item 3 — plan §6 "0 calls during chooseSplit held any new row id, over all 75 (lot, type) passes" — the fitted rows are read only in the one evaluate at the choice, chooseSplit untouched.
+MET — card scope item 5 — plan §3.1 "const fields = [...toList(o.emit).map((k) => o[k]), ...atChoice]; // was the six hard-coded fields (:230)" — the split output list comes from building-types.json.
+MET — card scope item 6 — plan §6 "W1. evaluated ≤ 400 per (lot, type); Σ per lot ≤ 1,100" and "No wall clock" — the guard is declared counts only, proven red both ways.
+MET — card scope item 2 — plan §7 "Red on the parent: no such outputs" with commit C's red attempt — the family lock is written first and shown red.
+MET — card scope item 1 — plan §3.1 "No id, word or number lives in code." — the family and substitution table are data in layer3-catalogue.json with no new engine path.
+MET — RR-0707 "we still need the report to be calculated within 40 seconds" — plan §6 "about +0.2 ms per type and about +0.6 ms per lot, against a 38,770 ms story" — the cost is measured and bounded by counts.
+MET — RR-0708 "ensure to use the study as well with the plan" — plan §0 "Corrections to the study (STUDY.md)" — study sections A to E are used and their stale cites corrected.
+MET — RR-0663 "Option 2 size sheet reads the fitted house rows" — plan §5 "task-491 will bind them on o2, all with scenario detached_house/flat_or_shallow_roof" — o2 keeps the flat family, so the size sheet is not crossed with another roof.
+
+REJECT — card scope item 4 "the house plus suite row" — the plan adds two total rows (addon_total_gfa_a_m2, addon_total_gfa_b_m2) not one — the split reads main and suite per arm, so one row per arm is the minimum needed for the single emitted total_with_suite_sqm; not a scope breach.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 2
+Rules met: none
+
+---
+⏱  103138ms (103.1s)
+📊 Tokens — total: 50426, input: 26932, output: 23494, reasoning: 21847

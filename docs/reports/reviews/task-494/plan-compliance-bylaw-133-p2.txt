@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.451Z file_sha256=cb069b3fc33da982b16ad62dd86ca9e8c239b9d1ebed1aeac942ff5eda8b41a2 prompt_sha256=ba9c6df80fe93d6731dd5918025e7ddcd60d2737377dfe9bbd3b0d96694e9ae6
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — plan §2 "Split outputs are not catalogue rows. They are not in report-v2.decl.json (grep: none); task-78 is the card that binds them." — the card stores eight new garden-suite outputs per type (total_with_suite_sqm, main_storeys_fit_with_suite, and the rest) with no registry entry and no rendered line, so output is not equal to registry for any of them — declare the split outputs in the report registry in this card, or record a dated note naming task-78 as the registry home and the interim status, so output and registry cannot land apart.
+
+DEFER severity=MED — scope item 7 "Each new stored row: its switchboard reading row with confidence, its McProof answer key lines on the golden lots, and its label." — plan §3.1 "**No new reading row.** The copies carry the medium `reading:fitted_house_storey_rule`" — a rear-yard, footprint, depth or main-wall figure will therefore show the confidence and evidence pointer of a storey-rule reading — add one reading row for the fitted-house geometry family with its own confidence and evidence pointer, or a dated note ruling that the storey reading covers the family.
+
+DEFER severity=MED — scope item 7 "its label" — plan §3.1 "a `label` on each new split output entry (below). The page reads the split outputs, not the copies." — the seven stored copies and the two stored totals get no label although §2 records them as stored rows on the garden-suite types ("a catalogue copy on the garden-suite types is ALSO stored") — declare a label on each stored copy and total, or record them as excluded from the report registry.
+
+DEFER severity=MED — RR-0708 "Reality check will be key but also a double check on which report line is reading it. As per the error." — plan §5 "(R1) No report-page.json part binds a catalogue copy id of any `fitted_family.copies[].ids`" against "seed-report-v2.mjs makes every effective-ON catalogue row a declared field, scenario `type/design_option`" — the copies land in the same scenario the o5 page reads, so a scenario-keyed part shows full-depth values and the id-based lock cannot see it — extend R1 to refuse any garden-suite part whose scenario covers a copy, or keep the copies out of the declaration.
+
+DEFER severity=MED — m.467 "When one roof form or arm is not evaluated, the headline is the evaluated one as 'at least X', flagged headline_lower_bound." — plan §4 A0097 "532.60, pitched leads (`headline:gfa_pitched_a_m2`; flat at the choice 501.74)" and "all 7 not_evaluated `fitted_storeys_above_max`" — 25 of 66 cases ship a headline whose fitted house is not evaluated and no "at least X" or headline_lower_bound handling is declared for o5 — state o5's headline rule for the refused cases in §5 and in the Spec 78 note.
+
+DEFER severity=MED — m.381 "Before a ruling is recommended, the register is searched for conflicting rows." — plan §16 "The plan is written on the recommended answer to each." — six recommendations go to the operator with no named register search (Q1 cites the Conditions and the card scope, Q2 to Q6 cite none) — name the register rows searched for each of Q1 to Q6.
+
+DEFER severity=LOW — m.328 "Every by-law rule and decision passes the five words, adds no scope, and shows its handbook ruling." — plan Q5 "The report-line lock R2 forbids o3 and o4 (and o1) from binding a fitted row of another roof" — R2 converts the operator's named check, a table naming the lines, into a binding prohibition on later page cards — record R2 as report-only naming until the operator answers Q5.
+
+REJECT — scope item 1 "no new engine path" — the at_choice emission is accused of adding an engine path — the read is the existing one call at the chosen candidate ("The one read at the chosen candidate is split.js:250") and the only engine edits are the declared emit list and that read.
+
+MET — scope item 2 — plan "Commit C: red attempt." with F1 "**Red on the parent:** undefined" — the family lock is written and made red before the build.
+MET — scope item 6 — plan §6 "W1. evaluated ≤ 400 per (lot, type)" and "No wall clock" — the work-count guard is count-based and bounded.
+MET — RR-0707 — plan §6 "38,770 ms" and "Declared runs: 5" — one shared family with measured counts answers the 40 second question.
+MET — RR-0708 — plan §4 table comparing A0175, A0561, A0170, A0097, A0388 "next to the existing Option 2 figures" — the reality check is carried at plan and review stages.
+MET — RR-0708 — plan §5 "o3 and o4 ... Their headline is `gfa_max_m2`" — the report-line check is carried and the mixed-roof lines are named.
+MET — RR-0663 — plan §5 "task-491 will bind them on o2, all with scenario detached_house/flat_or_shallow_roof" — the Option 2 size sheet reads the fitted rows, same roof.
+MET — m.495 "increment-1 results stay unchanged" — plan S3 "(C12 guard: the six existing outputs are byte-identical with `at_choice` emptied in a seeds copy)".
+MET — m.384 "Phase 3 is tables, not code" — plan §3.1 "No id, word or number lives in code. split.js reads the declared lists".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 36   Unmet: 1
+Rules met: m.1, m.61, m.371, m.384, m.475, m.495
+
+---
+⏱  152402ms (152.4s)
+📊 Tokens — total: 74884, input: 41870, output: 33014, reasoning: 31668

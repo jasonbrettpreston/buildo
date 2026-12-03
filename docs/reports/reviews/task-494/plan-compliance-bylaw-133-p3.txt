@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T15:16:44.441Z file_sha256=eef083a8944a57b82d84558f6b3a400a7127116441a6eb15873dbf58dcabcb82 prompt_sha256=9f30765d7ae2e452c241fd6bb2a90b899b030e9e8a2ea6a17c0511f7eb0b3a62
+🔍 Lens review of docs/reports/reviews/task-494/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scope item 7 "Each new stored row: its switchboard reading row with confidence, its McProof answer key lines on the golden lots, and its label." — plan §3.1 "- **No new reading row.** The copies carry the medium `reading:fitted_house_storey_rule`" — the two new total rows (rules ["LC-16","M-403","M-415","L3-2","item 11 (b)","C12"]) carry no reading row of their own and no confidence, and no reading row exists for the o5 headline total — add one `reading:` switch row with its confidence for addon_total_gfa_a_m2 and addon_total_gfa_b_m2, name it on their `formula:` switches, and state it in §3.1.
+
+BUG severity=HIGH — lc.41 "The P5.10 table is generated from docs/reference/maxbld-field-lineage.json; every clause, unit, column and logic variable resolves." / "Enforced by: INV-24: generate-maxbld-lineage.mjs --check" — plan §9 "The field inventory and the lineage registry (report-fields.mjs reads report-fields.decl.json; untouched by 9d25bbe05 too)" — 9 new catalogue rows become declared report fields with clauses "10.20.40.40(1)","150.7.60.50(2)","150.7.60.50(4)" and new logic variables (addon_storeys_fit through addon_total_gfa_b_m2) yet the named check is neither run nor regenerated — run `generate-maxbld-lineage.mjs --check` at commit D and add docs/reference/maxbld-field-lineage.json to §9 if it moves, or quote the green check output.
+
+DEFER severity=MED — m.516 "every Layer 2 night and every Layer 3 write night sizes storage twice on the final tree before the go: the exact G-STOR plus a measured test write" — plan §15 "rehearsal on the local test stack (MCINC-7), then his typed GO" with "Expected: +51 rows per lot" — the Layer 3 write night this card creates is handed off with rehearsal and GO only, ST-3's second sizing is not named — name gstor-final.zsh plus a measured test write on the final tree before the GO in §15 and in the prereg's value-change note.
+
+DEFER severity=MED — lc.66 "A row with no applicable trust checks has row_trust_level = not_applicable." and lc.38 "Trust tier per field; row trust computed, never asserted." — plan §3.1 declares clauses, units and rules for each new row but never names row_trust_level — the 11 new stored rows' row_trust_level is unstated, and lc.66's enforcement is "none yet (OWED)" so no gate catches it — state row_trust_level per new row and lock it.
+
+DEFER severity=MED — task scope "any line whose headline and fitted rows come from different roofs or options is named (the Options 3 and 4 case in the study)" — plan §5 "(R1) No report-page.json part binds a catalogue copy id of any `fitted_family.copies[].ids`." and "(R2) ... o3 and o4 (untagged best-of scenarios) may not bind a tagged family row." — R1 and R2 convert the card's naming table into CI prohibitions on future page cards, and the plan rests them on unanswered Q5 — keep §5 as the naming table the card asks for and land R1/R2 only under the operator's yes (or cite the ruling that names the lock).
+
+DEFER severity=MED — pasted decision "RR-0663 Option 2 size sheet reads the fitted house rows" ("Absolutely - approved Recommendation: the fitted house") — plan §5 "task-491 will bind them on o2, all with scenario detached_house/flat_or_shallow_roof" — a ruling pasted as naming this task has its binding moved to task-491 with no ruling named for the move — name the ruling that reassigns the o2 binding or carry it in this card.
+
+DEFER severity=LOW — "Size: the plan measures it; about 80,000 characters of diff per review part, two parts at most, no phases; the plan says where to cut if it is over." — plan §10 "If the measured range at commit D is over 160,000: STOP before review ... Never cut inside a file and never split into phases." — the plan answers an over-size measurement with STOP plus an operator ruling, not with where to cut, so nothing bounds the diff if it exceeds the two-part room — name the file(s) and the cut for an over-size measurement even if the recommended action is a STOP.
+
+MET — scope item 1 — plan §3.1 — `fitted_family` in scripts/seeds/bylaw/layer3-catalogue.json declares base, the seven row ids and a per-copy substitution table, with the only engine edit being item 5.
+MET — scope item 2 — plan §7 "F1: `fitted_family` is declared with 7 rows and at least 1 copy. **Red on the parent**" with commit C staging the tests first; the lock is written and red before the build.
+MET — scope item 3 — plan §3.1 "the split's injected chosen depth and allocation footprint (split.js:42-45)" and §6 "0 calls during chooseSplit held any new row id, over all 75 (lot, type) passes".
+MET — scope item 4 — plan §3.1 `total_with_suite_sqm` "(m2) ← `path_row: \"total_row\"`. This is the name report-page.json:2040 already gives MF-107's output."
+MET — scope item 5 — plan §3.1 "const fields = [...toList(o.emit).map((k) => o[k]), ...atChoice]; // was the six hard-coded fields (:230)".
+MET — scope item 6 — plan §6 "W1. evaluated ≤ 400 per (lot, type); Σ per lot ≤ 1,100; runRowsIn calls in chooseSplit Σ per lot ≤ 5,000" with "No wall clock".
+MET — m.520 — plan §3.1 "rows": ["storeys_fit","footprint_fit_m2","depth_fit_m","height_fit_m","rear_yard_fit_m","wall_storeys_fit","main_wall_height_fit_m"], exactly the seven named.
+MET — RR-0707 "the report to be calculated within 40 seconds" — plan §6 "7,000 + 8 × 3,450 = 34,600 ms, then +1,250 = 35,850, then +420 + 2,500 = 38,770 ms" against measured 313 evaluated and 1,439 calls maxima.
+
+REJECT — scope item 3 "read once at the chosen candidate (never inside the per-candidate search)" — accused of reading the new rows per candidate — plan §3.1 "chooseSplit is untouched: it still calls `evaluate(..., [])` (split.js:175)" and §6 "0 calls during chooseSplit held any new row id", so the reading happens only at the one call at the choice.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 7
+Rules met: m.514, m.515, m.520, lc.6, lc.19, lc.21, lc.31, lc.39, lc.50, lc.53, lc.67
+
+---
+⏱  103001ms (103.0s)
+📊 Tokens — total: 56531, input: 32898, output: 23633, reasoning: 21941
