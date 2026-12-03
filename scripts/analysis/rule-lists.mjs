@@ -29,7 +29,7 @@ export const DEFAULT_TABLE = path.join(HERE, 'rule-lists.json');
 const BOUND = 120000; // scripts/deepseek-review.js MAX_PROMPT_CHARS
 const RESERVE = 800; // stamp, header and separator of one lens input file
 // task-483 item 5c (fold F9; Spec 08 note 2026-12-02): what to do with one file over the room, the tail of both refusals below; a file is never cut inside
-const OVER_ROOM = "report it to the orchestrator: a generated file may get an exempt row by the operator's ruling; a hand-written file is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (never cut inside a file; Spec 08 note 2026-12-02)";
+const OVER_ROOM = "report it to the orchestrator: a generated file may get an exempt row by the operator's ruling; a hand-written file is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number, passed as the pair --max-chars N --ruling RR-NNNN to the review tool and plan-prep review (ceiling 200000, RR-0716; never cut inside a file; Spec 08 note 2026-12-02)";
 /** The text a lens sees when no --context is given (the review tool's own placeholder). */
 const NO_CONTEXT = '(no pasted context provided)';
 const MARKER = '\n=== MATERIAL UNDER REVIEW (everything below this line) ===\n';
@@ -53,6 +53,46 @@ export const diffPaths = (text) => (splitDiff(text) ?? []).map((s) => s.path);
 export const readTable = (file = DEFAULT_TABLE) => JSON.parse(fs.readFileSync(file, 'utf8'));
 /** The environment of a git call that must read the repository its cwd names: every GIT_* variable removed (a commit hook exports GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE, which would make a call in another directory answer from the calling repository; precedent: scripts/analysis/mcbylaws-loop/loop-gate.mjs, src/tests/backlog/helpers.ts). */
 export const gitFreeEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+/**
+ * task-493 F3 (RR-0712 item 2): the dirty paths of a `git status --porcelain` text, the one filter of plan-prep and the launcher (exported for task-498's fold command). A line is dropped only when its
+ * path is under backlog/, is a node_modules link, is under evDir (the task's own evidence folder, plan-prep), or is an UNTRACKED entry (??) under docs/reports/reviews/task-N/ of a card other than
+ * `own` (another card's review files left by its own run). A modified, staged, renamed or deleted entry in any review folder still counts, so no guard is eased.
+ */
+export function dirtyOutside(porcelainText, { evDir = null, own = null } = {}) {
+  return String(porcelainText).split('\n').filter(Boolean).map((l) => ({ st: l.slice(0, 2), p: l.slice(3).replace(/^.* -> /, '').replace(/^"(.*)"$/, '$1') }))
+    .filter(({ st, p }) => !p.startsWith('backlog/') && !/(^|\/)node_modules\/?$/.test(p) && !(evDir && p.startsWith(`${evDir}/`))
+      && !(st === '??' && /^docs\/reports\/reviews\/task-\d+\//.test(p) && !(own && p.startsWith(`${own}/`))))
+    .map(({ p }) => p);
+}
+/** task-493 F4 (RR-0712 item 3): the refusal of a card whose type is not build or fix while its Files line names a src/, scripts/, mobile/ or migrations/ path (null when fine). */
+export function codeTypeError(taskId, type, body) {
+  const t = String(type ?? '').toLowerCase();
+  if (t === 'build' || t === 'fix') return null;
+  const code = (filesEntries(`Files: ${filesText(body)}`) ?? []).filter((e) => /^(src|scripts|mobile|migrations)\//.test(e));
+  if (code.length === 0) return null;
+  return `${taskId} is type ${t || '(none)'}: a card that names code files must be type build or fix: backlog task edit ${taskId} --type build (code path ${code[0]}; a card with another type gets no plan review, no launch gate and no output lens set)`;
+}
+/**
+ * task-493 D5 (F6; RR-0710, RR-0712 item 6, RR-0716): the review size bound, the one copy of the rule (scripts/deepseek-review.js enforces it on every call; plan-prep review passes it to its spawns).
+ * A bound above the default 120000 needs both the value (--max-chars N, or DEEPSEEK_REVIEW_MAX_CHARS) and a ruling id (--ruling RR-NNNN, or DEEPSEEK_REVIEW_RULING); the value is a positive integer
+ * not above 200000. The id is recorded, not verified (rulings sit in MORNING-DECISIONS.md outside the repo; decisionExists reads backlog/decisions only). Returns {max, ruling, raised, line, error}.
+ */
+export const BOUND_CEILING = 200000;
+export function sizeBound({ flagMax, flagRuling, env = {} } = {}) {
+  const pick = (f, e) => (f !== undefined && f !== true && f !== '' ? String(f) : e !== undefined && e !== '' ? String(e) : undefined);
+  const rawMax = pick(flagMax, env.DEEPSEEK_REVIEW_MAX_CHARS);
+  const ruling = pick(flagRuling, env.DEEPSEEK_REVIEW_RULING);
+  const err = (m) => ({ max: BOUND, ruling: null, raised: false, line: `Size bound: ${BOUND} (default)`, error: m });
+  if (flagMax === true || flagRuling === true) return err('--max-chars and --ruling each take a value: --max-chars N --ruling RR-NNNN');
+  if (ruling !== undefined && !/^RR-\d{4}$/.test(ruling)) return err(`the ruling id ${ruling} is not of the form RR-NNNN (pass --max-chars N --ruling RR-NNNN)`);
+  if (rawMax === undefined) return { max: BOUND, ruling: ruling ?? null, raised: false, line: `Size bound: ${BOUND} (default)`, error: null };
+  if (!/^\d+$/.test(rawMax) || Number(rawMax) <= 0) return err(`the size bound ${rawMax} is not a positive integer (pass --max-chars N --ruling RR-NNNN)`);
+  const max = Number(rawMax);
+  if (max > BOUND_CEILING) return err(`the size bound ${max} is over the ${BOUND_CEILING} ceiling (RR-0716)`);
+  if (max > BOUND && ruling === undefined) return err(`a size bound above ${BOUND} (here ${max}) needs --max-chars N --ruling RR-NNNN, so the raise is on record (RR-0710); DEEPSEEK_REVIEW_MAX_CHARS set without DEEPSEEK_REVIEW_RULING is refused`);
+  const raised = max > BOUND;
+  return { max, ruling: ruling ?? null, raised, line: raised ? `Size bound: ${max} (${ruling})` : `Size bound: ${max} (default)`, error: null };
+}
 export function trackedFiles(root) {
   const r = spawnSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, env: gitFreeEnv() });
   if (r.status !== 0) throw new Error(`git ls-files failed in ${root}: ${String(r.stderr).trim().split('\n')[0]}`);
@@ -604,12 +644,16 @@ export async function planPrep(a) {
   const phase = a._?.[0];
   const taskId = str('task', '').toLowerCase();
   const lane = str('lane', '');
-  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run]\n'); return 2; }
+  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
   const dry = a['dry-run'] === true;
+  // task-493 D5 (F6): the size bound of the review calls, checked before anything is read; a raise is passed to every spawn as the pair and recorded in FINDINGS-PLAN.md
+  const bound = sizeBound({ flagMax: a['max-chars'], flagRuling: a.ruling, env: process.env });
+  if (bound.error) { process.stderr.write(`plan-prep: refused: ${bound.error}\n`); return 2; }
   const board = path.resolve(home(str('board', '~/Buildo-wt-board')));
   const ev = `docs/reports/reviews/${taskId}`;
   const evAbs = path.join(board, ev);
   const env = gitFreeEnv();
+  if (bound.raised) Object.assign(env, { DEEPSEEK_REVIEW_MAX_CHARS: String(bound.max), DEEPSEEK_REVIEW_RULING: bound.ruling });
   const git = (...g) => spawnSync('git', ['-c', 'core.quotepath=false', ...g], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env });
   const bin = path.resolve(home(str('backlog-bin', process.env.BACKLOG_BIN || [path.join(board, 'node_modules/.bin/backlog'), path.join(REPO, 'node_modules/.bin/backlog')].find((c) => fs.existsSync(c)) || path.join(REPO, 'node_modules/.bin/backlog'))));
   const say = (cwd, argv, e) => console.log(`$ ${cmdLine(cwd, argv, e)}`);
@@ -622,12 +666,12 @@ export async function planPrep(a) {
     const type = String(t.fm.type ?? '').toLowerCase();
     const planField = /<!-- SECTION:PLAN:BEGIN -->\n?([\s\S]*?)\n?<!-- SECTION:PLAN:END -->/.exec(t.body)?.[1] ?? '';
     // the files of the board outside backlog/ and the evidence folder that are dirty or staged (the node_modules links of a worktree are untracked and ignored: backlog-lane.mjs:84)
-    const dirtyOutside = () => {
+    const dirtyNow = () => {
       const st = git('status', '--porcelain', '--untracked-files=all');
       if (st.status !== 0) refuse(`git status failed on ${board}: ${first(st.stderr, 1)}`);
-      return st.stdout.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^.* -> /, '').replace(/^"(.*)"$/, '$1')).filter((p) => !p.startsWith('backlog/') && !p.startsWith(`${ev}/`) && !/(^|\/)node_modules\/?$/.test(p));
+      return dirtyOutside(st.stdout, { evDir: ev }); // task-493 F3: the one filter (another card's untracked review files are not dirt)
     };
-    const notDirty = () => { const d = dirtyOutside(); if (d.length) refuse(`board checkout ${board} is dirty outside backlog/ and ${ev}/: ${d.slice(0, 5).join(', ')}${d.length > 5 ? ', ...' : ''}`); };
+    const notDirty = () => { const d = dirtyNow(); if (d.length) refuse(`board checkout ${board} is dirty outside backlog/ and ${ev}/: ${d.slice(0, 5).join(', ')}${d.length > 5 ? ', ...' : ''}`); };
     // test-only seam: the launch dry run takes the fixture's own paths (--main, --panel-tools, ...) and NOTHING else. Only these flags, each with a plain value, are accepted: identity (--task, --lane, --board), --dry-run and every flag that launches or takes are refused, and the gate argv puts the identity and --dry-run last
     const LAUNCH_ARG_FLAGS = ['--main', '--panel-tools', '--backlog-bin', '--worktree', '--lane-dir', '--date'];
     const launchArgs = () => {
@@ -639,6 +683,17 @@ export async function planPrep(a) {
       return out;
     };
 
+    // the outcome facts of the plan mode at the board HEAD (post and --new-round)
+    const planFacts = (taskText) => {
+      const headTasks = git('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);
+      const showHead = (p) => { const x = git('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; };
+      return {
+        taskText: () => taskText,
+        taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
+        decisionExists: (ref) => git('ls-tree', '--name-only', 'HEAD', 'backlog/decisions/').stdout.split('\n').some((x) => path.posix.basename(x).toLowerCase().startsWith(`${ref.toLowerCase()} -`) || path.posix.basename(x).includes(ref)),
+      };
+    };
+
     if (phase === 'review') return await reviewPhase();
     if (phase === 'post') return await postPhase();
     return commitPhase();
@@ -647,7 +702,7 @@ export async function planPrep(a) {
     async function reviewPhase() {
       const status = String(t.fm.status).toUpperCase();
       if (status !== 'LATER' && status !== 'WAITS') refuse(`task ${taskId} is not LATER or WAITS (status ${status}); only a waiting task is prepared`);
-      if (type !== 'build' && type !== 'fix') refuse(`task ${taskId} is type ${type || '(none)'}: only build and fix tasks have a plan review`);
+      if (type !== 'build' && type !== 'fix') refuse(codeTypeError(taskId, type, t.body) ?? `task ${taskId} is type ${type || '(none)'}: only build and fix tasks have a plan review (a card that names code files must be type build or fix: backlog task edit ${taskId} --type build)`); // task-493 F4
       const table = readTable(DEFAULT_TABLE);
       const letter = milestoneLetter(board, t.fm.milestone);
       let r;
@@ -658,7 +713,10 @@ export async function planPrep(a) {
       if (!planField.trim()) refuse(`${taskId}: the Implementation Plan field is empty (backlog task edit ${taskId} --plan ...): there is nothing to review`);
       notDirty();
       const old = fs.existsSync(evAbs) ? fs.readdirSync(evAbs).filter((f) => /^plan-.*\.txt$/.test(f)) : [];
-      if (old.length) refuse(`${ev}/ already holds ${old.slice(0, 3).join(', ')}${old.length > 3 ? ', ...' : ''}: one review round per prep run (a second round re-makes every input and output, 08_agents.md:352)`);
+      if (a['new-round'] === true) {
+        if (!old.length) refuse(`--new-round: ${ev}/ holds no earlier plan-*.txt, so there is no earlier round to re-make (run the review without --new-round)`);
+        await newRound();
+      } else if (old.length) refuse(`${ev}/ already holds ${old.slice(0, 3).join(', ')}${old.length > 3 ? ', ...' : ''}: one review round per prep run (a second round re-makes every input and output, 08_agents.md:352); a changed plan is reviewed again with node scripts/analysis/rule-lists.mjs plan-prep review --task ${taskId} --lane ${lane} --new-round`);
 
       const rt = createRequire(import.meta.url)(path.join(REPO, 'scripts/lib/review-template.js'));
       const ctxRel = `${ev}/context-r${rt.contextRound(evAbs)}.md`;
@@ -682,7 +740,7 @@ export async function planPrep(a) {
       say(board, briefArgv);
       const b = sh(briefArgv);
       if (b.status !== 0 || !fs.existsSync(path.join(board, ctxRel))) throw new Stop(1, `the brief did not write ${ctxRel}: ${first(b.stderr || b.stdout, 2)}`);
-      for (const l of lists) { say(board, inputArgv(l)); const x = sh(inputArgv(l)); if (x.status !== 0) fail(`lens-input failed for list ${l.id}: ${first(x.stderr || x.stdout, 3)}`); }
+      for (const l of lists) { say(board, inputArgv(l)); const x = sh(inputArgv(l)); if (x.status !== 0) fail(`lens-input failed for list ${l.id}: ${first(x.stderr || x.stdout, 3)}${/bound/.test(x.stderr || x.stdout) ? ' (a prompt over the bound is reviewed with plan-prep review --max-chars <n> --ruling RR-NNNN, RR-0710)' : ''}`); }
       const jobs = [];
       for (const l of lists) for (const f of fs.readdirSync(evAbs).filter((n) => new RegExp(`^in-plan-${seatOf(l)}-${reEsc(l.id)}(-p\\d+)?\\.txt$`).test(n)).sort()) jobs.push({ out: f.replace(/^in-/, ''), tpl: `lens-${seatOf(l)}.md`, file: `${ev}/${f}` });
       const nCompliance = jobs.filter((j) => j.tpl === 'lens-compliance.md').length;
@@ -691,15 +749,40 @@ export async function planPrep(a) {
       const started = jobs.map((j) => { const argv = reviewArgv(j.file, j.tpl); say(board, argv, denv); return runAsync(argv, denv).then((x) => ({ j, x })); });
       const done = await Promise.all(started);
       const failed = done.filter(({ x }) => x.status !== 0);
-      if (failed.length) fail(`${failed.length} review call(s) failed: ${failed.map(({ j, x }) => `${j.file} (${x.signal ?? `exit ${x.status}`}: ${first(x.stderr || x.stdout, 2).replace(/\n/g, ' | ')})`).join('; ')}; nothing is kept, run the phase again`);
+      if (failed.length) fail(`${failed.length} review call(s) failed: ${failed.map(({ j, x }) => `${j.file} (${x.signal ?? `exit ${x.status}`}: ${first(x.stderr || x.stdout, 2).replace(/\n/g, ' | ')})`).join('; ')}; nothing is kept, run the phase again${failed.some(({ x }) => /over the \d+ bound/.test(x.stderr || x.stdout)) ? ' (a prompt over the bound is reviewed with plan-prep review --max-chars <n> --ruling RR-NNNN, RR-0710)' : ''}`);
       for (const { j, x } of done) fs.writeFileSync(path.join(evAbs, j.out), x.stdout);
       // each output holds the REVIEW header of the template asked for in its first 15 lines (a dotenv banner may come first) and a VERDICT line (check-lane-close.mjs:57-70)
       const bad = done.map(({ j }) => ({ j, text: fs.readFileSync(path.join(evAbs, j.out), 'utf8') })).filter(({ j, text }) => !new RegExp(`^REVIEW template=${reEsc(j.tpl)} `, 'm').test(text.split('\n').slice(0, 15).join('\n')) || !/^VERDICT:/m.test(text));
       if (bad.length) fail(`${bad.length} output(s) lack the REVIEW header of their template in the first 15 lines or the VERDICT line: ${bad.map(({ j }) => `${ev}/${j.out}`).join(', ')}`);
       const report = findingsReport(evAbs);
-      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${report.join('\n')}\n`);
-      console.log(`plan-prep review: ${done.length} outputs (${nCompliance} compliance, ${nEngineering} engineering, ${lenses.length} plan lens), ${report.filter((l) => l.includes('\t')).length} findings, ${ev}/FINDINGS-PLAN.md`);
+      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${bound.raised ? bound.line : `Size bound: ${bound.max} (default)`}\n${report.join('\n')}\n`); // task-493 D5: the bound of the run, line 1
+      console.log(`plan-prep review: ${done.length} outputs (${nCompliance} compliance, ${nEngineering} engineering, ${lenses.length} plan lens), ${report.filter((l) => l.includes('\t')).length} findings, bound ${bound.max}, ${ev}/FINDINGS-PLAN.md`);
       return 0;
+    }
+    // task-493 D3 with F5 (RR-0672): a round is re-made only on a changed plan whose earlier round is committed, grounded, posted and closed; its files stay in history, its grounder and triage files are kept as -r<N> copies
+    async function newRound() {
+      const clc = await import('../hooks/check-lane-close.mjs');
+      const all = fs.readdirSync(evAbs).filter((f) => /^(in-)?plan-.*\.txt$/.test(f)).sort();
+      for (const f of all) { const rel = `${ev}/${f}`; if (git('cat-file', '-e', `HEAD:${rel}`).status !== 0 || git('diff', '--quiet', 'HEAD', '--', rel).status !== 0) refuse(`--new-round: ${rel} is not committed unmodified at HEAD: commit the earlier round first (plan-prep commit), so it stays in history`); }
+      const showHead = (rel) => { const x = git('show', `HEAD:${rel}`); return x.status === 0 ? x.stdout : null; };
+      const g = showHead(`${ev}/GROUNDER-PLAN.md`);
+      const pl = g === null ? null : [...g.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+      if (!pl) refuse(`--new-round: HEAD holds no ${ev}/GROUNDER-PLAN.md with a last Plan line: the earlier round was not grounded, so it is finished, not re-made`);
+      const taskText = fs.readFileSync(t.file, 'utf8');
+      if (pl[2] === clc.planHash(taskText)) refuse(`--new-round: the plan is unchanged since the earlier round was grounded (its Plan line sha256:${pl[2]} is the hash of the task now): there is nothing to review again`);
+      const rounds = planField.split('\n').filter((l) => /^\s*Plan review round \d+:/.test(l));
+      if (!rounds.length) refuse(`--new-round: the plan field holds no "Plan review round N:" line: the earlier round was not posted (plan-prep post), so it is not closed`);
+      const N = Number(/Plan review round (\d+):/.exec(rounds[rounds.length - 1])[1]);
+      const triage = showHead(`${ev}/TRIAGE-PLAN.md`);
+      const files = all.filter((f) => f.startsWith('plan-')).map((name) => ({ name, text: showHead(`${ev}/${name}`) ?? '' }));
+      const oc = clc.outcomeErrors({ verdicts: clc.parseVerdicts(g), triageText: triage ?? '', lensKinds: new Map(findingsIn(files).map((f) => [f.id, clc.lensKindOf(f.line)])), mode: 'plan', seats: clc.seatLines(g, showHead), seatRoot: `${ev}/`, selfTask: taskId, facts: planFacts(taskText) });
+      if (oc.errors.length) refuse(`--new-round: the earlier round has an open outcome, so it may not be discarded: ${first(oc.errors[0], 1).slice(0, 240)}`);
+      const at = git('rev-parse', '--short', 'HEAD').stdout.trim();
+      if (dry) { console.log(`plan-prep review: would keep GROUNDER-PLAN.md as GROUNDER-PLAN-r${N}.md and remove ${all.length} files of the earlier round (in history at ${at})`); return; }
+      fs.writeFileSync(path.join(evAbs, `GROUNDER-PLAN-r${N}.md`), g);
+      if (triage !== null) fs.writeFileSync(path.join(evAbs, `TRIAGE-PLAN-r${N}.md`), triage);
+      for (const f of all) fs.rmSync(path.join(evAbs, f));
+      console.log(`plan-prep review: removed ${all.length} files of the earlier round (in history at ${at}); GROUNDER-PLAN.md${triage !== null ? ' and TRIAGE-PLAN.md' : ''} kept as -r${N} copies`);
     }
     function runAsync(argv, extra) {
       return new Promise((resolve) => {
@@ -730,15 +813,9 @@ export async function planPrep(a) {
       for (const [id, v] of verdicts) if ((v.word === 'CONFIRMED' || v.word === 'CONFLICT') && !new RegExp(`^\\s*(?:[-*]\\s+)?${reEsc(id)}\\s+\\S`, 'm').test(triage.replace(/[`*]/g, ''))) problems.push(`${id} is ${v.word} in GROUNDER-PLAN.md and has no line in TRIAGE-PLAN.md`);
       if (problems.length) refuse(problems.join('; '));
       const files = fs.readdirSync(evAbs).filter(isLensOutput).sort().map((name) => ({ name, text: fs.readFileSync(path.join(evAbs, name), 'utf8') }));
-      const headTasks = git('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);
-      const showHead = (p) => { const x = git('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; };
       const oc = clc.outcomeErrors({
         verdicts, triageText: triage, lensKinds: new Map(findingsIn(files).map((f) => [f.id, clc.lensKindOf(f.line)])), mode: 'plan', seats, seatRoot: `${ev}/`, selfTask: taskId,
-        facts: {
-          taskText: () => taskText,
-          taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
-          decisionExists: (ref) => git('ls-tree', '--name-only', 'HEAD', 'backlog/decisions/').stdout.split('\n').some((x) => path.posix.basename(x).toLowerCase().startsWith(`${ref.toLowerCase()} -`) || path.posix.basename(x).includes(ref)),
-        },
+        facts: planFacts(taskText),
         summary: { text: '', headText: '', grounderPath: `${ev}/GROUNDER-PLAN.md`, triagePath: `${ev}/TRIAGE-PLAN.md` }, // empty text: clean outcomes come back as the check's own "the block is:" message
       });
       const lacks = oc.errors.filter((e) => /^the task's Final Summary lacks/.test(e));

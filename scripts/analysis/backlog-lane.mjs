@@ -10,7 +10,7 @@
 //   5. write task.json from the task (or use --spec) and run panel-tools/brief.mjs;
 //   6. print `AGENT-MODEL: opus (...)` (task-436, RR-0385: the model of the Agent call) and then `BRIEF-FILE: <path> sha256=<hex>` as the last line. The Agent call stays the orchestrator's (Spec 08 rule 9, 08_agents.md:339).
 // COMPLY.2 (task-366): the task's `Files:` line is resolved through scripts/analysis/rule-lists.json (data decides, --rule-lists overrides the table path): the brief names every governing rule list (READ whole before planning) and the compliance lens runs once per list. A task with no Files line (a record-only task gets the every-task, increment and milestone lists only, since task-448) or a Files path no row matches is refused before any write, the path named.
-// Refusals (exit 3, one line): task not LATER or WAITS, worktree exists or its parent is missing, branch exists, board dirty outside backlog/,
+// Refusals (exit 3, one line): task not LATER or WAITS, a card that names code files whose type is not build or fix (task-493 F4), worktree exists or its parent is missing, branch exists, board dirty outside backlog/,
 // backlog binary or an input missing; all before any write except two checks after the take (the 4 minute wait ran out, or the task is not RUNNING for the lane after the commit), which also exit 3 and name the undo command. Usage errors exit 2. A failure after the take exits 1 and prints the command that undoes the take.
 // --dry-run prints every command (cd <dir> && <command>) and the task.json, writes nothing.
 // Test flags (documented, not config): --no-launchd runs scripts/board/board-commit.zsh inline instead of launchctl; --wait-ms <n> shortens the wait;
@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, descriptionOf, home, parseFM, readItems, REPO, sha256, today } from './backlog-lib.mjs';
 import { planGateErrors } from '../hooks/check-lane-close.mjs';
-import { complianceRefs, gitFreeEnv, DEFAULT_TABLE, filesText, lensSet, milestoneLetter, outputLists, readTable, resolveTask, seatOf, verifyResolved } from './rule-lists.mjs';
+import { codeTypeError, complianceRefs, dirtyOutside, gitFreeEnv, DEFAULT_TABLE, filesText, lensSet, milestoneLetter, outputLists, readTable, resolveTask, seatOf, verifyResolved } from './rule-lists.mjs';
 
 const a = args();
 const str = (k, d) => (a[k] && a[k] !== true ? String(a[k]) : d);
@@ -64,6 +64,8 @@ const t = readItems(board).find((x) => x.id === taskId);
 if (!t) refuse(`${taskId} not found under ${path.join(board, 'backlog/tasks')}`);
 const status = String(t.fm.status).toUpperCase();
 if (status !== 'LATER' && status !== 'WAITS') refuse(`task ${taskId} is not LATER or WAITS (status ${status}); only a waiting task is launched`);
+const typeErr = codeTypeError(taskId, t.fm.type, t.body); // task-493 F4 (RR-0712 item 3): a card that names code files is type build or fix, before any write (a dry run too)
+if (typeErr) refuse(typeErr);
 for (const p of [path.join(main, 'node_modules'), path.join(main, 'mobile/node_modules')]) if (!fs.existsSync(p)) refuse(`node_modules source ${p} not found (pass --main)`);
 for (const p of [path.join(pt, 'brief.mjs'), briefScript, ...(specGiven ? [specGiven] : []), ...(a['no-launchd'] === true ? [jobScript] : [])]) if (!fs.existsSync(p)) refuse(`${p} not found`);
 if (!path.isAbsolute(wt) || !fs.existsSync(path.dirname(wt))) refuse(`worktree parent ${path.dirname(wt)} does not exist`);
@@ -81,7 +83,7 @@ const missingLists = verifyResolved(ruleTable, resolved, letterOf, String(t.fm.t
 if (missingLists.length) refuse(`${taskId}: the resolved rule lists are incomplete: ${missingLists.join('; ')}`);
 const st = git('status', '--porcelain');
 if (st.status !== 0) refuse(`git status failed on ${board}: ${st.stderr.trim().split('\n')[0]}`);
-const dirty = st.stdout.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^.* -> /, '').replace(/^"(.*)"$/, '$1')).filter((p) => !p.startsWith('backlog/') && !/(^|\/)node_modules\/?$/.test(p)); // the node_modules links of a worktree are untracked (the .gitignore pattern has a trailing slash and a link is not a directory)
+const dirty = dirtyOutside(st.stdout, { own: `docs/reports/reviews/${taskId}` }); // the node_modules links of a worktree are untracked (the .gitignore pattern has a trailing slash and a link is not a directory); task-493 F3: another card's untracked review files are not dirt
 if (dirty.length) refuse(`board checkout ${board} is dirty outside backlog/: ${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ', ...' : ''}`);
 
 // ---- task-375 D5: THE LAUNCH GATE, the LAST refusal before the take. A build or fix task is launched only when its folded plan was checked: the plan evidence in docs/reports/reviews/<id>/ at the board HEAD

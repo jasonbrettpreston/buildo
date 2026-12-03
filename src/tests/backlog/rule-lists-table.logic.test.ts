@@ -493,3 +493,28 @@ describe('task-453: the lane-tools row and the review tools', () => {
     expect(l).toEqual(expect.arrayContaining(['agents-s5-1to3', 'agents-s7-s11', 'eng-all']));
   });
 });
+
+// task-493 F4: a non-code card naming code files is refused at launch, so the list cases of a check card on code paths are read in process (moved from backlog-lane.logic.test.ts).
+describe('task-493 RT1, RT2: the lists a code path resolves to for a check card, in process', () => {
+  type RL = { readTable: (f?: string) => { rows: { id: string; not?: string[] }[] }; resolveTask: (a: Record<string, unknown>) => { lists: { id: string }[]; error?: string }; lensSet: (a: { type: string; files: string }) => { out: string[] }; seatOf: (l: { id: string }) => string };
+  const FILES = 'Files: mobile/src/app/x.tsx, src/app/api/parcels/search/route.ts';
+  const load = () => import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as Promise<RL>;
+  it('RT2: a check card on a phone file and an API route resolves mobile-98, inc-F and the three engineering lists (engineering seat), never eng-all or storage-doc16; lensSet asks no code review', async () => {
+    const m = await load();
+    const r = m.resolveTask({ table: m.readTable(), root: ROOT, body: FILES, type: 'check', letter: 'F' });
+    expect(r.error).toBeUndefined();
+    const ids = r.lists.map((l) => l.id);
+    for (const l of ['mobile-98', 'inc-F', 'eng-front', 'eng-back', 'eng-shared']) expect(ids, l).toContain(l);
+    for (const l of ['eng-front', 'eng-back', 'eng-shared']) expect(m.seatOf(r.lists.find((x) => x.id === l)!), l).toBe('engineering');
+    expect(ids).not.toContain('eng-all');
+    expect(ids).not.toContain('storage-doc16');
+    expect(m.lensSet({ type: 'check', files: FILES }).out).not.toContain('code-review');
+  });
+  it('RT1: the table with ui-app matching src/app/api again (its not entry removed) brings eng-all back (a check card asks every list at either stage, so the brief would name out-engineering-eng-all); the real table does not (RT2)', async () => {
+    const m = await load();
+    const t = m.readTable();
+    for (const row of t.rows) if (row.id === 'ui-app') delete row.not;
+    const lists = m.resolveTask({ table: t, root: ROOT, body: FILES, type: 'check', letter: 'F' }).lists;
+    expect(lists.map((l) => l.id)).toContain('eng-all');
+  });
+});

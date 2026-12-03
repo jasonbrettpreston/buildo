@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T16:36:00Z'
+updated_date: '2026-12-03T16:52:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -712,4 +712,8 @@ regression#10 MED folded the code hook G1 ref
 A1 red attempt: tests R1, R2, R3, G1-G4 (check-lane-close.logic.test.ts) and BR1 (backlog-lane.logic.test.ts) staged alone with this task file; the pre-commit related run is expected to refuse.
 
 A1 (D1 with F1, D2 with F2): red on the parent: R1, G1, G2/G4, BR1 (red-A1.out); R3 and the R2 plan-mode case red against a draft D1 testing line equality alone (red-A1-R3-draft.out); green in this commit's related run.
+
+A2 red attempt: TY1, TY1d, FX1, TY2, DB1-DB3, NR4b-NR4h, MC1-MC4 (backlog-lane.logic.test.ts), RT1 and RT2 (rule-lists-table.logic.test.ts, moved from the launch per F4), DR1-DR4 (new deepseek-review-bound.logic.test.ts), staged alone with this task file.
+
+A2 (D3 with F5 parts (v) and the -r<N> copies, D5 with F6, D6 with F4, F3): red on the parent in red-A2.out (22 cases; RT1 was red there for a wrong outputLists assertion, removed: a check card asks every list, so the moved case pins resolveTask only); the fixture() default is type build, pending open item 9 (PILE 9). The size rule has one copy, sizeBound in rule-lists.mjs, which deepseek-review.js imports and enforces before any call; buildLensInputs keeps reading DEEPSEEK_REVIEW_MAX_CHARS unchanged.
 <!-- SECTION:NOTES:END -->
