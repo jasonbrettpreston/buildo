@@ -3,10 +3,11 @@ id: TASK-491
 title: >-
   McReport card 3b: Options 1 and 2 on the page, every value read from its
   stored field (the report half of task-486)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport491'
 created_date: '2026-12-02T19:04:00Z'
-updated_date: '2026-12-03T15:05:00Z'
+updated_date: '2026-12-03T15:20:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -19,6 +20,16 @@ references:
   - docs/reports/reviews/task-491/seat-integration-1.md
   - docs/reports/reviews/task-491/seat-reality-check-1.md
   - docs/reports/reviews/task-491/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 184210
@@ -533,3 +544,9 @@ regression#2 MED folded a 25-lot loop compar
 regression#4 MED folded are retired from vie
 regression#5 MED folded every pending part i
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 taken on the board at lane launch (lane mcreport491, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport491, branch wf2/mcreport491), RR-0240
+<!-- SECTION:NOTES:END -->
