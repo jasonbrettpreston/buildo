@@ -158,5 +158,6 @@ regression#11 CONFIRMED scripts/surfaces/_schema/report-v2.decl.json:329 "front_
 - regression#7 LOW: say the mock-wording claim holds for the seven new texts only and the below-walls row is the card's.
 - regression#8 LOW: word the both-units faces as a reading of RR-0705 and RR-0706, not a ruling that names the faces.
 - regression#11 NIT: one line saying the field label equals its id and is left.
+- Re-read at board commit a42e558a4: the diff of backlog/tasks from f5a7a2246 (plan v3 corrections F17 now stating 21,800 is the low end and the 80,000 stop can pass, F21 naming the task-491 F7 message rule, the Q4 wording now saying the clone faces are filled with illustrative text, the outcome block of 51 folded findings with mobile-90#1 at MED, and the five review references); they still answer my CONFIRMED findings and fix list, decide no operator question and add no scope.
 
-Plan: task-497 sha256:774b0c22c7a7
+Plan: task-497 sha256:fc2e7b625995
