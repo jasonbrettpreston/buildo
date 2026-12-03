@@ -46,3 +46,4 @@ Tidy points for the lane:
 - docs/reports/generated/rule-lists-by-kind.md is on the Files line but no fold edits it (section 8 says why).
 - The claim that there is no plan-stage grounder brief in the repo: I grepped backlog-brief.mjs and backlog-lane.mjs only; they hold the output-stage grounder text at :199 and nothing for the plan stage.
 - Sections 3 and 4 still hold the D11 and D12 text and the backlog-fold test headings; they are marked by F11 to F18 as not built, but a reader of section 4 alone will see them unmarked.
+Plan: task-493 sha256:90a29b9d3097
