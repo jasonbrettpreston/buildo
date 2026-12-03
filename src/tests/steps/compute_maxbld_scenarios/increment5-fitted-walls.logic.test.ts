@@ -166,6 +166,25 @@ describe('RR-0654 item 2: the parapet lock, both ways', () => {
     const moved = r.main_wall_height_fit_m.status !== 'computed' || Math.abs((r.main_wall_height_fit_m.value as number) - want.main_wall_height_fit_m) > 0.001;
     expect(moved).toBe(true);
   });
+  // out-code-review-p3#2 (task-486 round 1, LOW, fixed test-only): the DSL cannot bind S, so the expression writes S twice (the refuse
+  // condition and the returned value); the two copies must be the same text, else the refusal and the value could disagree.
+  it('the two copies of S in the main wall expression (the refuse condition and the value) are the same text', () => {
+    const sCopies = (expr: string): [string, string] => {
+      const head = 'regulated(main_wall_height_m) and ';
+      const cond = expr.slice(expr.indexOf(head) + head.length, expr.indexOf(' > l2(main_wall_height_m)')).trim();
+      const value = expr.slice(expr.lastIndexOf(';') + 1).trim().replace(/\)$/, '');
+      return [cond, value];
+    };
+    const real = catalogueRow('main_wall_height_fit_m').expression as string;
+    const [cond, value] = sCopies(real);
+    expect(cond).toMatch(/wall_storeys_fit/);
+    expect(cond).toBe(value);
+    // both ways: the condition copy without its closing floor assembly term is caught
+    const planted = real.replace(' + lv(s1_floor_assembly_m) > l2(main_wall_height_m)', ' > l2(main_wall_height_m)');
+    expect(planted).not.toBe(real);
+    const [c2, v2] = sCopies(planted);
+    expect(c2 === v2).toBe(false);
+  });
 });
 
 describe('validateCatalogue', () => {
@@ -178,5 +197,21 @@ describe('validateCatalogue', () => {
     audit!.row = 'no_such_row';
     const errs = C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6']) as string[];
     expect(errs.some((e) => e.includes('not a catalogue row'))).toBe(true);
+  });
+});
+
+// out-code-review-p5#1 (task-486 round 1, LOW, fixed test-only): the setback identity above reads upper_storey_depth_fit_m through
+// num()!, so a missing value would pass it vacuously (null < depth). Every golden row that reaches that identity (fitted depth
+// computed) must have the upper storey depth computed. Its own it, at the end of the file, so no line the round 1 grounder cites moves.
+describe('the setback identity never runs on a missing upper storey depth', () => {
+  it('upper_storey_depth_fit_m is computed on every golden row whose fitted depth is computed', () => {
+    let reached = 0;
+    for (const lot of [...LOTS.keys()].sort()) for (const type of TYPES) {
+      const r = rowsOf(lot, type);
+      if (num(r.depth_fit_m) === null) continue;
+      reached++;
+      expect([lot, type, num(r.upper_storey_depth_fit_m) === null]).toEqual([lot, type, false]);
+    }
+    expect(reached).toBe(LOTS.size * 3 - 3); // only A0166 is not evaluated, as in the identities test
   });
 });

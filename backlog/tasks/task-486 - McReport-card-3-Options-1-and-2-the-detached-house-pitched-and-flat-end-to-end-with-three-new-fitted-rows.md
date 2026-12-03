@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T19:05:00Z'
+updated_date: '2026-12-03T04:08:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -759,4 +759,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0666 · task-486 · Backlog; o
 Session 7 (2026-12-01): the station on 1b9a52436 failed one test of 30,217: increment2-revisions.logic.test.ts:170 (MB-27 R1-1), whose list of flat_or_shallow_roof rows did not hold the three fitted rows E1 (9d25bbe05) added. The task plan (this file, "All three are form expr, increment 5, design_option {roof_form: flat_or_shallow_roof} and building_type [detached_house, detached_houseplex, house_with_secondary_suite]") and prereg-MB-113-4 ("flat card, three principal types") set that tag, so the rows are right and the pin moves (no catalogue change). The test path joins the Files line (check-task-files names this remedy: "Declare it on the task"). Red evidence: the station suite log lines (lane folder s7/red.out).
 
 Dated note 2026-12-02 (card scope; RR-0691 right-size cards, no phases; RR-0693 a new card only when it replaces part of a running card): the report half of this card moved to the new board card task-491 (McReport card 3b: Options 1 and 2 on the page, LATER, depends on task-486). task-486 now closes on its engine half: the three fitted rows in the catalogue and switchboard, their prereg, worked examples and by-law validation, the generated declaration and reference docs, MB-113. The report half (plan commits R1 to R3, the row labels for rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m, the size sheet Storeys row, fold 19, queue row MF-108) is carried by task-491; acceptance lines 1 and 3 are carried by task-491 and are not claimed by this card's close. The dev re-run of the compute job is the operator's typed GO after a test-stack rehearsal on its own DB card and is not part of this close (RR-0696 item 4).
+
+Session 10 (2026-12-02): round 1 ruled by grounder Linden-Rule-H8 (20 verdicts: 8 confirmed, all LOW or NIT; 12 rejected). Two LOW findings fixed test-only in src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts: out-code-review-p3#2 (a new it at the end of the parapet-lock describe pins the two copies of S in the main_wall_height_fit_m expression equal, both ways) and out-code-review-p5#1 (a new describe at the end of the file asserts upper_storey_depth_fit_m computed on every golden row whose fitted depth is computed, so the setback identity cannot pass on a null). The p5#1 check is its own it at the end of the file, not a line after line 88, so no line the grounder cites (88, 147) moves. Red first through a refused commit attempt on a throwaway copy, then green on the landed commit. No round 2 (test-only fix, RR-0511).
 <!-- SECTION:NOTES:END -->
