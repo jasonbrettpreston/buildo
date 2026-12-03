@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T17:44:00Z'
+updated_date: '2026-12-03T17:47:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -728,4 +728,6 @@ A4 (D9 with F9, the :209 part of D10 with F10): red on the parent in red-A4.out 
 A4 note: E1 first ran on a Files line whose rule-lists page entry matches a row (not exempt), so its red on the parent was the missing line itself; the case was moved to the exempt path docs/reports/lanes/x/, where the parent prints the old sentence. A5 red attempt: W1 (rule-lists-table.logic.test.ts) and TC1-TC4 (check-backlog-task.logic.test.ts), staged alone with this task file.
 
 A5 (D10 rule-lists.json line 23 with F10; D14 with F8): red on the parent in red-A5.out (W1, TC1). The lines were re-read at this head: loop-gate-eval.mjs:287 and :369 set CI_NO_RUN; :39 returns early in staleLiveInputs. Deviation: the existing chain test of check-backlog-task.logic.test.ts ran .husky/commit-msg on the live index of the repo, so it failed in any commit that stages code (seen on the parent in red-A5.out); it now runs on an index copy equal to HEAD. D14 look-back: of the last 200 commits with a Task: trailer, 6 stage another card (510e2427a, b383cf1ce, 948728f02, 65fbdc49f, 05a8f9172, 550358a3a); the check would have refused those, none of them a lane code commit of this card.
+
+Size (check-lane-close.mjs --review-diff task-493 | wc -c): after A2 95,373; after A4 139,354; after A5 152,294. Over the orchestrator's 140,000 line at A5, so the lane stopped before A6 and reported (open item 8 stays the operator's). Largest parts: backlog-lane.logic.test.ts 32,569; rule-lists.mjs 26,555; backlog-lane.mjs 23,643 (each edit of a long brief line shows the whole line twice); check-lane-close.mjs 17,263.
 <!-- SECTION:NOTES:END -->
