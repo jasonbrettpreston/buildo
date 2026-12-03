@@ -1,0 +1,106 @@
+{
+ "$comment": "Pre-registration, task MB-114 (task-82, plan 5.11: the garden-suite split pass made faster with the same outputs; lane mcengine82), prereg 1, round 228 (claimed in ~/Buildo-scratch/ids/round-228), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds. Pre-registered by-law moves: none. The change is compute-only and output-identical: rows.js computes the switch state, the static env pieces and the neighbour facts once per runner (per run for the facts) instead of once per row, and split.js reads the row-kind candidates of one arm in one runRowsIn call; no formula, seed, switch, setting or stored field changes, so every CoA total equals the newest prereg on the tip (prereg-MF-110-1.json, round 229), copied, not typed.",
+ "schema": "coa-round-prereg-v1",
+ "round": 228,
+ "task": "MB-114",
+ "increment": "1",
+ "rules": [
+  "M-403",
+  "M-415",
+  "M-321",
+  "R-MA"
+ ],
+ "rulings": [
+  "RR-0164 (MD:738, \"ONE-4 a\"): keep 5.11, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots",
+  "RR-0686 (MD:3539, \"Task82 - yes (the report needs to be ready for after teh animation runs)\"): the 100-lot timing on real lots is an owed orchestrator step after BUILT and before MB-38"
+ ],
+ "plan_ref": "backlog task-82 Implementation Plan (PLAN-82-v3, folds F1 to F14 applied); docs/reports/reviews/task-82/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "change": {
+  "rows.js": "R1 switch state once per runner; R2 static env pieces (target units, geometry and fact declarations, setting values with the settings overlay, setting declarations, row ids, a catalogue id map) once per runner, built lazily at the first expression row; R3 neighbour facts once per (runner, run)",
+  "split.js": "S1 the row-kind candidate values of one arm read in one runRowsIn call by a module-private helper; no new export, no candidate added, no search"
+ },
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_before_totals_source": "prereg-MF-110-1.json (round 229, the newest prereg on the tip carrying totals)",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_repin": [],
+ "expected_value_changes": [],
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; the D1 to D6 dump bodies of the lane folder (chooseSplit returns, candidate depths and evaluate results on the 25 golden lots x 3 add-on types, which hold the 69 key v2.1 cases and the D65 set; splitResults rows; runAllRows for all 12 building types; the step rows arm over the golden batch; pools 145, 450, 900 and 1,271 on six lots; owner-input variants, lot orders and error messages), stated as an equality: the body sha256 of dump-after.out (the build tree) equals the body sha256 of dump-before.out (git archive of the launch base); no sha is carried here because none exists at this commit",
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts (new, red first: W1 to W6 call counts; G1 to G5 guards)",
+  "src/tests/steps/compute_maxbld_scenarios/increment5-split.logic.test.ts and increment5-split-d65.logic.test.ts (unchanged, green)",
+  "src/tests/steps/compute_maxbld_scenarios/golden-25.logic.test.ts and determinism.logic.test.ts (unchanged, green)",
+  "increment2/3 worked examples, increment6-owner-input, option-runs, d8-read-wiring, disclosure-carriage(-stale), runtime-loader, customer-report-compute, step-closure, mcbylaws-literal(-real-scope), increment6-split-literals (unchanged, green)"
+ ]
+}

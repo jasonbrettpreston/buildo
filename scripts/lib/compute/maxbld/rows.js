@@ -278,17 +278,20 @@ function inputFlagsOfRun(row, inputs, run) {
  * §2b lock and the M-400 / M-415 dated notes (2026-11-04): a trace entry carries `run` only on an option run, an absent `run`
  * being the base run (so the increment-1 rows' traces are unchanged); a row read names the run that row ran in.
  */
-function withRuns(res, run, seeds) {
-  const rows = toList(isObject(seeds.catalogue) ? seeds.catalogue.rows : null);
+function withRuns(res, run, shared) {
   const trace = toList(res.trace).map((t) => {
     if (!isObject(t)) return t;
-    const r = t.kind === 'row' ? runFor(findById(rows, t.id), run) : run;
+    const r = t.kind === 'row' ? runFor(shared.rowById(t.id), run) : run;
     return r === BASE_RUN ? t : { ...t, run: r };
   });
   return { ...res, trace };
 }
 
-function l3Env(seeds, row, inputs, state, memo, run, runName) {
+/**
+ * MB-114 (task-82, plan 5.11 R2): the env pieces that depend only on the seeds and the call's inputs, built once per runner at the
+ * first expression row and shared, read only, by every row of that runner (evaluate-l3.mjs reads them and never writes them).
+ */
+function staticEnv(seeds, inputs) {
   const cat = seeds.catalogue;
   const vocab = isObject(seeds.vocab) ? seeds.vocab : {};
   const targets = isObject(vocab.dsl_target) ? vocab.dsl_target : {};
@@ -301,10 +304,55 @@ function l3Env(seeds, row, inputs, state, memo, run, runName) {
   for (const f of toList(cat.facts)) if (isObject(f)) factDecls[f.id] = f;
   const settingVals = catalogueLib.settingVals(cat, seeds.logicVariables);
   for (const [id, v] of Object.entries(isObject(inputs.settings) ? inputs.settings : {})) settingVals[id] = v;
+  return {
+    targetUnits,
+    geometryDecls,
+    factDecls,
+    settingVals,
+    settingDecls: catalogueLib.settingDecls(cat, seeds.logicVariables),
+    rowIds: toList(cat.rows).map((r) => r.id),
+  };
+}
+
+/**
+ * MB-114 (task-82, plan 5.11 R1 to R3): what one runner computes once and every row of it reads: the switch state (R1), the static
+ * env pieces (R2), the catalogue rows by id (first match kept, non-objects skipped, as findById) and the neighbour facts per run (R3).
+ * Each piece is built on first use; a piece that throws is not kept, so it throws again at the next row as before.
+ */
+function runnerShared(seeds, inputs) {
+  let state = null;
+  let env = null;
+  let byId = null;
+  const factsByRun = new Map();
+  return {
+    state: () => {
+      if (state === null) state = effectiveSwitches(seeds.switchboard, inputs);
+      return state;
+    },
+    env: () => {
+      if (env === null) env = staticEnv(seeds, inputs);
+      return env;
+    },
+    rowById: (id) => {
+      if (byId === null) {
+        byId = new Map();
+        for (const r of toList(isObject(seeds.catalogue) ? seeds.catalogue.rows : null)) if (isObject(r) && !byId.has(r.id)) byId.set(r.id, r);
+      }
+      return byId.get(id) || null;
+    },
+    factsOf: (runName) => {
+      if (!factsByRun.has(runName)) factsByRun.set(runName, factsLib.neighbourFacts(inputs.neighbours, cellsOfRun(inputs, runName).averaging_distance_m).facts);
+      return factsByRun.get(runName);
+    },
+  };
+}
+
+function l3Env(seeds, row, inputs, state, shared, run, runName) {
+  const fixed = shared.env();
   const cells = cellsOfRun(inputs, runName);
   let facts = isObject(inputs.facts) ? inputs.facts : null;
   if (!facts && inputs.neighbours !== undefined) {
-    facts = factsLib.neighbourFacts(inputs.neighbours, cells.averaging_distance_m).facts;
+    facts = shared.factsOf(runName);
   }
   // E7 (MB-27 increment 4, Spec 69a M-344 dated note 2026-11-11): the fact bt_units_floor is read from its declared source, the
   // building-types row of the type being run (building_types.units_floor), never from the caller
@@ -312,17 +360,17 @@ function l3Env(seeds, row, inputs, state, memo, run, runName) {
   if (btRow && typeof btRow.units_floor === 'number') facts = { ...(facts || {}), bt_units_floor: btRow.units_floor };
   return l3.makeL3Env({
     cells,
-    targetUnits,
+    targetUnits: fixed.targetUnits,
     optionalTargets: toList(row.optional_targets),
-    settingDecls: catalogueLib.settingDecls(cat, seeds.logicVariables),
-    settingVals,
+    settingDecls: fixed.settingDecls,
+    settingVals: fixed.settingVals,
     switches: state,
-    geometryDecls,
-    factDecls,
+    geometryDecls: fixed.geometryDecls,
+    factDecls: fixed.factDecls,
     geometry: isObject(inputs.geometry) ? inputs.geometry : {},
     facts: facts || {},
     lotFlags: isObject(inputs.flags) ? inputs.flags : {},
-    rowIds: toList(cat.rows).map((r) => r.id),
+    rowIds: fixed.rowIds,
     readRow: (id) => toValue(run(id)),
     inputFlags: inputFlagsOfRun(row, inputs, runName),
     // the evaluator contract (evaluate-l3.mjs compare, bestOf, applyInt): "Both values are rounded at 9 places first"
@@ -350,11 +398,10 @@ function activeFormula(row, inputs, seeds) {
   return { formula: row, consulted };
 }
 
-function exprResult(row, inputs, state, memo, runIn, revisionSwitches, runName) {
+function exprResult(row, inputs, state, shared, runIn, revisionSwitches, runName) {
   // a row read is evaluated in the run its own design_option names, else in this row's run (Q-r1 a)
-  const catRows = toList(inputs.seeds.catalogue.rows);
-  const run = (id) => runIn(id, runFor(findById(catRows, id), runName));
-  const env = l3Env(inputs.seeds, row, inputs, state, memo, run, runName);
+  const run = (id) => runIn(id, runFor(shared.rowById(id), runName));
+  const env = l3Env(inputs.seeds, row, inputs, state, shared, run, runName);
   for (const s of toList(revisionSwitches)) env.switchesRead.push(s);
   const res = evaluator.evaluate(row.expression, {}, { layer: 'l3', l3: env });
   const v = res ? res.l3 : undefined;
@@ -377,13 +424,13 @@ function exprResult(row, inputs, state, memo, runIn, revisionSwitches, runName) 
 }
 
 /** One row's result in one run, given the run function of the call's own memo (keyed by (row, run)). */
-function computeRow(row, inputs, runAll, runName) {
+function computeRow(row, inputs, runAll, runName, shared) {
   const seeds = isObject(inputs.seeds) ? inputs.seeds : null;
   if (!seeds) throw new Error('runRow: inputs.seeds is required');
-  return withRuns(computeRowIn(row, inputs, runAll, runName), runName, seeds);
+  return withRuns(computeRowIn(row, inputs, runAll, runName, shared), runName, shared);
 }
 
-function computeRowIn(row, inputs, runAll, runName) {
+function computeRowIn(row, inputs, runAll, runName, shared) {
   const seeds = isObject(inputs.seeds) ? inputs.seeds : null;
   if (!seeds) throw new Error('runRow: inputs.seeds is required');
   const buildingTypeId = inputs.buildingType || 'detached_house';
@@ -391,7 +438,7 @@ function computeRowIn(row, inputs, runAll, runName) {
   if (!buildingType) throw new Error(`runRow: unknown building type ${buildingTypeId}`);
   if (!toList(seeds.layer2Classes).includes(buildingType.class)) return notModelled(row);
 
-  const state = effectiveSwitches(seeds.switchboard, inputs);
+  const state = shared.state(); // MB-114 R1: one switch state per runner
   const consulted = [];
   for (const id of [row.switch, buildingType.switch]) {
     if (typeof id !== 'string') continue;
@@ -416,7 +463,7 @@ function computeRowIn(row, inputs, runAll, runName) {
 
   if (row.form !== 'expr' || typeof row.expression !== 'string') return notEvaluated(row, HOOKS_MISSING, { switches: consulted });
   const active = activeFormula(row, inputs, seeds);
-  return exprResult(active.formula, inputs, state, null, runAll, active.consulted, runName);
+  return exprResult(active.formula, inputs, state, shared, runAll, active.consulted, runName);
 }
 
 function toValue(r) {
@@ -436,23 +483,24 @@ function makeRunner(inputs) {
   const seeds = isObject(inputs.seeds) ? inputs.seeds : null;
   if (!seeds) throw new Error('runRow: inputs.seeds is required');
   const memo = new Map();
+  const shared = runnerShared(seeds, inputs);
   const run = (id, runName) => {
     const key = `${id}\u0000${runName}`;
     if (!memo.has(key)) {
-      const row = findById(isObject(seeds.catalogue) ? seeds.catalogue.rows : null, id);
+      const row = shared.rowById(id);
       if (!row) throw new Error(`runRow: unknown row ${id}`);
-      memo.set(key, computeRow(row, inputs, run, runName));
+      memo.set(key, computeRow(row, inputs, run, runName, shared));
     }
     return memo.get(key);
   };
-  return { seeds, run };
+  return { seeds, run, rowById: shared.rowById };
 }
 
 /** One row of one building type (M-415): the seam every Layer 3 consumer reads; reported from its own run (Q-r1 a). */
 function runRow(rowId, inputsIn) {
   const inputs = isObject(inputsIn) ? inputsIn : {};
-  const { seeds, run } = makeRunner(inputs);
-  const row = findById(isObject(seeds.catalogue) ? seeds.catalogue.rows : null, rowId);
+  const { run, rowById } = makeRunner(inputs);
+  const row = rowById(rowId);
   if (!row) throw new Error(`runRow: unknown row ${rowId}`);
   return run(rowId, reportRunOf(row));
 }
@@ -464,9 +512,9 @@ function runRow(rowId, inputsIn) {
  */
 function runRowIn(rowId, runName, inputsIn) {
   const inputs = isObject(inputsIn) ? inputsIn : {};
-  const { seeds, run } = makeRunner(inputs);
+  const { seeds, run, rowById } = makeRunner(inputs);
   if (!declaredRuns(seeds).includes(runName)) throw new Error(`runRowIn: unknown run ${runName}`);
-  const row = findById(isObject(seeds.catalogue) ? seeds.catalogue.rows : null, rowId);
+  const row = rowById(rowId);
   if (!row) throw new Error(`runRow: unknown row ${rowId}`);
   return run(rowId, runFor(row, runName));
 }
@@ -481,11 +529,11 @@ function runRowIn(rowId, runName, inputsIn) {
  */
 function runRowsIn(rowIds, runName, inputsIn) {
   const inputs = isObject(inputsIn) ? inputsIn : {};
-  const { seeds, run } = makeRunner(inputs);
+  const { seeds, run, rowById } = makeRunner(inputs);
   if (!declaredRuns(seeds).includes(runName)) throw new Error(`runRowsIn: unknown run ${runName}`);
   const out = {};
   for (const id of rowIds) {
-    const row = findById(isObject(seeds.catalogue) ? seeds.catalogue.rows : null, id);
+    const row = rowById(id);
     if (!row) throw new Error(`runRow: unknown row ${id}`);
     out[id] = run(id, runFor(row, runName));
   }

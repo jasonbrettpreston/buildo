@@ -1,0 +1,67 @@
+measure.out: the informative before/after timing of task-82 (plan PLAN-82-v3 section 5 item 5); time-split.cjs on the same machine, the two sides run one after the other, synthetic pools from pool-gen.cjs, no database. INFORMATIVE ONLY: not the ONE-4 a pass mark (first-open p95 on 100 real lots, orchestrator step O3 under the operator's read-only dev GO, RR-0686). At the 1,271-entry pool one garden-suite type's split takes at most 1.0 s after (10.8 s before); a lot runs three garden-suite types, so about 3 s plus the 0.25 s of the other rows (measure.md item 8) against the 35 s screen.
+
+time-split before: git archive of 7b0f48378 (launch base) (informative; wall ms of chooseSplit, detached_house_garden_suite, 3 reps)
+A0067 pool golden: median 2779 ms (2777, 2779, 2892); runRowsIn 1085; neighbourFacts 21282
+A0067 pool 145: median 3138 ms (3115, 3138, 3165); runRowsIn 1085; neighbourFacts 21282
+A0067 pool 450: median 3654 ms (3653, 3654, 3678); runRowsIn 1085; neighbourFacts 21282
+A0067 pool 900: median 4678 ms (4608, 4678, 4679); runRowsIn 1085; neighbourFacts 21282
+A0067 pool 1271: median 5602 ms (5581, 5602, 5616); runRowsIn 1085; neighbourFacts 21282
+A0094 pool golden: median 3130 ms (3125, 3130, 3174); runRowsIn 1241; neighbourFacts 24121
+A0094 pool 145: median 3530 ms (3525, 3530, 3575); runRowsIn 1241; neighbourFacts 24121
+A0094 pool 450: median 4164 ms (4124, 4164, 4171); runRowsIn 1241; neighbourFacts 24121
+A0094 pool 900: median 5249 ms (5247, 5249, 5281); runRowsIn 1241; neighbourFacts 24121
+A0094 pool 1271: median 6417 ms (6375, 6417, 6492); runRowsIn 1241; neighbourFacts 24121
+A0097 pool golden: median 4019 ms (4011, 4019, 4024); runRowsIn 1096; neighbourFacts 31368
+A0097 pool 145: median 4539 ms (4524, 4539, 4559); runRowsIn 1096; neighbourFacts 31368
+A0097 pool 450: median 5330 ms (5304, 5330, 5345); runRowsIn 1096; neighbourFacts 31368
+A0097 pool 900: median 6797 ms (6747, 6797, 6799); runRowsIn 1096; neighbourFacts 31368
+A0097 pool 1271: median 8167 ms (8147, 8167, 8180); runRowsIn 1096; neighbourFacts 31368
+A0166 pool golden: median 614 ms (614, 614, 618); runRowsIn 495; neighbourFacts 4871
+A0166 pool 145: median 694 ms (693, 694, 704); runRowsIn 495; neighbourFacts 4871
+A0166 pool 450: median 818 ms (817, 818, 818); runRowsIn 495; neighbourFacts 4871
+A0166 pool 900: median 1045 ms (1039, 1045, 1064); runRowsIn 495; neighbourFacts 4871
+A0166 pool 1271: median 1255 ms (1241, 1255, 1271); runRowsIn 495; neighbourFacts 4871
+A0170 pool golden: median 5284 ms (5282, 5284, 5294); runRowsIn 1417; neighbourFacts 41386
+A0170 pool 145: median 5988 ms (5969, 5988, 5998); runRowsIn 1417; neighbourFacts 41386
+A0170 pool 450: median 7025 ms (7002, 7025, 7027); runRowsIn 1417; neighbourFacts 41386
+A0170 pool 900: median 8942 ms (8937, 8942, 8957); runRowsIn 1417; neighbourFacts 41386
+A0170 pool 1271: median 10777 ms (10771, 10777, 10812); runRowsIn 1417; neighbourFacts 41386
+A0561 pool golden: median 4971 ms (4935, 4971, 4975); runRowsIn 1311; neighbourFacts 38661
+A0561 pool 145: median 5579 ms (5573, 5579, 5610); runRowsIn 1311; neighbourFacts 38661
+A0561 pool 450: median 6578 ms (6556, 6578, 6580); runRowsIn 1311; neighbourFacts 38661
+A0561 pool 900: median 8378 ms (8370, 8378, 8394); runRowsIn 1311; neighbourFacts 38661
+A0561 pool 1271: median 10177 ms (10146, 10177, 10180); runRowsIn 1311; neighbourFacts 38661
+all 30 medians: min 614 ms, median 5249 ms, max 10777 ms
+
+time-split after: build tree (rows.js blob 320835eac, split.js blob 394cdff77) (informative; wall ms of chooseSplit, detached_house_garden_suite, 3 reps)
+A0067 pool golden: median 337 ms (335, 337, 433); runRowsIn 1005; neighbourFacts 2122
+A0067 pool 145: median 376 ms (373, 376, 376); runRowsIn 1005; neighbourFacts 2122
+A0067 pool 450: median 424 ms (422, 424, 426); runRowsIn 1005; neighbourFacts 2122
+A0067 pool 900: median 519 ms (518, 519, 523); runRowsIn 1005; neighbourFacts 2122
+A0067 pool 1271: median 627 ms (613, 627, 628); runRowsIn 1005; neighbourFacts 2122
+A0094 pool golden: median 390 ms (375, 390, 404); runRowsIn 1161; neighbourFacts 2389
+A0094 pool 145: median 414 ms (413, 414, 415); runRowsIn 1161; neighbourFacts 2389
+A0094 pool 450: median 480 ms (477, 480, 486); runRowsIn 1161; neighbourFacts 2389
+A0094 pool 900: median 591 ms (589, 591, 593); runRowsIn 1161; neighbourFacts 2389
+A0094 pool 1271: median 698 ms (697, 698, 710); runRowsIn 1161; neighbourFacts 2389
+A0097 pool golden: median 489 ms (486, 489, 491); runRowsIn 1016; neighbourFacts 2116
+A0097 pool 145: median 510 ms (510, 510, 545); runRowsIn 1016; neighbourFacts 2116
+A0097 pool 450: median 565 ms (563, 565, 566); runRowsIn 1016; neighbourFacts 2116
+A0097 pool 900: median 667 ms (667, 667, 681); runRowsIn 1016; neighbourFacts 2116
+A0097 pool 1271: median 769 ms (769, 769, 772); runRowsIn 1016; neighbourFacts 2116
+A0166 pool golden: median 99 ms (98, 99, 99); runRowsIn 415; neighbourFacts 513
+A0166 pool 145: median 106 ms (106, 106, 106); runRowsIn 415; neighbourFacts 513
+A0166 pool 450: median 119 ms (119, 119, 119); runRowsIn 415; neighbourFacts 513
+A0166 pool 900: median 143 ms (143, 143, 144); runRowsIn 415; neighbourFacts 513
+A0166 pool 1271: median 166 ms (166, 166, 176); runRowsIn 415; neighbourFacts 513
+A0170 pool golden: median 624 ms (623, 624, 634); runRowsIn 1337; neighbourFacts 2770
+A0170 pool 145: median 674 ms (668, 674, 698); runRowsIn 1337; neighbourFacts 2770
+A0170 pool 450: median 744 ms (743, 744, 754); runRowsIn 1337; neighbourFacts 2770
+A0170 pool 900: median 873 ms (868, 873, 874); runRowsIn 1337; neighbourFacts 2770
+A0170 pool 1271: median 1002 ms (993, 1002, 1009); runRowsIn 1337; neighbourFacts 2770
+A0561 pool golden: median 588 ms (584, 588, 614); runRowsIn 1231; neighbourFacts 2610
+A0561 pool 145: median 632 ms (631, 632, 637); runRowsIn 1231; neighbourFacts 2610
+A0561 pool 450: median 702 ms (701, 702, 714); runRowsIn 1231; neighbourFacts 2610
+A0561 pool 900: median 823 ms (820, 823, 826); runRowsIn 1231; neighbourFacts 2610
+A0561 pool 1271: median 952 ms (938, 952, 974); runRowsIn 1231; neighbourFacts 2610
+all 30 medians: min 99 ms, median 588 ms, max 1002 ms
