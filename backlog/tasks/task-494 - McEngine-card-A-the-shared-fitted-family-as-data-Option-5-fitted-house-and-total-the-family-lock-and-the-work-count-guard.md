@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T16:09:00Z'
+updated_date: '2026-12-03T16:28:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -751,4 +751,12 @@ regression#4 MED folded A no to PILE 1 flips
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 taken on the board at lane launch (lane mcengine494, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine494, branch wf2/mcengine494), RR-0240
+
+2026-12-03 (lane mcengine494, session 1) RR-0716, operator, verbatim: "yes to all" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3689): the seven items of plan section 19 are answered yes as put, so no no-path of folds F1, F3, F9 or F2 applies. Built on it: the copy reads addon_main_gfa_m2 and refuses fitted_storeys_above_max where the pitched form leads (item 1); total_with_suite_sqm keeps its value on those cases (item 2); the customer wording of item 3 is for the binding cards (task-78, task-135), not this card; item 4 replaces the id-as-label holders of fold F4: the rear output id is main_rear_space_to_lot_line_with_suite_m, label "House rear wall to rear lot line (garden suite stands in this space)", and main_wall_storeys_fit_with_suite takes the label "Storeys below the main walls"; reading:option5_total_is_house_plus_suite is medium (item 5); addon_fitted_storeys_above_max is kind expected (item 6); the four report-line locks R1, R2, R2b, R4 are built (item 7).
+
+2026-12-03 tidy points of the fold check, recorded here (the plan text is not edited): (a) plan section 1 lists RR-0691 under the operator rulings; the meaning "no phases inside a card" is the orchestrator reading (MORNING-DECISIONS.md:3565, "Reading (mine, not a ruling)"), as fold F19 says; the operator words at :3564 are "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves". (b) The plan header id PLAN-FITA-v1 is the planner working name; the plan as folded is PLAN-494-v2 (fold F21).
+
+2026-12-03 deviations measured before the build commit: (1) the plan rounds round-231 and round-232 are claimed in ~/Buildo-scratch/ids by lanes mcreport491 and mcapp492, so the two preregs wait for rounds the orchestrator claims (the ledger is outside the lane write scope); (2) layer3-catalogue.logic.test.ts also needs a named re-pin the plan table does not list: its row loop pins rows 128 and up to the three principal types, so a branch for rows 131 to 139 (increment 5, the three garden-suite types) is added in the same named re-pin as 131 -> 140; no count differs from the plan table; (3) the split-six parent pin was run on the parent 4202f9e64 before any edit (docs/reports/lanes/2026-12-03/mcengine494/six-outputs.out); the new code reproduces all 25 hashes.
+
+2026-12-03 rounds: the orchestrator claimed round-233, round-234 and round-loop1-88 for task-494 in ~/Buildo-scratch/ids. round-233 (prereg-MF-112-1.json, commit A) replaces the plan round-231 and round-234 (prereg-MB-115-1.json, commit B) replaces the plan round-232; 231 and 232 went to tasks 491 and 492. The loop record is round-88 (round-loop1-88), as planned.
 <!-- SECTION:NOTES:END -->
