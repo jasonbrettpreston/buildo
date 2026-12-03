@@ -3,10 +3,11 @@ id: TASK-493
 title: >-
   TOOLS.LANE-LIFE Spec 137 A lane's life section, phone tests at commit, the
   Spec 135 short-notes form, and five lane-tool defects
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T16:17:00Z'
+updated_date: '2026-12-03T16:22:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -18,6 +19,14 @@ references:
   - docs/reports/reviews/task-493/seat-integration-1.md
   - docs/reports/reviews/task-493/seat-reality-check-1.md
   - docs/reports/reviews/task-493/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 186210
@@ -692,3 +701,9 @@ regression#6 MED folded NOT BUILT HERE (RR-0
 regression#8 HIGH folded Until task-498 lands
 regression#10 MED folded the code hook G1 ref
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 taken on the board at lane launch (lane mctool493, worktree /Users/brettpreston_macmini/Buildo-wt-mctool493, branch wf2/mctool493), RR-0240
+<!-- SECTION:NOTES:END -->
