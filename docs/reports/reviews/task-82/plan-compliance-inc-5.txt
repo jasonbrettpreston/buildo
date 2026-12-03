@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T12:49:12.336Z file_sha256=2c233c35356ec864c8ed354cb2705be92f162ee8d791f3783e2e18b2111e3d4e prompt_sha256=10af3535bfd35989e5016eb24d9cf4e4efb3336544151bc875cc35a6ea96afee
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-inc-5.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description (task-82) "same candidate set, scoring and order, no search helper, no stored row added" — plan §3 S1 "split.js:172's export line gains `rowCandidateValues`, beside the test-only internals it already exports" — clause unmet, the plan adds a named exported helper inside the candidate search path and reconciles it only with the separate "No new export" note, never with the ruled "no search helper" — fix, inline the single runRowsIn call in chooseSplit with no new name or export, or record an operator ruling that a batching helper is not a search helper.
+
+BUG severity=HIGH — card Description "acceptance: stored-record reads p95 <= 1 s (ruled) and the first open inside the 35 s screen" — plan §5 item 5 "The closing record states the 1,271-entry figure against the 35 s screen" and §9 "The card's own timing acceptance ... stays unticked until O3 is recorded" — clause unmet, no step measures the stored-record read p95 of 1 s, O3 is defined only as the 100-lot first-open timing, so half of the ruled acceptance has no owner, no read source and no output — fix, add the stored-record read p95 measurement (source, named lots, repetitions) to O3 or to a named step and map it in the §9 acceptance table.
+
+DEFER severity=MED — card Description "timed on 100 lots (named list, fixed seed; includes random lots outside the cohort spread across zone-pool sizes, a proposal) before MB-38 (L.5)" — plan §5 item 5 "time-split.cjs (lane folder) on the same git archive and the build tree, synthetic pools, 3 repetitions ... marked informative" — the only timing this plan produces is synthetic, and O3 "the 100-lot timing (named list, fixed seed, random lots across zone-pool sizes)" names no list and no seed source anywhere — rationale, the artifact the clause names is never constructed, bounded because the card acceptance is parked until O3.
+
+DEFER severity=MED — card Description "outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — plan §5 item 1 "(D1) chooseSplit's full return ... for 25 golden lots × 3 add-on types", with the D65 file cited only as "equal totals within 0.02 m2" in §5 item 2 — the full-precision dump covers the 25 golden lots and no line states that the D65 lots are inside D1 or D5, so D65 identity rests on a tolerance test — rationale, a tolerance comparison cannot witness byte identity.
+
+DEFER severity=MED — AC2 "are written INTO the plan and reviewed at PLAN altitude" and AC6 "Red tests first, then the code, through the real hooks." — plan §4 W2 "If the parent count is not above 5, the case is dropped and the parent count stays as red evidence" and W5 "If the parent count does not reach 10× the after count, the case is dropped and the counts are kept as evidence" — the plan pre-authorizes dropping two of its five red cases, so the red set is not fixed at plan altitude — rationale, a case that can evaporate after the fact cannot carry the AC6 red evidence, fix by fixing each bound after the red run is recorded instead of writing a drop rule.
+
+DEFER severity=LOW — AC3 "`write_scope` declared in the brief" ("The brief file opens with a front-matter block") — plan §9 "AC3 (write_scope) | the Files line" and §6 O1 (b) "replace BOTH Files lines of the card" — no step writes a write_scope field, only the two Files lines are replaced — rationale, if the Files line is this repo's write_scope mechanism this is a naming gap, one clause in O1 (b) settles it.
+
+DEFER severity=LOW — "RR-0271 LOAD.1 drives the report now, ST.P1 split (names task-82) — "2. y"" — plan §9 "Rulings: None new." — a pasted decision that names task-82 is dispositioned nowhere in the plan and its operative text ("2. y") cannot be seen here — rationale, cite it with one line saying why it does not move the plan, so the next reader does not reopen it.
+
+DEFER severity=LOW — plan text at the snapshot "RULED ONE-4 a: keep, start right after push 6" — plan §6 O1 "Orchestrator, board, before launch" names no push, while the card reads "landingPush: push 9 (8.33) if ready, else push 10 (9.11); before L.5" — the plan never states which push the launch rides, so the ruling's start point is neither honoured nor reconciled with the landing push — rationale, the two lines disagree on their face, one sentence in O1 settles it.
+
+MET — card "same candidate set, scoring and order" — plan §4 G1 and G3 — G1 recomputes every candidate in options and best with toStrictEqual, G3 pins declared order and cross-runner isolation.
+MET — card "no stored row added" — plan §3 "No change to any formula, seed, switch or stored field" — no stored row, field or formula moves, and D4 re-dumps materializeRows with content_sha.
+MET — AC1 "Pre-register the task's `rules[]` and expected moves" — plan step 1 — the prereg is committed alone with the task file, rules[] M-403, M-415, M-321, R-MA, and the message cites no M-id.
+MET — AC5 "one grounder re-executes every claim in the fold" — plan O1 (d) and step 5 — a separate grounder runs after the fold and again on the output review.
+MET — AC6 "Red tests first, then the code, through the real hooks." — plan §4 red run — the red attempt goes through the real pre-commit hook, is refused, and HEAD stays the prereg commit the loop gate joins.
+MET — inc-5 RULING "Garden-suite card face: House Max Build Size + Cost to Build; Garden suite Max Build Size + Cost to Build (gain not on the face)" — plan §5 item 1 — the plan's outputs are byte-identical, so the ruled face is neither added to nor changed by this task.
+
+REJECT — AC8 "No McFrontend work starts without its row in" — the change is accused of frontend work without a queue row — no frontend path is on the Files line (scripts/lib/compute/maxbld, src/tests/steps/compute_maxbld_scenarios, scripts/analysis/bylaw-validation/coa-expected, docs/reports/panels, docs/reports/loop-records), so the clause does not bind.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 5
+Rules met: none
+
+---
+⏱  75152ms (75.2s)
+📊 Tokens — total: 32519, input: 14770, output: 17749, reasoning: 16184

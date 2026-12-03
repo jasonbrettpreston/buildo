@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T12:49:12.332Z file_sha256=9728c2cb3dd53474b702241ce44ae02f48e8791655d3d0296672745f41b3c1dc prompt_sha256=7edd947d5fe9fa25b0a87f1a41bdb8220ac740bafe87f49175c8eb791157a861
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0271 (pasted "Decisions naming this task") "RR-0271 LOAD.1 drives the report now, ST.P1 split (names task-82) · '2. y' (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1061)" — PLAN-82-v2 §9 "Rulings: None new. ONE-4 a (MD:738, RR-0164) and RR-0686 ('Task82 - yes', MD:3539) cover the scope and the owed timing" — the one pasted operator ruling that names task-82's split is never mentioned, so the plan never says whether this card still owns slicePart S2 or is re-sliced, add a §9 line naming RR-0271 with its effect on S2 and the timing scope
+BUG severity=HIGH — x-rulings.4 (R-IZ) "no change adds a tool, field or rule its card ... did not name" — PLAN-82-v2 §3 "So split.js:172's export line gains `rowCandidateValues`, beside the test-only internals it already exports" — the card names no new export and the plan adds one, justified only by G2's test need, keep the helper module-private and lock W3/G2 through chooseSplit's observable runRowsIn calls, or have the card or a ruling name the export before plan-lock
+BUG severity=HIGH — AC7 "is committed with the work (R-KM)." — PLAN-82-v2 §2 Arm P "The MB-113 precedent writes `output` as 'OUTPUT review owed at the lane output stage'" with step 3 committing docs/reports/panels/MB-114.json — the panel committed with the build carries a placeholder output field, so the OUTPUT record is a TODO and the clause is unmet, commit the real output review into docs/reports/panels/MB-114.json (or amend that file in step 5) before the closing commit
+BUG severity=MED — AC6 "Red tests first, then the code, through the real hooks. (docs/specs/00-architecture/08_agents.md:490)" — PLAN-82-v2 §4 W2 "If the parent count is not above 5, the case is dropped and the parent count stays as red evidence (F2 (a))." and W5 "If the parent count does not reach 10× the after count, the case is dropped" — two of five red locks are pre-authorized to drop instead of showing red, so R1 and R3 may ship with no both-directions proof, take one measurement and if the parent count is already at or below the bound drop R1/R3 from the change rather than the test
+BUG severity=MED — card title "outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — PLAN-82-v2 §5 D1 "for 25 golden lots × 3 add-on types. These hold all 69 key v2.1 cases (F3 (e))." against "The split tests compare within tolerance" — the key v2.1 half is dumped exactly, the D65 half rests only on a tolerance test, add the increment5-split-d65 fixture lots to D1 (and D5/D6) and record by name which fixture lots the dump covers
+DEFER severity=MED — ONE-4 a "keep, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots" — task-82 Description "landingPush: push 9 (8.33) if ready, else push 10 (9.11); before L.5; J9 does not wait for it" — the plan is silent on which push it lands at, so the ruling's ordering is neither honoured nor retired, add one §9 line stating the landing push and citing the ruling that moved it off push 6
+MET — core.9 — PLAN-82-v2 §3 "No new require ... No new string or number literal" — the edits add no ctx, IO, clock, env or new require, so purity codes and step-closure's EXPECTED_LOCAL are untouched
+MET — core.11 — PLAN-82-v2 §5 D4 "materializeRows(goldenBatch().rows, {config, lookups})" — the stored rows are dumped with content_sha, so the flat stored form is proven identical
+MET — core.14 — PLAN-82-v2 §7 "The compute (compute-maxbld-scenarios.js:20, :24, :435) and its descriptor (:148 fingerprint_inputs) are unchanged." — no read, pin or invalidator moves, so the cross-step ledger is unchanged
+MET — x-validate.1 — PLAN-82-v2 step 4 "including `step-validate.mjs --all --fast` (.husky/pre-push-checks.sh:9)" — the one command grades the affected step under the same hooks
+MET — ONE-4 a (100-lot timing before MB-38) — PLAN-82-v2 O3 "the 100-lot timing (named list, fixed seed, random lots across zone-pool sizes) on dev, read-only, under the operator's GO, before MB-38 (MCBYLAWS-QUEUE.md:738)" — the card's timing acceptance is ordered before MB-38 as ruled
+MET — AC5 — PLAN-82-v2 step 5 "the inputs (one part), committed; then the separate grounder" — a grounder that did not write the work re-executes every claim
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 6
+Rules met: core.9, core.11, core.14, x-validate.1
+
+---
+⏱  80106ms (80.1s)
+📊 Tokens — total: 47060, input: 28030, output: 19030, reasoning: 17756

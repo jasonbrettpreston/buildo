@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T12:49:12.332Z file_sha256=d5297b936a9aa39b326ff4c7b7ab68ff4c8f50e95603188e1b5a55bff470ba98 prompt_sha256=25ad088c32737ad66cff9d7bbf2d038b7795529d65808163e8737927803528ec
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — task-82 acceptance "stored-record reads p95 <= 1 s (ruled) and the first open inside the 35 s screen" — plan §5 item 5 "the closing record states the 1,271-entry figure against the 35 s screen" — the plan measures only the 35 s first-open screen and never the ruled stored-record reads p95 <= 1 s acceptance — add a dated step naming the stored-read p95 measurement, or state the grounds on which a compute-only split change leaves it unchanged and where it is owed.
+
+DEFER severity=LOW — RR-0271 "LOAD.1 drives the report now, ST.P1 split (names task-82)" — plan §9 "Rulings: - None new." — the plan omits RR-0271, a pasted decision that names task-82 — record RR-0271's disposition in §9 beside ONE-4 a.
+
+DEFER severity=LOW — AC3 "`write_scope` declared in the brief" "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan §9 "AC3 (write_scope) | the Files line" — the card Files line is not a brief front-matter block, so the clause is asserted not shown — either show the brief front-matter write_scope or quote why the Files line discharges the clause.
+
+DEFER severity=LOW — RR-0164 "pass mark first-open p95 well under 35 s on 100 random lots" — plan §6 O3 "the 100-lot timing ... never this lane's step" — the 100-random-lot pass mark is proven only after BUILT at O3, and the deferral rests on RR-0686 which is not in the pasted context — state in §9 that the pasted RR-0164 pass mark is owed to O3 before MB-38 and cite its authority.
+
+MET — task-82 "outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — plan §5 items 1 and 2 — whole-file dump sha256 equality (D1 to D6) plus the unchanged key v2.1 and D65 oracles.
+
+MET — task-82 "no stored row added" — plan §3 "No change to any formula, seed, switch or stored field" — no stored row is added and D4 materializes the stored rows with content_sha to show they do not move.
+
+MET — AC6 "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490) — plan §4 "The prereg commit is already HEAD" then green — W1 to W5 are proven red on the parent before the build commit.
+
+MET — AC7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — plan step 3 "panels/MB-114.json" — the OUTPUT panel record sits in the build commit.
+
+REJECT — AC1 "committed alone" — accused of committing the prereg with the task file — plan cites loop-prereg.mjs:99 (alone or with the task file) and the tool is not pasted to contradict it.
+
+REJECT — task-82 "no search helper" — accused of adding helper rowCandidateValues and a new export — S2 and S3 are the bracket search and are out (§3, §0 F4 (d)); rowCandidateValues only batch-fetches row-candidate values per arm, not a search over candidates.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 2
+Rules met: m.369, m.391, m.404, m.457, m.497
+
+---
+⏱  56502ms (56.5s)
+📊 Tokens — total: 43418, input: 30263, output: 13155, reasoning: 12315

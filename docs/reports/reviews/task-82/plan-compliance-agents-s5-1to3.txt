@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T12:49:12.332Z file_sha256=78be67d07933234ca5be28db32b71af61fc6c91dd9b927241203e40cda67b6a0 prompt_sha256=9c4e9dee5f2d74436183e3bf706d71da9848dd7017cb53d2d236b6899990c2ee
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 08_agents.md 5.3 dated note 2026-11-20 (task-366 COMPLY.2) "unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:` (and not the task's lane) with one `<finding id> CONFIRMED|REJECTED <file:line> [reason]` line per BUG or DEFER finding" — section 6 "**6. Closing commit**, records only: the task file at BUILT, never DONE (F1 (b))" with step 5 "the inputs (one part), committed; then the separate grounder" — no step stages the eight per-list compliance outputs nor a GROUNDER.md with its Grounder:/Lane: line and one CONFIRMED|REJECTED line per BUG or DEFER finding in docs/reports/lanes/<date>/mcengine82/, so the BUILT close is refused by check-lane-close.mjs — add an unconditional step before step 6 that commits the eight compliance lens outputs plus GROUNDER.md in that form.
+
+BUG severity=HIGH — 08_agents.md 5.3 "a **mandatory second pass**. After the panel returns findings, run **DeepSeek + Integration against the *proposed findings/changes*** (not the code)" and "Rejected findings are written to the plan *with reasons*" — O1 (d) "Redo the plan review: all eight lists (section 2), plan-error-paths, the integration, reality-check and regression seats, a separate grounder, then FOLD-CHECK." — the mandated second pass over this plan's own findings, and where the rejected findings and their reasons are written, is named in no step (step 5 has the same gap at the output stage) — add the round-2 pass and a reasons block to O1 (d) and step 5.
+
+DEFER severity=MED — 08_agents.md 5.2 "report every drift as \"spec X says A; reality is B\"" with the sweep that "files drift to `review_followups.md`" — section 0 "Cites that moved" ":465 to :503 (\"written INTO the plan\"), :334 to :351" — the plan records that the card's AC cites are dead but no O1 step rewrites them (the card still reads "docs/specs/00-architecture/08_agents.md:465" for AC2, ":334" for AC4, ":458" for AC5, ":490" for AC6) and no drift line is filed — have O1 (b) or (c) rewrite the four AC cites and file the drift.
+
+MET — 08_agents.md 5.2 (spec still true, run first) — section 0 — "**rows.js and split.js have not changed.** `git log 7a7df031c..HEAD -- scripts/lib/compute/` is empty." plus the drift list, read at the board tip before planning.
+
+MET — 08_agents.md 5.2 (drift stated as A versus B) — section 0 — "So v1's counts \"128 rows\" and \"170 switchboard rows\" (card :210, :223) now read 131 and 173."
+
+MET — 08_agents.md 5.3 dated note 2026-11-20 default form, one compliance run per rule list — section 2 — "lists: step-132, bylaw-133, eng-all, agents-s5-1to3, agents-s7-s11, plan-protocol, inc-5, ms-5" with O1 (d) "all eight lists (section 2)", not the joined form.
+
+MET — 08_agents.md 5.3 dated note 2026-12-02 item 1, the card's own file is not reviewed — Files line — "Files: scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, ... round-87.json" carries no task file, so it enters no chunk.
+
+MET — 08_agents.md 5.3 dated note 2026-11-20 (exempt paths drop out of coverage) — section 0 — "round-87 also leaves the review range: exempt paths drop out of coverage and chunks".
+
+MET — 08_agents.md 5.3 dated note 2026-11-20 (task-410 item 2), file-boundary chunking under the bound — section 8 — "This is inside 80,000 and the 120,000 bound (rule-lists.mjs:29). There are 5 non-exempt paths." with "one part", no file cut inside.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 3
+Rules met: none
+
+---
+⏱  66766ms (66.8s)
+📊 Tokens — total: 33035, input: 18018, output: 15017, reasoning: 13920

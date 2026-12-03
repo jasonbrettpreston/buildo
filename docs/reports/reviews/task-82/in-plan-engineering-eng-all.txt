@@ -1,0 +1,843 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:b1cb5aa035a3c5efe65b418cffaa8b1d828ba884334544ba71382282c7ef9ef2 part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: 5.11 Speed up the garden-suite split pass (scripts/lib/compute/maxbld/split.js): same candidate set, scoring and order, no search helper, no stored row added, outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3); timed on 100 lots (named list, fixed seed; includes random lots outside the cohort spread across zone-pool sizes, a proposal) before MB-38 (L.5); acceptance: stored-record reads p95 <= 1 s (ruled) and the first open inside the 35 s screen; no longer ahead of an all-lot fill
+
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: GUESS unmeasured (no speed-up built); MEASURED context: split 7.5 to 21 s per lot, 97 percent of the one-lot time (storage-outcome/measure.md:23); orchestrator re-measure lots 35714, 337023, 105234: 7,968 / 8,915 / 9,658 ms with the split, 244 / 215 / 188 ms without
+
+Plan text at the snapshot: RULED ONE-4 a: keep, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots
+landingPush: push 9 (8.33) if ready, else push 10 (9.11); before L.5; J9 does not wait for it
+slicePart: S2 (supports (2) the stored fill and (3) the garden-suite face number)
+planNote: storage-policy: title timed on 100 lots (named list, fixed seed; includes random lots outside the cohort spread across zone-pool sizes, a proposal) before MB-38 (L.5); acceptance: stored-record reads p95 <= 1 s (ruled) and the first open inside the 35 s screen; no longer ahead of an all-lot fill (there is no fill; the figure serves the first-open compute and the owner-input recompute)
+planNote: holistic: status WAITING 6.43; kept by McStorage policy v2 (first open up to 33.6 s as built against the 35 s screen); no longer ahead of an all-lot fill (the storage ruling answered the sitting that this status waits on)
+planNote: answers-738: status RULED ONE-4 a: keep, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots (ONE-4 a (operator answer page, MORNING-DECISIONS.md:738))
+who (plan text): lane
+Files: scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-114-1.json, docs/reports/panels/MB-114.json, docs/reports/loop-records/1/round-87.json
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+
+
+## Implementation Plan
+Planner: read-only planner (not the lane, not the grounder)
+Plan id: PLAN-82-v2. It is PLAN-82-v1 (card task-82, section "Implementation Plan" lines 146-359) with the round-1 folds F1 to F6 (card :102-134) applied, brought forward to today's board. The plan review is redone in full on this text.
+
+Head read: wf2/board e9d3bc8b5 (/Users/brettpreston_macmini/Buildo-wt-board; `git rev-parse --short HEAD` = e9d3bc8b5, branch wf2/board). Read-only: I wrote no file. I ran no test, hook, generator, checkout or database command, and I opened no env file. I ran git reads, grep, `rule-lists.mjs resolve`, and in-memory `node -e` reads of the seed JSON files.
+
+#### 0. What moved since PLAN-82-v1 (7a7df031c) and OPT-LANE-ENGINE card 2 (932245d92)
+- **rows.js and split.js have not changed.** `git log 7a7df031c..HEAD -- scripts/lib/compute/` is empty. Every rows.js and split.js line that v1 cites still holds: split.js:41-49, :89-135, :143-170, :172; rows.js:42-56, :291-332, :394, :435-449, :482-493.
+- **What task-486's fold (e9d3bc8b5) changed in the inputs of the files this card touches:**
+  - The catalogue grew from 128 to 131 rows: rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m, flat card, principal types only (`git diff e9d3bc8b5^1 e9d3bc8b5 -- scripts/seeds/bylaw/layer3-catalogue.json`). The switchboard grew from 170 to 173 rows (same diff, switchboard.json:92-94).
+    - So v1's counts "128 rows" and "170 switchboard rows" (card :210, :223) now read 131 and 173. The per-row cost v1 describes (effectiveSwitches is about n² per row) grows slightly.
+    - No split row reads the three new rows. They are appended last and only read each other. So split outputs at the board tip are the outputs to keep.
+    - runAllRows for the three principal types now returns 3 more rows (determinism.logic.test.ts:73 now pins "one hundred and sixty-five"). So the "before" side of the dump MUST be taken at e9d3bc8b5 or later, never at 7a7df031c.
+  - round-86.json is now the newest loop record (docs/reports/loop-records/1/round-86.json). Its `inputs` bind both rows.js and split.js (node read: both true; this confirms OPT F2). An edit to either file therefore needs a new record, round-87 (loop-record.mjs checkBound :180-195, per PLAN-490-v2 §2).
+  - prereg-MB-113-4.json (round 227) is the newest prereg shape, so round-228 is ours. The ids MB-114, round-loop1-87 and round-228 are claimed for task-82 (~/Buildo-scratch/ids/<id>/owner, "task-82 ... lane mcengine82").
+  - Through task-490's fold (f225f3c4a, db5bfb0b5), rule-lists.json has two new rows:
+    - `loop-and-red-evidence-records` (rule-lists.json:219)
+    - `gate-and-decision-records` (:213)
+    - and the exempt list now carries `docs/reports/loop-records/**` (rule-lists.json:255).
+    - So the v1 launch blocker "plan gate refuses round-87" (card :143) is gone. `rule-lists.mjs resolve` on the Files line below exits 0 with unmatched []. Round-87 also leaves the review range: exempt paths drop out of coverage and chunks (CLC :152-160, :134, per PLAN-490-v2 §1). That removes the "about 450,000 characters" size problem (OPT :130).
+- **Cites that moved** (the card's AC/DoD lines need these at the plan rewrite):
+  - 08_agents.md: :465 → :503 ("written INTO the plan"), :334 → :351 ("NEVER ... generic pass"), :458 → :492 (grounder), :490 → :528, :462 → :500, :505 → :545. :144 holds.
+  - 137_mcqueue.md: :109 → :125, :84 → :98, :63 → :77.
+  - 124a: :988 → :992.
+  - MCBYLAWS-QUEUE.md: MB-38 :737 → :738. The MB-113 row is at :1029. :104, :107, :109 and :116 still hold.
+- **Decisions since v1 that change the plan text:**
+  - RR-0690 decision 4: the orchestrator writes queue rows on the board. Validation: VAL:236-244, "WORKS (no tool change)". It voids F5 (3) "the lane ... makes commit 0 itself" and the queue path on the Files line.
+  - RR-0691 (MD:3564-3565): no phases.
+  - RR-0688 item 3 (MD:3548): the review range stays inside the default size.
+  - RR-0686 "Task82 - yes" (MD:3539) answers grounder Q-A. The "Open for the operator" line at card :103 becomes a ruling note.
+  - RR-0695 (MD:3583): the OPT label only after the plan review passes.
+  - MD item 34(b): every fold is a merge commit with the board as first parent.
+  - MD item 37: on a test-only skip, the round line goes only in the closing commit.
+
+#### 1. Rules quoted first
+- **Card** (task-82 card :58): "same candidate set, scoring and order, no search helper, no stored row added, outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)".
+- **ONE-4 a** (MD:738; RR-0164 dated note at card :397): "keep, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots". These are the operator's own words; F1 (c) at card :108 stands.
+- **RR-0686** (MD:3539), operator verbatim: "Task82 - yes (the report needs to be ready for after teh animation runs)". It answers grounder Q-A: the 100-lot timing on real lots is an owed orchestrator step after BUILT and before MB-38 (MD item 7, :3507).
+- **M-403** (69a:544): "... no search helper; a tie goes to the larger main (LC-22)".
+- **The M-390/M-403 note** (69a:683): "each candidate re-runs the existing main-house rows with `buildable_depth_m` (and, on path A, the footprint) injected through the M-415 seam; only the P5.10 output rows and the fitted rows are stored." This is why S3 stays out (card :138 Q2).
+- **R-KM** (124a:1029): "No exception paths ... each step code commit carries its panel record."
+- **R-IZ** (124a:992): "no change adds a tool, field or rule its card ... did not name".
+- **Spec 124:168**, Rule 2 "Compute is just compute": the edit stays pure. There is no ctx, IO, clock or env, and no new require (step-closure.logic.test.ts:24-51).
+- **Spec 122 §6.2** (cited by gates/logic-version.mjs:1-9): `logic_version` is hand-bumped only when the step's ANSWER changes. The descriptor holds `"logic_version": "none"` and `"trigger": "none"` (scripts/compute-maxbld-scenarios.descriptor.json:168, :142). An output-identical change bumps nothing.
+- **Spec 137:**
+  - Rule 2 (137:95): one task, one row.
+  - Rule 3 (137:98) with its two-commit-close amendment (137:100).
+  - Rule 9 (137:122): the DB writer is one lane on an operator go; build lanes run no database job.
+  - The RR-0679 lane practices (137:156).
+- **Queue process:**
+  - :107: "Changing a test assertion, a floor, an oracle case or a worked example is a ruling", so no existing assertion moves.
+  - :109: the prereg is committed alone.
+  - :116: the OUTPUT panel record is committed with the work (R-KM).
+- **Spec 08:**
+  - :500: "Every lock is proven in BOTH directions".
+  - :503: "the failing tests ... are written INTO the plan".
+  - :528: "Red tests first, then the code, through the real hooks."
+- **The standing rule** (task brief): same outputs before and after. The acceptance test is output identity (§5).
+- **Principles served:** scalable (first-open cost), accurate (byte-identical), standardized (one runner path, no second runner, no new export beyond the one in §3 S1).
+
+#### 2. Facts found (executed reads)
+**Candidates** (node read of scripts/seeds/bylaw/building-types.json `split`):
+- 8 common row-kind candidates. Path B has 3 row candidates and 1 allocation; path A has 2 row candidates and 3 allocations.
+- So the parent makes 41 single-row candidate calls per arm and 82 per chooseSplit (2 arms; vocab suite_height has 2 options). This confirms F2 (c).
+- No crossing `a`/`b` id is a row-candidate id (all `addon_cand_*` ids are row-kind only). So W3's filter is clean.
+
+**Runs and pools:**
+- declaredRuns = 5: base, flat_or_shallow_roof, pitched, suite_low, suite_tall (vocab.json design_options; rows.js:228-233). This confirms F2 (a).
+- 103 dsl_target entries, 31 settings, 27 facts.
+- 12 building types, not 6 (building-types.json rows). v1 §5 item 1 "runAllRows for all 6 types" reads 12.
+
+**Read-only evaluator** (re-check of the v1 mutation claim):
+- makeL3Env copies references only (evaluate-l3.mjs:288-309).
+- The only writes are `t.push` (trace, :276) and `env.switchesRead.push` (:365).
+- A grep of evaluate.mjs, dsl.mjs and evaluate-l3.mjs for assignment, Object.assign or delete into settingVals, facts, targetUnits, settingDecls, switches, factDecls or geometryDecls finds nothing.
+
+**Spies see the calls:**
+- rows.js calls `catalogueLib.settingVals` (:302), `catalogueLib.settingDecls` (:317), `twoStructure.suiteTargetUnits` (:297) and `factsLib.neighbourFacts` (:307) through module objects.
+- split.js calls `rows.runRowsIn` through the module object (:43, :47, :101, :147, :152, :221).
+- catalogue.js settingDecls (:63) does not call settingVals (:75).
+
+**Who calls the internals:**
+- No test or script calls candidateDepths (grep of src/tests and scripts). No test pins split.js's export list (grep "Object.keys(split").
+- No open card's Files line names a scripts/lib/compute/maxbld path (grep of backlog/tasks; only BUILT task-442 and this card match).
+- No open card names loop-records.
+- task-97 (WAITS) has no Files line. The "Option 5 engine card" in OPT :134 could not be found by path.
+
+**Gate facts:**
+- Commit types: validate-commit-msg.sh:24 allows only `feat|fix|refactor|test|docs|chore`. "perf" is refused, which resolves v1's UNVERIFIED (card :329). Use `refactor`.
+- Arm C:
+  - rules[] ids need register status RULED (cite-parse.mjs:113-119, RULED_STATUSES = ['RULED']; cite-arms.mjs:199-202).
+  - M-403 (69a:544) and M-415 (69a:562) read "RULED ...; OWED MB-31", which parses as RULED. So they may sit in rules[].
+  - But M-321, M-403 and M-415 are in Spec 133 §3 "Rows with an OWED marker" (133:1830; rows :1849, :1919, :1937). A commit MESSAGE that cites any of them fails `FAIL:C:owed` (cite-arms.mjs:203-207).
+  - So no commit message of this lane cites an M- or LC- id. Precedent: E1 of task-486 (9d25bbe05) cites only RR ids.
+  - M-61 is RATIFIED (69a:121), not RULED, so it cannot be in rules[]. This resolves v1's UNVERIFIED (card :326).
+- Loop gate:
+  - At commit time the prereg is joined from HEAD, the commit directly below (loop-gate-context.mjs:217-233, :305-309). So the prereg commit must be the direct parent of the build commit.
+  - The prereg must be alone or with the task file (loop-prereg.mjs:99). Task-486's precedent: 66661f35f, then 9d25bbe05 directly above it.
+  - The record decision is `revert` for increment 1 (R-LZ, 124a:1046; round-86 decision "revert").
+- Arm P: `docs/reports/panels/MB-114.json` must parse, have `task` = "MB-114", and have non-empty `plan` and `output` (panel.mjs:27-35). The MB-113 precedent writes `output` as "OUTPUT review owed at the lane output stage ..." (docs/reports/panels/MB-113.json).
+- Arm L is shrink-only and reports only excess over the baseline (literal-scan.mjs:5, :101):
+  - split.js may hold `base`×2 and `/`×1 (mcbylaws/literal-allow.json:13810-13815, pinned at mcbylaws-literal.logic.test.ts:183-193).
+  - split.js may not contain a quoted `'row'`, `'crossing'`, etc., and must keep reading `decl.kinds.row` and the rest (increment6-split-literals.logic.test.ts:30-50).
+  - rows.js may not exceed its baseline (literal-allow.json:13601-13677; mcbylaws-literal-real-scope.logic.test.ts:35-40).
+- Arm Q: a queue heading at or above "Next free id" is `id-unclaimed` (mcbylaws-queue-check.mjs:282-289). So the MB-114 row and Next free id MB-115 land together, on the board, before launch (§6 step O1).
+- Files check:
+  - It applies only when a src, scripts, mobile or migrations path is staged (check-task-files.mjs:49).
+  - It always allows the task file, docs/reports/reviews/task-82/ and docs/reports/lanes/ (:69).
+  - It reads the FIRST `Files:` line of the task (:6), which is card :70 (the Description), not the READ FIRST line at :142.
+- Spec-diff: any staged scripts/lib/compute/ path needs `Spec-diff: N-A <why ≥10 chars>` (check-spec-diff.mjs:11, :50).
+- Gate J2: a staged scripts/lib/compute/ path runs the whole src/tests/steps/ suite at commit (.husky/pre-commit:57-66).
+
+**Rule lists** (`rule-lists.mjs resolve --files <Files line> --type build --letter 5`; milestone m-6 is "increment-5-garden-suite-add-on-[5]") return:
+- lists: step-132, bylaw-133, eng-all, agents-s5-1to3, agents-s7-s11, plan-protocol, inc-5, ms-5
+- exempt [], unmatched [], exit 0.
+
+#### 3. The change, in build order (edits only in rows.js and split.js)
+Shared limits:
+- No new require, so step-closure EXPECTED_LOCAL (step-closure.logic.test.ts:24-51) is unchanged.
+- No new string or number literal. Cache keys use Map objects keyed by runName or row id, never a separator string.
+- No change to any formula, seed, switch or stored field.
+
+**R1. Switch state once per runner (rows.js).**
+- makeRunner (rows.js:435-449) computes `effectiveSwitches(seeds.switchboard, inputs)` lazily, once.
+- computeRow and computeRowIn receive it instead of calling it at :394.
+- It is exact: the value depends only on (switchboard, inputs.switches), and both are fixed within one runner. The state object is passed as env.switches (rows.js:319) and read only (§2).
+
+**R2. The static env pieces once per runner (rows.js).**
+- Built lazily in the makeRunner closure, after the notModelled return (F4 (a)):
+  - targetUnits, including suiteTargetUnits (:294-297)
+  - geometryDecls and factDecls (:298-301)
+  - settingVals with the inputs.settings overlay (:302-303)
+  - settingDecls (:317)
+  - rowIds (:325)
+  - a Map from catalogue id to row: first match kept, non-objects skipped, for run (:442), exprResult (:355-356) and withRuns (:282-286)
+- Per row as today: cells (per run), optionalTargets, inputFlags, readRow, and the bt_units_floor merge (:311-312), which still makes a new object per env.
+
+**R3. Neighbour facts once per (runner, run) (rows.js).**
+- A Map keyed by runName holds `neighbourFacts(inputs.neighbours, cellsOfRun(inputs, runName).averaging_distance_m).facts`, used only when `inputs.facts` is absent (:305-308).
+
+**S1. Row candidates once per arm (split.js).**
+- A new helper `rowCandidateValues(inputs, decl, arm)` makes one `rows.runRowsIn(ids, arm, inputs)` call. `ids` are the row-kind candidate ids in declared order: common_candidates, then each path's candidates in decl.paths order (F4 (b)). This is the order in which the parent's contexts first meet them, so an unknown id throws the same `runRow: unknown row <id>` (rows.js:489) first.
+- The kind is filtered by `decl.kinds.row`, never by a quoted word (increment6-split-literals.logic.test.ts:38-45).
+- chooseSplit calls the helper inside the arm loop, after the early return at split.js:149. It passes the values to candidateDepths as a required sixth argument, and candidateDepths reads `num(vals[c.row])` at :101.
+- **Correction to v1 "No new export"** (card :230): G2 needs the helper. So split.js:172's export line gains `rowCandidateValues`, beside the test-only internals it already exports (evaluate, candidateOf, candidateDepths). Nothing pins the export list (§2).
+
+**Out of scope:**
+- S2 (bracket trimming) and S3 (a memo shared across candidates; 69a:683) are out (F4 (d), card :138 Q2).
+- The parse cache in evaluate-l3.mjs (:581-583) is out. It lives under scripts/analysis/bylaw/**, which moves table_version (generate-bylaw-layer2-input.mjs:40).
+
+#### 4. Tests first: red, then green
+New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts.
+- Header: `// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-403, M-415; docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10; task-82`.
+- It imports from golden25-harness.ts (ROOT, req, readJson, seeds, goldenLotsWithEnv) and the inputsFor shape of increment5-split.logic.test.ts:45-61.
+- Synthetic pools come from a fixed-seed LCG inside the test: zone and ring lists of 1,271 entries, and street 110 as on lot 240011 (measure.md item 2).
+- Not layer23: the name does not match `src/tests/**/bylaw*` (protected-paths.json layer23).
+- No wall clock.
+
+**RED on the parent** (each records the parent count and the after count in the lane's red.out and green.out):
+- **W1. Static env once per runner.** One `rows.runRowsIn([decl.main_gfa_row], 'suite_low', withDepthAndFootprint)` call on A0561 detached_house_garden_suite.
+  - Red on the parent: settingVals, settingDecls and suiteTargetUnits are called once per computed expression row (rows.js:297, :302, :317).
+  - After: each is called exactly 1 time.
+- **W2. Neighbour facts once per run.** The same call with the 1,271 pool calls neighbourFacts at most 5 times (declaredRuns). The bound is fixed and may not move. If the parent count is not above 5, the case is dropped and the parent count stays as red evidence (F2 (a)).
+- **W3. Row candidates once per arm.** In chooseSplit on A0561 detached_house_garden_suite, runRowsIn calls whose rowIds hold any row-kind candidate id: 82 on the parent (41 per arm, §2), exactly 2 after (F2 (c)).
+- **W4. The whole pass.** chooseSplit with the 1,271 pool: neighbourFacts calls ≤ runRowsIn calls × the runs actually read. Both counts are recorded before the bound is written (F2 (b)).
+- **W5 (new in v2; locks R1, which v1 left without a test).**
+  - Method: a Proxy over `seeds.switchboard` counts reads of `.rows` during the W1 call. The test runs with `{...S, switchboard: proxy}`, and S itself is never changed.
+  - Parent: effectiveSwitches plus 173 stateOf scans per row (rows.js:45, :51).
+  - After: at most one tenth of the parent count. The ratio is fixed in the plan. If the parent count does not reach 10× the after count, the case is dropped and the counts are kept as evidence (the F2 (a) rule).
+
+**GUARDS** (written now; green on the parent where they compile, and after):
+- **G1. Seam equality.** For all 69 key cases (src/tests/fixtures/layer3/golden-25/addon-key-v2.1-suite.json), every candidate in chooseSplit's `options` and `best`, recomputed by `candidateOf(evaluate(inputs, decl, ctx, c.d, []), decl, ctx, widthMin)`, is toStrictEqual to the stored one.
+- **G2. Helper equality.** For each arm, rowCandidateValues equals separate one-row runRowsIn calls (toStrictEqual), and candidateDepths with either set returns the same array.
+  - G2 cannot run on the parent: it calls the new helper. It is not counted as red evidence; W3 carries the red (F2 (d)).
+- **G3. Order and isolation (F4 (c)).** One lot's rows computed in reverse order and in declared order over fresh runners are toStrictEqual. Two lots with different pools run in one process, A then B then A, and the two A results are equal (no cache leaks across runners).
+- **G4. Messages (F3 (c)).** An unknown run, row and candidate id throw `runRowsIn: unknown run x` (rows.js:485), `runRow: unknown row x` (:489), and the same message through chooseSplit.
+
+**Red run** (the 490/486 form):
+- The prereg commit is already HEAD. Stage only the test file and the task file and commit through the real hooks.
+- The pre-commit related run (.husky/pre-commit:85) refuses with W1 to W5 red. The output is saved as docs/reports/lanes/<launch date>/mcengine82/red.out.
+- Nothing lands, so HEAD stays the prereg commit, which the loop gate needs (§2).
+- A lock is shown failing on the old shape before red is claimed (08:500). If a spy reads 0 calls on the parent, the spy is broken: fix the test before claiming red.
+
+**Green:** the pre-commit related run and J2 (full src/tests/steps/) of the build commit.
+
+#### 5. Output identity: how it is proven, with no database job by the lane
+1. **Dump, the proof of record.** The script is docs/reports/lanes/<date>/mcengine82/dump-split.cjs plus its fixed-seed pool generator, copied in the folder; .mjs lane tools are tracked there already (docs/reports/lanes/2026-11-20/BL-COMPLY/tools/build2.mjs).
+   - Each .out file opens with the sha256 of the script, the generator and the archive's commit sha (F3 (d)).
+   - It is run on `git archive` of the launch base (at or after e9d3bc8b5, §0) and on the build tree; the read-only method is measure.md line 2. The two whole-file sha256 values must be equal.
+   - It is saved as dump-before.out and dump-after.out.
+   - Content, in JSON.stringify at full precision:
+     - (D1) chooseSplit's full return; every candidateDepths array per arm, path and allocation; every evaluate result (F3 (a)); for 25 golden lots × 3 add-on types. These hold all 69 key v2.1 cases (F3 (e)).
+     - (D2) splitResults' emitted rows.
+     - (D3) runAllRows for all 12 building types (correction from 6).
+     - (D4, new in v2) the step compute's rows arm over the golden batch: `materializeRows(goldenBatch().rows, {config, lookups})`, as customer-report-compute.logic.test.ts:111-116 and runtime-loader.logic.test.ts:57 build it (golden25-harness.ts:123). These are the stored rows themselves, with content_sha, so "same stored outputs" is shown directly.
+     - (D5) pools 145, 450, 900 and 1,271 on six lots (F3 (f)).
+     - (D6) the owner-input variants (F3 (b)), the shuffled and declared lot orders, and the three error messages (F3 (c)).
+   - If any sha differs: STOP. The change is not output-identical.
+2. **Existing oracles, unchanged and green** (no assertion edited; queue :107):
+   - increment5-split.logic.test.ts:80 ("equal totals within 0.02 m2 on 258 cells")
+   - increment5-split-d65.logic.test.ts:80-115
+   - golden-25.logic.test.ts:121 (175 cells) and :161, :204
+   - determinism.logic.test.ts:73 (165 equal rows)
+   - increment2/3 worked examples, increment6-owner-input, option-runs, d8-read-wiring, disclosure-carriage(-stale), runtime-loader, customer-report-compute, step-closure, mcbylaws-literal(-real-scope), increment6-split-literals
+   - The split tests compare within tolerance. That is why D1 to D6 are the exact proof.
+3. **The loop record.** round-87 regenerated on the build tree must show zero case moves against the scorer run (revert round, R-LZ 124a:1046). This proves the CoA scorer's verdicts unchanged. Whether that scorer reaches split.js is UNVERIFIED, so it is a guard, not the split proof.
+4. **Stored hashes cannot move:**
+   - The stored shas are seedShas plus settings and layer2 stamps (compute-maxbld-scenarios.js:114-121), with no code hash.
+   - table_version hashes scripts/seeds/bylaw, scripts/analysis/bylaw, assembly.mjs and the generator. evaluator_version hashes evaluate.mjs and dsl.mjs (generate-bylaw-layer2-input.mjs:37-44).
+   - expected-172.json and expected-4d.json pin table_version only (9d25bbe05 message), and it does not move.
+5. **Timing, before and after, no database:**
+   - time-split.cjs (lane folder) on the same git archive and the build tree, synthetic pools, 3 repetitions. It records wall ms and the W-counts per lot as measure.out, marked informative.
+   - The closing record states the 1,271-entry figure against the 35 s screen (F1 (d)).
+   - The real 100-lot timing needs a read-only dev database read. It is orchestrator step O3, never a lane step (137:122; RR-0686).
+
+#### 6. Ordered commits and fold order
+- **O1. Orchestrator, board, before launch** (decision 4; VAL:236-244; the board must be committed because backlog-lane.mjs refuses a board that is dirty outside backlog/, VAL:242):
+  - (a) Add the queue heading `**MB-114 Speed up the garden-suite split pass, output-identical (task-82) — RUNNING**` after the MB-113 row (MCBYLAWS-QUEUE.md:1029). Set line 27's first value to `Next free id: **MB-115**`, with an M-246 dated note naming MB-114 (arm Q, mcbylaws-queue-check.mjs:282-289).
+  - (b) Through the backlog CLI, replace BOTH Files lines of the card (Description :70, the one check-task-files reads first, check-task-files.mjs:6; and READ FIRST :142) with the Files line below. Delete the OWED line at :143.
+  - (c) Write PLAN-82-v2 into the card. Its top block voids, by quotation:
+    - F5 (3) "the lane is cut from that tip and makes commit 0 itself"
+    - READ FIRST bullet 4 (card :140)
+    - the "Open for the operator" line (card :103), which becomes the RR-0686 ruling note (137:125 form)
+  - (d) Redo the plan review: all eight lists (§2), plan-error-paths, the integration, reality-check and regression seats, a separate grounder, then FOLD-CHECK. The OPT label goes on only after that (RR-0695).
+- **L. Launch** from that board tip (backlog-lane.mjs:149). Lane mcengine82.
+- **1. Prereg, alone with the task file.**
+  - File: prereg-MB-114-1.json in the prereg-MB-113-4.json shape:
+    - `round` 228, `task` "MB-114", `increment` "1"
+    - `rules` ["M-403","M-415","M-321","R-MA"]
+    - every expected_moves, totals and figure_changes field empty or zero, `expected_repin` []
+    - `expected_unchanged`: the golden 25, the 172, 4d and cumulative sets, and the D1-D6 dump shas
+    - `expected_tests`: the new file and the §5 item 2 files
+  - Message: `docs(69a_mcbylaw_register): MB-114 prereg 1, committed alone with the task file (task-82)`.
+  - It cites no M-, LC- or R- id. It passes as the sole-prereg bootstrap (cite-arms.mjs:187) and avoids `FAIL:C:owed` (§2).
+  - Trailer: `Task: task-82`. The prereg is under scripts/, so it must be on the Files line.
+- **2. Red attempt** (§4). Refused, nothing lands, red.out saved.
+- **3. Build commit**, directly on commit 1 (loop-gate-context.mjs:305-309).
+  - Contents: rows.js, split.js, the test, panels/MB-114.json, the task-file note, and the lane records (red.out, green.out, dump-*.out, measure.out, the two scripts).
+  - Then round-87.json, written LAST after everything is staged (the 9d25bbe05 practice), by the loop tool's `run` with increment 1 and decision revert. The exact flags are UNVERIFIED (loop-gate.mjs:15, :18).
+  - Subject: `refactor(78_optimal_lot_configuration): MB-114 the garden-suite split pass reads static env, switch state, neighbour facts and row candidates once, output-identical (task-82)`.
+  - Trailers:
+    - `Spec-diff: N-A outputs byte-identical (dump shas equal); no contract or owner spec text changes`
+    - `Operator-Ruling: RR-0164 ("ONE-4 a"), RR-0686 ("Task82 - yes")`
+    - `McBylaws-Task: MB-114`
+    - `Task: task-82`
+  - No M-id anywhere in the message.
+  - Before staging, run `npm run step:registry -- compute_maxbld_scenarios` and read every row (scripts/CLAUDE.md). It is read-only.
+- **4. Station:** the full pre-push list on commit 3, including `step-validate.mjs --all --fast` (.husky/pre-push-checks.sh:9) and step-conformance Rule 13. All expected unchanged (§7).
+- **5. Output review:** the inputs (one part), committed; then the separate grounder; then a fix round only if one is found.
+- **6. Closing commit**, records only: the task file at BUILT, never DONE (F1 (b)), with "next: the 100-lot timing, owner the orchestrator, his read-only dev GO" and the evidence (the build sha, the test names, the equal dump shas, the counts and timings). The round line goes here only on a test-only skip (MD item 37). No queue edit by the lane.
+- **7. Fold:** a merge commit on wf2/board, board as first parent (MD item 34(b)). The orchestrator sets the MB-114 status line to BUILT on the board at the fold (decision 4).
+- **O3. Owed, orchestrator:** the 100-lot timing (named list, fixed seed, random lots across zone-pool sizes) on dev, read-only, under the operator's GO, before MB-38 (MCBYLAWS-QUEUE.md:738). It is never this lane's step.
+
+#### 7. Generated outputs and the integration check
+**Generated outputs on the Files line:** only docs/reports/loop-records/1/round-87.json. Generator: `node scripts/analysis/mcbylaws-loop/loop-gate.mjs run ...` (loop-gate.mjs:13-18; flags UNVERIFIED).
+
+**Does a change under scripts/lib/compute/ move these? No to each:**
+- **The step scorecards.**
+  - The G-shape compute scan reads `harness.computePathFor(step)`, which is scripts/lib/compute/compute-maxbld-scenarios.js (step-validate.mjs:1145-1162), not maxbld/*.js.
+  - The vitest-independent slice compares report, ledger, descriptor and captures (step-conformance.infra.test.ts:2447-2455).
+  - Fingerprint_inputs are checked for being real imports and adjudicated, never hashed (logic-version.mjs:17-29; staleness-disposition.json:342 "nothing hashes it").
+  - The only fleet-wide drift on record was a migrations count (MD item 30, :3566), and this card adds no migration.
+- **A golden capture's lib_fingerprint.** It is sha256 over `scripts/lib/step/**` only (gates/captures.mjs:74, :250-290; step-validate.mjs:2374-2386).
+- **The system map.** It names no maxbld test or lib file (grep of 00_system_map.md: 0 hits). A new step test file is listed by no generated file (task-486's new test appears only in its card and preregs).
+- **table_version, evaluator_version and the report-field files:** §5 item 4.
+
+**What imports or pins what this plan changes, and which turn red:**
+- rows.js is required by about 25 test files (grep list: bylaw-switchboard-confidence, bylaw-m72-forms, bylaw-mb27l2-mech-attic, and under steps/compute_maxbld_scenarios: increment2/3/5 files, option-runs, switchboard, ring-audit, footprint-switch, comparison-rounding, increment5-fitted-walls and others).
+  - None counts calls, so none turns red if outputs are identical. Any red there means outputs moved: stop.
+- split.js is required by increment5-split.logic.test.ts:81, :104, :119 and increment5-split-d65.logic.test.ts:69. Same rule.
+- The text pins turn red only on a forbidden edit:
+  - mcbylaws-literal.logic.test.ts:183-193 and increment6-split-literals.logic.test.ts:30-50 (a quoted kind word or a new literal in split.js)
+  - mcbylaws-literal-real-scope.logic.test.ts:28-40 (a new literal in rows.js)
+  - step-closure.logic.test.ts:24-51 (a new require)
+  - no-retired-import.logic.test.ts:17-25 (a retired word)
+- The compute (compute-maxbld-scenarios.js:20, :24, :435) and its descriptor (:148 fingerprint_inputs) are unchanged.
+- The new test file is red on the parent by design (§4).
+
+#### 8. Size, conflicts and risks
+**Size** (review range = diffs; the task-486 inputs are diffs, in-out-code-review-p1.txt header; round-87 is exempt):
+
+| File | Estimate |
+|---|---|
+| rows.js diff (file is 28,441 characters) | about 8,000-12,000 |
+| split.js diff (14,816) | about 4,000-6,000 |
+| new test | about 15,000-22,000 (task-486's new test is 13,961) |
+| prereg (MB-113-4 is 9,016) | about 9,000 |
+| panel record (MB-113 is 2,751) | about 3,000 |
+| **Total** | **about 40,000-52,000, one part** |
+
+This is inside 80,000 and the 120,000 bound (rule-lists.mjs:29). There are 5 non-exempt paths. GUESS for the work: 2 lane sessions.
+
+**Conflicts:**
+- No open card's Files line names rows.js, split.js or loop-records (§2).
+- If any lane lands a newer loop record first, round-87 and both dump sides are regenerated on the merged base (F5 (5)).
+
+**Traps:**
+- Any commit between the prereg and the build commit breaks the HEAD prereg join (loop-gate-context.mjs:217-233). Merges of the board go BEFORE commit 1.
+- "perf" is refused (validate-commit-msg.sh:24).
+- Citing M-403, M-415 or M-321 in a message fails arm C (cite-arms.mjs:203-207).
+- J2 runs the whole steps suite at commit (.husky/pre-commit:57-66).
+- The scheduled fold order with other lanes follows MD item 34 and RR-0688 item 2 (no push while a lane sits between its last round and its close).
+
+#### 9. Operator rulings and acceptance
+**Rulings:**
+- None new.
+- ONE-4 a (MD:738, RR-0164) and RR-0686 ("Task82 - yes", MD:3539) cover the scope and the owed timing.
+- Q2 (S3 out) and Q3 (a new row) stay orchestrator decisions (F1 (a)).
+
+**Acceptance mapped:**
+
+| Item | Evidence |
+|---|---|
+| AC1 (prereg alone) | step 1 |
+| AC2 (tests in plan) | §4 |
+| AC3 (write_scope) | the Files line |
+| AC4 (lens set) | O1 (d) |
+| AC5 (grounder) | O1 (d) and step 5 |
+| AC6 (red, then green) | §4 |
+| AC7 (OUTPUT panel record) | step 3 |
+| AC8 (McFrontend) | not applicable: no frontend path (protected-paths.json frontend globs) |
+
+- The card's own timing acceptance ("timed on 100 lots ... p95") stays unticked until O3 is recorded (F1 (b)).
+- DoD #6 ("queue row in the same commit") is satisfied by the board edits O1 (a) and step 7 under decision 4 (VAL:236-238).
+
+Files: scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-114-1.json, docs/reports/panels/MB-114.json, docs/reports/loop-records/1/round-87.json
+
+Operator steps:
+- none for the lane
+- O3 needs his read-only dev database GO (already answered "yes" in RR-0686; the GO itself is given at run time)
+
+STATUS: ready (after O1)
+
+#### 10. UNVERIFIED (the planner could not confirm these by reading)
+- The exact `loop-gate.mjs run` flags that write round-87. Only the flag names are read (loop-gate.mjs:15, :18). Task-486's precedent text says "run --write through loop-record.mjs" (in-out-code-review-p3.txt:782), but `--write` is not in VALUE_FLAGS.
+- That vi.spyOn on the createRequire'd module objects sees rows.js's own calls. The source shows module-object calls (§2), but only the red run proves it.
+- The parent counts for W1, W2 and W5, and so whether W5's 10× ratio holds. Nothing was run.
+- Whether the loop scorer's cases reach rows.js or split.js, beyond the binding (§5 item 3).
+- All size and time estimates (§8), and the runtime of G1 (69 cases) under J2.
+- The identity of OPT's "Option 5 engine card" (OPT :134). No card's Files line names these paths.
+- Whether any lane other than this one plans a loop record before this card's build commit (none found by grep of backlog/tasks).
+

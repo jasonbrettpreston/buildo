@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T12:49:12.333Z file_sha256=21186e49e9d8d2a427de5d7e2b4f5a8dc36ddbff3acfc6441fde4415db8cc492 prompt_sha256=b079a7a38c55ced6cc543df9f27162d3dd7e8e26ceb199ffa07a6b837b7359b4
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — plan §5.1 "(D1) chooseSplit's full return ... for 25 golden lots × 3 add-on types. These hold all 69 key v2.1 cases (F3 (e))." and §5.2 "The split tests compare within tolerance. That is why D1 to D6 are the exact proof." — no dump leg names the D65 candidate set, and the only D65 oracle is the tolerance test, so byte identity on the whole D65 set is not proven — add the D65 candidate set to dump-before.out and dump-after.out and require its sha256 to be equal.
+BUG severity=HIGH — ONE-4 a "pass mark first-open p95 well under 35 s on 100 random lots" and card Description "acceptance: stored-record reads p95 <= 1 s (ruled) and the first open inside the 35 s screen" — plan §5.5 "time-split.cjs ... synthetic pools, 3 repetitions ... marked informative" and "It is orchestrator step O3, never a lane step", with RR-0686 quoted only as "Task82 - yes (the report needs to be ready for after teh animation runs)" — the operator's quoted words name no timing deferral, so the pass mark has no measuring step in this plan — put the 100-lot named-list fixed-seed timing into the lane evidence, or cite an operator verbatim that defers it by name.
+BUG severity=HIGH — AC #6 "Red tests first, then the code, through the real hooks." — plan §4 W5 "If the parent count does not reach 10× the after count, the case is dropped and the counts are kept as evidence" and G2 "G2 cannot run on the parent ... It is not counted as red evidence; W3 carries the red (F2 (d))." — W5 is the only red that locks R1, and it may be dropped, so the R1 edit can land with no failing test — make W5's red unconditional (a switchboard read-count bound that always fails on the parent) or move R1 under a case that cannot be dropped.
+DEFER severity=MED — AC #7 "is committed with the work (R-KM)." — plan §2 Arm P "The MB-113 precedent writes `output` as \"OUTPUT review owed at the lane output stage ...\"" — the panel record committed with the work carries a TODO in its output field, while the actual output review lands separately at step 5 — write the output review into docs/reports/panels/MB-114.json at the commit that carries it, or cite the ruling that permits a placeholder.
+DEFER severity=LOW — AC #3 "The brief file opens with a front-matter block" — plan §9 "AC3 (write_scope) | the Files line" — a Files line is not a front-matter write_scope block — declare write_scope in the brief front-matter as the clause states.
+REJECT — lc.14 — resting the CoA axis on round-87 alone — plan §5.3 "Whether that scorer reaches split.js is UNVERIFIED, so it is a guard, not the split proof" — the plan does not rely on it for proof, and D1/D2 carry byte identity, so the CoA verdicts cannot move.
+MET — lc.31 — plan §3 "No change to any formula, seed, switch or stored field.", with D4 dumping materializeRows content_sha, so the enrich_parcels max-build columns are kept.
+MET — lc.12 — plan §3 R2 "targetUnits, including suiteTargetUnits (:294-297)" cached once per runner over fixed inputs, so the holding-zone gate is unchanged.
+MET — lc.13 — plan §3 "No change to any formula, seed, switch or stored field.", the change touches neither enrich-parcels-comps nor comp_fsi_p50.
+MET — lc.29 — card Description "no stored row added" plus D4 content_sha equality, so no existing_house_reports write path is added or moved.
+MET — lc.34 — plan §3 R2 "settingVals with the inputs.settings overlay (:302-303)" cached from fixed inputs, and D6 dumps "the owner-input variants (F3 (b))", so no new user-entry read.
+MET — lc.28 — plan §4 G2 "rowCandidateValues equals separate one-row runRowsIn calls (toStrictEqual)", one underlying calculation, no formula copied.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 3
+Rules met: lc.12, lc.13, lc.28, lc.29, lc.31, lc.34
+
+---
+⏱  74317ms (74.3s)
+📊 Tokens — total: 36390, input: 19378, output: 17012, reasoning: 15939

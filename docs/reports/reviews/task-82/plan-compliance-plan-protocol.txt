@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T12:49:12.332Z file_sha256=161275d99a60f0e1e4c5c3b82ce0753450f91395af4b6a5c4cce9d3a91177292 prompt_sha256=e7bb53bff93c3ccca41dec652ffdafe85eee8f9b24fd1792ef5cb55c93c8edcd
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card acceptance "outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — PLAN-82-v2 §5.1 "(D1) chooseSplit's full return ... for 25 golden lots × 3 add-on types. These hold all 69 key v2.1 cases" — the byte-identity proof of record covers 25 golden lots and six pool lots (D5), not the whole D65 set; D65 rests on tolerance tests the plan itself disqualifies as proof ("The split tests compare within tolerance. That is why D1 to D6 are the exact proof") — add the D65 lot set to the D1/D5 dumps and require its sha equality before the change is called output-identical
+
+BUG severity=HIGH — AC3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (08_agents.md:144) — PLAN-82-v2 §9 "| AC3 (write_scope) | the Files line |" — no brief file with a front-matter write_scope is produced anywhere in O1, step 1 or step 3; the card's Files line is offered as a substitute for a different artifact — add the brief file with front-matter write_scope matching the Files line, or cite the exact check that reads it
+
+BUG severity=MED — dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder"; the nine-seat roster "applies to the whole-increment plan review" — PLAN-82-v2 O1 (d) "Redo the plan review: all eight lists (§2), plan-error-paths, the integration, reality-check and regression seats, a separate grounder, then FOLD-CHECK" — the plan never names `check-lane-close.mjs` or the launch-script lensSet as the binding set, and it re-adds roster seats the ruling confines to the whole-increment review — bind O1 (d) to the rule-lists lensSet and the close check and drop the roster seats
+
+BUG severity=MED — plan-protocol §3 "One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it." — PLAN-82-v2 "L. Launch from that board tip (backlog-lane.mjs:149). Lane mcengine82." — an increment-5 garden-suite lane is launched with no check that no lane holds increment 1-2 and no statement of the one-lane-per-increment guard; RR-0164 alone ("start right after push 6") speaks to push order, not to this guard — add a pre-launch check of the open-lane set against increment 1-2 and one lane per increment
+
+BUG severity=MED — AC5 "one grounder re-executes every claim in the fold" (08_agents.md:458) — PLAN-82-v2 step 5 "Output review: the inputs (one part), committed; then the separate grounder" — the grounder is named but nowhere bound to re-execute every claim; O1 (d) says only "a separate grounder, then FOLD-CHECK" — state that the grounder re-executes each claim of the plan and fold and records the re-execution output
+
+DEFER severity=LOW — plan-protocol §2 step C gate "check.mjs, check-cites, check-quotes PASS" — PLAN-82-v2 O1 (d) "all eight lists (§2), plan-error-paths, the integration, reality-check and regression seats, a separate grounder, then FOLD-CHECK" — none of the three named gates appears in the review step — add the three checks by name to O1 (d)
+
+DEFER severity=LOW — plan-protocol §0 "Every existing task stays until a step below removes it with a cited reason." — PLAN-82-v2 §0 "the card's AC/DoD lines need these at the plan rewrite" versus O1 (c) which voids F5 (3), READ FIRST bullet 4 and the Open-for-operator line only — the AC cite moves the plan itself says are needed (08_agents.md :465 to :503, :334 to :351, :458 to :492, :490 to :528) are not in the O1 (c) edit list, so the card keeps stale AC cites — add the AC/DoD cite corrections to O1 (c)
+
+REJECT — card "no search helper, no stored row added" (M-403 "no search helper; a tie goes to the larger main (LC-22)") — accused of adding an exported helper — `rowCandidateValues` makes one `rows.runRowsIn` call per arm and the search, scoring and order stay in chooseSplit; it is not a search helper and no stored row is added
+
+MET — dated note 2026-11-20 item 3 "the board is the plan" — PLAN-82-v2 head read "wf2/board e9d3bc8b5" plus O1 board edits and step 7 fold — the plan is taken against the board tip, not a fresh sequence.json
+MET — plan-protocol §0 "Nothing is re-written from scratch." — PLAN-82-v2 O1 (c) "Its top block voids, by quotation" — superseded items are voided by quotation, not rewritten
+MET — AC1 "Pre-register the task's `rules[]` and expected moves ... committed alone" — PLAN-82-v2 step 1 "The prereg commit is already HEAD"; "committed alone with the task file" — the prereg commit is the direct parent of the build commit
+MET — AC2 "are written INTO the plan and reviewed at PLAN altitude" — PLAN-82-v2 §4 W1 to W5 and G1 to G4 name the red tests, their counts and their bounds
+MET — AC6 "Red tests first, then the code, through the real hooks." — PLAN-82-v2 §4 "The pre-commit related run (.husky/pre-commit:85) refuses with W1 to W5 red" — red runs through the real hook before any code lands
+MET — AC7 "is committed with the work (R-KM)." — PLAN-82-v2 step 3 contents "panels/MB-114.json" — the panel record is in the build commit
+MET — plan-protocol §5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — card "Estimate: GUESS unmeasured" and PLAN-82-v2 §8 "GUESS for the work: 2 lane sessions" — estimate present and labelled
+MET — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — PLAN-82-v2 §9 "Rulings: None new. ONE-4 a (MD:738, RR-0164) and RR-0686 ... cover the scope" — existing rulings are quoted rather than a new ruling asked
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 5
+Rules met: none
+
+---
+⏱  58812ms (58.8s)
+📊 Tokens — total: 29478, input: 15924, output: 13554, reasoning: 11938
