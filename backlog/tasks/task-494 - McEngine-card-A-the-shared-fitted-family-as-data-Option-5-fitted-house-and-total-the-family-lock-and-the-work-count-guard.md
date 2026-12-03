@@ -3,10 +3,11 @@ id: TASK-494
 title: >-
   McEngine card A: the shared fitted family as data, Option 5 fitted house and
   total, the family lock and the work-count guard
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T16:06:00Z'
+updated_date: '2026-12-03T16:09:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -18,6 +19,17 @@ references:
   - docs/reports/reviews/task-494/seat-integration-1.md
   - docs/reports/reviews/task-494/seat-reality-check-1.md
   - docs/reports/reviews/task-494/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 187210
@@ -734,3 +746,9 @@ regression#2 MED folded Fail closed in split
 regression#3 MED folded split-six-parent.jso
 regression#4 MED folded A no to PILE 1 flips
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 taken on the board at lane launch (lane mcengine494, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine494, branch wf2/mcengine494), RR-0240
+<!-- SECTION:NOTES:END -->
