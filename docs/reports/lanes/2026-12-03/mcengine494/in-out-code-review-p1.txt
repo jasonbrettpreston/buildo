@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:be3f2fde7566054cb3ba14e2aca8771fad8fb07888592de02d8fab047aed78ab part 1 of 1 chunk 1 of 2
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/bylaw-layer2-input.json","docs/reference/maxbld-amendment-index.json","docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/panels/MB-115.json","docs/reports/panels/MF-112.json","docs/reports/storage-gates/MB-27L2-G-STOR.json","docs/specs/01-pipeline/78_optimal_lot_configuration.md","scripts/analysis/bylaw-validation/coa-expected/expected-172.json","scripts/analysis/bylaw-validation/coa-expected/expected-4d.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-115-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-115-2.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-112-1.json","scripts/lib/compute/maxbld/split.js","scripts/seeds/bylaw/building-types.json","scripts/seeds/bylaw/layer3-catalogue.json","scripts/seeds/bylaw/switchboard.json","scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json","scripts/surfaces/_schema/report-v2-seed/row-labels.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4bff09b14911030c8624e9bfb5030f8d4594a465ba0936ace88686ef3861f9c3 part 1 of 1 chunk 1 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/bylaw-layer2-input.json","docs/reference/maxbld-amendment-index.json","docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/panels/MB-115.json","docs/reports/panels/MF-112.json","docs/reports/storage-gates/MB-27L2-G-STOR.json","docs/specs/01-pipeline/78_optimal_lot_configuration.md","scripts/analysis/bylaw-validation/coa-expected/expected-172.json","scripts/analysis/bylaw-validation/coa-expected/expected-4d.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-115-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-115-2.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-112-1.json","scripts/lib/compute/maxbld/split.js","scripts/seeds/bylaw/building-types.json","scripts/seeds/bylaw/layer3-catalogue.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -29,7 +29,7 @@ index 37d5d22f7fb841d32ea8bf633cd970f7016b377a..51aabad6d08aab91449161986d9d19a6
   "index": {
    "1.20.1(1)#whole": "none",
 diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
-index 6953af89f40bf13146a3d5dc0fe8c527fe13c7e7..92732013bcd696a55479b5137141b96cecff4cf3 100644
+index 6953af89f40bf13146a3d5dc0fe8c527fe13c7e7..dc88fb461635500faa938dae9ceaee894a194556 100644
 --- a/docs/reference/maxbld-report-v2-schema.md
 +++ b/docs/reference/maxbld-report-v2-schema.md
 @@ -8,13 +8,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
@@ -48,10 +48,16 @@ index 6953af89f40bf13146a3d5dc0fe8c527fe13c7e7..92732013bcd696a55479b5137141b96c
  | `content` | 35 |
  | `parcels` | 35 |
  | `user_input` | 2 |
-@@ -223,6 +223,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
- | rear_yard_fit_m | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
- | wall_storeys_fit | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
- | main_wall_height_fit_m | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
+@@ -220,9 +220,18 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | reno_basement_new_m2 | `scenarios.cards[].reno_basement_new_m2` | number | m² | planned | rendered | `catalogue:reno_basement_new_m2` |  |
+ | reno_basement_finish_m2 | `scenarios.cards[].reno_basement_finish_m2` | number | m² | planned | rendered | `catalogue:reno_basement_finish_m2` |  |
+ | reno_basement_underpinned_m2 | `scenarios.cards[].reno_basement_underpinned_m2` | number | m² | planned | rendered | `catalogue:reno_basement_underpinned_m2` |  |
+-| rear_yard_fit_m | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
+-| wall_storeys_fit | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
+-| main_wall_height_fit_m | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
++| Rear setback | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
++| Storeys below the main walls | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
++| Main wall height | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
 +| addon storeys fit (full-depth copy, not shown) | `scenarios.cards[].addon_storeys_fit` | number |  | planned | rendered | `catalogue:addon_storeys_fit` |  |
 +| addon footprint fit m2 (full-depth copy, not shown) | `scenarios.cards[].addon_footprint_fit_m2` | number | m² | planned | rendered | `catalogue:addon_footprint_fit_m2` |  |
 +| addon depth fit m (full-depth copy, not shown) | `scenarios.cards[].addon_depth_fit_m` | number | m | planned | rendered | `catalogue:addon_depth_fit_m` |  |
@@ -65,7 +71,7 @@ index 6953af89f40bf13146a3d5dc0fe8c527fe13c7e7..92732013bcd696a55479b5137141b96c
  | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
  | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |
 diff --git a/docs/reference/maxbld-report-v2.schema.json b/docs/reference/maxbld-report-v2.schema.json
-index c40c7dbdbe4f6bf37e6c04d5b7c52f306450a617..c571155060eb2126c7ad50596253daac731ac4ed 100644
+index c40c7dbdbe4f6bf37e6c04d5b7c52f306450a617..910cb99c2fbf9ddb756e6a28367ab16a60cfe189 100644
 --- a/docs/reference/maxbld-report-v2.schema.json
 +++ b/docs/reference/maxbld-report-v2.schema.json
 @@ -62,9 +62,12 @@
@@ -250,8 +256,35 @@ index c40c7dbdbe4f6bf37e6c04d5b7c52f306450a617..c571155060eb2126c7ad50596253daac
                "addon_x_anc_m2": {
                  "description": "addon_x_anc_m2",
                  "x-source": "catalogue:addon_x_anc_m2",
+@@ -1175,7 +1281,7 @@
+                 ]
+               },
+               "main_wall_height_fit_m": {
+-                "description": "main_wall_height_fit_m",
++                "description": "Main wall height",
+                 "x-source": "catalogue:main_wall_height_fit_m",
+                 "x-status": "planned",
+                 "x-render": "rendered",
+@@ -1218,7 +1324,7 @@
+                 ]
+               },
+               "rear_yard_fit_m": {
+-                "description": "rear_yard_fit_m",
++                "description": "Rear setback",
+                 "x-source": "catalogue:rear_yard_fit_m",
+                 "x-status": "planned",
+                 "x-render": "rendered",
+@@ -1692,7 +1798,7 @@
+                 ]
+               },
+               "wall_storeys_fit": {
+-                "description": "wall_storeys_fit",
++                "description": "Storeys below the main walls",
+                 "x-source": "catalogue:wall_storeys_fit",
+                 "x-status": "planned",
+                 "x-render": "rendered",
 diff --git a/docs/reference/maxbld-report-v2.types.ts b/docs/reference/maxbld-report-v2.types.ts
-index 7f00295327b2bb43a5c99968ec81e8868d8d2823..6914696b1ea9b73ebd8c252e35057e42dbda9603 100644
+index 7f00295327b2bb43a5c99968ec81e8868d8d2823..367e7bb0d9a677e6fab4b89e623baf9869e1708b 100644
 --- a/docs/reference/maxbld-report-v2.types.ts
 +++ b/docs/reference/maxbld-report-v2.types.ts
 @@ -112,12 +112,18 @@ export type ReportV2Scenarios = {
@@ -305,6 +338,33 @@ index 7f00295327b2bb43a5c99968ec81e8868d8d2823..6914696b1ea9b73ebd8c252e35057e42
      /** addon_x_anc_m2 — catalogue:addon_x_anc_m2 (m²) */
      addon_x_anc_m2: number | null;
      /** addon_x_cap_footprint_m2 — catalogue:addon_x_cap_footprint_m2 (m²) */
+@@ -264,7 +282,7 @@ export type ReportV2Scenarios = {
+     height_max_m: number | null;
+     /** houseplex_bedrooms — catalogue:houseplex_bedrooms */
+     houseplex_bedrooms: number | null;
+-    /** main_wall_height_fit_m — catalogue:main_wall_height_fit_m (m) */
++    /** Main wall height — catalogue:main_wall_height_fit_m (m) */
+     main_wall_height_fit_m: number | null;
+     /** mechanical_attic_outside_gfa_a_m2 — catalogue:mechanical_attic_outside_gfa_a_m2 (m²) */
+     mechanical_attic_outside_gfa_a_m2: number | null;
+@@ -272,7 +290,7 @@ export type ReportV2Scenarios = {
+     mechanical_attic_outside_gfa_b_m2: number | null;
+     /** permitted — catalogue:permitted */
+     permitted: string | null;
+-    /** rear_yard_fit_m — catalogue:rear_yard_fit_m (m) */
++    /** Rear setback — catalogue:rear_yard_fit_m (m) */
+     rear_yard_fit_m: number | null;
+     /** reno_addition_gfa_m2 — catalogue:reno_addition_gfa_m2 (m²) */
+     reno_addition_gfa_m2: number | null;
+@@ -362,7 +380,7 @@ export type ReportV2Scenarios = {
+     upper_storey_depth_fit_m: number | null;
+     /** wall_storeys — catalogue:wall_storeys */
+     wall_storeys: number | null;
+-    /** wall_storeys_fit — catalogue:wall_storeys_fit */
++    /** Storeys below the main walls — catalogue:wall_storeys_fit */
+     wall_storeys_fit: number | null;
+   }>;
+   lot_disclosure_texts: Array<{
 diff --git a/docs/reports/panels/MB-115.json b/docs/reports/panels/MB-115.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..2c5bfd34eae8e09611709e110e40cb31aa4d8900
@@ -984,145 +1044,5 @@ index 544941a855ccd7fc112c2aec8a68a16ffda34419..d9877ae331c1d86db0fb3da5632380e5
 +    {"id":"addon_total_gfa_a_m2","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","form":"expr","unit":"m2","envelope":false,"reading":"reading:option5_total_is_house_plus_suite","expression":"addon_main_gfa_m2 + addon_suite_gfa_a_m2","clauses":["10.20.40.40(1)","150.7.60.50(2)","150.7.60.50(4)"],"rules":["LC-16","M-403","M-415","L3-2","item 11 (b)","C12"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"],"switch":"formula:addon_total_gfa_a_m2"},
 +    {"id":"addon_total_gfa_b_m2","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","form":"expr","unit":"m2","envelope":false,"reading":"reading:option5_total_is_house_plus_suite","expression":"addon_main_gfa_m2 + addon_suite_gfa_b_m2","clauses":["10.20.40.40(1)","150.7.60.50(2)","150.7.60.50(4)"],"rules":["LC-16","M-403","M-415","L3-2","item 11 (b)","C12"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"],"switch":"formula:addon_total_gfa_b_m2"}
    ]
- }
-diff --git a/scripts/seeds/bylaw/switchboard.json b/scripts/seeds/bylaw/switchboard.json
-index 688c712f29619e3fd00c7ec109edb87196c5bfa4..88ff2a0466663f80d9828235ddf79dbcf0b0ccd2 100644
---- a/scripts/seeds/bylaw/switchboard.json
-+++ b/scripts/seeds/bylaw/switchboard.json
-@@ -92,6 +92,16 @@
-     {"id":"formula:rear_yard_fit_m","kind":"formula","state":"on","ruling":"M-378; FIT-a; M-520","reason":"increment 5 row rear_yard_fit_m"},
-     {"id":"formula:wall_storeys_fit","kind":"formula","state":"on","ruling":"M-378; FIT-a; M-520","reason":"increment 5 row wall_storeys_fit"},
-     {"id":"formula:main_wall_height_fit_m","kind":"formula","state":"on","ruling":"M-378; FIT-a; M-520","reason":"increment 5 row main_wall_height_fit_m"},
-+    {"id":"formula:addon_storeys_fit","kind":"formula","state":"on","ruling":"M-378; M-403; RR-0654 (3)","reason":"increment 5 row addon_storeys_fit"},
-+    {"id":"formula:addon_footprint_fit_m2","kind":"formula","state":"on","ruling":"M-378; FIT-a; FD-1 (a); M-403","reason":"increment 5 row addon_footprint_fit_m2"},
-+    {"id":"formula:addon_depth_fit_m","kind":"formula","state":"on","ruling":"M-378; FIT-a; FD-1 (a); M-403","reason":"increment 5 row addon_depth_fit_m"},
-+    {"id":"formula:addon_height_fit_m","kind":"formula","state":"on","ruling":"M-378; FIT-a; FD-1 (a); M-403","reason":"increment 5 row addon_height_fit_m"},
-+    {"id":"formula:addon_rear_yard_fit_m","kind":"formula","state":"on","ruling":"M-378; FIT-a; FD-1 (a); M-403","reason":"increment 5 row addon_rear_yard_fit_m"},
-+    {"id":"formula:addon_wall_storeys_fit","kind":"formula","state":"on","ruling":"M-378; FIT-a; FD-1 (a); M-403","reason":"increment 5 row addon_wall_storeys_fit"},
-+    {"id":"formula:addon_main_wall_height_fit_m","kind":"formula","state":"on","ruling":"M-378; FIT-a; FD-1 (a); M-403","reason":"increment 5 row addon_main_wall_height_fit_m"},
-+    {"id":"formula:addon_total_gfa_a_m2","kind":"formula","state":"on","ruling":"M-378; M-403; RR-0654 (3)","reason":"increment 5 row addon_total_gfa_a_m2"},
-+    {"id":"formula:addon_total_gfa_b_m2","kind":"formula","state":"on","ruling":"M-378; M-403; RR-0654 (3)","reason":"increment 5 row addon_total_gfa_b_m2"},
-+    {"id":"reading:option5_total_is_house_plus_suite","kind":"reading","state":"on","ruling":"RR-0654 (3); RR-0655 (4); M-403","reason":"the Option 5 total is the main floor area with the suite plus the suite floor area, both at the split's choice, no new geometry","confidence":"medium","evidence":"Spec 78:1226 (FD: the split sets the house depth) and RR-0654 (3) (the stored house-plus-suite total); RR-0716 (5) sets medium: a sum of two stored figures whose main can be the pitched-led figure, not a flat-form reading"},
-     {"id":"formula:addon_storeys","kind":"formula","state":"on","ruling":"M-403; M-415; item 11 (b)","reason":"increment 5 row addon_storeys: the garden suite storeys: the house storey formula on the arm height, at most two (the 60 / 120 m2 caps are the stored cells)"},
-     {"id":"formula:addon_main_depth_m","kind":"formula","state":"on","ruling":"M-403; M-415; item 11 (b)","reason":"increment 5 row addon_main_depth_m: the house depth in the split: the full depth by default; the split pass injects a candidate depth through the M-415 seam"},
-     {"id":"formula:addon_main_footprint_m2","kind":"formula","state":"on","ruling":"M-403; M-415; item 11 (b)","reason":"increment 5 row addon_main_footprint_m2: the house footprint on path (A): the row alone by default; the split pass injects it"},
-diff --git a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
-index be38a81f93b8e300b8d8b441949950da224cd1df..23aa4856cd4256baad6d581fed625086f8f46818 100644
---- a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
-+++ b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
-@@ -1283,6 +1283,94 @@
-       "status": "planned",
-       "source": "catalogue:main_wall_height_fit_m",
-       "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_storeys_fit",
-+      "name": "addon_storeys_fit",
-+      "label": "addon storeys fit (full-depth copy, not shown)",
-+      "type": "number",
-+      "status": "planned",
-+      "source": "catalogue:addon_storeys_fit",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_footprint_fit_m2",
-+      "name": "addon_footprint_fit_m2",
-+      "label": "addon footprint fit m2 (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m²",
-+      "status": "planned",
-+      "source": "catalogue:addon_footprint_fit_m2",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_depth_fit_m",
-+      "name": "addon_depth_fit_m",
-+      "label": "addon depth fit m (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m",
-+      "status": "planned",
-+      "source": "catalogue:addon_depth_fit_m",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_height_fit_m",
-+      "name": "addon_height_fit_m",
-+      "label": "addon height fit m (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m",
-+      "status": "planned",
-+      "source": "catalogue:addon_height_fit_m",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_rear_yard_fit_m",
-+      "name": "addon_rear_yard_fit_m",
-+      "label": "addon rear yard fit m (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m",
-+      "status": "planned",
-+      "source": "catalogue:addon_rear_yard_fit_m",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_wall_storeys_fit",
-+      "name": "addon_wall_storeys_fit",
-+      "label": "addon wall storeys fit (full-depth copy, not shown)",
-+      "type": "number",
-+      "status": "planned",
-+      "source": "catalogue:addon_wall_storeys_fit",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_main_wall_height_fit_m",
-+      "name": "addon_main_wall_height_fit_m",
-+      "label": "addon main wall height fit m (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m",
-+      "status": "planned",
-+      "source": "catalogue:addon_main_wall_height_fit_m",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_total_gfa_a_m2",
-+      "name": "addon_total_gfa_a_m2",
-+      "label": "addon total gfa a m2 (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m²",
-+      "status": "planned",
-+      "source": "catalogue:addon_total_gfa_a_m2",
-+      "render": "rendered"
-+    },
-+    {
-+      "path": "scenarios.cards[].addon_total_gfa_b_m2",
-+      "name": "addon_total_gfa_b_m2",
-+      "label": "addon total gfa b m2 (full-depth copy, not shown)",
-+      "type": "number",
-+      "unit": "m²",
-+      "status": "planned",
-+      "source": "catalogue:addon_total_gfa_b_m2",
-+      "render": "rendered"
-     }
-   ]
- }
-diff --git a/scripts/surfaces/_schema/report-v2-seed/row-labels.json b/scripts/surfaces/_schema/report-v2-seed/row-labels.json
-index 8fdc2258c4efeeae459b5d239760d56e54ce4d58..712323f3655462c21acf12acbb7907b99af5f709 100644
---- a/scripts/surfaces/_schema/report-v2-seed/row-labels.json
-+++ b/scripts/surfaces/_schema/report-v2-seed/row-labels.json
-@@ -2,5 +2,14 @@
-   "gfa_flat_m2": "GFA (flat roof)",
-   "gfa_pitched_m2": "GFA (pitched roof)",
-   "storeys_max": "Storeys (max)",
--  "height_max_m": "Height (max)"
-+  "height_max_m": "Height (max)",
-+  "addon_storeys_fit": "addon storeys fit (full-depth copy, not shown)",
-+  "addon_footprint_fit_m2": "addon footprint fit m2 (full-depth copy, not shown)",
-+  "addon_depth_fit_m": "addon depth fit m (full-depth copy, not shown)",
-+  "addon_height_fit_m": "addon height fit m (full-depth copy, not shown)",
-+  "addon_rear_yard_fit_m": "addon rear yard fit m (full-depth copy, not shown)",
-+  "addon_wall_storeys_fit": "addon wall storeys fit (full-depth copy, not shown)",
-+  "addon_main_wall_height_fit_m": "addon main wall height fit m (full-depth copy, not shown)",
-+  "addon_total_gfa_a_m2": "addon total gfa a m2 (full-depth copy, not shown)",
-+  "addon_total_gfa_b_m2": "addon total gfa b m2 (full-depth copy, not shown)"
  }
 
