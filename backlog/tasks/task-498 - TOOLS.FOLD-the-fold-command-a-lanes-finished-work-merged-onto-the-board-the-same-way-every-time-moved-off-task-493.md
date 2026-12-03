@@ -1,0 +1,60 @@
+---
+id: TASK-498
+title: >-
+  TOOLS.FOLD: the fold command, a lane's finished work merged onto the board the
+  same way every time (moved off task-493)
+status: LATER
+assignee: []
+created_date: '2026-12-03T16:13:00Z'
+labels:
+  - LANE-RECORDS
+  - tooling
+milestone: m-3
+dependencies:
+  - TASK-493
+priority: high
+type: build
+ordinal: 191210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+What it brings: one fold command, so a lane's finished work is merged onto the board the same way every time and the refusals that were hand checks become tool checks. This is the fold command of task-493 (its D11 with D12 and review folds F11 to F16), moved to its own card because task-493 with it measured about 180,000 to 212,000 characters against a two-part review.
+
+type: build
+
+Files: (set at the plan stage)
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0716 "yes to all" (item 4 as put: "Move the fold command off the tooling card?"). RR-0711 "Where is the tooling card in the queue? this is critical to get teh system working properly" (the tooling work it came from). RR-0672 (no tool may get round the intention of a rule) governs every refusal here. RR-0690 decision 5 (ceiling two review parts).
+
+Source the plan must use: task-493's card plan as reviewed (section 3 item D11 and D12, section 4 tests F1 to F16 and FO1, section 5 text 7.4, and section 15 folds F3, F11, F12, F13, F14, F15, F16), its review evidence under docs/reports/reviews/task-493/, and the three hand folds already made in this form (for example a3e3eb653). The plan is re-cut to stand alone on the head task-493 leaves; it is not re-designed.
+
+Scope:
+1. scripts/analysis/backlog-fold.mjs: the usage check, the numbered refusals R1 to R9 and the steps, in the one order task-493's fold F11 states, using the dirty-board helper task-493 exports.
+2. Its tests, each red first (the script does not exist on the parent).
+3. The board auto-commit skip while a merge is in progress (D12), only on the operator's yes to question Q1.
+4. Spec 137 section 7.4 text for the command, replacing the by-hand wording task-493 writes.
+
+Three questions travel with this card, not yet answered (task-493 plan section 16): Q1 may the 10-minute board auto-commit skip its run while a merge is in progress; Q2 may the command run git merge --abort on a merge it began when a hook refuses its commit; Q3 should it also fold a lane's work before its close. The plan states each with what a yes and a no change.
+
+Not in scope: any other task-493 item; the station run, the status line and the queue row, which stay with the orchestrator; any override flag.
+
+Depends on: task-493 (folded).
+
+Size: the plan measures it; about 58,000 to 75,000 characters estimated on task-493, one review part.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+<!-- DOD:END -->
