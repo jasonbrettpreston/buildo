@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T18:15:00Z'
+updated_date: '2026-12-03T18:16:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
 milestone: m-3
 dependencies:
   - TASK-491
+references:
+  - docs/reports/reviews/task-497/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-497/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-497/seat-integration-1.md
+  - docs/reports/reviews/task-497/seat-reality-check-1.md
+  - docs/reports/reviews/task-497/seat-regression-1.md
 priority: high
 type: build
 ordinal: 190210
@@ -743,4 +749,41 @@ Search phrase: The leg it should match the main image is left
 3. Q3 (a bound fitted value with no stored value shows the dash until the dev re-run): yes = Rear, Storeys below the main walls and Walls on o2 draw the dash (recommended; page is dark behind the web switch, so only admin and tester previews show it); no = those rows must read Not yet available, which needs the null text (presentation states.null_value, one string for every dash on the page) or a code change in buildPage (src/lib/surfaces, not on the Files line) and a flip of T6c's states.null_value assertion; the plan writer must measure the reach before asking.
 4. Q4 (new, from plan-compliance-mobile-90#1 and its duplicates): do the Option 4 to 7 sample trees in web_landing.sample.json show both faces, filled with illustrative text, because they clone Option 1 (capture throws if a part is left pending): yes = accepted as illustrative fills, no change (recommended); no = faces are kept off the clones by writing explicit o4 to o7 trees or an exclusion, which grows the landing sample (its characters count toward the 80,000 stop) and is a new capture feature.
 No other item only the operator can settle.
+
+Plan review round 1: 51 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-497/GROUNDER-PLAN.md; triage docs/reports/reviews/task-497/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded the fitted house is
+plan-compliance-inc-1#3 MED folded landed in task-491 c
+plan-compliance-inc-1#4 MED folded whose lines 2 to 10
+plan-compliance-inc-1#5 MED folded Six conditional path
+plan-compliance-mobile-90#1 HIGH folded Clone reach, a named
+plan-compliance-mobile-90#2 MED folded landed in task-491 c
+plan-compliance-mobile-90#4 MED folded the fitted house is
+plan-compliance-mobile-98#1 MED folded landed in task-491 c
+plan-compliance-mobile-98#7 MED folded Six conditional path
+plan-compliance-mobile-99-p1#2 MED folded Clone reach, a named
+plan-compliance-mobile-99-p2#4 MED folded the fitted house is
+plan-compliance-ms-1#1 MED folded landed in task-491 c
+plan-compliance-ms-1#2 MED folded Clone reach, a named
+plan-compliance-ms-1#4 MED folded the fitted house is
+plan-compliance-ms-1#5 MED folded whose lines 2 to 10
+plan-compliance-plan-protocol#2 MED folded landed in task-491 c
+plan-compliance-plan-protocol#3 MED folded whose lines 2 to 10
+plan-compliance-surface-136#2 MED folded Clone reach, a named
+plan-error-paths#2 MED folded fixture presence and
+plan-error-paths#3 MED folded fixture presence and
+reality-check#1 HIGH folded copied from the newe
+reality-check#2 HIGH folded Base of this plan: t
+reality-check#3 MED folded the fitted house is
+reality-check#5 MED folded writes the measured
+reality-check#6 MED folded whose lines 2 to 10
+reality-check#7 MED folded a node five or six l
+reality-check#8 MED folded the T6b A0561 line o
+integration#1 HIGH folded push is the first ho
+integration#2 HIGH folded copied from the newe
+integration#3 HIGH folded re-runs the section
+integration#6 MED folded writes the measured
+integration#9 MED folded Six conditional path
+regression#2 MED folded whose lines 2 to 10
+regression#3 MED folded because the 19th fie
+regression#4 MED folded whose lines 2 to 10
 <!-- SECTION:PLAN:END -->
