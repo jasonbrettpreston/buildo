@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T17:15:00Z'
+updated_date: '2026-12-03T17:25:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -779,4 +779,8 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 commit D 04fd3c6e1 landed through the real hooks on the prereg 2 commit 9d2f029f5 (GATE OK; the J2 steps suite 209 files passed, 2 skipped, 3674 tests passed; the related run 11 files, 144 tests passed): the green half of the red-then-green proof (docs/reports/lanes/2026-12-03/mcengine494/green.out; red.out landed with D). Review diff measured with node scripts/hooks/check-lane-close.mjs --review-diff task-494 | wc -c: 173,794 characters, 35 files (RR-0722: the limit is raised for this card). The first push-station run refused "worktree ... is not clean (2 entries). Commit first" on the two uncommitted evidence files (green.out, commit-D-refused.out); this records commit is the remedy it names.
 
 2026-12-03 push station PASS on 5c94a2c0a (~/Buildo-scratch/push-station/pass/5c94a2c0adfbcbf0345331552ed2859c1e352893.pass; spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0). Output review round 1 inputs: context docs/reports/reviews/task-494/context-r3.md (backlog-brief.mjs); the review diff (check-lane-close --review-diff task-494, 173,794 characters, 35 files) cut by rule-lists.mjs lens-input at the default bound into two chunks: in-out-code-review-p1.txt (92,189) and in-out-code-review-p2.txt (84,566), lens lens-code-review.md, no rule list. The lens command was not sent: the orchestrator rule is to run pwd alone first and send the command bare only if pwd prints this worktree; this agent shell resets its directory to /Users/brettpreston_macmini/Buildo-wt-board on every call, so pwd never prints the worktree.
+
+2026-12-03 output review round 1: the code-review lens ran once per part from this worktree (deepseek-reasoner) with --context docs/reports/reviews/task-494/context-r3.md and the five --section flags of the brief: out-code-review-p1.txt 3 findings (MED 1, LOW 2), out-code-review-p2.txt 6 findings (MED 1, LOW 4, NIT 1); 9 in all, 0 CRITICAL, 0 HIGH. Listed in docs/reports/lanes/2026-12-03/mcengine494/FINDINGS.md by rule-lists.mjs findings. grounder owed: the lane does not rule on its own findings; the task stays RUNNING.
+
+2026-12-03 the first lens run was made without the --context and --section flags; the close check refused its commit on the prompt hash (the REVIEW header prompt_sha256 is not the hash of the prompt built from the template, the committed input and the context), and both outputs were re-made with the brief's full command; the first outputs are discarded.
 <!-- SECTION:NOTES:END -->

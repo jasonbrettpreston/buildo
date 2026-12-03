@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T17:22:44.665Z file_sha256=3a260c472d5070af2f64f414693f97e1fd51e62a3d46b66fca000e10fec0ee65 prompt_sha256=c77dec29215d4f8540655beefc6a2f311dac49a93e232dcb6d17ed7362244693
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcengine494/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts "if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !UNITS_FLAT_ALLOW.has(p.key)))" — the allow-list is keyed by part key alone, so a units_flat part bound in o4 (or o1) with key "o3.row.units_flat" passes R2b and the lock the card says it built (RR-0716 item 7) does not actually confine units_flat to o3 — require the section too, e.g. `!(s.id === 'o3' && p.key === 'o3.row.units_flat')`, and add a planted o4 plus o3-key case.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "const ids = atChoiceIds().all;" — searchOf takes `decl` and hands it to chooseSplit, but derives the watched at_choice rows from the global S, so a planted decl whose at_choice differs is measured against the wrong ids and W2 goes green vacuously — use `atChoiceIds(decl).all`.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts "const rules = [...base.rules, ...(copy.rules_add as string[]).filter((x) => !base.rules.includes(x))];" — a copy that omits rules_add makes the lock throw TypeError (undefined.filter) instead of reporting a violation, so the failure names no row — use `((copy.rules_add as string[] | undefined) ?? [])`.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts "const tag = row && row.design_option ? Object.values(row.design_option)[0] : null;" — the roof compared in R2 is the first value of the design_option object, not its named roof_form, so a row carrying more than one design-option key is checked against the wrong roof — read `row.design_option.roof_form`.
+
+DEFER severity=LOW — src/tests/fixtures/layer3/increment-5/fitted-suite.json "\"check\": \"3 x 52.332 + (52.332 - (58.01 - 48.016)) = 199.33" — the worked check as written gives 199.334, 0.004 from the stored "main_with_suite_m2": 199.33 and four times KEY.tolerance_m 0.001, so the answer key line cannot be re-derived from its own stated inputs — restate the check from the unrounded inputs (or from the stored total 279.062 minus 79.732), since the code value is the 199.33 one.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts "it('two calls on the same parcel give one hundred and sixty-five equal rows', () => {" — the diff re-pins this test to 339 (and switchboard.logic.test.ts to 183 against a title still saying "ninety-seven rows"), leaving both titles contradicting their own assertions — retitle both in the same named re-pin.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  132846ms (132.8s)
+📊 Tokens — total: 66645, input: 35388, output: 31257, reasoning: 30511
