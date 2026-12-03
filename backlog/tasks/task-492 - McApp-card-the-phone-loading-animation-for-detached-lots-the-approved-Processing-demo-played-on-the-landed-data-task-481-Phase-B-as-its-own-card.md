@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp492'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T15:28:00Z'
+updated_date: '2026-12-03T15:37:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -733,4 +733,8 @@ regression#8 MED folded Every re-pinned line
 2026-12-03 taken on the board at lane launch (lane mcapp492, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp492, branch wf2/mcapp492), RR-0240
 
 2026-12-03 session 1 (lane mcapp492): commit P, the prereg prereg-MF-111-1.json (round 232, claimed in ~/Buildo-scratch/ids/round-232), committed alone with this task file.
+
+2026-12-03 C1: buildFrame.logic.test.ts red with the module absent (docs/reports/lanes/2026-12-03/mcapp492/C1-red.out), green 28 of 28 with buildScene.logic (C1-green.out); the property test red by a refused commit (C1-property-red.out).
+
+2026-12-03 C1 landed: mobile/src/lib/buildFrame.ts (the pure frame) and BUILD_STAGE in buildAnimation.ts (the demo's stage drawing constants as data, so buildFrame types no number; BUILD_STOPS and BUILD_CAMERA unchanged). Test numbering: fold F6's case is F11; fold F17's F11-F14 run on as F12-F15.
 <!-- SECTION:NOTES:END -->
