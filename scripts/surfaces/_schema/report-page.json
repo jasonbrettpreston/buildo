@@ -133,7 +133,13 @@
       "unit.m2",
       "lotview.above",
       "lotview.note",
-      "lotview.caption"
+      "lotview.caption",
+      "above.label",
+      "above.row.label",
+      "above.row.value",
+      "side.label",
+      "side.row.label",
+      "side.row.value"
     ],
     "lot_size": [
       "title",
@@ -547,6 +553,126 @@
             "outline_edges",
             "outline_unevaluated"
           ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.depth"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.14",
+          "content": "above.front"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.14",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.16",
+          "content": "above.sides"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.16",
+          "pending": "available",
+          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.wall_storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
         },
         {
           "role": "spec_label",
@@ -1095,6 +1221,135 @@
             "outline_edges",
             "outline_unevaluated"
           ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "field": "footprint_fit_m2",
+          "rule": "area_sqft_m2_dot",
+          "key": "o2.above.footprint"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.depth"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "field": "depth_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o2.above.depth"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "field": "front_rear_wall_width_m",
+          "rule": "len_ft_m_paren",
+          "key": "o2.above.width"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.14",
+          "content": "above.front"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.14",
+          "field": "front_setback_used_m",
+          "rule": "len_ft_m_paren",
+          "key": "o2.above.front"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.16",
+          "content": "above.sides"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.16",
+          "pending": "available",
+          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "field": "rear_yard_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o2.above.rear"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "storeys_fit",
+          "rule": "int",
+          "key": "o2.side.storeys"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.wall_storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "wall_storeys_fit",
+          "rule": "int",
+          "key": "o2.side.wall_storeys"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "field": "height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o2.side.height"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "field": "main_wall_height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o2.side.walls"
         },
         {
           "role": "spec_label",

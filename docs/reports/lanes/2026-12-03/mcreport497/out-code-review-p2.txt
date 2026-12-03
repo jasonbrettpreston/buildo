@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T19:42:13.603Z file_sha256=4663b0dc9a9aa5c7ad2c4185683807904dbe6400a9587b283a1f76dc0a1f5e60 prompt_sha256=63af4c408a08b0c81c2bdbc4030d5693377a74723bbeaed2791047149f3de5a3
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcreport497/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "const sides = sec(table(), 'o2').find((p) => p.role === 'above.row.value' && p.brief === 'B9.16') as Json;" — `find` can return undefined, and the `as Json` cast makes the next `sides.pending` throw a bare TypeError instead of a readable assertion failure — assert existence first (or use a helper that throws a named error) before reading `.pending`.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "return ps.filter((p) => p.role === `${view}.row.value`).map((p, i): FaceRow => [view, String(ls[i]?.content), String(p.brief), p.field ?? null, p.rule ?? null, p.key ?? null]);" — value parts are zipped to labels by positional index with no count check, so a missing/extra label shows up as a tuple containing the literal string "undefined" rather than the real cause — assert the label count equals the value count inside `faceRowsOf` before zipping.
+
+NIT — src/tests/surfaces/report-page.logic.test.ts "const FACE: Array<[view: string, label: string, brief: string, field: string | null, rule: string | null, name: string | null]>" — this re-types the tuple already declared as `FaceRow` on the line above and renames the last member from `key` to `name` — declare `const FACE: FaceRow[]` and reuse the alias.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "Object.assign(sec(b, 'o1').filter((p) => p.role === 'above.row.value')[2] as Json, { field: 'front_rear_wall_width_m', rule: 'len_ft_m_paren', key: 'o1.above.width', pending: undefined });" — `pending: undefined` does not remove the property, it leaves an undefined-valued key, so the plant is not the clean "bound" part the RED case implies — use `delete` on the target part or drop `pending` from the assign.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "expect(files).toHaveLength(37);" — a hard file count makes the golden sweep fail on any future unrelated page golden, and it is coupled to the non-null assertion loop that demands all nine face keys on every scenario ("if (allNull) ... continue; expect(typeof v[k] === 'string' && v[k] !== '')") — derive the expected set per scenario (or allow a null for the unevaluated/entry-off cases) instead of a fixed count.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);" — only `md:` is covered among breakpoints, so a `sm:`/`lg:`/`xl:` width would slip through even though the comment claims "no breakpoint class" — extend the pattern to `(sm|lg|xl|2xl):` or assert no token containing a breakpoint prefix.
+
+REJECT — src/components/report/ReportPage.tsx "if (!label) return null;" — looks like it could silently suppress a face and all its values on a data regression — it is correct: Options 3 to 8 carry no `above.label`/`side.label` part, and this guard is exactly what keeps them from drawing empty faces, matching the nullable `LotView` return.
+
+REJECT — src/components/report/ReportPage.tsx "<div data-view={view} className="m-0 mx-[2px] grid gap-2 rounded-[14px] border border-report-tile-border bg-report-tile p-3">" — the arbitrary `mx-[2px]` and border/padding look ad hoc — it is correct: it reuses the lot-view frame classes and adds no width, min-width or breakpoint class, which the F20 UI case asserts.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none (no CRIT/HIGH findings)
+
+---
+⏱  133664ms (133.7s)
+📊 Tokens — total: 55724, input: 23760, output: 31964, reasoning: 31030

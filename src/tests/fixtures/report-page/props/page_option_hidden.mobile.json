@@ -26,6 +26,15 @@
       "o2.row.main_wall": "24.3 ft (7.40 m)",
       "o2.row.footprint": "1,292 sq ft (120 m²)",
       "o2.row.homes": "1",
+      "o2.above.footprint": "1,292 sq ft · 120 m²",
+      "o2.above.depth": "55.8 ft (17.00 m)",
+      "o2.above.width": "26.9 ft (8.20 m)",
+      "o2.above.front": "19.7 ft (6.00 m)",
+      "o2.above.rear": "24.6 ft (7.50 m)",
+      "o2.side.storeys": "3",
+      "o2.side.wall_storeys": "2",
+      "o2.side.height": "31.2 ft (9.50 m)",
+      "o2.side.walls": "24.3 ft (7.40 m)",
       "o3.size.value": "4,435",
       "o3.size.unit": "sq ft",
       "o3.size.m2": "412 m²",
@@ -389,6 +398,178 @@
             "kind": "content",
             "content": "option.o2.title",
             "text": "Detached House (Flat Roof)"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "footprint_fit_m2",
+            "key": "o2.above.footprint",
+            "rule": "area_sqft_m2_dot",
+            "text": "1,292 sq ft · 120 m²"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.depth",
+            "text": "Depth"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "depth_fit_m",
+            "key": "o2.above.depth",
+            "rule": "len_ft_m_paren",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o2.above.width",
+            "rule": "len_ft_m_paren",
+            "text": "26.9 ft (8.20 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "above.front",
+            "text": "Front"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.14",
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o2.above.front",
+            "rule": "len_ft_m_paren",
+            "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.16",
+            "kind": "content",
+            "content": "above.sides",
+            "text": "Sides"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.16",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "value",
+            "field": "rear_yard_fit_m",
+            "key": "o2.above.rear",
+            "rule": "len_ft_m_paren",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "storeys_fit",
+            "key": "o2.side.storeys",
+            "rule": "int",
+            "text": "3"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "wall_storeys_fit",
+            "key": "o2.side.wall_storeys",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "value",
+            "field": "height_fit_m",
+            "key": "o2.side.height",
+            "rule": "len_ft_m_paren",
+            "text": "31.2 ft (9.50 m)"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Walls"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "value",
+            "field": "main_wall_height_fit_m",
+            "key": "o2.side.walls",
+            "rule": "len_ft_m_paren",
+            "text": "24.3 ft (7.40 m)"
           },
           {
             "role": "spec_label",
@@ -2743,6 +2924,380 @@
                       ]
                     },
                     {
+                      "component": "View",
+                      "props": {
+                        "key": "o2-above",
+                        "testID": "report-o2-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o2-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o2.2.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-above-row-3",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-l-3",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.3.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-v-4",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.4.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-above-row-5",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-l-5",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.5.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-v-6",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.6.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-above-row-7",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-l-7",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.7.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-v-8",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.8.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-above-row-9",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-l-9",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.9.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-v-10",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.10.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-above-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.11.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.12.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-above-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.13.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-above-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.14.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o2-side",
+                        "testID": "report-o2-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o2-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o2.15.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-side-row-16",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-l-16",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.16.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-v-17",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.17.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-side-row-18",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-l-18",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.18.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-v-19",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.19.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-side-row-20",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-l-20",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.20.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-v-21",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.21.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-side-row-22",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-l-22",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.22.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-v-23",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.23.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
                       "component": "Text",
                       "props": {
                         "key": "o2-spec",
@@ -2750,7 +3305,7 @@
                       },
                       "children": [
                         {
-                          "part": "o2.2.spec_label"
+                          "part": "o2.24.spec_label"
                         }
                       ]
                     },
@@ -2777,7 +3332,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.3.size.badge"
+                                  "part": "o2.25.size.badge"
                                 }
                               ]
                             },
@@ -2789,7 +3344,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.4.size.label"
+                                  "part": "o2.26.size.label"
                                 }
                               ]
                             },
@@ -2808,7 +3363,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.5.size.value"
+                                      "part": "o2.27.size.value"
                                     }
                                   ]
                                 },
@@ -2820,7 +3375,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.6.size.unit"
+                                      "part": "o2.28.size.unit"
                                     }
                                   ]
                                 }
@@ -2834,7 +3389,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.7.size.m2"
+                                  "part": "o2.29.size.m2"
                                 }
                               ]
                             },
@@ -2863,7 +3418,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.8.size.button"
+                                      "part": "o2.30.size.button"
                                     }
                                   ]
                                 }
@@ -2887,7 +3442,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.10.cost.badge"
+                                  "part": "o2.32.cost.badge"
                                 }
                               ]
                             },
@@ -2899,7 +3454,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.11.cost.label"
+                                  "part": "o2.33.cost.label"
                                 }
                               ]
                             },
@@ -2911,7 +3466,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.12.cost.sub"
+                                  "part": "o2.34.cost.sub"
                                 }
                               ]
                             },
@@ -2930,7 +3485,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.13.cost.value"
+                                      "part": "o2.35.cost.value"
                                     }
                                   ]
                                 }
@@ -2944,7 +3499,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.14.cost.rate"
+                                  "part": "o2.36.cost.rate"
                                 }
                               ]
                             },
@@ -2973,7 +3528,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.15.cost.button"
+                                      "part": "o2.37.cost.button"
                                     }
                                   ]
                                 }
@@ -3000,7 +3555,7 @@
                       },
                       "children": [
                         {
-                          "part": "o2.65.var_label"
+                          "part": "o2.87.var_label"
                         }
                       ]
                     },
@@ -3021,7 +3576,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.66.bigger.q"
+                              "part": "o2.88.bigger.q"
                             }
                           ]
                         },
@@ -3040,7 +3595,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.67.bigger.answer"
+                                  "part": "o2.89.bigger.answer"
                                 }
                               ]
                             },
@@ -3068,7 +3623,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.68.bigger.how"
+                                      "part": "o2.90.bigger.how"
                                     }
                                   ]
                                 }
@@ -3095,7 +3650,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.70.nbr.q"
+                              "part": "o2.92.nbr.q"
                             }
                           ]
                         },
@@ -3107,7 +3662,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.71.nbr.answer"
+                              "part": "o2.93.nbr.answer"
                             }
                           ]
                         },
@@ -3119,7 +3674,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.72.nbr.pointer"
+                              "part": "o2.94.nbr.pointer"
                             }
                           ]
                         }

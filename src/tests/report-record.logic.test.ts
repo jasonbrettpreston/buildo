@@ -108,15 +108,17 @@ describe('P2 the pending record (pure)', () => {
 });
 
 describe('P3 the stored set is the page table\'s own', () => {
-  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eighteen of them)', () => {
+  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (nineteen of them)', () => {
     expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
     expect(RECORD_FIELDS).toContain('permitted');
     // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
     // (only o1 and o2 bound it), storeys_max stays (o3 binds it), and eight fitted fields join (storeys_fit, wall_storeys_fit, height_fit_m, footprint_fit_m2,
     // front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); RECORD_SHAPE_SHA moves, so a narrower record is recomputed, never served.
-    expect(RECORD_FIELDS.length).toBe(18);
+    // task-497 (MF-113; card scope item 3, the record gains front_rear_wall_width_m, 18 to 19; RR-0652 (f) "Just to confirm From above and From the side viws
+    // are for the fitted house and not bylaw maximums"), dated 2026-12-03, prior pin 18: the 19th field first binds through the face Width (o2.above.width).
+    expect(RECORD_FIELDS.length).toBe(19);
     expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
-    for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m']) expect(RECORD_FIELDS).toContain(f);
+    for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m', 'front_rear_wall_width_m']) expect(RECORD_FIELDS).toContain(f);
     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
     expect(RECORD_SHAPE_SHA).toMatch(/^[0-9a-f]{64}$/);
   });

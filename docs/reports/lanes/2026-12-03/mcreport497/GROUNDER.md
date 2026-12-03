@@ -1,0 +1,47 @@
+# Grounder ruling: task-497, round 1
+Grounder: Birch-Rule-M6
+Lane: mcreport497
+
+Ruled: out-code-review-p1.txt sha256:9a527d1c212e findings:3
+Ruled: out-code-review-p2.txt sha256:e6a0769f7373 findings:5
+
+out-code-review-p1#1 CONFIRMED mobile/__tests__/reportScreens.golden.test.ts:393 "const wide = face ? nodes(face).map((n) => String(n.props.className ?? ''))" LOW: the filter on the same line is /(^|\s)(w-\[|min-w-|md:)/, so a plain fixed width such as w-64 or w-1/2 on a node inside the face passes the T8 "no fixed width" case (F20). The claim holds, and the test is weaker than its title. It is LOW and not MED because the face as built (ReportPage) adds no width class, so no wrong result exists today. The cost is a guard that would not catch a later fixed width.
+out-code-review-p1#2 CONFIRMED mobile/__tests__/reportScreens.golden.test.ts:259 "'o1.027.size.value', 'o1.x.size.value']" NIT: the comment at :254-255 says o1.06.size.value moved by 22, which would be o1.028. The literal is o1.027, which is the zero-padded form of the valid size.value index (27). It still throws, because the padding is refused, so the case tests what it should. Only the comment's narrative does not match the literal. Recorded.
+out-code-review-p1#3 CONFIRMED mobile/__tests__/reportScreens.golden.test.ts:383 "const ROWS: Record<string, number>" NIT: the cast `ROWS[view] as number` (:392) silences a possible undefined on a two-key table. The test goes red either way if a key were missing. Typing and readability only. Recorded.
+out-code-review-p2#1 CONFIRMED src/tests/surfaces/report-page.logic.test.ts:685 "const sides = sec(table(), 'o2').find(" LOW: the find can return undefined, and `sides.pending` on the next line then throws a bare TypeError. The test goes red, so no false pass can occur. Only the failure message is poor. Recorded.
+out-code-review-p2#2 CONFIRMED src/tests/surfaces/report-page.logic.test.ts:657 "String(ls[i]?.content), String(p.brief)" LOW: values are zipped to labels by position with no count check, so a missing label gives the string "undefined" in the tuple. The lens's "missing or extra" is only half right. A missing label turns the row red against the table (faceProblems :665-672 compares every tuple). An extra label with no value is not seen by this helper, because it walks the value parts. It is caught elsewhere (T7 reads the rendered dt list; T8 counts 1 + 2 * ROWS parts). No wrong result can pass. Recorded.
+out-code-review-p2#3 CONFIRMED src/tests/surfaces/report-page.logic.test.ts:693 "key: 'o1.above.width', pending: undefined" NIT: lowered from LOW. It is true that `pending: undefined` leaves an own key with an undefined value and does not remove the property. But faceProblems reads only field, rule and key (through ?? null) and compares with JSON.stringify, which drops undefined. The plant therefore behaves as the bound part the RED case intends, and the expected "o1 face row 2" refusal is produced. No effect on the result. Recorded.
+out-code-review-p2#4 REJECTED src/tests/surfaces/report-page.logic.test.ts:706 "expect(files).toHaveLength(37);" The count is the plan's own set, and the check is meant to be a tripwire. The tree at the tip holds 32 page goldens (src/tests/fixtures/report-page/*.json) and 5 props/page_*.mobile.json, which is 37, and the plan states the same 37. The plan also says only page_all_null takes null for the nine keys, and entry_off and the lot_view and entered goldens take values from their own o2.row keys. So the claim that unevaluated or entry-off scenarios need a null is not what the fixtures hold. Deriving the set per scenario would remove the guard that every golden carries the nine keys. A future unrelated golden fails with a count message that names the sweep, so this is not a defect.
+out-code-review-p2#5 CONFIRMED src/tests/surfaces/report-page.ui.test.tsx:318 "not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);" LOW: the comment at :299 says "no breakpoint class", but the pattern covers md: only, so sm:, lg: and xl: width classes would pass. The claim holds. No such class is in ReportPage today, so no wrong result. It is the same weakness as p1#1, in the web test. Recorded.
+
+## Fix needed
+No finding is MED or higher. No face value is bound to the wrong field (see my own check in Validation).
+Fix needed: none
+
+## Recorded
+For a later card to take or leave. Nothing here blocks round 1.
+- out-code-review-p1#1 LOW: widen the width check in the mobile T8 case (reportScreens.golden.test.ts:393) to any w- class other than w-full and w-auto, plus the min-w- and breakpoint forms.
+- out-code-review-p1#2 NIT: correct the comment at reportScreens.golden.test.ts:254-255, or use o1.028.size.value.
+- out-code-review-p1#3 NIT: type ROWS as Record<'above' | 'side', number> and drop the `as number` cast.
+- out-code-review-p2#1 LOW: assert the B9.16 o2 part exists before reading .pending (report-page.logic.test.ts:685).
+- out-code-review-p2#2 LOW: assert the label count equals the value count inside faceRowsOf (:657).
+- out-code-review-p2#3 NIT: use delete on the planted part, or drop `pending: undefined` (:693).
+- out-code-review-p2#5 LOW: extend the UI pattern (report-page.ui.test.tsx:318) to sm:, lg:, xl: and 2xl:, and share one pattern with the mobile test.
+- Bare NIT line in out-code-review-p2.txt, not counted by the findings tool and given no id: FACE (report-page.logic.test.ts) re-types the FaceRow tuple and renames the last member to name. Declaring `const FACE: FaceRow[]` would reuse the alias. Recorded once.
+- Rejected lens notes (the two REJECT lines in each lens output, which are not findings): the ReportPage `if (!label) return null;` guard and the `mx-[2px]` frame class. I did not re-open them, and rule on neither.
+
+## Validation
+Validation (task-497, round 1).
+- (a) Lane tip: HEAD in /Users/brettpreston_macmini/Buildo-wt-mcreport497 is 24dc27664. I read every file below at that tip with git show HEAD and sed. The worktree shows only the untracked mobile/node_modules.
+- (b) Ruled files: shasum -a 256 gives 9a527d1c212e for out-code-review-p1.txt and e6a0769f7373 for out-code-review-p2.txt, as the Ruled lines say. FINDINGS.md holds 8 ids (3 and 5), all DEFER, and I ruled all 8. The one bare NIT line in p2 is recorded above and has no id.
+- (c) Quotes: for each of the 8 cited lines I re-checked with git show HEAD:<path> | sed -n '<n>p' and a fixed-string grep that the quote is a substring of that exact line (every check returned 1). Each quote is 22 characters or longer, none holds a double quote, no two are the same, and every cited file is code or a test. I chose the quotes and lines myself: for p1#1 the line is 393, for p2#5 line 318, and for p1#3 line 383 where ROWS is declared.
+- (d) Read in full for the rulings: reportScreens.golden.test.ts :250-262 and :380-400 (T3 and T8); report-page.logic.test.ts :640-730 (the face table FACE, O2_FACE, O1_FACE, faceRowsOf, faceProblems, T6 cases a, RED, d); report-page.ui.test.tsx :300-325 (T7). I counted the goldens in the tree for p2#4: 32 report-page/*.json and 5 props/page_*, which is 37.
+- (e) My own check, the nine o2 face parts. I read scripts/surfaces/_schema/report-page.json at the tip, section o2 (:1159 to :1771), against the fields in the plan's step 3. All nine value parts match the plan. The keys and fields are: footprint_fit_m2 with key o2.above.footprint (rule area_sqft_m2_dot); depth_fit_m with o2.above.depth; front_rear_wall_width_m with o2.above.width; front_setback_used_m with o2.above.front; rear_yard_fit_m with o2.above.rear; storeys_fit with o2.side.storeys (rule int); wall_storeys_fit with o2.side.wall_storeys (rule int); height_fit_m with o2.side.height; main_wall_height_fit_m with o2.side.walls. The Sides value (B9.16) is pending: available with no field, as planned (RR-0661 A2). Each face part carries the same field as its size-sheet twin (o2.row.footprint, front, rear, depth, storeys, wall_storeys, height, main_wall are bound to the same stored fields), and each label's brief matches its value's brief. The face Width reads front_rear_wall_width_m, not the by-law buildable_width_m, which the RED case also pins. A face label sits with the right value in all ten rows. I found no figure bound to the wrong stored field and no wrong number on Option 2. Limit: this is a read of the schema. I did not re-run the projection, so the check does not cover the fixture strings in the 37 goldens. The twin equality test (T6 d) covers seven of the nine keys. Width and footprint have no twin, and I did not check their fixture strings by hand.
+- (f) What I did not do: I ran no test suite, no hook and no generator, and I opened no env file. I did not re-open ReportPage.tsx, so the lens's two REJECT notes on it are not ruled. I did not open the four operator questions in section 13 of the card and decided none of them. The card was read for the plan (the nine o2 parts, the 37-golden count and the F20 layout).
+
+Acceptance lines.
+The card's scope items 1 to 5 (the From above face, the From the side face, the page and the phone-width layout F20) are untouched by these findings: they are tests and test comments. No CRITICAL, HIGH or MED finding stands. Seven findings are confirmed and all seven stand at LOW or NIT (four LOW: p1#1, p2#1, p2#2, p2#5; three NIT: p1#2, p1#3, p2#3), and they are recorded. One finding (p2#4) is rejected, and p2#3 is lowered to NIT.
+
+Fix needed:
+none
+

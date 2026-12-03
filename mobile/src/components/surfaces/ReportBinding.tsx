@@ -167,6 +167,16 @@ function lotView(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
   ])];
 }
 
+/** task-497 (MF-113; RR-0652 (f); RR-0703 item 4 reuse): the option's faces (From above, From the side), each its label then label/value rows, in the lot
+ *  view's frame and the size-sheet row form; none for a face the section does not carry. No width of its own: the label wraps (flex-1), the value keeps its width. */
+function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+  return (['above', 'side'] as const).filter((view) => P.has(`${view}.label`)).map((view) =>
+    node('View', { key: `${s.id}-${view}`, testID: `report-${s.id}-${view}`, className: L.lotView }, [
+      ...P.text(`${view}.label`, `${s.id}-${view}-label`, L.lotViewLabel),
+      ...P.rows(`${view}.row.label`, `${view}.row.value`, `${s.id}-${view}-row`, L.row, L.rowLabel, L.rowValue),
+    ]));
+}
+
 /** MF-106: the heart row of one option frame (none without the host's heart state). */
 function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
   if (heart === null) return [];
@@ -279,6 +289,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
         ...P.text('picture.caption', `${id}-caption`, L.caption),
       ]),
       ...lotView(s, P),
+      ...faces(s, P),
       ...P.text('spec_label', `${id}-spec`, L.specLabel),
       node('View', { key: `${id}-tiles`, className: L.tiles }, tiles),
       ...(sheetMode ? [] : panels),

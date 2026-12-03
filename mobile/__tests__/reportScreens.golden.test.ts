@@ -225,7 +225,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     cost.props.className = String(cost.props.className).replace(REPORT_PENDING, '').trim();
     const value = nodes(t).find((x) => x.props.key === 'o1-size-value')!;
     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.5.size.value in the pending style', 'o1-cost-value: pending part o1.13.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+    // task-497 (dated 2026-12-03; MF-113): the 22 face parts sit after the lot view and before the tiles, so each o1 tile part index moves up by 22; prior pins
+    // o1.5.size.value, o1.13.cost.value (the same parts).
+    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.27.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {
@@ -249,10 +251,12 @@ describe('MF-48 mobile REPORT props goldens', () => {
   it('T3 the part ref: a wrong index, a wrong role, ad.label, an unknown section and no page each throw', () => {
     const v = viewOf('page_v21');
     const c = ctxOf(v);
-    expect(resolveValue({ part: 'o1.5.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
-    expect(resolveValue({ part: 'o1.6.size.unit' }, c)).toBe('sq ft');
+    // task-497 (dated 2026-12-03; MF-113): + 22 face parts before the tiles, so the o1 size parts are 27 and 28; prior pins o1.5, o1.6, and in the bad list
+    // o1.6.size.value, o1.5.cost.value, o1.06.size.value (each the same wrong index, wrong role or padded index, moved by 22).
+    expect(resolveValue({ part: 'o1.27.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
+    expect(resolveValue({ part: 'o1.28.size.unit' }, c)).toBe('sq ft');
     expect(resolveValue({ part: 'ad_o2.ad.disclosure' }, c)).toBe('Sponsored');
-    for (const bad of ['o1.6.size.value', 'o1.5.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.06.size.value', 'o1.x.size.value']) {
+    for (const bad of ['o1.28.size.value', 'o1.27.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.027.size.value', 'o1.x.size.value']) {
       expect(() => resolveValue({ part: bad }, c)).toThrow(`unresolved ref {"part":"${bad}"}`);
     }
     expect(() => resolveValue({ part: 'title.0.title' }, { ...c, data: { contract: {}, derived: {} } })).toThrow('unresolved ref');
@@ -368,6 +372,26 @@ describe('MF-48 mobile REPORT props goldens', () => {
       // task-480 commit 7 (dated 2026-12-01; item 12, the accepted mock screen 4): + miss.note on the miss (prior: the message and Back to search only).
       expect(refs(t, 'content')).toEqual([`states.lifecycle.${n}`, ...(n === 'error' ? ['retry.text'] : []), ...(n === 'miss' ? ['miss.note', 'back_to_search.text'] : [])]);
       expect(nodes(t).some((x) => x.component === 'ActivityIndicator')).toBe(n === 'loading');
+    }
+  });
+});
+
+// task-497 (MF-113; RR-0652 (f); RR-0703 items 2 and 4): the From above and From the side faces on the phone, the lot view's frame and the size-sheet row form
+// reused. T8: in Options 1 and 2 each face is one View (testID report-<id>-above / -side) holding its label then its rows in the table order; the 375 px case
+// (engineering standards; fold F20): the face View carries no fixed width, so the label wraps (flex-1) and the value keeps its width.
+describe('task-497 the two faces on the phone (T8)', () => {
+  const ROWS: Record<string, number> = { above: 6, side: 4 };
+  it('page_v21: report-o1-above, report-o1-side, report-o2-above and report-o2-side, every face part placed in order; no fixed width', () => {
+    const v = viewOf('page_v21');
+    const all = nodes(reportProps(v).page);
+    for (const id of ['o1', 'o2']) for (const view of ['above', 'side']) {
+      const face = all.find((n) => n.props.testID === `report-${id}-${view}`);
+      const parts = v.sections.find((x) => x.id === id)?.parts ?? [];
+      const want = parts.flatMap((p, i) => (p.role.startsWith(`${view}.`) ? [`${id}.${i}.${p.role}`] : []));
+      expect([id, view, want.length]).toEqual([id, view, 1 + 2 * (ROWS[view] as number)]);
+      expect([id, view, face ? refs(face.children, 'part') : 'no face node']).toEqual([id, view, want]);
+      const wide = face ? nodes(face).map((n) => String(n.props.className ?? '')).filter((c) => /(^|\s)(w-\[|min-w-|md:)/.test(c)) : [];
+      expect([id, view, wide]).toEqual([id, view, []]);
     }
   });
 });
