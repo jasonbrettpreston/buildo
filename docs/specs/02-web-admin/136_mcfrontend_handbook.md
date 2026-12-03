@@ -161,7 +161,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
   Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
 
 - **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
-  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +1 dated note
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +2 dated notes
 
 - **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
   Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts

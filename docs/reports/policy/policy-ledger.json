@@ -21,6 +21,12 @@
     },
     {
       "rule": "chk3-new-component",
+      "item": "mobile/src/components/surfaces/BuildAnimation.tsx",
+      "ruling": "MD:2026-11-26:2747",
+      "quote": "W8 A (isnt it almost already built"
+    },
+    {
+      "rule": "chk3-new-component",
       "item": "mobile/src/components/parcel/MaxbldAppGate.tsx",
       "ruling": "MD:2026-11-26:2698",
       "quote": "Approved - The approval sentence for McApp card 1's two new components (the start-up page and the front-door gate)"

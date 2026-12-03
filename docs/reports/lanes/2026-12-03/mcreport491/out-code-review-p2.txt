@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T16:18:33.024Z file_sha256=127dd01a7eea2a9bb17775683c26753ada0ed7fbb7ddf76bbf4a646286d45202 prompt_sha256=2569ae1f4504833b49171fa804dbb1f6861630c80c61ed6fac30e3b9ab6773e3
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcreport491/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/property/report-length.property.test.ts:5 "// half-up on both, from the registered pinned logic variable parcels_m_to_ft" — the claimed half-up rounding is never pinned: both the 0.05/0.005 tolerances and every golden case pass equally under half-even, so a switch to `toFixed` (half-even) would go green — add an exact binary tie such as `[0.125, '0.4 ft (0.13 m)']` to the golden case table.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];" — the `as Json` cast on `.find(...)` erases `undefined`, so a renamed/removed section id fails as "Cannot read properties of undefined (reading 'parts')" instead of naming the section; same pattern at "(sec(b, 'o2').find((p) => p.key === 'o2.row.storeys') as Json).field = 'storeys_max';" and "(page.find((p) => p.key === 'o2.row.rear') as Json).text" — assert presence (`expect(found, id).toBeDefined()`) or throw a named error before dereferencing.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "main_wall_height_fit_m: 5.236, front_rear_wall_width_m: 5.81 };" — `front_rear_wall_width_m` is fed as a stored row but no assertion in this chunk reads it (its binding arrives only in the successor card), so it is unused fixture data — assert it (`o2.row.width`) or drop it until the row exists.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 fitted rows are pending, Front bound', ...)" — the "(b)" label is used twice, the next test being "it('(b) every Option 1 fitted row waits with the pending text available, naming MF-108 and the missing pitched fitted row'", so grepping a claim label is ambiguous — rename one of the two.
+
+DEFER severity=NIT — src/tests/report-record.logic.test.ts "expect(RECORD_FIELDS.length).toBe(18);" — the count and the nine `toContain` names pin membership but not exclusion of the other departing/never-added names beyond `footprint_max_m2`; a wrong extra field keeping the total at 18 would pass — add the exact `toEqual([...])` of the expected eighteen.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  81350ms (81.3s)
+📊 Tokens — total: 29379, input: 11482, output: 17897, reasoning: 17255

@@ -1,0 +1,42 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/surfaceRenderer.smoke.test.tsx -t SR1
+
+FAIL __tests__/surfaceRenderer.smoke.test.tsx
+  ● mobile render smoke (FE-33 mobile case) › task-492 SR1: an SvgXml node renders through COMPONENTS (the REPORT list gains react-native-svg's xml part, RR-0708 reading)
+
+    SurfaceRenderer: unmapped component "SvgXml"
+
+      194 | function renderNode(n: SurfaceTree, ctx: Ctx): React.ReactNode {
+      195 |   const C = COMPONENTS[n.component as keyof typeof COMPONENTS] as React.ComponentType<Json> | undefined;
+    > 196 |   if (!C) throw new Error(`SurfaceRenderer: unmapped component "${n.component}"`);
+          |                 ^
+      197 |   const props: Json = {};
+      198 |   for (const [k, v] of Object.entries(n.props)) {
+      199 |     if (DATA_PROPS.has(k)) continue;
+
+      at renderNode (src/components/surfaces/SurfaceRenderer.tsx:196:17)
+      at renderNode (src/components/surfaces/SurfaceRenderer.tsx:222:10)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/surfaceRenderer.smoke.test.tsx:204:11)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 31 skipped, 32 total
+Snapshots:   0 total
+Time:        2.957 s
+Ran all test suites matching __tests__/surfaceRenderer.smoke.test.tsx with tests matching "SR1".

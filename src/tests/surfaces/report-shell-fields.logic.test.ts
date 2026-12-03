@@ -100,7 +100,9 @@ describe('S1 the field-table check on the committed shell', () => {
     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);
     expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot']);
     expect(sec('lot').filter((p) => p.brief === 'F8' && p.role === 'row.value').map((p) => p.pending)).toEqual(['available']);
-    expect(sec('lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len2', 'len2']);
+    // task-491 (MF-108; RR-0706, operator verbatim "They all get the same treatment even the About the Lot"; MCBYLAWS-QUEUE.md:107), dated 2026-12-03, prior pin
+    // ['len2', 'len2'] (RR-0661 Q7): frontage and depth take the one length rule of the report, feet first with metres in brackets; len2 is retired.
+    expect(sec('lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
   });
 });
 

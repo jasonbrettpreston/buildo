@@ -1,0 +1,10 @@
+# TRIAGE mcreport491 (task-491), review round 1 (grounder Linden-Rule-P6, GROUNDER.md in this folder): 10 findings, 9 CONFIRMED (LOW 5, NIT 4; the lens MED p1#2 lowered to LOW by the grounder), 1 REJECTED (p1#1, the lens's "BUG severity=none" line, not a finding). 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile. No fix, no round 2.
+out-code-review-p1#2 pile:"rounding on an exact three-decimal binary tie in format.ts:62 (the same Math.round form as the retired len2 and the area rules); carried to task-497 (RR-0713) for its plan to take or leave"
+out-code-review-p1#3 pile:"the area-factor guard at format.ts:45 also blanks lengths; both factors are pinned and fail loud at load, so no live path; carried to task-497 (RR-0713) for its plan to take or leave"
+out-code-review-p1#4 pile:"test helper uses Number(r.value) where project.ts uses num(); the golden-25 rows hold real values, so nothing is wrong today; carried to task-497 with the test-side items"
+out-code-review-p1#5 pile:"a comment count in the admin test (nine present keys, not eight plus seven absences); comment only, carried to task-497 with the test-side items"
+out-code-review-p2#1 pile:"the property test does not pin half-up against half-even on an exact tie; test-only addition, carried to task-497 with the p1#2 rounding item"
+out-code-review-p2#2 pile:"unguarded as Json casts in report-page.logic.test.ts give a TypeError instead of a named message; test ergonomics only, carried to task-497"
+out-code-review-p2#3 pile:"front_rear_wall_width_m is unused fixture data until its face Width binding lands in task-497 (commit 2 of the plan, RR-0713)"
+out-code-review-p2#4 pile:"the label (b) is used on two tests in report-page.logic.test.ts; rename in either, test-only, carried to task-497"
+out-code-review-p2#5 pile:"the RECORD_FIELDS pin could be an exact toEqual of the eighteen; hardening beyond plan F1, and task-497 re-pins it to nineteen anyway"

@@ -12,14 +12,18 @@
       "o1.size.unit": null,
       "o1.size.m2": null,
       "o1.row.max": null,
-      "o1.row.storeys": null,
-      "o1.row.footprint": null,
       "o1.row.homes": null,
       "o2.size.value": null,
       "o2.size.unit": null,
       "o2.size.m2": null,
       "o2.row.max": null,
       "o2.row.storeys": null,
+      "o2.row.wall_storeys": null,
+      "o2.row.height": null,
+      "o2.row.front": null,
+      "o2.row.rear": null,
+      "o2.row.depth": null,
+      "o2.row.main_wall": null,
       "o2.row.footprint": null,
       "o2.row.homes": null,
       "o3.size.value": null,
@@ -592,11 +596,23 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "value",
-            "field": "storeys_max",
-            "key": "o1.row.storeys",
-            "rule": "int",
-            "text": "—"
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -609,8 +625,8 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -622,11 +638,9 @@
           {
             "role": "size.row.value",
             "brief": "B9.11",
-            "kind": "value",
-            "field": "footprint_max_m2",
-            "key": "o1.row.footprint",
-            "rule": "area_sqft_m2_paren",
-            "text": "—"
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -666,9 +680,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o1.row.front",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -681,8 +697,8 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -695,8 +711,8 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -709,8 +725,8 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -723,8 +739,8 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -746,8 +762,8 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.panel.hide",
@@ -1156,8 +1172,24 @@
             "role": "size.row.value",
             "brief": "B9.2",
             "kind": "value",
-            "field": "storeys_max",
+            "field": "storeys_fit",
             "key": "o2.row.storeys",
+            "rule": "int",
+            "text": "—"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "wall_storeys_fit",
+            "key": "o2.row.wall_storeys",
             "rule": "int",
             "text": "—"
           },
@@ -1171,9 +1203,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "height_fit_m",
+            "key": "o2.row.height",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -1186,7 +1220,7 @@
             "role": "size.row.value",
             "brief": "B9.11",
             "kind": "value",
-            "field": "footprint_max_m2",
+            "field": "footprint_fit_m2",
             "key": "o2.row.footprint",
             "rule": "area_sqft_m2_paren",
             "text": "—"
@@ -1229,9 +1263,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o2.row.front",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -1243,9 +1279,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "rear_yard_fit_m",
+            "key": "o2.row.rear",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -1258,8 +1296,8 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -1271,9 +1309,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "depth_fit_m",
+            "key": "o2.row.depth",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -1285,9 +1325,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "main_wall_height_fit_m",
+            "key": "o2.row.main_wall",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -1309,8 +1351,8 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.panel.hide",
@@ -2354,7 +2396,7 @@
             "kind": "value",
             "field": "frontage_m",
             "key": "lot.frontage",
-            "rule": "len2",
+            "rule": "len_ft_m_paren",
             "text": "—"
           },
           {
@@ -2370,7 +2412,7 @@
             "kind": "value",
             "field": "depth_m",
             "key": "lot.depth",
-            "rule": "len2",
+            "rule": "len_ft_m_paren",
             "text": "—"
           },
           {
@@ -3607,7 +3649,7 @@
                       },
                       "children": [
                         {
-                          "part": "o1.63.var_label"
+                          "part": "o1.65.var_label"
                         }
                       ]
                     },
@@ -3628,7 +3670,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.64.bigger.q"
+                              "part": "o1.66.bigger.q"
                             }
                           ]
                         },
@@ -3647,7 +3689,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.65.bigger.answer"
+                                  "part": "o1.67.bigger.answer"
                                 }
                               ]
                             },
@@ -3675,7 +3717,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.66.bigger.how"
+                                      "part": "o1.68.bigger.how"
                                     }
                                   ]
                                 }
@@ -3702,7 +3744,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.68.nbr.q"
+                              "part": "o1.70.nbr.q"
                             }
                           ]
                         },
@@ -3714,7 +3756,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.69.nbr.answer"
+                              "part": "o1.71.nbr.answer"
                             }
                           ]
                         },
@@ -3733,7 +3775,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.70.nbr.recent"
+                                  "part": "o1.72.nbr.recent"
                                 }
                               ]
                             },
@@ -3745,7 +3787,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.71.nbr.swipe"
+                                  "part": "o1.73.nbr.swipe"
                                 }
                               ]
                             }
@@ -3759,7 +3801,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.72.nbr.projects"
+                              "part": "o1.74.nbr.projects"
                             }
                           ]
                         }
@@ -4154,7 +4196,7 @@
                       },
                       "children": [
                         {
-                          "part": "o2.63.var_label"
+                          "part": "o2.65.var_label"
                         }
                       ]
                     },
@@ -4175,7 +4217,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.64.bigger.q"
+                              "part": "o2.66.bigger.q"
                             }
                           ]
                         },
@@ -4194,7 +4236,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.65.bigger.answer"
+                                  "part": "o2.67.bigger.answer"
                                 }
                               ]
                             },
@@ -4222,7 +4264,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.66.bigger.how"
+                                      "part": "o2.68.bigger.how"
                                     }
                                   ]
                                 }
@@ -4249,7 +4291,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.68.nbr.q"
+                              "part": "o2.70.nbr.q"
                             }
                           ]
                         },
@@ -4261,7 +4303,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.69.nbr.answer"
+                              "part": "o2.71.nbr.answer"
                             }
                           ]
                         },
@@ -4273,7 +4315,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.70.nbr.pointer"
+                              "part": "o2.72.nbr.pointer"
                             }
                           ]
                         }

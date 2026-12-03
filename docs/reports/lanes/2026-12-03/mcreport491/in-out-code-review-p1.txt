@@ -1,0 +1,1509 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1d5ce374d1391530effeadabff4fa53d745e4cd2dbceb35a7bb4b5a51d6de333 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/panels/MF-108.json","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-108-2.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2-seed/row-labels.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-read.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 6953af89f40bf13146a3d5dc0fe8c527fe13c7e7..7ecc29b7cb940ca662041b12ee58b5bd2672a1ec 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -220,9 +220,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | reno_basement_new_m2 | `scenarios.cards[].reno_basement_new_m2` | number | m² | planned | rendered | `catalogue:reno_basement_new_m2` |  |
+ | reno_basement_finish_m2 | `scenarios.cards[].reno_basement_finish_m2` | number | m² | planned | rendered | `catalogue:reno_basement_finish_m2` |  |
+ | reno_basement_underpinned_m2 | `scenarios.cards[].reno_basement_underpinned_m2` | number | m² | planned | rendered | `catalogue:reno_basement_underpinned_m2` |  |
+-| rear_yard_fit_m | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
+-| wall_storeys_fit | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
+-| main_wall_height_fit_m | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
++| Rear setback | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
++| Storeys below the main walls | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
++| Main wall height | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
+ | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
+ | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
+ | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |
+diff --git a/docs/reference/maxbld-report-v2.schema.json b/docs/reference/maxbld-report-v2.schema.json
+index c40c7dbdbe4f6bf37e6c04d5b7c52f306450a617..1cca1221f25da5262bb75d35d41e41f782dc56e7 100644
+--- a/docs/reference/maxbld-report-v2.schema.json
++++ b/docs/reference/maxbld-report-v2.schema.json
+@@ -1175,7 +1175,7 @@
+                 ]
+               },
+               "main_wall_height_fit_m": {
+-                "description": "main_wall_height_fit_m",
++                "description": "Main wall height",
+                 "x-source": "catalogue:main_wall_height_fit_m",
+                 "x-status": "planned",
+                 "x-render": "rendered",
+@@ -1218,7 +1218,7 @@
+                 ]
+               },
+               "rear_yard_fit_m": {
+-                "description": "rear_yard_fit_m",
++                "description": "Rear setback",
+                 "x-source": "catalogue:rear_yard_fit_m",
+                 "x-status": "planned",
+                 "x-render": "rendered",
+@@ -1692,7 +1692,7 @@
+                 ]
+               },
+               "wall_storeys_fit": {
+-                "description": "wall_storeys_fit",
++                "description": "Storeys below the main walls",
+                 "x-source": "catalogue:wall_storeys_fit",
+                 "x-status": "planned",
+                 "x-render": "rendered",
+diff --git a/docs/reference/maxbld-report-v2.types.ts b/docs/reference/maxbld-report-v2.types.ts
+index 7f00295327b2bb43a5c99968ec81e8868d8d2823..972495e970657a4a6567c4be13bbc6b6f4718465 100644
+--- a/docs/reference/maxbld-report-v2.types.ts
++++ b/docs/reference/maxbld-report-v2.types.ts
+@@ -264,7 +264,7 @@ export type ReportV2Scenarios = {
+     height_max_m: number | null;
+     /** houseplex_bedrooms — catalogue:houseplex_bedrooms */
+     houseplex_bedrooms: number | null;
+-    /** main_wall_height_fit_m — catalogue:main_wall_height_fit_m (m) */
++    /** Main wall height — catalogue:main_wall_height_fit_m (m) */
+     main_wall_height_fit_m: number | null;
+     /** mechanical_attic_outside_gfa_a_m2 — catalogue:mechanical_attic_outside_gfa_a_m2 (m²) */
+     mechanical_attic_outside_gfa_a_m2: number | null;
+@@ -272,7 +272,7 @@ export type ReportV2Scenarios = {
+     mechanical_attic_outside_gfa_b_m2: number | null;
+     /** permitted — catalogue:permitted */
+     permitted: string | null;
+-    /** rear_yard_fit_m — catalogue:rear_yard_fit_m (m) */
++    /** Rear setback — catalogue:rear_yard_fit_m (m) */
+     rear_yard_fit_m: number | null;
+     /** reno_addition_gfa_m2 — catalogue:reno_addition_gfa_m2 (m²) */
+     reno_addition_gfa_m2: number | null;
+@@ -362,7 +362,7 @@ export type ReportV2Scenarios = {
+     upper_storey_depth_fit_m: number | null;
+     /** wall_storeys — catalogue:wall_storeys */
+     wall_storeys: number | null;
+-    /** wall_storeys_fit — catalogue:wall_storeys_fit */
++    /** Storeys below the main walls — catalogue:wall_storeys_fit */
+     wall_storeys_fit: number | null;
+   }>;
+   lot_disclosure_texts: Array<{
+diff --git a/docs/reports/panels/MF-108.json b/docs/reports/panels/MF-108.json
+index 4b5ea7061a78f8f8645440b3f874e73230b43a46..b60ba5d80b493576004d90a6ecbb02c233075929 100644
+--- a/docs/reports/panels/MF-108.json
++++ b/docs/reports/panels/MF-108.json
+@@ -27,5 +27,7 @@
+     "a pitched fitted form: its own card after a Spec 78 ruling (FD-2, C7)"
+   ],
+   "evidence": "docs/reports/lanes/2026-12-01/mcreport486/",
+-  "notes": []
++  "notes": [
++    "2026-12-03 (task-491, lane mcreport491, the report half of task-486 split off by RR-0691): prereg-MF-108-2.json (round 231) landed alone in commit 0; commit 1 lands the length rule len_ft_m_paren (RR-0703, RR-0705, RR-0706; len2 retired), the Option 2 size sheet on the stored fitted rows (RR-0663), the Option 1 fitted rows Not yet available (RR-0703 item 2) and the three row labels; commit 2 the From above and From the side value blocks. Plan PLAN-491-v2 with the round 1 folds (task-491 Implementation Plan); output review owed at the lane output stage in docs/reports/lanes/2026-12-03/mcreport491/."
++  ]
+ }
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 09ed0379af666ec7d6de800c3276bfa640003ec3..8c631ecd3a198a23c7835d64d84cce62f402e4a3 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -63,7 +63,7 @@
+ | FE-41 | The REPORT page table gains the section kind `summary` (options at a glance, Daylight B): no data of its own; every item is a reference (`ref`, FE-18, FE-32 `part` kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row. | 128 §4 (closed kind list, dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-18, FE-32, FE-34, FE-05, FE-06 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-4: summary at the top on every target; the wide-web rail is not in this row. | RULED 2026-11-14, lock lands with the MF-83 group 1 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the summary lists eight items, one per option section o1 to o8, each a reference to its option's label, title and size parts; the Options 5 to 8 size parts are the pending text "Not yet available" until their stored field lands (Option 5 total: MF-107; RR-0655 item 4). |
+ | FE-42 | The REPORT page table gains the part kind `drawing` (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, `react-native-svg` on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: `drawn`, `outline_shape`, `outline_edges`, `outline_unevaluated`; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, `derived` ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row. | 128 §4 (dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-05, FE-06, FE-18 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-6: one caption for drawn and outline-only; D-7: one stored rectangularity number, lot-view shape setting 0.80 provisional, convexity tolerance 0.995, ten settings, the two proposed fallback lines accepted; D-8: a McBylaws/pipeline lane owns the stored read, the panel fails closed until it exists, the envelope waits on MB-44. | RULED 2026-11-14, lock lands with the MF-83 group 2 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` |
+ | FE-43 | See details opens as its own sheet on web and mobile, by a second CLOSED layout key `details_view` (`inline` or `sheet`) in `report-layout.json`: web and mobile `sheet`, admin and pdf `inline`. No existing `details` value changes: the six readers of `details: collapsed` (`report-page.logic.test.ts`, `report-checked.logic.test.ts`, `ReportView.tsx`, `core.ts`, `report-page.ui.test.tsx`, `report-view.ui.test.tsx`) keep their meaning. Web: each panel is a dialog with its own address (`#<option>/size|cost|how`), Back closes, focus returns to the opener; mobile: the existing `@gorhom/bottom-sheet` held by the screen host. This amends the v22 in-place ruling. | 126 §11a.7 (dated note 2026-11-14); FE-36 (navigation is a route); FE-24 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-3 (a); operator 2026-11-12 ~21:00 ruling 3 (oq). | RULED 2026-11-14, lock landed with the MF-83 group 1 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` |
+-| FE-44 | Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds `ui.format.area_unit` (report schema, "proposed"), extended to lengths. | 126 §11a.7; 128 Rule 16; FE-05, FE-18 | D pass, P owed, F pass (server formats both), S pass (one toggle), H pass, E pass | Operator, verbatim (2026-11-14): "I agree let's make a ruling - store metric and show both. y". | OWED `src/tests/surfaces/report-units.logic.test.ts` Ruled 2026-11-14; NOT built in MF-83 groups 1 and 2: the length parts are pending without fields today and the producer rules are outside those groups (reported to the operator). Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): lengths (frontage and depth on About this lot) ship metric to two decimals, as the mock draws them (RR-0661 Q7, "Two, to match the mock"); no units switch on this card (RR-0661 Q6); the report-units lock stays owed. |
++| FE-44 | Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds `ui.format.area_unit` (report schema, "proposed"), extended to lengths. | 126 §11a.7; 128 Rule 16; FE-05, FE-18 | D pass, P owed, F pass (server formats both), S pass (one toggle), H pass, E pass | Operator, verbatim (2026-11-14): "I agree let's make a ruling - store metric and show both. y". | OWED `src/tests/surfaces/report-units.logic.test.ts` Ruled 2026-11-14; NOT built in MF-83 groups 1 and 2: the length parts are pending without fields today and the producer rules are outside those groups (reported to the operator). Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): lengths (frontage and depth on About this lot) ship metric to two decimals, as the mock draws them (RR-0661 Q7, "Two, to match the mock"); no units switch on this card (RR-0661 Q6); the report-units lock stays owed. Dated note 2026-12-03 (M-246, prior text kept; MF-108 · McFrontend queue · lane mcreport491, task-491; RR-0703, operator, verbatim: "1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3627); RR-0706, operator, verbatim: "They all get the same treatment even the About the Lot" (:3639)): every length on the report page, About this lot frontage and depth included, is sent in both units, feet first with metres in brackets ("52.5 ft (16.01 m)": feet to one decimal, metres to two, half-up), by the one page rule len_ft_m_paren, from the registered setting parcels_m_to_ft, never a code literal. This amends the RR-0661 Q7 reading in the dated note of 2026-12-01 above ("Two, to match the mock": lengths metric to two decimals); RR-0661 Q7 is amended by RR-0706 and the page rule len2 is retired. Areas keep their rules (sq ft first, m² in brackets or after a dot). No units switch on this card (RR-0661 Q6, verbatim "6. No", stands); the report-units lock stays owed. |
+ | FE-45 | The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a `deviations[]` row with an adjudicator and a date." (128:55). | 128 rule 2 (128:29), 128:55; FE-05 | D n/a, P owed, F pass, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 1 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/client-glass-boundary.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. FE-05's no-maths lock covers arithmetic only. |
+ | FE-46 | Libraries. "the web library is Mantine 8.3" with `@rjsf/mantine` and `mantine-datatable` (126:1005, dated note 2026-11-09); mobile is "React Native Reusables per Spec 90 §6", vendored unmodified (126:1006). "No hand-built standard component." (126:925). "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75). This row says nothing on the toast library: RR-0384 did not rule it. | 126 §11b.4 (126:1005, :1006, :925, :75) | D pass, P owed, F n/a, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 2 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/ui-library-set.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. FE-31 checks the listed binding modules only. |
+ | FE-47 | Tunables are data. "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an `on_invalid` posture" (128:30, Rule 3). "All tunables are data; zero thresholds in `src/`." (126:189, admin principle P4, 126:180). | 128 rule 3 (128:30); 126:189 | D pass, P owed, F n/a, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 3 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/tunables-are-data.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. The schema requires config.debounce_ms on SEARCH only. |
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 7fb1556f63927207b325ec5463fccfb75f008744..9ee52b976699e525b7304d62ff97ff798f38792c 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -161,7 +161,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+ 
+ - **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
+-  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +1 dated note
++  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +2 dated notes
+ 
+ - **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
+   Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-108-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-108-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dcaca19310aabad23cd8f0ced9dd1ac8363d871f
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-108-2.json
+@@ -0,0 +1,110 @@
++{
++ "$comment": "Pre-registration, task MF-108 (task-491, McReport card 3b: the report half of task-486, Options 1 and 2 on the page, every value read from its stored field; lane mcreport491), prereg 2, round 231 (claimed in ~/Buildo-scratch/ids/round-231), committed alone with the task file (commit 0, MCBYLAWS-QUEUE.md:109) before any surface path of task-491 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-108-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-108-1.json (round 226, task-486) is not edited. Pre-registered by-law moves: none. This prereg moves no by-law path, so every CoA total below is copied from prereg-MF-108-1.json, not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI), FE-06 (honest display), FE-07 (every target renders the same declaration), FE-18 (every displayed field binds to a source in the closed set), FE-24 (the renderer throws on an unknown field), FE-30 (report fields are generated from the catalogue), FE-34 (the page contract), FE-42 (lot-view labels wait for parts that carry a field; fail closed). The Spec 135 units row is OWED (its lock is not built by this card), so it is not in rules and no commit message names its id (cite-arms.mjs:160-168). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 231,
++ "task": "MF-108",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-07",
++  "FE-18",
++  "FE-24",
++  "FE-30",
++  "FE-34",
++  "FE-42"
++ ],
++ "rulings": [
++  "RR-0703 (MD:3626-3627, \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change. 2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"): lengths in both units, imperial first; Option 1 rows read Not yet available; the two value blocks are reuse",
++  "RR-0705 (\"1. great ! - we need a standardized approach\"): len_ft_m_paren is the one length rule of the report",
++  "RR-0706 (\"They all get the same treatment even the About the Lot\"): About this lot frontage and depth take the same length rule; len2 is retired",
++  "RR-0663 (\"Absolutely  - approved Recommendation: the fitted house\"): the Option 2 size sheet reads the fitted rows",
++  "RR-0662 (MD:3382-3384): Option 1 shows no fitted value until a pitched fitted form exists",
++  "RR-0646 (\"the report should be a schema and match to the existing database fields\")",
++  "RR-0691 (right-sized cards): task-491 is the report half of task-486"
++ ],
++ "plan_ref": "backlog task-491 Implementation Plan (PLAN-491-v2 with section 12, the folds of plan review round 1, RR-0706); docs/reports/reviews/task-491/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: src/tests/property/report-length.property.test.ts (the length rule len_ft_m_paren, both units, imperial first); report-page.logic.test.ts task-491 size sheet (the Option 2 size rows bind the fitted fields, Option 1 rows pending); report-record, admin-report-preview-live, customer-report-read and report-shell-fields re-pins, each named; red first (FE-05, FE-06, FE-18, FE-24)",
++  "commit 2: the From above and From the side value blocks on web and phone; the face storeys equal the size-sheet storeys equal the stored storeys_fit; red first (FE-07, FE-34, FE-42)"
++ ],
++ "expected_other_moves": [
++  "the Options 1 and 2 size rows: Option 2 reads storeys_fit, wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m and main_wall_height_fit_m; Option 1 reads front_setback_used_m and shows the rest Not yet available",
++  "the two value blocks From above and From the side on the face of Options 1 and 2",
++  "the length rule len_ft_m_paren replaces len2 on every report length, About this lot included; the generated surface files, reference docs and report goldens follow their generators"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index 15aa1b85956207405cb4c0eaf3bba2a51f8e7861..af75279b564a33454951475bf5f4103a186ef378 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts.",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2).",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+@@ -679,9 +679,19 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.2",
+-          "field": "storeys_max",
+-          "rule": "int",
+-          "key": "o1.row.storeys"
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "B9.2",
++          "content": "row.wall_storeys"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "B9.2",
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -691,8 +701,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.3",
+-          "pending": "estimated",
+-          "why": "len1 owed server rule; open item 3"
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -702,9 +712,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.11",
+-          "field": "footprint_max_m2",
+-          "rule": "area_sqft_m2_paren",
+-          "key": "o1.row.footprint"
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -736,8 +745,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.14",
+-          "pending": "estimated",
+-          "why": "len1 owed server rule; open item 3"
++          "field": "front_setback_used_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.front"
+         },
+         {
+           "role": "size.row.label",
+@@ -747,8 +757,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.15",
+-          "pending": "estimated",
+-          "why": "no field; open item 5"
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -758,8 +768,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.16",
+-          "pending": "estimated",
+-          "why": "len1_each FE-05 FLAG, no field; open item 5"
++          "pending": "available",
++          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -769,8 +779,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.17",
+-          "pending": "estimated",
+-          "why": "len1 owed server rule; open item 3"
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -780,8 +790,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.18",
+-          "pending": "estimated",
+-          "why": "no field; open item 5"
++          "pending": "available",
++          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -798,8 +808,8 @@
+         {
+           "role": "size.panel.ver",
+           "brief": "B9",
+-          "pending": "estimated",
+-          "why": "ver_line: owed content key + server date rule; open item 23"
++          "pending": "available",
++          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
+         },
+         {
+           "role": "size.panel.hide",
+@@ -1217,10 +1227,22 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.2",
+-          "field": "storeys_max",
++          "field": "storeys_fit",
+           "rule": "int",
+           "key": "o2.row.storeys"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "B9.2",
++          "content": "row.wall_storeys"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "B9.2",
++          "field": "wall_storeys_fit",
++          "rule": "int",
++          "key": "o2.row.wall_storeys"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.3",
+@@ -1229,8 +1251,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.3",
+-          "pending": "estimated",
+-          "why": "len1 owed server rule; open item 3"
++          "field": "height_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.height"
+         },
+         {
+           "role": "size.row.label",
+@@ -1240,7 +1263,7 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.11",
+-          "field": "footprint_max_m2",
++          "field": "footprint_fit_m2",
+           "rule": "area_sqft_m2_paren",
+           "key": "o2.row.footprint"
+         },
+@@ -1274,8 +1297,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.14",
+-          "pending": "estimated",
+-          "why": "len1 owed server rule; open item 3"
++          "field": "front_setback_used_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.front"
+         },
+         {
+           "role": "size.row.label",
+@@ -1285,8 +1309,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.15",
+-          "pending": "estimated",
+-          "why": "no field; open item 5"
++          "field": "rear_yard_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.rear"
+         },
+         {
+           "role": "size.row.label",
+@@ -1296,8 +1321,8 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.16",
+-          "pending": "estimated",
+-          "why": "len1_each FE-05 FLAG, no field; open item 5"
++          "pending": "available",
++          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
+         },
+         {
+           "role": "size.row.label",
+@@ -1307,8 +1332,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.17",
+-          "pending": "estimated",
+-          "why": "len1 owed server rule; open item 3"
++          "field": "depth_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.depth"
+         },
+         {
+           "role": "size.row.label",
+@@ -1318,8 +1344,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.18",
+-          "pending": "estimated",
+-          "why": "no field; open item 5"
++          "field": "main_wall_height_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.main_wall"
+         },
+         {
+           "role": "size.row.label",
+@@ -1336,8 +1363,8 @@
+         {
+           "role": "size.panel.ver",
+           "brief": "B9",
+-          "pending": "estimated",
+-          "why": "ver_line: owed content key + server date rule; open item 23"
++          "pending": "available",
++          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
+         },
+         {
+           "role": "size.panel.hide",
+@@ -2243,7 +2270,7 @@
+           "role": "row.value",
+           "brief": "F3.1",
+           "field": "frontage_m",
+-          "rule": "len2",
++          "rule": "len_ft_m_paren",
+           "key": "lot.frontage"
+         },
+         {
+@@ -2255,7 +2282,7 @@
+           "role": "row.value",
+           "brief": "F3.3",
+           "field": "depth_m",
+-          "rule": "len2",
++          "rule": "len_ft_m_paren",
+           "key": "lot.depth"
+         },
+         {
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 34347e9459e9a68e208c025c930cb13c96353c31..96f08b63d5ef888b9ccee2af24422551eeb80be7 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -291,6 +291,7 @@
+     "panel.settings_note": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ.",
+     "row.max_build_size": "Max build size",
+     "row.storeys": "Storeys",
++    "row.wall_storeys": "Storeys below the main walls",
+     "row.height": "Height",
+     "row.footprint": "Footprint",
+     "row.coverage": "Lot coverage",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+index be38a81f93b8e300b8d8b441949950da224cd1df..4f99ac836cf35b41cdb4aa1993ce1ed27b2dd783 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
++++ b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+@@ -1258,7 +1258,7 @@
+     {
+       "path": "scenarios.cards[].rear_yard_fit_m",
+       "name": "rear_yard_fit_m",
+-      "label": "rear_yard_fit_m",
++      "label": "Rear setback",
+       "type": "number",
+       "unit": "m",
+       "status": "planned",
+@@ -1268,7 +1268,7 @@
+     {
+       "path": "scenarios.cards[].wall_storeys_fit",
+       "name": "wall_storeys_fit",
+-      "label": "wall_storeys_fit",
++      "label": "Storeys below the main walls",
+       "type": "number",
+       "status": "planned",
+       "source": "catalogue:wall_storeys_fit",
+@@ -1277,7 +1277,7 @@
+     {
+       "path": "scenarios.cards[].main_wall_height_fit_m",
+       "name": "main_wall_height_fit_m",
+-      "label": "main_wall_height_fit_m",
++      "label": "Main wall height",
+       "type": "number",
+       "unit": "m",
+       "status": "planned",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 6d253c92d11cd6812d80b09ce6b7cd79d7b5eaae..d596f2cafe93a885c0c7fdf858e3e56bcd3c45ad 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -11,6 +11,7 @@
+     "panel.settings_note": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ.",
+     "row.max_build_size": "Max build size",
+     "row.storeys": "Storeys",
++    "row.wall_storeys": "Storeys below the main walls",
+     "row.height": "Height",
+     "row.footprint": "Footprint",
+     "row.coverage": "Lot coverage",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/row-labels.json b/scripts/surfaces/_schema/report-v2-seed/row-labels.json
+index 8fdc2258c4efeeae459b5d239760d56e54ce4d58..37924e84bcbe1c096493fa615db12f8e6e221a28 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/row-labels.json
++++ b/scripts/surfaces/_schema/report-v2-seed/row-labels.json
+@@ -2,5 +2,8 @@
+   "gfa_flat_m2": "GFA (flat roof)",
+   "gfa_pitched_m2": "GFA (pitched roof)",
+   "storeys_max": "Storeys (max)",
+-  "height_max_m": "Height (max)"
++  "height_max_m": "Height (max)",
++  "rear_yard_fit_m": "Rear setback",
++  "wall_storeys_fit": "Storeys below the main walls",
++  "main_wall_height_fit_m": "Main wall height"
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 3fc8fdd9b0e64cc9482940473fc7a5ee94094d62..7e105530d725d92a525c3c4d1e9c814728fdb467 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "c82a9823b60beb74"
++    "inputs_sha256_16": "49badd5fc8130a72"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -1484,7 +1484,7 @@
+         {
+           "path": "scenarios.cards[].rear_yard_fit_m",
+           "name": "rear_yard_fit_m",
+-          "label": "rear_yard_fit_m",
++          "label": "Rear setback",
+           "type": "number",
+           "unit": "m",
+           "status": "planned",
+@@ -1494,7 +1494,7 @@
+         {
+           "path": "scenarios.cards[].wall_storeys_fit",
+           "name": "wall_storeys_fit",
+-          "label": "wall_storeys_fit",
++          "label": "Storeys below the main walls",
+           "type": "number",
+           "status": "planned",
+           "source": "catalogue:wall_storeys_fit",
+@@ -1503,7 +1503,7 @@
+         {
+           "path": "scenarios.cards[].main_wall_height_fit_m",
+           "name": "main_wall_height_fit_m",
+-          "label": "main_wall_height_fit_m",
++          "label": "Main wall height",
+           "type": "number",
+           "unit": "m",
+           "status": "planned",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 34253402c671e1b89ed838ff512782994e0d15f7..f5eac891dc9247d0e133c85863be22541499644f 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -15,8 +15,8 @@
+         "address#A2.2": "Sample Avenue"
+       },
+       "lot": {
+-        "row.value#F3.1": "10.0 m",
+-        "row.value#F3.3": "28.4 m",
++        "row.value#F3.1": "32.8 ft (10.00 m)",
++        "row.value#F3.3": "93.2 ft (28.40 m)",
+         "row.value#F4": "RD",
+         "row.value#F5": "No",
+         "row.value#F6": "No",
+@@ -42,9 +42,9 @@
+       "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
+       "size.row.value#B9.6": "Yes",
+       "size.row.value#B9.8": "Flat",
+-      "size.row.value#B9.14": "6.0 m",
+-      "size.row.value#B9.15": "7.5 m",
+-      "size.row.value#B9.16": "0.9 m",
++      "size.row.value#B9.14": "19.7 ft (6.00 m)",
++      "size.row.value#B9.15": "24.6 ft (7.50 m)",
++      "size.row.value#B9.16": "3.0 ft (0.90 m)",
+       "cost.badge": "Medium",
+       "cost.sub": "(estimate)",
+       "cost.row.value#B10.4": "Max build size",
+@@ -68,12 +68,12 @@
+           "size.m2": "230 m²",
+           "size.row.value#B9.1": "2,480 sq ft (230 m²)",
+           "size.row.value#B9.2": "3",
+-          "size.row.value#B9.3": "10.0 m",
++          "size.row.value#B9.3": "32.8 ft (10.00 m)",
+           "size.row.value#B9.11": "1,292 sq ft (120 m²)",
+           "size.row.value#B9.12": "35%",
+           "size.row.value#B9.13": "0.81",
+-          "size.row.value#B9.17": "17.0 m",
+-          "size.row.value#B9.18": "7.5 m",
++          "size.row.value#B9.17": "55.8 ft (17.00 m)",
++          "size.row.value#B9.18": "24.6 ft (7.50 m)",
+           "size.row.value#B9.19": "1",
+           "cost.value": "$1,240,000",
+           "cost.rate": "$500 / sq ft",
+@@ -88,11 +88,11 @@
+         "parts": {
+           "label": "Option 2",
+           "title": "Detached House (Flat Roof)",
+-          "size.row.value#B9.3": "10.0 m",
++          "size.row.value#B9.3": "32.8 ft (10.00 m)",
+           "size.row.value#B9.12": "35%",
+           "size.row.value#B9.13": "0.54",
+-          "size.row.value#B9.17": "17.0 m",
+-          "size.row.value#B9.18": "10.0 m",
++          "size.row.value#B9.17": "55.8 ft (17.00 m)",
++          "size.row.value#B9.18": "32.8 ft (10.00 m)",
+           "cost.value": "$858,000",
+           "cost.rate": "$520 / sq ft",
+           "cost.row.value#B10.1": "$858,000",
+@@ -115,7 +115,7 @@
+           "size.row.value#B9.5": "1,034 sq ft (96 m²)",
+           "size.row.value#B9.7": "8",
+           "size.row.value#B9.2": "3",
+-          "size.row.value#B9.3": "10.0 m",
++          "size.row.value#B9.3": "32.8 ft (10.00 m)",
+           "size.row.value#B9.9": "4",
+           "size.row.value#B9.10": "0",
+           "cost.value": "$2,068,500",
+@@ -137,12 +137,12 @@
+           "size.m2": "274 m²",
+           "size.row.value#B9.1": "2,950 sq ft (274 m²)",
+           "size.row.value#B9.2": "3",
+-          "size.row.value#B9.3": "10.0 m",
++          "size.row.value#B9.3": "32.8 ft (10.00 m)",
+           "size.row.value#B9.11": "1,292 sq ft (120 m²)",
+           "size.row.value#B9.12": "35%",
+           "size.row.value#B9.13": "0.96",
+-          "size.row.value#B9.17": "17.0 m",
+-          "size.row.value#B9.18": "7.5 m",
++          "size.row.value#B9.17": "55.8 ft (17.00 m)",
++          "size.row.value#B9.18": "24.6 ft (7.50 m)",
+           "size.row.value#B9.19": "2",
+           "cost.value": "$1,416,000",
+           "cost.rate": "$480 / sq ft",
+@@ -163,12 +163,12 @@
+           "size.m2": "119 m²",
+           "size.row.value#B9.1": "1,280 sq ft (119 m²)",
+           "size.row.value#B9.2": "2",
+-          "size.row.value#B9.3": "6.3 m",
++          "size.row.value#B9.3": "20.7 ft (6.30 m)",
+           "size.row.value#B9.11": "640 sq ft (59 m²)",
+           "size.row.value#B9.12": "8%",
+           "size.row.value#B9.13": "0.42",
+-          "size.row.value#B9.17": "8.0 m",
+-          "size.row.value#B9.18": "5.0 m",
++          "size.row.value#B9.17": "26.2 ft (8.00 m)",
++          "size.row.value#B9.18": "16.4 ft (5.00 m)",
+           "size.row.value#B9.19": "1",
+           "cost.value": "$576,000",
+           "cost.rate": "$450 / sq ft",
+@@ -189,12 +189,12 @@
+           "size.m2": "110 m²",
+           "size.row.value#B9.1": "1,180 sq ft (110 m²)",
+           "size.row.value#B9.2": "2",
+-          "size.row.value#B9.3": "6.0 m",
++          "size.row.value#B9.3": "19.7 ft (6.00 m)",
+           "size.row.value#B9.11": "590 sq ft (55 m²)",
+           "size.row.value#B9.12": "7%",
+           "size.row.value#B9.13": "0.39",
+-          "size.row.value#B9.17": "8.0 m",
+-          "size.row.value#B9.18": "5.0 m",
++          "size.row.value#B9.17": "26.2 ft (8.00 m)",
++          "size.row.value#B9.18": "16.4 ft (5.00 m)",
+           "size.row.value#B9.19": "1",
+           "cost.value": "$560,500",
+           "cost.rate": "$475 / sq ft",
+@@ -215,12 +215,12 @@
+           "size.m2": "59 m²",
+           "size.row.value#B9.1": "640 sq ft (59 m²)",
+           "size.row.value#B9.2": "2",
+-          "size.row.value#B9.3": "7.0 m",
++          "size.row.value#B9.3": "23.0 ft (7.00 m)",
+           "size.row.value#B9.11": "320 sq ft (30 m²)",
+           "size.row.value#B9.12": "4%",
+           "size.row.value#B9.13": "0.21",
+-          "size.row.value#B9.17": "4.0 m",
+-          "size.row.value#B9.18": "6.0 m",
++          "size.row.value#B9.17": "13.1 ft (4.00 m)",
++          "size.row.value#B9.18": "19.7 ft (6.00 m)",
+           "size.row.value#B9.19": "1",
+           "cost.value": "$256,000",
+           "cost.rate": "$400 / sq ft",
+@@ -246,7 +246,7 @@
+           "size.row.value#B9.5": "903 sq ft (84 m²)",
+           "size.row.value#B9.7": "12",
+           "size.row.value#B9.2": "4",
+-          "size.row.value#B9.3": "12.0 m",
++          "size.row.value#B9.3": "39.4 ft (12.00 m)",
+           "size.row.value#B9.9": "6",
+           "size.row.value#B9.10": "0",
+           "cost.value": "$2,710,000",
+@@ -269,14 +269,18 @@
+       "o1.size.unit": "sq ft",
+       "o1.size.m2": "248 m²",
+       "o1.row.max": "2,670 sq ft (248 m²)",
+-      "o1.row.storeys": "3",
+-      "o1.row.footprint": "1,292 sq ft (120 m²)",
+       "o1.row.homes": "1",
+       "o2.size.value": "1,650",
+       "o2.size.unit": "sq ft",
+       "o2.size.m2": "153 m²",
+       "o2.row.max": "1,650 sq ft (153 m²)",
+       "o2.row.storeys": "3",
++      "o2.row.wall_storeys": "2",
++      "o2.row.height": "31.2 ft (9.50 m)",
++      "o2.row.front": "19.7 ft (6.00 m)",
++      "o2.row.rear": "24.6 ft (7.50 m)",
++      "o2.row.depth": "55.8 ft (17.00 m)",
++      "o2.row.main_wall": "24.3 ft (7.40 m)",
+       "o2.row.footprint": "1,292 sq ft (120 m²)",
+       "o2.row.homes": "1",
+       "o3.size.value": "4,137",
+@@ -847,6 +851,19 @@
+             "kind": "content",
+             "text": "3"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "content",
++            "text": "3"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.3",
+@@ -858,7 +875,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "10.0 m"
++            "text": "32.8 ft (10.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -910,7 +927,7 @@
+             "role": "size.row.value",
+             "brief": "B9.14",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -923,7 +940,7 @@
+             "role": "size.row.value",
+             "brief": "B9.15",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -936,7 +953,7 @@
+             "role": "size.row.value",
+             "brief": "B9.16",
+             "kind": "content",
+-            "text": "0.9 m"
++            "text": "3.0 ft (0.90 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -949,7 +966,7 @@
+             "role": "size.row.value",
+             "brief": "B9.17",
+             "kind": "content",
+-            "text": "17.0 m"
++            "text": "55.8 ft (17.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -962,7 +979,7 @@
+             "role": "size.row.value",
+             "brief": "B9.18",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1339,11 +1356,27 @@
+             "role": "size.row.value",
+             "brief": "B9.2",
+             "kind": "value",
+-            "field": "storeys_max",
++            "field": "storeys_fit",
+             "key": "o2.row.storeys",
+             "rule": "int",
+             "text": "3"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "value",
++            "field": "wall_storeys_fit",
++            "key": "o2.row.wall_storeys",
++            "rule": "int",
++            "text": "2"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.3",
+@@ -1355,7 +1388,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "10.0 m"
++            "text": "32.8 ft (10.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1368,7 +1401,7 @@
+             "role": "size.row.value",
+             "brief": "B9.11",
+             "kind": "value",
+-            "field": "footprint_max_m2",
++            "field": "footprint_fit_m2",
+             "key": "o2.row.footprint",
+             "rule": "area_sqft_m2_paren",
+             "text": "1,292 sq ft (120 m²)"
+@@ -1410,7 +1443,7 @@
+             "role": "size.row.value",
+             "brief": "B9.14",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1423,7 +1456,7 @@
+             "role": "size.row.value",
+             "brief": "B9.15",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1436,7 +1469,7 @@
+             "role": "size.row.value",
+             "brief": "B9.16",
+             "kind": "content",
+-            "text": "0.9 m"
++            "text": "3.0 ft (0.90 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1449,7 +1482,7 @@
+             "role": "size.row.value",
+             "brief": "B9.17",
+             "kind": "content",
+-            "text": "17.0 m"
++            "text": "55.8 ft (17.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1462,7 +1495,7 @@
+             "role": "size.row.value",
+             "brief": "B9.18",
+             "kind": "content",
+-            "text": "10.0 m"
++            "text": "32.8 ft (10.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -1944,7 +1977,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "10.0 m"
++            "text": "32.8 ft (10.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2289,6 +2322,19 @@
+             "kind": "content",
+             "text": "3"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "content",
++            "text": "3"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.3",
+@@ -2300,7 +2346,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "10.0 m"
++            "text": "32.8 ft (10.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2352,7 +2398,7 @@
+             "role": "size.row.value",
+             "brief": "B9.14",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2365,7 +2411,7 @@
+             "role": "size.row.value",
+             "brief": "B9.15",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2378,7 +2424,7 @@
+             "role": "size.row.value",
+             "brief": "B9.16",
+             "kind": "content",
+-            "text": "0.9 m"
++            "text": "3.0 ft (0.90 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2391,7 +2437,7 @@
+             "role": "size.row.value",
+             "brief": "B9.17",
+             "kind": "content",
+-            "text": "17.0 m"
++            "text": "55.8 ft (17.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2404,7 +2450,7 @@
+             "role": "size.row.value",
+             "brief": "B9.18",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2768,6 +2814,19 @@
+             "kind": "content",
+             "text": "2"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "content",
++            "text": "2"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.3",
+@@ -2779,7 +2838,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "6.3 m"
++            "text": "20.7 ft (6.30 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2831,7 +2890,7 @@
+             "role": "size.row.value",
+             "brief": "B9.14",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2844,7 +2903,7 @@
+             "role": "size.row.value",
+             "brief": "B9.15",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2857,7 +2916,7 @@
+             "role": "size.row.value",
+             "brief": "B9.16",
+             "kind": "content",
+-            "text": "0.9 m"
++            "text": "3.0 ft (0.90 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2870,7 +2929,7 @@
+             "role": "size.row.value",
+             "brief": "B9.17",
+             "kind": "content",
+-            "text": "8.0 m"
++            "text": "26.2 ft (8.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -2883,7 +2942,7 @@
+             "role": "size.row.value",
+             "brief": "B9.18",
+             "kind": "content",
+-            "text": "5.0 m"
++            "text": "16.4 ft (5.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3247,6 +3306,19 @@
+             "kind": "content",
+             "text": "2"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "content",
++            "text": "2"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.3",
+@@ -3258,7 +3330,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3310,7 +3382,7 @@
+             "role": "size.row.value",
+             "brief": "B9.14",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3323,7 +3395,7 @@
+             "role": "size.row.value",
+             "brief": "B9.15",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3336,7 +3408,7 @@
+             "role": "size.row.value",
+             "brief": "B9.16",
+             "kind": "content",
+-            "text": "0.9 m"
++            "text": "3.0 ft (0.90 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3349,7 +3421,7 @@
+             "role": "size.row.value",
+             "brief": "B9.17",
+             "kind": "content",
+-            "text": "8.0 m"
++            "text": "26.2 ft (8.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3362,7 +3434,7 @@
+             "role": "size.row.value",
+             "brief": "B9.18",
+             "kind": "content",
+-            "text": "5.0 m"
++            "text": "16.4 ft (5.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3726,6 +3798,19 @@
+             "kind": "content",
+             "text": "2"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "content",
++            "text": "2"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.3",
+@@ -3737,7 +3822,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "7.0 m"
++            "text": "23.0 ft (7.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3789,7 +3874,7 @@
+             "role": "size.row.value",
+             "brief": "B9.14",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3802,7 +3887,7 @@
+             "role": "size.row.value",
+             "brief": "B9.15",
+             "kind": "content",
+-            "text": "7.5 m"
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3815,7 +3900,7 @@
+             "role": "size.row.value",
+             "brief": "B9.16",
+             "kind": "content",
+-            "text": "0.9 m"
++            "text": "3.0 ft (0.90 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3828,7 +3913,7 @@
+             "role": "size.row.value",
+             "brief": "B9.17",
+             "kind": "content",
+-            "text": "4.0 m"
++            "text": "13.1 ft (4.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -3841,7 +3926,7 @@
+             "role": "size.row.value",
+             "brief": "B9.18",
+             "kind": "content",
+-            "text": "6.0 m"
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -4318,7 +4403,7 @@
+             "role": "size.row.value",
+             "brief": "B9.3",
+             "kind": "content",
+-            "text": "12.0 m"
++            "text": "39.4 ft (12.00 m)"
+           },
+           {
+             "role": "size.row.label",
+@@ -4536,7 +4621,7 @@
+             "role": "row.value",
+             "brief": "F3.1",
+             "kind": "content",
+-            "text": "10.0 m"
++            "text": "32.8 ft (10.00 m)"
+           },
+           {
+             "role": "row.value",
+@@ -4549,7 +4634,7 @@
+             "role": "row.value",
+             "brief": "F3.3",
+             "kind": "content",
+-            "text": "28.4 m"
++            "text": "93.2 ft (28.40 m)"
+           },
+           {
+             "role": "row.label",
+@@ -4658,14 +4743,14 @@
+     ]
+   },
+   "fingerprint": {
+-    "response_fixture": "5fadb4ec1bc3594c",
++    "response_fixture": "91d23f0dc3bd7ab1",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
+-      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
++      "scripts/surfaces/_schema/report-presentation.json": "6937337c2c7a5ad1",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "efe51460531a9df7",
+-      "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
++      "scripts/surfaces/_schema/report-v2.decl.json": "e3f594e487285523",
++      "scripts/surfaces/_schema/report-page.json": "d2a11d078b94f9d1",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+   }
+diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
+index a393ec7c9e965c19d02efb5df5c855ec234e2765..cc3c14ce45d6c9b5f6c283a243e7187886fc3a7d 100644
+--- a/src/lib/report-projection/format.ts
++++ b/src/lib/report-projection/format.ts
+@@ -11,9 +11,12 @@
+ // registered pinned logic variable parcels_sqm_to_sqft (fe.44, core.8), read once by project.ts through pinned-settings.ts and PASSED IN as sqftPerM2. Honest refusals: a non-finite or negative
+ // number, an `int` value that is not a whole number, or an unknown rule format to null (the page shows the ruled null dash).
+ 
+-// task-484 (MF-106; RR-0661 Q7, operator: "Two, to match the mock"): len2, a length in metres to two decimals ("7.61 m"), half-up on the hundredth,
+-// for the About this lot frontage and depth. The one-decimal len1 of src/lib/parcels/display-rules.ts (the map card) is unchanged.
+-export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int', 'len2'] as const;
++// task-491 (MF-108), dated 2026-12-03: len2 (task-484, RR-0661 Q7, metres to two decimals) is retired by RR-0706 (operator: "They all get the same treatment
++// even the About the Lot"). Every report length uses len_ft_m_paren, the ONE length rule (RR-0705 item 1, "we need a standardized approach"; RR-0703 item 1):
++// feet to one decimal first, metres to two decimals in brackets ("52.5 ft (16.01 m)"), half-up on both, the bracket shape of area_sqft_m2_paren. The feet
++// factor is the registered pinned logic variable parcels_m_to_ft, PASSED IN as ftPerM (this file imports nothing). The one-decimal len1 of
++// src/lib/parcels/display-rules.ts (the map card) is unchanged.
++export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int', 'len_ft_m_paren'] as const;
+ export type PageRule = (typeof PAGE_RULES)[number];
+ /** One formatted value: `value` is the text of a value part; `unit` is the text of a `.unit` part (area_sqft only, D-J). */
+ export interface Formatted { value: string; unit?: string }
+@@ -30,8 +33,15 @@ const grouped = (whole: number): string => {
+   return out;
+ };
+ 
+-/** The rule's text for one stored number (square metres for the area rules; a count for `int`), or null when it is refused. */
+-export function formatPageRule(rule: string, n: number, sqftPerM2: number): Formatted | null {
++/** A whole number of tenths (or hundredths) as grouped digits, a point and the fixed decimals ("5256", 1 -> "525.6"). */
++const decimals = (units: number, places: 1 | 2): string => {
++  const scale = places === 1 ? 10 : 100;
++  return `${grouped(Math.floor(units / scale))}.${String(units % scale).padStart(places, '0')}`;
++};
++
++/** The rule's text for one stored number (square metres for the area rules; metres for len_ft_m_paren; a count for `int`), or null when it is refused.
++ *  ftPerM (feet per metre) is read only by len_ft_m_paren, which refuses without a finite positive factor; the other rules ignore it. */
++export function formatPageRule(rule: string, n: number, sqftPerM2: number, ftPerM?: number): Formatted | null {
+   if (typeof sqftPerM2 !== 'number' || !Number.isFinite(sqftPerM2) || sqftPerM2 <= 0) return null;
+   if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) return null;
+   const sqft = grouped(Math.round(n * sqftPerM2));
+@@ -47,9 +57,9 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
+       return { value: `${sqft} sq ft · ${m2}` };
+     case 'int':
+       return Number.isInteger(n) ? { value: grouped(n) } : null;
+-    case 'len2': {
+-      const hundredths = Math.round(n * 100);
+-      return { value: `${grouped(Math.floor(hundredths / 100))}.${String(hundredths % 100).padStart(2, '0')} m` };
++    case 'len_ft_m_paren': {
++      if (typeof ftPerM !== 'number' || !Number.isFinite(ftPerM) || ftPerM <= 0) return null;
++      return { value: `${decimals(Math.round(n * ftPerM * 10), 1)} ft (${decimals(Math.round(n * 100), 2)} m)` };
+     }
+     default:
+       return null;
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index e347a05b13f22ecd4d4860ea280333b7c29197b8..93bce77751708ffaa3df7b4e67d2fd35c031fbd8 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -26,6 +26,8 @@ import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
+ import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
+ import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++// task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
++import { M_TO_FT } from '@/lib/parcels/geometry';
+ import seed from '../../../scripts/seeds/logic_variables.json';
+ import { pinnedSetting, pinnedWindow } from './pinned-settings';
+ import type { SeedShas } from './seed-shas';
+@@ -327,7 +329,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+       if (r && r.status === COMPUTED) n = num(r.value);
+     }
+     if (n === null) continue;
+-    const f = formatPageRule(b.rule, n, SQFT_PER_M2);
++    const f = formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
+     const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
+     if (typeof text === 'string' && text !== '') values[b.key] = text;
+   }
+@@ -337,7 +339,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     const b = BINDINGS.find((x) => x.section === o.id && x.key === `${o.id}.size.value` && x.source.kind === 'catalogue');
+     const r = b && b.source.kind === 'catalogue' ? rowOf(o.building_type, b.source.field_id) : undefined;
+     const n = r && r.status === COMPUTED ? num(r.value) : null;
+-    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2) : null;
++    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT) : null;
+     return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };
+   });
+   const most = mostSpaceOption(sized);
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index a2023289421b37488c680cfbfbcc0ac3edd4a0b7..124f0a9cd3f5b7f67b0badb32557ae3b57474b0f 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -22,12 +22,15 @@ import { createRequire } from 'node:module';
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
+ 
+ import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE } from '@/lib/report-projection/format';
+-import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
++import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
+ import { pageBindings, pageOptions, projectStoredPage, SQFT_PER_M2, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+ // FIX.PROJ (task-372): the formatter takes the factor as a parameter (it imports nothing); the page reads it once in project.ts.
+ const formatPageRule = (rule: string, n: number) => formatPageRuleWith(rule, n, SQFT_PER_M2);
++// task-491 (MF-108; RR-0705, RR-0706): the length rule len_ft_m_paren also takes the pinned parcels_m_to_ft (the same M_TO_FT project.ts passes), as the
++// fourth argument; the three-argument wrapper above refuses it (null), so the fitted loop (G25f) formats through this one.
++const formatPageRuleLen = (rule: string, n: number) => formatPageRuleWith(rule, n, SQFT_PER_M2, M_TO_FT);
+ import { readPreviewSwitch, storedPageResponse, PREVIEW_SWITCH_KEY, type Queryable } from '@/lib/admin/report-preview-live/stored-page';
+ import { buildPage } from '@/lib/surfaces/report/core';
+ import { reportCtx } from '@/lib/surfaces/report/data';
+@@ -186,9 +189,11 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
+     const rows = storedRowsOf(k).filter((r) => !(r.building_type === 'detached_houseplex' && r.field_id === 'gfa_max_m2'));
+     expect(unwritten(pageBindings(), rows).findings).toEqual(['o3 gfa_max_m2 detached_houseplex']);
+   });
+-  it('(c) a copy of the rows whose storeys_max row of detached_house is switched off gives a finding for o1 and o2', () => {
+-    const rows = storedRowsOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_max' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_max' } : r));
+-    expect(unwritten(pageBindings(), rows).findings).toEqual(['o1 storeys_max detached_house', 'o2 storeys_max detached_house']);
++  // task-491 (MF-108; RR-0663, RR-0703 item 3), dated 2026-12-03, prior form: storeys_max of detached_house switched off gave ['o1 storeys_max detached_house',
++  // 'o2 storeys_max detached_house']; no section binds storeys_max for detached_house now (o3 binds it on detached_houseplex), Option 2 reads storeys_fit.
++  it('(c) a copy of the rows whose storeys_fit row of detached_house is switched off gives a finding for o2', () => {
++    const rows = storedRowsOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_fit' } : r));
++    expect(unwritten(pageBindings(), rows).findings).toEqual(['o2 storeys_fit detached_house']);
+   });
+   it('(d) a copy of the rows without any detached_houseplex row gives one finding per o3 pair', () => {
+     const o3Pairs = new Set(pageBindings().flatMap((b) => (b.section === 'o3' && b.source.kind === 'catalogue' ? [b.source.field_id] : []))).size;
+@@ -300,15 +305,26 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
+         compared += 1;
+         expect(v[key], `${k.case} ${key}`).toBe(want);
+       };
+-      // the detached house (o1 pitched, o2 flat): permitted, storeys, footprint, units; the gfa headline names its variant
++      // the detached house (o1 pitched, o2 flat): permitted and units; the gfa headline names its variant.
++      // task-491 (MF-108; RR-0663, RR-0703 item 3), dated 2026-12-03: the o1 and o2 storeys and footprint rows no longer read the by-law maximums the key
++      // states (storeys_max, footprint_max_m2), so their expectKey calls are retired on purpose; Option 2 reads the stored fitted rows, compared below (G25f)
++      // with the step's own rows, and in increment5-fitted-walls.logic.test.ts (the seven oracle lines) and report-page.logic.test.ts (task-491 producer).
+       expect(k.permitted.s).toBe('permitted');
+       for (const o of ['o1', 'o2']) {
+         expect(response.hidden).not.toContain(o);
+         expect(response.not_evaluated).not.toContain(o);
+-        expectKey(`${o}.row.storeys`, k.storeys.s === 'number' ? fmt('int', k.storeys.v) : undefined);
+-        expectKey(`${o}.row.footprint`, k.footprint.s === 'number' ? fmt('area_sqft_m2_paren', k.footprint.v) : undefined);
+         expectKey(`${o}.row.homes`, k.units.s === 'number' ? fmt('int', k.units.v) : undefined);
+       }
++      // G25f (task-491, plan fold F6): every bound Option 2 fitted key equals its stored row of the step's own compute, formatted by its rule, or is absent
++      // when the row is not computed; Option 1 sends only the front setback actually used. The key file expected.jsonl is the operator's and is not edited.
++      const rows = storedRowsOf(k);
++      for (const b of pageBindings().filter((x) => (x.section === 'o1' || x.section === 'o2') && x.source.kind === 'catalogue' && /^o[12]\.(row|above|side)\./.test(x.key) && x.key !== `${x.section}.row.max` && x.key !== `${x.section}.row.homes`)) {
++        const r = rows.find((x) => x.building_type === 'detached_house' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
++        const n = r && r.status === 'computed' ? Number(r.value) : null;
++        const f = n === null ? null : formatPageRuleLen(b.rule, n);
++        expectKey(b.key, f === null ? undefined : f.value);
++      }
++      for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expectKey(`o1.row.${key}`, undefined);
+       const head = ((k.gfa.flags ?? []) as string[]).find((f) => f.startsWith('headline:'));
+       const o = head === 'headline:gfa_flat_m2' ? 'o2' : head === 'headline:gfa_pitched_m2' ? 'o1' : null;
+       if (o && k.gfa.s === 'number') {
+@@ -336,6 +352,8 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
+       expectKey('sheet.record', fmt('area_sqft_m2_dot', lot));
+     });
+   }
++  // task-491 (MF-108), dated 2026-12-03: four cells per case left (the o1 and o2 storeys and footprint) and the G25f fitted cells joined (eight Option 2 keys
++  // and seven Option 1 absences per case in commit 1), so the floor 25 x 10 stands with a wider margin.
+   it('compared cells were counted (non-vacuous)', () => {
+     expect(compared).toBeGreaterThan(25 * 10);
+   });
+@@ -455,12 +473,13 @@ describe('L4 and ST: the payload contract and the option states', () => {
+     expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'sheet.record']);
+     expect(lineage.freshness).toMatchObject({ verdict: 'gated', gate: 'exception_not_authored' });
+   });
++  // task-491 (MF-108; RR-0663), dated 2026-12-03, prior form: storeys_max made unlimited and key o1.row.storeys; Option 2 Storeys reads storeys_fit now.
+   it('a non-computed value or an unparsable number is left out (the null dash), its true status kept in the lineage', () => {
+-    const rows = base().map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_max' ? { ...r, status: 'unlimited', value: null } : r.building_type === 'detached_house' && r.field_id === 'units_max' ? { ...r, value: 'abc' } : r));
++    const rows = base().map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'unlimited', value: null } : r.building_type === 'detached_house' && r.field_id === 'units_max' ? { ...r, value: 'abc' } : r));
+     const { response, lineage } = run(rows);
+-    expect(response.values['o1.row.storeys']).toBeUndefined();
++    expect(response.values['o2.row.storeys']).toBeUndefined();
+     expect(response.values['o1.row.homes']).toBeUndefined();
+-    expect(lineage.fields.find((f) => f.building_type === 'detached_house' && f.field_id === 'storeys_max')?.status).toBe('unlimited');
++    expect(lineage.fields.find((f) => f.building_type === 'detached_house' && f.field_id === 'storeys_fit')?.status).toBe('unlimited');
+   });
+   it('freshness: Layer 2 moved, catalogue or switchboard changed -> out of date, naming each and what is lost', () => {
+     const { lineage } = projectStoredPage({ lot: lotOf(k), stamp: { ...STAMP, table_version: 'newer' }, rows: base(), current: { catalogue_sha: 'x', switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha } });
+@@ -557,7 +576,10 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
+     expect(calls[4]?.sql).toMatch(/FROM parcel_maxbld_scenarios WHERE parcel_id = \$1/);
+     if (out.outcome !== 'ok') throw new Error('not ok');
+     expect(out.lineage.freshness.verdict).toBe('current');
+-    expect(out.response.values['o1.row.storeys']).toBe(fmt('int', k0.storeys.v));
++    // task-491 (MF-108; RR-0663), dated 2026-12-03, prior: o1.row.storeys equal to the key's storeys_max; Option 2 Storeys reads the stored storeys_fit row.
++    const fit = rows.find((r) => r.building_type === 'detached_house' && r.field_id === 'storeys_fit');
++    expect(fit?.status).toBe('computed');
++    expect(out.response.values['o2.row.storeys']).toBe(fmt('int', Number(fit?.value)));
+   });
+   it('an unknown parcel is not_found; a read error is logged and rethrown', async () => {
+     expect(await storedPageResponse(fakeDb([ON, () => []]).db, '999')).toEqual({ outcome: 'not_found', parcelId: '999' });
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index 625c6cbd29827f6eaf080d6e48c2a15e84b3af68..a04f38528f3781661e6d2bec48bee680cdb68aa8 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -107,6 +107,10 @@ const CURRENT_STAMP = { layer2_table_version: 'T1', settings_sha: 'S-CUR', ...CU
+ const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
+   row('permitted', 'permitted', null, extra), row('gfa_pitched_m2', 'computed', '248.05', extra), row('gfa_flat_m2', 'computed', '120', extra),
+   row('storeys_max', 'computed', '3', extra), row('footprint_max_m2', 'computed', '120', extra), row('units_max', 'computed', '1', extra),
++  // task-491 (MF-108; RR-0663, RR-0703, RR-0706), dated 2026-12-03: + the stored fitted house rows Option 2 reads (Option 1 reads only the front setback used)
++  row('storeys_fit', 'computed', '2', extra), row('wall_storeys_fit', 'computed', '2', extra), row('height_fit_m', 'computed', '7.5', extra),
++  row('footprint_fit_m2', 'computed', '100', extra), row('front_setback_used_m', 'computed', '6', extra), row('rear_yard_fit_m', 'computed', '7.5', extra),
++  row('depth_fit_m', 'computed', '17', extra), row('main_wall_height_fit_m', 'computed', '7', extra),
+ ];
+ const CURRENT_LOT: Lot = { parcel: PARCEL_ROW, stamp: STAMP, present: true, rows: ROWS() };
+ const GATED_LOT: Lot = { ...CURRENT_LOT, stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] };
+@@ -137,9 +141,13 @@ const EXPECTED_CURRENT = {
+   page: 'v21',
+   values: {
+     'o1.size.value': '2,670', 'o1.size.unit': 'sq ft', 'o1.size.m2': '248 m²', 'o1.row.max': '2,670 sq ft (248 m²)',
+-    'o1.row.storeys': '3', 'o1.row.footprint': '1,292 sq ft (120 m²)', 'o1.row.homes': '1',
++    // task-491 (MF-108; RR-0663, RR-0703 items 1 to 3), dated 2026-12-03, prior pins o1.row.storeys '3', o1.row.footprint '1,292 sq ft (120 m²)', o2.row.storeys '3',
++    // o2.row.footprint '1,292 sq ft (120 m²)' (the by-law maximums): Option 1 waits for a pitched fitted row (only its front setback is sent); Option 2 reads the
++    // fitted rows; 100 m2 = 1,076 sq ft; lengths feet first: 6 m = 19.7 ft, 7.5 m = 24.6 ft, 17 m = 55.8 ft, 7 m = 23.0 ft.
++    'o1.row.homes': '1', 'o1.row.front': '19.7 ft (6.00 m)',
+     'o2.size.value': '1,292', 'o2.size.unit': 'sq ft', 'o2.size.m2': '120 m²', 'o2.row.max': '1,292 sq ft (120 m²)',
+-    'o2.row.storeys': '3', 'o2.row.footprint': '1,292 sq ft (120 m²)', 'o2.row.homes': '1',
++    'o2.row.storeys': '2', 'o2.row.wall_storeys': '2', 'o2.row.height': '24.6 ft (7.50 m)', 'o2.row.footprint': '1,076 sq ft (100 m²)',
++    'o2.row.front': '19.7 ft (6.00 m)', 'o2.row.rear': '24.6 ft (7.50 m)', 'o2.row.depth': '55.8 ft (17.00 m)', 'o2.row.main_wall': '23.0 ft (7.00 m)', 'o2.row.homes': '1',
+     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
+     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
+   },
+

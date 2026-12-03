@@ -1,0 +1,36 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildAnimation.behaviour.test.tsx
+
+FAIL __tests__/buildAnimation.behaviour.test.tsx
+  ● Test suite failed to run
+
+    Configuration error:
+
+    Could not locate module @/components/surfaces/BuildAnimation mapped as:
+    /Users/brettpreston_macmini/Buildo-wt-mcapp492/mobile/src/$1.
+
+    Please check your configuration for these entries:
+    {
+      "moduleNameMapper": {
+        "/^@\/(.*)$/": "/Users/brettpreston_macmini/Buildo-wt-mcapp492/mobile/src/$1"
+      },
+      "resolver": /Users/brettpreston_macmini/Buildo-wt-board/mobile/node_modules/@react-native/jest-preset/jest/resolver.js
+    }
+
+      17 | import { landAt, marks, turnStart } from '@/lib/buildScene';
+      18 | import * as frameLib from '@/lib/buildFrame';
+    > 19 | import { BuildAnimation, type BuildAnimationProps } from '@/components/surfaces/BuildAnimation';
+         | ^
+      20 |
+      21 | jest.mock('react-native-safe-area-context', () => {
+      22 |   const { View } = jest.requireActual('react-native');
+
+      at createNoMappedModuleFoundError (../../Buildo-wt-board/mobile/node_modules/jest-resolve/build/index.js:1322:17)
+      at Object.require (__tests__/buildAnimation.behaviour.test.tsx:19:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        1.11 s
+Ran all test suites matching __tests__/buildAnimation.behaviour.test.tsx.

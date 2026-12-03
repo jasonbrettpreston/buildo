@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T16:15:20.384Z file_sha256=a1701a1dee39c2d0cf98383e308ac0a48e85111ab621e4ad2f8864140a3cf463 prompt_sha256=01e90a33e22b46cb0a462fa7e3c53fd00bd2cd7d8f812fa4e37a0d5903b780f2
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcreport491/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG severity=none
+
+DEFER severity=MED — src/lib/report-projection/format.ts:60 "return { value: `${decimals(Math.round(n * ftPerM * 10), 1)} ft (${decimals(Math.round(n * 100), 2)} m)` };" — this is not exact half-up for a length carrying a third decimal at 5: 7.615 m gives "7.61 m" because 7.615 * 100 is 761.4999..., so the ruled half-up can drop a hundredth — round through a decimal-safe step (e.g. Math.round(Number((n * 100).toFixed(6)))) and the same for the feet tenths.
+
+DEFER severity=LOW — src/lib/report-projection/format.ts:39 "if (typeof sqftPerM2 !== 'number' || !Number.isFinite(sqftPerM2) || sqftPerM2 <= 0) return null;" — the new len_ft_m_paren is refused by an area factor it never uses, so a bad parcels_sqm_to_sqft setting silently blanks every length even when parcels_m_to_ft is valid — move the sqftPerM2 check into the area branches and check ftPerM only in the len_ft_m_paren branch.
+
+DEFER severity=LOW — src/tests/admin-report-preview-live.logic.test.ts "const n = r && r.status === 'computed' ? Number(r.value) : null;" — a computed row whose value is null or blank becomes 0 and formats as a real "0.0 ft (0.00 m)" instead of being treated as absent, unlike project.ts which uses num(r.value) — reuse the same num helper so a blank value stays null.
+
+DEFER severity=NIT — src/tests/admin-report-preview-live.logic.test.ts "four cells per case left (the o1 and o2 storeys and footprint) and the G25f fitted cells joined (eight Option 2 keys" — the loop also asserts o1.row.front is present, so it is nine present keys plus seven absences, not eight plus seven — correct the count so the comment matches the loop.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none (no CRIT or HIGH findings)
+
+---
+⏱  178827ms (178.8s)
+📊 Tokens — total: 77985, input: 36717, output: 41268, reasoning: 40771

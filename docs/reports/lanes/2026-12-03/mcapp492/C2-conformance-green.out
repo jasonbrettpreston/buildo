@@ -1,0 +1,24 @@
+C-5: vendored 6 files
+
+stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-8 the web closed mapping (every JSX element of a web binding module is a listed library component) > the real tree: each web module renders only mapping.web names for its archetypes
+C-8: 4 web modules
+
+stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-9 the web 44 px case (golden nodes of a sized component carry a 44 px size) > the real tree: every converted web golden passes, with a non-vacuous count per archetype
+C-9: sized nodes per archetype {"LIST":17,"FORM":146,"SEARCH":72,"STATIC":140}
+
+stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile) > the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList
+C-8m: 12 mobile modules
+
+stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-9m the mobile 44 px case (MF-35; min-h-[44px] or another listed size of at least 44 px, because NativeWind rem is 14 here and min-h-11 is 38.5 px) > the real tree: every Button and Input of every converted mobile golden carries exactly one min-h- token and it is on the touch_targets.mobile list
+C-9m: 143 sized nodes
+
+ ✓ src/tests/surfaces/surface-conformance.logic.test.ts (66 tests) 2123ms
+   ✓ C-2 the import boundary (one tier: libraries only in binding modules, providers, tests and the vendor dir) > the real tree: no finding; the pinned D-2/D-3 libraries are listed; the walk examined files 1075ms
+
+ Test Files  1 passed (1)
+      Tests  66 passed (66)
+   Start at  10:47:08
+   Duration  5.33s (transform 3ms, setup 4ms, collect 222ms, tests 2.12s, environment 0ms, prepare 17ms)
+
+GATE OK
+POLICY CHECKS OK (commit-msg): 9 file(s)
