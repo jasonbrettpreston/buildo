@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T19:08:19.665Z file_sha256=7d46b2dbd77068c0148bc28a93d07b75f5a5e237c58ea6e5f7d6e54be2374751 prompt_sha256=cf8b696a1eec143918486ff8a3cba2114d4831847adb960dae82b6e94e27a5f3
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport486/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "**MF-108 Report: McReport card 3, Options 1 and 2" — the MF-108 heading line is not preceded by a blank line; the MF-105, MF-106, MF-107 and MF-109 headings added in the same change all sit after a blank line, so this one reads and renders as a lazy continuation of the MF-107 dated-note bullet — insert a blank line between the MF-107 bullet and the MF-108 heading.
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "not yet in ~/Buildo-scratch/ids" — the MF-105 note says "MF-106 and MF-107 are held by task-484 and MF-108 by task-486 ... not yet in ~/Buildo-scratch/ids", but the MF-106 and MF-108 notes in the same change say "id claimed in ~/Buildo-scratch/ids/MF-106" and "id claimed in ~/Buildo-scratch/ids/MF-108", so the earlier sentence is stale as of the final line state — add "superseded by the MF-106 and MF-108 notes" or mark it a dated snapshot.
+
+REJECT — .cursor/MCBYLAWS-QUEUE.md "MB-112 is claimed in the id ledger (the disk-clean row, lane INC6-PARTB) and has no row here yet; MB-113" — a consumed id with no row plus a next-free jumping to MB-114 looks like a numbering hole — it is correct: MB-112 and MB-113 are both consumed, so the next unused id is MB-114, and the MB-113 row is placed directly below the MB-111 storage block as the note says.
+
+REJECT — .cursor/MCFRONTEND-QUEUE.md "In the merge of board f225f3c4a into lane mcreport486" — the next-free value seems to move backwards (MF-109, then MF-108, then MF-109, then MF-111) — it is correct: each dated note is a per-lane snapshot kept verbatim, and the stated "whichever of these rows lands last keeps the larger value" rule plus the board-merge paragraph resolve the first value on the line to MF-111.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  129948ms (129.9s)
+📊 Tokens — total: 52458, input: 36517, output: 15941, reasoning: 15419

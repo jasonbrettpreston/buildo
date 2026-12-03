@@ -1,0 +1,912 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4bb67b459c38d9485deca3b58698b029a5ec6a7074985188ca426eb7bff71d4c part 1 of 1 chunk 5 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json","src/tests/report-record.logic.test.ts","src/tests/report-schema.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index 4737d4b225956b22c482dd690bde82446af0940b..a2023289421b37488c680cfbfbcc0ac3edd4a0b7 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
+ 
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
+ 
+-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES } from '@/lib/report-projection/format';
++import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE } from '@/lib/report-projection/format';
+ import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
+@@ -88,7 +88,8 @@ const PARCELS = readJson(`${FIX}/parcels-rows.json`) as unknown as Json[];
+ /** As stored: the detached house rows of the house run and the houseplex rows of the houseplex run (what golden-25.logic.test.ts checks). */
+ const storedRowsOf = (k: Json): StoredRow[] => {
+   const line = CASES.find((c) => c.case === k.case) as Json;
+-  const house = (S.buildParcelRows(parcelInput(line, k.parcel_id, false), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_house');
++  // task-484: + the suite house rows of the same house run (Option 4 binds house_with_secondary_suite gfa_max_m2; layer3-catalogue.json gfa_max_m2 lists the type)
++  const house = (S.buildParcelRows(parcelInput(line, k.parcel_id, false), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_house' || r.building_type === 'house_with_secondary_suite');
+   const hp = (S.buildParcelRows(parcelInput(line, k.parcel_id, true), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_houseplex');
+   // pg returns NUMERIC as a string: store the value the way the read returns it
+   return [...house, ...hp].map((r) => ({ ...r, value: r.value === null ? null : String(r.value) }) as StoredRow);
+@@ -123,10 +124,11 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
+     for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, -1]) expect(formatPageRule('area_m2', bad)).toBeNull();
+     expect(formatPageRule('pct0', 3)).toBeNull();
+   });
+-  it('the five page rules are exactly the rules the page table binds; the 15 flagged rules stay pending', () => {
++  it('the page rules, the text rules, reason_text and data_date are exactly the rules the page table binds; the flagged rules stay pending', () => {
+     // D-46 (dated 2026-11-11): a user_input field is never formatted by the preview (never a value), so its rule (date_dmy on entered.date) is not a preview rule.
+     const bound = new Set(pageBindings().filter((b) => b.source.kind !== 'user_input').map((b) => b.rule));
+-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text'].sort()); // K2: the closed text rules and the reason rule (project.ts)
++    // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + data_date, the footer's Data as of rule (format.ts DATA_DATE_RULE); prior pin without it.
++    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
+   });
+   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
+@@ -204,11 +206,24 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
+ // entry: 0) fails; the list only shrinks. Limits: digits only (a number written in words passes); the other registry blocks (status_text,
+ // display_label, disclosure_texts, trust_label and the rest) are the next round of this card for fe.05: today their digits are notes, ids and
+ // ruling labels, plus one shown status text (not_evaluated:coa_factor_unfitted:suite) that cites Q-4. No renderer code is scanned (task-367, fe.45).
+-interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'exception'; why: string }
++// Dated note 2026-12-01 (task-484, MF-106; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676 "1 belongs to the decision above"): the operator
++// ruled the Option 8 title, so the list gains one entry of a new kind ruled_name (option.o8.title, 1 run); no exception entry; otherwise it only shrinks.
++// Dated note 2026-12-01 (task-484, MF-106; RR-0661 Q4 "Fixed"; round 1 fix G10-1): the list also gained the eight fixed position labels "Option N"
++// (option.o1.label .. option.o8.label, 1 run each), a kind position; no exception entry.
++interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'position' | 'ruled_name' | 'exception'; why: string }
+ const DIGIT_TEXTS: DigitText[] = [
+   { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
+   { key: 'sheet.width_placeholder', count: 1, kind: 'input_hint', why: 'an example hint of the lot-size entry box; it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
+   { key: 'sheet.depth_placeholder', count: 1, kind: 'input_hint', why: 'an example hint of the lot-size entry box; it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
++  { key: 'option.o1.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 1" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o2.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 2" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o3.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 3" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o4.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 4" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o5.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 5" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
+ ];
+ /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
+ const digitAudit = (texts: Record<string, string>, list: DigitText[]): { problems: string[]; scanned: number } => {
+@@ -238,8 +253,9 @@ describe('B2: no number reaches the page through a content text, except the list
+     const stale: DigitText = { key: 'row.unit_size_basis', count: 1, kind: 'legal', why: 'planted stale entry' };
+     expect(digitAudit(PAGE_TEXT, [...DIGIT_TEXTS, stale]).problems).toEqual(['stale: row.unit_size_basis (listed 1, found 0)']);
+   });
+-  it('(c) the list holds exactly three entries, none of kind exception, each with a why (the list only shrinks)', () => {
+-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder']);
++  // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
++  it('(c) the list holds exactly the three entries, the eight position labels and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
++    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'option.o8.title']);
+     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
+     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
+   });
+@@ -363,7 +379,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
+   it('never sends synthetic; only page keys; only the page response keys; buildPage passes', () => {
+     for (const rows of [base(), [], null]) {
+       const { response } = run(rows);
+-      expect(Object.keys(response).sort()).toEqual(['hidden', 'not_evaluated', 'page', 'values']);
++      expect(Object.keys(response).sort()).toEqual(['flags', 'hidden', 'not_evaluated', 'page', 'values']); // task-484: + the Most space flags
+       expect('synthetic' in response).toBe(false);
+       for (const key of Object.keys(response.values)) expect(PAGE_KEYS.has(key), key).toBe(true);
+       expect(() => buildPage(response, reportCtx)).not.toThrow();
+@@ -435,7 +451,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
+   });
+   it('a gated lot: every option not evaluated, the gate printed, the lot size still sent', () => {
+     const { response, lineage } = run(base(), { ...STAMP, lot_gate: 'exception_not_authored' });
+-    expect(response.not_evaluated).toEqual(['o1', 'o2', 'o3']);
++    expect(response.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
+     expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'sheet.record']);
+     expect(lineage.freshness).toMatchObject({ verdict: 'gated', gate: 'exception_not_authored' });
+   });
+@@ -453,10 +469,10 @@ describe('L4 and ST: the payload contract and the option states', () => {
+     expect(lineage.freshness.lost.join(' ')).toMatch(/increment 4, the disclosure words and the suite rows/);
+   });
+   it('a type the v21 page has no card for (the suite, D-5 a) is listed, not shown', () => {
+-    const suite = base().filter((r) => r.building_type === 'detached_house').map((r) => ({ ...r, building_type: 'house_with_secondary_suite' }));
++    const suite = base().filter((r) => r.building_type === 'detached_house').map((r) => ({ ...r, building_type: 'garden_suite' })); // task-484: Option 4 now draws house_with_secondary_suite
+     const { response, lineage } = run([...base(), ...suite]);
+-    expect(lineage.unbound_types).toEqual(['house_with_secondary_suite']);
+-    expect(lineage.fields.some((f) => f.building_type === 'house_with_secondary_suite')).toBe(true);
++    expect(lineage.unbound_types).toEqual(['garden_suite']);
++    expect(lineage.fields.some((f) => f.building_type === 'garden_suite')).toBe(true);
+     expect(() => buildPage(response, reportCtx)).not.toThrow();
+   });
+   it('the implausible lot-size flag (under 50 or over 5,000 m², D-7 a)', () => {
+@@ -524,7 +540,7 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
+     expect(calls[3]?.sql).toMatch(/to_regclass\('public\.parcel_maxbld_scenarios'\)/);
+     if (out.outcome !== 'ok') throw new Error('not ok');
+     expect(out.lineage.freshness.verdict).toBe('not_stored');
+-    expect(out.response.not_evaluated).toEqual(['o1', 'o2', 'o3']);
++    expect(out.response.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
+     expect(vi.mocked(logInfo)).toHaveBeenCalledWith('[admin/report-preview]', 'maxbld_internal_preview_view', expect.objectContaining({ uid: 'u1', outcome: 'ok', parcelId: String(P0.parcel_id) }));
+   });
+   it('switch on with stored rows: the rows are read by parcels.id and projected', async () => {
+diff --git a/src/tests/customer-report-compute.logic.test.ts b/src/tests/customer-report-compute.logic.test.ts
+index 6e875b272d1afc2ef61836c5ebfe6b3df3ee8e99..ba285dc9d86d3f7d63db4a5c449a058176002a2b 100644
+--- a/src/tests/customer-report-compute.logic.test.ts
++++ b/src/tests/customer-report-compute.logic.test.ts
+@@ -155,7 +155,7 @@ describe('C2 parity: the computed page is the page W projects from the same rows
+     const lot = await computeLot(REF);
+     expect(lot).not.toBeNull();
+     const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
+-    expect(pending?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']);
++    expect(pending?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
+     use({ batch: [ROW] }, pending?.options ?? []);
+     const stored = await readCustomerRecord(REF);
+     expect(stored?.lineage.freshness.verdict).toBe('current');
+@@ -228,7 +228,7 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
+     use({ batch: [{ ...ROW, lot: { ...ROW.lot, lot_gate: 'under_min_area' } }] });
+     const r = (await computeCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
+     expect(r).not.toBeNull();
+-    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3']);
++    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
+     expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
+   }, SLOW);
+ });
+@@ -290,7 +290,7 @@ describe('C7 one core: the entry calls the step\'s own exports and holds none of
+   it('the rows the page was built from are the core\'s own output for the same batch row (parity run above), and the core exports what the entry calls', () => {
+     expect(typeof CORE.materializeRows).toBe('function');
+     expect(typeof CORE.buildSourceSql).toBe('function');
+-    expect(CORE_ROWS.length).toBe(325);
++    expect(CORE_ROWS.length).toBe(334); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 325
+   });
+ });
+ 
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index 33393a420189580e73f7b1571c9d72985c5c6808..625c6cbd29827f6eaf080d6e48c2a15e84b3af68 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -141,18 +141,22 @@ const EXPECTED_CURRENT = {
+     'o2.size.value': '1,292', 'o2.size.unit': 'sq ft', 'o2.size.m2': '120 m²', 'o2.row.max': '1,292 sq ft (120 m²)',
+     'o2.row.storeys': '3', 'o2.row.footprint': '1,292 sq ft (120 m²)', 'o2.row.homes': '1',
+     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
++    'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
+   },
+   hidden: [],
+-  not_evaluated: ['o3'],
++  not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
++  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true }, // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size)
+ };
+ const EXPECTED_GATED = {
+   page: 'v21',
+   values: {
+     'o1.panel.reason': 'Not yet evaluated', 'o2.panel.reason': 'Not yet evaluated', 'o3.panel.reason': 'Not yet evaluated',
+     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
++    'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
+   },
+   hidden: [],
+-  not_evaluated: ['o1', 'o2', 'o3'],
++  not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
++  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, // task-484: no tag on a gated lot
+ };
+ const OLD_SHA = 'f'.repeat(64);
+ /** W followed by the one miss rule (what the lookup flow serves). */
+@@ -305,7 +309,7 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
+   it('stale rows on a gated lot serve the all-not-evaluated page, with no option number', async () => {
+     use({ ...GATED_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
+     const r = (await readCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
+-    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3']);
++    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
+     expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
+   });
+   it('no record row on a gated lot serves the same page', async () => {
+@@ -426,7 +430,7 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+ 
+ describe('T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135)', () => {
+   beforeEach(() => { live.on = true; });
+-  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated'];
++  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated', 'flags']; // task-484: + the producer's page flags (Most space)
+   const DECLARED_VALUE_KEYS = new Set(pageBindings().map((b) => b.key));
+   const keysDeep = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap(keysDeep) : v !== null && typeof v === 'object' ? Object.entries(v as Json).flatMap(([k, x]) => [k, ...keysDeep(x)]) : []);
+   it('the closed top-level keys, for a current page and a gated page', async () => {
+@@ -527,6 +531,10 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
+     expect(typeof mod.readLotFacts).toBe('function');
+     const lot = await mod.readLotFacts({ query: script(CURRENT_LOT) as never }, REF);
+     expect(parcelsColumns().length).toBeGreaterThan(0);
+-    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual(parcelsColumns());
++    // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): the lot facts also carry the by-law results columns the page binds (the footer
++    // date, read inside the same parcels statement); prior pin: the parcels columns only.
++    const resolutionColumns = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
++    expect(resolutionColumns).toEqual(['resolved_at']);
++    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns].sort());
+   });
+ });
+diff --git a/src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json b/src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e3656b4608738e2ab3e7dfde653069f619d5599
+--- /dev/null
++++ b/src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json
+@@ -0,0 +1,105 @@
++{
++ "$comment": "MB-113 (task-486 E1): the oracle for the three fitted rows rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m. Source: the seven worked examples approved by the operator (RR-0662, \"seven examples - approved\"), copied from prereg-MB-113-4.json oracle.lines, one row per lot and type named there; line 2 names two types and line 7 three. rear_yard_fit_m is null on line 6 because that line states no rear figure. Tolerance 0.001 m and 0 storeys. The main wall is the by-law main wall height and does not count the parapet (RR-0654 item 2). fitted-alone.json is unchanged.",
++ "rows": [
++  {
++   "lot": "A0175",
++   "type": "detached_house",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 1",
++   "status": "computed",
++   "rear_yard_fit_m": 16.01136,
++   "wall_storeys_fit": 2,
++   "main_wall_height_fit_m": 5.236
++  },
++  {
++   "lot": "A0175",
++   "type": "detached_houseplex",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 2",
++   "status": "computed",
++   "rear_yard_fit_m": 12.2,
++   "wall_storeys_fit": 3,
++   "main_wall_height_fit_m": 7.748
++  },
++  {
++   "lot": "A0175",
++   "type": "house_with_secondary_suite",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 2",
++   "status": "computed",
++   "rear_yard_fit_m": 12.2,
++   "wall_storeys_fit": 3,
++   "main_wall_height_fit_m": 7.748
++  },
++  {
++   "lot": "A0561",
++   "type": "detached_house",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 3",
++   "status": "computed",
++   "rear_yard_fit_m": 20.1513,
++   "wall_storeys_fit": 3,
++   "main_wall_height_fit_m": 7.748
++  },
++  {
++   "lot": "A0097",
++   "type": "detached_house",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 4",
++   "status": "computed",
++   "rear_yard_fit_m": 11.11,
++   "wall_storeys_fit": 2,
++   "main_wall_height_fit_m": 5.236
++  },
++  {
++   "lot": "A0179",
++   "type": "detached_house",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 5",
++   "status": "computed",
++   "rear_yard_fit_m": 7.5,
++   "wall_storeys_fit": 2,
++   "main_wall_height_fit_m": 5.236
++  },
++  {
++   "lot": "A0179",
++   "type": "detached_houseplex",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 6",
++   "status": "computed",
++   "rear_yard_fit_m": null,
++   "wall_storeys_fit": 4,
++   "main_wall_height_fit_m": 10.26
++  },
++  {
++   "lot": "A0166",
++   "type": "detached_house",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 7",
++   "status": "not_evaluated",
++   "rear_yard_fit_m": null,
++   "wall_storeys_fit": null,
++   "main_wall_height_fit_m": null
++  },
++  {
++   "lot": "A0166",
++   "type": "detached_houseplex",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 7",
++   "status": "not_evaluated",
++   "rear_yard_fit_m": null,
++   "wall_storeys_fit": null,
++   "main_wall_height_fit_m": null
++  },
++  {
++   "lot": "A0166",
++   "type": "house_with_secondary_suite",
++   "headline_form": "flat",
++   "source": "RR-0662 oracle line 7",
++   "status": "not_evaluated",
++   "rear_yard_fit_m": null,
++   "wall_storeys_fit": null,
++   "main_wall_height_fit_m": null
++  }
++ ]
++}
+diff --git a/src/tests/report-record.logic.test.ts b/src/tests/report-record.logic.test.ts
+index a6cca9c60159e6e21e359b745596534c4e04bc31..bd3f1019ec73a69998eac9230f6eebc8ff5bb91e 100644
+--- a/src/tests/report-record.logic.test.ts
++++ b/src/tests/report-record.logic.test.ts
+@@ -79,7 +79,7 @@ describe('P2 the pending record (pure)', () => {
+     const p = buildPendingRecord(lot());
+     expect(p?.parcel_pk).toBe(7);
+     expect(p?.computed_at).toBe('2026-11-29T12:00:00.000Z');
+-    expect(p?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']);
++    expect(p?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']); // one option per drawn type WITH a stored entry (task-484: no suite rows here)
+     expect(p?.options[0]?.fields.map((f) => f.id)).toEqual(['gfa_pitched_m2', 'permitted']);
+     expect(p?.options[0]).toMatchObject({ layer2_table_version: 'T1', layer2_evaluator_version: 'E1', settings_sha: 'S-CUR', ...CURRENT_SEED_SHAS, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null });
+     expect(JSON.stringify(p)).not.toMatch(/trace|price|user_id|garden_suite_rear/);
+@@ -108,8 +108,8 @@ describe('P2 the pending record (pure)', () => {
+ });
+ 
+ describe('P3 the stored set is the page table\'s own', () => {
+-  it('the two drawn types and permitted plus the bound catalogue fields (eleven of them)', () => {
+-    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex']);
++  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eleven of them)', () => {
++    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
+     expect(RECORD_FIELDS).toContain('permitted');
+     expect(RECORD_FIELDS.length).toBe(11);
+     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index b3ca589c57dfaac3b97826e95f149c396230e7a1..6d7ed24a34205aaf54558fd0922bead773a712e9 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -188,9 +188,34 @@ describe('Q-7 scope', () => {
+     const inp = fresh();
+     expect(JSON.stringify(inp.decl)).not.toContain('pending:');
+     // K2 (operator 2026-11-13): heritage, ravine and corner now have their parcels column and whitelist entry; the other Q-7 rows stay left out
+-    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area']);
++    // Dated 2026-12-01 (task-484 commit 2, MF-106; RR-0646 "the report should be a schema and match to the existing database fields"): frontage,
++    // depth and the zone string join the bound lot facts (whitelist entry plus parcels column). Prior list: the three K2 facts only.
++    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.zone_label parcels:zoning_zn_string']);
+     expect(field(inp, 'parcel.areas.lot_size_sqm').source).toBe('parcels:lot_size_sqm');
+   });
++  it('task-484 commit 2: the address parts and the three lot facts are declared live, typed, and on the S-001 whitelist (RS-2, RS-3 pass)', () => {
++    const inp = fresh();
++    const got = ['parcel.address.address_number', 'parcel.address.linear_name_full', 'parcel.lot.frontage_m', 'parcel.lot.depth_m', 'parcel.lot.zone_label'].map((p) => {
++      const f = field(inp, p);
++      return `${p} ${f.source} ${f.type}${f.unit ? ` ${f.unit}` : ''} ${f.status}`;
++    });
++    expect(got).toEqual([
++      'parcel.address.address_number parcels:address_number text live',
++      'parcel.address.linear_name_full parcels:linear_name_full text live',
++      'parcel.lot.frontage_m parcels:frontage_m number m live',
++      'parcel.lot.depth_m parcels:depth_m number m live',
++      'parcel.lot.zone_label parcels:zoning_zn_string text live',
++    ]);
++    expect([gate(inp, 'RS-2').state, gate(inp, 'RS-3').state]).toEqual(['PASS', 'PASS']);
++  });
++  it('RED: a parcels-bound field off the S-001 whitelist FAILs RS-2, and a column not in the migrations FAILs RS-3', () => {
++    const inp = fresh();
++    inp.consumer.whitelist = inp.consumer.whitelist.filter((p: string) => p !== 'parcel.lot.frontage_m');
++    expect(gate(inp, 'RS-2').failing.join('\n')).toContain('parcel.lot.frontage_m: not in the S-001 field_whitelist');
++    const inp2 = fresh();
++    field(inp2, 'parcel.lot.depth_m').source = 'parcels:depth_mm';
++    expect(gate(inp2, 'RS-3').failing.join('\n')).toContain('parcels.depth_mm is not a migration column');
++  });
+   it('FAILs a pending form once more (the same form the Q-7 rows used)', () => {
+     const inp = fresh();
+     field(inp, 'parcel.areas.lot_size_sqm').source = 'pending:spec100_amendment:Q-7';
+diff --git a/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+index fc25f2113d464c2a60817b84e9964b989d369eb3..7c9c2b06607a26dc01075fe774128668018ee853 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+@@ -73,8 +73,8 @@ describe('MB-31 determinism, G68-11 (waits B5)', () => {
+   it('two calls on the same parcel give one hundred and sixty-five equal rows', () => {
+     const a = S.buildParcelRows(makeParcel(false), SEEDS, META);
+     const b = S.buildParcelRows(makeParcel(false), SEEDS, META);
+-    expect(a).toHaveLength(303); // MB-27 increment 5 Part B (B5B-6, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 add-on types: P2 a / P3 a rows addon_suite_rear_m, addon_total_cov_a_m2, addon_unit_cap_gate; D-65 rows addon_pitched_b_raw_m2, addon_main_footprint_min_pitched_b_a_m2, four rafter-span candidates); was 276 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +16 (5 fitted rows x 3 types + units_fit on the houseplex); was 149 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379 dated note 2026-11-11): +47 house_with_secondary_suite rows (the 47 increment-1/2 rows list it); was 102 // MB-27 inc3 E8 (DL-21 a): 47 house rows plus 47 houseplex rows (every row lists both types) plus 8 houseplex-only rows; was 47 // MB-27 switch-on (operator D-5): the three GFA form rows are shown with their switches on; was 44 (D3 a), was 10
+-    expect(b).toHaveLength(303);
++    expect(a).toHaveLength(312); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel (3 rows x 3 types); was 303 // MB-27 increment 5 Part B (B5B-6, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 add-on types: P2 a / P3 a rows addon_suite_rear_m, addon_total_cov_a_m2, addon_unit_cap_gate; D-65 rows addon_pitched_b_raw_m2, addon_main_footprint_min_pitched_b_a_m2, four rafter-span candidates); was 276 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +16 (5 fitted rows x 3 types + units_fit on the houseplex); was 149 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379 dated note 2026-11-11): +47 house_with_secondary_suite rows (the 47 increment-1/2 rows list it); was 102 // MB-27 inc3 E8 (DL-21 a): 47 house rows plus 47 houseplex rows (every row lists both types) plus 8 houseplex-only rows; was 47 // MB-27 switch-on (operator D-5): the three GFA form rows are shown with their switches on; was 44 (D3 a), was 10
++    expect(b).toHaveLength(312);
+     const pick = (rows: Json[]) => rows.map((r) => [r.field_id, r.status, r.value, r.reason, r.content_sha]);
+     expect(pick(a)).toEqual(pick(b));
+   });
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+index 745ef1d3191cde598dee5fc28546ff39c2de575f..afdc7071110db2854a349be7ffc7f1f4c5eef035 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+@@ -167,7 +167,7 @@ describe('MB-27 R1: design_option tags on the catalogue rows (plan-reader-and-me
+ 
+   it('R1-1 the flat run rows are setback_plate_m2 and gfa_flat_m2; the pitched run rows are the arm, attic, pitched GFA and mechanical rows; the rest carry no option', () => {
+     const tag = (id: string): string | null => { const r = SEEDS.catalogue.rows.find((x: Json) => x.id === id); return r && r.design_option ? r.design_option.roof_form : null; };
+-    expect(SEEDS.catalogue.rows.filter((r: Json) => tag(r.id) === 'flat_or_shallow_roof').map((r: Json) => r.id)).toEqual(['setback_plate_m2', 'gfa_flat_m2', 'storeys_fit', 'footprint_fit_m2', 'depth_fit_m', 'upper_storey_depth_fit_m', 'height_fit_m', 'units_fit', 'addon_flat_stack_a', 'addon_flat_stack_b_m', 'addon_flat_stack_ratio']); // lane B5B-3: the flat-stack rows of the split pass (Q6 a) // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): C7 tags the six fitted rows flat_or_shallow_roof; was [setback_plate_m2, gfa_flat_m2]
++    expect(SEEDS.catalogue.rows.filter((r: Json) => tag(r.id) === 'flat_or_shallow_roof').map((r: Json) => r.id)).toEqual(['setback_plate_m2', 'gfa_flat_m2', 'storeys_fit', 'footprint_fit_m2', 'depth_fit_m', 'upper_storey_depth_fit_m', 'height_fit_m', 'units_fit', 'addon_flat_stack_a', 'addon_flat_stack_b_m', 'addon_flat_stack_ratio', 'rear_yard_fit_m', 'wall_storeys_fit', 'main_wall_height_fit_m']); // 2026-12-01 MB-113 (task-486 E1 9d25bbe05; RR-0654 decision 1 adds the three rows, RR-0662 approves prereg-MB-113-4): the three fitted rows are on the flat card, design_option roof_form flat_or_shallow_roof as the task plan sets them // lane B5B-3: the flat-stack rows of the split pass (Q6 a) // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): C7 tags the six fitted rows flat_or_shallow_roof; was [setback_plate_m2, gfa_flat_m2]
+     for (const id of ['roof_pitch_a', 'half_span_b_m', 'roof_assembly_depth_a_m', 'roof_vertical_thickness_b_m', 'attic_counted_floor_a_m2', 'gfa_pitched_a_m2', 'gfa_pitched_b_m2', 'gfa_pitched_m2', 'mechanical_attic_outside_gfa_b_m2', 'total_floor_area_pitched_a_m2']) expect(tag(id), id).toBe('pitched');
+     for (const id of ['storeys_max', 'footprint_max_m2', 'wall_storeys', 'storeys_above_wall', 'attic_eave_clearance_m', 'front_rear_wall_width_m', 'gfa_max_m2', 'buildable_width_m']) expect(tag(id), id).toBeNull();
+     for (const r of SEEDS.catalogue.rows) if (r.increment === '1') expect(r.design_option, r.id).toBeUndefined();
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
+index ebcf393775887c92a2df1fefd4620201ccb90f66..2bea53a558bb4d7a19b899494f09a59170e1fe98 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
+@@ -68,11 +68,11 @@ describe('the step: one row per (building_type, field), the house unchanged', ()
+       { seeds: s, vocab: s.vocab, layer2Classes: [], permissionKeys: {}, texts: {} });
+     const keys = (out.rows.e1 as Json[]).map((r) => `${r.building_type}|${r.field_id}`);
+     expect(keys.length).toBe(new Set(keys).size);
+-    expect((out.rows.e1 as Json[]).filter((r) => r.building_type === "detached_house")).toHaveLength(52); // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +5 fitted rows on the house; was 47 // not 2 x 47 (the per-type loop)
++    expect((out.rows.e1 as Json[]).filter((r) => r.building_type === "detached_house")).toHaveLength(55); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +5 fitted rows on the house; was 47 // not 2 x 47 (the per-type loop)
+   });
+   it('detached_house: the same 47 field ids and content shas as the increment-2 seeds (green on both trees; the house never moves)', () => {
+     const rows = (S.buildParcelRows(PARCEL, seeds(), META) as Json[]).filter((r) => r.building_type === 'detached_house');
+-    expect(rows).toHaveLength(52); // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): the 47 increment-1..4 house rows plus the 5 fitted rows (flat card); was 47
++    expect(rows).toHaveLength(55); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): the 47 increment-1..4 house rows plus the 5 fitted rows (flat card); was 47
+   });
+ });
+ 
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d7fd824f867d335ed50fcca164fdc2bfe9664d8
+--- /dev/null
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts
+@@ -0,0 +1,182 @@
++// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-459, M-404, M-405, M-425, M-481, M-72, M-413, M-378;
++//            docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10 (the fitted fields)
++//
++// MB-113 (task-486 E1) · McBylaws queue · lane mcreport486 · RED FIRST (the parent has none of the three rows).
++// Rulings: RR-0654 item 1 (the three rows: the rear distance of the fitted house, the fitted main wall height, the fitted storeys
++// below the main walls), RR-0654 item 2 (the parapet is not counted: the row follows the by-law's own main wall height),
++// RR-0662 (the seven worked examples are the oracle, copied into src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json).
++import { beforeAll, describe, expect, it } from 'vitest';
++import path from 'node:path';
++import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
++
++const FIX = readJson('src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json');
++const NEW = ['rear_yard_fit_m', 'wall_storeys_fit', 'main_wall_height_fit_m'];
++const TYPES = ['detached_house', 'detached_houseplex', 'house_with_secondary_suite'];
++const TOL: Record<string, number> = { rear_yard_fit_m: 0.001, wall_storeys_fit: 0, main_wall_height_fit_m: 0.001 };
++// fold 26: the clause that governs the main wall height in each zone class (the main wall rows cite each)
++const GOVERNING: Record<string, string> = { R: '10.10.40.10(2)', RD: '10.20.40.10(2)', RS: '10.40.40.10(6)', RM: '10.80.40.10(6)' };
++const round9 = (x: number) => Math.round(x * 1e9) / 1e9;
++
++let S: Json;
++let R: Json;
++let LOTS: Map<string, Json>;
++const bt = (s: Json, id: string) => (s.buildingTypes.rows as Json[]).find((b) => b.id === id) as Json;
++function rowsOf(lot: string, type: string, edit?: (input: Json) => void, s: Json = seeds()): Json {
++  const input = parcelInput(LOTS.get(lot) as Json, bt(s, type));
++  if (edit) edit(input);
++  return Object.fromEntries((S.buildParcelRows(input, s, META) as Json[]).map((r) => [r.field_id, r])) as Json;
++}
++const num = (r: Json | undefined) => (r && r.status === 'computed' ? (r.value as number) : null);
++const catalogueRow = (id: string): Json =>
++  ((readJson('scripts/seeds/bylaw/layer3-catalogue.json').rows as Json[]).find((r) => r.id === id) ?? {}) as Json;
++
++beforeAll(() => {
++  S = req(path.join(ROOT, 'scripts/lib/compute/compute-maxbld-scenarios.js')) as Json;
++  R = req(path.join(ROOT, 'scripts/lib/compute/maxbld/rows.js')) as Json;
++  LOTS = goldenLots();
++});
++
++describe('RR-0662: the seven worked examples (oracle lines) on the three new rows', () => {
++  const cases = (FIX.rows as Json[]).map((r) => [`${r.lot} ${r.type} (${r.source})`, r] as [string, Json]);
++  it.each(cases)('%s', (_name, want) => {
++    const rows = rowsOf(want.lot, want.type);
++    if (want.status !== 'computed') {
++      // A0166: not_evaluated on all three rows, carrying the upstream reason of the fitted depth
++      expect(rows.depth_fit_m.status).toBe('not_evaluated');
++      for (const f of NEW) expect([f, rows[f]?.status, rows[f]?.reason]).toEqual([f, 'not_evaluated', rows.depth_fit_m.reason]);
++      return;
++    }
++    for (const f of NEW) {
++      if (want[f] === null) continue; // line 6 states no rear figure
++      const r = rows[f] as Json | undefined;
++      expect([want.lot, f, r?.status]).toEqual([want.lot, f, 'computed']);
++      expect([want.lot, f, Math.abs((r!.value as number) - (want[f] as number)) <= TOL[f]! + 1e-9]).toEqual([want.lot, f, true]);
++    }
++  });
++});
++
++describe('identities and the by-law checks on the golden 25 x 3 rows', () => {
++  it('rear = lot depth - front setback used - fitted depth; wall storeys = min(fitted storeys, wall storeys); main wall = fitted height - parapet - storeys above the walls x storey height', () => {
++    const s = seeds();
++    // fold 35: read the two settings (and the parapet) from the stored rows' own inputs, never the literal 2.512
++    const settings = (id: string) => {
++      const v = s.logicVariables?.[id];
++      return (typeof v === 'number' ? v : v?.default) as number;
++    };
++    const storey = settings('s1_ceiling_min_m') + settings('s1_floor_assembly_m');
++    const parapet = settings('s1_parapet_m');
++    expect([Number.isFinite(storey), Number.isFinite(parapet)]).toEqual([true, true]);
++    let computed = 0;
++    for (const lot of [...LOTS.keys()].sort()) for (const type of TYPES) {
++      const input = parcelInput(LOTS.get(lot) as Json, bt(s, type));
++      const r = rowsOf(lot, type);
++      if (num(r.depth_fit_m) === null) {
++        for (const f of NEW) expect([lot, type, f, r[f]?.status]).toEqual([lot, type, f, 'not_evaluated']);
++        continue;
++      }
++      computed++;
++      const rear = num(r.rear_yard_fit_m); const ws = num(r.wall_storeys_fit); const mw = num(r.main_wall_height_fit_m);
++      expect([lot, type, rear === null, ws === null, mw === null]).toEqual([lot, type, false, false, false]);
++      const depth = input.geometry.lot_depth_m as number;
++      expect([lot, type, round9(rear!)]).toEqual([lot, type, round9(depth - num(r.front_setback_used_m)! - num(r.depth_fit_m)!)]);
++      const sf = num(r.storeys_fit)!;
++      const wallLimit = num(r.wall_storeys);
++      if (wallLimit !== null) expect([lot, type, ws]).toEqual([lot, type, Math.min(sf, wallLimit)]);
++      expect([lot, type, ws! <= sf]).toEqual([lot, type, true]);
++      expect([lot, type, round9(mw!)]).toEqual([lot, type, round9(num(r.height_fit_m)! - parapet - (sf - ws!) * storey)]);
++      // a storey above the main walls exactly when the top storey is set back
++      expect([lot, type, sf > ws!]).toEqual([lot, type, num(r.upper_storey_depth_fit_m)! < num(r.depth_fit_m)!]);
++      // by-law checks, compared at round9 (fold 6: ten rows sit at 0 rear slack)
++      const mwMax = input.l2?.main_wall_height_m;
++      if (mwMax && typeof mwMax.value === 'number') expect([lot, type, round9(mw!) <= round9(mwMax.value)]).toEqual([lot, type, true]);
++      const rearMin = input.l2?.rear_setback_m;
++      if (rearMin && typeof rearMin.value === 'number') expect([lot, type, round9(rear!) >= round9(rearMin.value)]).toEqual([lot, type, true]);
++    }
++    expect(computed).toBe(LOTS.size * 3 - 3); // only A0166 is not evaluated
++  });
++  it('fold 26: the main wall rows cite the governing main wall clause of every zone class of the golden 25', () => {
++    const mw = catalogueRow('main_wall_height_fit_m');
++    const ws = catalogueRow('wall_storeys_fit');
++    for (const lot of LOTS.values()) {
++      const zone = lot.line.parcel.zone_class as string;
++      expect([zone, zone in GOVERNING]).toEqual([zone, true]);
++      expect([zone, (mw.clauses ?? []).includes(GOVERNING[zone]), (ws.clauses ?? []).includes(GOVERNING[zone])]).toEqual([zone, true, true]);
++    }
++    for (const c of Object.values(GOVERNING)) expect([c, (mw.clauses ?? []).includes(c)]).toEqual([c, true]);
++  });
++  it('fold 42: a lot with no depth gives not_evaluated on the rear row, never a negative rear', () => {
++    const r = rowsOf('A0175', 'detached_house', (input) => { input.geometry.lot_depth_m = null; });
++    expect(r.rear_yard_fit_m?.status).toBe('not_evaluated');
++    expect(r.rear_yard_fit_m?.value).toBeNull();
++  });
++});
++
++describe('the asserted main wall bound refuses (never a clip)', () => {
++  it('an injected l2 main wall of 5 m under a fitted 5.236 m main wall refuses fitted_main_wall_above_max', () => {
++    const s = seeds();
++    const base = parcelInput(LOTS.get('A0175') as Json, bt(s, 'detached_house'));
++    // the row runs in the flat option run, whose cells overlay the base cells (rows.js cellsOfRun): inject 5 m in both
++    const five = (cell: Json | undefined) => ({ ...(cell ?? base.l2.main_wall_height_m), value: 5 });
++    const l2 = { ...base.l2, main_wall_height_m: five(base.l2.main_wall_height_m) };
++    const runs = Object.fromEntries(Object.entries((base.l2Options?.runs ?? {}) as Record<string, Json>).map(([k, cells]) =>
++      [k, cells && 'main_wall_height_m' in cells ? { ...cells, main_wall_height_m: five(cells.main_wall_height_m) } : cells]));
++    const l2Options = { ...base.l2Options, runs };
++    const r = R.runRow('main_wall_height_fit_m', { ...base, l2, l2Options, seeds: s, rows: { wall_storeys_fit: { value: 2 } } }) as Json;
++    expect([r.status, r.reason, r.value]).toEqual(['not_evaluated', 'fitted_main_wall_above_max', null]);
++    const ok = R.runRow('main_wall_height_fit_m', { ...base, seeds: s, rows: { wall_storeys_fit: { value: 2 } } }) as Json;
++    expect([ok.status, Math.abs((ok.value as number) - 5.236) < 1e-9]).toEqual(['computed', true]);
++  });
++});
++
++describe('tags, flags and the reading', () => {
++  const board = readJson('scripts/seeds/bylaw/switchboard.json');
++  it('every new row is on the flat card, lists the three principal types, reads no gfa_max_m2 and has its formula switch on', () => {
++    for (const id of NEW) {
++      const row = catalogueRow(id);
++      expect([id, row.design_option]).toEqual([id, { roof_form: 'flat_or_shallow_roof' }]);
++      expect([id, row.building_type]).toEqual([id, TYPES]);
++      expect([id, /\bgfa_max_m2\b/.test(row.expression ?? '')]).toEqual([id, false]);
++      const sw = (board.rows as Json[]).find((x) => x.id === `formula:${id}`) as Json | undefined;
++      expect([id, sw?.kind, sw?.state]).toEqual([id, 'formula', 'on']);
++    }
++  });
++  it('the rear row carries front_yard_needs_survey and the main wall row storeys_from_minimum_ceiling; all three rest on the medium reading', () => {
++    const r = rowsOf('A0175', 'detached_house');
++    expect(r.rear_yard_fit_m?.flags).toContain('front_yard_needs_survey');
++    expect(r.main_wall_height_fit_m?.flags).toContain('storeys_from_minimum_ceiling');
++    const sw = (board.rows as Json[]).find((x) => x.id === catalogueRow('storeys_fit').reading) as Json;
++    expect([sw.kind, sw.confidence]).toEqual(['reading', 'medium']);
++    for (const f of NEW) expect([f, ((r[f]?.switches ?? []) as Json[]).find((x) => x.id === sw.id)]).toMatchObject([f, { state: 'on', confidence: 'medium' }]);
++  });
++});
++
++describe('RR-0654 item 2: the parapet lock, both ways', () => {
++  it('the main wall expression holds no parapet setting', () => {
++    const row = catalogueRow('main_wall_height_fit_m');
++    expect(typeof row.expression).toBe('string');
++    expect(row.expression).not.toMatch(/s1_parapet_m/);
++  });
++  it('a parapet put into the expression moves A0175 off its oracle line (the lock goes red)', () => {
++    const s = seeds();
++    const row = (s.catalogue.rows as Json[]).find((r) => r.id === 'main_wall_height_fit_m') as Json;
++    expect(row).toBeDefined();
++    row.expression = `${(row.expression as string).replace(/\)\s*$/, '')} + lv(s1_parapet_m))`;
++    const want = (FIX.rows as Json[]).find((x) => x.lot === 'A0175' && x.type === 'detached_house') as Json;
++    const r = rowsOf('A0175', 'detached_house', undefined, s);
++    const moved = r.main_wall_height_fit_m.status !== 'computed' || Math.abs((r.main_wall_height_fit_m.value as number) - want.main_wall_height_fit_m) > 0.001;
++    expect(moved).toBe(true);
++  });
++});
++
++describe('validateCatalogue', () => {
++  it('returns no error and refuses the new audit count over a dead row', () => {
++    const C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
++    const s = seeds();
++    expect(C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6'])).toEqual([]);
++    const audit = (s.catalogue.audit_counts as Json[]).find((a) => a.key === 'fitted_main_wall_above_max') as Json | undefined;
++    expect(audit?.row).toBe('main_wall_height_fit_m');
++    audit!.row = 'no_such_row';
++    const errs = C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6']) as string[];
++    expect(errs.some((e) => e.includes('not a catalogue row'))).toBe(true);
++  });
++});
+diff --git a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+index 77184f4c2b8cc5db052f92681d023729f7d95df5..70b9756c9da31591954364af68ad019090ebe2c6 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+@@ -40,7 +40,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-1b, hash fields only; operator Q3 b, AR-7 b): the units_fit row counts units on the fitted storeys (storeys_fit), not storeys_max; was catalogue: '80907cbca12ed30202860f1f370666640db02d261f28cd28e6fdfca667de1915'
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-2b, hash fields only): the 11 addon_ suite rows (piece 2), the four 316 settings and two refuse words
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-3, hash fields only; operator 'Q1 a, Q2 a, Q3 a' and 'Q5 a, Q6a', D-65): the split pass rows (candidate depths, crossing levels, footprint allocations) on the three add-on types, the path (B) footprint fixed to the principal figure, the 3 split-output / refuse / flag words
+-  catalogue: '49930b66b732901cc820eaa3c4fc77976c51ecc14521f67049ddf0f95be5eb3d', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
++  // re-pinned 2026-12-01 (task-486 E1 (MB-113, RR-0654 item 1, hash fields only)): the three fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m, the refuse word fitted_main_wall_above_max and its audit count; was catalogue: '49930b66b732901cc820eaa3c4fc77976c51ecc14521f67049ddf0f95be5eb3d'
++  catalogue: 'ef62907d415d9c811934b173efd93b2d4f24b6e1a0eef220795ecef86d0369c6', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
+   // re-pinned 2026-11-04 (MB-27 switchboard confidence, operator Q-CONF a 'Q CONF a' and 'RP-10 approved, switchboard pin approved, shape low yes'): schema switchboard-v2; every reading row gained confidence and evidence; the seven increment-2 register readings C1-C7 joined as reading rows (M-481).
+   // re-pinned 2026-11-04 (MB-27 increment-2 rows, operator RP-K "pre approved ..." (inc2/open-questions.md:543), version and hash fields only): 39 formula switches (37 rows, 2 revisions; M-378, M-476), four off by "Q-default a".
+   // re-pinned 2026-11-06 (MB-27 the switch-on, operator RP-SW "all recommended" (D-9) and RP-SW2 "a", version and hash fields only): the four Q-DEFAULT switches off -> on, their reason text; was 4aa44e44
+@@ -50,7 +51,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-2, hash fields only; operator "848 a", D-82 and the three add-on type switches, item 11 (b)): the suite_fsi_release_848 reason and evidence widened to the houseplex, and building_type:<class>_garden_suite x3; was switchboard: 'cb1920acc8bb962569104927e81fcddcf70e32154d9d685e6c1a4289e5cd1f45'
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-2b, hash fields only): the 11 formula switches of the addon_ suite rows
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-3, hash fields only): the formula switches of the split pass rows
+-  switchboard: '69945419ee933c6383aee16fd6d190e86e6a55465f95e4be74d66889daa98e5c', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): 6 renovation building_type switches, 21 formula switches, 10 reading rows (reading:reno_relief_71_4_not_applied_inc6 added, PANEL-71-3-4); was 341ed1c0…; // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 19b54942…
++  // re-pinned 2026-12-01 (task-486 E1 (MB-113, RR-0654 item 1, hash fields only)): three formula switches of the fitted rows; was switchboard: '69945419ee933c6383aee16fd6d190e86e6a55465f95e4be74d66889daa98e5c'
++  switchboard: '3b533a9a2cd28e497604298818fe49130cee3121392e69a26749a3b3705c6a57', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): 6 renovation building_type switches, 21 formula switches, 10 reading rows (reading:reno_relief_71_4_not_applied_inc6 added, PANEL-71-3-4); was 341ed1c0…; // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 19b54942…
+   // re-pinned 2026-11-08 (MB-27 inc3 E8, DL-21 a, E1C-S, hash fields only): the detached_houseplex type; was buildingType
+   // re-pinned 2026-11-11 (MB-27 increment 4 (D-8 a named move, E1C-S, hash fields only; Spec 69a M-379 dated note 2026-11-11)): the house_with_secondary_suite type, units_floor per type and the units_floor_census declaration (E7) and the gain declaration (D-2 a); was buildingTypes: '05398a754244b841d7a49a4b6516e3e8bb0766ee71150946f63a6bcd29f9a936'
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-2, hash fields only; BUILD-PLAN C2 two-structure read, item 11 (b)): the three add-on types (addon_of) and the suite_read declaration; was buildingTypes: 'cf6a21410bfac5044a5e842cfbb4cd57f0f55e386f088bdc52433e11a7568c19'
+@@ -111,10 +113,13 @@ describe('MB-31 catalogue invariants (B8)', () => {
+   // Q-K-ASSERT a (M-457): the ten increment-1 rows in their pinned order, then the 37 increment-2 rows
+   it('schema + ten increment-1 rows in the pinned order, then the 37 increment-2 rows, all detached_house', () => {
+     expect(CAT.schema).toBe('layer3-catalogue-v1');
+-    expect(CAT.rows).toHaveLength(128); // MB-27 increment 6 (named re-pin): +21 renovation rows (reno_*); was 107; B5B-6 (named re-pin): +9 rows (3 from P2 a / P3 a, 6 D-65 candidate and allocation rows); was 98 // MB-27 increment 5 (lane B5B-2b): +33 suite rows per parcel (11 addon_ rows x the 3 add-on types); // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +6 increment-5 rows (5 on all three types, units_fit on the houseplex); was 55 // MB-27 inc3 E8 rows (operator 2026-11-08 E8 ruling): +8 houseplex rows (basement_livable_m2, basement_units, units_flat, units_pitched_a, units_pitched_b, unit_count, houseplex_bedrooms, unit_area_m2); was 47
++    expect(CAT.rows).toHaveLength(131); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 128 // MB-27 increment 6 (named re-pin): +21 renovation rows (reno_*); was 107; B5B-6 (named re-pin): +9 rows (3 from P2 a / P3 a, 6 D-65 candidate and allocation rows); was 98 // MB-27 increment 5 (lane B5B-2b): +33 suite rows per parcel (11 addon_ rows x the 3 add-on types); // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +6 increment-5 rows (5 on all three types, units_fit on the houseplex); was 55 // MB-27 inc3 E8 rows (operator 2026-11-08 E8 ruling): +8 houseplex rows (basement_livable_m2, basement_units, units_flat, units_pitched_a, units_pitched_b, unit_count, houseplex_bedrooms, unit_area_m2); was 47
+     expect(CAT.rows.slice(0, 10).map((r: Json) => r.id)).toEqual(ROW_IDS);
+     for (const [i, row] of CAT.rows.entries()) {
+-      if (i >= 107) { // MB-27 increment 6 (named re-pin): the 21 renovation rows (reno_*) list only the six renovation types, increment 6
++      if (i >= 128) { // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: rows 128 to 130 are increment 5 and list the three principal types
++        expect(row.increment).toBe('5');
++        expect(row.building_type).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']);
++      } else if (i >= 107) { // MB-27 increment 6 (named re-pin): the 21 renovation rows (reno_*) list only the six renovation types, increment 6
+         expect(row.increment).toBe('6');
+         expect((row.building_type as string[]).every((b) => b.startsWith('renovation_'))).toBe(true);
+       } else {
+diff --git a/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts
+index 8619c8f53bb7086a87508c640d91e0450484526a..3d0f9148dd5e00a67bbf70ecb8d3169979d2bc66 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts
+@@ -113,7 +113,7 @@ describe('MB-35 b4 STOP: the real descriptor through the runner (no DB)', () =>
+     const prepareValue = (req(path.join(ROOT, 'node_modules/pg/lib/utils.js')) as Json).prepareValue as (v: unknown) => unknown;
+     const src = goldenSource();
+     const rows = S.materializeRows(src.rows, { config: seedConfig(), lookups: src.lookups }).rows.e1 as Json[];
+-    expect(rows.length).toBe(2 * 325); // B5B-6 (named re-pin): +27 rows per parcel; was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
++    expect(rows.length).toBe(2 * 334); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 2 * 325 // B5B-6 (named re-pin): +27 rows per parcel; was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
+     const bad: string[] = [];
+     for (const r of rows) {
+       for (const c of jsonbCols) {
+@@ -140,7 +140,7 @@ describe('MB-35 b4 STOP: the real descriptor through the runner (no DB)', () =>
+     expect(pool.sql.some((t) => /^\s*DELETE/i.test(t))).toBe(false);
+     expect(pool.sql.some((t) => /^\s*INSERT INTO parcel_maxbld_scenarios/i.test(t))).toBe(true);
+     expect(out.matched.processed).toBe(2);
+-    expect(out.matched.rows_emitted).toBe(2 * 325); // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
+-    expect(out.written.e1.scanned).toBe(2 * 325); // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
++    expect(out.matched.rows_emitted).toBe(2 * 334); // task-486 E1: +9 rows per parcel; was 2 * 325 // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
++    expect(out.written.e1.scanned).toBe(2 * 334); // task-486 E1: +9 rows per parcel; was 2 * 325 // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
+   });
+ });
+diff --git a/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts
+index bb73737b3bdc11253321d2b23a1b7a8381b15e31..c1640db210d656829b5a2caf70737eedd356cbfe 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts
+@@ -119,7 +119,7 @@ describe('(b) the golden 25 through the runtime loader reproduce the McProof key
+   it('every stated house value and status, with settings_sha set on every row', () => {
+     const out = S.materializeRows(ROWS, { config: CONFIG, lookups: RAW }) as Json;
+     const rows = out.rows.e1 as Json[];
+-    expect(rows.length).toBe(25 * 325); // B5B-6 (named re-pin): +27 rows per parcel; was 25 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 25 * 153
++    expect(rows.length).toBe(25 * 334); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 25 * 325 // B5B-6 (named re-pin): +27 rows per parcel; was 25 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 25 * 153
+     let compared = 0;
+     for (const e of expected) {
+       const house = new Map(rows.filter((r) => r.parcel_id === e.parcel_id && r.building_type === 'detached_house').map((r) => [r.field_id, r]));
+diff --git a/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
+index 31ee1b15c594a81813ce4e1e2132a3ac56e285e0..75cd922cd9356cc03788d2ccd280fce4cea0eba2 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
+@@ -38,7 +38,7 @@ describe('MB-31 switchboard data (M-378)', () => {
+ 
+   it('schema, ninety-seven rows, unique ids, closed kind/state vocabularies', () => {
+     expect(SW.schema).toBe('switchboard-v2'); // Q-CONF a (switchboard confidence): was 'switchboard-v1'
+-    expect(SW.rows).toHaveLength(170); // MB-27 increment 6 (named re-pin): +6 building_type, +21 formula, +10 reading switches (the 71(4) not-applied reading, PANEL-71-3-4); was 133; B5B-6 (named re-pin): +9 formula switches for the nine rows; was 124 // MB-27 increment 5 Part B (lane B5B-4): +formula:buildable_width_m:increment_5 (narrow lot); was 123 // MB-27 increment 5 (lane B5B-2, BUILD-PLAN C2 add-on types, item 11 (b)): +3 building_type:<class>_garden_suite; was 83 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +1 reading:fitted_house_storey_rule (C16, medium), +6 formula switches of the fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit); was 76 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379, M-344, M-481 dated notes 2026-11-11): +1 building_type:house_with_secondary_suite, +1 reading:suite_fsi_release_848 (D-1 b), +1 formula:units_max:increment_4 (E7); was 73 // MB-27 inc3 E8 (DL-21 a move 2): +1 building_type:detached_houseplex, +6 confidence readings (C8, C9, C10, C13, C14 x2), +8 formula switches of the houseplex rows (E8 rows); was 58 // Q-K-ASSERT a (M-378, M-476): 37 increment-2 row switches and 2 revision switches; was 19 (Q-CONF a), was 12
++    expect(SW.rows).toHaveLength(173); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +3 formula switches; was 170 // MB-27 increment 6 (named re-pin): +6 building_type, +21 formula, +10 reading switches (the 71(4) not-applied reading, PANEL-71-3-4); was 133; B5B-6 (named re-pin): +9 formula switches for the nine rows; was 124 // MB-27 increment 5 Part B (lane B5B-4): +formula:buildable_width_m:increment_5 (narrow lot); was 123 // MB-27 increment 5 (lane B5B-2, BUILD-PLAN C2 add-on types, item 11 (b)): +3 building_type:<class>_garden_suite; was 83 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +1 reading:fitted_house_storey_rule (C16, medium), +6 formula switches of the fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit); was 76 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379, M-344, M-481 dated notes 2026-11-11): +1 building_type:house_with_secondary_suite, +1 reading:suite_fsi_release_848 (D-1 b), +1 formula:units_max:increment_4 (E7); was 73 // MB-27 inc3 E8 (DL-21 a move 2): +1 building_type:detached_houseplex, +6 confidence readings (C8, C9, C10, C13, C14 x2), +8 formula switches of the houseplex rows (E8 rows); was 58 // Q-K-ASSERT a (M-378, M-476): 37 increment-2 row switches and 2 revision switches; was 19 (Q-CONF a), was 12
+     const ids = SW.rows.map((r: Json) => r.id);
+     expect(new Set(ids).size).toBe(ids.length);
+     for (const row of SW.rows) {
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 6b39e0be22f1229ec475c18ddec205fa18be607c..1eb487f16fd53aa4ff421bb8ee8f51620a59f3fc 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -6,6 +6,7 @@
+ // MF-57 · McFrontend queue. The v21 report page (approved mock v21, open-questions.md "mock v21: APPROVED") in the shared REPORT renderer:
+ // buildPage (the capture), assertPage (the throw), pageViewOf (the projection). Every datum is injected, so planted tables prove each rule.
+ // Assertions look for a problem line starting `RR-<KIND> <subject>`. No DB, no network.
++// task-484 Option 8 name (dated 2026-12-01; RR-0674, RR-0676): run with the "Houseplex (6 Units)" title and Tracked Lots name and the goldens it moved; no pin moves.
+ import { describe, expect, it } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -30,10 +31,14 @@ const response = (): Json => golden('web').response_fixture;
+ // The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
+ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B9.1', 'B9.2', 'B9.3', 'B9.4', 'B9.5', 'B9.6', 'B9.7', 'B9.8', 'B9.9', 'B9.10',
+   'B9.11', 'B9.12', 'B9.13', 'B9.14', 'B9.15', 'B9.16', 'B9.17', 'B9.18', 'B9.19', 'B10', 'B10.1', 'B10.2', 'B10.3', 'B10.4', 'B10.5', 'B10.6', 'B11', 'B12', 'B13',
+-  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'E1', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0'];
++  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
++  // task-484 (MF-106), dated 2026-12-01: E1 (Coming soon) is retired (RR-0604 item 4, RR-0605 item 7, RR-0634: all eight options are drawn); the address
++  // (A2) and Frontage × depth (F3) are drawn from more than one part: A2.1 the space, A2.2 the street, A2.3 the city; F3.1 frontage, F3.2 the "×", F3.3 depth.
++  'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3'];
+ // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
+ // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
+-const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'coming_soon', 'lot_facts', 'legal', 'footer', 'sheet'];
++// task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
++const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'lot_facts', 'legal', 'footer', 'sheet'];
+ 
+ describe('P1 the page table covers the brief and binds only what exists', () => {
+   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
+@@ -115,7 +120,7 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
+   });
+   it('a pending part shows one of the two ruled texts and never a value', () => {
+     const texts = new Set(Object.values(reportCtx.page.pending_texts as Json).map((k) => reportCtx.content.page[k as string]));
+-    expect([...texts].sort()).toEqual(['not yet classified', 'not yet estimated']);
++    expect([...texts].sort()).toEqual(['Not yet available', 'not yet classified', 'not yet estimated']); // task-484: + "Not yet available" (RR-0661 A2)
+     const tree = buildPage(response(), reportCtx);
+     const pend = parts(tree).filter((p) => p.kind === 'pending');
+     expect(pend.length).toBeGreaterThan(0);
+@@ -168,11 +173,12 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
+   });
+   it('a hidden option is left out; the lot-size box follows the first SHOWN option; a scenario ad follows its own option (no fixed positions)', () => {
+     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
+-    const tail = ['soon', 'lot', 'legal', 'footer', 'sheet'];
++    const rest = ['o4', 'o5', 'o6', 'o7', 'o8']; // task-484: Options 4 to 8 (o5 to o8 carry no scenario, so the server never hides them)
++    const tail = [...rest, 'lot', 'legal', 'footer', 'sheet'];
+     expect(order({ hidden: ['o1'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', 'o3', ...tail]);
+     expect(order({ hidden: ['o3'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'ad_o2', ...tail]);
+     expect(order({ hidden: ['o1', 'o3'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', ...tail]);
+-    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'lot_size', ...tail]);
++    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
+     const r = clone(response());
+     r.values.ad_scenario_detached_house_flat_or_shallow_roof = null;
+     r.hidden = ['o1'];
+@@ -181,7 +187,7 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
+   it('MF-20 D-7 in the page path: no scenario ad beside a hidden or not_evaluated option', () => {
+     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
+     expect(order({ hidden: ['o2'] })).not.toContain('ad_o2');
+-    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'soon', 'lot', 'legal', 'footer', 'sheet']);
++    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
+     expect(order({ not_evaluated: ['o1'] })).toContain('ad_o2');
+   });
+   it('the shown-option lists are option ids in a list', () => {
+@@ -247,8 +253,8 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
+   });
+   it('a hidden option has no item and is not counted', () => {
+     const s = sum({ ...response(), hidden: ['o2'] });
+-    expect([...new Set((s.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(['o1', 'o3']);
+-    expect(texts(s, 'heading')).toEqual(['2 options']);
++    expect([...new Set((s.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(['o1', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
++    expect(texts(s, 'heading')).toEqual(['7 options']);
+   });
+   it('a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)', () => {
+     const s = sum({ ...response(), not_evaluated: ['o2'] });
+@@ -256,10 +262,14 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
+     expect(of('item.value').map((p) => p.text)).toEqual(['Not yet estimated']);
+     expect(of('item.max')).toEqual([]);
+     expect(of('item.unit')).toEqual([]);
+-    expect(texts(s, 'heading')).toEqual(['3 options']);
++    expect(texts(s, 'heading')).toEqual(['8 options']);
+   });
+   it('with no drawn option the summary is left out (no empty "0 options" box)', () => {
+-    expect((buildPage({ ...response(), hidden: ['o1', 'o2', 'o3'] }, reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
++    const planted = clone(reportCtx) as Json; // task-484: o5 to o8 are always drawn, so the empty case is proven on a table without them
++    planted.page.sections = (planted.page.sections as Json[]).filter((s) => !['o5', 'o6', 'o7', 'o8'].includes(s.id));
++    const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;
++    sm.parts = (sm.parts as Json[]).filter((p) => !['o5', 'o6', 'o7', 'o8'].includes(p.option));
++    expect((buildPage({ ...response(), hidden: ['o1', 'o2', 'o3', 'o4'] }, planted as typeof reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
+   });
+   it('RED (planted): a ref to a role the option kind lacks, to an unknown option, a ref outside a summary, and a binding on a value part each throw RR-PAGE', () => {
+     const a = T();
+@@ -382,13 +392,17 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
+       expect(u.key).toBe(`${s.id}.${pre}.unit`);
+       n += 1;
+     }
+-    expect(n).toBe(4); // o1 size, o2 size, o3 size, o3 size per unit
++    expect(n).toBe(5); // o1 size, o2 size, o3 size, o3 size per unit; task-484: o4 size
+   });
+   it('D-J: the producer sends the number and the unit as two server-formatted strings; the page shows each as sent', () => {
+     const tree = buildPage(response(), reportCtx);
+     const pv = parts(tree).filter((p) => /[.](size|unit)[.](value|unit)$/.test(String(p.key)));
+-    expect(pv.length).toBe(8);
++    expect(pv.length).toBe(10); // task-484: + o4 size value and unit (not in the synthetic response: the dash)
++    // task-484 round 2 (out-code-review-p8#3): only o4's two keys may be unsent (the synthetic response has no o4 size); any other missing key fails here
++    const unsent = pv.map((p) => String(p.key)).filter((k) => response().values[k] === undefined).sort();
++    expect(unsent).toEqual(['o4.size.unit', 'o4.size.value']);
+     for (const p of pv) {
++      if (unsent.includes(String(p.key))) { expect(p.text, p.key).toBe(reportCtx.content.states.null_value); continue; }
+       expect(p.text, p.key).toBe(response().values[p.key]);
+       if (String(p.key).endsWith('.unit')) expect(p.text).toBe('sq ft');
+       else expect(p.text.includes('sq ft'), p.key).toBe(false);
+@@ -415,7 +429,7 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
+       expect(kinds.includes('sheet'), t).toBe(!expanded);
+     }
+     // Exact kinds per row (panel fold B: an independent count, not the filter re-implemented).
+-    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'coming_soon', 'lot_facts', 'legal', 'footer', 'sheet'];
++    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'lot_facts', 'legal', 'footer', 'sheet'];
+     for (const t of TARGETS as string[]) {
+       const v = pageViewOf(golden(t).rendered_tree, { target: t }, reportCtx) as Json;
+       const expanded = (reportCtx.layout as Json).targets[t].details === 'expanded';
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index f8ac8ff3e633b2b8f93870e0b4d138e493da1c98..e468fa0f4364d13bbab3027b12030b787af0eccc 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -48,7 +48,7 @@ describe('the v21 page, four layout rows', () => {
+     it(`${target}: details panels follow the layout row (${L[target].details})`, () => {
+       const { container } = mount(target);
+       const panels = [...container.querySelectorAll('[data-panel]')] as HTMLElement[];
+-      expect(panels.length).toBe(6);
++      expect(panels.length).toBe(6); // Options 1 to 3 (task-484: Options 4 to 8 draw the frame only, no details panel)
+       const open = L[target].details === 'expanded';
+       const sheet = L[target].details_view === 'sheet' && !open;
+       for (const p of panels) expect(p.hidden).toBe(sheet ? false : !open); // a sheet panel is not hidden: its dialog is closed until its address is opened
+@@ -85,7 +85,7 @@ describe('the v21 page, four layout rows', () => {
+     const { container } = mount('web');
+     const pend = [...container.querySelectorAll('[data-pending="true"]')] as HTMLElement[];
+     expect(pend.length).toBeGreaterThan(0);
+-    for (const e of pend) expect(['not yet estimated', 'not yet classified']).toContain(e.textContent);
++    for (const e of pend) expect(['not yet estimated', 'not yet classified', 'Not yet available']).toContain(e.textContent); // task-484: + Not yet available
+   });
+   it('the component source holds no field name, no target literal and no hex colour (named theme colours only)', () => {
+     const dir = path.join(process.cwd(), 'src/components/report');
+@@ -197,9 +197,9 @@ describe('MF-83 (FE-41) the summary on the page', () => {
+     for (const t of TARGETS as string[]) {
+       const { container, unmount } = mount(t);
+       const links = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
+-      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3']);
++      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']); // task-484: eight options
+       for (const a of links) expect(container.querySelector(a.getAttribute('href') as string)?.getAttribute('data-section'), t).toBe('option');
+-      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('3 options');
++      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('8 options'); // task-484
+       unmount();
+     }
+   });
+@@ -209,7 +209,10 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
+   for (const target of TARGETS as string[]) {
+     it(`${target}: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style`, () => {
+       const { container } = mount(target);
+-      const units = [...container.querySelectorAll('[data-part="size.unit"], [data-part="unit.unit"]')] as HTMLElement[];
++      const found = [...container.querySelectorAll('[data-part="size.unit"], [data-part="unit.unit"]')] as HTMLElement[];
++      // task-484: + Option 4's size unit, which the synthetic v21 response does not send (the ruled dash); the four sent units keep the rule below
++      expect(found.filter((u) => u.textContent === '—').length).toBe(1);
++      const units = found.filter((u) => u.textContent !== '—');
+       expect(units.length).toBe(4);
+       for (const u of units) {
+         expect(u.textContent).toBe('sq ft');
+@@ -258,3 +261,36 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
+     expect(ratio(token('report-soft'), '#ffffff')).toBeGreaterThanOrEqual(4.5); // the earlier dark-theme control (soft fails on white) no longer holds: light only
+   });
+ });
++
++// MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1): the web heart, from an optional host prop (the FE-60 act shape: a form posting to the
++// action the mount passes). No prop: nothing drawn (admin preview and landing unchanged). The name is the same page text as the phone.
++describe('MF-106 the favourite heart on the web page', () => {
++  const HEART_TEXT = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json'), 'utf8')) as Record<string, string>;
++  const heart = (favourite: string | null, action: (f: FormData) => void = () => undefined) =>
++    ({ favourite, action, mark: HEART_TEXT['heart.mark'] as string, marked: HEART_TEXT['heart.marked'] as string });
++  it('no prop: no heart; with the prop: one button per option frame, in the frame head and not in the picture, the favourite pressed', () => {
++    const plain = mount('web');
++    expect(plain.container.querySelectorAll('[data-heart]').length).toBe(0);
++    cleanup();
++    const { container } = render(<ReportPage view={view('web')} footer={FOOTER} heart={heart('o3')} />);
++    const opts = [...container.querySelectorAll('article[data-section="option"]')] as HTMLElement[];
++    const btns = [...container.querySelectorAll('button[data-heart]')] as HTMLButtonElement[];
++    expect(btns.map((b) => b.dataset.heart)).toEqual(opts.map((o) => o.id));
++    for (const b of btns) {
++      expect(b.closest('[data-picture]')).toBeNull();
++      expect(b.getAttribute('aria-pressed')).toBe(b.dataset.heart === 'o3' ? 'true' : 'false');
++      expect(b.className).toMatch(/min-h-11/);
++      expect(b.className).not.toMatch(/text-(gray|red|pink)-/);
++    }
++    expect(btns.find((b) => b.dataset.heart === 'o3')?.getAttribute('aria-label')).toBe('Your favourite, Option 3');
++    expect(btns.find((b) => b.dataset.heart === 'o1')?.getAttribute('aria-label')).toBe('Mark as favourite, Option 1');
++  });
++  it('a press posts the option id; on the favourite it posts an empty value (clear)', async () => {
++    const sent: (string | null)[] = [];
++    const { container } = render(<ReportPage view={view('web')} footer={FOOTER} heart={heart('o3', (f) => { sent.push(f.get('favourite') as string | null); })} />);
++    const btn = (id: string) => container.querySelector(`button[data-heart="${id}"]`) as HTMLButtonElement;
++    await act(async () => { fireEvent.click(btn('o1')); });
++    await act(async () => { fireEvent.click(btn('o3')); });
++    expect(sent).toEqual(['o1', '']);
++  });
++});
+

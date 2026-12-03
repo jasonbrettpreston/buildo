@@ -1,0 +1,105 @@
+{
+ "$comment": "MB-113 (task-486 E1): the oracle for the three fitted rows rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m. Source: the seven worked examples approved by the operator (RR-0662, \"seven examples - approved\"), copied from prereg-MB-113-4.json oracle.lines, one row per lot and type named there; line 2 names two types and line 7 three. rear_yard_fit_m is null on line 6 because that line states no rear figure. Tolerance 0.001 m and 0 storeys. The main wall is the by-law main wall height and does not count the parapet (RR-0654 item 2). fitted-alone.json is unchanged.",
+ "rows": [
+  {
+   "lot": "A0175",
+   "type": "detached_house",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 1",
+   "status": "computed",
+   "rear_yard_fit_m": 16.01136,
+   "wall_storeys_fit": 2,
+   "main_wall_height_fit_m": 5.236
+  },
+  {
+   "lot": "A0175",
+   "type": "detached_houseplex",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 2",
+   "status": "computed",
+   "rear_yard_fit_m": 12.2,
+   "wall_storeys_fit": 3,
+   "main_wall_height_fit_m": 7.748
+  },
+  {
+   "lot": "A0175",
+   "type": "house_with_secondary_suite",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 2",
+   "status": "computed",
+   "rear_yard_fit_m": 12.2,
+   "wall_storeys_fit": 3,
+   "main_wall_height_fit_m": 7.748
+  },
+  {
+   "lot": "A0561",
+   "type": "detached_house",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 3",
+   "status": "computed",
+   "rear_yard_fit_m": 20.1513,
+   "wall_storeys_fit": 3,
+   "main_wall_height_fit_m": 7.748
+  },
+  {
+   "lot": "A0097",
+   "type": "detached_house",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 4",
+   "status": "computed",
+   "rear_yard_fit_m": 11.11,
+   "wall_storeys_fit": 2,
+   "main_wall_height_fit_m": 5.236
+  },
+  {
+   "lot": "A0179",
+   "type": "detached_house",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 5",
+   "status": "computed",
+   "rear_yard_fit_m": 7.5,
+   "wall_storeys_fit": 2,
+   "main_wall_height_fit_m": 5.236
+  },
+  {
+   "lot": "A0179",
+   "type": "detached_houseplex",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 6",
+   "status": "computed",
+   "rear_yard_fit_m": null,
+   "wall_storeys_fit": 4,
+   "main_wall_height_fit_m": 10.26
+  },
+  {
+   "lot": "A0166",
+   "type": "detached_house",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 7",
+   "status": "not_evaluated",
+   "rear_yard_fit_m": null,
+   "wall_storeys_fit": null,
+   "main_wall_height_fit_m": null
+  },
+  {
+   "lot": "A0166",
+   "type": "detached_houseplex",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 7",
+   "status": "not_evaluated",
+   "rear_yard_fit_m": null,
+   "wall_storeys_fit": null,
+   "main_wall_height_fit_m": null
+  },
+  {
+   "lot": "A0166",
+   "type": "house_with_secondary_suite",
+   "headline_form": "flat",
+   "source": "RR-0662 oracle line 7",
+   "status": "not_evaluated",
+   "rear_yard_fit_m": null,
+   "wall_storeys_fit": null,
+   "main_wall_height_fit_m": null
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T19:08:19.664Z file_sha256=7b7b3a62fb2dc7f9a722a3004f6c0126f5520634d96908c3607e01b9f24cb98f prompt_sha256=c0a2667fd48793d37f8b3a2ba0ab0882752b0844b7aa4360df39a721e02cc223
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport486/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/seeds/bylaw/layer3-catalogue.json (audit_counts, fitted_main_wall_above_max) "why":"asserted bound: the fitted main wall for the storeys under the main walls never exceeds l2(main_wall_height_m) (wall_storeys is cut from that limit, M-459); refused and counted, never clipped" — the stated bound omits the row's `regulated(main_wall_height_m)` guard, so on an unregulated lot (oracle A0179 houseplex: "main walls unregulated, no bound", 10.26 m) the value may exceed l2 and is neither refused nor counted — reword to "never exceeds l2(main_wall_height_m) when main_wall_height_m is regulated" — bounded doc/description error that could mislead a gate reader, no runtime misfire.
+
+DEFER severity=MED — scripts/seeds/bylaw/layer3-catalogue.json (main_wall_height_fit_m) "expression":"if(regulated(main_wall_height_m) and lv(s2_first_floor_above_grade_m) + wall_storeys_fit × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); lv(s2_first_floor_above_grade_m) + wall_storeys_fit × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m))" — the S sub-expression is duplicated verbatim in the condition and the returned value, so any later edit to one side silently decouples the refusal test from the shown height — if the DSL cannot bind S, add a test pinning both copies equal, otherwise express S once.
+
+DEFER severity=LOW — scripts/analysis/rule-lists.json "globs": ["docs/reports/loop-records/**", "docs/reports/red-evidence/**"] — docs/reports/loop-records/** is now also in the "exempt" array ("docs/reports/loop-records/**"), so the loop-records glob in this new row is redundant (red-evidence still needs the row) — harmless duplicate, drop the loop-records glob from the row or note why both are needed.
+
+REJECT — scripts/seeds/bylaw/layer3-catalogue.json "expression":"min(storeys_fit; wall_storeys)" — wall_storeys is used bare while sibling inputs elsewhere get an lv() wrapper, which looks like a missing lv() — correct per the prereg rows.wall_storeys_fit and the prereg input list: storeys_fit and wall_storeys are Layer 3 rows already computed, not Layer 1 settings, so no lv() applies.
+
+REJECT — scripts/analysis/bylaw-validation/coa-expected/prereg-MB-113-1.json "M-520", — prereg 1 cites the new register row before the register commit, which looks like arm C would refuse it (cite-arms.mjs:199-202) — correct: prereg 1 is superseded by prereg 2 (rules without M-520, "rules[] leaves out the new register row") before the records commit, so arm C reads prereg 2 at that commit's parent.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): n/a (PASS, findings are LOW/MED deferrals)
+
+---
+⏱  84540ms (84.5s)
+📊 Tokens — total: 48345, input: 32004, output: 16341, reasoning: 15572

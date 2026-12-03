@@ -1,0 +1,141 @@
+{
+ "$comment": "Pre-registration, task MB-113, prereg 2, round 224 (claimed in ~/Buildo-scratch/ids/round-224), committed alone directly below the records commit. Same content as prereg 1 with two changes: rules[] leaves out the new register row that the records commit adds (arm C reads the newest prereg at the parent and refuses an id with no RULED row there, cite-arms.mjs:56-57 and :199-202), and \"increment\": \"1\" is added (loop-prereg.mjs checkPreregFile). prereg 1 is not edited (M-321). Prereg 1 text follows. Pre-registration, task MB-113 (task-486, the engine half of McReport card 3: three fitted catalogue rows rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m; lane mcreport486), prereg 1, round 223 (claimed in ~/Buildo-scratch/ids/round-223), committed alone (.cursor/MCBYLAWS-QUEUE.md:109) and before the records commit, because arm C reads the prereg at the parent of every commit that touches a layer23 path. Pre-registered by-law moves: none. The rows are an amendment of the approved increment-5 key (v2.1; a new Spec 69a register row landed in the records commit, amending Spec 78 FD-6 (a) from four rows to seven): they read only Layer 3 rows already computed (lot_depth_m, front_setback_used_m, depth_fit_m, storeys_fit, wall_storeys) and Layer 1 settings and limits, and no Layer 1 or Layer 2 input moves except the version hash, so every CoA total equals the newest prereg on the tip (prereg-MF-104-1.json, round 219), copied, not typed. The seven worked examples are the operator-approved oracle lines (RR-0662: \"seven examples - approved\").",
+ "schema": "coa-round-prereg-v1",
+ "round": 224,
+ "task": "MB-113",
+ "increment": "1",
+ "rules": [
+  "M-404",
+  "M-405",
+  "M-425",
+  "M-459",
+  "M-72",
+  "M-413",
+  "M-378",
+  "M-176",
+  "M-481",
+  "M-321",
+  "R-MA"
+ ],
+ "rulings": [
+  "RR-0654 (MD:3344, \"Decisions 1. yes 2. No - as per the bylaw we need to follow the bylaws validate\"): item 1 the three rows, item 2 the parapet is not counted in the fitted main wall",
+  "RR-0662 (MD:3384, \"3. approved add rule list ... seven examples - approved\"): route A for the storage-gate record (E1 re-binds only its table_version) and the seven worked examples as oracle lines",
+  "RR-0663 (\"Absolutely  - approved Recommendation: the fitted house\"): the Option 2 size sheet reads the fitted rows (report half)",
+  "RR-0652 (c), (e), (f) (MD:3336); RR-0619 (MD:3179); RR-0632 (MD:3235)"
+ ],
+ "plan_ref": "backlog task-486 Implementation Plan (READ FIRST, the RR-0662 block and the Round 1 folds win over PLAN-486-v1); docs/reports/reviews/task-486/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "rows": {
+  "rear_yard_fit_m": "lot_depth_m − front_setback_used_m − depth_fit_m; no refuse (the rear bound holds by construction: depth_fit_m <= buildable_depth_m <= depth_room_m; fold 6); flat card, three principal types",
+  "wall_storeys_fit": "min(storeys_fit; wall_storeys); flat card, three principal types",
+  "main_wall_height_fit_m": "if(regulated(main_wall_height_m) and S > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); S), S = lv(s2_first_floor_above_grade_m) + wall_storeys_fit × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m); no lv(s1_parapet_m) (M-459, RR-0654 item 2); flat card, three principal types"
+ },
+ "oracle": {
+  "file": "src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json (new; fitted-alone.json unchanged)",
+  "lines": [
+   "A0175 detached_house: rear 16.011360 m, wall storeys 2, main wall 5.236 m",
+   "A0175 detached_houseplex and house_with_secondary_suite: rear 12.20 m, wall storeys 3, main wall 7.748 m",
+   "A0561 detached_house: rear 20.1513 m, wall storeys 3, main wall 7.748 m",
+   "A0097 detached_house: rear 11.11 m, wall storeys 2, main wall 5.236 m",
+   "A0179 detached_house: rear 7.50 m (exactly the 7.5 m rear setback), wall storeys 2, main wall 5.236 m",
+   "A0179 detached_houseplex: wall storeys 4, main wall 10.26 m (main walls unregulated, no bound)",
+   "A0166 (corner, RD), all three types: not_evaluated on all three rows (the upstream reason)"
+  ]
+ },
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts (E1, new, red first: the seven oracle lines, the identities and the by-law validation on the golden 25 x 3, the refusal, the tags, flags and the medium reading, the parapet lock both ways, validateCatalogue)",
+  "src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts (E1 re-pin)",
+  "src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts (E1 re-pin)",
+  "src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts (E1 re-pin)",
+  "src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts (E1 re-pin)",
+  "src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts, runtime-loader.logic.test.ts, src/tests/customer-report-compute.logic.test.ts (E1 re-pin, rows per lot)"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version (filesHash over scripts/seeds/bylaw and scripts/analysis/bylaw moves with the catalogue, the switchboard and the rule map; body_sha256 and evaluator_version unchanged); maxbld-amendment-index.json layer2_table_version (generate-amendment-index --write); expected-172.json and expected-4d.json commit and inputs.table_version (coa-scorecard.mjs --pin, totals equal); the G-STOR re-bind of docs/reports/storage-gates/MB-27L2-G-STOR.json table_version only (RR-0662 route A)",
+  "layer3-catalogue.logic.test.ts PINNED_SHA catalogue and switchboard (hash fields only); rows 128 -> 131 and a new index branch for rows 128 to 130 (increment 5, the three principal types)",
+  "switchboard.logic.test.ts rows 170 -> 173 (three formula switches, state on)",
+  "determinism.logic.test.ts rows per parcel +9 (3 rows x 3 types; read at the red run)",
+  "increment3-building-type.logic.test.ts detached_house rows 52 -> 55",
+  "runner-plan.logic.test.ts 2 * 325 -> 2 * 334; runtime-loader.logic.test.ts 25 * 325 -> 25 * 334; customer-report-compute.logic.test.ts 325 -> 334",
+  "scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json and report-v2.decl.json (+3 fields, generated by seed-report-v2.mjs --write), docs/reference/maxbld-report-v2-* (generated), the report golden fingerprint lines and the web landing sample fingerprint"
+ ],
+ "expected_value_changes": [
+  "dev re-run (operator typed GO after the test-stack rehearsal, not run by this lane): +9 rows per population lot (3 rows x 3 types); every existing row keeps its value; catalogue_sha and switchboard_sha move on every row",
+  "audit count fitted_main_wall_above_max = 0 on the golden 25 (smallest main-wall slack 0.24 m); the rear row has no refuse and no audit count"
+ ],
+ "expected_before_totals_source": "prereg-MF-104-1.json (round 219, the newest prereg on the tip carrying totals), equal to coa-scorecard.mjs --pin at 135e7768b (the CoA locks expected-172.json and expected-4d.json)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value; fitted-alone.json"
+}

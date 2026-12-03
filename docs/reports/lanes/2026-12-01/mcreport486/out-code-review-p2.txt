@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-02T19:08:19.665Z file_sha256=051c7132038bc523ba54b1b645d3cada9d5f977911f238a7460b3028f2b389a6 prompt_sha256=23bc38c5ac3a7dbd39616c404816b2ebfc003375240008eb4c10bf304cc6ee0e
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcreport486/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx:100 `"const line = (idx: number[], key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {"` — the `extra` parameter is never supplied: the only call sites are `line(mine, ..., vc)` and `P.line(P.at('address'), ..., L.address)`, so `extra` and its `...extra` spread are dead code this diff adds — drop the `extra` parameter and the spread, or pass a real value if one was intended.
+
+DEFER severity=MED — docs/reference/maxbld-report-v2.sample.json:11 `"address": { "address_number": null, "linear_name_full": null }` — the sample and the markdown table (199 to 208 fields) add six parcel fields (address_number, linear_name_full, bylaw_results.resolved_at, frontage_m, depth_m, zone_label), but the pasted maxbld-report-v2.types.ts and maxbld-report-v2.schema.json hunks add only the three catalogue rows, so the payload type and JSON schema appear not to declare these six; cannot see the unshown portions — confirm the Parcel type and schema carry all six, else the sample is untyped and may fail schema validation.
+
+DEFER severity=NIT — mobile/__tests__/reportScreens.golden.test.ts:222 `"const cost = nodes(t).find((x) => x.props.key === 'o1-cost-value')!;"` — the non-null assertion is followed by `cost.props.className` with no guard, so a moved key fails with an opaque TypeError instead of a clear assertion — add `expect(cost).toBeDefined()` (or assert the node) before mutating it.
+
+REJECT — mobile/src/components/surfaces/ReportBinding.tsx:110 `"const b = String(s.parts[li]!.brief);"` — the `!` reads as a non-null assertion hiding a real null — correct because `li` and `vi` come from `at()`, which only returns indexes of `s.parts` (the adjacent comment states this), so the part exists at runtime; the sibling `isPending(s.parts[li])` omitting `!` is consistent if `isPending` accepts undefined.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  307154ms (307.2s)
+📊 Tokens — total: 68579, input: 35746, output: 32833, reasoning: 32316

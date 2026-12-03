@@ -134,9 +134,11 @@
               "height_fit_m",
               "height_max_m",
               "houseplex_bedrooms",
+              "main_wall_height_fit_m",
               "mechanical_attic_outside_gfa_a_m2",
               "mechanical_attic_outside_gfa_b_m2",
               "permitted",
+              "rear_yard_fit_m",
               "reno_addition_gfa_m2",
               "reno_back_footprint_m2",
               "reno_back_gfa_m2",
@@ -180,7 +182,8 @@
               "units_pitched_a",
               "units_pitched_b",
               "upper_storey_depth_fit_m",
-              "wall_storeys"
+              "wall_storeys",
+              "wall_storeys_fit"
             ],
             "properties": {
               "addon_cand_cov_a_m": {
@@ -1171,6 +1174,17 @@
                   "null"
                 ]
               },
+              "main_wall_height_fit_m": {
+                "description": "main_wall_height_fit_m",
+                "x-source": "catalogue:main_wall_height_fit_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "mechanical_attic_outside_gfa_a_m2": {
                 "description": "mechanical_attic_outside_gfa_a_m2",
                 "x-source": "catalogue:mechanical_attic_outside_gfa_a_m2",
@@ -1200,6 +1214,17 @@
                 "x-render": "rendered",
                 "type": [
                   "string",
+                  "null"
+                ]
+              },
+              "rear_yard_fit_m": {
+                "description": "rear_yard_fit_m",
+                "x-source": "catalogue:rear_yard_fit_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
                   "null"
                 ]
               },
@@ -1659,6 +1684,16 @@
               "wall_storeys": {
                 "description": "wall_storeys",
                 "x-source": "catalogue:wall_storeys",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wall_storeys_fit": {
+                "description": "wall_storeys_fit",
+                "x-source": "catalogue:wall_storeys_fit",
                 "x-status": "planned",
                 "x-render": "rendered",
                 "type": [

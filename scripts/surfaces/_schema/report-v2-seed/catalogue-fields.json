@@ -1254,6 +1254,35 @@
       "status": "planned",
       "source": "catalogue:reno_basement_underpinned_m2",
       "render": "rendered"
+    },
+    {
+      "path": "scenarios.cards[].rear_yard_fit_m",
+      "name": "rear_yard_fit_m",
+      "label": "rear_yard_fit_m",
+      "type": "number",
+      "unit": "m",
+      "status": "planned",
+      "source": "catalogue:rear_yard_fit_m",
+      "render": "rendered"
+    },
+    {
+      "path": "scenarios.cards[].wall_storeys_fit",
+      "name": "wall_storeys_fit",
+      "label": "wall_storeys_fit",
+      "type": "number",
+      "status": "planned",
+      "source": "catalogue:wall_storeys_fit",
+      "render": "rendered"
+    },
+    {
+      "path": "scenarios.cards[].main_wall_height_fit_m",
+      "name": "main_wall_height_fit_m",
+      "label": "main_wall_height_fit_m",
+      "type": "number",
+      "unit": "m",
+      "status": "planned",
+      "source": "catalogue:main_wall_height_fit_m",
+      "render": "rendered"
     }
   ]
 }
