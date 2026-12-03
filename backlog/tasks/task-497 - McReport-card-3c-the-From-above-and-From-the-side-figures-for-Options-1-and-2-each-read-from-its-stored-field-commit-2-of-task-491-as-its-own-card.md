@@ -3,11 +3,11 @@ id: TASK-497
 title: >-
   McReport card 3c: the From above and From the side figures for Options 1 and
   2, each read from its stored field (commit 2 of task-491 as its own card)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport497'
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T19:14:00Z'
+updated_date: '2026-12-03T19:50:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mcreport497/REPORT.md
+  - docs/reports/lanes/2026-12-03/mcreport497/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mcreport497/TRIAGE.md
 priority: high
 type: build
 ordinal: 190210
@@ -66,16 +69,16 @@ Size: the plan measures it; one review part of about 80,000 characters expected;
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -818,3 +821,14 @@ regression#4 MED folded whose lines 2 to 10
 
 2026-12-03 size stop: the review diff after commit 1 (6529a1d73) is 83,986 characters against the 80,000 stop; the overrun is the landing sample (web_landing.sample.json 34,671 against the plan estimate of about 24,800, fold F17). The orchestrator chose review in two parts at the default per-part bound, the first path plan section 7 offers (RR-0690 decision 5: two parts is inside its ceiling); no bound is raised and the landing sample is not exempted. Nothing more is built on this card.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcreport497): the From above (Footprint, Depth, Width, Front, Sides, Rear) and From the side (Storeys, Storeys below the main walls, Height, Walls) faces of Options 1 and 2, web and phone. Option 2 reads the stored fitted house, every length in the one length rule; Option 1 and the face Sides read Not yet available; the record gains front_rear_wall_width_m (18 to 19). Work commit 6529a1d73 (commit 0 de368d48a); station PASS on 2d312e074 (~/Buildo-scratch/push-station/pass/2d312e074fd2db6c6610128781ab4d9e8b10c6d0.pass) after one re-run of a run marked failed on two worker timeouts with every test passing; the commits after it are records only.
+Tests red then green: T3b, T5b, T6 (a, d), T6b, T6c, T7 (red.out; green in 6529a1d73); T8 phone by hand (red-phone.out, green-phone.out); T9 re-measured both ways (red-t9.out; pin C-2b 97, C-8 186).
+Size: 83,986 against the 80,000 stop (the landing sample the overrun); reviewed in two parts at --max 80000 (plan section 7, RR-0690 decision 5).
+Open for the operator, NOT decided (plan section 13): Q1 the fourth From the side row; Q2 Option 1 face Front and Width stay Not yet available until task-495; Q3 the dash for a bound fitted value with no stored value until the dev re-run; Q4 the Option 4 to 7 landing sample trees show both faces. Each is built on the recommended yes as the default until answered.
+Recorded for a later report card to take or leave (no card created): the seven LOW and NIT findings in TRIAGE.md and one un-numbered NIT line.
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder docs/reports/lanes/2026-12-03/mcreport497/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mcreport497/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
