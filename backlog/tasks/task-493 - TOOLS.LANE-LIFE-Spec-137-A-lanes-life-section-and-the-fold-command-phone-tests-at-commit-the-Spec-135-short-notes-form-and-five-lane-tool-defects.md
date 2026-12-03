@@ -3,11 +3,11 @@ id: TASK-493
 title: >-
   TOOLS.LANE-LIFE Spec 137 A lane's life section, phone tests at commit, the
   Spec 135 short-notes form, and five lane-tool defects
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T19:51:00Z'
+updated_date: '2026-12-03T20:02:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -27,6 +27,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mctool493/REPORT.md
+  - docs/reports/lanes/2026-12-03/mctool493/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mctool493/TRIAGE.md
 priority: high
 type: fix
 ordinal: 186210
@@ -73,16 +76,16 @@ Size: the plan must measure it. If it is over two review parts (about 160,000 ch
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -742,4 +745,8 @@ Round 1 fix of out-code-review-p1#1 (MED): red in docs/reports/lanes/2026-12-03/
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/GROUNDER.md (round 1 as ruled, committed in the lane folder at 823ae1d8f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/TRIAGE.md
+
+Landed: A1 to A5 of the plan (ffe2b88fb, 081488e35, bf8e1ed91, 83c9ef35e, 9f87ea13e), the origin-tip merge a0ed61de6 and the round 1 fix c884c5026 (out-code-review-p1#1, MED), each through the real hooks with red then green evidence in docs/reports/lanes/2026-12-03/mctool493; station PASS on 31e81dbe1 (~/Buildo-scratch/push-station/pass/31e81dbe1348cebd601d62b12b0b2f61838d494b.pass), only records and this task file after it. A6 (D4, the Superseded lines) is not built here and moves to task-498 (RR-0727, RR-0725); D11 and D12 are task-498's (RR-0716). Review range 153,851 characters, two parts; round 2 grounder Elm-Rule-V9: no CRITICAL or HIGH; nine LOW and NIT findings recorded (pile) and carried to task-498.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-12-03/mctool493/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mctool493/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
