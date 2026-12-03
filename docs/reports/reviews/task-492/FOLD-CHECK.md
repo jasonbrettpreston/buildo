@@ -57,3 +57,4 @@ Tidy points (not blocking):
 - Two files in docs/reports/reviews/task-492/ vanished during the check. Confirm that GROUNDER-PLAN.md and TRIAGE-PLAN.md are still on disk. The card references both.
 
 Verdict: PASS
+Plan: task-492 sha256:4e8e32c86e25

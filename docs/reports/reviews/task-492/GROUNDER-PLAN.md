@@ -133,3 +133,4 @@ regression#8 CONFIRMED mobile/__tests__/reportScreens.golden.test.ts:132 "expect
 regression#9 CONFIRMED mobile/src/constants/reportPage.ts:77 "open: 'min-h-[48px] items-center justify-center rounded-[12px]" LOW: the plan must say the lines and ready text stay outside the image-role stage, the announcement stays Reduce Motion only, and no press target under 44; see F20.
 regression#10 CONFIRMED mobile/src/hooks/useParcelLookup.ts:245 "the lines show at once; read once and kept current" LOW: the async Reduce Motion first-render flip; no frame before it is read; see F1.
 regression#11 CONFIRMED mobile/__mocks__/react-native-maps.js:1 "Jest mock for react-native-maps (task-467" LOW: no svg mock exists and the plan has no fallback; add one (a mock under mobile/__mocks__, on the Files line) if SvgXml cannot render under jest; see F11.
+Plan: task-492 sha256:4e8e32c86e25
