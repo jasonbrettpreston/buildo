@@ -161,7 +161,19 @@
       "coverage_path_a_word": "main_coverage_path_a",
       "ancillary_row": "addon_x_anc_m2",
       "cap_row": "addon_x_cap_m2",
-      "region_row": "addon_suite_region_m2"
+      "region_row": "addon_suite_region_m2",
+      "$comment_emit": "MB-115 (task-494; RR-0708 item 4; Spec 78 P5 dated note 2026-12-03): emit lists the six computed outputs in emit order (split.js reads the list, no field is hard-coded); at_choice lists the rows read ONCE at the chosen candidate, in the one evaluate the split already makes there, each stored under its id with the row's own result; row names a catalogue row, path_row names a key of the chosen path (total_row). label is the page text the binding card reads (RR-0716 item 4); split.js never reads it.",
+      "emit": ["suite_gfa", "suite_footprint", "depth", "main_with", "main_without", "gain"],
+      "at_choice": [
+        {"id": "main_storeys_fit_with_suite", "unit": "storeys", "row": "addon_storeys_fit", "label": "Storeys"},
+        {"id": "main_footprint_fit_with_suite_sqm", "unit": "m2", "row": "addon_footprint_fit_m2", "label": "Footprint"},
+        {"id": "main_depth_fit_with_suite_m", "unit": "m", "row": "addon_depth_fit_m", "label": "Building depth"},
+        {"id": "main_height_fit_with_suite_m", "unit": "m", "row": "addon_height_fit_m", "label": "Height"},
+        {"id": "main_rear_space_to_lot_line_with_suite_m", "unit": "m", "row": "addon_rear_yard_fit_m", "label": "House rear wall to rear lot line (garden suite stands in this space)"},
+        {"id": "main_wall_storeys_fit_with_suite", "unit": "storeys", "row": "addon_wall_storeys_fit", "label": "Storeys below the main walls"},
+        {"id": "main_wall_height_fit_with_suite_m", "unit": "m", "row": "addon_main_wall_height_fit_m", "label": "Main wall height"},
+        {"id": "total_with_suite_sqm", "unit": "m2", "path_row": "total_row", "label": "Max Build Size"}
+      ]
     },
     "no_room_reasons": {"width": "no_room_for_suite_3m_minimum", "area": "no_room_for_suite_livable_minimum"},
     "common_candidates": [
@@ -182,6 +194,7 @@
         "id": "B",
         "suite_gfa_row": "addon_suite_gfa_b_m2",
         "suite_footprint_row": "addon_suite_footprint_b_m2",
+        "total_row": "addon_total_gfa_b_m2",
         "allocations": [{"id": "house_at_its_figure", "footprint_row": "addon_main_footprint_b_m2"}],
         "candidates": [
           {"kind": "row", "row": "addon_cand_cov_b_m"},
@@ -198,6 +211,7 @@
         "id": "A",
         "suite_gfa_row": "addon_suite_gfa_a_m2",
         "suite_footprint_row": "addon_suite_footprint_a_m2",
+        "total_row": "addon_total_gfa_a_m2",
         "allocations": [
           {"id": "suite_first", "footprint_row": "addon_main_footprint_a_m2"},
           {"id": "house_first", "footprint_row": "addon_main_footprint_min_a_m2", "$comment": "Q6 a: the smallest footprint that keeps the house GFA is a closed form per regime; until those rows land the house at full coverage stands in (the key's search changes no golden cell, measured B5B-1)"},

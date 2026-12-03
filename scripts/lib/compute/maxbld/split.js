@@ -205,10 +205,27 @@ function bindingOf(ev, c, decl, seeds) {
 }
 
 /**
+ * MB-115 (task-494; Spec 78 P5 dated note 2026-12-03): the declared output lists, checked once before any lot (fail closed). `emit`
+ * names the six computed outputs in emit order; `at_choice` the rows read ONCE at the chosen candidate, each with an id, a unit and
+ * exactly one of `row` (a catalogue row) or `path_row` (a key of the chosen path).
+ */
+function outputListsOf(o) {
+  const emit = toList(o.emit);
+  if (!emit.length || emit.some((k) => !isObject(o[k]) || typeof o[k].id !== 'string')) throw new Error('splitResults: split.outputs.emit must list the keys of declared outputs');
+  const atChoice = toList(o.at_choice);
+  for (const a of atChoice) {
+    if (!isObject(a) || typeof a.id !== 'string' || typeof a.unit !== 'string' || (a.row === undefined) === (a.path_row === undefined)) throw new Error(`splitResults: split.outputs.at_choice entry ${JSON.stringify(a)} needs an id, a unit and exactly one of row or path_row`);
+  }
+  return { fields: [...emit.map((k) => o[k]), ...atChoice], atChoice };
+}
+
+/**
  * The stored output rows of one parcel: for each add-on type, the split's chosen candidate (P5.10): the suite GFA and footprint, the
  * house depth chosen, the house GFA with and without the suite and the total gain. Each is a plain result ({row, status, value, unit,
  * reason, flags, trace, switches}) for the step's dbRow. AR-6 (b): a total at or below the row alone carries the lower-option word
- * (the headline stays the row alone, which is the `main_gfa_without_suite_sqm` row).
+ * (the headline stays the row alone, which is the `main_gfa_without_suite_sqm` row). MB-115: then each `at_choice` row as the runner
+ * gives it at the chosen candidate (its own status, value, reason, flags, trace and switches, so its reading confidence travels, M-481),
+ * stored under the declared id and unit; every refusal emits every declared output with the one reason.
  * @param {Object<string, {input: object, rows: object[]}>} perType
  * @param {object} seeds
  * @returns {{building_type: string, increment: string, result: object}[]}
@@ -218,6 +235,7 @@ function splitResults(perType, seeds) {
   if (!isObject(decl)) return [];
   const out = [];
   const o = decl.outputs;
+  const { fields, atChoice } = outputListsOf(o);
   for (const bt of toList(seeds.buildingTypes.rows)) {
     if (!bt || typeof bt.addon_of !== 'string') continue;
     const mine = perType[bt.id];
@@ -227,7 +245,6 @@ function splitResults(perType, seeds) {
     const perm = baseRows.get(decl.alone.permission_row);
     const alone = baseRows.get(decl.alone.gfa_row);
     const emit = (spec, status, value, reason, flags, trace) => out.push({ building_type: bt.id, increment: bt.increment, result: { row: spec.id, status, value, unit: spec.unit, reason, flags, trace, switches: [] } });
-    const fields = [o.suite_gfa, o.suite_footprint, o.depth, o.main_with, o.main_without, o.gain];
     const refuse = (reason, flags) => { for (const f of fields) emit(f, 'not_evaluated', null, reason, flags, []); };
     if (!perm || perm.status !== 'permitted') { refuse((perm && (perm.reason || perm.status)) || 'missing_input:permitted', []); continue; }
     if (!alone || alone.status !== 'computed' || typeof alone.value !== 'number') { refuse((alone && (alone.reason || alone.status)) || 'missing_input:absent_target', []); continue; }
@@ -247,7 +264,12 @@ function splitResults(perType, seeds) {
     const c = r.best;
     const path = toList(decl.paths).find((p) => p.id === c.path);
     const ctx = { arm: c.arm, path, alloc: toList(path.allocations).find((a) => a.id === c.allocation) };
-    const ev = evaluate(inputs, decl, ctx, c.d, [o.cap_row, o.ancillary_row, o.region_row]);
+    const atIds = atChoice.map((a) => {
+      const id = a.row ?? path[a.path_row];
+      if (typeof id !== 'string') throw new Error(`splitResults: at_choice ${a.id} names no row on path ${path.id}`);
+      return id;
+    });
+    const ev = evaluate(inputs, decl, ctx, c.d, [o.cap_row, o.ancillary_row, o.region_row, ...atIds]);
     const lower = !(round9(c.total) > round9(alone.value));
     const flags = [o.arm_words[c.arm], o.path_words[c.path], o.binding_words[bindingOf(ev, c, decl, seeds)]];
     if (c.path === decl.path_a && round9(c.main) > round9(alone.value)) flags.push(o.coverage_path_a_word);
@@ -259,6 +281,11 @@ function splitResults(perType, seeds) {
     emit(o.main_with, 'computed', c.main, null, [], trace);
     emit(o.main_without, 'computed', alone.value, null, [], [{ kind: decl.kinds.row, id: decl.alone.gfa_row }]);
     emit(o.gain, 'computed', c.total - alone.value, null, lower ? [o.lower_option_word] : [], trace);
+    atChoice.forEach((a, i) => {
+      const got = ev.got[atIds[i]];
+      if (!isObject(got) || typeof got.status !== 'string') throw new Error(`splitResults: at_choice ${a.id} read no result for ${atIds[i]}`);
+      out.push({ building_type: bt.id, increment: bt.increment, result: { ...got, row: a.id, unit: a.unit } });
+    });
   }
   return out;
 }

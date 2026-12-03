@@ -1,0 +1,19 @@
+{
+  "$comment": "MB-115 (task-494; RR-0708, RR-0716; Spec 78:1226 FD) McProof answer-key lines for Option 5, Garden Suite + Detached house (type detached_house_garden_suite): the eight split outputs read ONCE at the split's chosen candidate, worked in the task-494 plan section 4 next to the split's own outputs and Option 2. Lengths in m to 0.001, storeys exact, the total in m2 to 1e-6 (main with the suite plus the suite at the choice). A0097: the pitched form leads (addon_main_gfa_m2 flag headline:gfa_pitched_a_m2), so the seven fitted rows refuse fitted_storeys_above_max until card B (MB-116) and the total still shows (RR-0716 items 1 and 2). A0388: no candidate (suite width 4.68), every output refuses with the one reason.",
+  "type": "detached_house_garden_suite",
+  "tolerance_m": 0.001,
+  "tolerance_total_m2": 1e-6,
+  "lines": [
+    {"case": "A0175", "parcel_id": 173273, "check": "3 x 51.084 = 153.252 (the main with the suite); depth 9.503 <= chosen 10.22; height 8.048 <= 11; Option 2 on the same lot: 2 storeys, 13.19 m deep", "chosen_depth_m": 10.22, "main_with_suite_m2": 153.252, "suite_m2": 120,
+      "expect": {"main_storeys_fit_with_suite": 3, "main_footprint_fit_with_suite_sqm": 51.084, "main_depth_fit_with_suite_m": 9.503, "main_height_fit_with_suite_m": 8.048, "main_rear_space_to_lot_line_with_suite_m": 19.697, "main_wall_storeys_fit_with_suite": 3, "main_wall_height_fit_with_suite_m": 7.748, "total_with_suite_sqm": 273.252}},
+    {"case": "A0561", "parcel_id": 461807, "check": "3 x 52.332 + (52.332 - (58.01 - 48.016)) = 199.33; identical to Option 2 (the chosen depth 16.25 is not below Option 2's fitted depth)", "chosen_depth_m": 16.25, "main_with_suite_m2": 199.33, "suite_m2": 79.732,
+      "expect": {"main_storeys_fit_with_suite": 4, "main_footprint_fit_with_suite_sqm": 52.332, "main_depth_fit_with_suite_m": 14.659, "main_height_fit_with_suite_m": 10.56, "main_rear_space_to_lot_line_with_suite_m": 20.151, "main_wall_storeys_fit_with_suite": 3, "main_wall_height_fit_with_suite_m": 7.748, "total_with_suite_sqm": 279.062}},
+    {"case": "A0170", "parcel_id": 258388, "check": "2 x 121.735 = 243.47; depth 10.028 <= chosen 10.722; wider and shallower than Option 2 (front_rear_wall_width_m = 130.16 / 10.7218 = 12.14 at the chosen depth)", "chosen_depth_m": 10.722, "main_with_suite_m2": 243.47, "suite_m2": 120,
+      "expect": {"main_storeys_fit_with_suite": 2, "main_footprint_fit_with_suite_sqm": 121.735, "main_depth_fit_with_suite_m": 10.028, "main_height_fit_with_suite_m": 5.536, "main_rear_space_to_lot_line_with_suite_m": 14.852, "main_wall_storeys_fit_with_suite": 2, "main_wall_height_fit_with_suite_m": 5.236, "total_with_suite_sqm": 363.47}},
+    {"case": "A0097", "parcel_id": 274216, "check": "the main with the suite 532.5966 is pitched-led (headline:gfa_pitched_a_m2): no flat house holds it, the seven refuse; total 532.5966 + 61.536 = 594.1326", "chosen_depth_m": 16.11, "main_with_suite_m2": 532.5966, "suite_m2": 61.536,
+      "refuse": {"reason": "fitted_storeys_above_max", "rows": ["main_storeys_fit_with_suite", "main_footprint_fit_with_suite_sqm", "main_depth_fit_with_suite_m", "main_height_fit_with_suite_m", "main_rear_space_to_lot_line_with_suite_m", "main_wall_storeys_fit_with_suite", "main_wall_height_fit_with_suite_m"]},
+      "expect": {"total_with_suite_sqm": 594.1326}},
+    {"case": "A0388", "parcel_id": 442123, "check": "the suite does not fit (no candidate): all fourteen outputs refuse with the one reason",
+      "refuse_all": "no_room_for_suite_livable_minimum"}
+  ]
+}

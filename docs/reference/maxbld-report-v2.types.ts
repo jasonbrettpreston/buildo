@@ -112,12 +112,18 @@ export type ReportV2Scenarios = {
     addon_cand_width_b_m: number | null;
     /** addon_ceiling_m2 — catalogue:addon_ceiling_m2 (m²) */
     addon_ceiling_m2: number | null;
+    /** addon depth fit m (full-depth copy, not shown) — catalogue:addon_depth_fit_m (m) */
+    addon_depth_fit_m: number | null;
     /** addon_flat_stack_a — catalogue:addon_flat_stack_a */
     addon_flat_stack_a: number | null;
     /** addon_flat_stack_b_m — catalogue:addon_flat_stack_b_m (m) */
     addon_flat_stack_b_m: number | null;
     /** addon_flat_stack_ratio — catalogue:addon_flat_stack_ratio */
     addon_flat_stack_ratio: number | null;
+    /** addon footprint fit m2 (full-depth copy, not shown) — catalogue:addon_footprint_fit_m2 (m²) */
+    addon_footprint_fit_m2: number | null;
+    /** addon height fit m (full-depth copy, not shown) — catalogue:addon_height_fit_m (m) */
+    addon_height_fit_m: number | null;
     /** addon_main_depth_m — catalogue:addon_main_depth_m (m) */
     addon_main_depth_m: number | null;
     /** addon_main_footprint_a_full_m2 — catalogue:addon_main_footprint_a_full_m2 (m²) */
@@ -134,10 +140,16 @@ export type ReportV2Scenarios = {
     addon_main_footprint_min_pitched_b_a_m2: number | null;
     /** addon_main_gfa_m2 — catalogue:addon_main_gfa_m2 (m²) */
     addon_main_gfa_m2: number | null;
+    /** addon main wall height fit m (full-depth copy, not shown) — catalogue:addon_main_wall_height_fit_m (m) */
+    addon_main_wall_height_fit_m: number | null;
     /** addon_pitched_b_raw_m2 — catalogue:addon_pitched_b_raw_m2 (m²) */
     addon_pitched_b_raw_m2: number | null;
+    /** addon rear yard fit m (full-depth copy, not shown) — catalogue:addon_rear_yard_fit_m (m) */
+    addon_rear_yard_fit_m: number | null;
     /** addon_storeys — catalogue:addon_storeys */
     addon_storeys: number | null;
+    /** addon storeys fit (full-depth copy, not shown) — catalogue:addon_storeys_fit */
+    addon_storeys_fit: number | null;
     /** addon_suite_footprint_a_m2 — catalogue:addon_suite_footprint_a_m2 (m²) */
     addon_suite_footprint_a_m2: number | null;
     /** addon_suite_footprint_b_m2 — catalogue:addon_suite_footprint_b_m2 (m²) */
@@ -156,8 +168,14 @@ export type ReportV2Scenarios = {
     addon_suite_width_m: number | null;
     /** addon_total_cov_a_m2 — catalogue:addon_total_cov_a_m2 (m²) */
     addon_total_cov_a_m2: number | null;
+    /** addon total gfa a m2 (full-depth copy, not shown) — catalogue:addon_total_gfa_a_m2 (m²) */
+    addon_total_gfa_a_m2: number | null;
+    /** addon total gfa b m2 (full-depth copy, not shown) — catalogue:addon_total_gfa_b_m2 (m²) */
+    addon_total_gfa_b_m2: number | null;
     /** addon_unit_cap_gate — catalogue:addon_unit_cap_gate */
     addon_unit_cap_gate: number | null;
+    /** addon wall storeys fit (full-depth copy, not shown) — catalogue:addon_wall_storeys_fit */
+    addon_wall_storeys_fit: number | null;
     /** addon_x_anc_m2 — catalogue:addon_x_anc_m2 (m²) */
     addon_x_anc_m2: number | null;
     /** addon_x_cap_footprint_m2 — catalogue:addon_x_cap_footprint_m2 (m²) */

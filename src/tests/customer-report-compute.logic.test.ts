@@ -290,7 +290,7 @@ describe('C7 one core: the entry calls the step\'s own exports and holds none of
   it('the rows the page was built from are the core\'s own output for the same batch row (parity run above), and the core exports what the entry calls', () => {
     expect(typeof CORE.materializeRows).toBe('function');
     expect(typeof CORE.buildSourceSql).toBe('function');
-    expect(CORE_ROWS.length).toBe(334); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 325
+    expect(CORE_ROWS.length).toBe(385); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (9 catalogue rows x 3 garden-suite types = 27, plus 8 split outputs x 3 types = 24); was 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 325
   });
 });
 

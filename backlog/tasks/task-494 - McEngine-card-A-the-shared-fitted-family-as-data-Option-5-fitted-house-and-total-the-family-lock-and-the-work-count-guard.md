@@ -3,11 +3,11 @@ id: TASK-494
 title: >-
   McEngine card A: the shared fitted family as data, Option 5 fitted house and
   total, the family lock and the work-count guard
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T16:51:00Z'
+updated_date: '2026-12-03T18:11:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mcengine494/REPORT.md
+  - docs/reports/lanes/2026-12-03/mcengine494/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mcengine494/TRIAGE.md
 priority: high
 type: build
 ordinal: 187210
@@ -773,4 +776,44 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 prereg 2 (round 235, claimed in ~/Buildo-scratch/ids/round-235): my error in prereg 1 was the increment, "5" where the plan asked for the prereg-MB-113-4 / prereg-MB-114-1 shape, increment "1" (R-LZ revert round). The loop gate refused commit D with these five lines: "loop: FAIL oracle_moved_with_code:1 oracle beside 4 code in range", "loop: FAIL oracle_door_prereg_missing", "loop: FAIL increment_not_one_id:prereg", "loop: FAIL increment_differs_prereg_vs_record", "loop: FAIL prereg_missing". prereg-MB-115-2.json is the remedy the gate names: increment "1", and the oracle-door entries (prereg-MB-27-62 form, ruling M-481, ref CHAT-225.Q-CONF) for the one changed line of src/tests/bylaw-switchboard-confidence.logic.test.ts, old READINGS.length + 19 and new READINGS.length + 20, the fold F3 re-pin; prereg 1 is not edited (M-321). It lands alone with this file directly below commit D.
 
 2026-12-03 Files line: prereg-MB-115-2.json added on the orchestrator's instruction 2026-12-03, the remedy check-task-files names, after the loop gate refused commit D for the prereg 1 increment error.
+
+2026-12-03 size ruling for this card (once per card, RR-0688 item 1): RR-0722, operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3720-3721). The card size limit is raised to fit its build: one build commit, no cut; the output review takes as many parts of the default per-part size as the tool makes. Before the ruling the lane began a cut analysis (committed range after commit B prime, review-diff 26,531 characters; the staged build not yet measured); it is dropped. Commit B prime 9d2f029f5: prereg-MB-115-2.json (round 235) landed alone with this file (GATE OK).
+
+2026-12-03 commit D 04fd3c6e1 landed through the real hooks on the prereg 2 commit 9d2f029f5 (GATE OK; the J2 steps suite 209 files passed, 2 skipped, 3674 tests passed; the related run 11 files, 144 tests passed): the green half of the red-then-green proof (docs/reports/lanes/2026-12-03/mcengine494/green.out; red.out landed with D). Review diff measured with node scripts/hooks/check-lane-close.mjs --review-diff task-494 | wc -c: 173,794 characters, 35 files (RR-0722: the limit is raised for this card). The first push-station run refused "worktree ... is not clean (2 entries). Commit first" on the two uncommitted evidence files (green.out, commit-D-refused.out); this records commit is the remedy it names.
+
+2026-12-03 push station PASS on 5c94a2c0a (~/Buildo-scratch/push-station/pass/5c94a2c0adfbcbf0345331552ed2859c1e352893.pass; spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0). Output review round 1 inputs: context docs/reports/reviews/task-494/context-r3.md (backlog-brief.mjs); the review diff (check-lane-close --review-diff task-494, 173,794 characters, 35 files) cut by rule-lists.mjs lens-input at the default bound into two chunks: in-out-code-review-p1.txt (92,189) and in-out-code-review-p2.txt (84,566), lens lens-code-review.md, no rule list. The lens command was not sent: the orchestrator rule is to run pwd alone first and send the command bare only if pwd prints this worktree; this agent shell resets its directory to /Users/brettpreston_macmini/Buildo-wt-board on every call, so pwd never prints the worktree.
+
+2026-12-03 output review round 1: the code-review lens ran once per part from this worktree (deepseek-reasoner) with --context docs/reports/reviews/task-494/context-r3.md and the five --section flags of the brief: out-code-review-p1.txt 3 findings (MED 1, LOW 2), out-code-review-p2.txt 6 findings (MED 1, LOW 4, NIT 1); 9 in all, 0 CRITICAL, 0 HIGH. Listed in docs/reports/lanes/2026-12-03/mcengine494/FINDINGS.md by rule-lists.mjs findings. grounder owed: the lane does not rule on its own findings; the task stays RUNNING.
+
+2026-12-03 the first lens run was made without the --context and --section flags; the close check refused its commit on the prompt hash (the REVIEW header prompt_sha256 is not the hash of the prompt built from the template, the committed input and the context), and both outputs were re-made with the brief's full command; the first outputs are discarded.
+
+2026-12-03 round 1 fix (grounder Hazel-Rule-W8, out-code-review-p2#1 CONFIRMED MED, test-only): red attempt first, with only the family test (the new planted case: a units_flat part in o4 carrying the key o3.row.units_flat must produce the R2b line) and this file staged, against the old key-only condition; evidence docs/reports/lanes/2026-12-03/mcengine494/fix-red.out.
+
+2026-12-03 round 1 fix: the red attempt was refused at the designed assertion ("AssertionError: expected [] to include R2b: o4 binds units_flat under a best..."; 1 failed, 4 passed); the fix makes the R2b allow-list the section o3 AND the key o3.row.units_flat (test-only, increment5-fitted-family.logic.test.ts); the real o3 B9.9 part still passes (R1 to R4 green on today page).
+
+2026-12-03 round 1 fix commit b69ee9bbc landed through the real hooks (GATE OK; the related run 1 file, 5 tests passed): the green half, docs/reports/lanes/2026-12-03/mcengine494/fix-green.out.
+
+2026-12-03 merge of the origin tip 7be7f8e39 into this lane (started by the orchestrator, orchestrator item 25 precedent; the push station requires the lane to contain the origin tip): conflicts in the generated report files rebuilt by their generators; row-labels.json the union of both sides. The merge commit carries Operator-Ruling RR-0666, MD:2026-11-26:2747 (task-492) and RR-0663, RR-0703, RR-0705, RR-0706, RR-0713 (task-491) only because it brings in tasks 491 and 492 (the commit-msg policy ledger asks for the ruling ids of the rows the merge brings in), not because task-494 rests on them; task-494 rests on RR-0716 and RR-0722 there.
+
+2026-12-03 round 1 closed by outcomes: out-code-review-p2#1 fixed in b69ee9bbc (test-only); out-code-review-p1#2 and p2#2 to p2#6 pile, carried to task-495 (card B), which takes or leaves them in its plan; p1#1 and p1#3 REJECTED by the grounder. The grounder validation: every CONFIRMED item but p2#1 is LOW or NIT; scope items 1 to 4, 6 and 7 met, and scope item 5 is met as the plan section 3.1 wrote it (the declared list drives the refusal fan-out and the checks; the six success emits stay fixed and are pinned by C12 and the parent hashes). The orchestrator-started merge of the origin tip (4ccee3ade) changes covered non-test paths after the round 1 inputs, so the test-only skip no longer applies and a whole-range round 2 is owed (check-lane-close fixPaths; task-484 precedent). Station PASS on 4ccee3ade (~/Buildo-scratch/push-station/pass/4ccee3adef8f913c6121ff62f1734a729f9bada4.pass; a first run on the same tip failed only on two test-runner worker RPC timeouts with every test passed and was run again once). Review diff now 200,662 characters.
+
+2026-12-03 round 2 size (orchestrator reading, not a ruling): three review parts at the default bound stand for this card under RR-0722 (operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner"); the growth of the review diff from 173,794 to 200,662 characters is the merged, already reviewed work of tasks 491 and 492 brought in by 4ccee3ade.
+
+2026-12-03 output review round 2: the code-review lens ran once per part from this worktree with --context docs/reports/reviews/task-494/context-r4.md and the five --section flags: out-code-review-p1.txt 5 findings (LOW 3, NIT 2), out-code-review-p2.txt 6 (MED 1, LOW 3, NIT 2), out-code-review-p3.txt 5 (MED 1, LOW 4); 16 in all, 0 CRITICAL, 0 HIGH. Listed in docs/reports/lanes/2026-12-03/mcengine494/FINDINGS.md. grounder owed; round 2 resolves CRITICAL and HIGH only (08_agents.md:365).
+
+2026-12-03 round 2 outcome (grounder Rowan-Rule-K3, docs/reports/lanes/2026-12-03/mcengine494/GROUNDER.md, citations corrected by the grounder): 13 CONFIRMED, all LOW or NIT, 3 REJECTED (out-code-review-p1#1, p1#3, p2#2); fix needed: none; nothing fixed in round 2 (Spec 08, 08_agents.md:365); TRIAGE.md holds 13 pile lines naming task-495.
+
+2026-12-03 the merge of the origin tip 7be7f8e39 (4ccee3ade, started by the orchestrator; orchestrator item 25 precedent, task-484) was made because the push station requires the lane to contain the current origin tip; it brought in the folds of tasks 491 and 492, its generated report files were rebuilt by their generators from the merged sources, and it made a whole-range round 2 owed. The first station run on 4ccee3ade failed with every test passing (1,282 files, 29,474 tests) and two test-runner worker RPC timeouts; the second run passed (pass/4ccee3adef8f913c6121ff62f1734a729f9bada4.pass).
+
+2026-12-03 19 findings carried to task-495 (card B), which takes or leaves each in its plan: round 1 out-code-review-p1#2, p2#2, p2#3, p2#4, p2#5, p2#6; round 2 out-code-review-p1#2, p1#4, p1#5, p2#1, p2#3, p2#4, p2#5, p2#6, p3#1, p3#2, p3#3, p3#4, p3#5 (round 2 p2#1, p2#3 and p2#4 repeat round 1 p2#5, p2#4 and p2#3).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mcengine494/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 4def9e6d7); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mcengine494/grounder-r1/TRIAGE.md
+
+BUILT 2026-12-03 (lane mcengine494, session 1). Build 04fd3c6e1 on prereg 2 9d2f029f5: the fitted family as data, the seven Option 5 fitted copies and the two house-plus-suite totals on the three garden-suite types, eight split outputs read once at the chosen candidate, the family and report-line locks and the work-count guard; red first (red.out), green through the real hooks (green.out); round 1 fix b69ee9bbc; merge of the origin tip 4ccee3ade; station PASS on 4ccee3ade. 19 LOW/NIT findings carried to task-495.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 13 pile; grounder docs/reports/lanes/2026-12-03/mcengine494/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mcengine494/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

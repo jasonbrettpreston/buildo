@@ -1,0 +1,31 @@
+{
+  "$comment": "MB-115 (task-494, fold F8): the parent pin of the split six outputs, run on the parent head 4202f9e64 before any edit (lane script six-pin.cjs; raw run docs/reports/lanes/2026-12-03/mcengine494/six-outputs.out). Per golden lot: sha256 of JSON.stringify of the ordered six results (emit order) of the three garden-suite types in building-types order, each result as [row, status, value rounded to 9 places or null, unit, reason or null, flags, trace ids, switches]. Test S3 of increment5-fitted-suite.logic.test.ts recomputes it on the new code hash for hash (C12: the fitted house never changes the main, suite or total GFA).",
+  "parent": "4202f9e64",
+  "hashes": {
+    "A0067": "a81b7ff317c100f0186573ed81193651235296f20b42b29635622bf0f8cb66ba",
+    "A0094": "c6bff7e22ea13ee8f9c46c02a58f9e74b4235153897a2aed055acccd596c9171",
+    "A0097": "f620eb3e424d940ff3112f134afa6eb7ad3cf41f7ff54213fa40722b6f35217b",
+    "A0166": "11a7ee64d6414f3a84359a1b33692bd6b1419b458b638d6d261340ce29ed4e9a",
+    "A0170": "5e42526088bc5b66476a302201f0fcd369168028403e83d63ba13d454a5966bd",
+    "A0175": "565b5b64cebccb7d1c05416fb86b26d83fb72768b432c75cbceb1035c904698f",
+    "A0179": "a70a3ab59fd7042db5d8378d6e1c5380a0e2d0f91cb0cf5696c54c7c4a6d0e7e",
+    "A0182": "50965730e53a604fb5123ec03064d2d51e18df01c98cf137c8a86c95be98a4c9",
+    "A0193": "36a464f2e5fa71ee01aabd9792b7470b0b60b6d635c5ed7c078ddbf2ac556b01",
+    "A0203": "217a55cac3ea3af8089911bddf050fff7750ae3caa20f01f4c45bd91e39eabf8",
+    "A0205": "433539b7f23d42f5571411583719eb0eb02e2a71025cda3e90372e599fd95773",
+    "A0229": "702644f1d9eb53141084dc6a08ab709cf4225566db0b1b745b72ebac1d34a833",
+    "A0277": "b7f8d294b619f020484fa7fccc15f139fbd2d404cccd1b609c9d61df3f81df6e",
+    "A0289": "bebf7e8d9d8e11ca983a30a3726774f3281f543e856fa53a57b0498f0004ef80",
+    "A0354": "1f73354c558cb636b178915cc12c4c8071a6a50cf4bc597aa628a8a3a2dda934",
+    "A0375": "ca45ef77d246f7f92657115e680cffae8812f4db4634015b5a6268e0d79e79fb",
+    "A0388": "ecc27c79c98c35be397453a5f1ccc632d2d062554e9d0cb1e7077f759b7c9b02",
+    "A0399": "c16f05519ff80c04b173b4e8bbb9279cac078563832a67fe01fce01459f25d9e",
+    "A0457": "94bcd7371c4e1535c815a1b537d9beb84e54c262071ce8979f4efa68c85962f3",
+    "A0461": "64e667cfc221b068066aab2d5399dfd4bdcf14ae35db742fbedd7beeef145442",
+    "A0464": "d4bafb401ca9e324ea15f8e3d1ff83e788f52241bf9d3272d6b3eec4fe406b27",
+    "A0553": "80c9a00d1882ba3c286fabd0f597ad4b4e5a9de6fade89f7cc0a3aba50f56533",
+    "A0561": "d355a08f1164395e528784fb040a519c8acee05109f09bd6857eaf94a4620dc7",
+    "A0562": "3bde0b838f4ce56687e8f374100989b3342d67d7cf2d058141e572a280ad584e",
+    "A0578": "36369e699fd05151f46676f067c5283399b78d14fdfc299e6e4db2ea1c8d2ca2"
+  }
+}
