@@ -77,7 +77,7 @@ type Opts = {
   tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
-  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
+  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
   // of the range base; joinAll joins every list, eng included, into out-compliance-rules; engJoined files the engineering list as the joined out-engineering-rules
   eng?: boolean; engAs?: string; engTpl?: string; noEngBase?: boolean; joinAll?: boolean; engJoined?: boolean;
@@ -104,7 +104,7 @@ function scenario(o: Opts = {}) {
   if (o.eng) w(ENG_PATH, ENG_TEXT);
   w('src/a.ts', AFILE); w('src/long.ts', Array.from({ length: 40 }, (_, i) => `export const L${i} = ${i};`).join('\n') + '\n');
   w('backlog/milestones/m-0 - inc.md', '---\nid: m-0\ntitle: "Increment 1·A Foundations [F]"\n---\n');
-  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees })}${o.priorRound ? '\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\nReview round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y\n<!-- SECTION:FINAL_SUMMARY:END -->\n' : ''}`);
+  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees })}${o.priorRound || o.priorLine ? `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${o.priorLine ?? 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y'}\n<!-- SECTION:FINAL_SUMMARY:END -->\n` : ''}`);
   if (!o.noDecision) w('backlog/decisions/decision-1 - RR-0001-test-ruling.md', '---\nid: decision-1\ntitle: RR-0001 test ruling\n---\n');
   if (o.otherTask) w(OTHER, `${taskText({ id: 'TASK-8', status: o.otherStatus ?? 'RUNNING', type: o.otherType, assignees: o.otherAssignees })}${o.otherExtra ?? ''}`);
   for (const [p, x] of LENS_TEMPLATES) if (!(o.noEngBase && p.endsWith('lens-engineering.md'))) w(p, x);
@@ -1829,5 +1829,48 @@ describe('task-478 (RR-0565): a pure status move of an already finished card', (
     const ar = pure({ finalTaskPath: arch, taskFileText: done(HEADTXT, 'DONE') });
     expect(ar.status, ar.stderr).toBe(0);
     refused(pure({ finalTaskPath: arch, taskFileText: done(HEADTXT, 'DONE').replace('\nprose\n', '\nprose x\n') }), /task-7/, 56);
+  });
+});
+
+// task-493 D1 (F1, RR-0672): the round line committed before a test-only close stands in place of a new one; a real round 2 still needs its own line. D2 (F2): grounder cites are code, test, spec or hook lines.
+describe('task-493 D1: the round line before a test-only close (check-lane-close.mjs outcomeErrors, summary.skipped)', () => {
+  const OFF = (t: Record<string, unknown>) => { t.output_off = ['first', 'inc-F', 'ev', 'msf']; };
+  const noLists = (l: Lane): Lane => Object.fromEntries(Object.entries(l).map(([n, t]) => [n, /^(in-)?out-compliance-/.test(n) ? null : t]));
+  const R1o: Opts = { files: 'src/', tableEdit: OFF, mutate: noLists, crFinding: true };
+  const pass = (sha: string) => `RESULT: PASS\nsha: ${sha}\n`;
+  const TEST = { 'src/tests/x.test.ts': 'export const t = 1;\n' };
+  const SAME = `Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder ${LD}/GROUNDER.md; triage ${LD}/TRIAGE.md`;
+  it('R1: a round-1 line committed before a test-only close (STATION.pass, no round 2) closes with that line; the parent asked for a false Review round 2', () => {
+    const r = scenario({ ...R1o, fix: TEST, station: ({ fix }) => pass(fix), priorLine: SAME });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('R2: a prior line with other counts still requires round 2; the :907 priorRound case is unchanged', () => {
+    refused(scenario({ ...R1o, fix: TEST, station: ({ fix }) => pass(fix), priorLine: SAME.replace('1 fixed', '2 fixed') }), /Review round 2: 1 fixed/);
+    closeRefused({ priorRound: true, summary: (b) => b.map((x) => x.replace('Review round 2', 'Review round 1')) }, /Review round 2: 1 fixed/);
+  });
+  it('R2: plan mode with an equal prior line still requires round 2 (no skipped fact at the plan)', async () => {
+    const m = await load470();
+    const line = 'Review round 1: 1 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder g; triage t';
+    const wrap = (x: string) => `<!-- SECTION:FINAL_SUMMARY:BEGIN -->${x}<!-- SECTION:FINAL_SUMMARY:END -->`;
+    const e = m.outcomeErrors({ verdicts: V('CONFIRMED'), triageText: 'id#1 folded:"the folded plan text holds this sentence whole"', lensKinds: K('BUG', 'HIGH'), facts: goodFacts, mode: 'plan', summary: { text: wrap(line), headText: wrap(line), grounderPath: 'g', triagePath: 't', skipped: true } }).errors.join('\n');
+    expect(e).toMatch(/Review round 2: 1 folded/);
+  });
+  it('R3 guard: a round 2 re-made with every output bound at HEAD, prior line equal in counts and paths, no round-2 line, is refused', () => {
+    refused(scenario({ ...R1o, priorLine: SAME }), /Review round 2:/);
+  });
+});
+
+describe('task-493 D2: grounder cites (check-lane-close.mjs grounderErrors)', () => {
+  const v = (s: string) => scenario({ g: { verdict: () => s } });
+  it('G1: a cite of a backlog card path (it has spaces) is refused naming the card form', () => {
+    refused(v('CONFIRMED backlog/tasks/task-7 - Lane work.md:3 "the quote taken from the card text"'), /a path with a space \(a backlog card\)/);
+  });
+  it('G2, G4: a cite under backlog/ is refused as a backlog card or board record', () => {
+    refused(v('CONFIRMED backlog/config.yml:1 "the quote taken from the config file"'), /backlog card or board record/);
+    refused(v('CONFIRMED backlog/decisions/x.md:1 "the quote taken from the decision file"'), /board record/);
+  });
+  it('G3: a loose match never fills verdicts: parseVerdicts returns no entry for a spaced-path line', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { parseVerdicts: (g: string) => Map<string, unknown> };
+    expect(m.parseVerdicts('x#1 CONFIRMED backlog/tasks/task-7 - Lane work.md:3 "the quote taken from the card text"\n').size).toBe(0);
   });
 });

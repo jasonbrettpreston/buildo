@@ -34,6 +34,12 @@
 //    (<file stem>#<1-based ordinal among BUG/DEFER lines>): `<id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]`; the quote is 20+ characters, is ON that line of a repo
 //    file (index, else HEAD), differs from every other finding's quote in the file, and the line does not occur more than 3 times in that file; REJECTED and CONFLICT need a reason of
 //    30+ characters; a lane report may not be cited.
+//    task-493 D2 (F2, RR-0712 item 1): the cite rules, the same numbers as the grounder brief (backlog-lane.mjs): (1) the id is the full id of the findings list; (2) the path is repo-relative, no ..,
+//    not absolute, in the index or at HEAD, has no space, and is not under docs/reports/lanes/ or backlog/ (a backlog card has spaces in its path and its text moves at the fold; rulings are checked
+//    by id through decisionExists, not by cite); (3) one line number that exists; (4) the quote is copied from that one line, whitespace runs squashed; (5) the quote is 20 or more characters;
+//    (6) no double quote, backtick or asterisk in it; (7) every quote is unique; (8) the cited line occurs at most 3 times in its file; (9) REJECTED and CONFLICT carry a 30+ character reason;
+//    (10) Grounder and Lane headers and a Ruled line for every output. Rules (11) to (13) of the brief (RR-0715: pending items, rulings cited only for their verbatim text, folds name what they
+//    replace) are brief text only and are not checked by grounderErrors. A loose match never fills verdicts: the strict VERDICT alone decides; the loose parse only chooses the refusal message.
 //  * self-edit: a commit that changes a protected path (table protected_paths: this check, the table, the helper, the review tool, the hooks) may not also move a task to finished.
 // Presence, form and the quote check; never judgement: THIS CHECK CANNOT PROVE THAT THE GROUNDER DID THE WORK WELL, that a quote bears on its finding, or that the grounder is truly a
 // different agent. Known limits: deleting the highest -pN output is not detected; ids are positional (a re-run lens needs fresh verdicts). `closeErrors` is exported for a push-range arm.
@@ -65,6 +71,9 @@ const squash = (s) => String(s).replace(/\s+/g, ' ').trim();
 const nameKey = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^lane/, '').replace(/^bl/, '');
 const clash = (a, b) => { const x = nameKey(a); const y = nameKey(b); if (!x || !y) return false; if (x === y) return true; const [s, l] = x.length <= y.length ? [x, y] : [y, x]; return s.length >= 3 && l.includes(s); };
 const VERDICT = /^\s*[-*]?\s*(\S+)\s+(CONFIRMED|REJECTED|CONFLICT)\s+(\S+?):(\d+)\s+"([^"]*)"\s*(.*)$/;
+// task-493 D2: the loose reading of a verdict line whose path may hold spaces; it only chooses the refusal message, it never fills verdicts
+const LOOSE_VERDICT = /^\s*[-*]?\s*(\S+)\s+(CONFIRMED|REJECTED|CONFLICT)\s+(.+?):(\d+)\s+"/;
+const BOARD_RECORD = (f) => `${f} is a backlog card or board record: cite the code, test, spec or hook line the finding is about, by a repo path without spaces; a card's text moves at the fold`;
 const REVIEW = /^REVIEW template=(\S+) model=(\S+) at=(\S+) file_sha256=([0-9a-f]{64}) prompt_sha256=([0-9a-f]{64})\s*$/m;
 
 /** The REVIEW header problems of one required lens output ([] when fine); `inputText` (or null) is the committed input it must have been run on. */
@@ -200,7 +209,7 @@ const FAIL = Symbol('fact failed');
  *   facts:{resolveSha:(s:string)=>string|null, isAncestor:(f:string)=>boolean, inRange:(f:string)=>boolean, touches:(f:string,p:string)=>boolean, reverts:(f:string)=>boolean,
  *          taskOf:(n:string)=>({exists:boolean,status:string,text:string}|null), decisionExists:(ref:string)=>boolean, taskText?:()=>string},
  *   mode?:'close'|'plan', seats?:{name:string,path:string,sha:string,text:string|null}[], seatRoot?:string|null,
- *   summary?:{text:string, headText:string, grounderPath:string, triagePath:string}|null}} a
+ *   summary?:{text:string, headText:string, grounderPath:string, triagePath:string, skipped?:boolean}|null}} a
  * @returns {{errors:string[], ids:number}} refusal lines (one per failing id) and the number of CONFIRMED or CONFLICT ids checked
  */
 export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = 'close', seats = [], seatRoot = null, summary = null, selfTask = null, planFold = PLAN_FOLD }) {
@@ -316,7 +325,11 @@ export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = '
     const fixWord = mode === 'plan' ? 'folded' : 'fixed';
     const head = /<!-- SECTION:FINAL_SUMMARY:BEGIN -->([\s\S]*?)<!-- SECTION:FINAL_SUMMARY:END -->/.exec(summary.headText ?? '')?.[1] ?? '';
     const n = 1 + (head.match(/^\s*Review round \d+:/gm) ?? []).length;
-    const round = `Review round ${n}: ${count(fixWord)} ${fixWord}, ${count('task')} task, ${count('ruling')} ruling, ${count('wontfix')} wontfix, ${count('pile')} pile; grounder ${summary.grounderPath}; triage ${summary.triagePath}`;
+    const rest = `${count(fixWord)} ${fixWord}, ${count('task')} task, ${count('ruling')} ruling, ${count('wontfix')} wontfix, ${count('pile')} pile; grounder ${summary.grounderPath}; triage ${summary.triagePath}`;
+    // task-493 D1 (F1, RR-0672): when the same close stood a lens output by the test-only skip (summary.skipped: roundSkip skip true with STATION.pass committed) and HEAD's Final Summary already
+    // holds the whole line of round n-1 with these counts and these in-folder paths, that line stands; a real round 2 (every output bound at HEAD) still needs its own line (it names the moved-out files)
+    const prior = `Review round ${n - 1}: ${rest}`;
+    const round = mode === 'close' && summary.skipped === true && n > 1 && head.split('\n').some((l) => l.trim() === prior) ? prior : `Review round ${n}: ${rest}`;
     const lines = rows.filter((r) => r.sev === 'CRITICAL' || r.sev === 'HIGH' || r.sev === 'MED').map((r) => `${r.id} ${r.sev} ${r.word} ${r.ref}`.trimEnd()); // task-470: a pile or wontfix has no ref, so no trailing space (plan-prep post compares trimmed lines)
     // the block is looked for in the Final Summary section only: a block placed in Notes does not make the outcomes visible on the page
     const have = /<!-- SECTION:FINAL_SUMMARY:BEGIN -->([\s\S]*?)<!-- SECTION:FINAL_SUMMARY:END -->/.exec(String(summary.text ?? ''))?.[1] ?? '';
@@ -402,13 +415,18 @@ function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneNam
   for (const f of findings) {
     const v = verdicts.get(f.id);
     const form = 'form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]';
-    if (!v) { errors.push(`${label}: finding ${f.id} has no complete verdict line (${form}): ${f.line.slice(0, 90)}`); continue; }
+    if (!v) {
+      const lv = g.split('\n').map((raw) => LOOSE_VERDICT.exec(raw.replace(/[`*]/g, ''))).find((m) => m && m[1] === f.id);
+      if (lv && /\s/.test(lv[3])) { errors.push(`${label}: finding ${f.id} cites "${lv[3]}", a path with a space (a backlog card): cite the code, test, spec or hook line the finding is about, by a repo path without spaces; a card's text moves at the fold`); continue; }
+      errors.push(`${label}: finding ${f.id} has no complete verdict line (${form}): ${f.line.slice(0, 90)}`); continue;
+    }
     const q = squash(v.quote);
     if (q.length < 20) { errors.push(`${label}: finding ${f.id}: the quote must be 20+ characters taken from ${v.file}:${v.line} (a double quote inside the quote ends it; quote a part without one)`); continue; }
     if (seenQuote.has(q)) errors.push(`${label}: finding ${f.id} has the same quote as ${seenQuote.get(q)}; each finding needs its own quote from the line it concerns`);
     else seenQuote.set(q, f.id);
     if (v.word !== 'CONFIRMED' && v.reason.length < 30) errors.push(`${label}: finding ${f.id} is ${v.word} with a reason under 30 characters (Spec 08 5.3: rejections carry reasons; a conflict says what the operator must rule)`);
     if (path.isAbsolute(v.file) || v.file.split('/').includes('..')) { errors.push(`${label}: finding ${f.id}: ${v.file} must be a repo-relative path`); continue; }
+    if (v.file.startsWith('backlog/')) { errors.push(`${label}: finding ${f.id}: ${BOARD_RECORD(v.file)}`); continue; }
     if (v.file.startsWith('docs/reports/lanes/')) { errors.push(`${label}: finding ${f.id}: ${v.file} is a lane report; cite the code or the spec the grounder opened, not a lens output`); continue; }
     const text = readRepo(v.file);
     if (text === null) { errors.push(`${label}: finding ${f.id}: ${v.file} is not in the repo (index or HEAD)`); continue; }
@@ -601,6 +619,7 @@ export function closeErrors(i) {
     if (ls.length) errors.push(...complianceSetErrors({ id, seat, lists: ls, phases, files, table: i.table, dirNote, proof: (l, phs, tbl) => listProof({ id, l, seat, phases: phs, files, textOf, table: tbl, root: i.root, readBase, ctxValues: lc.values, expected, diffOf: i.diffOf, optionalPaths: i.optionalPaths, dirNote, layout }) }));
   }
   // (a') the rest of the lens set a build or fix task calls for, and a plan-stage output
+  let skipped = false; // task-493 D1: at least one lens output stood by the test-only skip (passed to outcomeErrors as summary.skipped)
   if (build) {
     const set = lensSet({ type, files: filesText(i.taskText) });
     // task-470: the checks of one output lens for a range that ends at HEAD or, in the round search, at an earlier commit (ctx: {expected, optional, diffOf}); the refusal lines
@@ -644,7 +663,7 @@ export function closeErrors(i) {
       if (atHead.length === 0 || !i.rounds) { errors.push(...atHead); continue; }
       // task-470 piece 3: the newest earlier commit R the round-1 output binds at; a test-only fix with a valid STATION.pass stands without round 2, anything else is refused as today, naming R
       const rs = roundSkip({ lensErrorsAt: (c) => { const at = i.rounds.at(c); return at && at.expected.length ? lensOut(lens, at) : null; }, commits: i.rounds.commits, between: i.rounds.between, station: textOf('STATION.pass'), inRange: i.rounds.inRange, round2: i.round2 ?? ROUND2 });
-      if (rs.skip) continue;
+      if (rs.skip) { skipped = true; continue; }
       errors.push(...atHead);
       if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-414)${rs.why ? ` (${rs.why})` : ''}`}`);
     }
@@ -673,7 +692,7 @@ export function closeErrors(i) {
   // task-399: every CONFIRMED or CONFLICT id carries one outcome (TRIAGE.md, last line wins), and the outcomes are shown on the task
   if (build) {
     const dirPath = mine[0][0];
-    errors.push(...outcomeErrors({ verdicts, triageText: textOf('TRIAGE.md') ?? '', lensKinds: new Map(findings.map((f) => [f.id, lensKindOf(f.line)])), facts: i.facts, mode: 'close', seats: closeSeats, seatRoot: `${dirPath}/`, selfTask: id, summary: { text: i.taskText, headText: i.headTaskText ?? '', grounderPath: `${dirPath}/GROUNDER.md`, triagePath: `${dirPath}/TRIAGE.md` } }).errors);
+    errors.push(...outcomeErrors({ verdicts, triageText: textOf('TRIAGE.md') ?? '', lensKinds: new Map(findings.map((f) => [f.id, lensKindOf(f.line)])), facts: i.facts, mode: 'close', seats: closeSeats, seatRoot: `${dirPath}/`, selfTask: id, summary: { text: i.taskText, headText: i.headTaskText ?? '', grounderPath: `${dirPath}/GROUNDER.md`, triagePath: `${dirPath}/TRIAGE.md`, skipped } }).errors);
   }
   return errors;
 }

@@ -1069,3 +1069,23 @@ describe('task-460: the brief names the code review and the validating grounder'
     }
   });
 });
+
+// task-493 D2 (F2, RR-0712 item 1, RR-0715): the grounder brief states every cite rule of grounderErrors, numbered, and the three RR-0715 rules as brief text.
+describe('task-493 BR1: the grounder brief states the cite rules 1 to 13', () => {
+  const extraOf = (o: Parameters<typeof fixture>[0]) => {
+    const f = fixture(o);
+    const r = lane(f, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    return ((JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null') as { extra?: string[] } | null)?.extra ?? []).join('\n');
+  };
+  const PHRASES = ['the full id of the findings list', 'has no space', 'one line number that exists', 'copied from that one line', '20 or more characters', 'no double quote, no backtick and no asterisk',
+    'unique across all verdict lines', 'at most 3 times in its file', 'a reason of 30 or more characters', 'a Ruled line for every output', 'pending that item', 'never as a ruling', 'names every earlier sentence it replaces',
+    'a lane report or a backlog card may not be cited'];
+  it('every rule is numbered (1) to (13) and pinned by its key phrase in the build and fix briefs', () => {
+    for (const type of ['build', 'fix']) {
+      const x = extraOf({ type, files: 'scripts/analysis/x.mjs' });
+      for (let n = 1; n <= 13; n += 1) expect(x, `${type} (${n})`).toContain(`(${n}) `);
+      for (const p of PHRASES) expect(x, `${type} ${p}`).toContain(p);
+    }
+  });
+});
