@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:83753173882db414786ca4c8aaaca7e7686b8d76ae68f14f9e86dea8f2c8d4d9 part 1 of 1 chunk 2 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0673f3cdc8d3d86657f30433f5da240fa8fde18b43de036dbd70d935fa3eca01 part 1 of 1 chunk 2 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-backlog-task.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts","src/tests/backlog/deepseek-review-bound.logic.test.ts","src/tests/backlog/rule-lists-table.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
-index 461f1cb9cc3e893ac849e59d7c91387637d54af6..5244f309992a37f7cb6ccb041adcbfb7bd053d9e 100644
+index 461f1cb9cc3e893ac849e59d7c91387637d54af6..04741a287547f731def125fb4809be96610f098c 100644
 --- a/src/tests/backlog/backlog-lane.logic.test.ts
 +++ b/src/tests/backlog/backlog-lane.logic.test.ts
 @@ -30,6 +30,7 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
@@ -175,7 +175,7 @@ index 461f1cb9cc3e893ac849e59d7c91387637d54af6..5244f309992a37f7cb6ccb041adcbfb7
      expect(x).toContain('out-compliance-');
      expect(x).toContain('lens-compliance.md');
      expect(x).not.toContain('each changed descriptor');
-@@ -1069,3 +1041,212 @@ describe('task-460: the brief names the code review and the validating grounder'
+@@ -1069,3 +1041,221 @@ describe('task-460: the brief names the code review and the validating grounder'
      }
    });
  });
@@ -319,6 +319,15 @@ index 461f1cb9cc3e893ac849e59d7c91387637d54af6..5244f309992a37f7cb6ccb041adcbfb7
 +    const d = prepFixture(); const dr = rec(d, []);
 +    expect(dr.r.status, dr.r.stdout + dr.r.stderr).toBe(0);
 +    expect(fs.readFileSync(path.join(dirOf(d), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 120000 (default)');
++  });
++  it('MC5 (round 1 fix, out-code-review-p1#1): --max-chars 50000 with no ruling lowers the bound: every call sees 50000, the result line says bound 50000 and FINDINGS-PLAN.md line 1 says lowered', () => {
++    const f = prepFixture();
++    const { r, calls } = rec(f, ['--max-chars', '50000']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(calls.length).toBeGreaterThan(0);
++    for (const c of calls) expect(c).toBe('50000 unset');
++    expect(r.stdout).toMatch(/bound 50000/);
++    expect(fs.readFileSync(path.join(dirOf(f), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 50000 (lowered)');
 +  });
 +  it('MC2: --max-chars 0, abc or 250000, and a malformed ruling id, exit 2', () => {
 +    for (const x of [['--max-chars', '0', '--ruling', 'RR-0712'], ['--max-chars', 'abc', '--ruling', 'RR-0712'], ['--max-chars', '250000', '--ruling', 'RR-0712'], ['--max-chars', '130000', '--ruling', 'RR-12']]) expect(rec(prepFixture(), x).r.status, x.join(' ')).toBe(2);
@@ -533,13 +542,14 @@ index de52f35c59f24a20d4c6f93af1ebbc943dca60ff..a2a5906ba5404ff908e132e406bcfcdf
 +});
 diff --git a/src/tests/backlog/deepseek-review-bound.logic.test.ts b/src/tests/backlog/deepseek-review-bound.logic.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0706969ab393d86b9bcb10bbfb6d2ed73586f5af
+index 0000000000000000000000000000000000000000..13819daa2ed0f831161d2d1ffbc0d1446d1e60bc
 --- /dev/null
 +++ b/src/tests/backlog/deepseek-review-bound.logic.test.ts
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,47 @@
 +// SPEC LINK: task-493 D5 (F6; RR-0710, RR-0712 item 6, RR-0716 the 200,000 ceiling): scripts/deepseek-review.js refuses an unruled raise of its size bound before any network call.
 +// Spawns the tool with a dummy key and a review file that does not exist, so no call is made: a refused bound exits 2, an accepted one reaches the file error (exit 1).
 +import { describe, expect, it } from 'vitest';
++import * as fs from 'node:fs';
 +import * as path from 'node:path';
 +import { ROOT, run, tmp } from './helpers';
 +
@@ -568,6 +578,14 @@ index 0000000000000000000000000000000000000000..0706969ab393d86b9bcb10bbfb6d2ed7
 +  it('DR4: a malformed ruling id exits 2; a non-integer bound exits 2', () => {
 +    expect(go(['--max-chars', '130000', '--ruling', 'RR-12']).status).toBe(2);
 +    expect(go(['--max-chars', '13e4', '--ruling', 'RR-0712']).status).toBe(2);
++  });
++  it('DR5 (round 1 fix, out-code-review-p1#1): an ambient 50000 with no ruling prints the lowered bound and refuses a larger prompt before any call', () => {
++    const big = path.join(tmp('dsbig'), 'big.md');
++    fs.writeFileSync(big, 'x'.repeat(60000));
++    const r = run('node', [TOOL, 'review', big], { cwd: tmp('dsbcwd'), env: { DEEPSEEK_API_KEY: 'dummy', DEEPSEEK_REVIEW_MAX_CHARS: '50000', DEEPSEEK_REVIEW_RULING: '' } });
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/^Size bound: 50000 \(lowered\)$/m);
++    expect(r.stderr).toMatch(/over the 50000 bound/);
 +  });
 +  it('control: no flag and no ambient value keep the default 120000 silently and reach the file error', () => {
 +    const r = go([]);

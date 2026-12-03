@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:6e64196a8977238b3a75e7b08af4000242c71a5b7ab77abe7677c313ab3250ae part 1 of 1 chunk 1 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7ac5d04fb7386926c7389eea23833ab35fad35ecb151f2f04f349d02ed9a6a16 part 1 of 1 chunk 1 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-brief.mjs","scripts/analysis/backlog-lane.mjs","scripts/analysis/rule-lists.json","scripts/analysis/rule-lists.mjs","scripts/deepseek-review.js","scripts/hooks/check-backlog-task.mjs","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-brief.logic.test.ts"]
 
 
@@ -186,7 +186,7 @@ index 0638cc19fb699abce79dfcdc084efc135cbb444e..434a7efec5d80beee35817cdf2f5f9c8
    ],
    "contract_version": 1,
 diff --git a/scripts/analysis/rule-lists.mjs b/scripts/analysis/rule-lists.mjs
-index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c84578a818 100644
+index c63882bb8008b8e17320343ae950b20dedbde8c6..a08c532e88670d126d848d49002049ffd531a033 100644
 --- a/scripts/analysis/rule-lists.mjs
 +++ b/scripts/analysis/rule-lists.mjs
 @@ -29,7 +29,7 @@ export const DEFAULT_TABLE = path.join(HERE, 'rule-lists.json');
@@ -281,12 +281,12 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
 +  if (max > BOUND_CEILING) return err(`the size bound ${max} is over the ${BOUND_CEILING} ceiling (RR-0716)`);
 +  if (max > BOUND && ruling === undefined) return err(`a size bound above ${BOUND} (here ${max}) needs --max-chars N --ruling RR-NNNN, so the raise is on record (RR-0710); DEEPSEEK_REVIEW_MAX_CHARS set without DEEPSEEK_REVIEW_RULING is refused`);
 +  const raised = max > BOUND;
-+  return { max, ruling: ruling ?? null, raised, line: raised ? `Size bound: ${max} (${ruling})` : `Size bound: ${max} (default)`, error: null };
++  return { max, ruling: ruling ?? null, raised, line: raised ? `Size bound: ${max} (${ruling})` : max < BOUND ? `Size bound: ${max} (lowered)` : `Size bound: ${max} (default)`, error: null };
 +}
  export function trackedFiles(root) {
    const r = spawnSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, env: gitFreeEnv() });
    if (r.status !== 0) throw new Error(`git ls-files failed in ${root}: ${String(r.stderr).trim().split('\n')[0]}`);
-@@ -604,12 +685,16 @@ export async function planPrep(a) {
+@@ -604,12 +685,17 @@ export async function planPrep(a) {
    const phase = a._?.[0];
    const taskId = str('task', '').toLowerCase();
    const lane = str('lane', '');
@@ -300,11 +300,12 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
    const ev = `docs/reports/reviews/${taskId}`;
    const evAbs = path.join(board, ev);
    const env = gitFreeEnv();
-+  if (bound.raised) Object.assign(env, { DEEPSEEK_REVIEW_MAX_CHARS: String(bound.max), DEEPSEEK_REVIEW_RULING: bound.ruling });
++  // round 1 fix (out-code-review-p1#1): any bound other than the default reaches the spawns (a lowered one too); the ruling id only when there is one (a null would become the string "null")
++  if (bound.max !== BOUND) { env.DEEPSEEK_REVIEW_MAX_CHARS = String(bound.max); if (bound.ruling) env.DEEPSEEK_REVIEW_RULING = bound.ruling; }
    const git = (...g) => spawnSync('git', ['-c', 'core.quotepath=false', ...g], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env });
    const bin = path.resolve(home(str('backlog-bin', process.env.BACKLOG_BIN || [path.join(board, 'node_modules/.bin/backlog'), path.join(REPO, 'node_modules/.bin/backlog')].find((c) => fs.existsSync(c)) || path.join(REPO, 'node_modules/.bin/backlog'))));
    const say = (cwd, argv, e) => console.log(`$ ${cmdLine(cwd, argv, e)}`);
-@@ -622,12 +707,12 @@ export async function planPrep(a) {
+@@ -622,12 +708,12 @@ export async function planPrep(a) {
      const type = String(t.fm.type ?? '').toLowerCase();
      const planField = /<!-- SECTION:PLAN:BEGIN -->\n?([\s\S]*?)\n?<!-- SECTION:PLAN:END -->/.exec(t.body)?.[1] ?? '';
      // the files of the board outside backlog/ and the evidence folder that are dirty or staged (the node_modules links of a worktree are untracked and ignored: backlog-lane.mjs:84)
@@ -320,7 +321,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
      // test-only seam: the launch dry run takes the fixture's own paths (--main, --panel-tools, ...) and NOTHING else. Only these flags, each with a plain value, are accepted: identity (--task, --lane, --board), --dry-run and every flag that launches or takes are refused, and the gate argv puts the identity and --dry-run last
      const LAUNCH_ARG_FLAGS = ['--main', '--panel-tools', '--backlog-bin', '--worktree', '--lane-dir', '--date'];
      const launchArgs = () => {
-@@ -639,6 +724,17 @@ export async function planPrep(a) {
+@@ -639,6 +725,17 @@ export async function planPrep(a) {
        return out;
      };
  
@@ -338,7 +339,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
      if (phase === 'review') return await reviewPhase();
      if (phase === 'post') return await postPhase();
      return commitPhase();
-@@ -647,7 +743,7 @@ export async function planPrep(a) {
+@@ -647,7 +744,7 @@ export async function planPrep(a) {
      async function reviewPhase() {
        const status = String(t.fm.status).toUpperCase();
        if (status !== 'LATER' && status !== 'WAITS') refuse(`task ${taskId} is not LATER or WAITS (status ${status}); only a waiting task is prepared`);
@@ -347,7 +348,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
        const table = readTable(DEFAULT_TABLE);
        const letter = milestoneLetter(board, t.fm.milestone);
        let r;
-@@ -656,9 +752,17 @@ export async function planPrep(a) {
+@@ -656,9 +753,17 @@ export async function planPrep(a) {
        const miss = verifyResolved(table, r, letter, type);
        if (miss.length) refuse(`${taskId}: the resolved rule lists are incomplete: ${miss.join('; ')}`);
        if (!planField.trim()) refuse(`${taskId}: the Implementation Plan field is empty (backlog task edit ${taskId} --plan ...): there is nothing to review`);
@@ -366,7 +367,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
  
        const rt = createRequire(import.meta.url)(path.join(REPO, 'scripts/lib/review-template.js'));
        const ctxRel = `${ev}/context-r${rt.contextRound(evAbs)}.md`;
-@@ -682,7 +786,7 @@ export async function planPrep(a) {
+@@ -682,7 +787,7 @@ export async function planPrep(a) {
        say(board, briefArgv);
        const b = sh(briefArgv);
        if (b.status !== 0 || !fs.existsSync(path.join(board, ctxRel))) throw new Stop(1, `the brief did not write ${ctxRel}: ${first(b.stderr || b.stdout, 2)}`);
@@ -375,7 +376,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
        const jobs = [];
        for (const l of lists) for (const f of fs.readdirSync(evAbs).filter((n) => new RegExp(`^in-plan-${seatOf(l)}-${reEsc(l.id)}(-p\\d+)?\\.txt$`).test(n)).sort()) jobs.push({ out: f.replace(/^in-/, ''), tpl: `lens-${seatOf(l)}.md`, file: `${ev}/${f}` });
        const nCompliance = jobs.filter((j) => j.tpl === 'lens-compliance.md').length;
-@@ -691,16 +795,41 @@ export async function planPrep(a) {
+@@ -691,16 +796,41 @@ export async function planPrep(a) {
        const started = jobs.map((j) => { const argv = reviewArgv(j.file, j.tpl); say(board, argv, denv); return runAsync(argv, denv).then((x) => ({ j, x })); });
        const done = await Promise.all(started);
        const failed = done.filter(({ x }) => x.status !== 0);
@@ -388,7 +389,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
        const report = findingsReport(evAbs);
 -      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${report.join('\n')}\n`);
 -      console.log(`plan-prep review: ${done.length} outputs (${nCompliance} compliance, ${nEngineering} engineering, ${lenses.length} plan lens), ${report.filter((l) => l.includes('\t')).length} findings, ${ev}/FINDINGS-PLAN.md`);
-+      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${bound.raised ? bound.line : `Size bound: ${bound.max} (default)`}\n${report.join('\n')}\n`); // task-493 D5: the bound of the run, line 1
++      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${bound.line}\n${report.join('\n')}\n`); // task-493 D5: the bound of the run, line 1
 +      console.log(`plan-prep review: ${done.length} outputs (${nCompliance} compliance, ${nEngineering} engineering, ${lenses.length} plan lens), ${report.filter((l) => l.includes('\t')).length} findings, bound ${bound.max}, ${ev}/FINDINGS-PLAN.md`);
        return 0;
      }
@@ -420,7 +421,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
      function runAsync(argv, extra) {
        return new Promise((resolve) => {
          const c = spawn(argv[0], argv.slice(1), { cwd: board, env: { ...env, ...extra }, timeout: CALL_MS });
-@@ -730,15 +859,9 @@ export async function planPrep(a) {
+@@ -730,15 +860,9 @@ export async function planPrep(a) {
        for (const [id, v] of verdicts) if ((v.word === 'CONFIRMED' || v.word === 'CONFLICT') && !new RegExp(`^\\s*(?:[-*]\\s+)?${reEsc(id)}\\s+\\S`, 'm').test(triage.replace(/[`*]/g, ''))) problems.push(`${id} is ${v.word} in GROUNDER-PLAN.md and has no line in TRIAGE-PLAN.md`);
        if (problems.length) refuse(problems.join('; '));
        const files = fs.readdirSync(evAbs).filter(isLensOutput).sort().map((name) => ({ name, text: fs.readFileSync(path.join(evAbs, name), 'utf8') }));
@@ -438,7 +439,7 @@ index c63882bb8008b8e17320343ae950b20dedbde8c6..cd5c6c715aa98ff29726720a916176c8
        });
        const lacks = oc.errors.filter((e) => /^the task's Final Summary lacks/.test(e));
 diff --git a/scripts/deepseek-review.js b/scripts/deepseek-review.js
-index fe6778ed6b8bbc13ae92f388e01419146adb6cb5..215def77b53fe58eb4af819bec52184c2e52b1ef 100644
+index fe6778ed6b8bbc13ae92f388e01419146adb6cb5..228f2490ce38f691cbbb91a1fd509af76511acd6 100644
 --- a/scripts/deepseek-review.js
 +++ b/scripts/deepseek-review.js
 @@ -32,7 +32,9 @@ const { splitTemplate, substitutePlaceholders, loadReviewNotesBlock, extractSect
@@ -480,7 +481,7 @@ index fe6778ed6b8bbc13ae92f388e01419146adb6cb5..215def77b53fe58eb4af819bec52184c
 +  const sb = sizeBound({ flagMax: at('--max-chars'), flagRuling: at('--ruling'), env: process.env });
 +  if (sb.error) { console.error(`❌ ${sb.error}`); process.exit(2); }
 +  MAX_PROMPT_CHARS = sb.max;
-+  if (sb.raised) console.error(sb.line);
++  if (sb.max !== 120000) console.error(sb.line); // a raised or a lowered bound is printed (round 1 fix, out-code-review-p1#1)
 +
    try {
      if (command === 'test') {
