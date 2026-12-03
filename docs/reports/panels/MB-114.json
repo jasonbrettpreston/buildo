@@ -1,0 +1,29 @@
+{
+  "task": "MB-114",
+  "item": "The garden-suite split pass made faster with the same outputs (task-82, plan 5.11): rows.js computes the switch state, the static env pieces (target units, geometry and fact declarations, setting values with the settings overlay, setting declarations, row ids, a catalogue id map) once per runner and the neighbour facts once per (runner, run); split.js reads the row-kind candidates of one arm in one runRowsIn call through a module-private helper. Same candidate set, scoring and order; no search helper, no new export, no stored row, no formula, seed, switch or setting change.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-03",
+  "head": "prereg 1 (round 228, af356a0e6); the build commit lands directly on it",
+  "cards": [
+    "Operator, verbatim (RR-0164, MD:738): \"ONE-4 a\" (keep, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots).",
+    "Operator, verbatim (RR-0686, MD:3539): \"Task82 - yes (the report needs to be ready for after teh animation runs)\"."
+  ],
+  "plan": "The task-82 Implementation Plan (PLAN-82-v3, folds F1 to F14 of the plan review round on PLAN-82-v2), reviewed by the repo review tool on the task-82 context file (the plan lens set over the eight rule lists, plan-error-paths, and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-82/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 4 (W1 to W6 red on the parent, G1 to G5 guards).",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-03/mcengine82/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "the 100-lot timing on real lots (named list, fixed seed) and the stored-record read p95: orchestrator step O3, read-only on dev under the operator GO, before MB-38 (RR-0686)"
+  ],
+  "followups": [
+    "S2 (bracket trimming) and S3 (a memo shared across candidates) stay out (plan section 3)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-03/mcengine82/",
+  "notes": []
+}

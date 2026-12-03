@@ -85,8 +85,23 @@ function refineRoot(gap, x0, g0, x1, g1, steps) {
   return x;
 }
 
-/** Every candidate depth of one context, ascending, unique at 9 places, inside the range. */
-function candidateDepths(base, decl, ctx, lo, hi) {
+/**
+ * MB-114 (task-82, plan 5.11 S1): the values of the row-kind candidates of one arm, read in ONE runRowsIn call (one memo) instead of
+ * one call per context: the common candidates, then each path's, in declared order (so an unknown id throws the same message first),
+ * of the paths with at least one allocation only (a path with none reads no candidate). The same rows, read the same way; no search.
+ */
+function rowCandidateValues(inputs, decl, arm) {
+  const paths = toList(decl.paths).filter((p) => toList(p.allocations).length);
+  if (!paths.length) return {};
+  const ids = [];
+  for (const c of [...toList(decl.common_candidates), ...paths.flatMap((p) => toList(p.candidates))]) {
+    if (c.kind === decl.kinds.row && !ids.includes(c.row)) ids.push(c.row);
+  }
+  return ids.length ? rows.runRowsIn(ids, arm, inputs) : {};
+}
+
+/** Every candidate depth of one context, ascending, unique at 9 places, inside the range; `vals` holds the row candidates' values of the arm (rowCandidateValues). */
+function candidateDepths(base, decl, ctx, lo, hi, vals) {
   const found = new Map();
   const add = (d) => {
     if (typeof d !== 'number' || !Number.isFinite(d)) return;
@@ -98,7 +113,7 @@ function candidateDepths(base, decl, ctx, lo, hi) {
     if (c.kind === decl.kinds.range_end) add(c.end === decl.kinds.range_min_end ? lo : hi);
     else if (c.kind === decl.kinds.row) {
       // a row's depth is rounded at 9 places by the evaluator (env.round9): the kink itself may sit just on the refused side of a minimum, so its two neighbours at the declared nudge are candidates too
-      const v = num(rows.runRowsIn([c.row], ctx.arm, base)[c.row]);
+      const v = num(vals[c.row]);
       if (v !== null) for (const k of [0, -1, 1]) add(v + k * decl.row_nudge_m);
     }
   }
@@ -150,11 +165,12 @@ function chooseSplit(inputs, decl, seeds) {
   out.range = { lo, hi };
   for (const arm of armsOf(decl, seeds)) {
     out.suiteWidth = num(rows.runRowsIn([decl.suite_width_row], arm, inputs)[decl.suite_width_row]);
+    const vals = rowCandidateValues(inputs, decl, arm);
     for (const path of toList(decl.paths)) {
       let bestOfOption = null;
       for (const alloc of toList(path.allocations)) {
         const ctx = { arm, path, alloc };
-        for (const d of candidateDepths(inputs, decl, ctx, lo, hi)) {
+        for (const d of candidateDepths(inputs, decl, ctx, lo, hi, vals)) {
           out.evaluated += 1;
           const c = candidateOf(evaluate(inputs, decl, ctx, d, []), decl, ctx, widthMin);
           if (c && (!bestOfOption || better(c, bestOfOption, decl.tie_path))) bestOfOption = c;

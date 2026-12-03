@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine82'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-03T13:24:00Z'
+updated_date: '2026-12-03T13:58:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -503,4 +503,11 @@ Dated note 2026-11-18 (M-246, prior text kept; RR-0164 · task-82 · Backlog; op
 2026-12-03 taken on the board at lane launch (lane mcengine82, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine82, branch wf2/mcengine82), RR-0240
 
 2026-12-03 session 1 (lane mcengine82): step 1 of plan section 6, prereg-MB-114-1.json (round 228, zero moves, totals copied from prereg-MF-110-1.json) committed alone with this task file.
+
+2026-12-03 session 1: red attempt (plan section 4): the new test increment5-split-speed.logic.test.ts staged alone with this task file on the prereg commit af356a0e6; the pre-commit related run must refuse it with W1 to W6 red; output in docs/reports/lanes/2026-12-03/mcengine82/red.out.
+
+2026-12-03 session 1: red shown: the red attempt was refused by the pre-commit related run on af356a0e6 (HEAD unchanged), W1 to W6 red with the parent counts W1 36/36/36, W2 36, W3 82 of 1311, W4 38661 vs bound 6555, W5 7258, W6 36/36/155 (docs/reports/lanes/2026-12-03/mcengine82/red.out); G1, G2 equality, G3, G4, G5 green on the parent; the G2 batch test fails on the parent by nature (not red evidence, fold F2 (d)).
+Build: rows.js R1 (switch state once per runner), R2 (static env pieces and a catalogue id map once per runner, built at first use), R3 (neighbour facts once per runner and run); split.js S1 (row candidates read once per arm by the module-private rowCandidateValues; candidateDepths takes the values as a sixth argument; the export line is unchanged). After counts: W1 1/1/1, W2 3, W3 2, W4 2610 vs bound 6155, W5 298, W6 1/1/2.
+Output identity: dump-split.cjs (D1 to D6) on git archive of the launch base 7b0f48378 and on the build tree: body sha256 5cb7371da00e0bb7abe22a694cff2a4b8e4490d9c45e10744b872edf983f0a5f on both sides, script shas equal (dump-before.out, dump-after.out). Dump wall time 869 s before, 108 s after (informative).
+npm run step:registry for the step printed nothing (exit 0): the step is not among the registry rows (29 rows, none for this step), so no row to read.
 <!-- SECTION:NOTES:END -->
