@@ -3,11 +3,11 @@ id: TASK-491
 title: >-
   McReport card 3b: Options 1 and 2 on the page, every value read from its
   stored field (the report half of task-486)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport491'
 created_date: '2026-12-02T19:04:00Z'
-updated_date: '2026-12-03T16:20:00Z'
+updated_date: '2026-12-03T16:24:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mcreport491/REPORT.md
+  - docs/reports/lanes/2026-12-03/mcreport491/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mcreport491/TRIAGE.md
 priority: high
 type: build
 ordinal: 184210
@@ -57,15 +60,15 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-108-2.json, docs
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -559,4 +562,14 @@ regression#5 MED folded every pending part i
 2026-12-03 CUT (orchestrator decision under plan section 7, after the lane measured the review diff at 118,106 characters after commit 1, over the 80,000 bound for part 1; not an operator ruling; told to the operator): this card closes on commits 0 (45cea5263) and 1 (4e4f73517). Commit 2 is NOT built here and becomes a successor card. What commit 2 held: plan section 3 'Commit 2: the two face blocks' (page-text lotview.side.label, above.depth, above.width, above.front, above.sides, above.rear, side.walls; report-page.json kinds.option roles above.label, above.row.label, above.row.value, side.label, side.row.label, side.row.value; o2 From above rows Footprint footprint_fit_m2 area_sqft_m2_dot, Depth depth_fit_m, Width front_rear_wall_width_m, Front front_setback_used_m, Sides pending, Rear rear_yard_fit_m; o2 From the side rows Storeys storeys_fit, Height height_fit_m, Walls main_wall_height_fit_m; o1 the same labels all pending available; ReportPage.tsx two figure blocks; ReportBinding.tsx one helper; landing fills for the new roles; regenerations and props); section 4 tests T6 (block bindings and the AC #2 lock: face storeys = size-sheet storeys = stored storeys_fit, planted storeys_max fails), T7 (web ui), T8 (phone golden), T9 (conformance pin re-measure); folds F1 second half (T3b: RECORD_FIELDS 18 to 19, front_rear_wall_width_m joins), F2 last clause (the o2.above.* and o2.side.* fixture keys), F3 second half (illustrative.common fills by role#brief for the face blocks), F4 T6 expectations, F6 the o2.above.* and o2.side.* part of the G25f loop, F9 (briefs and value keys of the six roles), F13 (reportPage.behaviour.test.tsx row), F20 (375px class case, T7 g and T8). Acceptance lines that move with it: AC #1 for the From above and From the side values (this card covers the size sheet, About this lot lengths and See details rows); AC #2 moves whole to the successor (its lock T6b is the face Storeys against the size-sheet Storeys and the stored storeys_fit; on this card T2 locks only the size-sheet Storeys to the stored storeys_fit, and no drawing is drawn, RR-0662).
 
 2026-12-03 RR-0713 (operator, verbatim: "successor card as you recommend") made commit 2 (the From above and From the side faces, the cut recorded above) the successor card task-497. Stated deviation for the grounder: the landing sample's illustrative length fills take the new form for every option, Options 3 and 8 included (F3 named only the o1 and o2 fills and their clones o4 to o7, and the common fills); rested on RR-0705 item 1 (one standard length rule) and RR-0706 so the landing sample shows one length form; no test pins those strings (web-landing.logic.test.ts checks sizes, costs and the alert figure). Output review round 1: station PASS on 387819abd; review diff 118,106 characters in two lens-input parts (p1 101,299 and p2 18,847 characters, default size, no bound raised); the refused review command was approved by RR-0717 ("491 refused command approved"); out-code-review-p1.txt findings:5, out-code-review-p2.txt findings:5 (no CRITICAL or HIGH; one MED). Grounder owed.
+
+2026-12-03 closing session: the two code-side LOW items (p1#2 rounding on an exact binary tie, src/lib/report-projection/format.ts:62; p1#3 the area-factor guard also blanking lengths, src/lib/report-projection/format.ts:45) and the test-side items (p1#4, p1#5, p2#1 to p2#5) are carried to task-497, the successor card (RR-0713, "successor card as you recommend"), for its plan to take or leave; no code or test edit is made here. Acceptance #1 stays open (met for the size sheet, About this lot lengths and See details rows; the From above and From the side part moves to task-497); #2 moves whole to task-497 and stays open. Definition of Done #8 stays open (the landing-sample deviation is a builder choice the card did not name, accepted by the grounder) and #10 is the close-out reply.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-12-03/mcreport491/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mcreport491/TRIAGE.md
+
+Landed (wf2/mcreport491): 45cea5263 (commit 0, prereg-MF-108-2.json, round 231), 4e4f73517 (commit 1: len_ft_m_paren, len2 retired; Option 2 size sheet on the stored fitted rows; Option 1 fitted rows Not yet available; About this lot lengths on the new rule; labels; Spec 135 units row note; fixtures and goldens), 387819abd (the cut: commit 2 is task-497, RR-0713), a32a5e0ee (review round 1 records). Red then green through the real hooks (lane red.out, c1-green.out: 961 tests passed). Station PASS on 387819abd (~/Buildo-scratch/push-station/pass/387819abdb98c5cf764ef5de999a4bcf6f5e6926.pass). Grounder Linden-Rule-P6: 9 confirmed (LOW 5, NIT 4), 1 rejected, no CRITICAL, HIGH or MED; all nine piled to task-497. Before the dev re-run, the three new fitted rows show the ruled dash (fold F18).
+<!-- SECTION:FINAL_SUMMARY:END -->
