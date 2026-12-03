@@ -1,0 +1,34 @@
+{
+  "task": "MF-111",
+  "item": "McApp card (task-492, PLAN-492-v1 with the plan review round 1 folds F1 to F22): the phone loading animation for detached lots, the approved Processing demo played on the landed data (task-481 Phase B as its own card). Session 1: the prereg (P), the pure frame library buildFrame.ts (C1) and the one new stage component BuildAnimation.tsx with its registration (C2). The server's story member (S), the phone wiring (W) and the notes (N) follow; W waits for the operator's one look at the playing mock.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-03",
+  "head": "prereg 1 (round 232) in commit P; C1 the frame library; this record in commit C2, the first frontend commit",
+  "cards": [
+    "Operator, verbatim (RR-0532, MD:2747): \"W8 A (isnt it almost already built\".",
+    "Operator, verbatim (RR-0704, MD:3631): \"1 y 2. y 3. y 4,. y 5. y 6. y\".",
+    "Operator, verbatim (RR-0696, MD:3589): \"11. y\".",
+    "Operator, verbatim (RR-0708, MD:3649): \"yes to all.\" (the orchestrator's reading, not the operator's words: it also covers the SvgXml part for task-492).",
+    "Operator, verbatim (RR-0668, MD:3423): \"Q1. approved Q7. approved\".",
+    "Operator, verbatim (RR-0669, MD:3427): \"A - related point yes that's right\"."
+  ],
+  "plan": "The task-492 Implementation Plan (PLAN-492-v1; the round 1 folds F1 to F22 stand over the sentences they name; section 13 items 1 to 4 are not decided), reviewed by the repo review tool on docs/reports/reviews/task-492/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-492/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 4.",
+  "output": "OUTPUT review owed (the DeepSeek code-review lens on the whole change, then a separate grounder)",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "the phone wiring (W) waits for the operator's one look at the playing mock (RR-0696 item 11, RR-0704 item 3) and the frame-rate measure on a device (fold F11)",
+    "the C2|S size stop of fold F12 is measured after C2"
+  ],
+  "followups": [
+    "plan section 13 items 1 to 4 (the stage's screen-reader label, the by-law card header, the opened report's pending word, the split pre-approval) are the operator's"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-03/mcapp492/",
+  "notes": []
+}

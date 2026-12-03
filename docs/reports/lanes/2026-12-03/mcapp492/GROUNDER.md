@@ -1,0 +1,35 @@
+# Grounder ruling: task-492, round 1
+Grounder: Rowan-Rule-T3
+Lane: mcapp492
+
+Ruled: out-code-review-p1.txt sha256:1637113ef5a4 findings:8
+
+out-code-review-p1#1 CONFIRMED mobile/src/components/surfaces/BuildAnimation.tsx:97 "const start = (): void => { if (raf === 0) raf = requestAnimationFrame(tick); };" LOW: the lens calls it MED, but a re-run cannot double the loop, restart the clock or leak a frame callback. The cleanup at line 101 runs stop() (cancelAnimationFrame, raf = 0) and sub.remove() before each re-run, and start() is guarded by raf === 0, so only one callback is ever pending. The clock is elapsedAt(Date.now(), startAt) and reads no effect state, so it does not restart. What is true: start() at mount and at re-run (deps reduceMotion, failed, startAt, card) does not read AppState. A re-run while backgrounded asks for one frame, and the loop then continues until the story's end. The component's own re-render from setDrawn does not change any dep. No test covers a re-run while backgrounded. BA5 covers only background then return, and BA2b covers only reduceMotion flipping. Recorded, not a round 1 fix.
+out-code-review-p1#2 REJECTED mobile/tailwind.config.js:55 "'report-stage': '#efe9df', // picture stage (MF-83)" all four tokens already exist outside the diff, in the nativewind palette: report-stage at line 55, report-tile at line 36 (#faf8f4), report-quiet at line 43 (#655f55) and report-option-label at line 45 (#9a4a07). The class table only uses existing keys, so nothing is undefined and nothing needs adding.
+out-code-review-p1#3 CONFIRMED mobile/src/lib/buildFrame.ts:198 "export const STORY_OPTIONS = NOPT;" LOW: grep over mobile/src, mobile/__tests__ and src/tests finds no importer. NOPT (line 16) is used only here. It is dead export code, recorded.
+out-code-review-p1#4 CONFIRMED mobile/src/lib/buildFrame.ts:192 "bar: r2(re), barWidth: pctOf(re), ticks }," LOW: the bar field is computed every frame and nothing reads it, because BuildAnimation reads barWidth only. StageFrame.t (line 103) has no read in the component either. Harmless, recorded.
+out-code-review-p1#5 CONFIRMED mobile/src/lib/buildFrame.ts:83 "export const thumbXmlOf = (n: number): string => thumbSVG(n);" LOW: the only caller is buildFrame.logic.test.ts:127 (F11). The component uses thumbXmls() (line 86). It is a one-line wrapper, recorded.
+out-code-review-p1#6 CONFIRMED mobile/src/lib/buildFrame.ts:202 "export const THUMB_ASPECT = 74.36 / 45.36;" LOW: the literals are retyped from ISO_VB, which is a non-exported const at buildScene.ts:440, so they can drift silently. The lens's fix of importing ISO_VB also needs an export added in buildScene.ts. Recorded.
+out-code-review-p1#7 CONFIRMED mobile/src/components/surfaces/BuildAnimation.tsx:59 "if (view.kind === 'rest') return <T className={L.labelMax}>{texts.max} <T" NIT: the rest variant carries view.unit (buildFrame.ts:38 and :62), but the render uses the unit argument from rows[label.index].unit (line 108). Both are the same value today, so there is no visible fault, only two sources for one value. Recorded.
+out-code-review-p1#8 CONFIRMED mobile/__tests__/buildFrame.logic.test.ts:112 "expect(typedIn(src)).toEqual([0.5]);" LOW: the guard compares against the tables' value set, so it goes red on correct code if a literal coincides with a timing value (0.5 is already one such case, per the test's own comment). It is test-only brittleness, recorded.
+
+Validation (task-492).
+Plan basis: the card's Implementation Plan as folded (sections 3, 6, 12), the cut note in Implementation Notes (RR-0716, verbatim "yes to all", item 2 as put "Split task-492 at its size stop?"), and RR-0714 (the operator's review of the mock; its point 3 and point 6 are task-499's by the cut note).
+- P (c60baa2b7): holds prereg-MF-111-1.json only, with the task file. This matches the plan's P step.
+- C1 (8785ec645): holds mobile/src/lib/buildFrame.ts (the pure frame library), BUILD_STAGE in mobile/src/constants/buildAnimation.ts, buildFrame.logic.test.ts and the property test src/tests/property/buildFrame.property.test.ts. It holds what C1 was to hold and nothing else. The counter has rolling, rest and notEvaluated states only. The new rotation and number states of RR-0714 are task-499's.
+- C2 (7457f9328): holds BuildAnimation.tsx (COMPONENTS equal to the eleven REPORT parts), SvgXml on the REPORT list and in SurfaceRenderer (bindings.json, the descriptor, the census, and the surface-conformance and golden pins), the BUILD_STAGE_LAYOUT class table in reportPage.ts, the behaviour test, panels/MF-111.json, the policy-ledger row and the Spec 126 §11b.2 note. The class table was moved forward from W because the component needs its classes. The cut note records this move, so it is in scope.
+- Unowed by the cut (task-499): S, D, W, N, the story member, the host wiring and the content keys. BuildAnimation, the stage and the exports have no production caller yet. That is the cut and not a defect.
+- The lane's three simplifications: no block glow, the model fades instead of flipping into the cover cell, and fixed stage height (STAGE_ASPECT). I found none of the three recorded in the card, the Implementation Notes, panels/MF-111.json or PART1-SIZE.txt. grep for glow, flip and fixed height finds only the unused blockGlow timing row in buildAnimation.ts:14. I could not confirm the plan names them, and no ruling covers them verbatim. The demo was approved (RR-0517 per the component header), so each is a departure from the approved look. Each is a omission, not an added feature, so DoD #8 is not breached, but none is recorded for the operator. A dated note on the card is owed. It is records-only and not a code edit.
+
+Acceptance lines.
+Taken from the Definition of Done (#1 to #10) and the cut note's mapping, which says "None moves whole".
+- #1 (rule quoted with file:line): met in the card, stays whole here.
+- #2 (tests red then green): met in part. C1-red/green, the C1 property-red, C2-red, C2-SR1-red, C2-conformance-red and C2-green outs exist. The S and W tests moved to task-499.
+- #3 (committed through the real hooks): met in part. P, C1 and C2 only. S, W and N commits moved.
+- #4 (named tests green): met in part. Phone tests are 92 of 92 per C2-green.out. The S and W tests moved.
+- #5 (rulings recorded): met in part. The Spec 126 §11b.2 note is here. The §11a.7, Spec 135, 100, 90 and 99 notes moved.
+- #6, #7, #8, #9, #10: met here, per the cut note. The close-out evidence (#7) and the one STATUS line (#10) are owed at close. #8 is met on the evidence above, but see the unrecorded simplifications.
+
+Fix needed:
+No CONFIRMED CRITICAL, HIGH or MED finding remains. #1 is confirmed at LOW (see above) and #2 is rejected. Findings #3 to #8 are LOW or NIT, so they are recorded and not fixed. Round 1 needs no code edit. No second review round is owed on the evidence of these findings.
+Optional record, not blocking: add a dated note to the task file for the three simplifications and the unowed test for #1 (a re-run while backgrounded). That is documentation only.

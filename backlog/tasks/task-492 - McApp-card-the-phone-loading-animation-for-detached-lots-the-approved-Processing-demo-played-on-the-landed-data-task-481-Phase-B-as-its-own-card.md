@@ -3,11 +3,11 @@ id: TASK-492
 title: >-
   McApp card: the phone loading animation for detached lots, the approved
   Processing demo played on the landed data (task-481 Phase B as its own card)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp492'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T15:25:00Z'
+updated_date: '2026-12-03T16:26:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mcapp492/REPORT.md
+  - docs/reports/lanes/2026-12-03/mcapp492/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mcapp492/TRIAGE.md
 priority: high
 type: build
 ordinal: 185210
@@ -60,13 +63,13 @@ Size: the planner's estimate is 110,000 to 140,000 characters, two review parts;
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
@@ -731,4 +734,29 @@ regression#8 MED folded Every re-pinned line
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 taken on the board at lane launch (lane mcapp492, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp492, branch wf2/mcapp492), RR-0240
+
+2026-12-03 session 1 (lane mcapp492): commit P, the prereg prereg-MF-111-1.json (round 232, claimed in ~/Buildo-scratch/ids/round-232), committed alone with this task file.
+
+2026-12-03 C1: buildFrame.logic.test.ts red with the module absent (docs/reports/lanes/2026-12-03/mcapp492/C1-red.out), green 28 of 28 with buildScene.logic (C1-green.out); the property test red by a refused commit (C1-property-red.out).
+
+2026-12-03 C1 landed: mobile/src/lib/buildFrame.ts (the pure frame) and BUILD_STAGE in buildAnimation.ts (the demo's stage drawing constants as data, so buildFrame types no number; BUILD_STOPS and BUILD_CAMERA unchanged). Test numbering: fold F6's case is F11; fold F17's F11-F14 run on as F12-F15.
+
+2026-12-03 C2: BuildAnimation.behaviour red with the module absent (C2-red.out), SR1 red on the old renderer (C2-SR1-red.out), the conformance pins red by a refused commit (C2-conformance-red.out).
+
+2026-12-03 C2 landed: BuildAnimation.tsx (binding module, owner binding_mobile_report, COMPONENTS = the eleven REPORT parts), SvgXml on the REPORT list and in SurfaceRenderer's table, the two-file SvgXml import lock, the stage class table BUILD_STAGE_LAYOUT in reportPage.ts (moved forward from W: the component needs its classes), the policy-ledger chk3 row, panels/MF-111.json and the Spec 126 §11b.2 note. The stage's screen-reader label is a prop the host gives (plan section 13 item 1 is the operator's); the by-law card shows id and title only (item 2 not built). Phone tests green 92 of 92 (C2-green.out); no react-native-svg mock was needed.
+
+2026-12-03 fold F12 measure after C2: the Part 1 review diff is 90,300 characters (check-lane-close --review-diff, head 7457f9328; docs/reports/lanes/2026-12-03/mcapp492/PART1-SIZE.txt); with the Part 2 estimate of at least 81,000 the card passes 140,000, so the lane stops before S and the C2|S split goes to the operator (plan section 13 item 4). W is not started (the operator's look at the playing mock and the device frame-rate measure are owed).
+
+2026-12-03 CUT (operator ruling RR-0716, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim: "yes to all", item 2 as put: "Split task-492 at its size stop?"; after the lane measured the Part 1 review diff at 90,300 characters, PART1-SIZE.txt): this card closes on commits P (c60baa2b7), C1 (8785ec645) and C2 (7457f9328). S, D, W and N are NOT built here; they are the successor card task-499, which also carries the operator's review of the mock (RR-0714). What moved to task-499, by plan section: section 3 S (the story member in viewOf, types.ts and schemas.ts, the contract whitelist and census, the Spec 126 §11a.7 note), D (the rows if the look changes them), W (useReportScreen story gate, ReportBinding storyRows, storyDone, dim lines and the two-part ready line, SCREEN_CONTENT_KEYS, the stale comment at RB:475; ReportPageHost mounting the stage inside the boundary; [parcelId].tsx; the content keys and the slice; the five loading props goldens; p2#5; the Spec 100 §4 note) and N (the Spec 135 FE-05, Spec 90 and Spec 99 notes and the regenerated Spec 136, rule map, rule-lists page and system map); section 4 S (CS1 to CS5, SP1) and W (W1 to W11, the three mount cases, the two gateStability cases, the useParcelLookup cases, reportScreens.golden T1 with the :132 and :161 pins, build-animation-content BC1 to BC3, MOBILE_HOSTS and REPORT_HOST with C-8m on the host); section 6 S, D, W, N; section 7 the outputs S, W and N regenerate; section 9 the walk after fold; step M of fold F11 (the device frame-rate measure). By fold: whole to task-499: F1, F2, F4, F10, F11, F13, F16, F19, F20, F21, F22. In part (the built half stays here): F3 (built: the try/catch in the frame callback that logs and draws nothing, BA1b; moved: the ErrorBoundary fallback prop, its phone test, the host wrap keyed by the attempt mark, W10); F5 (built: SvgXml on the REPORT list, the two-file import lock, the Spec 126 note with RR-0708 and the reading line, the eleven-key table; moved: the host list BuildAnimation and ErrorBoundary); F7 (built: surface-conformance :427, :862, :872, reportScreens.golden :262; moved: :801, :916, reportScreens.golden :132 and :161, fix-tune.logic :81, :84 and the slice pin, the layout note); F14 (built: cover cells read Finding the max build, the server value and unit, or Not yet evaluated, and the counter's running label with no unit until rest; moved: the four content keys and the slice); F15 (built: cover names from the options prop for the whole story; moved: CS1, which pins them to the page texts). Built whole here: F6, F9, F17, F18; F12 applied (the stop); F8 needed no change (the Files line was in place). Plan section 13 items 1 to 3 stay open and go with task-499; item 4 is answered by RR-0716. Acceptance (Definition of Done): moving in part, #2 (tests red then green), #3 (through the real hooks), #4 (named tests green) and #5 (rulings recorded: the Spec 126 §11b.2 note is here; the Spec 126 §11a.7, Spec 135, Spec 100, 90 and 99 notes move); staying whole with this card, #1, #6, #7, #8, #9 and #10. None moves whole. RR-0714 (the operator's review of the mock, verbatim in MORNING-DECISIONS.md) changes two things the C1 data rests on, and those changes are task-499's, not this card's: his point 3 (more plate rotation, forward and back, smooth; the C1 frame reads BUILD_STOPS, which only fall, RR-0667 item 4) and his point 6 (number late and no number: roll up, then a check mark and Max BUILD Determined as a success; the C1 counter has rolling, rest and Not yet evaluated only). C1 and C2 are not changed for them.
+
+2026-12-03 output review round 1: context-r3.md, the review diff 90,300 characters (P, C1, C2), one lens input part (in-out-code-review-p1.txt, 91,658 characters); the code-review lens ran after RR-0718 and RR-0719 (out-code-review-p1.txt, 8 findings: 2 MED, 5 LOW, 1 NIT; FINDINGS.md). grounder owed.
+
+2026-12-03 departures from the approved demo, recorded for the operator to confirm or reverse at his look on task-499 (the grounder found them unrecorded): (1) no block glow: the stage draws no block outline; the blockGlow timing row in mobile/src/constants/buildAnimation.ts is unused; (2) at the fold the model fades out instead of flipping into its cover cell, and all eight cover cells are dealt; (3) the stage height is fixed (STAGE_ASPECT, the phone view), not grown over the checks panel. Carried to task-499 also: the untested case from out-code-review-p1#1, where an effect re-run while the app is backgrounded asks for one frame and the loop then runs on in the background.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Closed BUILT on the built range (2026-12-03) under RR-0716 (operator, verbatim: "yes to all"; item 2 as put: "Split task-492 at its size stop?"). Landed: c60baa2b7 P prereg-MF-111-1.json (round 232); 8785ec645 C1 buildFrame.ts and BUILD_STAGE (buildFrame.logic F1-F15, property test); 7457f9328 C2 BuildAnimation.tsx, SvgXml on the REPORT list, registration, the two-file SvgXml lock, the Spec 126 §11b.2 note (BA1-BA9, SR1, conformance pins); b89bafa4c the Part 1 size record (90,300 characters); b21b73b6b the cut note; 3f930539f output review round 1 inputs and output. Station PASS on b89bafa4c. S, D, W and N are task-499's, with RR-0714.
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder docs/reports/lanes/2026-12-03/mcapp492/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mcapp492/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
