@@ -111,6 +111,8 @@ const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
   row('storeys_fit', 'computed', '2', extra), row('wall_storeys_fit', 'computed', '2', extra), row('height_fit_m', 'computed', '7.5', extra),
   row('footprint_fit_m2', 'computed', '100', extra), row('front_setback_used_m', 'computed', '6', extra), row('rear_yard_fit_m', 'computed', '7.5', extra),
   row('depth_fit_m', 'computed', '17', extra), row('main_wall_height_fit_m', 'computed', '7', extra),
+  // task-497 (MF-113; RR-0652 (f), RR-0663), dated 2026-12-03: + the width of the fitted house the face Width reads (depth_fit_m = footprint_fit_m2 ÷ this row)
+  row('front_rear_wall_width_m', 'computed', '8', extra),
 ];
 const CURRENT_LOT: Lot = { parcel: PARCEL_ROW, stamp: STAMP, present: true, rows: ROWS() };
 const GATED_LOT: Lot = { ...CURRENT_LOT, stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] };
@@ -148,6 +150,11 @@ const EXPECTED_CURRENT = {
     'o2.size.value': '1,292', 'o2.size.unit': 'sq ft', 'o2.size.m2': '120 m²', 'o2.row.max': '1,292 sq ft (120 m²)',
     'o2.row.storeys': '2', 'o2.row.wall_storeys': '2', 'o2.row.height': '24.6 ft (7.50 m)', 'o2.row.footprint': '1,076 sq ft (100 m²)',
     'o2.row.front': '19.7 ft (6.00 m)', 'o2.row.rear': '24.6 ft (7.50 m)', 'o2.row.depth': '55.8 ft (17.00 m)', 'o2.row.main_wall': '23.0 ft (7.00 m)', 'o2.row.homes': '1',
+    // task-497 (MF-113; RR-0652 (f) "Just to confirm From above and From the side viws are for the fitted house and not bylaw maximums"; RR-0663), dated
+    // 2026-12-03, prior pin: the set above without these keys. The From above and From the side faces of Option 2 read the same fitted rows as its size sheet;
+    // the face Footprint takes the dot form (100 m2 = 1,076 sq ft); 8 m = 26.2 ft (the width row added above).
+    'o2.above.footprint': '1,076 sq ft · 100 m²', 'o2.above.depth': '55.8 ft (17.00 m)', 'o2.above.width': '26.2 ft (8.00 m)', 'o2.above.front': '19.7 ft (6.00 m)',
+    'o2.above.rear': '24.6 ft (7.50 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '24.6 ft (7.50 m)', 'o2.side.walls': '23.0 ft (7.00 m)',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
   },

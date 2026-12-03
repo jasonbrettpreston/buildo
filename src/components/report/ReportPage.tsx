@@ -186,6 +186,19 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
   );
 };
 
+// task-497 (MF-113; RR-0652 (f) the fitted house; RR-0703 item 4 reuse): a face of the option (From above, From the side) is its label and label/value rows in
+// the existing row form inside the lot view's frame classes; a div, not a figure (the MF-38 empty-image lock). Mobile-first: no width of its own (F20).
+const Face = ({ s, view }: { s: PageSection; view: 'above' | 'side' }): ReactElement | null => {
+  const label = one(s, `${view}.label`);
+  if (!label) return null;
+  return (
+    <div data-view={view} className="m-0 mx-[2px] grid gap-2 rounded-[14px] border border-report-tile-border bg-report-tile p-3">
+      <T p={label} as="div" className="text-[13px]/[18px] font-semibold text-report-muted" />
+      <Rows s={s} label={`${view}.row.label`} value={`${view}.row.value`} />
+    </div>
+  );
+};
+
 const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
@@ -205,6 +218,8 @@ const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolea
           <T p={one(s, 'tag')} className="absolute bottom-3 left-4 z-[2] rounded-full bg-report-sky px-2 py-[2px] text-[12px]/[18px] font-semibold text-report-ink shadow-[0_0_0_1px_var(--color-report-line)]" />
         </div>
         <LotView s={s} />
+        <Face s={s} view="above" />
+        <Face s={s} view="side" />
         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
         <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
           {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}

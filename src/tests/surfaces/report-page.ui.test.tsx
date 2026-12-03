@@ -294,3 +294,32 @@ describe('MF-106 the favourite heart on the web page', () => {
     expect(sent).toEqual(['o1', '']);
   });
 });
+
+// task-497 (MF-113; RR-0652 (f) the faces are the fitted house; RR-0703 items 2 and 4: Option 1 reads Not yet available and the two blocks reuse the existing row
+// form): the From above and From the side faces of Options 1 and 2, drawn with no drawing, on every target. F20: the 430 px page column is the layout contract, so
+// a face carries no fixed or minimum width and no breakpoint class (mobile-first; engineering standards 375 px case, precedent search-web-binding.ui.test.tsx).
+describe('task-497 the two faces (T7)', () => {
+  const ROWS: Record<string, string[]> = { above: ['Footprint', 'Depth', 'Width', 'Front', 'Sides', 'Rear'], side: ['Storeys', 'Storeys below the main walls', 'Height', 'Walls'] };
+  const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
+  for (const target of TARGETS as string[]) {
+    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) every Option 1 value is pending; (c) no drawing; (g) no fixed width`, () => {
+      const { container } = mount(target);
+      expect(container.querySelector('[data-lotview]')).toBeNull();
+      for (const id of ['o1', 'o2']) {
+        const faces = [...container.querySelectorAll(`#${id} [data-view]`)] as HTMLElement[];
+        expect(faces.map((f) => f.dataset.view), `${target} ${id}`).toEqual(['above', 'side']);
+        for (const f of faces) {
+          const view = f.dataset.view as string;
+          expect(f.firstElementChild?.textContent, `${target} ${id} ${view}`).toBe(HEAD[view]);
+          expect([...f.querySelectorAll('dt')].map((d) => d.textContent), `${target} ${id} ${view}`).toEqual(ROWS[view]);
+          const dds = [...f.querySelectorAll('dd')] as HTMLElement[];
+          expect(dds).toHaveLength((ROWS[view] as string[]).length);
+          if (id === 'o1') for (const d of dds) expect([d.dataset.pending, d.textContent]).toEqual(['true', 'Not yet available']);
+          for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
+        }
+      }
+      const o2 = [...container.querySelectorAll('#o2 [data-view="above"] dd')].map((d) => d.textContent);
+      expect(o2[4]).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
+    });
+  }
+});
