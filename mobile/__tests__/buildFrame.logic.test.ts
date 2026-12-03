@@ -47,7 +47,7 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
       const inF = frameOf(turnStart(k) + L.swapAt + L.swapIn, CARD).label;
       expect([inF?.turn, inF?.textOpacity, inF?.textY]).toEqual([k, 1, 0]);
     }
-    expect(frameOf(T_FOLD + BUILD_TIMING.fold.labelOut, CARD).label?.opacity).toBe(0);
+    expect(frameOf(T_FOLD + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull(); // faded out at the fold: not drawn
   });
 
   it('F4 with no number the counter never rests and rises through the turn', () => {

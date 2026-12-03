@@ -25,6 +25,7 @@
     { "path": "mobile/src/components/surfaces/TrackedBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["TRACKED_SLICE", "TRACKED_DERIVED_NAMES", "TRACKED_CONTRACT", "optionNameKey", "trackedProps", "trackedData"] },
     { "path": "mobile/src/components/surfaces/ReportBinding.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["reportProps", "lifecycleProps", "REPORT_UI_CLOSED", "UNSHOWN", "LIFECYCLE_CONTENT_KEYS"] },
     { "path": "mobile/src/components/surfaces/ReportPageHost.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["ReportPageHost", "REPORT_UI"] },
+    { "path": "mobile/src/components/surfaces/BuildAnimation.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["COMPONENTS", "BuildAnimation"] },
     { "path": "src/components/report/ReportPage.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportPage"] },
     { "path": "src/components/report/ReportView.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportView", "Picture"] },
     { "path": "src/components/report/ReportPageToggles.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportPageToggles"] }
@@ -79,7 +80,7 @@
     },
     "mobile": {
       "SEARCH": ["SafeAreaView", "ScrollView", "View", "Text", "Input", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator"],
-      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine"],
+      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine", "SvgXml"],
       "LIST": ["SafeAreaView", "ScrollView", "View", "Text", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator", "MapView", "Polygon", "Marker", "Svg", "SvgPolygon", "SvgLine"],
       "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetBackdrop"]
     }

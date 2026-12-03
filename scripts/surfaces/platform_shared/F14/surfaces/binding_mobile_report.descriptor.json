@@ -28,7 +28,8 @@
     "owns": {
       "components": [
         "mobile/src/components/surfaces/ReportBinding.tsx",
-        "mobile/src/components/surfaces/ReportPageHost.tsx"
+        "mobile/src/components/surfaces/ReportPageHost.tsx",
+        "mobile/src/components/surfaces/BuildAnimation.tsx"
       ]
     },
     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",

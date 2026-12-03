@@ -1,0 +1,10 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/surfaceRenderer.smoke.test.tsx __tests__/reportScreens.golden.test.ts __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts __tests__/buildScene.logic.test.ts
+
+
+Test Suites: 5 passed, 5 total
+Tests:       92 passed, 92 total
+Snapshots:   0 total
+Time:        1.09 s, estimated 2 s
+Ran all test suites matching __tests__/surfaceRenderer.smoke.test.tsx|__tests__/reportScreens.golden.test.ts|__tests__/buildAnimation.behaviour.test.tsx|__tests__/buildFrame.logic.test.ts|__tests__/buildScene.logic.test.ts.

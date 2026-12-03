@@ -199,6 +199,11 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect(a.heart.mock.calls).toEqual([['o3']]);
     expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'heart', option: 'o1' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow('unknown action "heart"');
   });
+  it('task-492 SR1: an SvgXml node renders through COMPONENTS (the REPORT list gains react-native-svg\'s xml part, RR-0708 reading)', () => {
+    const data = searchData(S.static as SearchSituation);
+    render(<SurfaceRenderer tree={{ component: 'SvgXml', props: { key: 'x', testID: 'sr1-xml', xml: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', width: '100%', height: '100%' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);
+    expect(screen.getByTestId('sr1-xml')).toBeTruthy();
+  });
   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const data = searchData(S.static as SearchSituation);

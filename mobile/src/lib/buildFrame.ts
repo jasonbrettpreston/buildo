@@ -81,13 +81,18 @@ let cityXml: string | null = null;
 export const cityXmlOf = (): string => (cityXml ??= wrap(cityLayer()));
 /** Option n's cover picture (thumbSVG already has its root). */
 export const thumbXmlOf = (n: number): string => thumbSVG(n);
+let thumbs: string[] | null = null;
+/** The eight cover pictures in option order (index 0 is option 1), built once. */
+export const thumbXmls = (): readonly string[] => (thumbs ??= BUILD_OPTION_KEYS.map((_, i) => thumbSVG(i + 1)));
 const markAttr = (p: { d: string; fill: string; fillOpacity?: number; stroke?: string; strokeOpacity?: number; strokeWidth?: number }): string =>
   `d="${p.d}" fill="${p.fill}"` + (p.fillOpacity !== undefined ? ` fill-opacity="${p.fillOpacity}"` : '') + (p.stroke ? ` stroke="${p.stroke}"` : '')
   + (p.strokeOpacity !== undefined ? ` stroke-opacity="${p.strokeOpacity}"` : '') + (p.strokeWidth !== undefined ? ` stroke-width="${p.strokeWidth}"` : '');
-/** The report mark of the cover (BUILD_BPR_MARK, DEMO:286) as one svg string. */
+let markXml: string | null = null;
+/** The report mark of the cover (BUILD_BPR_MARK, DEMO:286) as one svg string, built once. */
 export function markXmlOf(): string {
+  if (markXml !== null) return markXml;
   const m = BUILD_BPR_MARK, r = m.rect;
-  return `<svg viewBox="${m.viewBox}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${r.rx}" fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"/>`
+  return markXml = `<svg viewBox="${m.viewBox}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${r.rx}" fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"/>`
     + `${m.paths.map((p) => `<path ${markAttr(p)}/>`).join('')}</svg>`;
 }
 
@@ -101,7 +106,7 @@ export type StageFrame = {
   city: { opacity: number; viewBox: string };
   model: { xml: string; opacity: number };
   wordmark: number;
-  bylaw: Move & { rollY: number; bar: number; ticks: Move[] };
+  bylaw: Move & { rollY: number; bar: number; barWidth: string; ticks: Move[] };
   /** The option label: which option (0-based index into story.options), its layer move and its text move during the swap; null before option 1. */
   label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
   cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }> };
@@ -134,7 +139,7 @@ export const STILL_FRAME: StageFrame = (() => {
   const c = camAt(STORY_MS);
   const vb = boxOf(c.ts[0], c.ts[1], c.fy, c.s);
   return { t: STORY_MS, viewBox: vb, city: { opacity: 0, viewBox: vb }, model: { xml: wrap(''), opacity: 0 }, wordmark: 0,
-    bylaw: { ...NONE, rollY: 0, bar: 0, ticks: [] }, label: null, cover: coverOf(STORY_MS, true) };
+    bylaw: { ...NONE, rollY: 0, bar: 0, barWidth: '0%', ticks: [] }, label: null, cover: coverOf(STORY_MS, true) };
 })();
 
 /** The frame at story time t (0..STORY_MS). Pure: the same t gives the same frame. `card` holds the by-law card's roll and settled row counts
@@ -174,7 +179,8 @@ export function frameOf(t: number, card: { roll: number; settled: number }): Sta
     else { const q = eOut(prog(tl, LB.swapAt, OP.labelIn)); op = q; y = LB.firstShift * (1 - q); }
     const fq = prog(t, T_FOLD, FD.labelOut);
     if (fq > 0) { op *= 1 - fq; y -= LB.foldShift * fq; }
-    label = { index: show - 1, turn: show, opacity: r2(op), y: r2(y), textOpacity: r2(to), textY: r2(ty) };
+    // a label faded to nothing is not drawn (before option 1's label enters, after the fold)
+    if (r2(op) > 0) label = { index: show - 1, turn: show, opacity: r2(op), y: r2(y), textOpacity: r2(to), textY: r2(ty) };
   }
   return {
     t,
@@ -183,10 +189,18 @@ export function frameOf(t: number, card: { roll: number; settled: number }): Sta
     model: { xml, opacity: modelOp },
     wordmark: r2(ST.cover.wordmark * (1 - prog(t, T_FOLD, ST.cover.wordmarkOut)) * (1 - bylawOp)),
     bylaw: { opacity: bylawOp, y: r2((1 - bin) * ST.bylaw.enterShift + eIn(bout) * ST.bylaw.exitShift), scale: r2(ST.bylaw.scaleFrom + (1 - ST.bylaw.scaleFrom) * bin),
-      rollY: r2(-card.roll * ST.bylaw.rowH * re), bar: r2(re), ticks },
+      rollY: r2(-card.roll * ST.bylaw.rowH * re), bar: r2(re), barWidth: pctOf(re), ticks },
     label,
     cover: coverOf(t, false),
   };
 }
 /** The option count of the story (the cover has one cell per option). */
 export const STORY_OPTIONS = NOPT;
+/** The stage's width over its height (the phone view the camera frames). */
+export const STAGE_ASPECT = PHONE_VIEW.W / PHONE_VIEW.H;
+/** The cover picture's width over its height (thumbSVG's shared frame, sampleScene.ts ISO_VB). */
+export const THUMB_ASPECT = 74.36 / 45.36;
+/** The by-law card's tick (the demo's TICK path, DEMO:147) as one svg string. */
+export const TICK_XML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a7340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** A share 0..1 as a width the stage can place ("42%"). */
+export const pctOf = (share: number): string => `${r2(cl(share) * 100)}%`;

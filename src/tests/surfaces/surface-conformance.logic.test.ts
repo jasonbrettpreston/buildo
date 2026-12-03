@@ -424,7 +424,8 @@ describe('C-3 bindings.json integrity', () => {
     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx and the Tracked Lots mount tracked.tsx (17 -> 18 modules, 30 -> 31 mounts; prior pin [17, 8, 30]).
     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): [modules, promoted_entries, mounts] measured from bindings.json: [18, 8, 35] (card 3 [18, 8, 31]; the board [17, 8, 34]).
     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its two mounts (35 -> 37).
-    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([18, 8, 37]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
+    // task-492 C2 (dated 2026-12-03; PLAN-492-v1 fold F7; RR-0532 W8 A): + BuildAnimation.tsx, the loading animation's stage (18 -> 19 modules; prior pin [18, 8, 37]).
+    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([19, 8, 37]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
   });
   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
@@ -851,6 +852,15 @@ export const mobileMappingProblems = (text: string, file: string, allowed: strin
   return out;
 };
 
+// task-492 C2 (dated 2026-12-03; PLAN-492-v1 fold F5): the SvgXml widening is held to two files by this lock, not by C-8m alone: every file under
+// mobile/src and mobile/app that imports SvgXml from react-native-svg, sorted. A planted importer goes red (the case after C-8m).
+const SVGXML_IMPORT = /import\s*(?:[\w$]+\s*,\s*)?\{[^}]*\bSvgXml\b[^}]*\}\s*from\s*'react-native-svg'/;
+const svgXmlImporters = (root: string, extra: Record<string, string> = {}): string[] => {
+  const walkTs = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkTs(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+  const files = [...walkTs(path.join(root, 'mobile/src')), ...walkTs(path.join(root, 'mobile/app'))].map((p) => [path.relative(root, p), fs.readFileSync(p, 'utf8')] as const);
+  return [...files, ...Object.entries(extra)].filter(([, t]) => SVGXML_IMPORT.test(t)).map(([p]) => p).sort();
+};
+
 describe('C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile)', () => {
   const mods = B.modules.filter((m: Json) => m.platform === 'mobile');
   it('the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList', () => {
@@ -859,7 +869,7 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
     // task-271 McApp card 2 (dated 2026-11-26): + AccountBinding.tsx (no JSX) after OpeningBinding.tsx.
     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx (no JSX) after AccountBinding.tsx.
     // MF-48 (dated 2026-11-11): + ReportBinding.tsx (no JSX) and the host ReportPageHost.tsx (its own table, mapping.mobile.REPORT_HOST, host list). MF-53: + LotMapBinding.tsx (no JSX).
-    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx']); // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
+    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx', 'mobile/src/components/surfaces/BuildAnimation.tsx']); // task-492 C2 (dated 2026-12-03; fold F7): + BuildAnimation.tsx (its own COMPONENTS table, mapping.mobile.REPORT) // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
     for (const m of mods) {
       const host = MOBILE_HOSTS[m.path];
       const allowed = [...new Set<string>(m.archetypes.flatMap((a: string) => B.mapping.mobile[host ? `${a}_HOST` : a] ?? []))];
@@ -869,12 +879,18 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
     expect(B.mapping.mobile.SEARCH).not.toContain('FlashList');
     // MF-48 OUTPUT fold RG R5: the renderer's REPORT list is a subset of its SEARCH parts (so its COMPONENTS table is unchanged), and no FlashList.
     // MF-83 group 2 (dated 2026-11-14; FE-42): the REPORT list adds exactly react-native-svg's three parts (the lot view); the table gains them.
-    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine']);
+    // task-492 C2 (dated 2026-12-03; PLAN-492-v1 folds F5 and F7; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, the loading animation's
+    // engine strings (prior pin ['Svg', 'SvgPolygon', 'SvgLine']). SvgXml is imported only by the stage and the shared renderer (the lock below).
+    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
+    expect(svgXmlImporters(REPO)).toEqual(['mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/SurfaceRenderer.tsx']);
     expect(B.mapping.mobile.REPORT).not.toContain('FlashList');
     // MF-53: the LIST table adds exactly react-native-maps' three parts to the SEARCH parts it reuses, and no FlashList.
     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + Svg, SvgPolygon and SvgLine (the report mark and the empty page's drawing; prior pin ['MapView', 'Polygon', 'Marker']).
     expect((B.mapping.mobile.LIST as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['MapView', 'Polygon', 'Marker', 'Svg', 'SvgPolygon', 'SvgLine']);
     expect(B.mapping.mobile.LIST).not.toContain('FlashList');
+  });
+  it('task-492 RED (in memory): a third file importing SvgXml breaks the two-file lock', () => {
+    expect(svgXmlImporters(REPO, { 'mobile/src/components/Planted.tsx': "import { SvgXml } from 'react-native-svg';" })).toContain('mobile/src/components/Planted.tsx');
   });
   it('MF-53 RED (in memory): a map part taken from any other package is not an imported library part', () => {
     const real = fs.readFileSync(path.join(REPO, 'mobile/src/components/surfaces/SurfaceRenderer.tsx'), 'utf8');

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp492'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T15:37:00Z'
+updated_date: '2026-12-03T15:44:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -737,4 +737,8 @@ regression#8 MED folded Every re-pinned line
 2026-12-03 C1: buildFrame.logic.test.ts red with the module absent (docs/reports/lanes/2026-12-03/mcapp492/C1-red.out), green 28 of 28 with buildScene.logic (C1-green.out); the property test red by a refused commit (C1-property-red.out).
 
 2026-12-03 C1 landed: mobile/src/lib/buildFrame.ts (the pure frame) and BUILD_STAGE in buildAnimation.ts (the demo's stage drawing constants as data, so buildFrame types no number; BUILD_STOPS and BUILD_CAMERA unchanged). Test numbering: fold F6's case is F11; fold F17's F11-F14 run on as F12-F15.
+
+2026-12-03 C2: BuildAnimation.behaviour red with the module absent (C2-red.out), SR1 red on the old renderer (C2-SR1-red.out), the conformance pins red by a refused commit (C2-conformance-red.out).
+
+2026-12-03 C2 landed: BuildAnimation.tsx (binding module, owner binding_mobile_report, COMPONENTS = the eleven REPORT parts), SvgXml on the REPORT list and in SurfaceRenderer's table, the two-file SvgXml import lock, the stage class table BUILD_STAGE_LAYOUT in reportPage.ts (moved forward from W: the component needs its classes), the policy-ledger chk3 row, panels/MF-111.json and the Spec 126 §11b.2 note. The stage's screen-reader label is a prop the host gives (plan section 13 item 1 is the operator's); the by-law card shows id and title only (item 2 not built). Phone tests green 92 of 92 (C2-green.out); no react-native-svg mock was needed.
 <!-- SECTION:NOTES:END -->
