@@ -132,7 +132,7 @@ export function sizeBound({ flagMax, flagRuling, env = {} } = {}) {
   if (max > BOUND_CEILING) return err(`the size bound ${max} is over the ${BOUND_CEILING} ceiling (RR-0716)`);
   if (max > BOUND && ruling === undefined) return err(`a size bound above ${BOUND} (here ${max}) needs --max-chars N --ruling RR-NNNN, so the raise is on record (RR-0710); DEEPSEEK_REVIEW_MAX_CHARS set without DEEPSEEK_REVIEW_RULING is refused`);
   const raised = max > BOUND;
-  return { max, ruling: ruling ?? null, raised, line: raised ? `Size bound: ${max} (${ruling})` : `Size bound: ${max} (default)`, error: null };
+  return { max, ruling: ruling ?? null, raised, line: raised ? `Size bound: ${max} (${ruling})` : max < BOUND ? `Size bound: ${max} (lowered)` : `Size bound: ${max} (default)`, error: null };
 }
 export function trackedFiles(root) {
   const r = spawnSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, env: gitFreeEnv() });
@@ -694,7 +694,8 @@ export async function planPrep(a) {
   const ev = `docs/reports/reviews/${taskId}`;
   const evAbs = path.join(board, ev);
   const env = gitFreeEnv();
-  if (bound.raised) Object.assign(env, { DEEPSEEK_REVIEW_MAX_CHARS: String(bound.max), DEEPSEEK_REVIEW_RULING: bound.ruling });
+  // round 1 fix (out-code-review-p1#1): any bound other than the default reaches the spawns (a lowered one too); the ruling id only when there is one (a null would become the string "null")
+  if (bound.max !== BOUND) { env.DEEPSEEK_REVIEW_MAX_CHARS = String(bound.max); if (bound.ruling) env.DEEPSEEK_REVIEW_RULING = bound.ruling; }
   const git = (...g) => spawnSync('git', ['-c', 'core.quotepath=false', ...g], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env });
   const bin = path.resolve(home(str('backlog-bin', process.env.BACKLOG_BIN || [path.join(board, 'node_modules/.bin/backlog'), path.join(REPO, 'node_modules/.bin/backlog')].find((c) => fs.existsSync(c)) || path.join(REPO, 'node_modules/.bin/backlog'))));
   const say = (cwd, argv, e) => console.log(`$ ${cmdLine(cwd, argv, e)}`);
@@ -801,7 +802,7 @@ export async function planPrep(a) {
       const bad = done.map(({ j }) => ({ j, text: fs.readFileSync(path.join(evAbs, j.out), 'utf8') })).filter(({ j, text }) => !new RegExp(`^REVIEW template=${reEsc(j.tpl)} `, 'm').test(text.split('\n').slice(0, 15).join('\n')) || !/^VERDICT:/m.test(text));
       if (bad.length) fail(`${bad.length} output(s) lack the REVIEW header of their template in the first 15 lines or the VERDICT line: ${bad.map(({ j }) => `${ev}/${j.out}`).join(', ')}`);
       const report = findingsReport(evAbs);
-      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${bound.raised ? bound.line : `Size bound: ${bound.max} (default)`}\n${report.join('\n')}\n`); // task-493 D5: the bound of the run, line 1
+      fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${bound.line}\n${report.join('\n')}\n`); // task-493 D5: the bound of the run, line 1
       console.log(`plan-prep review: ${done.length} outputs (${nCompliance} compliance, ${nEngineering} engineering, ${lenses.length} plan lens), ${report.filter((l) => l.includes('\t')).length} findings, bound ${bound.max}, ${ev}/FINDINGS-PLAN.md`);
       return 0;
     }

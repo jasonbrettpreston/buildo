@@ -1182,6 +1182,15 @@ console.log('VERDICT: PASS on stub');
     expect(dr.r.status, dr.r.stdout + dr.r.stderr).toBe(0);
     expect(fs.readFileSync(path.join(dirOf(d), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 120000 (default)');
   });
+  it('MC5 (round 1 fix, out-code-review-p1#1): --max-chars 50000 with no ruling lowers the bound: every call sees 50000, the result line says bound 50000 and FINDINGS-PLAN.md line 1 says lowered', () => {
+    const f = prepFixture();
+    const { r, calls } = rec(f, ['--max-chars', '50000']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toBe('50000 unset');
+    expect(r.stdout).toMatch(/bound 50000/);
+    expect(fs.readFileSync(path.join(dirOf(f), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 50000 (lowered)');
+  });
   it('MC2: --max-chars 0, abc or 250000, and a malformed ruling id, exit 2', () => {
     for (const x of [['--max-chars', '0', '--ruling', 'RR-0712'], ['--max-chars', 'abc', '--ruling', 'RR-0712'], ['--max-chars', '250000', '--ruling', 'RR-0712'], ['--max-chars', '130000', '--ruling', 'RR-12']]) expect(rec(prepFixture(), x).r.status, x.join(' ')).toBe(2);
   });

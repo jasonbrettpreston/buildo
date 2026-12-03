@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T19:03:00Z'
+updated_date: '2026-12-03T19:27:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -732,4 +732,8 @@ A5 (D10 rule-lists.json line 23 with F10; D14 with F8): red on the parent in red
 Size (check-lane-close.mjs --review-diff task-493 | wc -c): after A2 95,373; after A4 139,354; after A5 152,294. Over the orchestrator's 140,000 line at A5, so the lane stopped before A6 and reported (open item 8 stays the operator's). Largest parts: backlog-lane.logic.test.ts 32,569; rule-lists.mjs 26,555; backlog-lane.mjs 23,643 (each edit of a long brief line shows the whole line twice); check-lane-close.mjs 17,263.
 
 2026-12-03 RR-0727 (operator, verbatim: "2. yes", to the line "Task-493: close what is built and move the sixth commit to task-498"): this card is reviewed and closed on A1 to A5 at 152,294 characters, two review parts; A6 (D4, the Superseded lines of F5, open item 6) is not built here and moves to task-498 (RR-0725); open items 6 to 8 are settled by that for this card. The lane merged the origin tip 7be7f8e39 at a0ed61de6 (review size unchanged, 152,294); station PASS on a0ed61de6 (~/Buildo-scratch/push-station/pass/a0ed61de624cfebe0611ddfac424b14784e18c4c.pass).
+
+Round 1 fix (out-code-review-p1#1 MED, grounder Alder-Rule-T4): red attempt with MC5 (backlog-lane.logic.test.ts) and DR5 (deepseek-review-bound.logic.test.ts) staged alone with this task file.
+
+Round 1 fix of out-code-review-p1#1 (MED): red in docs/reports/lanes/2026-12-03/mctool493/red-fix-r1.out (MC5, DR5); a bound other than 120000 now reaches the plan-prep spawns, a lowered one is labelled (lowered) in sizeBound, FINDINGS-PLAN.md line 1 and the review tool's stderr. The six LOW and NIT findings are recorded in TRIAGE.md as pile, carried to task-498.
 <!-- SECTION:NOTES:END -->

@@ -353,7 +353,7 @@ Examples:
   const sb = sizeBound({ flagMax: at('--max-chars'), flagRuling: at('--ruling'), env: process.env });
   if (sb.error) { console.error(`❌ ${sb.error}`); process.exit(2); }
   MAX_PROMPT_CHARS = sb.max;
-  if (sb.raised) console.error(sb.line);
+  if (sb.max !== 120000) console.error(sb.line); // a raised or a lowered bound is printed (round 1 fix, out-code-review-p1#1)
 
   try {
     if (command === 'test') {
