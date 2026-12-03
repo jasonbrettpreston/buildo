@@ -108,10 +108,15 @@ describe('P2 the pending record (pure)', () => {
 });
 
 describe('P3 the stored set is the page table\'s own', () => {
-  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eleven of them)', () => {
+  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eighteen of them)', () => {
     expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
     expect(RECORD_FIELDS).toContain('permitted');
-    expect(RECORD_FIELDS.length).toBe(11);
+    // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
+    // (only o1 and o2 bound it), storeys_max stays (o3 binds it), and eight fitted fields join (storeys_fit, wall_storeys_fit, height_fit_m, footprint_fit_m2,
+    // front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); RECORD_SHAPE_SHA moves, so a narrower record is recomputed, never served.
+    expect(RECORD_FIELDS.length).toBe(18);
+    expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
+    for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m']) expect(RECORD_FIELDS).toContain(f);
     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
     expect(RECORD_SHAPE_SHA).toMatch(/^[0-9a-f]{64}$/);
   });

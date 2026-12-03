@@ -26,6 +26,8 @@ import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
 import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+// task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
+import { M_TO_FT } from '@/lib/parcels/geometry';
 import seed from '../../../scripts/seeds/logic_variables.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
@@ -327,7 +329,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       if (r && r.status === COMPUTED) n = num(r.value);
     }
     if (n === null) continue;
-    const f = formatPageRule(b.rule, n, SQFT_PER_M2);
+    const f = formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
     const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
     if (typeof text === 'string' && text !== '') values[b.key] = text;
   }
@@ -337,7 +339,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     const b = BINDINGS.find((x) => x.section === o.id && x.key === `${o.id}.size.value` && x.source.kind === 'catalogue');
     const r = b && b.source.kind === 'catalogue' ? rowOf(o.building_type, b.source.field_id) : undefined;
     const n = r && r.status === COMPUTED ? num(r.value) : null;
-    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2) : null;
+    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT) : null;
     return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };
   });
   const most = mostSpaceOption(sized);

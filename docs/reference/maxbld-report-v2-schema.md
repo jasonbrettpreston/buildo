@@ -220,9 +220,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | reno_basement_new_m2 | `scenarios.cards[].reno_basement_new_m2` | number | m² | planned | rendered | `catalogue:reno_basement_new_m2` |  |
 | reno_basement_finish_m2 | `scenarios.cards[].reno_basement_finish_m2` | number | m² | planned | rendered | `catalogue:reno_basement_finish_m2` |  |
 | reno_basement_underpinned_m2 | `scenarios.cards[].reno_basement_underpinned_m2` | number | m² | planned | rendered | `catalogue:reno_basement_underpinned_m2` |  |
-| rear_yard_fit_m | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
-| wall_storeys_fit | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
-| main_wall_height_fit_m | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
+| Rear setback | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
+| Storeys below the main walls | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
+| Main wall height | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
 | addon storeys fit (full-depth copy, not shown) | `scenarios.cards[].addon_storeys_fit` | number |  | planned | rendered | `catalogue:addon_storeys_fit` |  |
 | addon footprint fit m2 (full-depth copy, not shown) | `scenarios.cards[].addon_footprint_fit_m2` | number | m² | planned | rendered | `catalogue:addon_footprint_fit_m2` |  |
 | addon depth fit m (full-depth copy, not shown) | `scenarios.cards[].addon_depth_fit_m` | number | m | planned | rendered | `catalogue:addon_depth_fit_m` |  |

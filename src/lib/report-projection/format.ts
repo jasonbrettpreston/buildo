@@ -11,9 +11,12 @@
 // registered pinned logic variable parcels_sqm_to_sqft (fe.44, core.8), read once by project.ts through pinned-settings.ts and PASSED IN as sqftPerM2. Honest refusals: a non-finite or negative
 // number, an `int` value that is not a whole number, or an unknown rule format to null (the page shows the ruled null dash).
 
-// task-484 (MF-106; RR-0661 Q7, operator: "Two, to match the mock"): len2, a length in metres to two decimals ("7.61 m"), half-up on the hundredth,
-// for the About this lot frontage and depth. The one-decimal len1 of src/lib/parcels/display-rules.ts (the map card) is unchanged.
-export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int', 'len2'] as const;
+// task-491 (MF-108), dated 2026-12-03: len2 (task-484, RR-0661 Q7, metres to two decimals) is retired by RR-0706 (operator: "They all get the same treatment
+// even the About the Lot"). Every report length uses len_ft_m_paren, the ONE length rule (RR-0705 item 1, "we need a standardized approach"; RR-0703 item 1):
+// feet to one decimal first, metres to two decimals in brackets ("52.5 ft (16.01 m)"), half-up on both, the bracket shape of area_sqft_m2_paren. The feet
+// factor is the registered pinned logic variable parcels_m_to_ft, PASSED IN as ftPerM (this file imports nothing). The one-decimal len1 of
+// src/lib/parcels/display-rules.ts (the map card) is unchanged.
+export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int', 'len_ft_m_paren'] as const;
 export type PageRule = (typeof PAGE_RULES)[number];
 /** One formatted value: `value` is the text of a value part; `unit` is the text of a `.unit` part (area_sqft only, D-J). */
 export interface Formatted { value: string; unit?: string }
@@ -30,8 +33,15 @@ const grouped = (whole: number): string => {
   return out;
 };
 
-/** The rule's text for one stored number (square metres for the area rules; a count for `int`), or null when it is refused. */
-export function formatPageRule(rule: string, n: number, sqftPerM2: number): Formatted | null {
+/** A whole number of tenths (or hundredths) as grouped digits, a point and the fixed decimals ("5256", 1 -> "525.6"). */
+const decimals = (units: number, places: 1 | 2): string => {
+  const scale = places === 1 ? 10 : 100;
+  return `${grouped(Math.floor(units / scale))}.${String(units % scale).padStart(places, '0')}`;
+};
+
+/** The rule's text for one stored number (square metres for the area rules; metres for len_ft_m_paren; a count for `int`), or null when it is refused.
+ *  ftPerM (feet per metre) is read only by len_ft_m_paren, which refuses without a finite positive factor; the other rules ignore it. */
+export function formatPageRule(rule: string, n: number, sqftPerM2: number, ftPerM?: number): Formatted | null {
   if (typeof sqftPerM2 !== 'number' || !Number.isFinite(sqftPerM2) || sqftPerM2 <= 0) return null;
   if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) return null;
   const sqft = grouped(Math.round(n * sqftPerM2));
@@ -47,9 +57,9 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
       return { value: `${sqft} sq ft · ${m2}` };
     case 'int':
       return Number.isInteger(n) ? { value: grouped(n) } : null;
-    case 'len2': {
-      const hundredths = Math.round(n * 100);
-      return { value: `${grouped(Math.floor(hundredths / 100))}.${String(hundredths % 100).padStart(2, '0')} m` };
+    case 'len_ft_m_paren': {
+      if (typeof ftPerM !== 'number' || !Number.isFinite(ftPerM) || ftPerM <= 0) return null;
+      return { value: `${decimals(Math.round(n * ftPerM * 10), 1)} ft (${decimals(Math.round(n * 100), 2)} m)` };
     }
     default:
       return null;

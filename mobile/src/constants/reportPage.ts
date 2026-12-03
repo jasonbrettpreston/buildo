@@ -204,3 +204,40 @@ export const REPORT_PAGE_LAYOUT = {
   cancel: 'min-h-[44px] rounded-[12px] bg-transparent h-auto shadow-none opacity-100 active:bg-transparent',
   cancelText: 'text-[15px] leading-[20px] font-semibold text-report-dim',
 } as const;
+
+/** task-492 C2 (MF-111; RR-0532 W8 A, the animation as one new component): the class table of the loading animation's stage (BuildAnimation.tsx), in the
+ *  Daylight report-* keys only, after the approved demo's stage, label, by-law card and cover (what-we-checked-demo.html:274-291, a reference, never
+ *  copied). The stage draws no press, so no 44 px class is needed here. Moving numbers (opacity, shift, scale, view box) come from buildFrame.ts. */
+export const BUILD_STAGE_LAYOUT = {
+  stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
+  layer: 'absolute inset-0',
+  wordmark: 'absolute left-[14px] top-[12px] text-[15px] leading-[20px] font-bold text-report-ink',
+  label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
+  labelText: 'items-center gap-[2px]',
+  labelOption: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label',
+  labelTitle: 'text-center text-[17px] leading-[22px] font-bold text-report-ink',
+  labelMax: 'text-center text-[14px] leading-[20px] font-normal text-report-muted',
+  labelFigure: 'text-center text-[14px] leading-[20px] font-bold text-report-ink tabular-nums',
+  card: 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
+  cardTrack: 'h-[2px] flex-row overflow-hidden rounded-[1px] bg-report-line',
+  cardBar: 'h-[2px] bg-report-amber',
+  cardWindow: 'h-[104px] overflow-hidden',
+  cardRow: 'h-[26px] flex-row items-center gap-[8px]',
+  cardId: 'text-[13px] leading-[18px] font-semibold text-report-ink tabular-nums',
+  cardTitle: 'flex-1 text-[13px] leading-[18px] font-normal text-report-muted',
+  cardTick: 'h-[14px] w-[14px]',
+  cover: 'absolute inset-0 gap-[8px] bg-report-card px-[14px] pt-[12px]',
+  coverWordmark: 'text-[13px] leading-[18px] font-bold text-report-ink',
+  coverHead: 'flex-row items-center gap-[8px]',
+  coverMark: 'h-[28px] w-[28px]',
+  coverTitle: 'flex-1 text-[16px] leading-[20px] font-bold text-report-ink',
+  coverAddress: 'text-[13px] leading-[18px] font-normal text-report-muted',
+  cells: 'flex-row flex-wrap justify-between gap-y-[6px]',
+  cell: 'w-[48.5%] gap-[2px] rounded-[10px] border border-report-line bg-report-tile p-[6px]',
+  cellThumb: 'w-full',
+  cellOption: 'text-[10px] leading-[14px] font-semibold uppercase text-report-option-label',
+  cellTitle: 'text-[12px] leading-[16px] font-semibold text-report-ink',
+  cellMax: 'text-[12px] leading-[16px] font-normal text-report-muted',
+  cellFigure: 'text-[12px] leading-[16px] font-bold text-report-ink tabular-nums',
+  cellPending: 'text-[12px] leading-[16px] font-normal text-report-quiet',
+} as const;

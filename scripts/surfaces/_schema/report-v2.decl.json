@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "1e52fd97c958a160"
+    "inputs_sha256_16": "5abdc50918555186"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1484,7 +1484,7 @@
         {
           "path": "scenarios.cards[].rear_yard_fit_m",
           "name": "rear_yard_fit_m",
-          "label": "rear_yard_fit_m",
+          "label": "Rear setback",
           "type": "number",
           "unit": "m",
           "status": "planned",
@@ -1494,7 +1494,7 @@
         {
           "path": "scenarios.cards[].wall_storeys_fit",
           "name": "wall_storeys_fit",
-          "label": "wall_storeys_fit",
+          "label": "Storeys below the main walls",
           "type": "number",
           "status": "planned",
           "source": "catalogue:wall_storeys_fit",
@@ -1503,7 +1503,7 @@
         {
           "path": "scenarios.cards[].main_wall_height_fit_m",
           "name": "main_wall_height_fit_m",
-          "label": "main_wall_height_fit_m",
+          "label": "Main wall height",
           "type": "number",
           "unit": "m",
           "status": "planned",

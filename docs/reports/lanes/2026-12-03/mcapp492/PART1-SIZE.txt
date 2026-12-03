@@ -1,0 +1,6 @@
+task-492 Part 1 measure (fold F12 stop; the orchestrator's session note: characters, not git diff --stat)
+command: node scripts/hooks/check-lane-close.mjs --review-diff task-492 | wc -c
+head: 7457f9328
+part1_chars: 90300
+part2_estimate_min: 81000 (plan fold F12)
+sum: 171300 > 140000 (the card's stop line): STOP before S; the C2|S split goes to the operator (plan section 13 item 4, not decided)

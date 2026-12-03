@@ -1,0 +1,36 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildFrame.logic.test.ts
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● Test suite failed to run
+
+    Configuration error:
+
+    Could not locate module @/lib/buildFrame mapped as:
+    /Users/brettpreston_macmini/Buildo-wt-mcapp492/mobile/src/$1.
+
+    Please check your configuration for these entries:
+    {
+      "moduleNameMapper": {
+        "/^@\/(.*)$/": "/Users/brettpreston_macmini/Buildo-wt-mcapp492/mobile/src/$1"
+      },
+      "resolver": /Users/brettpreston_macmini/Buildo-wt-board/mobile/node_modules/@react-native/jest-preset/jest/resolver.js
+    }
+
+      16 | import { landAt, marks, optionAt, rollerAt, turnStart } from '@/lib/buildScene';
+      17 | import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
+    > 18 | import { cityXmlOf, counterAt, coverCellsOf, elapsedAt, figureOf, frameOf, groupDigits, markXmlOf, STILL_FRAME, storyOver, thumbXmlOf, type StoryRow } from '@/lib/buildFrame';
+         | ^
+      19 |
+      20 | const { STORY_MS, T_FOLD } = marks();
+      21 | const CARD = { roll: 14, settled: 4 };
+
+      at createNoMappedModuleFoundError (../../Buildo-wt-board/mobile/node_modules/jest-resolve/build/index.js:1322:17)
+      at Object.require (__tests__/buildFrame.logic.test.ts:18:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        0.594 s
+Ran all test suites matching __tests__/buildFrame.logic.test.ts.

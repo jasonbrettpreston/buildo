@@ -15,8 +15,8 @@
         "address#A2.2": "Sample Avenue"
       },
       "lot": {
-        "row.value#F3.1": "10.0 m",
-        "row.value#F3.3": "28.4 m",
+        "row.value#F3.1": "32.8 ft (10.00 m)",
+        "row.value#F3.3": "93.2 ft (28.40 m)",
         "row.value#F4": "RD",
         "row.value#F5": "No",
         "row.value#F6": "No",
@@ -42,9 +42,9 @@
       "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
       "size.row.value#B9.6": "Yes",
       "size.row.value#B9.8": "Flat",
-      "size.row.value#B9.14": "6.0 m",
-      "size.row.value#B9.15": "7.5 m",
-      "size.row.value#B9.16": "0.9 m",
+      "size.row.value#B9.14": "19.7 ft (6.00 m)",
+      "size.row.value#B9.15": "24.6 ft (7.50 m)",
+      "size.row.value#B9.16": "3.0 ft (0.90 m)",
       "cost.badge": "Medium",
       "cost.sub": "(estimate)",
       "cost.row.value#B10.4": "Max build size",
@@ -68,12 +68,12 @@
           "size.m2": "230 m²",
           "size.row.value#B9.1": "2,480 sq ft (230 m²)",
           "size.row.value#B9.2": "3",
-          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.3": "32.8 ft (10.00 m)",
           "size.row.value#B9.11": "1,292 sq ft (120 m²)",
           "size.row.value#B9.12": "35%",
           "size.row.value#B9.13": "0.81",
-          "size.row.value#B9.17": "17.0 m",
-          "size.row.value#B9.18": "7.5 m",
+          "size.row.value#B9.17": "55.8 ft (17.00 m)",
+          "size.row.value#B9.18": "24.6 ft (7.50 m)",
           "size.row.value#B9.19": "1",
           "cost.value": "$1,240,000",
           "cost.rate": "$500 / sq ft",
@@ -88,11 +88,11 @@
         "parts": {
           "label": "Option 2",
           "title": "Detached House (Flat Roof)",
-          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.3": "32.8 ft (10.00 m)",
           "size.row.value#B9.12": "35%",
           "size.row.value#B9.13": "0.54",
-          "size.row.value#B9.17": "17.0 m",
-          "size.row.value#B9.18": "10.0 m",
+          "size.row.value#B9.17": "55.8 ft (17.00 m)",
+          "size.row.value#B9.18": "32.8 ft (10.00 m)",
           "cost.value": "$858,000",
           "cost.rate": "$520 / sq ft",
           "cost.row.value#B10.1": "$858,000",
@@ -115,7 +115,7 @@
           "size.row.value#B9.5": "1,034 sq ft (96 m²)",
           "size.row.value#B9.7": "8",
           "size.row.value#B9.2": "3",
-          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.3": "32.8 ft (10.00 m)",
           "size.row.value#B9.9": "4",
           "size.row.value#B9.10": "0",
           "cost.value": "$2,068,500",
@@ -137,12 +137,12 @@
           "size.m2": "274 m²",
           "size.row.value#B9.1": "2,950 sq ft (274 m²)",
           "size.row.value#B9.2": "3",
-          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.3": "32.8 ft (10.00 m)",
           "size.row.value#B9.11": "1,292 sq ft (120 m²)",
           "size.row.value#B9.12": "35%",
           "size.row.value#B9.13": "0.96",
-          "size.row.value#B9.17": "17.0 m",
-          "size.row.value#B9.18": "7.5 m",
+          "size.row.value#B9.17": "55.8 ft (17.00 m)",
+          "size.row.value#B9.18": "24.6 ft (7.50 m)",
           "size.row.value#B9.19": "2",
           "cost.value": "$1,416,000",
           "cost.rate": "$480 / sq ft",
@@ -163,12 +163,12 @@
           "size.m2": "119 m²",
           "size.row.value#B9.1": "1,280 sq ft (119 m²)",
           "size.row.value#B9.2": "2",
-          "size.row.value#B9.3": "6.3 m",
+          "size.row.value#B9.3": "20.7 ft (6.30 m)",
           "size.row.value#B9.11": "640 sq ft (59 m²)",
           "size.row.value#B9.12": "8%",
           "size.row.value#B9.13": "0.42",
-          "size.row.value#B9.17": "8.0 m",
-          "size.row.value#B9.18": "5.0 m",
+          "size.row.value#B9.17": "26.2 ft (8.00 m)",
+          "size.row.value#B9.18": "16.4 ft (5.00 m)",
           "size.row.value#B9.19": "1",
           "cost.value": "$576,000",
           "cost.rate": "$450 / sq ft",
@@ -189,12 +189,12 @@
           "size.m2": "110 m²",
           "size.row.value#B9.1": "1,180 sq ft (110 m²)",
           "size.row.value#B9.2": "2",
-          "size.row.value#B9.3": "6.0 m",
+          "size.row.value#B9.3": "19.7 ft (6.00 m)",
           "size.row.value#B9.11": "590 sq ft (55 m²)",
           "size.row.value#B9.12": "7%",
           "size.row.value#B9.13": "0.39",
-          "size.row.value#B9.17": "8.0 m",
-          "size.row.value#B9.18": "5.0 m",
+          "size.row.value#B9.17": "26.2 ft (8.00 m)",
+          "size.row.value#B9.18": "16.4 ft (5.00 m)",
           "size.row.value#B9.19": "1",
           "cost.value": "$560,500",
           "cost.rate": "$475 / sq ft",
@@ -215,12 +215,12 @@
           "size.m2": "59 m²",
           "size.row.value#B9.1": "640 sq ft (59 m²)",
           "size.row.value#B9.2": "2",
-          "size.row.value#B9.3": "7.0 m",
+          "size.row.value#B9.3": "23.0 ft (7.00 m)",
           "size.row.value#B9.11": "320 sq ft (30 m²)",
           "size.row.value#B9.12": "4%",
           "size.row.value#B9.13": "0.21",
-          "size.row.value#B9.17": "4.0 m",
-          "size.row.value#B9.18": "6.0 m",
+          "size.row.value#B9.17": "13.1 ft (4.00 m)",
+          "size.row.value#B9.18": "19.7 ft (6.00 m)",
           "size.row.value#B9.19": "1",
           "cost.value": "$256,000",
           "cost.rate": "$400 / sq ft",
@@ -246,7 +246,7 @@
           "size.row.value#B9.5": "903 sq ft (84 m²)",
           "size.row.value#B9.7": "12",
           "size.row.value#B9.2": "4",
-          "size.row.value#B9.3": "12.0 m",
+          "size.row.value#B9.3": "39.4 ft (12.00 m)",
           "size.row.value#B9.9": "6",
           "size.row.value#B9.10": "0",
           "cost.value": "$2,710,000",
@@ -269,14 +269,18 @@
       "o1.size.unit": "sq ft",
       "o1.size.m2": "248 m²",
       "o1.row.max": "2,670 sq ft (248 m²)",
-      "o1.row.storeys": "3",
-      "o1.row.footprint": "1,292 sq ft (120 m²)",
       "o1.row.homes": "1",
       "o2.size.value": "1,650",
       "o2.size.unit": "sq ft",
       "o2.size.m2": "153 m²",
       "o2.row.max": "1,650 sq ft (153 m²)",
       "o2.row.storeys": "3",
+      "o2.row.wall_storeys": "2",
+      "o2.row.height": "31.2 ft (9.50 m)",
+      "o2.row.front": "19.7 ft (6.00 m)",
+      "o2.row.rear": "24.6 ft (7.50 m)",
+      "o2.row.depth": "55.8 ft (17.00 m)",
+      "o2.row.main_wall": "24.3 ft (7.40 m)",
       "o2.row.footprint": "1,292 sq ft (120 m²)",
       "o2.row.homes": "1",
       "o3.size.value": "4,137",
@@ -849,6 +853,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "3"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.3",
             "kind": "content",
             "content": "row.height",
@@ -858,7 +875,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "10.0 m"
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "size.row.label",
@@ -910,7 +927,7 @@
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -923,7 +940,7 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -936,7 +953,7 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "content",
-            "text": "0.9 m"
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "size.row.label",
@@ -949,7 +966,7 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "content",
-            "text": "17.0 m"
+            "text": "55.8 ft (17.00 m)"
           },
           {
             "role": "size.row.label",
@@ -962,7 +979,7 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -1339,10 +1356,26 @@
             "role": "size.row.value",
             "brief": "B9.2",
             "kind": "value",
-            "field": "storeys_max",
+            "field": "storeys_fit",
             "key": "o2.row.storeys",
             "rule": "int",
             "text": "3"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "wall_storeys_fit",
+            "key": "o2.row.wall_storeys",
+            "rule": "int",
+            "text": "2"
           },
           {
             "role": "size.row.label",
@@ -1355,7 +1388,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "10.0 m"
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "size.row.label",
@@ -1368,7 +1401,7 @@
             "role": "size.row.value",
             "brief": "B9.11",
             "kind": "value",
-            "field": "footprint_max_m2",
+            "field": "footprint_fit_m2",
             "key": "o2.row.footprint",
             "rule": "area_sqft_m2_paren",
             "text": "1,292 sq ft (120 m²)"
@@ -1410,7 +1443,7 @@
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -1423,7 +1456,7 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -1436,7 +1469,7 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "content",
-            "text": "0.9 m"
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "size.row.label",
@@ -1449,7 +1482,7 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "content",
-            "text": "17.0 m"
+            "text": "55.8 ft (17.00 m)"
           },
           {
             "role": "size.row.label",
@@ -1462,7 +1495,7 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "content",
-            "text": "10.0 m"
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "size.row.label",
@@ -1944,7 +1977,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "10.0 m"
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "size.row.label",
@@ -2291,6 +2324,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "3"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.3",
             "kind": "content",
             "content": "row.height",
@@ -2300,7 +2346,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "10.0 m"
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "size.row.label",
@@ -2352,7 +2398,7 @@
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -2365,7 +2411,7 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -2378,7 +2424,7 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "content",
-            "text": "0.9 m"
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "size.row.label",
@@ -2391,7 +2437,7 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "content",
-            "text": "17.0 m"
+            "text": "55.8 ft (17.00 m)"
           },
           {
             "role": "size.row.label",
@@ -2404,7 +2450,7 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -2770,6 +2816,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.3",
             "kind": "content",
             "content": "row.height",
@@ -2779,7 +2838,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "6.3 m"
+            "text": "20.7 ft (6.30 m)"
           },
           {
             "role": "size.row.label",
@@ -2831,7 +2890,7 @@
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -2844,7 +2903,7 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -2857,7 +2916,7 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "content",
-            "text": "0.9 m"
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "size.row.label",
@@ -2870,7 +2929,7 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "content",
-            "text": "8.0 m"
+            "text": "26.2 ft (8.00 m)"
           },
           {
             "role": "size.row.label",
@@ -2883,7 +2942,7 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "content",
-            "text": "5.0 m"
+            "text": "16.4 ft (5.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3249,6 +3308,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.3",
             "kind": "content",
             "content": "row.height",
@@ -3258,7 +3330,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3310,7 +3382,7 @@
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3323,7 +3395,7 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -3336,7 +3408,7 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "content",
-            "text": "0.9 m"
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "size.row.label",
@@ -3349,7 +3421,7 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "content",
-            "text": "8.0 m"
+            "text": "26.2 ft (8.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3362,7 +3434,7 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "content",
-            "text": "5.0 m"
+            "text": "16.4 ft (5.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3728,6 +3800,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.3",
             "kind": "content",
             "content": "row.height",
@@ -3737,7 +3822,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "7.0 m"
+            "text": "23.0 ft (7.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3789,7 +3874,7 @@
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3802,7 +3887,7 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "content",
-            "text": "7.5 m"
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -3815,7 +3900,7 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "content",
-            "text": "0.9 m"
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "size.row.label",
@@ -3828,7 +3913,7 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "content",
-            "text": "4.0 m"
+            "text": "13.1 ft (4.00 m)"
           },
           {
             "role": "size.row.label",
@@ -3841,7 +3926,7 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "content",
-            "text": "6.0 m"
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -4318,7 +4403,7 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "content",
-            "text": "12.0 m"
+            "text": "39.4 ft (12.00 m)"
           },
           {
             "role": "size.row.label",
@@ -4536,7 +4621,7 @@
             "role": "row.value",
             "brief": "F3.1",
             "kind": "content",
-            "text": "10.0 m"
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "row.value",
@@ -4549,7 +4634,7 @@
             "role": "row.value",
             "brief": "F3.3",
             "kind": "content",
-            "text": "28.4 m"
+            "text": "93.2 ft (28.40 m)"
           },
           {
             "role": "row.label",
@@ -4658,14 +4743,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "5fadb4ec1bc3594c",
+    "response_fixture": "91d23f0dc3bd7ab1",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
-      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
+      "scripts/surfaces/_schema/report-presentation.json": "6937337c2c7a5ad1",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "4226b7951c704156",
-      "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
+      "scripts/surfaces/_schema/report-v2.decl.json": "58b2d6aaeeb0cf0d",
+      "scripts/surfaces/_schema/report-page.json": "d2a11d078b94f9d1",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }
