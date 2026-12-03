@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport497'
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T19:12:00Z'
+updated_date: '2026-12-03T19:14:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -815,4 +815,6 @@ regression#4 MED folded whose lines 2 to 10
 2026-12-03 commit 1 build notes. (1) The page table gains seven page texts, six option roles and 22 face parts per option (o1 all pending; o2 nine bound values, Sides pending); web Face (div data-view, the lot view frame classes, the Rows form) and phone faces() (L.lotView, P.rows). (2) Generators in plan section 6 order: seed-report-v2 --write (presentation + 7 texts; decl moves only provenance.inputs_sha256_16) and --check clean; report-schema --check clean (docs/reference and catalogue-fields.json unchanged); report-capture 72 goldens (fingerprint); report-page-capture 38 changed (32 page goldens, 5 props, the landing sample; the eight lifecycle and checked props unchanged); --check, report-fields --check and rule-lists page --check current. (3) The props member of the five page props was set by a scratch tsx run of reportProps under mobile/tsconfig.json, first proved to reproduce all five committed props at HEAD (REPRODUCED x5), then written once, last; the scratch file was removed. (4) Phone, by hand (fold F6; node v24.22.0, above the Spec 98 floor): red-phone.out (T8 red: the committed view has no face parts, o1 above 0 of 13) and green-phone.out (84 suites, 1348 tests passed; typecheck clean). The first green run found two phone tests that pin o1 part indexes (T2 planted, T3 the part ref): the 22 face parts move each o1 tile part up by 22 (o1.5 -> o1.27, o1.6 -> o1.28, o1.13 -> o1.35); mobile/__tests__/reportScreens.golden.test.ts is on the Files line, so they moved with a dated comment naming the prior pins. (5) Landing: four common face fills, five own fills for o1 and its clones o4 to o7, three for o2 (plan section 2 step 7, fold F11; PILE item 4 default yes).
 
 2026-12-03 T9 (fold F13): the related run of the work does not reach the conformance pin, so the test was staged with its dated comment and the old pin { C-2b 94, C-8 181 }: refused, red-t9.out ('C-2b structural findings 97, pinned 94'; 'C-8 structural findings 186, pinned 181'); the pin is now { C-2b 97, C-8 186 } and the landed commit is its green.
+
+2026-12-03 size stop: the review diff after commit 1 (6529a1d73) is 83,986 characters against the 80,000 stop; the overrun is the landing sample (web_landing.sample.json 34,671 against the plan estimate of about 24,800, fold F17). The orchestrator chose review in two parts at the default per-part bound, the first path plan section 7 offers (RR-0690 decision 5: two parts is inside its ceiling); no bound is raised and the landing sample is not exempted. Nothing more is built on this card.
 <!-- SECTION:NOTES:END -->
