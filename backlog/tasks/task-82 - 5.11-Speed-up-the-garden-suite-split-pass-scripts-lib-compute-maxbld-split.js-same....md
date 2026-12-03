@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine82'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-03T13:58:00Z'
+updated_date: '2026-12-03T14:24:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -510,4 +510,6 @@ Dated note 2026-11-18 (M-246, prior text kept; RR-0164 · task-82 · Backlog; op
 Build: rows.js R1 (switch state once per runner), R2 (static env pieces and a catalogue id map once per runner, built at first use), R3 (neighbour facts once per runner and run); split.js S1 (row candidates read once per arm by the module-private rowCandidateValues; candidateDepths takes the values as a sixth argument; the export line is unchanged). After counts: W1 1/1/1, W2 3, W3 2, W4 2610 vs bound 6155, W5 298, W6 1/1/2.
 Output identity: dump-split.cjs (D1 to D6) on git archive of the launch base 7b0f48378 and on the build tree: body sha256 5cb7371da00e0bb7abe22a694cff2a4b8e4490d9c45e10744b872edf983f0a5f on both sides, script shas equal (dump-before.out, dump-after.out). Dump wall time 869 s before, 108 s after (informative).
 npm run step:registry for the step printed nothing (exit 0): the step is not among the registry rows (29 rows, none for this step), so no row to read.
+
+2026-12-03 session 1: build 92f89d5da green (J2 206 files / 3655 tests passed; related 12 of 12); station PASS on 92f89d5da (~/Buildo-scratch/push-station/pass/92f89d5da12f59c4b554fae9907f33d97ee5295f.pass). Output review round 1: inputs fff736c00 (in-out-code-review-p1.txt, one part, review diff 39,881 characters over five paths, context-r4.md); the code-review lens (DeepSeek) gave 5 findings (1 MED, 4 LOW) and 2 NITs, verdict PASS on code correctness; listed untriaged in FINDINGS.md. Status RUNNING, grounder owed.
 <!-- SECTION:NOTES:END -->
