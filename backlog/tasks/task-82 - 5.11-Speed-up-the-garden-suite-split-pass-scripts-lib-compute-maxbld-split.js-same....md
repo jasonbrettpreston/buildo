@@ -3,11 +3,11 @@ id: TASK-82
 title: >-
   5.11 Speed up the garden-suite split pass
   (scripts/lib/compute/maxbld/split.js): same...
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcengine82'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-03T13:18:00Z'
+updated_date: '2026-12-03T13:22:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -47,6 +47,16 @@ references:
   - docs/reports/reviews/task-82/seat-integration-2.md
   - docs/reports/reviews/task-82/seat-regression-2.md
   - docs/reports/reviews/task-82/seat-reality-check-2.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-5 backlog/docs/increments/doc-7 - Increment-5-requirements.md
+  - >-
+    compliance:ms-5 backlog/milestones/m-6 -
+    increment-5-garden-suite-add-on-[5].md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -489,4 +499,6 @@ reality-check#4 MED folded sha256 of the bytes
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-11-18 (M-246, prior text kept; RR-0164 · task-82 · Backlog; operator, verbatim: "ONE-4 a")
+
+2026-12-03 taken on the board at lane launch (lane mcengine82, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine82, branch wf2/mcengine82), RR-0240
 <!-- SECTION:NOTES:END -->
