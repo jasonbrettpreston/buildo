@@ -1,0 +1,1231 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:31da3940de985eb208ac81e866eda6e88a5213b25cf07bcae7fd714d2722befa part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/panels/MF-111.json","docs/reports/policy/policy-ledger.json","docs/specs/02-web-admin/126_maxbld_surface_standard.md","mobile/__tests__/buildAnimation.behaviour.test.tsx","mobile/__tests__/buildFrame.logic.test.ts","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/src/components/surfaces/BuildAnimation.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/buildAnimation.ts","mobile/src/constants/reportPage.ts","mobile/src/lib/buildFrame.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json","scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json","src/tests/property/buildFrame.property.test.ts","src/tests/surfaces/surface-conformance.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/panels/MF-111.json b/docs/reports/panels/MF-111.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9fb0277a9e9eaeaeb28841c335b3a7b897d6c865
+--- /dev/null
++++ b/docs/reports/panels/MF-111.json
+@@ -0,0 +1,34 @@
++{
++  "task": "MF-111",
++  "item": "McApp card (task-492, PLAN-492-v1 with the plan review round 1 folds F1 to F22): the phone loading animation for detached lots, the approved Processing demo played on the landed data (task-481 Phase B as its own card). Session 1: the prereg (P), the pure frame library buildFrame.ts (C1) and the one new stage component BuildAnimation.tsx with its registration (C2). The server's story member (S), the phone wiring (W) and the notes (N) follow; W waits for the operator's one look at the playing mock.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-03",
++  "head": "prereg 1 (round 232) in commit P; C1 the frame library; this record in commit C2, the first frontend commit",
++  "cards": [
++    "Operator, verbatim (RR-0532, MD:2747): \"W8 A (isnt it almost already built\".",
++    "Operator, verbatim (RR-0704, MD:3631): \"1 y 2. y 3. y 4,. y 5. y 6. y\".",
++    "Operator, verbatim (RR-0696, MD:3589): \"11. y\".",
++    "Operator, verbatim (RR-0708, MD:3649): \"yes to all.\" (the orchestrator's reading, not the operator's words: it also covers the SvgXml part for task-492).",
++    "Operator, verbatim (RR-0668, MD:3423): \"Q1. approved Q7. approved\".",
++    "Operator, verbatim (RR-0669, MD:3427): \"A - related point yes that's right\"."
++  ],
++  "plan": "The task-492 Implementation Plan (PLAN-492-v1; the round 1 folds F1 to F22 stand over the sentences they name; section 13 items 1 to 4 are not decided), reviewed by the repo review tool on docs/reports/reviews/task-492/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-492/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 4.",
++  "output": "OUTPUT review owed (the DeepSeek code-review lens on the whole change, then a separate grounder)",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [
++    "the phone wiring (W) waits for the operator's one look at the playing mock (RR-0696 item 11, RR-0704 item 3) and the frame-rate measure on a device (fold F11)",
++    "the C2|S size stop of fold F12 is measured after C2"
++  ],
++  "followups": [
++    "plan section 13 items 1 to 4 (the stage's screen-reader label, the by-law card header, the opened report's pending word, the split pre-approval) are the operator's"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-03/mcapp492/",
++  "notes": []
++}
+diff --git a/docs/reports/policy/policy-ledger.json b/docs/reports/policy/policy-ledger.json
+index a9a167a45aac632d219fd799450bb759930348be..812e4237f40b2007ce6131892fd928947a9eb729 100644
+--- a/docs/reports/policy/policy-ledger.json
++++ b/docs/reports/policy/policy-ledger.json
+@@ -19,6 +19,12 @@
+       "ruling": "MD:2026-11-26:2698",
+       "quote": "Approved - The approval sentence for McApp card 1's two new components (the start-up page and the front-door gate)"
+     },
++    {
++      "rule": "chk3-new-component",
++      "item": "mobile/src/components/surfaces/BuildAnimation.tsx",
++      "ruling": "MD:2026-11-26:2747",
++      "quote": "W8 A (isnt it almost already built"
++    },
+     {
+       "rule": "chk3-new-component",
+       "item": "mobile/src/components/parcel/MaxbldAppGate.tsx",
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index 8a17b0840ab4c679bd24722e32d66420e1f5e070..28c83e5f61bf5a341fb37fc24c21cf270fc387ad 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -964,6 +964,8 @@ A converted-surfaces manifest has two-direction totality against the MaxBLD-scop
+ 
+ > Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator, verbatim: "Wow this looks great! 1. y 2. add not legal advice as well. 3. keep it 4. I think we need subscription boxes ..." (landing v9 rulings), "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y" (D-1 a, D-2 a, D-5 a, D-6 a), "3 y" (D-3 a) and "you keep getting hung up on this... there will be more than 3 when we complete the increments we are building this for a future launch date - include all the build scenarios"; record `~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md` ("Operator round (2026-11-11 ~15:45)" and the rulings after it); plan `~/Buildo-scratch/mcfrontend/MF-46/plan.md` v3 (§3, §12, §13, §13a, §13b)). **The static page contract gains the landing kinds** (`scripts/surfaces/_schema/static-page.schema.json`, plan v3 §12 fold 18): `hero`, `figures`, `items` and `plans` join `prose` and `footer`, each with its closed roles. Still content keys only and never a number; a part may name `value`, a declared server read, whose content is then a template with one `{value}` slot filled on the server (Spec 128 §4 dated note of this date, FE-37); four roles carry no content key (`checked`: the report loading state's citywide lines; `demo`, `picture`, `scene`: the shared REPORT renderers); a link may carry one query parameter and one fragment. The binding (`src/components/surfaces/web/StaticBinding.tsx`) renders the new kinds with the same mapped Mantine parts and embeds the shared `ReportView`, its `Picture` and `ReportPage` by exact name and module (named exception of the FE-31 C-8 lock and of the MF-44 component fence; Spec 126 §11b.1 "REPORT keeps the landed renderer", FE-07). Goldens: `src/tests/fixtures/surfaces/web_landing/{static,degraded}.web.json`.
+ 
++> Dated note 2026-12-03 (M-246, prior text kept; MF-111 · McFrontend queue · lane mcapp492, task-492 C2; RR-0532, operator, verbatim: "W8 A (isnt it almost already built" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2747`, W8 A = the animation as one new component); RR-0708, operator, verbatim: "yes to all." (`MORNING-DECISIONS.md:3649`); the record's own line: "Reading (mine, not a ruling): \"yes to all\" also covers the SvgXml part for task-492 and task-493 after task-491; I act on that reading and say so to him." (`MORNING-DECISIONS.md:3652`)): the phone's loading animation is one new binding module, `mobile/src/components/surfaces/BuildAnimation.tsx` (archetype REPORT, owner binding_mobile_report), drawn only through its own COMPONENTS table, whose keys equal `mapping.mobile.REPORT`. On the orchestrator's reading of RR-0708 (not the operator's words), the REPORT list gains one part, react-native-svg's own `SvgXml`, because the landed engine (`mobile/src/lib/buildScene.ts`) draws the city, the model and the cover pictures as svg text; no library is added (react-native-svg is the app's existing dependency). The widening is held to two files by a lock in `surface-conformance.logic.test.ts` (only BuildAnimation.tsx and SurfaceRenderer.tsx import SvgXml), and every xml the stage draws comes from `mobile/src/lib/buildFrame.ts`, never from a prop (buildAnimation.behaviour BA7). The stage carries no maths (report-no-maths scans it; every number comes from buildFrame.ts) and never gates: View report stays the hook's. The host list (BuildAnimation and ErrorBoundary under REPORT_HOST) is the wiring commit's, after the operator's one look at the playing mock (RR-0696 item 11).
++
+ ### 11b.3 The pages (card §1.1, §1.2)
+ 
+ | Descriptor | Archetype | Disposition | Queue |
+diff --git a/mobile/__tests__/buildAnimation.behaviour.test.tsx b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b3d8d8f0e598d2beb73007a93fcaa380f421370
+--- /dev/null
++++ b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+@@ -0,0 +1,164 @@
++// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests under mobile/__tests__),
++//            docs/specs/03-mobile/99_mobile_state_architecture.md (animation is client-side and never gates),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the counter rests on the server's text), FE-54 (no blank failure)
++//
++// task-492 C2 (MF-111; PLAN-492-v1 section 4 C2 with folds F1, F3, F6, F17): the stage component BuildAnimation.tsx. BA1 the frame is cancelled on
++// unmount; BA1b a throw inside the frame callback is logged and the stage draws nothing, with no failure card (F3); BA2 Reduce Motion requests no frame
++// and draws the still cover with eight rows (RR-0668 Q7); BA2b Reduce Motion turning on after mount cancels the loop and draws the still cover (F1);
++// BA3 the stage is one image with one label; BA4 the resting counter is the server's text verbatim (RR-0704 item 2); BA5 no frame in the background,
++// t = now - mark on return; BA6 Not yet evaluated at a pending option's landing with the page in (RR-0669 A); BA7 every xml the stage draws comes from
++// buildFrame, never from a prop (F6); BA8 no frame after the story's end, the cover drawn; BA9 five minutes in the background, the end frame on return.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import fs from 'node:fs';
++import path from 'node:path';
++import { AppState } from 'react-native';
++import { act, configure, render, screen } from '@testing-library/react-native';
++import { landAt, marks, turnStart } from '@/lib/buildScene';
++import * as frameLib from '@/lib/buildFrame';
++import { BuildAnimation, type BuildAnimationProps } from '@/components/surfaces/BuildAnimation';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++
++// the drawing is hidden from the screen reader (BA3: the stage is one image), so the queries look inside hidden elements
++configure({ defaultIncludeHiddenElements: true });
++const { STORY_MS, T_FOLD } = marks();
++const START = 1_800_000_000_000;
++const OPTIONS = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite', 'Laneway Suite', 'Renovation (Rear Addition)', 'Houseplex (6 Units)']
++  .map((title, i) => ({ label: `Option ${i + 1}`, title }));
++const BYLAWS = { roll: [{ id: '10.20.30.10', title: 'Lot Area' }, { id: '150.8.60.20', title: 'Setbacks' }], settled: [{ id: '10.20.40.10', title: 'Height' }] };
++const TEXTS = { title: 'The Building Possibilities Report', tm: '™', wordmark: 'MaxBLD', address: '306 Cranbrooke Ave', max: 'Max build:', finding: 'Finding the max build…', notEvaluated: 'Not yet evaluated' };
++const ROWS = OPTIONS.map((_, i) => (i < 4 ? { value: '2,670', unit: 'sq ft', pending: false } : { value: null, unit: null, pending: true }));
++const props = (over: Partial<BuildAnimationProps> = {}): BuildAnimationProps => ({ startAt: START, reduceMotion: false, options: OPTIONS, bylaws: BYLAWS, rows: ROWS, texts: TEXTS, a11yLabel: 'stage label', ...over });
++
++let appStateHandler: ((s: string) => void) | null = null;
++let raf: jest.SpyInstance;
++let caf: jest.SpyInstance;
++beforeEach(() => {
++  jest.useFakeTimers();
++  jest.setSystemTime(START);
++  raf = jest.spyOn(global, 'requestAnimationFrame');
++  caf = jest.spyOn(global, 'cancelAnimationFrame');
++  jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, h: (s: string) => void) => { appStateHandler = h; return { remove: jest.fn() }; }) as never);
++});
++afterEach(() => {
++  jest.useRealTimers();
++  jest.restoreAllMocks();
++  appStateHandler = null;
++});
++/** Move the clock to story time t and let one frame run. */
++const at = (t: number): void => { act(() => { jest.setSystemTime(START + t); jest.advanceTimersByTime(20); }); };
++
++describe('task-492 C2 BuildAnimation', () => {
++  it('BA1 the frame is cancelled on unmount', () => {
++    const r = render(<BuildAnimation {...props()} />);
++    at(500);
++    expect(raf).toHaveBeenCalled();
++    r.unmount();
++    expect(caf).toHaveBeenCalled();
++  });
++
++  it('BA1b a throw inside the frame callback is logged; the stage draws nothing and no failure card shows', () => {
++    const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);
++    jest.spyOn(frameLib, 'frameOf').mockImplementation(() => { throw new Error('planted'); });
++    render(<BuildAnimation {...props()} />);
++    at(500);
++    expect(err).toHaveBeenCalledWith('[BuildAnimation]', 'planted');
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.queryByText('Something went wrong')).toBeNull();
++    expect(screen.queryByText('planted')).toBeNull();
++  });
++
++  it('BA2 Reduce Motion requests no frame and draws the still cover with all eight rows', () => {
++    render(<BuildAnimation {...props({ reduceMotion: true })} />);
++    at(500);
++    expect(raf).not.toHaveBeenCalled();
++    expect(screen.getByTestId('build-cover')).toBeTruthy();
++    expect(screen.getAllByTestId('build-cell')).toHaveLength(8);
++    expect(screen.queryByTestId('build-label')).toBeNull();
++  });
++
++  it('BA2b Reduce Motion turning on after mount cancels the loop and draws the still cover', () => {
++    const r = render(<BuildAnimation {...props()} />);
++    at(8000);
++    expect(screen.getByTestId('build-label')).toBeTruthy();
++    r.rerender(<BuildAnimation {...props({ reduceMotion: true })} />);
++    expect(caf).toHaveBeenCalled();
++    const calls = raf.mock.calls.length;
++    at(9000);
++    expect(raf.mock.calls.length).toBe(calls);
++    expect(screen.getAllByTestId('build-cell')).toHaveLength(8);
++  });
++
++  it('BA3 the stage is one image with one label; the drawing inside is hidden from the screen reader', () => {
++    render(<BuildAnimation {...props()} />);
++    at(500);
++    const stage = screen.getByTestId('build-animation');
++    expect(stage.props.accessibilityRole).toBe('image');
++    expect(stage.props.accessibilityLabel).toBe('stage label');
++    expect(screen.getAllByLabelText('stage label')).toHaveLength(1);
++  });
++
++  it('BA4 the resting counter is the server text verbatim', () => {
++    render(<BuildAnimation {...props()} />);
++    at(turnStart(3) + landAt(3) - 200);
++    expect(screen.getByText('Finding the max build…')).toBeTruthy();
++    at(turnStart(3) + landAt(3) + 50);
++    expect(screen.getByText('2,670')).toBeTruthy();
++    expect(screen.queryByText('Finding the max build…')).toBeNull();
++  });
++
++  it('BA5 no frame is requested in the background; on return the frame draws at now - mark', () => {
++    render(<BuildAnimation {...props()} />);
++    at(500);
++    act(() => appStateHandler?.('background'));
++    const calls = raf.mock.calls.length;
++    act(() => { jest.setSystemTime(START + turnStart(2) + 1500); jest.advanceTimersByTime(2000); });
++    expect(raf.mock.calls.length).toBe(calls);
++    act(() => appStateHandler?.('active'));
++    at(turnStart(2) + 1600);
++    expect(screen.getByText('Detached House (Flat Roof)')).toBeTruthy();
++  });
++
++  it('BA6 a pending option reads Not yet evaluated at its landing with the page in', () => {
++    render(<BuildAnimation {...props()} />);
++    at(turnStart(5) + landAt(5) + 50);
++    expect(screen.getByText('Garden Suite')).toBeTruthy();
++    expect(screen.getByText(/Not yet evaluated/)).toBeTruthy();
++  });
++
++  it('BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)', () => {
++    const src = fs.readFileSync(path.resolve(__dirname, '../src/components/surfaces/BuildAnimation.tsx'), 'utf8');
++    const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML|thumbXmls\(\)\[i\] \?\? '')$/;
++    const bad = (s: string): string[] => [...s.matchAll(/xml=\{([^}]*)\}/g)].map((m) => m[1] ?? '').filter((e) => !allowed.test(e));
++    expect([...src.matchAll(/xml=\{/g)]).toHaveLength(5);
++    expect(bad(src)).toEqual([]);
++    expect(bad(src.replace('xml={TICK_XML}', 'xml={texts.title}'))).toEqual(['texts.title']);
++  });
++
++  it('BA8 no frame after the story ends; the cover is drawn', () => {
++    render(<BuildAnimation {...props()} />);
++    at(STORY_MS + 10);
++    const calls = raf.mock.calls.length;
++    act(() => { jest.advanceTimersByTime(1000); });
++    expect(raf.mock.calls.length).toBe(calls);
++    expect(screen.getByTestId('build-cover')).toBeTruthy();
++    expect(screen.getAllByText('2,670')).toHaveLength(4);
++    expect(screen.getAllByText('Not yet evaluated')).toHaveLength(4);
++    expect(T_FOLD).toBeLessThan(STORY_MS);
++  });
++
++  it('BA9 five minutes in the background, then the end frame on return', () => {
++    render(<BuildAnimation {...props({ rows: null })} />);
++    at(1000);
++    act(() => appStateHandler?.('background'));
++    act(() => { jest.setSystemTime(START + 300_000); });
++    act(() => appStateHandler?.('active'));
++    at(300_010);
++    expect(screen.getByTestId('build-cover')).toBeTruthy();
++    expect(screen.getAllByText('Finding the max build…')).toHaveLength(8);
++  });
++});
+diff --git a/mobile/__tests__/buildFrame.logic.test.ts b/mobile/__tests__/buildFrame.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..011b3f9f33e148cd43f145eaf2a3ac206f4eb907
+--- /dev/null
++++ b/mobile/__tests__/buildFrame.logic.test.ts
+@@ -0,0 +1,159 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/02-web-admin/128_surface_standard_policy.md §2.1 exception 4 (animation motion is client-side),
++//            docs/specs/03-mobile/98_mobile_testing_protocol.md (pure logic tests under mobile/__tests__),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the counter rests on the server's text)
++//
++// task-492 C1 (MF-111; PLAN-492-v1 section 4 C1 with folds F6 and F17): the pure frame of the phone's loading animation (mobile/src/lib/buildFrame.ts).
++// F1 elapsedAt never below 0 and clamped to STORY_MS (F17); F2 the option up is optionAt; F3 the label swaps inside each turn; F4 no target: the counter
++// never rests and rises; F5 a target present all turn lands on the server text verbatim (RR-0704 item 2); F6 a target after the landing: no landing
++// (RR-0669); F7 a passed target rolls down (RR-0580); F8 a pending-free non-figure text never rests; F9 the by-law card rolls the roll rows and ticks the
++// settled ones (RR-0579); F10 the file types no number of the timing table; F11 each engine string has one svg root (F6); F12 unreadable figure texts
++// (F17's F11); F13 a number arriving between the peak and the landing; F14 a number arriving after the landing inside the turn; F15 the story ends
++// before the hook's give-up (F17's F14). Numbering: fold F6 named its case F11 and fold F17 named its cases F11 to F14, so F17's run on as F12 to F15.
++import fs from 'node:fs';
++import path from 'node:path';
++import { BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
++import { landAt, marks, optionAt, rollerAt, turnStart } from '@/lib/buildScene';
++import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
++import { cityXmlOf, counterAt, coverCellsOf, elapsedAt, figureOf, frameOf, groupDigits, markXmlOf, STILL_FRAME, storyOver, thumbXmlOf, type StoryRow } from '@/lib/buildFrame';
++
++const { STORY_MS, T_FOLD } = marks();
++const CARD = { roll: 14, settled: 4 };
++const row = (value: string | null, pending = false): StoryRow => ({ value, unit: 'sq ft', pending });
++const landing = (k: number): number => turnStart(k) + landAt(k);
++const digitsOf = (v: ReturnType<typeof counterAt>): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
++
++describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
++  it('F1 elapsedAt is now - mark, never below 0 and never past STORY_MS', () => {
++    expect(elapsedAt(1_000_500, 1_000_000)).toBe(500);
++    expect(elapsedAt(999_000, 1_000_000)).toBe(0);
++    expect(elapsedAt(1_000_000 + STORY_MS + 300_000, 1_000_000)).toBe(STORY_MS);
++    expect(storyOver(STORY_MS)).toBe(true);
++    expect(storyOver(STORY_MS - 1)).toBe(false);
++  });
++
++  it('F2 the option up at the middle of each turn is optionAt, for the eight options in order', () => {
++    expect(frameOf(turnStart(1) - 1, CARD).label).toBeNull();
++    BUILD_OPTION_KEYS.forEach((_, i) => {
++      const k = i + 1, mid = turnStart(k) + BUILD_TIMING.options.each / 2;
++      expect([k, frameOf(mid, CARD).label?.turn, frameOf(mid, CARD).label?.index]).toEqual([optionAt(mid), k, i]);
++    });
++  });
++
++  it('F3 the label swaps inside each turn: the last option until swapAt, then this one fully in', () => {
++    const L = BUILD_STAGE.label;
++    for (let k = 2; k <= BUILD_OPTION_KEYS.length; k++) {
++      expect(frameOf(turnStart(k) + L.swapAt - 1, CARD).label?.turn).toBe(k - 1);
++      const inF = frameOf(turnStart(k) + L.swapAt + L.swapIn, CARD).label;
++      expect([inF?.turn, inF?.textOpacity, inF?.textY]).toEqual([k, 1, 0]);
++    }
++    expect(frameOf(T_FOLD + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull(); // faded out at the fold: not drawn
++  });
++
++  it('F4 with no number the counter never rests and rises through the turn', () => {
++    for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
++      let last = -1;
++      for (let t = turnStart(k); t < turnStart(k) + BUILD_TIMING.options.each; t += 50) {
++        const v = counterAt(t, k, null, null);
++        expect(v.kind).toBe('rolling');
++        expect(digitsOf(v)).toBeGreaterThan(last);
++        last = digitsOf(v);
++      }
++    }
++  });
++
++  it('F5 a number present all turn rolls, then rests on the server text verbatim at the landing', () => {
++    const k = 3;
++    expect(counterAt(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
++    expect(counterAt(landing(k), k, row('2,670'), 0)).toEqual({ kind: 'rest', text: '2,670', unit: 'sq ft' });
++    expect(counterAt(landing(k) + 900, k, row('2,670'), 0)).toEqual({ kind: 'rest', text: '2,670', unit: 'sq ft' });
++  });
++
++  it('F6 a number arriving after the turn ends does not land (hand-off)', () => {
++    const k = 2, end = turnStart(k) + BUILD_TIMING.options.each;
++    expect(counterAt(end - 1, k, row('2,670'), end).kind).toBe('rolling');
++    expect(counterAt(end + 10, k, row('2,670'), end).kind).toBe('rolling');
++  });
++
++  it('F7 a number below the free roll rolls back down to it', () => {
++    const k = 4, a = digitsOf(counterAt(landing(k) - 300, k, row('300'), 0)), b = digitsOf(counterAt(landing(k) - 20, k, row('300'), 0));
++    expect(a).toBeGreaterThan(b);
++    expect(b).toBeGreaterThanOrEqual(300);
++    expect(counterAt(landing(k), k, row('300'), 0)).toEqual({ kind: 'rest', text: '300', unit: 'sq ft' });
++  });
++
++  it('F8 a text that is not a figure gives no target: the counter never rests; a pending option reads Not yet evaluated at its landing', () => {
++    expect(figureOf('Not yet available')).toBeNull();
++    expect(counterAt(landing(1) + 100, 1, row('Not yet available'), 0).kind).toBe('rolling');
++    expect(counterAt(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
++    expect(counterAt(landing(1), 1, row(null, true), 0)).toEqual({ kind: 'notEvaluated' });
++    expect(coverCellsOf(null).every((c) => c.kind === 'finding')).toBe(true);
++    expect(coverCellsOf(BUILD_OPTION_KEYS.map((_, i) => (i === 0 ? row('1,650') : row(null, true))))[0]).toEqual({ kind: 'value', text: '1,650', unit: 'sq ft' });
++    expect(coverCellsOf(BUILD_OPTION_KEYS.map(() => row(null, true)))[7]).toEqual({ kind: 'notEvaluated' });
++  });
++
++  it('F9 the by-law card scrolls past the roll rows, then ticks the settled rows', () => {
++    const B = BUILD_TIMING.bylaw;
++    expect(frameOf(B.roll, CARD).bylaw.rollY).toBe(0);
++    expect(frameOf(B.roll + B.rollDur, CARD).bylaw.rollY).toBe(-CARD.roll * BUILD_STAGE.bylaw.rowH);
++    expect(frameOf(B.check - 1, CARD).bylaw.ticks.map((x) => x.opacity)).toEqual([0, 0, 0, 0]);
++    expect(frameOf(B.check + 3 * B.checkStep + B.checkDur, CARD).bylaw.ticks.map((x) => x.opacity)).toEqual([1, 1, 1, 1]);
++    expect(frameOf(B.out + B.outDur, CARD).bylaw.opacity).toBe(0);
++  });
++
++  it('F10 buildFrame.ts types no number of the timing table (the S9 form)', () => {
++    const nums = new Set<number>();
++    const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
++    walk(BUILD_TIMING);
++    walk(BUILD_STAGE);
++    const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
++    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
++    // the easing midpoint 0.5 (the engine's own eInOut, buildScene.ts:79) equals BUILD_STAGE.bylaw.tickFrom by chance; pinned by count
++    expect(typedIn(src)).toEqual([0.5]);
++    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 3450, 0.97]);
++  });
++
++  it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers', () => {
++    const xml = frameOf(BUILD_TIMING.lift.start + BUILD_TIMING.lift.dur, CARD).model.xml;
++    expect(xml.startsWith('<svg viewBox=')).toBe(true);
++    expect(xml.endsWith('</svg>')).toBe(true);
++    expect(xml.match(/<svg/g)).toHaveLength(1);
++    expect(xml).toContain('<ellipse');           // the turntable disc
++    expect(xml).toContain('fill="#f59e0b"');     // the lot tint
++    expect(xml).toContain('fill-opacity=".15"'); // the shadows
++    expect(xml).toContain('<g opacity="1">');    // the plinth group
++    expect(cityXmlOf()).toBe(cityXmlOf());
++    expect(cityXmlOf().match(/<svg/g)).toHaveLength(1);
++    expect(thumbXmlOf(8).startsWith('<svg viewBox=')).toBe(true);
++    expect(markXmlOf()).toContain('<rect');
++  });
++
++  it('F12 unreadable figure texts give no target and never rest', () => {
++    for (const s of ['', ',', '2 670', '2,670 sq ft', '2.5', '-30', '1,2345']) {
++      expect([s, figureOf(s)]).toEqual([s, null]);
++      expect(counterAt(landing(2) + 50, 2, row(s), 0).kind).toBe('rolling');
++    }
++    expect(figureOf(null)).toBeNull();
++    expect(figureOf('870')).toBe(870);
++    expect(groupDigits(1234567)).toBe('1,234,567');
++  });
++
++  it('F13 a number arriving between the peak and the landing still lands on the server text (the digits may jump)', () => {
++    const k = 5, peak = turnStart(k) + landAt(k) * 0.75 + 10;
++    expect(counterAt(peak - 20, k, row('3,000'), peak).kind).toBe('rolling');
++    expect(counterAt(landing(k), k, row('3,000'), peak)).toEqual({ kind: 'rest', text: '3,000', unit: 'sq ft' });
++  });
++
++  it('F14 a number arriving after the landing inside the turn does not land (accepted motion: it rolls on)', () => {
++    const k = 6, late = landing(k) + 100;
++    expect(counterAt(late + 50, k, row('3,000'), late).kind).toBe('rolling');
++    expect(digitsOf(counterAt(late + 50, k, row('3,000'), late))).toBe(rollerAt(late + 50, k, null));
++  });
++
++  it('F15 the story ends before the hook gives up', () => {
++    expect(STORY_MS).toBeLessThan(SEMI_CONTINUE_WAIT_MS);
++    expect(STILL_FRAME.cover.opacity).toBe(1);
++    expect(STILL_FRAME.label).toBeNull();
++    expect(STILL_FRAME.model.opacity).toBe(0);
++  });
++});
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 12177be58b73302c8a925db84ae6badac7f7d96c..e7b9d488ff285a4d9b53d6cd9a5ad1177a8b7fd0 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -259,7 +259,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
+   });
+   it('T4: the REPORT layout rules hold on every golden tree and every UI state', () => {
+     // MF-48 Stage B (dated 2026-11-12): + SafeAreaView, the Back bar's top safe area (the SEARCH and LIST form, edges {top: additive}).
+-    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine']);
++    // task-492 C2 (dated 2026-12-03; fold F7; RR-0708 reading): + SvgXml, the loading animation's engine strings (prior pin ended at 'SvgLine').
++    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
+     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
+     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
+     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
+diff --git a/mobile/__tests__/surfaceRenderer.smoke.test.tsx b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+index 4fd678ce06cbe81087b561fd9881f22f87d10f64..177f28b8f8261689e5f92d3fd25339e7e1f6a484 100644
+--- a/mobile/__tests__/surfaceRenderer.smoke.test.tsx
++++ b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+@@ -199,6 +199,11 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
+     expect(a.heart.mock.calls).toEqual([['o3']]);
+     expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'heart', option: 'o1' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow('unknown action "heart"');
+   });
++  it('task-492 SR1: an SvgXml node renders through COMPONENTS (the REPORT list gains react-native-svg\'s xml part, RR-0708 reading)', () => {
++    const data = searchData(S.static as SearchSituation);
++    render(<SurfaceRenderer tree={{ component: 'SvgXml', props: { key: 'x', testID: 'sr1-xml', xml: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', width: '100%', height: '100%' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);
++    expect(screen.getByTestId('sr1-xml')).toBeTruthy();
++  });
+   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     const data = searchData(S.static as SearchSituation);
+diff --git a/mobile/src/components/surfaces/BuildAnimation.tsx b/mobile/src/components/surfaces/BuildAnimation.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..9755cddd20c940ea60b273e245845af89f26f050
+--- /dev/null
++++ b/mobile/src/components/surfaces/BuildAnimation.tsx
+@@ -0,0 +1,181 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.7 (render states: the loading tree the animation plays over) and its
++//            task-492 dated note (RR-0708: SvgXml on the REPORT list; RR-0532 W8 A: the animation as one new component),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (no maths here: every number comes from buildFrame.ts), FE-31, FE-35,
++//            docs/specs/03-mobile/99_mobile_state_architecture.md (animation is client-side; it never drives routing or gating)
++//
++// task-492 C2 (MF-111; PLAN-492-v1 section 3 C2 with folds F3, F5, F6, F14, F15, F17): the phone's loading animation, the approved Processing demo
++// (RR-0517) on the landed engine. It draws only through the COMPONENTS table below, whose keys equal bindings.json mapping.mobile.REPORT. It places
++// what mobile/src/lib/buildFrame.ts computes; it computes nothing itself (report-no-maths scans this file). Every text comes from props: the option
++// names and the by-law card are the server's story member (RR-0704 item 1, RR-0579), the cover values are the page's own texts (RR-0704 item 2),
++// the words (Finding the max build, Not yet evaluated, the wordmark, the trade mark) are content. It never gates: View report is the hook's.
++// The frame loop: requestAnimationFrame at t = elapsedAt(now, startAt); no frame in the background; none after the story's end; none under Reduce
++// Motion, which draws the still cover (RR-0668 Q7). The frame body runs inside try/catch: a throw there is logged and the stage draws nothing (F3).
++import * as React from 'react';
++import { ActivityIndicator, AppState, ScrollView, View } from 'react-native';
++import { SafeAreaView } from 'react-native-safe-area-context';
++import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
++import { Button } from '@/vendor/rnr/components/ui/button';
++import { Input } from '@/vendor/rnr/components/ui/input';
++import { Text } from '@/vendor/rnr/components/ui/text';
++import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
++import {
++  cityXmlOf, counterAt, coverCellsOf, elapsedAt, frameOf, markXmlOf, STAGE_ASPECT, STILL_FRAME, storyOver, THUMB_ASPECT, thumbXmls, TICK_XML,
++  type CounterView, type StageFrame, type StoryRow,
++} from '@/lib/buildFrame';
++
++// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text and SvgXml; ScrollView, Button, Input, ActivityIndicator, SafeAreaView,
++// Svg, SvgPolygon and SvgLine are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
++export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml };
++const V = COMPONENTS['View'];
++const T = COMPONENTS['Text'];
++const X = COMPONENTS['SvgXml'];
++
++export type StoryOption = { label: string; title: string };
++export type StoryPair = { id: string; title: string };
++/** The stage's words, all from content or the page: the report name and its mark, the address, the Max build words, and the two waiting words. */
++export type BuildAnimationTexts = { title: string; tm: string; wordmark: string; address: string; max: string; finding: string; notEvaluated: string };
++export type BuildAnimationProps = {
++  /** The pick mark (ms since the epoch): the story's time zero. */
++  startAt: number;
++  reduceMotion: boolean;
++  options: readonly StoryOption[];
++  bylaws: { roll: readonly StoryPair[]; settled: readonly StoryPair[] };
++  /** One row per option once the page is in; null while it is out. */
++  rows: readonly StoryRow[] | null;
++  texts: BuildAnimationTexts;
++  /** The stage's one screen-reader label, given by the host (its wording is the host's, not this component's). */
++  a11yLabel?: string;
++};
++
++type Drawn = { frame: StageFrame; counter: CounterView | null };
++const logFrameError = (err: unknown): void => {
++  // the message only, never the error object (the ErrorBoundary form: no lot data reaches the log)
++  console.error('[BuildAnimation]', err instanceof Error ? err.message : String(err));
++};
++
++/** The counter under the option label (a plain function, so every element still comes through the table). */
++function counterOf(view: CounterView | null, texts: BuildAnimationTexts, unit: string | null): React.ReactNode {
++  if (view === null) return null;
++  if (view.kind === 'rest') return <T className={L.labelMax}>{texts.max} <T className={L.labelFigure}>{view.text}</T>{unit ? ` ${unit}` : ''}</T>;
++  if (view.kind === 'notEvaluated') return <T className={L.labelMax}>{texts.max} {texts.notEvaluated}</T>;
++  return (
++    <V className={L.labelText}>
++      <T className={L.labelMax}>{texts.finding}</T>
++      <T className={L.labelFigure}>{view.digits}</T>
++    </V>
++  );
++}
++
++export function BuildAnimation({ startAt, reduceMotion, options, bylaws, rows, texts, a11yLabel }: BuildAnimationProps) {
++  const [drawn, setDrawn] = React.useState<Drawn | null>(null);
++  const [failed, setFailed] = React.useState(false);
++  const rowsRef = React.useRef(rows);
++  const arrivedRef = React.useRef<number | null>(null);
++  React.useEffect(() => {
++    rowsRef.current = rows;
++    if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
++  }, [rows, startAt]);
++  const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
++  const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
++
++  React.useEffect(() => {
++    if (reduceMotion || failed) return undefined;
++    let raf = 0;
++    const tick = (): void => {
++      raf = 0;
++      try {
++        const t = elapsedAt(Date.now(), startAt);
++        const frame = frameOf(t, card);
++        const counter = frame.label ? counterAt(t, frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
++        setDrawn({ frame, counter });
++        if (!storyOver(t)) raf = requestAnimationFrame(tick);
++      } catch (err) {
++        logFrameError(err);
++        setFailed(true);
++      }
++    };
++    const start = (): void => { if (raf === 0) raf = requestAnimationFrame(tick); };
++    const stop = (): void => { if (raf !== 0) cancelAnimationFrame(raf); raf = 0; };
++    start();
++    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
++    return () => { stop(); sub.remove(); };
++  }, [reduceMotion, failed, startAt, card]);
++
++  if (failed) return null;
++  const f = reduceMotion ? STILL_FRAME : drawn?.frame ?? null;
++  const label = f?.label ?? null;
++  const shown = label ? options[label.index] : undefined;
++  const unit = label ? rows?.[label.index]?.unit ?? null : null;
++  return (
++    <V testID="build-animation" className={L.stage} style={{ aspectRatio: STAGE_ASPECT }} accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
++      {f ? (
++        <V className={L.layer} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
++          {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
++          {f.model.opacity > 0 ? <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
++          <T className={L.wordmark} style={{ opacity: f.wordmark }}>{texts.wordmark}</T>
++          {f.bylaw.opacity > 0 ? (
++            <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
++              <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
++              <V className={L.cardWindow}>
++                <V style={{ transform: [{ translateY: f.bylaw.rollY }] }}>
++                  {bylaws.roll.map((p, i) => (
++                    <V key={`roll-${i}`} className={L.cardRow}><T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T></V>
++                  ))}
++                  {bylaws.settled.map((p, i) => (
++                    <V key={`settled-${i}`} className={L.cardRow}>
++                      <T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T>
++                      <V className={L.cardTick} style={{ opacity: f.bylaw.ticks[i]?.opacity ?? 0, transform: [{ scale: f.bylaw.ticks[i]?.scale ?? 1 }] }}>
++                        <X xml={TICK_XML} width="100%" height="100%" />
++                      </V>
++                    </V>
++                  ))}
++                </V>
++              </V>
++            </V>
++          ) : null}
++          {label && shown ? (
++            <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
++              <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
++                <T className={L.labelOption}>{shown.label}</T>
++                <T className={L.labelTitle}>{shown.title}</T>
++                {counterOf(drawn?.counter ?? null, texts, unit)}
++              </V>
++            </V>
++          ) : null}
++          {f.cover.opacity > 0 ? (
++            <V testID="build-cover" className={L.cover} style={{ opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
++              <V style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
++                <T className={L.coverWordmark}>{texts.wordmark}</T>
++                <V className={L.coverHead}>
++                  <V className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
++                  <T className={L.coverTitle}>{texts.title}{texts.tm}</T>
++                </V>
++                <T className={L.coverAddress}>{texts.address}</T>
++              </V>
++              <V className={L.cells}>
++                {options.map((o, i) => {
++                  const m = f.cover.cells[i];
++                  const c = cells[i];
++                  return (
++                    <V key={`cell-${o.label}`} testID="build-cell" className={L.cell} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
++                      <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls()[i] ?? ''} width="100%" height="100%" /></V>
++                      <V style={{ opacity: m?.caption ?? 1 }}>
++                        <T className={L.cellOption}>{o.label}</T>
++                        <T className={L.cellTitle}>{o.title}</T>
++                        {c?.kind === 'value' ? (
++                          <T className={L.cellMax}>{texts.max} <T className={L.cellFigure}>{c.text}</T>{c.unit ? ` ${c.unit}` : ''}</T>
++                        ) : (
++                          <T className={L.cellPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.finding}</T>
++                        )}
++                      </V>
++                    </V>
++                  );
++                })}
++              </V>
++            </V>
++          ) : null}
++        </V>
++      ) : null}
++    </V>
++  );
++}
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index af2dce7623dc2d3274d80422f5e7e0cf12c044fd..9e43486583d12626345704c349b968747a991a9b 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -18,7 +18,9 @@ import * as React from 'react';
+ import { ActivityIndicator, ScrollView, View } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import MapView, { Marker, Polygon } from 'react-native-maps';
+-import Svg, { Line as SvgLine, Polygon as SvgPolygon } from 'react-native-svg';
++// task-492 C2 (MF-111; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, react-native-svg's own xml part, on the REPORT list for the
++// loading animation's engine strings (BuildAnimation.tsx draws them); the table stays the union of mapping.mobile SEARCH, REPORT and LIST.
++import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+ import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+ import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+@@ -26,7 +28,7 @@ import { Icon } from '@/vendor/rnr/components/ui/icon';
+ import { Input } from '@/vendor/rnr/components/ui/input';
+ import { Text } from '@/vendor/rnr/components/ui/text';
+ 
+-export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine };
++export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml };
+ /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
+ /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
+ /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
+diff --git a/mobile/src/constants/buildAnimation.ts b/mobile/src/constants/buildAnimation.ts
+index dd13f77b9536da7fe60968b54fcd3ef7b0a64a22..5a929deb20d1c3f15e82e9310264dc700577822f 100644
+--- a/mobile/src/constants/buildAnimation.ts
++++ b/mobile/src/constants/buildAnimation.ts
+@@ -183,3 +183,14 @@ export const BUILD_BPR_MARK = {
+     { d: 'M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6', fill: 'none', stroke: '#8a8172', strokeOpacity: 0.55, strokeWidth: 0.55 },
+   ],
+ } as const;
++
++/** task-492 C1 (MF-111): the stage's own drawing motion, the approved demo's constants the timing table does not hold (DEMO:807-913 as the playing
++ *  mock draws them; ~/Buildo-scratch/lanes-20261203/mock-animation, a reference, never copied). Lengths are ms; shifts are points; the rest are
++ *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
++export const BUILD_STAGE = {
++  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8 },
++  city: { sink: 26, fadeTail: 450 },
++  model: { appear: 400, fadeFrom: 0.9 },
++  bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
++  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300 },
++} as const;
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 6a22af1fd6507adadd2cd857e41b6ea480171a4f..026d23fca4c6b2b9c35fce3c186fb3fb30dd84f0 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -204,3 +204,40 @@ export const REPORT_PAGE_LAYOUT = {
+   cancel: 'min-h-[44px] rounded-[12px] bg-transparent h-auto shadow-none opacity-100 active:bg-transparent',
+   cancelText: 'text-[15px] leading-[20px] font-semibold text-report-dim',
+ } as const;
++
++/** task-492 C2 (MF-111; RR-0532 W8 A, the animation as one new component): the class table of the loading animation's stage (BuildAnimation.tsx), in the
++ *  Daylight report-* keys only, after the approved demo's stage, label, by-law card and cover (what-we-checked-demo.html:274-291, a reference, never
++ *  copied). The stage draws no press, so no 44 px class is needed here. Moving numbers (opacity, shift, scale, view box) come from buildFrame.ts. */
++export const BUILD_STAGE_LAYOUT = {
++  stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
++  layer: 'absolute inset-0',
++  wordmark: 'absolute left-[14px] top-[12px] text-[15px] leading-[20px] font-bold text-report-ink',
++  label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
++  labelText: 'items-center gap-[2px]',
++  labelOption: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label',
++  labelTitle: 'text-center text-[17px] leading-[22px] font-bold text-report-ink',
++  labelMax: 'text-center text-[14px] leading-[20px] font-normal text-report-muted',
++  labelFigure: 'text-center text-[14px] leading-[20px] font-bold text-report-ink tabular-nums',
++  card: 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
++  cardTrack: 'h-[2px] flex-row overflow-hidden rounded-[1px] bg-report-line',
++  cardBar: 'h-[2px] bg-report-amber',
++  cardWindow: 'h-[104px] overflow-hidden',
++  cardRow: 'h-[26px] flex-row items-center gap-[8px]',
++  cardId: 'text-[13px] leading-[18px] font-semibold text-report-ink tabular-nums',
++  cardTitle: 'flex-1 text-[13px] leading-[18px] font-normal text-report-muted',
++  cardTick: 'h-[14px] w-[14px]',
++  cover: 'absolute inset-0 gap-[8px] bg-report-card px-[14px] pt-[12px]',
++  coverWordmark: 'text-[13px] leading-[18px] font-bold text-report-ink',
++  coverHead: 'flex-row items-center gap-[8px]',
++  coverMark: 'h-[28px] w-[28px]',
++  coverTitle: 'flex-1 text-[16px] leading-[20px] font-bold text-report-ink',
++  coverAddress: 'text-[13px] leading-[18px] font-normal text-report-muted',
++  cells: 'flex-row flex-wrap justify-between gap-y-[6px]',
++  cell: 'w-[48.5%] gap-[2px] rounded-[10px] border border-report-line bg-report-tile p-[6px]',
++  cellThumb: 'w-full',
++  cellOption: 'text-[10px] leading-[14px] font-semibold uppercase text-report-option-label',
++  cellTitle: 'text-[12px] leading-[16px] font-semibold text-report-ink',
++  cellMax: 'text-[12px] leading-[16px] font-normal text-report-muted',
++  cellFigure: 'text-[12px] leading-[16px] font-bold text-report-ink tabular-nums',
++  cellPending: 'text-[12px] leading-[16px] font-normal text-report-quiet',
++} as const;
+diff --git a/mobile/src/lib/buildFrame.ts b/mobile/src/lib/buildFrame.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b2b661f2f525d4e0f21b412b0def58f2f5eb797
+--- /dev/null
++++ b/mobile/src/lib/buildFrame.ts
+@@ -0,0 +1,206 @@
++// SPEC LINK: docs/specs/02-web-admin/128_surface_standard_policy.md §2.1 exception 4 ("Animation / gesture": the animation's motion is client-side),
++//            docs/specs/03-mobile/99_mobile_state_architecture.md (animation is one of the five client-side things; it never drives routing or gating),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (no maths in a binding module: every number the stage draws is made here)
++//
++// task-492 C1 (MF-111; PLAN-492-v1 section 3 C1 with folds F6 and F17): the pure frame of the phone's loading animation. BuildAnimation.tsx is a
++// binding module and carries no maths (report-no-maths scans it), so every subtraction, parse, digit grouping and view box the stage draws is made
++// here, from the engine (mobile/src/lib/buildScene.ts, unchanged) and the data rows (mobile/src/constants/buildAnimation.ts). No timing number is
++// typed here (F10): lengths come from BUILD_TIMING and the stage's own drawing constants from BUILD_STAGE.
++// The counter (RR-0704 item 2, RR-0580, RR-0669): the server's figure text is read as a number only to know where to roll; at rest the frame
++// returns the server's text verbatim; a number that has not arrived by the turn's landing does not land, and a text that is not a figure never rests.
++import { BUILD_BPR_MARK, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
++import { camAt, cityLayer, landAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, rollerAt, thetaAt, thumbSVG, turnStart } from '@/lib/buildScene';
++
++const { T_FOLD, STORY_MS } = marks();
++const TM = BUILD_TIMING, OP = TM.options, FD = TM.fold, ST = BUILD_STAGE;
++const NOPT = BUILD_OPTION_KEYS.length;
++
++const cl = (x: number, a = 0, b = 1): number => (x < a ? a : x > b ? b : x);
++const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
++const prog = (t: number, a: number, d: number): number => cl((t - a) / d);
++const eOut = (x: number): number => 1 - Math.pow(1 - x, 4);
++const eIn = (x: number): number => x * x * x;
++const eInOut = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
++const eBack = (x: number, s: number): number => { const c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
++const r2 = (n: number): number => Math.round(n * 100) / 100 + 0; // + 0 turns -0 into 0
++
++/** The story's end: the hook's own mark (read from the table, never typed). */
++export const STORY_END_MS = STORY_MS;
++/** Story time from the pick mark, clamped to 0..STORY_MS (F17): a clock set back never gives a negative time, a long background ends on the cover. */
++export const elapsedAt = (now: number, mark: number): number => cl(now - mark, 0, STORY_MS);
++/** True once the story has reached its end: the frame loop asks for no further frame. */
++export const storyOver = (t: number): boolean => t >= STORY_MS;
++
++/* ---------- the counter ---------- */
++/** One option's row from the page once it is in: the summary item's value and unit texts, or pending (no number for this option). */
++export type StoryRow = { value: string | null; unit: string | null; pending: boolean };
++/** The counter under an option: digits rolling (never a resting number of its own), the server's text at rest, or "Not yet evaluated". */
++export type CounterView = { kind: 'rolling'; digits: string } | { kind: 'rest'; text: string; unit: string | null } | { kind: 'notEvaluated' };
++
++/** The server's figure text as a number for the motion only (RR-0704 item 2): "2,670" or "870"; anything else ("Not yet available", "", "2 670", ",")
++ *  gives no target, so the counter hands off and never rests (F8, F17). */
++export function figureOf(text: string | null | undefined): number | null {
++  if (typeof text !== 'string' || !/^(\d{1,3}(,\d{3})+|\d+)$/.test(text)) return null;
++  return Number(text.replace(/,/g, ''));
++}
++/** Whole digits grouped by thousands, the way the report writes a figure (no locale API on the phone's engine). */
++export const groupDigits = (n: number): string => String(Math.max(0, Math.floor(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
++
++/**
++ * The counter of option `turn` (1-based) at story time t. `row` is that option's page row (null while the page is out); `arrivedAt` is the story
++ * time the page arrived (null while it is out). The number lands only when it arrived by the turn's landing (RR-0669); at the landing it rests on
++ * the server's text verbatim; a pending option reads Not yet evaluated at its landing (RR-0669 A); otherwise it rolls on and hands off (RR-0580).
++ */
++export function counterAt(t: number, turn: number, row: StoryRow | null, arrivedAt: number | null): CounterView {
++  const free = (): CounterView => ({ kind: 'rolling', digits: groupDigits(rollerAt(t, turn, null)) });
++  if (row === null || arrivedAt === null || t < arrivedAt) return free();
++  const landing = turnStart(turn) + landAt(turn);
++  if (arrivedAt > landing) return free();
++  if (row.pending) return t >= landing ? { kind: 'notEvaluated' } : free();
++  const target = figureOf(row.value);
++  if (target === null) return free();
++  if (t >= landing) return { kind: 'rest', text: row.value ?? '', unit: row.unit };
++  return { kind: 'rolling', digits: groupDigits(rollerAt(t, turn, target)) };
++}
++
++/** A cover cell (F14): Finding the max build while the page is out, the server's value and unit, or Not yet evaluated for a pending option. */
++export type CoverCell = { kind: 'finding' } | { kind: 'value'; text: string; unit: string | null } | { kind: 'notEvaluated' };
++export function coverCellsOf(rows: readonly StoryRow[] | null): CoverCell[] {
++  return BUILD_OPTION_KEYS.map((_, i): CoverCell => {
++    const r = rows?.[i];
++    if (!rows || !r) return { kind: 'finding' };
++    if (r.pending || figureOf(r.value) === null) return { kind: 'notEvaluated' };
++    return { kind: 'value', text: r.value ?? '', unit: r.unit };
++  });
++}
++
++/* ---------- the svg strings (F6): each engine string gets an svg root, because the parser keeps only the last top-level element ---------- */
++const wrap = (body: string): string => `<svg viewBox="0 0 ${PHONE_VIEW.W} ${PHONE_VIEW.H}">${body}</svg>`;
++let cityXml: string | null = null;
++/** The city in its own svg root, built once (the string never changes, so SvgXml parses it once; the camera moves through the view box prop). */
++export const cityXmlOf = (): string => (cityXml ??= wrap(cityLayer()));
++/** Option n's cover picture (thumbSVG already has its root). */
++export const thumbXmlOf = (n: number): string => thumbSVG(n);
++let thumbs: string[] | null = null;
++/** The eight cover pictures in option order (index 0 is option 1), built once. */
++export const thumbXmls = (): readonly string[] => (thumbs ??= BUILD_OPTION_KEYS.map((_, i) => thumbSVG(i + 1)));
++const markAttr = (p: { d: string; fill: string; fillOpacity?: number; stroke?: string; strokeOpacity?: number; strokeWidth?: number }): string =>
++  `d="${p.d}" fill="${p.fill}"` + (p.fillOpacity !== undefined ? ` fill-opacity="${p.fillOpacity}"` : '') + (p.stroke ? ` stroke="${p.stroke}"` : '')
++  + (p.strokeOpacity !== undefined ? ` stroke-opacity="${p.strokeOpacity}"` : '') + (p.strokeWidth !== undefined ? ` stroke-width="${p.strokeWidth}"` : '');
++let markXml: string | null = null;
++/** The report mark of the cover (BUILD_BPR_MARK, DEMO:286) as one svg string, built once. */
++export function markXmlOf(): string {
++  if (markXml !== null) return markXml;
++  const m = BUILD_BPR_MARK, r = m.rect;
++  return markXml = `<svg viewBox="${m.viewBox}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${r.rx}" fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"/>`
++    + `${m.paths.map((p) => `<path ${markAttr(p)}/>`).join('')}</svg>`;
++}
++
++/* ---------- the frame ---------- */
++type Move = { opacity: number; y: number; scale: number };
++/** Everything the stage draws at story time t, as numbers and strings (BuildAnimation.tsx only places them). */
++export type StageFrame = {
++  t: number;
++  /** The camera as a view box (translate, scale, translate of the demo's cam group, DEMO:798, folded into one box). */
++  viewBox: string;
++  city: { opacity: number; viewBox: string };
++  model: { xml: string; opacity: number };
++  wordmark: number;
++  bylaw: Move & { rollY: number; bar: number; barWidth: string; ticks: Move[] };
++  /** The option label: which option (0-based index into story.options), its layer move and its text move during the swap; null before option 1. */
++  label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
++  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }> };
++};
++
++const NONE: Move = { opacity: 0, y: 0, scale: 1 };
++const boxOf = (cx: number, cy: number, fy: number, s: number, dy = 0): string =>
++  `${r2(cx - PHONE_VIEW.W / (2 * s))} ${r2(cy - (PHONE_VIEW.H * fy) / s - dy)} ${r2(PHONE_VIEW.W / s)} ${r2(PHONE_VIEW.H / s)}`;
++
++function coverOf(t: number, calm: boolean): StageFrame['cover'] {
++  const C = ST.cover;
++  if (!calm && t < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })) };
++  const bp = calm ? 1 : eOut(prog(t, T_FOLD + FD.card, FD.cardDur));
++  const hp = calm ? 1 : eOut(prog(t, T_FOLD + FD.head, FD.headDur));
++  const headQ = calm ? 1 : cl((prog(t, T_FOLD + FD.head, FD.headDur) - C.captionFrom) / (1 - C.captionFrom));
++  const cells = BUILD_OPTION_KEYS.map((_, i) => {
++    const q = calm ? 1 : eOut(prog(t, T_FOLD + FD.deal + i * FD.dealStep, FD.dealDur));
++    return { opacity: cl(q * 3), y: r2(C.dealShift * (1 - q)), scale: r2(lerp(C.dealScaleFrom, 1, q)), caption: r2(headQ * cl((q - 0.7) / 0.3)) };
++  });
++  return {
++    opacity: 1,
++    card: { opacity: r2(calm ? 1 : eInOut(prog(t, T_FOLD + FD.card, FD.cardDur))), y: r2((1 - bp) * C.cardShift), scale: r2(C.cardScaleFrom + (1 - C.cardScaleFrom) * bp) },
++    heads: { opacity: r2(hp), y: r2((1 - hp) * C.headShift), scale: 1 },
++    cells,
++  };
++}
++
++/** The still cover (RR-0668 Q7, the demo's calm(), DEMO:977): no city, no model, no label, no card; the cover whole. */
++export const STILL_FRAME: StageFrame = (() => {
++  const c = camAt(STORY_MS);
++  const vb = boxOf(c.ts[0], c.ts[1], c.fy, c.s);
++  return { t: STORY_MS, viewBox: vb, city: { opacity: 0, viewBox: vb }, model: { xml: wrap(''), opacity: 0 }, wordmark: 0,
++    bylaw: { ...NONE, rollY: 0, bar: 0, barWidth: '0%', ticks: [] }, label: null, cover: coverOf(STORY_MS, true) };
++})();
++
++/** The frame at story time t (0..STORY_MS). Pure: the same t gives the same frame. `card` holds the by-law card's roll and settled row counts
++ *  (story.bylaws, the server's data; the card scrolls past the roll rows and ticks the settled ones). */
++export function frameOf(t: number, card: { roll: number; settled: number }): StageFrame {
++  const settled = card.settled;
++  const th = thetaAt(t), c = camAt(t);
++  const L = TM.lift, CO = TM.cityOut, B = TM.bylaw;
++  // the city sinks and fades while the model lifts (DEMO:823-826)
++  const cityOp = r2(1 - eInOut(prog(t, CO.start + CO.dur - ST.city.fadeTail, ST.city.fadeTail)));
++  const sink = eIn(prog(t, CO.start, CO.dur)) * ST.city.sink;
++  // the model: lift, plinth, turntable, lot tint; the neighbours fade and the turntable goes at the fold (DEMO:828-835)
++  const lift = L.height * eOut(prog(t, L.start, L.dur));
++  const fdq = eIn(prog(t, T_FOLD - FD.clear, FD.clear));
++  const q6 = eInOut(prog(t, T_FOLD + FD.flip, FD.flipDur));
++  const modelOp = r2(1 - cl((q6 - ST.model.fadeFrom) / (1 - ST.model.fadeFrom)));
++  const appear = eOut(prog(t, L.start, ST.model.appear));
++  const st = { dz: Math.max(0, lift - 0.6), g: 0.35 + lift, disc: appear * (1 - eInOut(prog(t, T_FOLD + FD.discOut, FD.discDur))), plinth: appear,
++    lot: eOut(prog(t, TM.lotTint.in, TM.lotTint.fade)), ctx: r2(1 - cl((fdq - 0.7) / 0.3)) };
++  const xml = modelOp > 0.003 ? wrap(modelSVG(th, st, piecesAt(t))) : wrap('');
++  // the by-law card: in, roll the fourteen, settle the four with ticks, out (DEMO:841-853)
++  const bin = eOut(prog(t, B.in, B.inDur)), bout = prog(t, B.out, B.outDur);
++  const rp = prog(t, B.roll, B.rollDur), re = 1 - Math.pow(1 - rp, ST.bylaw.rollPow);
++  const ticks = Array.from({ length: settled }, (_, i): Move => {
++    const q = eOut(prog(t, B.check + i * B.checkStep, B.checkDur));
++    return { opacity: r2(q), y: 0, scale: r2(ST.bylaw.tickFrom + (1 - ST.bylaw.tickFrom) * eBack(q, ST.bylaw.tickBack)) };
++  });
++  const bylawOp = r2(bin * (1 - eOut(bout)));
++  // the option label: the option up, the swap out of the last and in of this one, out at the fold (DEMO:856-871)
++  const k = optionAt(t);
++  let label: StageFrame['label'] = null;
++  if (k > 0) {
++    const LB = ST.label, tl = t - turnStart(k);
++    let show = k, op = 1, y = 0, to = 1, ty = 0;
++    if (k > 1 && tl < LB.swapAt) { show = k - 1; const q = eIn(prog(tl, LB.swapAt - LB.swapOut, LB.swapOut)); to = 1 - q; ty = -LB.outShift * q; }
++    else if (k > 1) { const q = eOut(prog(tl, LB.swapAt, LB.swapIn)); to = q; ty = LB.inShift * (1 - q); }
++    else { const q = eOut(prog(tl, LB.swapAt, OP.labelIn)); op = q; y = LB.firstShift * (1 - q); }
++    const fq = prog(t, T_FOLD, FD.labelOut);
++    if (fq > 0) { op *= 1 - fq; y -= LB.foldShift * fq; }
++    // a label faded to nothing is not drawn (before option 1's label enters, after the fold)
++    if (r2(op) > 0) label = { index: show - 1, turn: show, opacity: r2(op), y: r2(y), textOpacity: r2(to), textY: r2(ty) };
++  }
++  return {
++    t,
++    viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s),
++    city: { opacity: cityOp, viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s, sink) },
++    model: { xml, opacity: modelOp },
++    wordmark: r2(ST.cover.wordmark * (1 - prog(t, T_FOLD, ST.cover.wordmarkOut)) * (1 - bylawOp)),
++    bylaw: { opacity: bylawOp, y: r2((1 - bin) * ST.bylaw.enterShift + eIn(bout) * ST.bylaw.exitShift), scale: r2(ST.bylaw.scaleFrom + (1 - ST.bylaw.scaleFrom) * bin),
++      rollY: r2(-card.roll * ST.bylaw.rowH * re), bar: r2(re), barWidth: pctOf(re), ticks },
++    label,
++    cover: coverOf(t, false),
++  };
++}
++/** The option count of the story (the cover has one cell per option). */
++export const STORY_OPTIONS = NOPT;
++/** The stage's width over its height (the phone view the camera frames). */
++export const STAGE_ASPECT = PHONE_VIEW.W / PHONE_VIEW.H;
++/** The cover picture's width over its height (thumbSVG's shared frame, sampleScene.ts ISO_VB). */
++export const THUMB_ASPECT = 74.36 / 45.36;
++/** The by-law card's tick (the demo's TICK path, DEMO:147) as one svg string. */
++export const TICK_XML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a7340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
++/** A share 0..1 as a width the stage can place ("42%"). */
++export const pctOf = (share: number): string => `${r2(cl(share) * 100)}%`;
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..df02c4830452adcf82e2d45d9786d0ed15398c23
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-111-1.json
+@@ -0,0 +1,139 @@
++{
++ "$comment": "Pre-registration, task MF-111 (McApp card: the phone loading animation for detached lots, the approved Processing demo played on the landed data; task-492, task-481 Phase B as its own card; lane mcapp492), prereg 1, committed alone with the card's own task file only (RR-0666; scripts/analysis/mcbylaws-loop/loop-task-file.mjs) and before the work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, lot-size, cost or engine path is touched (the one server change adds a story member to the mobile checked view, read from the page texts and the by-law card data already on the tip), so every total below is copied from prereg-MF-110-1.json (round 229), whose totals equal the newest prereg on the tip (af356a0e6, prereg round 228). rules[] holds RULED register rows only (Spec 135): FE-05 (no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (existing library components; a new kind is an operator ruling), FE-33 (one render smoke per archetype per platform), FE-35 (the REPORT loading state What we checked), FE-36 (navigation is a route), FE-41 (the options-at-a-glance summary), FE-54 (a visible state for every failure). The register rows still owed (the client-is-glass rule, a new kind is a ruling first, tunables are data, scratch mocks are references, locks are proven red, the accessibility floor) are not in rules[] and are named in words only. The operator rulings the plan rests on are in rulings; the expected test names are in expected_tests (PLAN-492-v1 section 4 with the round 1 folds F1 to F22). No block is copied from another prereg's expected_other_moves. In-file round 232 (claimed in ~/Buildo-scratch/ids/round-232; round-231 was taken by task-491 at claim time).",
++ "schema": "coa-round-prereg-v1",
++ "round": 232,
++ "task": "MF-111",
++ "increment": "1-2",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-33",
++  "FE-35",
++  "FE-36",
++  "FE-41",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0515 (MD:2673, walk finding: mock the loading screen again)",
++  "RR-0517 (MD:2681 \"that's not the approved animation\")",
++  "RR-0519 (MD:2693 the counter as a search, Finding the max build)",
++  "RR-0532 (MD:2747 \"W8 A (isnt it almost already built\")",
++  "RR-0534 (MD:2756 the cover is the approved report's own top, with the wordmark)",
++  "RR-0575 (MD:2971 \"3. yes - the cover shold show it but the report will have not yet evaluate.\")",
++  "RR-0578 (MD:2987 \"the animation is important to run anyways till its length\")",
++  "RR-0579 (MD:2992 \"We are keeping these calculations because these apply to all builds\")",
++  "RR-0580 (MD:2997 \"like a roller on a pinball machine and it may need to rool back down\")",
++  "RR-0609 (MD:3128 \"yes 8 options - the master will be the phone version.\")",
++  "RR-0666 (MD:3414 the loop check accepts a pre-registration commit that also holds the card's own task file, and nothing else)",
++  "RR-0667 (MD:3418 item 4, the turntable never reverses)",
++  "RR-0668 (MD:3423 \"Q1. approved Q7. approved\"; Q7 the still cover under Reduce Motion)",
++  "RR-0669 (MD:3427 \"A - related point yes that's right\")",
++  "RR-0674 (MD:3451 \"Option 8 name: Houseplex (6 Units)\")",
++  "RR-0691 (MD:3564 no phases; the card is task-481 Phase B as its own card)",
++  "RR-0693 (MD:3574 a new card only when it replaces part of a running card)",
++  "RR-0696 (MD:3589 \"11. y\", one look at the playing mock before the phone wiring, a look and not a GO)",
++  "RR-0704 (MD:3631 \"1 y 2. y 3. y 4,. y 5. y 6. y\")",
++  "RR-0708 (operator \"yes to all.\"; the orchestrator's reading, not the operator's words: it also covers the SvgXml drawing part and the host list)"
++ ],
++ "plan_ref": "backlog task-492 Implementation Plan (PLAN-492-v1 with the plan review round 1 folds F1 to F22, which stand over the sentences they name; section 13 items 1 to 4 are not decided); docs/reports/reviews/task-492/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "mobile/__tests__/buildFrame.logic.test.ts (new; F1 to F14)",
++  "src/tests/property/buildFrame.property.test.ts (new; elapsedAt bounds, roller rise)",
++  "mobile/__tests__/buildAnimation.behaviour.test.tsx (new; BA1, BA1b, BA2, BA2b, BA3 to BA9)",
++  "mobile/__tests__/surfaceRenderer.smoke.test.tsx (SR1, an SvgXml node renders)",
++  "src/tests/surfaces/surface-conformance.logic.test.ts (module list, REPORT extras plus SvgXml, the SvgXml import lock, MOBILE_HOSTS, C-8m)",
++  "src/tests/report-no-maths (guard; BuildAnimation.tsx scanned at zero)",
++  "src/tests/surfaces/report-checked.logic.test.ts (CS1 to CS5)",
++  "src/tests/fix-tune.logic.test.ts (the whitelist count pins)",
++  "mobile/__tests__/useParcelLookup.test.ts (SP1; the story gate; remount resumes; Reduce Motion; the unsettled first read)",
++  "mobile/__tests__/reportChecked.behaviour.test.tsx (W1 to W11, the no-story and semi cases)",
++  "mobile/__tests__/reportScreen.mount.behaviour.test.tsx (three mount cases)",
++  "mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx (two cases and the mount stability)",
++  "mobile/__tests__/reportScreens.golden.test.ts (T1 on the re-captured props; the end-area and content-ref pins)",
++  "mobile/__tests__/ErrorBoundary.behaviour.test.tsx (the optional fallback prop)",
++  "src/tests/surfaces/build-animation-content.logic.test.ts (new; BC1 to BC3)",
++  "src/tests/report-mobile.logic (guard)",
++  "src/tests/surfaces/mcfront-proof.infra.test.ts (guard)"
++ ],
++ "expected_other_moves": [
++  "the mobile checked view gains a story member (option names, by-law card ids and titles, the ready line cut in two); the tree and report-tree.schema.json do not move",
++  "the five loading props goldens (checking, holding, ready, error_lines, miss_lines), the phone content slice, the 127 pages, Spec 136, the surface rule map and the system map move for the one new animation component",
++  "no by-law, lot-size or engine move: 0 values move on any report target"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file; RECORD_SHAPE_SHA; every Layer 3 row, settings_sha and the catalogue sha; report-page.schema.json; bindings.json and SurfaceRenderer.tsx; the B2 digit list; Tracked Lots output"
++}
+diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
+index 44dd4f1cd9afb9013f492d7685c6ef20fe2efa01..52fc1b24782e23449b2e28754b3f109689f989d0 100644
+--- a/scripts/surfaces/_schema/bindings.json
++++ b/scripts/surfaces/_schema/bindings.json
+@@ -25,6 +25,7 @@
+     { "path": "mobile/src/components/surfaces/TrackedBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["TRACKED_SLICE", "TRACKED_DERIVED_NAMES", "TRACKED_CONTRACT", "optionNameKey", "trackedProps", "trackedData"] },
+     { "path": "mobile/src/components/surfaces/ReportBinding.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["reportProps", "lifecycleProps", "REPORT_UI_CLOSED", "UNSHOWN", "LIFECYCLE_CONTENT_KEYS"] },
+     { "path": "mobile/src/components/surfaces/ReportPageHost.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["ReportPageHost", "REPORT_UI"] },
++    { "path": "mobile/src/components/surfaces/BuildAnimation.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["COMPONENTS", "BuildAnimation"] },
+     { "path": "src/components/report/ReportPage.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportPage"] },
+     { "path": "src/components/report/ReportView.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportView", "Picture"] },
+     { "path": "src/components/report/ReportPageToggles.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportPageToggles"] }
+@@ -79,7 +80,7 @@
+     },
+     "mobile": {
+       "SEARCH": ["SafeAreaView", "ScrollView", "View", "Text", "Input", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator"],
+-      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine"],
++      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine", "SvgXml"],
+       "LIST": ["SafeAreaView", "ScrollView", "View", "Text", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator", "MapView", "Polygon", "Marker", "Svg", "SvgPolygon", "SvgLine"],
+       "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetBackdrop"]
+     }
+diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
+index f99787aab5079876f67bdc59f92e4d00942d2f5d..1e40efc8688434e3f414db726286d3346dfff881 100644
+--- a/scripts/surfaces/_schema/census/mobile-product.json
++++ b/scripts/surfaces/_schema/census/mobile-product.json
+@@ -15288,7 +15288,8 @@
+       "owns": {
+         "components": [
+           "mobile/src/components/surfaces/ReportBinding.tsx",
+-          "mobile/src/components/surfaces/ReportPageHost.tsx"
++          "mobile/src/components/surfaces/ReportPageHost.tsx",
++          "mobile/src/components/surfaces/BuildAnimation.tsx"
+         ]
+       },
+       "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json
+index 6a52dda7fe8d312cff43f0cde09c3a1782d37271..5c53b1224a97fc7022df570d969376ebb6273b19 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_report.descriptor.json
+@@ -28,7 +28,8 @@
+     "owns": {
+       "components": [
+         "mobile/src/components/surfaces/ReportBinding.tsx",
+-        "mobile/src/components/surfaces/ReportPageHost.tsx"
++        "mobile/src/components/surfaces/ReportPageHost.tsx",
++        "mobile/src/components/surfaces/BuildAnimation.tsx"
+       ]
+     },
+     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+diff --git a/src/tests/property/buildFrame.property.test.ts b/src/tests/property/buildFrame.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9962e0266f2fe1750641e829d127c316bdf489c
+--- /dev/null
++++ b/src/tests/property/buildFrame.property.test.ts
+@@ -0,0 +1,43 @@
++// SPEC LINK: docs/specs/00_engineering_standards.md §5 (property tests for pure maths),
++//            docs/specs/02-web-admin/128_surface_standard_policy.md §2.1 exception 4 (animation motion is client-side)
++//
++// task-492 C1 (MF-111; PLAN-492-v1 fold F18): the phone's stage frame (mobile/src/lib/buildFrame.ts) under random inputs. fast-check is a root
++// dependency; the phone gains none. The phone files use the phone's '@/' alias, which the root resolves to src/, so the two phone modules the frame
++// imports are mapped to their phone paths here (the files are imported unchanged, never copied).
++import { describe, expect, it, vi } from 'vitest';
++import fc from 'fast-check';
++
++// The paths are joined at run time so the root typecheck does not follow them into the phone's own '@/' alias (the phone typecheck covers them);
++// the mock factories are hoisted, so they join their own paths.
++vi.mock('@/constants/buildAnimation', async () => import(`${process.cwd()}/mobile/src/constants/buildAnimation.ts`));
++vi.mock('@/lib/buildScene', async () => import(`${process.cwd()}/mobile/src/lib/buildScene.ts`));
++const PHONE = `${process.cwd()}/mobile/src/`;
++
++type Counter = { kind: string; digits?: string };
++const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as { elapsedAt: (now: number, mark: number) => number; STORY_END_MS: number; counterAt: (t: number, k: number, row: unknown, at: number) => Counter };
++const scene = (await import(`${PHONE}lib/buildScene.ts`)) as { landAt: (k: number) => number; turnStart: (k: number) => number };
++const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as { BUILD_ROLLER: { peakShare: number } };
++const { elapsedAt, STORY_END_MS, counterAt } = frame;
++const { landAt, turnStart } = scene;
++const { BUILD_ROLLER } = rows;
++
++describe('task-492 F18 the stage frame, property', () => {
++  it('elapsedAt is never below 0 and never above STORY_MS, for any now and mark', () => {
++    fc.assert(fc.property(fc.integer({ min: -1e12, max: 1e12 }), fc.integer({ min: -1e12, max: 1e12 }), (now, mark) => {
++      const t = elapsedAt(now, mark);
++      return t >= 0 && t <= STORY_END_MS;
++    }));
++  });
++  it('the roller never decreases on its rise before the peak, for any option, target and pair of times', () => {
++    fc.assert(fc.property(fc.integer({ min: 1, max: 8 }), fc.integer({ min: 1, max: 99_999 }), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (k, target, a, b) => {
++      const peak = landAt(k) * BUILD_ROLLER.peakShare;
++      const [lo, hi] = a <= b ? [a, b] : [b, a];
++      const text = String(target);
++      const at = (x: number): number => {
++        const v = counterAt(turnStart(k) + x * peak, k, { value: text, unit: null, pending: false }, 0);
++        return v.kind === 'rolling' ? Number((v.digits ?? '').replace(/,/g, '')) : Number.NaN;
++      };
++      return at(lo) <= at(hi);
++    }));
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 7a7bcc7662067935efa56167ce2e1d51e4419f09..50f8aad1dfa0407d820e60b998634156252fad56 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -424,7 +424,8 @@ describe('C-3 bindings.json integrity', () => {
+     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx and the Tracked Lots mount tracked.tsx (17 -> 18 modules, 30 -> 31 mounts; prior pin [17, 8, 30]).
+     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): [modules, promoted_entries, mounts] measured from bindings.json: [18, 8, 35] (card 3 [18, 8, 31]; the board [17, 8, 34]).
+     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its two mounts (35 -> 37).
+-    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([18, 8, 37]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
++    // task-492 C2 (dated 2026-12-03; PLAN-492-v1 fold F7; RR-0532 W8 A): + BuildAnimation.tsx, the loading animation's stage (18 -> 19 modules; prior pin [18, 8, 37]).
++    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([19, 8, 37]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
+   });
+   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
+     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
+@@ -851,6 +852,15 @@ export const mobileMappingProblems = (text: string, file: string, allowed: strin
+   return out;
+ };
+ 
++// task-492 C2 (dated 2026-12-03; PLAN-492-v1 fold F5): the SvgXml widening is held to two files by this lock, not by C-8m alone: every file under
++// mobile/src and mobile/app that imports SvgXml from react-native-svg, sorted. A planted importer goes red (the case after C-8m).
++const SVGXML_IMPORT = /import\s*(?:[\w$]+\s*,\s*)?\{[^}]*\bSvgXml\b[^}]*\}\s*from\s*'react-native-svg'/;
++const svgXmlImporters = (root: string, extra: Record<string, string> = {}): string[] => {
++  const walkTs = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkTs(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
++  const files = [...walkTs(path.join(root, 'mobile/src')), ...walkTs(path.join(root, 'mobile/app'))].map((p) => [path.relative(root, p), fs.readFileSync(p, 'utf8')] as const);
++  return [...files, ...Object.entries(extra)].filter(([, t]) => SVGXML_IMPORT.test(t)).map(([p]) => p).sort();
++};
++
+ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile)', () => {
+   const mods = B.modules.filter((m: Json) => m.platform === 'mobile');
+   it('the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList', () => {
+@@ -859,7 +869,7 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
+     // task-271 McApp card 2 (dated 2026-11-26): + AccountBinding.tsx (no JSX) after OpeningBinding.tsx.
+     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx (no JSX) after AccountBinding.tsx.
+     // MF-48 (dated 2026-11-11): + ReportBinding.tsx (no JSX) and the host ReportPageHost.tsx (its own table, mapping.mobile.REPORT_HOST, host list). MF-53: + LotMapBinding.tsx (no JSX).
+-    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx']); // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
++    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx', 'mobile/src/components/surfaces/BuildAnimation.tsx']); // task-492 C2 (dated 2026-12-03; fold F7): + BuildAnimation.tsx (its own COMPONENTS table, mapping.mobile.REPORT) // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
+     for (const m of mods) {
+       const host = MOBILE_HOSTS[m.path];
+       const allowed = [...new Set<string>(m.archetypes.flatMap((a: string) => B.mapping.mobile[host ? `${a}_HOST` : a] ?? []))];
+@@ -869,13 +879,19 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
+     expect(B.mapping.mobile.SEARCH).not.toContain('FlashList');
+     // MF-48 OUTPUT fold RG R5: the renderer's REPORT list is a subset of its SEARCH parts (so its COMPONENTS table is unchanged), and no FlashList.
+     // MF-83 group 2 (dated 2026-11-14; FE-42): the REPORT list adds exactly react-native-svg's three parts (the lot view); the table gains them.
+-    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine']);
++    // task-492 C2 (dated 2026-12-03; PLAN-492-v1 folds F5 and F7; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, the loading animation's
++    // engine strings (prior pin ['Svg', 'SvgPolygon', 'SvgLine']). SvgXml is imported only by the stage and the shared renderer (the lock below).
++    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
++    expect(svgXmlImporters(REPO)).toEqual(['mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/SurfaceRenderer.tsx']);
+     expect(B.mapping.mobile.REPORT).not.toContain('FlashList');
+     // MF-53: the LIST table adds exactly react-native-maps' three parts to the SEARCH parts it reuses, and no FlashList.
+     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + Svg, SvgPolygon and SvgLine (the report mark and the empty page's drawing; prior pin ['MapView', 'Polygon', 'Marker']).
+     expect((B.mapping.mobile.LIST as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['MapView', 'Polygon', 'Marker', 'Svg', 'SvgPolygon', 'SvgLine']);
+     expect(B.mapping.mobile.LIST).not.toContain('FlashList');
+   });
++  it('task-492 RED (in memory): a third file importing SvgXml breaks the two-file lock', () => {
++    expect(svgXmlImporters(REPO, { 'mobile/src/components/Planted.tsx': "import { SvgXml } from 'react-native-svg';" })).toContain('mobile/src/components/Planted.tsx');
++  });
+   it('MF-53 RED (in memory): a map part taken from any other package is not an imported library part', () => {
+     const real = fs.readFileSync(path.join(REPO, 'mobile/src/components/surfaces/SurfaceRenderer.tsx'), 'utf8');
+     const allowed = [...new Set<string>(['SEARCH', 'REPORT', 'LIST'].flatMap((a) => B.mapping.mobile[a] as string[]))];
+

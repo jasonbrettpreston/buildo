@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T16:20:22.762Z file_sha256=1954089c5e35df874dfad1443db2f0e4584a6ff5fd032403973aa12e8ca7dbe3 prompt_sha256=1d763cf09daf6cd1a57011019b87929bc33b20cb53978585cc29e4e2ce20d499
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcapp492/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/src/components/surfaces/BuildAnimation.tsx "const start = (): void => { if (raf === 0) raf = requestAnimationFrame(tick); };" with "start();" — start() runs on mount and again on every effect re-run (startAt, bylaws identity, reduceMotion flipping while the app is backgrounded) without consulting AppState, so BA5's no-frame-in-the-background holds only until the next render — keep the last AppState status in a ref and start only when it is active, or seed it from AppState.currentState at mount.
+
+DEFER severity=MED — mobile/src/constants/reportPage.ts "stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage'," — report-stage (also report-tile, report-quiet, report-option-label) appear nowhere in this diff, so an undefined palette key would render the stage with no background or colour and no test would go red — the grounder must confirm the four tokens are defined in the nativewind palette, and if not they are added with the demo's values.
+
+DEFER severity=LOW — mobile/src/lib/buildFrame.ts "export const STORY_OPTIONS = NOPT;" — no file in the change imports it (BuildAnimation uses the options prop, the tests use BUILD_OPTION_KEYS), and the NOPT alias exists only for it — delete both, or use STORY_OPTIONS where BUILD_OPTION_KEYS.length is used.
+
+DEFER severity=LOW — mobile/src/lib/buildFrame.ts "rollY: r2(-card.roll * ST.bylaw.rowH * re), bar: r2(re), barWidth: pctOf(re), ticks }," — bar is computed every frame and never read (BuildAnimation reads barWidth only), and the same holds for the "t: number;" field of StageFrame — drop both fields, or make barWidth derive from bar.
+
+DEFER severity=LOW — mobile/src/lib/buildFrame.ts "export const thumbXmlOf = (n: number): string => thumbSVG(n);" — no production caller, BuildAnimation goes through thumbXmls(), so it is a one-line wrapper kept alive only by F11 — delete it and let that test call thumbSVG directly, or have thumbXmls reuse it.
+
+DEFER severity=LOW — mobile/src/lib/buildFrame.ts "export const THUMB_ASPECT = 74.36 / 45.36;" — the comment names sampleScene.ts ISO_VB but the two numbers are retyped, so a change to ISO_VB drifts the cover thumbnails' aspect silently and the F10 guard cannot catch it because 74.36 is not a BUILD_TIMING or BUILD_STAGE value — import ISO_VB and compute W over H from it.
+
+DEFER severity=NIT — mobile/src/components/surfaces/BuildAnimation.tsx "if (view.kind === 'rest') return <T className={L.labelMax}>{texts.max} <T className={L.labelFigure}>{view.text}</T>{unit ? ` ${unit}` : ''}</T>;" — the rest variant carries its own unit (pinned by F5 and F7) but the render reads the separate unit argument taken from the rows prop, so one value has two sources and CounterView.rest.unit has no consumer — render view.unit and drop the third parameter.
+
+DEFER severity=LOW — mobile/__tests__/buildFrame.logic.test.ts "expect(typedIn(src)).toEqual([0.5]);" — this guard goes red on correct code as soon as any literal in buildFrame.ts coincides with a timing value, which the comment already records once (0.5); the file's 0.7, 0.3, 0.6, 0.35, 0.003, 100 and 74.36 escape today only by luck — pin the guard to an explicit list of the file's own literals instead of the tables' value set.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  178124ms (178.1s)
+📊 Tokens — total: 71327, input: 34022, output: 37305, reasoning: 36447
