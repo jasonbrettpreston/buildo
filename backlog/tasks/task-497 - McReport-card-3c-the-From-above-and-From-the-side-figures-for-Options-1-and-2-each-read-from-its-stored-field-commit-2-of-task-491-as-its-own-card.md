@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T18:16:00Z'
+updated_date: '2026-12-03T18:25:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -755,7 +755,7 @@ plan-compliance-inc-1#1 MED folded the fitted house is
 plan-compliance-inc-1#3 MED folded landed in task-491 c
 plan-compliance-inc-1#4 MED folded whose lines 2 to 10
 plan-compliance-inc-1#5 MED folded Six conditional path
-plan-compliance-mobile-90#1 HIGH folded Clone reach, a named
+plan-compliance-mobile-90#1 MED folded Clone reach, a named
 plan-compliance-mobile-90#2 MED folded landed in task-491 c
 plan-compliance-mobile-90#4 MED folded the fitted house is
 plan-compliance-mobile-98#1 MED folded landed in task-491 c
