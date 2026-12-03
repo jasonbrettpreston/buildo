@@ -3,11 +3,11 @@ id: TASK-82
 title: >-
   5.11 Speed up the garden-suite split pass
   (scripts/lib/compute/maxbld/split.js): same...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine82'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-03T14:24:00Z'
+updated_date: '2026-12-03T14:28:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -57,6 +57,9 @@ references:
   - >-
     compliance:ms-5 backlog/milestones/m-6 -
     increment-5-garden-suite-add-on-[5].md
+  - docs/reports/lanes/2026-12-03/mcengine82/REPORT.md
+  - docs/reports/lanes/2026-12-03/mcengine82/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mcengine82/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -513,3 +516,11 @@ npm run step:registry for the step printed nothing (exit 0): the step is not amo
 
 2026-12-03 session 1: build 92f89d5da green (J2 206 files / 3655 tests passed; related 12 of 12); station PASS on 92f89d5da (~/Buildo-scratch/push-station/pass/92f89d5da12f59c4b554fae9907f33d97ee5295f.pass). Output review round 1: inputs fff736c00 (in-out-code-review-p1.txt, one part, review diff 39,881 characters over five paths, context-r4.md); the code-review lens (DeepSeek) gave 5 findings (1 MED, 4 LOW) and 2 NITs, verdict PASS on code correctness; listed untriaged in FINDINGS.md. Status RUNNING, grounder owed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+BUILT 2026-12-03 (lane mcengine82, session 1). Build 92f89d5da on prereg af356a0e6: rows.js computes the switch state, the static env pieces and a catalogue id map once per runner and the neighbour facts once per runner and run; split.js reads the row-kind candidates of one arm in one runRowsIn call. Red first: W1 to W6 refused on af356a0e6 (red.out); green: J2 206 files / 3655 tests and the related run 12 of 12 (green.out). Output identity: dump body sha256 5cb7371da00e0bb7abe22a694cff2a4b8e4490d9c45e10744b872edf983f0a5f on the launch base archive and the build tree; round-87 1194 cases, none moved. Station PASS on 92f89d5da. Informative timing: one garden-suite split at the 1,271 pool 1.0 s (was 10.8 s).
+next: the 100-lot timing (named list, fixed seed, real lots across zone-pool sizes) and the stored-record read p95, owner the orchestrator, his read-only dev GO (O3, RR-0686), before MB-38; the timing acceptance stays unticked until recorded.
+Review round 1: 0 fixed, 0 task, 0 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-03/mcengine82/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mcengine82/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
