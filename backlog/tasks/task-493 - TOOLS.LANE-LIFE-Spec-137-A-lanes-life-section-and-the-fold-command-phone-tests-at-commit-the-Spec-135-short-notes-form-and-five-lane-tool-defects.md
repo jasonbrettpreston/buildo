@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T17:47:00Z'
+updated_date: '2026-12-03T19:03:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -730,4 +730,6 @@ A4 note: E1 first ran on a Files line whose rule-lists page entry matches a row 
 A5 (D10 rule-lists.json line 23 with F10; D14 with F8): red on the parent in red-A5.out (W1, TC1). The lines were re-read at this head: loop-gate-eval.mjs:287 and :369 set CI_NO_RUN; :39 returns early in staleLiveInputs. Deviation: the existing chain test of check-backlog-task.logic.test.ts ran .husky/commit-msg on the live index of the repo, so it failed in any commit that stages code (seen on the parent in red-A5.out); it now runs on an index copy equal to HEAD. D14 look-back: of the last 200 commits with a Task: trailer, 6 stage another card (510e2427a, b383cf1ce, 948728f02, 65fbdc49f, 05a8f9172, 550358a3a); the check would have refused those, none of them a lane code commit of this card.
 
 Size (check-lane-close.mjs --review-diff task-493 | wc -c): after A2 95,373; after A4 139,354; after A5 152,294. Over the orchestrator's 140,000 line at A5, so the lane stopped before A6 and reported (open item 8 stays the operator's). Largest parts: backlog-lane.logic.test.ts 32,569; rule-lists.mjs 26,555; backlog-lane.mjs 23,643 (each edit of a long brief line shows the whole line twice); check-lane-close.mjs 17,263.
+
+2026-12-03 RR-0727 (operator, verbatim: "2. yes", to the line "Task-493: close what is built and move the sixth commit to task-498"): this card is reviewed and closed on A1 to A5 at 152,294 characters, two review parts; A6 (D4, the Superseded lines of F5, open item 6) is not built here and moves to task-498 (RR-0725); open items 6 to 8 are settled by that for this card. The lane merged the origin tip 7be7f8e39 at a0ed61de6 (review size unchanged, 152,294); station PASS on a0ed61de6 (~/Buildo-scratch/push-station/pass/a0ed61de624cfebe0611ddfac424b14784e18c4c.pass).
 <!-- SECTION:NOTES:END -->
