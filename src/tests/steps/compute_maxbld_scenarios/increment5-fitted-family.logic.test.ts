@@ -74,7 +74,7 @@ const allFields = (x: unknown, acc: string[] = []): string[] => {
   else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x as Json)) { if (k === 'field' && typeof v === 'string') acc.push(v); else allFields(v, acc); }
   return acc;
 };
-const UNITS_FLAT_ALLOW = new Set(['o3.row.units_flat']); // B9.9, RR-0697 10 a, report-page.json:1819
+const UNITS_FLAT_ALLOW = { section: 'o3', key: 'o3.row.units_flat' }; // B9.9, RR-0697 10 a, report-page.json:1819; the section AND the key (grounder out-code-review-p2#1)
 
 /** The report-line locks R1 to R4 (an empty list: every line reads its own option and roof). */
 function lineViolations(page: Json, cat: Json, bt: Json): string[] {
@@ -97,7 +97,7 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
         if (!allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
       } else if (!scenario.includes('/')) {
         // R2b: a best-of section (o3, o4) binds no family row, no copy and no units_flat (one named allow-list entry)
-        if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !UNITS_FLAT_ALLOW.has(p.key))) out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
+        if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(s.id === UNITS_FLAT_ALLOW.section && p.key === UNITS_FLAT_ALLOW.key))) out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
       } else if (familyIds.has(f) || copyIds.has(f)) {
         // R2: a roof-tagged section binds a family row only of its own design option
         const opt = scenario.split('/')[1];
@@ -167,6 +167,8 @@ describe('R: the report-line locks (RR-0708, RR-0716 item 7)', () => {
     expect(lineViolations(planted('o1', 'storeys_fit'), cat, bt)).toContain('R2: o1 (pitched) binds storeys_fit of flat_or_shallow_roof');
     expect(lineViolations(planted('o3', 'storeys_fit'), cat, bt)).toContain('R2b: o3 binds storeys_fit under a best-of headline');
     expect(lineViolations(planted('o4', 'units_flat'), cat, bt)).toContain('R2b: o4 binds units_flat under a best-of headline');
+    // MB-115 round 1 fix (grounder out-code-review-p2#1, fold F2): the allow-list is the section AND the key; a units_flat part in o4 that carries the o3 key still goes red
+    expect(lineViolations(planted('o4', 'units_flat', 'o3.row.units_flat'), cat, bt)).toContain('R2b: o4 binds units_flat under a best-of headline');
     expect(lineViolations(planted('o5', 'storeys_fit'), cat, bt)).toContain('R4: o5 binds storeys_fit, not a split output');
     expect(lineViolations(planted('o5', 'addon_footprint_fit_m2'), cat, bt)).toContain('R4: o5 binds addon_footprint_fit_m2, not a split output');
     expect(lineViolations(planted('o5', 'main_footprint_fit_with_suite_sqm'), cat, bt)).toEqual([]);

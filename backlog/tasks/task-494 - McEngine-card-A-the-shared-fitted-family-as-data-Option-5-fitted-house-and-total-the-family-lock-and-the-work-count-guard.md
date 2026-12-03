@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T17:25:00Z'
+updated_date: '2026-12-03T17:29:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -783,4 +783,8 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 output review round 1: the code-review lens ran once per part from this worktree (deepseek-reasoner) with --context docs/reports/reviews/task-494/context-r3.md and the five --section flags of the brief: out-code-review-p1.txt 3 findings (MED 1, LOW 2), out-code-review-p2.txt 6 findings (MED 1, LOW 4, NIT 1); 9 in all, 0 CRITICAL, 0 HIGH. Listed in docs/reports/lanes/2026-12-03/mcengine494/FINDINGS.md by rule-lists.mjs findings. grounder owed: the lane does not rule on its own findings; the task stays RUNNING.
 
 2026-12-03 the first lens run was made without the --context and --section flags; the close check refused its commit on the prompt hash (the REVIEW header prompt_sha256 is not the hash of the prompt built from the template, the committed input and the context), and both outputs were re-made with the brief's full command; the first outputs are discarded.
+
+2026-12-03 round 1 fix (grounder Hazel-Rule-W8, out-code-review-p2#1 CONFIRMED MED, test-only): red attempt first, with only the family test (the new planted case: a units_flat part in o4 carrying the key o3.row.units_flat must produce the R2b line) and this file staged, against the old key-only condition; evidence docs/reports/lanes/2026-12-03/mcengine494/fix-red.out.
+
+2026-12-03 round 1 fix: the red attempt was refused at the designed assertion ("AssertionError: expected [] to include R2b: o4 binds units_flat under a best..."; 1 failed, 4 passed); the fix makes the R2b allow-list the section o3 AND the key o3.row.units_flat (test-only, increment5-fitted-family.logic.test.ts); the real o3 B9.9 part still passes (R1 to R4 green on today page).
 <!-- SECTION:NOTES:END -->
