@@ -1,19 +1,21 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T17:22:40.059Z file_sha256=a234d19ab5ce521af8d570e14498da86f5fb11141955440614cf6b2d73348942 prompt_sha256=5b987d0f1eb52daafcfb0d1ad79cfeeae3580fce8d4e1d2fd30bc91c64c39276
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T18:02:18.716Z file_sha256=c7f0fac77d32734536d41eafbe0eb69bb718f40cd09a72289108fbe12703cb6b prompt_sha256=6120f59ad692ea465d4950e7a098e3cea43b8882a414bcccdbf811801312bc52
 🔍 Lens review of docs/reports/lanes/2026-12-03/mcengine494/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/lib/compute/maxbld/split.js:280 "    emit(o.gain, 'computed', c.total - alone.value, null, lower ? [o.lower_option_word] : [], trace);" — the six success rows are still emitted from hard-coded o.* keys while the new declared "emit" list drives only validation and the refusal fan-out, so a changed or extended "emit" list would appear on refusals but never on successes and the row counts would diverge silently — assert the declared emit keys equal the six success keys (or emit the success rows from the list).
+DEFER severity=LOW — scripts/lib/compute/maxbld/split.js:212 "if (!emit.length || emit.some((k) => !isObject(o[k]) || typeof o[k].id !== 'string')) throw new Error('splitResults: split.outputs.emit must list the keys of declared outputs');" — the guard checks only non-empty plus an id, so a declared emit list of five or seven keys passes while the success path still emits six fixed outputs and the refusal fan-out would store 13 or 15 rows against 14 on a computed lot — assert the emit list is exactly six keys with a unit string on each, or drive the six success emits from the list.
 
-DEFER severity=LOW — scripts/lib/compute/maxbld/split.js:213 "  const emit = toList(o.emit);" — "o" (decl.outputs) is dereferenced before any isObject check, so a split declaration without "outputs" throws a raw TypeError ("Cannot read properties of undefined (reading 'emit')") instead of the intended fail-closed message — add "if (!isObject(o)) throw new Error('splitResults: split.outputs is missing');" before the toList call.
+DEFER severity=LOW — scripts/lib/compute/maxbld/split.js:285 "out.push({ building_type: bt.id, increment: bt.increment, result: { ...got, row: a.id, unit: a.unit } });" — unlike the emit helper which always sets "switches: []", this row takes switches, flags and trace only from got, so a got result without switches stores an at_choice row of a different shape from every other split row — default the keys the emit helper guarantees, e.g. switches: got.switches ?? [], flags: got.flags ?? [].
 
-DEFER severity=LOW — scripts/lib/compute/maxbld/split.js:265 "      const id = a.row ?? path[a.path_row];" — the function docstring promises the declared lists are "checked once before any lot (fail closed)", but outputListsOf never validates that a.row names a row or that a.path_row exists on every declared path, so a typo is only caught per lot after earlier lots were pushed — validate each at_choice row/key against the catalogue rows and every declared path inside outputListsOf.
+DEFER severity=LOW — scripts/seeds/bylaw/layer3-catalogue.json "expression":"addon_main_gfa_m2 + addon_suite_gfa_a_m2" — the approved note says the total "carries the headline word of its main", but this row has no flag or word logic and split.js stores its own got result only, so a lower-bound main (main_wall_shares_not_resolved) stores a total without that word unless the evaluator propagates it — add a named S case for a lower-bound main and copy the main's headline flags onto the total result if it does not.
 
-REJECT — docs/reference/maxbld-report-v2-schema.md:226 "| addon storeys fit (full-depth copy, not shown) | `scenarios.cards[].addon_storeys_fit` | number |  | planned | rendered | `catalogue:addon_storeys_fit` |  |" — the empty unit cell looks like a dropped field — it is correct, storeys rows carry no unit token and the schema property addon_storeys_fit carries no x-unit, matching the existing addon_storeys row.
+DEFER severity=NIT — scripts/seeds/bylaw/building-types.json "$comment_emit": "emit lists the six computed outputs in emit order (split.js reads the list, no field is hard-coded)" — the comment overstates the code: the success path still calls "emit(o.main_with, 'computed', c.main, null, [], trace);" and the declared list drives only the guard and the refusal fan-out — correct the comment to name those two uses, or drive the six success emissions from the list.
 
-REJECT — scripts/analysis/bylaw-validation/coa-expected/prereg-MB-115-1.json:6 " \"increment\": \"5\"," — looks like it contradicts the increment-1 loop record the gate refused — it is correct as committed, M-321 forbids editing prereg 1, and prereg-MB-115-2.json carries "increment": "1" as the remedy the gate names.
+DEFER severity=NIT — scripts/lib/compute/maxbld/split.js:207 "checked once before any lot (fail closed)" — splitResults handles one parcel, so outputListsOf runs once per parcel, not once before any lot as the comment says — say "once per parcel" or hoist the check to the per-run caller.
+
+REJECT — scripts/seeds/bylaw/layer3-catalogue.json "expression":"addon_footprint_fit_m2 ÷ front_rear_wall_width_m" — this copy looks like it ignores the depth c.d the split injects — it is correct: the fitted depth is derived from the fitted footprint at the fitted storey count, and the approved oracle records A0175 at a fitted depth of 9.503 m against a chosen depth of 10.22 m.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  152038ms (152.0s)
-📊 Tokens — total: 71953, input: 37710, output: 34243, reasoning: 33670
+⏱  206484ms (206.5s)
+📊 Tokens — total: 83061, input: 37138, output: 45923, reasoning: 45226

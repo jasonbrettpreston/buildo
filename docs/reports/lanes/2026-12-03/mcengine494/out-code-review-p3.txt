@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T18:02:18.822Z file_sha256=2333d14d33e715766a8a41f3f3c42a772df8a3ec98e27c4beaa4e0a5f1b10568 prompt_sha256=d8072b1f09cb3eb2f1cf98c24c758ab5f94c56eee05d3d5113d70b377acf9c12
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcengine494/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "const lengths = (): number => Object.values(PER.get('A0175') as Json).reduce((n: number, t) => n + ((t as Json).rows as Json[]).length, 0);" — W3b counts only the rows R.runAllRows produces (the file's own comment measures 312 -> 339, +27), so the 24 new split output rows per parcel are outside the growth guard, and the same diff pins "expect(rows.length).toBe(2 * 385)" in runner-plan.logic.test.ts with the comment "+51 rows per parcel (27 catalogue + 24 split outputs)", 385 x 5 = 1,925, above the declared 1,870 — fix: add the split output rows to lengths() or re-pin rows_times_runs from the full per-parcel count and say so in the header.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "const chosen = res.find((r) => r.building_type === bt.id && r.result.row === S.buildingTypes.split.outputs.depth.id) as Json;" — find returns Json or undefined and the as Json cast silences it, so the next line "if (chosen.result.status === 'computed')" dereferences a missing row as a TypeError instead of a named assertion — fix: assert chosen is defined (or use chosen?.result?.status) before reading status.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "rows: (R.runAllRows(bi) as Json[]).map((r) => ({ field_id: r.row, ...r }))" — the mapped field_id is never read anywhere (only .length of the array feeds W3b), and the trailing spread would override field_id whenever r carries that property, so the mapping is dead and misleading — fix: keep the array unmapped, or move field_id after the spread and actually assert on it.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "expect(withChoice).toBe(66);" — a bare 66 while every other bound in the file is a named constant (W1, W3); one golden lot whose garden suite stops computing (9 of 75 are already not computed) reddens this guard for a data reason unrelated to work count — fix: name it CHOSEN_TYPES and state the derivation beside W1 and W3 in the header.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "expect([caseId, (SEARCH.get(caseId) as Json).atChoiceCalls]).toEqual([caseId, 0]);" — SEARCH is already typed Map<string, { evaluated: number[]; calls: number; atChoiceCalls: number }> and the cast to Json discards it, the same pattern as "LOTS.get(caseId) as Json" and "PER.get('A0562') as Json", so a mis-keyed property reads as undefined and a missing lot crashes as a TypeError far from the assertion — fix: drop the casts and assert the gets are defined first.
+
+NIT — src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts "it('schema, ninety-seven rows, unique ids, closed kind/state vocabularies', () => {" — the title still says ninety-seven rows while the line under it now reads "expect(SW.rows).toHaveLength(183)", so the test name contradicts its own assertion — fix: move the title to 183 rows in the same named re-pin.
+
+NIT — src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts "const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_695 };" against the header "1,695 x 1.10 = 1,864.5, rounded up" — 1,864.5 rounded up is 1,865, not 1,870, so the pinned bound is 5 looser than its stated derivation — fix: pin 1_865 or write "rounded up to the nearest ten" in the header.
+
+REJECT — src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts "expect(rows.length).toBe(2 * 385); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (27 catalogue + 24 split outputs); was 2 * 334" — +51 looks too big against the catalogue's +9 rows — it is right: the 9 new catalogue rows list the three garden-suite types (9 x 3 = 27) and the eight at_choice outputs are emitted on the same three types (8 x 3 = 24), and runtime-loader.logic.test.ts carries the same 25 * 385.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none, the verdict is PASS; the two items worth fixing before merge-at-leisure are the W3b row-count gap (counts 339 while runner-plan pins 385 per parcel, so 385 x 5 = 1,925 would exceed the declared 1,870) and the undefined-hiding `as Json` on the find result
+- no CRIT or HIGH findings in this chunk: no unreachable branch, no swallowed error, no unused import, and the re-pinned counts (131 -> 140, 173 -> 183, 334 -> 385) agree with each other and with the +9 catalogue rows and +10 switchboard rows
+- the remaining items are test hygiene: the magic 66, the stale "ninety-seven rows" title, and the 1,870 vs 1,865 derivation
+
+---
+⏱  100566ms (100.6s)
+📊 Tokens — total: 41546, input: 19433, output: 22113, reasoning: 20788

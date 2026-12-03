@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T17:59:00Z'
+updated_date: '2026-12-03T18:06:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -793,6 +793,10 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 merge of the origin tip 7be7f8e39 into this lane (started by the orchestrator, orchestrator item 25 precedent; the push station requires the lane to contain the origin tip): conflicts in the generated report files rebuilt by their generators; row-labels.json the union of both sides. The merge commit carries Operator-Ruling RR-0666, MD:2026-11-26:2747 (task-492) and RR-0663, RR-0703, RR-0705, RR-0706, RR-0713 (task-491) only because it brings in tasks 491 and 492 (the commit-msg policy ledger asks for the ruling ids of the rows the merge brings in), not because task-494 rests on them; task-494 rests on RR-0716 and RR-0722 there.
 
 2026-12-03 round 1 closed by outcomes: out-code-review-p2#1 fixed in b69ee9bbc (test-only); out-code-review-p1#2 and p2#2 to p2#6 pile, carried to task-495 (card B), which takes or leaves them in its plan; p1#1 and p1#3 REJECTED by the grounder. The grounder validation: every CONFIRMED item but p2#1 is LOW or NIT; scope items 1 to 4, 6 and 7 met, and scope item 5 is met as the plan section 3.1 wrote it (the declared list drives the refusal fan-out and the checks; the six success emits stay fixed and are pinned by C12 and the parent hashes). The orchestrator-started merge of the origin tip (4ccee3ade) changes covered non-test paths after the round 1 inputs, so the test-only skip no longer applies and a whole-range round 2 is owed (check-lane-close fixPaths; task-484 precedent). Station PASS on 4ccee3ade (~/Buildo-scratch/push-station/pass/4ccee3adef8f913c6121ff62f1734a729f9bada4.pass; a first run on the same tip failed only on two test-runner worker RPC timeouts with every test passed and was run again once). Review diff now 200,662 characters.
+
+2026-12-03 round 2 size (orchestrator reading, not a ruling): three review parts at the default bound stand for this card under RR-0722 (operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner"); the growth of the review diff from 173,794 to 200,662 characters is the merged, already reviewed work of tasks 491 and 492 brought in by 4ccee3ade.
+
+2026-12-03 output review round 2: the code-review lens ran once per part from this worktree with --context docs/reports/reviews/task-494/context-r4.md and the five --section flags: out-code-review-p1.txt 5 findings (LOW 3, NIT 2), out-code-review-p2.txt 6 (MED 1, LOW 3, NIT 2), out-code-review-p3.txt 5 (MED 1, LOW 4); 16 in all, 0 CRITICAL, 0 HIGH. Listed in docs/reports/lanes/2026-12-03/mcengine494/FINDINGS.md. grounder owed; round 2 resolves CRITICAL and HIGH only (08_agents.md:365).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
