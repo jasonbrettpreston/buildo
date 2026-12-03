@@ -64,6 +64,47 @@ export function dirtyOutside(porcelainText, { evDir = null, own = null } = {}) {
       && !(st === '??' && /^docs\/reports\/reviews\/task-\d+\//.test(p) && !(own && p.startsWith(`${own}/`))))
     .map(({ p }) => p);
 }
+/**
+ * task-493 D7 (RR-0711, F7): the known traps for planners, one repo text: Spec 137 section 7.6. Returns {text, line, items} or null when the file or the section is missing (callers fail closed).
+ * line = "Known traps: Spec 137 §7.6 sha256:<first 12 hex of the sha256 of the section text, whitespace squashed>", so every plan cites the version it was checked against.
+ */
+export const KNOWN_TRAPS_SPEC = 'docs/specs/00-architecture/137_mcqueue.md';
+export function knownTraps(root) {
+  const f = path.join(root, KNOWN_TRAPS_SPEC);
+  if (!fs.existsSync(f)) return null;
+  const text = fs.readFileSync(f, 'utf8');
+  const head = '### 7.6 Known traps for planners';
+  const i = text.indexOf(head);
+  if (i < 0) return null;
+  const rest = text.slice(i + head.length);
+  const j = rest.search(/\n#{1,3} /);
+  const sec = head + (j < 0 ? rest : rest.slice(0, j));
+  const items = sec.split('\n').filter((l) => /^\d+\. /.test(l));
+  if (items.length === 0) return null;
+  return { text: sec.trimEnd(), line: `Known traps: Spec 137 §7.6 sha256:${sha256(sec.replace(/\s+/g, ' ').trim()).slice(0, 12)}`, items };
+}
+/** task-493 F7 (a): the refusal of a plan field that lacks the exact known-traps line or a block with one line per trap 1..N ("n: applies, <where>" or "n: not applicable, <reason of 30+>"); null when fine. */
+export function knownTrapsError(planField, kt, taskId) {
+  const lines = String(planField).split('\n').map((x) => x.trim());
+  if (!lines.includes(kt.line)) return `${taskId}: the plan lacks the known-traps line "${kt.line}" (print it, with the traps, by node scripts/analysis/backlog-brief.mjs --task ${taskId} --lane <lane> --planner; Spec 137 section 7.6)`;
+  const N = kt.items.length;
+  const want = `expected one line per trap 1..${N}: "1: applies, <where in the plan>" or "1: not applicable, <reason of 30 or more characters>", and so on through ${N}`;
+  const seen = new Map();
+  const problems = [];
+  for (const x of lines) {
+    const m = /^[-*]?\s*(\d+):\s*(applies|not applicable),\s*(.*)$/.exec(x);
+    if (!m) continue;
+    const n = Number(m[1]);
+    if (n < 1 || n > N) { problems.push(`line "${x.slice(0, 40)}" names a trap outside 1..${N}`); continue; }
+    if (seen.has(n)) problems.push(`trap ${n} has two lines`);
+    seen.set(n, true);
+    const why = m[3].replace(/\s+/g, ' ').trim();
+    if (m[2] === 'applies' && why === '') problems.push(`trap ${n}: applies names no place in the plan`);
+    if (m[2] === 'not applicable' && why.length < 30) problems.push(`trap ${n}: the reason is ${why.length} characters (30 or more are needed)`);
+  }
+  for (let n = 1; n <= N; n += 1) if (!seen.has(n)) problems.push(`trap ${n} has no line`);
+  return problems.length ? `${taskId}: the Known traps block of the plan: ${problems.slice(0, 4).join('; ')}${problems.length > 4 ? '; ...' : ''}; ${want}` : null;
+}
 /** task-493 F4 (RR-0712 item 3): the refusal of a card whose type is not build or fix while its Files line names a src/, scripts/, mobile/ or migrations/ path (null when fine). */
 export function codeTypeError(taskId, type, body) {
   const t = String(type ?? '').toLowerCase();
@@ -711,6 +752,11 @@ export async function planPrep(a) {
       const miss = verifyResolved(table, r, letter, type);
       if (miss.length) refuse(`${taskId}: the resolved rule lists are incomplete: ${miss.join('; ')}`);
       if (!planField.trim()) refuse(`${taskId}: the Implementation Plan field is empty (backlog task edit ${taskId} --plan ...): there is nothing to review`);
+      // task-493 D7 (F7 a): the plan carries the known-traps line and block of Spec 137 section 7.6 as the board holds it; a board without the section is refused (fail closed)
+      const kt = knownTraps(board);
+      if (!kt) refuse(`${taskId}: the board holds no Spec 137 section 7.6 (Known traps for planners, ${KNOWN_TRAPS_SPEC}): the plan cannot be checked against the traps`);
+      const kte = knownTrapsError(planField, kt, taskId);
+      if (kte) refuse(kte);
       notDirty();
       const old = fs.existsSync(evAbs) ? fs.readdirSync(evAbs).filter((f) => /^plan-.*\.txt$/.test(f)) : [];
       if (a['new-round'] === true) {

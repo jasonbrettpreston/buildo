@@ -621,14 +621,20 @@ if (mode !== 'noverdict') console.log('VERDICT: PASS on stub');
   return p;
 })();
 type PF = Fx & { rev: string };
+// task-493 D7 (F7): every plan plan-prep reviews carries the known-traps line and a block with one line per trap; the board holds Spec 137 (prepFixture copies the real one)
+const S137 = 'docs/specs/00-architecture/137_mcqueue.md';
+const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analysis/rule-lists.mjs').then((m)=>console.log(JSON.stringify(m.knownTraps('.'))))"], { cwd: ROOT }); return JSON.parse(r.stdout) as { line: string; items: string[] } | null; } catch { return null; } })();
+const ktBlock = (o: { drop?: number; extra?: string; short?: number } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : [])].join('\n');
+const withSpec137 = (board: string) => { fs.mkdirSync(path.join(board, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(board, S137)); };
 function prepFixture(opts: { type?: string; files?: string | null; status?: string; plan?: string | null; evidence?: boolean } = {}): PF {
   const f = fixture({ type: opts.type ?? 'build', ...(opts.files !== undefined ? { files: opts.files } : {}), noEvidence: !opts.evidence });
   git(f.board, 'config', 'user.name', 't'); git(f.board, 'config', 'user.email', 't@t'); // plan-prep runs git with a GIT_*-free environment: the identity comes from the repository
   if (!opts.evidence) {
     const rs = run('node', [RL, 'resolve', '--root', f.board, '--files', opts.files ?? 'scripts/analysis/thing.mjs', '--type', opts.type ?? 'build', '--letter', 'F']);
     for (const l of rs.status === 0 ? (JSON.parse(rs.stdout) as { lists: { file: string }[] }).lists : []) { fs.mkdirSync(path.dirname(path.join(f.board, l.file)), { recursive: true }); fs.copyFileSync(path.join(ROOT, l.file), path.join(f.board, l.file)); }
+    withSpec137(f.board); // task-493 F7
     git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'lists');
-    if (opts.plan !== null) backlog(f.board, ['task', 'edit', f.task, '--plan', opts.plan ?? 'step 1: do the thing; step 2: test it']);
+    if (opts.plan !== null) backlog(f.board, ['task', 'edit', f.task, '--plan', `${opts.plan ?? 'step 1: do the thing; step 2: test it'}\n${ktBlock()}`]); // task-493 F7 (c): every plan it writes, overrides included
   }
   if (opts.status) backlog(f.board, ['task', 'edit', f.task, '-s', opts.status]);
   return { ...f, rev: path.join(f.base, 'rev') };
@@ -648,7 +654,7 @@ describe('plan-prep review (task-418): refusals, one line, nothing written; each
     const f = prepFixture({ plan: null });
     refusal(review(f), /Implementation Plan/);
     expect(fs.existsSync(dirOf(f))).toBe(false);
-    backlog(f.board, ['task', 'edit', f.task, '--plan', 'a plan']);
+    backlog(f.board, ['task', 'edit', f.task, '--plan', `a plan\n${ktBlock()}`]); // task-493 F7 (c)
     const ok = review(f);
     expect(ok.status, ok.stdout + ok.stderr).toBe(0);
     expect(names(f, /^context-r1\.md$/)).toHaveLength(1);
@@ -1107,7 +1113,7 @@ describe('task-493 F3: another card\'s untracked review files are not dirt', () 
 });
 
 describe('task-493 D3 (F5): plan-prep review --new-round', () => {
-  const changePlan = (f: Fx) => { backlog(f.board, ['task', 'edit', f.task, '--append-plan', 'step 3: one more step after the review']); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'plan changed'); };
+  const changePlan = (f: Fx) => { withSpec137(f.board); backlog(f.board, ['task', 'edit', f.task, '--append-plan', `step 3: one more step after the review\n${ktBlock()}`]); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'plan changed'); }; // task-493 F7: the changed plan carries the known traps
   const head = (f: Fx, rel: string) => git(f.board, 'show', `HEAD:${rel}`);
   it('NR4b, NR4g: a changed plan whose earlier round is committed and closed is reviewed again; the earlier files are in history at HEAD and the grounder file is kept as a -r1 copy', () => {
     const f = prepFixture({ evidence: true });
@@ -1121,8 +1127,12 @@ describe('task-493 D3 (F5): plan-prep review --new-round', () => {
     for (const n of old) expect(head(f, `${rel}/${n}`).status, n).toBe(0);
     expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-r1.md'), 'utf8')).toBe(head(f, `${rel}/GROUNDER-PLAN.md`).stdout);
   });
-  it('NR4c: an unchanged plan is refused /unchanged/', () => {
+  it('NR4c: an unchanged plan is refused /unchanged/', async () => {
     const f = prepFixture({ evidence: true });
+    changePlan(f); // the plan with the known traps, then the grounder Plan line re-stamped to it: the plan is unchanged since grounding
+    const clc = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string };
+    const gp = path.join(dirOf(f), 'GROUNDER-PLAN.md');
+    fs.writeFileSync(gp, fs.readFileSync(gp, 'utf8').replace(/^(\s*Plan:\s*\S+\s+sha256:)[0-9a-f]{12}(\s*)$/m, `$1${clc.planHash(fs.readFileSync(taskFile(f), 'utf8'))}$2`)); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'regrounded');
     refusal(review(f, ['--new-round']), /unchanged/);
   });
   it('NR4d: no GROUNDER-PLAN.md at HEAD is refused', () => {
@@ -1186,5 +1196,25 @@ console.log('VERDICT: PASS on stub');
     const { r } = rec(prepFixture(), [], { STUB_OVER: '1' });
     expect(r.status, r.stdout + r.stderr).toBe(1);
     expect(r.stderr).toMatch(/--max-chars <n> --ruling RR-NNNN/);
+  });
+});
+
+describe('task-493 KT3: plan-prep review checks the known traps of the plan', () => {
+  it('KT3: a plan without the known-traps line is refused and the refusal prints the expected line; with the line and block it passes; a stale hash is refused', () => {
+    const f = prepFixture({ plan: null });
+    backlog(f.board, ['task', 'edit', f.task, '--plan', 'step 1: do the thing']);
+    refusal(review(f), new RegExp(`lacks the known-traps line.*${(KT?.line ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1: do the thing\n${ktBlock()}`]);
+    const ok = review(f);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    const g = prepFixture({ plan: null });
+    backlog(g.board, ['task', 'edit', g.task, '--plan', `step 1\n${ktBlock().replace(/sha256:[0-9a-f]{12}/, 'sha256:000000000000')}`]);
+    refusal(review(g), /lacks the known-traps line/);
+  });
+  it('KT3b: a block missing a trap number is refused; KT3c: a number outside 1..N is refused; KT3d: a 29-character reason is refused; each prints the expected block', () => {
+    const one = (block: string) => { const f = prepFixture({ plan: null }); backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1\n${block}`]); return review(f); };
+    refusal(one(ktBlock({ drop: 2 })), /Known traps block.*trap 2 has no line.*1: applies/);
+    refusal(one(ktBlock({ extra: `${(KT?.items.length ?? 0) + 1}: applies, section 3` })), /outside 1\.\.\d+/);
+    refusal(one(ktBlock({ short: 3 })), /trap 3: the reason is 29 characters/);
   });
 });

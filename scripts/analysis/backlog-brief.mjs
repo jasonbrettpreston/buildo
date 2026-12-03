@@ -5,12 +5,16 @@
 // command and the close step; and writes the review context file docs/reports/reviews/<task>/context-rN.md (sha256 in the brief).
 // Usage: node scripts/analysis/backlog-brief.mjs --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD]
 // --board <dir>: read the decisions from that board checkout (<dir>/backlog/decisions) instead of <root>; a lane re-runs the brief each review round so the context holds the rulings as they are then (task-432, RR-0378 step 5).
+// --planner (task-493 D8, RR-0711): print the planner brief (board HEAD, the card view command, the Files-once rule, the known traps of Spec 137 section 7.6 and the line the plan carries) and write NO file;
+// a card with no type, or a non-code type naming code files, is refused first (F4).
 // Rules: Spec 08 TKT-1 (08_agents.md:504), Spec 08 section 7 rule 10 (a) (:341), Spec 137 rule 3 (137_mcqueue.md:84); RR-0207, RR-0212.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { args, asList, descriptionOf, die, parseFM, planLabels, readItems, REPO, sha256, today } from './backlog-lib.mjs';
+import { codeTypeError, gitFreeEnv, knownTraps } from './rule-lists.mjs';
 
 // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
 const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
@@ -28,6 +32,26 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,
 if (!/^task-\d+$/.test(taskId) || !lane) die('backlog-brief: usage: --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD]');
 const t = readItems(root).find((x) => x.id === taskId);
 if (!t) die(`backlog-brief: ${taskId} not found: no such task file under ${path.join(root, 'backlog/tasks')}`);
+if (a.planner !== undefined) {
+  const ty = String(t.fm.type ?? '').toLowerCase();
+  if (!ty) die(`backlog-brief: ${taskId} has no type: set it first with backlog task edit ${taskId} --type build (or fix); a card with no type gets no plan review and no launch gate`);
+  const cte = codeTypeError(taskId, ty, t.body);
+  if (cte) die(`backlog-brief: ${cte}`);
+  const kt = knownTraps(root);
+  if (!kt) die(`backlog-brief: ${root} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
+  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: gitFreeEnv() });
+  console.log([
+    `PLANNER BRIEF: ${taskId} (${String(t.fm.title)}), type ${ty}, planned lane ${lane}`,
+    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${root}); read every cite at this head`,
+    `Read the card first: backlog task view ${taskId} --plain`,
+    'The Files line is written once, in the Description, and names every path the work changes, generated outputs included (scripts/hooks/check-task-files.mjs); the plan refers to it and never repeats it.',
+    'Check every trap below. The plan carries the line below and a Known traps block, one line per trap: "n: applies, <where in the plan>" or "n: not applicable, <reason of 30 or more characters>"; plan-prep review refuses a plan without both.',
+    kt.text,
+    'The line the plan carries:',
+    kt.line,
+  ].join('\n'));
+  process.exit(0);
+}
 
 const title = String(t.fm.title);
 const refs = asList(t.fm.references);

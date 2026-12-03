@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { backlog, makeProject, mk, script } from './helpers';
+import { backlog, makeProject, mk, ROOT, script } from './helpers';
 
 const AC1 = 'Pre-register the expected moves, committed alone — "Pre-register the task\'s `rules[]` and expected moves" (MBQ:109)';
 const AC2 = 'Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (08:490)';
@@ -117,5 +117,73 @@ describe('task-453: the two-commit Status line and the empty AC block', () => {
     const r = brief(d, t);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toMatch(/^Done-condition:.*\n {2}\(none found in .*task-\d+ - No-criteria-here\.md\)$/m);
+  });
+});
+
+// task-493 D7, D8, D13 (F7, F15, F17; RR-0711, RR-0699): Spec 137 section 7, the known traps for planners, and the planner brief.
+const S137 = 'docs/specs/00-architecture/137_mcqueue.md';
+const sectionOf = (text: string, head: string) => { const i = text.indexOf(head); if (i < 0) return null; const rest = text.slice(i + head.length); const j = rest.search(/\n#{2,3} /); return j < 0 ? rest : rest.slice(0, j); };
+/** The cap of 7.6 (KT1): 1..15 numbered lines in order, each at most 320 characters and each with a source path:line. */
+const trapsProblems = (sec: string) => {
+  const items = sec.split('\n').filter((l) => /^\d+\. /.test(l));
+  const p: string[] = [];
+  if (items.length < 1 || items.length > 15) p.push(`${items.length} items`);
+  items.forEach((l, k) => { if (!l.startsWith(`${k + 1}. `)) p.push(`item ${k + 1} out of order`); if (l.length > 320) p.push(`item ${k + 1} is ${l.length} characters`); if (!/\S+:\d+/.test(l)) p.push(`item ${k + 1} has no source path:line`); });
+  return p;
+};
+const withSpec = (d: string) => { fs.mkdirSync(path.join(d, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(d, S137)); };
+const listing = (d: string): string[] => fs.readdirSync(d, { recursive: true }).map(String).filter((n) => !n.startsWith('.git')).sort();
+
+describe('task-493 KT1: Spec 137 7.6 is capped', () => {
+  it('the real Spec 137 has "### 7.6 Known traps for planners" with 1..15 numbered lines, each at most 320 characters with a source; a planted 16th line fails the cap', () => {
+    const sec = sectionOf(fs.readFileSync(path.join(ROOT, S137), 'utf8'), '### 7.6 Known traps for planners');
+    expect(sec).not.toBeNull();
+    expect(trapsProblems(sec!)).toEqual([]);
+    const many = Array.from({ length: 16 }, (_, k) => `${k + 1}. a trap line with its source docs/x.md:${k + 1}`).join('\n');
+    expect(trapsProblems(many)).toContain('16 items');
+    expect(trapsProblems('1. a trap with no source at all')).toContain('item 1 has no source path:line');
+  });
+});
+
+describe('task-493 SP1, SP2: Spec 137 7.4 states the fold rule for a fold made by hand', () => {
+  const sec = () => sectionOf(fs.readFileSync(path.join(ROOT, S137), 'utf8'), '### 7.4 Fold') ?? '';
+  it('SP1: 7.4 holds BUILT or DONE and policy only', () => {
+    expect(sec()).toContain('BUILT or DONE');
+    expect(sec()).toContain('policy only');
+  });
+  it('SP2: 7.4 says a merge concluded by git commit runs the whole pre-commit and only a merge made by git merge itself skips it', () => {
+    expect(sec()).toContain('whole .husky/pre-commit');
+    expect(sec()).toContain('only a merge made by git merge itself skips');
+  });
+});
+
+describe('task-493 KT2, TY3: backlog-brief --planner', () => {
+  it('KT2: prints every 7.6 line verbatim, the board HEAD, the card view command, the Files-once rule and the line equal to knownTraps(root).line, and writes no file', async () => {
+    const { d, plan } = fixture();
+    withSpec(d);
+    const before = listing(d);
+    const r = brief(d, plan, ['--planner']);
+    expect(r.status, r.stderr).toBe(0);
+    const m = await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { knownTraps: (root: string) => { line: string; items: string[] } | null };
+    const kt = m.knownTraps(d)!;
+    expect(kt.line).toMatch(/^Known traps: Spec 137 §7\.6 sha256:[0-9a-f]{12}$/);
+    expect(r.stdout).toContain(kt.line);
+    for (const l of sectionOf(fs.readFileSync(path.join(d, S137), 'utf8'), '### 7.6 Known traps for planners')!.split('\n').filter((x) => /^\d+\. /.test(x))) expect(r.stdout).toContain(l);
+    expect(r.stdout).toContain(`backlog task view ${plan} --plain`);
+    expect(r.stdout).toMatch(/Files line is written once/);
+    expect(r.stdout).toMatch(/Board HEAD: /);
+    expect(listing(d)).toEqual(before);
+  });
+  it('TY3: --planner on a typeless card refuses with the --type command; a board with no 7.6 is refused (fail closed)', () => {
+    const { d } = fixture();
+    withSpec(d);
+    const t = mk(d, 'A typeless card', ['-d', 'Files: scripts/analysis/x.mjs']);
+    const r = brief(d, t, ['--planner']);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/backlog task edit task-\d+ --type build/);
+    const e = fixture();
+    const n = brief(e.d, e.plan, ['--planner']);
+    expect(n.status).not.toBe(0);
+    expect(n.stderr).toMatch(/7\.6/);
   });
 });
