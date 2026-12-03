@@ -2,5 +2,8 @@
   "gfa_flat_m2": "GFA (flat roof)",
   "gfa_pitched_m2": "GFA (pitched roof)",
   "storeys_max": "Storeys (max)",
-  "height_max_m": "Height (max)"
+  "height_max_m": "Height (max)",
+  "rear_yard_fit_m": "Rear setback",
+  "wall_storeys_fit": "Storeys below the main walls",
+  "main_wall_height_fit_m": "Main wall height"
 }

@@ -1175,7 +1175,7 @@
                 ]
               },
               "main_wall_height_fit_m": {
-                "description": "main_wall_height_fit_m",
+                "description": "Main wall height",
                 "x-source": "catalogue:main_wall_height_fit_m",
                 "x-status": "planned",
                 "x-render": "rendered",
@@ -1218,7 +1218,7 @@
                 ]
               },
               "rear_yard_fit_m": {
-                "description": "rear_yard_fit_m",
+                "description": "Rear setback",
                 "x-source": "catalogue:rear_yard_fit_m",
                 "x-status": "planned",
                 "x-render": "rendered",
@@ -1692,7 +1692,7 @@
                 ]
               },
               "wall_storeys_fit": {
-                "description": "wall_storeys_fit",
+                "description": "Storeys below the main walls",
                 "x-source": "catalogue:wall_storeys_fit",
                 "x-status": "planned",
                 "x-render": "rendered",

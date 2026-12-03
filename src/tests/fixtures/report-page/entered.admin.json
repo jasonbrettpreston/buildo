@@ -12,14 +12,18 @@
       "o1.size.unit": "sq ft",
       "o1.size.m2": "248 m²",
       "o1.row.max": "2,670 sq ft (248 m²)",
-      "o1.row.storeys": "3",
-      "o1.row.footprint": "1,292 sq ft (120 m²)",
       "o1.row.homes": "1",
       "o2.size.value": "2,885",
       "o2.size.unit": "sq ft",
       "o2.size.m2": "268 m²",
       "o2.row.max": "2,885 sq ft (268 m²)",
       "o2.row.storeys": "3",
+      "o2.row.wall_storeys": "2",
+      "o2.row.height": "31.2 ft (9.50 m)",
+      "o2.row.front": "19.7 ft (6.00 m)",
+      "o2.row.rear": "24.6 ft (7.50 m)",
+      "o2.row.depth": "55.8 ft (17.00 m)",
+      "o2.row.main_wall": "24.3 ft (7.40 m)",
       "o2.row.footprint": "1,292 sq ft (120 m²)",
       "o2.row.homes": "1",
       "o3.size.value": "4,435",
@@ -589,11 +593,23 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "value",
-            "field": "storeys_max",
-            "key": "o1.row.storeys",
-            "rule": "int",
-            "text": "3"
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -606,8 +622,8 @@
             "role": "size.row.value",
             "brief": "B9.3",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -619,11 +635,9 @@
           {
             "role": "size.row.value",
             "brief": "B9.11",
-            "kind": "value",
-            "field": "footprint_max_m2",
-            "key": "o1.row.footprint",
-            "rule": "area_sqft_m2_paren",
-            "text": "1,292 sq ft (120 m²)"
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -663,9 +677,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o1.row.front",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -678,8 +694,8 @@
             "role": "size.row.value",
             "brief": "B9.15",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -692,8 +708,8 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -706,8 +722,8 @@
             "role": "size.row.value",
             "brief": "B9.17",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -720,8 +736,8 @@
             "role": "size.row.value",
             "brief": "B9.18",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -743,8 +759,8 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.panel.hide",
@@ -1171,10 +1187,26 @@
             "role": "size.row.value",
             "brief": "B9.2",
             "kind": "value",
-            "field": "storeys_max",
+            "field": "storeys_fit",
             "key": "o2.row.storeys",
             "rule": "int",
             "text": "3"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "wall_storeys_fit",
+            "key": "o2.row.wall_storeys",
+            "rule": "int",
+            "text": "2"
           },
           {
             "role": "size.row.label",
@@ -1186,9 +1218,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "height_fit_m",
+            "key": "o2.row.height",
+            "rule": "len_ft_m_paren",
+            "text": "31.2 ft (9.50 m)"
           },
           {
             "role": "size.row.label",
@@ -1201,7 +1235,7 @@
             "role": "size.row.value",
             "brief": "B9.11",
             "kind": "value",
-            "field": "footprint_max_m2",
+            "field": "footprint_fit_m2",
             "key": "o2.row.footprint",
             "rule": "area_sqft_m2_paren",
             "text": "1,292 sq ft (120 m²)"
@@ -1244,9 +1278,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o2.row.front",
+            "rule": "len_ft_m_paren",
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.row.label",
@@ -1258,9 +1294,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "rear_yard_fit_m",
+            "key": "o2.row.rear",
+            "rule": "len_ft_m_paren",
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "size.row.label",
@@ -1273,8 +1311,8 @@
             "role": "size.row.value",
             "brief": "B9.16",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.row.label",
@@ -1286,9 +1324,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "depth_fit_m",
+            "key": "o2.row.depth",
+            "rule": "len_ft_m_paren",
+            "text": "55.8 ft (17.00 m)"
           },
           {
             "role": "size.row.label",
@@ -1300,9 +1340,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "main_wall_height_fit_m",
+            "key": "o2.row.main_wall",
+            "rule": "len_ft_m_paren",
+            "text": "24.3 ft (7.40 m)"
           },
           {
             "role": "size.row.label",
@@ -1324,8 +1366,8 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "size.panel.hide",
@@ -2384,7 +2426,7 @@
             "kind": "value",
             "field": "frontage_m",
             "key": "lot.frontage",
-            "rule": "len2",
+            "rule": "len_ft_m_paren",
             "text": "—"
           },
           {
@@ -2400,7 +2442,7 @@
             "kind": "value",
             "field": "depth_m",
             "key": "lot.depth",
-            "rule": "len2",
+            "rule": "len_ft_m_paren",
             "text": "—"
           },
           {
@@ -2528,14 +2570,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "9b59652c00c354be",
+    "response_fixture": "6358942392446f05",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
-      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
+      "scripts/surfaces/_schema/report-presentation.json": "6937337c2c7a5ad1",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "efe51460531a9df7",
-      "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
+      "scripts/surfaces/_schema/report-v2.decl.json": "e3f594e487285523",
+      "scripts/surfaces/_schema/report-page.json": "d2a11d078b94f9d1",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

@@ -291,6 +291,7 @@
     "panel.settings_note": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ.",
     "row.max_build_size": "Max build size",
     "row.storeys": "Storeys",
+    "row.wall_storeys": "Storeys below the main walls",
     "row.height": "Height",
     "row.footprint": "Footprint",
     "row.coverage": "Lot coverage",

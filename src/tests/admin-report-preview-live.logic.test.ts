@@ -22,12 +22,15 @@ import { createRequire } from 'node:module';
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
 
 import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE } from '@/lib/report-projection/format';
-import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
+import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
 import { pageBindings, pageOptions, projectStoredPage, SQFT_PER_M2, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 // FIX.PROJ (task-372): the formatter takes the factor as a parameter (it imports nothing); the page reads it once in project.ts.
 const formatPageRule = (rule: string, n: number) => formatPageRuleWith(rule, n, SQFT_PER_M2);
+// task-491 (MF-108; RR-0705, RR-0706): the length rule len_ft_m_paren also takes the pinned parcels_m_to_ft (the same M_TO_FT project.ts passes), as the
+// fourth argument; the three-argument wrapper above refuses it (null), so the fitted loop (G25f) formats through this one.
+const formatPageRuleLen = (rule: string, n: number) => formatPageRuleWith(rule, n, SQFT_PER_M2, M_TO_FT);
 import { readPreviewSwitch, storedPageResponse, PREVIEW_SWITCH_KEY, type Queryable } from '@/lib/admin/report-preview-live/stored-page';
 import { buildPage } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
@@ -186,9 +189,11 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
     const rows = storedRowsOf(k).filter((r) => !(r.building_type === 'detached_houseplex' && r.field_id === 'gfa_max_m2'));
     expect(unwritten(pageBindings(), rows).findings).toEqual(['o3 gfa_max_m2 detached_houseplex']);
   });
-  it('(c) a copy of the rows whose storeys_max row of detached_house is switched off gives a finding for o1 and o2', () => {
-    const rows = storedRowsOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_max' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_max' } : r));
-    expect(unwritten(pageBindings(), rows).findings).toEqual(['o1 storeys_max detached_house', 'o2 storeys_max detached_house']);
+  // task-491 (MF-108; RR-0663, RR-0703 item 3), dated 2026-12-03, prior form: storeys_max of detached_house switched off gave ['o1 storeys_max detached_house',
+  // 'o2 storeys_max detached_house']; no section binds storeys_max for detached_house now (o3 binds it on detached_houseplex), Option 2 reads storeys_fit.
+  it('(c) a copy of the rows whose storeys_fit row of detached_house is switched off gives a finding for o2', () => {
+    const rows = storedRowsOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_fit' } : r));
+    expect(unwritten(pageBindings(), rows).findings).toEqual(['o2 storeys_fit detached_house']);
   });
   it('(d) a copy of the rows without any detached_houseplex row gives one finding per o3 pair', () => {
     const o3Pairs = new Set(pageBindings().flatMap((b) => (b.section === 'o3' && b.source.kind === 'catalogue' ? [b.source.field_id] : []))).size;
@@ -300,15 +305,26 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
         compared += 1;
         expect(v[key], `${k.case} ${key}`).toBe(want);
       };
-      // the detached house (o1 pitched, o2 flat): permitted, storeys, footprint, units; the gfa headline names its variant
+      // the detached house (o1 pitched, o2 flat): permitted and units; the gfa headline names its variant.
+      // task-491 (MF-108; RR-0663, RR-0703 item 3), dated 2026-12-03: the o1 and o2 storeys and footprint rows no longer read the by-law maximums the key
+      // states (storeys_max, footprint_max_m2), so their expectKey calls are retired on purpose; Option 2 reads the stored fitted rows, compared below (G25f)
+      // with the step's own rows, and in increment5-fitted-walls.logic.test.ts (the seven oracle lines) and report-page.logic.test.ts (task-491 producer).
       expect(k.permitted.s).toBe('permitted');
       for (const o of ['o1', 'o2']) {
         expect(response.hidden).not.toContain(o);
         expect(response.not_evaluated).not.toContain(o);
-        expectKey(`${o}.row.storeys`, k.storeys.s === 'number' ? fmt('int', k.storeys.v) : undefined);
-        expectKey(`${o}.row.footprint`, k.footprint.s === 'number' ? fmt('area_sqft_m2_paren', k.footprint.v) : undefined);
         expectKey(`${o}.row.homes`, k.units.s === 'number' ? fmt('int', k.units.v) : undefined);
       }
+      // G25f (task-491, plan fold F6): every bound Option 2 fitted key equals its stored row of the step's own compute, formatted by its rule, or is absent
+      // when the row is not computed; Option 1 sends only the front setback actually used. The key file expected.jsonl is the operator's and is not edited.
+      const rows = storedRowsOf(k);
+      for (const b of pageBindings().filter((x) => (x.section === 'o1' || x.section === 'o2') && x.source.kind === 'catalogue' && /^o[12]\.(row|above|side)\./.test(x.key) && x.key !== `${x.section}.row.max` && x.key !== `${x.section}.row.homes`)) {
+        const r = rows.find((x) => x.building_type === 'detached_house' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
+        const n = r && r.status === 'computed' ? Number(r.value) : null;
+        const f = n === null ? null : formatPageRuleLen(b.rule, n);
+        expectKey(b.key, f === null ? undefined : f.value);
+      }
+      for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expectKey(`o1.row.${key}`, undefined);
       const head = ((k.gfa.flags ?? []) as string[]).find((f) => f.startsWith('headline:'));
       const o = head === 'headline:gfa_flat_m2' ? 'o2' : head === 'headline:gfa_pitched_m2' ? 'o1' : null;
       if (o && k.gfa.s === 'number') {
@@ -336,6 +352,8 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
       expectKey('sheet.record', fmt('area_sqft_m2_dot', lot));
     });
   }
+  // task-491 (MF-108), dated 2026-12-03: four cells per case left (the o1 and o2 storeys and footprint) and the G25f fitted cells joined (eight Option 2 keys
+  // and seven Option 1 absences per case in commit 1), so the floor 25 x 10 stands with a wider margin.
   it('compared cells were counted (non-vacuous)', () => {
     expect(compared).toBeGreaterThan(25 * 10);
   });
@@ -455,12 +473,13 @@ describe('L4 and ST: the payload contract and the option states', () => {
     expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'sheet.record']);
     expect(lineage.freshness).toMatchObject({ verdict: 'gated', gate: 'exception_not_authored' });
   });
+  // task-491 (MF-108; RR-0663), dated 2026-12-03, prior form: storeys_max made unlimited and key o1.row.storeys; Option 2 Storeys reads storeys_fit now.
   it('a non-computed value or an unparsable number is left out (the null dash), its true status kept in the lineage', () => {
-    const rows = base().map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_max' ? { ...r, status: 'unlimited', value: null } : r.building_type === 'detached_house' && r.field_id === 'units_max' ? { ...r, value: 'abc' } : r));
+    const rows = base().map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'unlimited', value: null } : r.building_type === 'detached_house' && r.field_id === 'units_max' ? { ...r, value: 'abc' } : r));
     const { response, lineage } = run(rows);
-    expect(response.values['o1.row.storeys']).toBeUndefined();
+    expect(response.values['o2.row.storeys']).toBeUndefined();
     expect(response.values['o1.row.homes']).toBeUndefined();
-    expect(lineage.fields.find((f) => f.building_type === 'detached_house' && f.field_id === 'storeys_max')?.status).toBe('unlimited');
+    expect(lineage.fields.find((f) => f.building_type === 'detached_house' && f.field_id === 'storeys_fit')?.status).toBe('unlimited');
   });
   it('freshness: Layer 2 moved, catalogue or switchboard changed -> out of date, naming each and what is lost', () => {
     const { lineage } = projectStoredPage({ lot: lotOf(k), stamp: { ...STAMP, table_version: 'newer' }, rows: base(), current: { catalogue_sha: 'x', switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha } });
@@ -557,7 +576,10 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
     expect(calls[4]?.sql).toMatch(/FROM parcel_maxbld_scenarios WHERE parcel_id = \$1/);
     if (out.outcome !== 'ok') throw new Error('not ok');
     expect(out.lineage.freshness.verdict).toBe('current');
-    expect(out.response.values['o1.row.storeys']).toBe(fmt('int', k0.storeys.v));
+    // task-491 (MF-108; RR-0663), dated 2026-12-03, prior: o1.row.storeys equal to the key's storeys_max; Option 2 Storeys reads the stored storeys_fit row.
+    const fit = rows.find((r) => r.building_type === 'detached_house' && r.field_id === 'storeys_fit');
+    expect(fit?.status).toBe('computed');
+    expect(out.response.values['o2.row.storeys']).toBe(fmt('int', Number(fit?.value)));
   });
   it('an unknown parcel is not_found; a read error is logged and rethrown', async () => {
     expect(await storedPageResponse(fakeDb([ON, () => []]).db, '999')).toEqual({ outcome: 'not_found', parcelId: '999' });

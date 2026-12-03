@@ -1,0 +1,247 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:20a4ef9597390113717b18c0166ac8f177c76c970091a2918990e27424f2576a part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/property/report-length.property.test.ts","src/tests/report-record.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-shell-fields.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/property/report-length.property.test.ts b/src/tests/property/report-length.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..02aa519c9a58089bbe489a952565cb778021e5fd
+--- /dev/null
++++ b/src/tests/property/report-length.property.test.ts
+@@ -0,0 +1,69 @@
++// 🔗 SPEC LINK: docs/specs/00_engineering_standards.md §12.12 Property-based tests ("unit conversions ... MUST have at least one fast-check property test");
++//              docs/specs/02-web-admin/135_mcfrontend_decisions_register.md the units row (store metric, show both units, imperial first; the factor is a setting)
++//
++// task-491 (MF-108; RR-0703 item 1, RR-0705 item 1 "we need a standardized approach", RR-0706 "They all get the same treatment even the About the Lot"):
++// len_ft_m_paren, the ONE page rule for a length shown on the report: feet to one decimal first, metres to two decimals in brackets ("52.5 ft (16.01 m)"),
++// half-up on both, from the registered pinned logic variable parcels_m_to_ft, PASSED IN as the fourth argument (format.ts imports nothing).
++// Invariants, for every finite non-negative length n in metres from 0 to 1,000,000:
++//   - the feet are within 0.05 ft of n x 3.28084 (the registered factor, typed here as the independent reference so a drifting factor fails);
++//   - the metres are within 0.005 m of n;
++//   - neither ever falls as n grows;
++//   - the exact shape: grouped digits, one decimal, " ft (", grouped digits, two decimals, " m)".
++// A negative, NaN or infinite length, and a missing or bad factor, are refused (null), never shown.
++import { describe, expect, it } from 'vitest';
++import * as fc from 'fast-check';
++import { formatPageRule } from '@/lib/report-projection/format';
++import { M_TO_FT } from '@/lib/parcels/geometry';
++import { SQFT_PER_M2 } from '@/lib/report-projection/project';
++
++const RULE = 'len_ft_m_paren';
++const FACTOR = 3.28084;
++const SHAPE = /^\d{1,3}(,\d{3})*\.\d ft \(\d{1,3}(,\d{3})*\.\d{2} m\)$/;
++const shown = (n: number): string => {
++  const f = formatPageRule(RULE, n, SQFT_PER_M2, M_TO_FT);
++  if (f === null) throw new Error(`refused ${n}`);
++  return f.value;
++};
++const parts = (n: number): { ft: number; m: number } => {
++  const m = /^([\d,]+\.\d) ft \(([\d,]+\.\d{2}) m\)$/.exec(shown(n));
++  if (m === null) throw new Error(`shape ${shown(n)}`);
++  return { ft: Number((m[1] as string).replace(/,/g, '')), m: Number((m[2] as string).replace(/,/g, '')) };
++};
++const length = fc.double({ min: 0, max: 1_000_000, noNaN: true, noDefaultInfinity: true });
++
++describe('len_ft_m_paren (property)', () => {
++  it('the feet are within 0.05 ft of n x 3.28084 and the metres within 0.005 m of n', () => {
++    fc.assert(fc.property(length, (n) => {
++      const p = parts(n);
++      return Math.abs(p.ft - n * FACTOR) <= 0.05 + 1e-6 && Math.abs(p.m - n) <= 0.005 + 1e-6;
++    }));
++  });
++  it('neither the feet nor the metres ever fall as the length grows', () => {
++    fc.assert(fc.property(length, length, (a, b) => {
++      const [lo, hi] = a <= b ? [a, b] : [b, a];
++      return parts(lo).ft <= parts(hi).ft && parts(lo).m <= parts(hi).m;
++    }));
++  });
++  it('has the exact shape: feet first to one decimal, metres in brackets to two decimals, digits grouped in threes', () => {
++    fc.assert(fc.property(length, (n) => SHAPE.test(shown(n))));
++  });
++  it('refuses a negative, NaN or infinite length', () => {
++    fc.assert(fc.property(fc.constantFrom(Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -1, -0.001, -1e9), (n) => formatPageRule(RULE, n, SQFT_PER_M2, M_TO_FT) === null));
++  });
++  it('refuses a missing or bad factor (never a guessed one)', () => {
++    for (const bad of [undefined, Number.NaN, Number.POSITIVE_INFINITY, 0, -3.28084]) expect(formatPageRule(RULE, 16.01136, SQFT_PER_M2, bad as number)).toBeNull();
++  });
++  it('gives the literal strings of the plan examples (golden-25 case A0175_26NY and the About this lot sizes)', () => {
++    expect(M_TO_FT).toBe(FACTOR);
++    const cases: Array<[number, string]> = [
++      [16.011359725, '52.5 ft (16.01 m)'], [16.01136, '52.5 ft (16.01 m)'], [5.236, '17.2 ft (5.24 m)'], [0, '0.0 ft (0.00 m)'],
++      [7.61, '25.0 ft (7.61 m)'], [33.57, '110.1 ft (33.57 m)'], [7.748, '25.4 ft (7.75 m)'], [5.81, '19.1 ft (5.81 m)'], [1000, '3,280.8 ft (1,000.00 m)'],
++    ];
++    for (const [n, want] of cases) expect(shown(n), String(n)).toBe(want);
++  });
++  it('the other page rules ignore the fourth argument (three-argument callers are unchanged)', () => {
++    expect(formatPageRule('area_sqft_m2_paren', 248.05, SQFT_PER_M2)).toEqual({ value: '2,670 sq ft (248 m²)' });
++    expect(formatPageRule('area_sqft_m2_paren', 248.05, SQFT_PER_M2, M_TO_FT)).toEqual({ value: '2,670 sq ft (248 m²)' });
++    expect(formatPageRule('int', 3, SQFT_PER_M2, M_TO_FT)).toEqual({ value: '3' });
++  });
++});
+diff --git a/src/tests/report-record.logic.test.ts b/src/tests/report-record.logic.test.ts
+index bd3f1019ec73a69998eac9230f6eebc8ff5bb91e..0eeb579b303e014445c5501f337756fadaa89039 100644
+--- a/src/tests/report-record.logic.test.ts
++++ b/src/tests/report-record.logic.test.ts
+@@ -108,10 +108,15 @@ describe('P2 the pending record (pure)', () => {
+ });
+ 
+ describe('P3 the stored set is the page table\'s own', () => {
+-  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eleven of them)', () => {
++  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (eighteen of them)', () => {
+     expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
+     expect(RECORD_FIELDS).toContain('permitted');
+-    expect(RECORD_FIELDS.length).toBe(11);
++    // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
++    // (only o1 and o2 bound it), storeys_max stays (o3 binds it), and eight fitted fields join (storeys_fit, wall_storeys_fit, height_fit_m, footprint_fit_m2,
++    // front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); RECORD_SHAPE_SHA moves, so a narrower record is recomputed, never served.
++    expect(RECORD_FIELDS.length).toBe(18);
++    expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
++    for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m']) expect(RECORD_FIELDS).toContain(f);
+     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
+     expect(RECORD_SHAPE_SHA).toMatch(/^[0-9a-f]{64}$/);
+   });
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 1eb487f16fd53aa4ff421bb8ee8f51620a59f3fc..fc279c58cec108ad6393fbb72710f7d99612650c 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -14,6 +14,9 @@ import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from
+ import { reportCtx } from '../../lib/surfaces/report/data';
+ import { capturePages, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+ import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
++import { projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
++import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
++import { makeLotStamp, makeStoredScenarioRow } from '../factories';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
+ const ROOT = process.cwd();
+@@ -488,3 +491,114 @@ describe('P5 MF-19 plan v3: the sheet takes width and depth and the closed role
+     }
+   });
+ });
++
++// task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 items 1 to 3; RR-0706; RR-0646 "the report should be a schema
++// and match to the existing database fields"): the Options 1 and 2 size sheet. Option 2 (flat) reads the stored fitted house rows; Option 1 (pitched) has no
++// pitched fitted row (task-495 builds it) so its fitted rows read Not yet available, except the front setback actually used (no roof form). Lengths use the one
++// length rule len_ft_m_paren (feet first, metres in brackets). B9.16 (side setbacks) and the version line have no source kind (RR-0661 A2).
++type SizeRow = [brief: string, field: string | null, rule: string | null, key: string | null];
++const O2_SIZE: SizeRow[] = [
++  ['B9.1', 'gfa_flat_m2', 'area_sqft_m2_paren', 'o2.row.max'],
++  ['B9.2', 'storeys_fit', 'int', 'o2.row.storeys'],
++  ['B9.2', 'wall_storeys_fit', 'int', 'o2.row.wall_storeys'],
++  ['B9.3', 'height_fit_m', 'len_ft_m_paren', 'o2.row.height'],
++  ['B9.11', 'footprint_fit_m2', 'area_sqft_m2_paren', 'o2.row.footprint'],
++  ['B9.12', null, null, null], ['B9.13', null, null, null],
++  ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o2.row.front'],
++  ['B9.15', 'rear_yard_fit_m', 'len_ft_m_paren', 'o2.row.rear'],
++  ['B9.16', null, null, null],
++  ['B9.17', 'depth_fit_m', 'len_ft_m_paren', 'o2.row.depth'],
++  ['B9.18', 'main_wall_height_fit_m', 'len_ft_m_paren', 'o2.row.main_wall'],
++  ['B9.19', 'units_max', 'int', 'o2.row.homes'],
++];
++const O1_SIZE: SizeRow[] = [
++  ['B9.1', 'gfa_pitched_m2', 'area_sqft_m2_paren', 'o1.row.max'],
++  ['B9.2', null, null, null], ['B9.2', null, null, null], ['B9.3', null, null, null], ['B9.11', null, null, null],
++  ['B9.12', null, null, null], ['B9.13', null, null, null],
++  ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o1.row.front'],
++  ['B9.15', null, null, null], ['B9.16', null, null, null], ['B9.17', null, null, null], ['B9.18', null, null, null],
++  ['B9.19', 'units_max', 'int', 'o1.row.homes'],
++];
++const sizeRowsOf = (t: Json, id: string): SizeRow[] => (((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[])
++  .filter((p) => p.role === 'size.row.value').map((p) => [String(p.brief), p.field ?? null, p.rule ?? null, p.key ?? null]);
++/** Every way the size rows of Options 1 and 2 differ from the field table (empty = the table holds). */
++const sizeSheetProblems = (t: Json): string[] => {
++  const out: string[] = [];
++  for (const [id, want] of [['o1', O1_SIZE], ['o2', O2_SIZE]] as Array<[string, SizeRow[]]>) {
++    const got = sizeRowsOf(t, id);
++    if (got.length !== want.length) out.push(`${id}: ${got.length} size rows, want ${want.length}`);
++    want.forEach((w, i) => { if (JSON.stringify(got[i]) !== JSON.stringify(w)) out.push(`${id} row ${i}: ${JSON.stringify(got[i])} want ${JSON.stringify(w)}`); });
++  }
++  return out;
++};
++describe('task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1)', () => {
++  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
++  it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 fitted rows are pending, Front bound', () => {
++    expect(sizeSheetProblems(table())).toEqual([]);
++    const labels = sec(table(), 'o2').filter((p) => p.role === 'size.row.label').map((p) => p.content);
++    expect(labels.slice(1, 4)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
++  });
++  it('(b) every Option 1 fitted row waits with the pending text available, naming MF-108 and the missing pitched fitted row', () => {
++    const pend = sec(table(), 'o1').filter((p) => p.role === 'size.row.value' && ['B9.2', 'B9.3', 'B9.11', 'B9.15', 'B9.17', 'B9.18'].includes(p.brief));
++    expect(pend).toHaveLength(7);
++    for (const p of pend) {
++      expect(p.pending, JSON.stringify(p)).toBe('available');
++      for (const w of ['MF-108', 'RR-0703', 'task-495']) expect(String(p.why), JSON.stringify(p)).toContain(w);
++    }
++  });
++  it('(c) B9.16 and the version line read Not yet available on both options (no source kind; RR-0661 A2)', () => {
++    for (const id of ['o1', 'o2']) {
++      const ps = sec(table(), id).filter((p) => (p.role === 'size.row.value' && p.brief === 'B9.16') || p.role === 'size.panel.ver');
++      expect(ps.map((p) => p.pending), id).toEqual(['available', 'available']);
++    }
++    expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet available');
++  });
++  it('(d) RED (planted): a copy binding Option 1 Storeys to storeys_fit, or Option 2 Storeys to storeys_max, is refused', () => {
++    const a = clone(table());
++    Object.assign(sec(a, 'o1').filter((p) => p.role === 'size.row.value' && p.brief === 'B9.2')[0] as Json, { field: 'storeys_fit', rule: 'int', key: 'o1.row.storeys', pending: undefined });
++    expect(sizeSheetProblems(a).some((x) => x.startsWith('o1 row 1:'))).toBe(true);
++    const b = clone(table());
++    (sec(b, 'o2').find((p) => p.key === 'o2.row.storeys') as Json).field = 'storeys_max';
++    expect(sizeSheetProblems(b)).toEqual([expect.stringMatching(/^o2 row 1:/)]);
++  });
++  it('the About this lot frontage and depth take the same length rule (RR-0706); no page part binds len2', () => {
++    expect(sec(table(), 'lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
++    expect(parts(table()).some((p) => p.rule === 'len2')).toBe(false);
++  });
++});
++
++describe('task-491 the producer sends the stored fitted values in the ruled forms (AC #1, AC #2)', () => {
++  const fitted = (o: Record<string, number | null>): StoredRow[] => [
++    makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }),
++    ...Object.entries(o).map(([field_id, v]) => makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, field_id, status: v === null ? 'not_evaluated' : 'computed', value: v === null ? null : String(v), reason: v === null ? 'planted' : null })),
++  ];
++  // golden-25 case A0175_26NY (parcel 173273) as the engine stores it (expected.jsonl and the fitted oracle test increment5-fitted-walls.logic.test.ts)
++  const A0175 = { storeys_fit: 2, wall_storeys_fit: 2, wall_storeys: 3, height_fit_m: 5.536, footprint_fit_m2: 76.626, front_setback_used_m: 4.37, rear_yard_fit_m: 16.01136, depth_fit_m: 13.18864, main_wall_height_fit_m: 5.236, front_rear_wall_width_m: 5.81 };
++  const run = (rows: StoredRow[]) => projectStoredPage({
++    lot: { id: 173273, parcel_id: 'P-173273', address: null, zoning: null, columns: { lot_size_sqm: 255.4, frontage_m: 7.61, depth_m: 33.57 } },
++    stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS,
++  }).response.values;
++  it('Option 2 reads every fitted row; the lengths are feet first with metres in brackets', () => {
++    const v = run(fitted(A0175));
++    expect([v['o2.row.storeys'], v['o2.row.wall_storeys'], v['o2.row.rear'], v['o2.row.main_wall'], v['o2.row.height'], v['o2.row.depth'], v['o2.row.front'], v['o2.row.footprint']])
++      .toEqual(['2', '2', '52.5 ft (16.01 m)', '17.2 ft (5.24 m)', '18.2 ft (5.54 m)', '43.3 ft (13.19 m)', '14.3 ft (4.37 m)', '825 sq ft (77 m²)']);
++    expect([v['lot.frontage'], v['lot.depth']]).toEqual(['25.0 ft (7.61 m)', '110.1 ft (33.57 m)']);
++  });
++  it('Option 1 reads only the front setback actually used; no other Option 1 fitted key is sent', () => {
++    const v = run(fitted(A0175));
++    expect(v['o1.row.front']).toBe('14.3 ft (4.37 m)');
++    for (const k of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(v[`o1.row.${k}`], k).toBeUndefined();
++  });
++  it('a fitted row that is not computed (before the dev re-run, or not_evaluated) sends no key: the page draws the ruled null dash', () => {
++    const v = run(fitted({ ...A0175, rear_yard_fit_m: null }));
++    expect(v['o2.row.rear']).toBeUndefined();
++    const w = run(fitted({ storeys_fit: 2, height_fit_m: 5.536 }));
++    for (const k of ['rear', 'wall_storeys', 'main_wall']) expect(w[`o2.row.${k}`], k).toBeUndefined();
++    const page = parts(buildPage({ page: 'v21', values: w, hidden: [], not_evaluated: [], flags: {} }, reportCtx));
++    expect((page.find((p) => p.key === 'o2.row.rear') as Json).text).toBe(reportCtx.content.states.null_value);
++  });
++  it('a lot that can tell a wrong binding apart (golden-25 A0561: storeys_fit 4, wall_storeys_fit 3)', () => {
++    const v = run(fitted({ ...A0175, storeys_fit: 4, wall_storeys_fit: 3, main_wall_height_fit_m: 7.748 }));
++    expect([v['o2.row.storeys'], v['o2.row.wall_storeys'], v['o2.row.main_wall']]).toEqual(['4', '3', '25.4 ft (7.75 m)']);
++  });
++});
+diff --git a/src/tests/surfaces/report-shell-fields.logic.test.ts b/src/tests/surfaces/report-shell-fields.logic.test.ts
+index 722bb648cf5c3372d29cd4556dfa5fe381099777..90b0a56342ce63313b783de0d7365d1d3336157d 100644
+--- a/src/tests/surfaces/report-shell-fields.logic.test.ts
++++ b/src/tests/surfaces/report-shell-fields.logic.test.ts
+@@ -100,7 +100,9 @@ describe('S1 the field-table check on the committed shell', () => {
+     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);
+     expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot']);
+     expect(sec('lot').filter((p) => p.brief === 'F8' && p.role === 'row.value').map((p) => p.pending)).toEqual(['available']);
+-    expect(sec('lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len2', 'len2']);
++    // task-491 (MF-108; RR-0706, operator verbatim "They all get the same treatment even the About the Lot"; MCBYLAWS-QUEUE.md:107), dated 2026-12-03, prior pin
++    // ['len2', 'len2'] (RR-0661 Q7): frontage and depth take the one length rule of the report, feet first with metres in brackets; len2 is retired.
++    expect(sec('lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
+   });
+ });
+ 
+

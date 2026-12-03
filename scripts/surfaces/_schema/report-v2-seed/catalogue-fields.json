@@ -1258,7 +1258,7 @@
     {
       "path": "scenarios.cards[].rear_yard_fit_m",
       "name": "rear_yard_fit_m",
-      "label": "rear_yard_fit_m",
+      "label": "Rear setback",
       "type": "number",
       "unit": "m",
       "status": "planned",
@@ -1268,7 +1268,7 @@
     {
       "path": "scenarios.cards[].wall_storeys_fit",
       "name": "wall_storeys_fit",
-      "label": "wall_storeys_fit",
+      "label": "Storeys below the main walls",
       "type": "number",
       "status": "planned",
       "source": "catalogue:wall_storeys_fit",
@@ -1277,7 +1277,7 @@
     {
       "path": "scenarios.cards[].main_wall_height_fit_m",
       "name": "main_wall_height_fit_m",
-      "label": "main_wall_height_fit_m",
+      "label": "Main wall height",
       "type": "number",
       "unit": "m",
       "status": "planned",
