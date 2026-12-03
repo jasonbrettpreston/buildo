@@ -77,7 +77,7 @@ type Opts = {
   tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
-  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
+  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
   // of the range base; joinAll joins every list, eng included, into out-compliance-rules; engJoined files the engineering list as the joined out-engineering-rules
   eng?: boolean; engAs?: string; engTpl?: string; noEngBase?: boolean; joinAll?: boolean; engJoined?: boolean;
@@ -100,6 +100,7 @@ function scenario(o: Opts = {}) {
   o.tableEdit?.(table);
   if (o.table !== 'never') { w('scripts/analysis/rule-lists.json', JSON.stringify(table)); w('.git/table.json', JSON.stringify(table)); } // task-453 S2: lens-input reads the copy when the lane deleted the table
   w('scripts/lib/review-template.js', '// stub prompt builder\n'); w('scripts/deepseek-review.js', '// stub review tool\n');
+  if (o.valMarker) w('scripts/hooks/check-lane-close.mjs', '// the close check at the launch commit\nexport const VALIDATION_LABELS = [];\n'); // task-493 D9: the launch commit holds the Validation contract
   w('docs/a.md', '# A\nrule one text\nrule two text\n'); w('docs/ev.md', '# Ev\nthe five words and the plan protocol\n'); w('docs/ms.md', '# Ms\nthe milestone objectives\n'); w('docs/inc.md', '# Inc\nincrement text\n');
   if (o.eng) w(ENG_PATH, ENG_TEXT);
   w('src/a.ts', AFILE); w('src/long.ts', Array.from({ length: 40 }, (_, i) => `export const L${i} = ${i};`).join('\n') + '\n');
@@ -1872,5 +1873,31 @@ describe('task-493 D2: grounder cites (check-lane-close.mjs grounderErrors)', ()
   it('G3: a loose match never fills verdicts: parseVerdicts returns no entry for a spaced-path line', async () => {
     const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { parseVerdicts: (g: string) => Map<string, unknown> };
     expect(m.parseVerdicts('x#1 CONFIRMED backlog/tasks/task-7 - Lane work.md:3 "the quote taken from the card text"\n').size).toBe(0);
+  });
+});
+
+// task-493 D9 (F9, task-481): the grounder's Validation section is required of a build or fix close whose launch commit holds the VALIDATION_LABELS export of the close check.
+describe('task-493 D9: the Validation section of GROUNDER.md', () => {
+  const SIX = ['plan', 'findings', 'descriptors', 'milestone', 'exploit', 'red-green'];
+  const section = (labels: string[]) => `\n## Validation\n${labels.map((x) => `- ${x}: read src/a.ts:1 for this duty`).join('\n')}\n`;
+  const withSec = (labels: string[]) => (l: Lane): Lane => ({ ...l, 'GROUNDER.md': `${l['GROUNDER.md']}${section(labels)}` });
+  it('V1: with the export at the launch commit, no Validation section is refused naming the six labels; all six close; one label missing is refused naming it', () => {
+    refused(scenario({ valMarker: true }), /Validation[^\n]*plan, findings, descriptors, milestone, exploit, red-green/);
+    const ok = scenario({ valMarker: true, after: withSec(SIX) });
+    expect(ok.status, ok.stderr).toBe(0);
+    refused(scenario({ valMarker: true, after: withSec(SIX.filter((x) => x !== 'exploit')) }), /Validation[^\n]*lacks[^\n]*exploit/);
+  });
+  it('V1 control: without the export at the launch commit the section is not required (a lane launched before the fold)', () => {
+    const r = scenario({});
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('V2: validationRequiredFor fails closed: a failed ls-tree or a failed show is required; an empty listing or a copy without the export is not', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { validationRequiredFor: (ls: { status: number; stdout: string }, show: { status: number; stdout: string }) => boolean; VALIDATION_LABELS: string[] };
+    expect(m.VALIDATION_LABELS).toEqual(SIX);
+    expect(m.validationRequiredFor({ status: 128, stdout: '' }, { status: 0, stdout: '' })).toBe(true);
+    expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 128, stdout: '' })).toBe(true);
+    expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: 'export const VALIDATION_LABELS = [];' })).toBe(true);
+    expect(m.validationRequiredFor({ status: 0, stdout: '' }, { status: 0, stdout: '' })).toBe(false);
+    expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: '// no export here' })).toBe(false);
   });
 });

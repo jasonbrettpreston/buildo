@@ -1218,3 +1218,35 @@ describe('task-493 KT3: plan-prep review checks the known traps of the plan', ()
     refusal(one(ktBlock({ short: 3 })), /trap 3: the reason is 29 characters/);
   });
 });
+
+// task-493 D9 (the --main default, the Validation brief text) and D10 with F10 (the exempt-entries sentence)
+describe('task-493 M1, E1, V-brief: the launcher', () => {
+  const specOf = (r: { stdout: string }) => JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null') as { inputs: string[]; extra: string[] } | null;
+  it('M1: a dry run without --main links the board checkout node_modules (mobile included), not a stale copy', () => {
+    const f = fixture();
+    fs.mkdirSync(path.join(f.board, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(f.board, 'mobile/node_modules'), { recursive: true });
+    const k = f.args.indexOf('--main');
+    const args = [...f.args.slice(0, k), ...f.args.slice(k + 2)];
+    const r = run('node', [SCRIPT, ...args, '--dry-run'], { env: ID });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain(`ln -s ${path.join(f.board, 'mobile/node_modules')} `);
+    expect(r.stdout).toContain(`ln -s ${path.join(f.board, 'node_modules')} `);
+  });
+  it('E1: an exempt Files entry prints the sentence naming the proving checks and the code hook G1, not "the hooks always allow them"', () => {
+    const f = fixture({ files: 'scripts/analysis/thing.mjs, docs/reports/lanes/x/' });
+    const r = lane(f, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const inputs = (specOf(r)?.inputs ?? []).join('\n');
+    expect(inputs).toContain('- Files entries with no rule list (exempt paths: records the lane writes and generated or gate-checked files, each with its proving check in scripts/analysis/rule-lists.json; the code hook G1 refuses a write under src, scripts, mobile or migrations');
+    expect(inputs).not.toContain('the hooks always allow them');
+  });
+  it('V-brief: the build and fix briefs ask for "## Validation" with the six labels, and say the close refuses a missing label', () => {
+    for (const type of ['build', 'fix']) {
+      const x = (specOf(lane(fixture({ type }), ['--dry-run']))?.extra ?? []).join('\n');
+      expect(x, type).toContain('## Validation');
+      expect(x, type).toContain('labels plan, findings, descriptors, milestone, exploit, red-green');
+      expect(x, type).toContain('the close refuses a missing label');
+      expect(x, type).toContain('Validation section');
+    }
+  });
+});

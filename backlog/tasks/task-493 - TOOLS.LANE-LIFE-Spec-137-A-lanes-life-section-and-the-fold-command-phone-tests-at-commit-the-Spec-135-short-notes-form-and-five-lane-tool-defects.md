@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T17:24:00Z'
+updated_date: '2026-12-03T17:32:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -720,4 +720,8 @@ A2 (D3 with F5 parts (v) and the -r<N> copies, D5 with F6, D6 with F4, F3): red 
 A3 red attempt: KT1, SP1, SP2, KT2, TY3 (backlog-brief.logic.test.ts), KT3, KT3b-d and the known-traps line and block in every prepFixture plan (backlog-lane.logic.test.ts), staged alone with this task file.
 
 A3 (D7, D8, D13 with F7, F15, F17): red on the parent in red-A3.out (KT1, SP1, SP2, KT2, TY3, KT3, KT3b-d). Spec 137 section 7 appended after section 6 (no line above moves); 7.6 holds the 14 traps of F7; the known-traps line at this head is printed by backlog-brief.mjs --planner. The rule-lists page stays current (page --check).
+
+A4 red attempt: V1, V1 control, V2 (check-lane-close.logic.test.ts), M1, E1, V-brief (backlog-lane.logic.test.ts), staged alone with this task file.
+
+A4 (D9 with F9, the :209 part of D10 with F10): red on the parent in red-A4.out (M1, E1, V-brief, V1, V2). The G1 lines of ~/.claude/hooks/lane-guard.mjs:37-44 were read in place before the sentence landed.
 <!-- SECTION:NOTES:END -->

@@ -525,6 +525,26 @@ export const planOnBoard = (text, id) => typeof text === 'string' && text.trim()
  * The narrowed round 2 (piece 2) is not built: task-414 holds it (RR-0514 :2668, answer 3b).
  */
 export const ROUND2 = { testOnlySkip: true };
+/**
+ * task-493 D9 (task-481): the duties of the grounder's Validation section (the task-460 list of the brief), one line "- <label>: <what it read (file:line), or none>" each under "## Validation".
+ * Required of a build or fix close whose launch commit L holds this export (a lane launched before it is not held to it, the task-438 precedent).
+ */
+export const VALIDATION_LABELS = ['plan', 'findings', 'descriptors', 'milestone', 'exploit', 'red-green'];
+/** F9: is the Validation section required, from `git ls-tree L -- <this file>` and `git show L:<this file>` ({status, stdout} each)? Fails closed: a failed ls-tree or show is required; only an empty listing or a copy without the export is not. */
+export function validationRequiredFor(ls, show) {
+  if (!ls || ls.status !== 0) return true;
+  if (String(ls.stdout).trim() === '') return false;
+  if (!show || show.status !== 0) return true;
+  return /export const VALIDATION_LABELS\b/.test(String(show.stdout));
+}
+/** The Validation problem of a GROUNDER.md (null when fine): the labels with no "- <label>: <text>" line in its "## Validation" section. */
+export function validationErrors(g) {
+  const m = /^##\s+Validation\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/m.exec(String(g));
+  const body = m ? m[1] : '';
+  const miss = VALIDATION_LABELS.filter((l) => !new RegExp(`^\\s*-\\s*${l.replace(/-/g, '\\-')}:\\s*\\S`, 'm').test(body));
+  if (miss.length === 0) return null;
+  return `GROUNDER.md ${m ? 'Validation section lacks' : 'has no "## Validation" section; it needs'} one line "- <label>: <what it read (file:line), or none>" for: ${miss.join(', ')} (task-493 D9; the grounder of a build or fix task validates, task-460)`;
+}
 /** The STATION.pass problem for a round-1 commit R ('' never; null when valid): a "RESULT: PASS" line, a "sha: <40 hex>" line, the sha in R..HEAD, no covered path changed after it. The machine checks the form and the place only. */
 function stationProblem(text, R, inRange, between) {
   if (text === undefined || text === null) return 'no STATION.pass in the lane folder';
@@ -688,6 +708,8 @@ export function closeErrors(i) {
   const closeSeats = seatLines(g, readRepo);
   const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findings, ...seatFindings(closeSeats, `${mine[0][0]}/`)], laneName, assignees: i.assignees, id, readRepo });
   errors.push(...ge.errors);
+  // task-493 D9: the Validation section, when the launch commit holds the contract
+  if (build && i.validationRequired) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }
   const verdicts = ge.verdicts;
   // task-399: every CONFIRMED or CONFLICT id carries one outcome (TRIAGE.md, last line wins), and the outcomes are shown on the task
   if (build) {
@@ -1012,7 +1034,7 @@ function check(msgFile) {
     // task-375 A5: every committed context file of the task (docs/reports/reviews/<id>/context-rN.md), the INDEX first, then HEAD (the order readRepo uses), never the range base
     const ctxDir = `docs/reports/reviews/${id}/`;
     const contexts = [...new Set([...git(['ls-files', '--cached', '--', ctxDir]).stdout.split('\n'), ...git(['ls-tree', '-r', '--name-only', 'HEAD', '--', ctxDir]).stdout.split('\n')].filter((q) => new RegExp(`^${esc(ctxDir)}context-r\\d+\\.md$`).test(q)))].sort().map((q) => ({ name: q, text: readRepo(q) })).filter((x) => x.text !== null);
-    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText }));
+    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
   }
   // H10: a branch whose tree lacks a board task file that is a lane build or fix task whose lane directory the branch carries has deleted or renumbered the real task: refused for any close
   const idxNums = new Set(git(['ls-files', '--cached', '--', 'backlog/tasks']).stdout.split('\n').map((p) => /backlog\/tasks\/task-0*(\d+)/i.exec(p)?.[1]).filter(Boolean));
