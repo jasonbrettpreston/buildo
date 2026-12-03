@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-03T12:46:00Z'
+updated_date: '2026-12-03T13:18:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -44,6 +44,9 @@ references:
   - docs/reports/reviews/task-82/seat-integration-1.md
   - docs/reports/reviews/task-82/seat-regression-1.md
   - docs/reports/reviews/task-82/seat-reality-check-1.md
+  - docs/reports/reviews/task-82/seat-integration-2.md
+  - docs/reports/reviews/task-82/seat-regression-2.md
+  - docs/reports/reviews/task-82/seat-reality-check-2.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -99,8 +102,10 @@ Files: scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+FOLDED 2026-12-03 (plan review round on PLAN-82-v2, grounder Aspen-Rule-D7): folds F1 to F14 are applied in place below; 52 findings folded, 1 piled, 37 rejected (docs/reports/reviews/task-82/GROUNDER-PLAN.md, TRIAGE-PLAN.md). The Files line is unchanged (six paths). The round-1 fold labels this text cites (F1 (b), F2 (a), F3 (d) and the like, "card :102-134") name the round-1 fold list, which is in history at e392a09fe^ and no longer on the card.
+
 Planner: read-only planner (not the lane, not the grounder)
-Plan id: PLAN-82-v2. It is PLAN-82-v1 (card task-82, section "Implementation Plan" lines 146-359) with the round-1 folds F1 to F6 (card :102-134) applied, brought forward to today's board. The plan review is redone in full on this text.
+Plan id: PLAN-82-v3 (v2 with the folds of its plan review). Was PLAN-82-v2. It is PLAN-82-v1 (card task-82, section "Implementation Plan" lines 146-359) with the round-1 folds F1 to F6 (card :102-134) applied, brought forward to today's board. The plan review is redone in full on this text.
 
 Head read: wf2/board e9d3bc8b5 (/Users/brettpreston_macmini/Buildo-wt-board; `git rev-parse --short HEAD` = e9d3bc8b5, branch wf2/board). Read-only: I wrote no file. I ran no test, hook, generator, checkout or database command, and I opened no env file. I ran git reads, grep, `rule-lists.mjs resolve`, and in-memory `node -e` reads of the seed JSON files.
 
@@ -110,9 +115,9 @@ Head read: wf2/board e9d3bc8b5 (/Users/brettpreston_macmini/Buildo-wt-board; `gi
   - The catalogue grew from 128 to 131 rows: rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m, flat card, principal types only (`git diff e9d3bc8b5^1 e9d3bc8b5 -- scripts/seeds/bylaw/layer3-catalogue.json`). The switchboard grew from 170 to 173 rows (same diff, switchboard.json:92-94).
     - So v1's counts "128 rows" and "170 switchboard rows" (card :210, :223) now read 131 and 173. The per-row cost v1 describes (effectiveSwitches is about n² per row) grows slightly.
     - No split row reads the three new rows. They are appended last and only read each other. So split outputs at the board tip are the outputs to keep.
-    - runAllRows for the three principal types now returns 3 more rows (determinism.logic.test.ts:73 now pins "one hundred and sixty-five"). So the "before" side of the dump MUST be taken at e9d3bc8b5 or later, never at 7a7df031c.
+    - runAllRows for the three principal types now returns 3 more rows (determinism.logic.test.ts:73 is a stale title; the pin is toHaveLength(312) at :76, 303 plus 9). So the "before" side of the dump MUST be taken at e9d3bc8b5 or later, never at 7a7df031c.
   - round-86.json is now the newest loop record (docs/reports/loop-records/1/round-86.json). Its `inputs` bind both rows.js and split.js (node read: both true; this confirms OPT F2). An edit to either file therefore needs a new record, round-87 (loop-record.mjs checkBound :180-195, per PLAN-490-v2 §2).
-  - prereg-MB-113-4.json (round 227) is the newest prereg shape, so round-228 is ours. The ids MB-114, round-loop1-87 and round-228 are claimed for task-82 (~/Buildo-scratch/ids/<id>/owner, "task-82 ... lane mcengine82").
+  - prereg-MB-113-4.json (round 227) is the newest MB-113 prereg and the shape to copy. The tree also holds prereg-MF-110-1 (round 229) and prereg-MF-109-1 (round 230), so round 228 is a free gap below them. No check orders prereg rounds: checkPreregShape needs only an integer >= 0 (coa-round.mjs:226), and the gate joins the prereg by task name from HEAD (loop-gate-context.mjs:217-233, :305-315). The ids MB-114, round-loop1-87 and round-228 are claimed for task-82 (~/Buildo-scratch/ids/<id>/owner, "task-82 ... lane mcengine82").
   - Through task-490's fold (f225f3c4a, db5bfb0b5), rule-lists.json has two new rows:
     - `loop-and-red-evidence-records` (rule-lists.json:219)
     - `gate-and-decision-records` (:213)
@@ -156,7 +161,7 @@ Head read: wf2/board e9d3bc8b5 (/Users/brettpreston_macmini/Buildo-wt-board; `gi
   - :503: "the failing tests ... are written INTO the plan".
   - :528: "Red tests first, then the code, through the real hooks."
 - **The standing rule** (task brief): same outputs before and after. The acceptance test is output identity (§5).
-- **Principles served:** scalable (first-open cost), accurate (byte-identical), standardized (one runner path, no second runner, no new export beyond the one in §3 S1).
+- **Principles served:** scalable (first-open cost), accurate (byte-identical), standardized (one runner path, no second runner, no new export).
 
 ## 2. Facts found (executed reads)
 **Candidates** (node read of scripts/seeds/bylaw/building-types.json `split`):
@@ -226,13 +231,14 @@ Shared limits:
 - It is exact: the value depends only on (switchboard, inputs.switches), and both are fixed within one runner. The state object is passed as env.switches (rows.js:319) and read only (§2).
 
 **R2. The static env pieces once per runner (rows.js).**
-- Built lazily in the makeRunner closure, after the notModelled return (F4 (a)):
+- Built lazily in the makeRunner closure, on the first l3Env call inside exprResult (rows.js:357), never at runner creation and not merely after the notModelled return (:392). The switched-off (:402), injected-row (:404, the M-415 seam the split pass uses), option-not-listed (:406), status (:408) and non-expr (:417) returns come first today and must build nothing, because suiteTargetUnits throws on a prefix collision (two-structure.js:93) and the parent never reaches it there. A piece that throws is not stored, so it throws again at the next row as today. R1's state is built on the first row that passes notModelled, where effectiveSwitches is called today (:394). Pieces:
   - targetUnits, including suiteTargetUnits (:294-297)
   - geometryDecls and factDecls (:298-301)
   - settingVals with the inputs.settings overlay (:302-303)
   - settingDecls (:317)
   - rowIds (:325)
   - a Map from catalogue id to row: first match kept, non-objects skipped, for run (:442), exprResult (:355-356) and withRuns (:282-286)
+- rowIds keeps the exact `toList(cat.rows).map((r) => r.id)` form of :325, built at the same first use, and is not derived from the id Map, so a null catalogue row throws the same TypeError at the first expression row. The settings overlay (:303) is applied once, to the cached settingVals object, never to a base shared with another runner. The cached targetUnits, geometryDecls, factDecls, settingVals, settingDecls and rowIds are shared by every row of one runner and are read only (evaluate-l3.mjs reads them with has() and indexing; §2); G3 is their guard.
 - Per row as today: cells (per run), optionalTargets, inputFlags, readRow, and the bt_units_floor merge (:311-312), which still makes a new object per env.
 
 **R3. Neighbour facts once per (runner, run) (rows.js).**
@@ -241,12 +247,12 @@ Shared limits:
 **S1. Row candidates once per arm (split.js).**
 - A new helper `rowCandidateValues(inputs, decl, arm)` makes one `rows.runRowsIn(ids, arm, inputs)` call. `ids` are the row-kind candidate ids in declared order: common_candidates, then each path's candidates in decl.paths order (F4 (b)). This is the order in which the parent's contexts first meet them, so an unknown id throws the same `runRow: unknown row <id>` (rows.js:489) first.
 - The kind is filtered by `decl.kinds.row`, never by a quoted word (increment6-split-literals.logic.test.ts:38-45).
-- chooseSplit calls the helper inside the arm loop, after the early return at split.js:149. It passes the values to candidateDepths as a required sixth argument, and candidateDepths reads `num(vals[c.row])` at :101.
-- **Correction to v1 "No new export"** (card :230): G2 needs the helper. So split.js:172's export line gains `rowCandidateValues`, beside the test-only internals it already exports (evaluate, candidateOf, candidateDepths). Nothing pins the export list (§2).
+- chooseSplit calls the helper once per arm, right after the suite_width_row read at split.js:152 and before the path loop, so the parent's first call in the arm loop still comes first. The helper takes only paths that have at least one allocation, because the parent never reads the candidates of a path with none. The first-error order across contexts is knowingly narrowed: an error from a candidate row of an arm now comes before an evaluate error of an earlier path of the same arm. This concerns malformed seeds only and touches no valid input. G4 pins the unknown-id messages on seeds where every path has an allocation, plus one mixed case of two unknown ids that pins the first in declared order. It passes the values to candidateDepths as a required sixth argument, and candidateDepths reads `num(vals[c.row])` at :101.
+- **No new export (R-IZ, 124a:992).** `rowCandidateValues` stays module-private and split.js:172's export line is unchanged. It batches the same one-row reads of the same candidate set; it adds no candidate and searches nothing, so it is not a search helper in M-403's sense. G2 runs through chooseSplit: a passthrough vi.spyOn on rows.runRowsIn captures the one call per arm whose ids hold row-kind candidate ids, and the test compares that call's result with separate one-row runRowsIn calls for the same ids (toStrictEqual). candidateDepths, already exported, is called once with the separate values and once with the captured ones, and the arrays are compared.
 
 **Out of scope:**
 - S2 (bracket trimming) and S3 (a memo shared across candidates; 69a:683) are out (F4 (d), card :138 Q2).
-- The parse cache in evaluate-l3.mjs (:581-583) is out. It lives under scripts/analysis/bylaw/**, which moves table_version (generate-bylaw-layer2-input.mjs:40).
+- A parse cache for evaluate-l3.mjs is out: evaluateL3Source calls parseExpr at :581-583 and the file has no cache today; one would live under scripts/analysis/bylaw/**, which moves table_version (generate-bylaw-layer2-input.mjs:40). It lives under scripts/analysis/bylaw/**, which moves table_version (generate-bylaw-layer2-input.mjs:40).
 
 ## 4. Tests first: red, then green
 New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts.
@@ -260,20 +266,22 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
 - **W1. Static env once per runner.** One `rows.runRowsIn([decl.main_gfa_row], 'suite_low', withDepthAndFootprint)` call on A0561 detached_house_garden_suite.
   - Red on the parent: settingVals, settingDecls and suiteTargetUnits are called once per computed expression row (rows.js:297, :302, :317).
   - After: each is called exactly 1 time.
-- **W2. Neighbour facts once per run.** The same call with the 1,271 pool calls neighbourFacts at most 5 times (declaredRuns). The bound is fixed and may not move. If the parent count is not above 5, the case is dropped and the parent count stays as red evidence (F2 (a)).
+- **W2. Neighbour facts once per run.** The same call with the 1,271 pool calls neighbourFacts at most 5 times (declaredRuns). The bound is fixed and may not move. If the parent count is not above 5, red is not shown: the lane STOPS before any rows.js edit, writes the count to red.out and reports to the orchestrator. No case is dropped, and R3 is never built without its red (08_agents.md:500).
 - **W3. Row candidates once per arm.** In chooseSplit on A0561 detached_house_garden_suite, runRowsIn calls whose rowIds hold any row-kind candidate id: 82 on the parent (41 per arm, §2), exactly 2 after (F2 (c)).
-- **W4. The whole pass.** chooseSplit with the 1,271 pool: neighbourFacts calls ≤ runRowsIn calls × the runs actually read. Both counts are recorded before the bound is written (F2 (b)).
+- **W4. The whole pass.** chooseSplit with the 1,271 pool: neighbourFacts calls ≤ 5 × runRowsIn calls (5 = declaredRuns, the F2 (a) number, fixed now; after R3 each runner builds the facts at most once per run). Both counts are recorded in red.out and the bound does not move; the STOP rule of W5 applies.
 - **W5 (new in v2; locks R1, which v1 left without a test).**
   - Method: a Proxy over `seeds.switchboard` counts reads of `.rows` during the W1 call. The test runs with `{...S, switchboard: proxy}`, and S itself is never changed.
   - Parent: effectiveSwitches plus 173 stateOf scans per row (rows.js:45, :51).
-  - After: at most one tenth of the parent count. The ratio is fixed in the plan. If the parent count does not reach 10× the after count, the case is dropped and the counts are kept as evidence (the F2 (a) rule).
+  - Estimate read now from the committed seeds. Each effectiveSwitches call reads switchboard.rows 174 times (1 at rows.js:51, 173 at :45). The W1 call computes at most 31 expression rows (the main_gfa_row closure with the two injected rows cut; a static node read of layer3-catalogue.json). After R1 each row still reads .rows about k = 3 to 4 times (stateOf at :398 twice, readingSwitches once). The ratio is therefore about 18, and 10× needs at least 13 rows. After: at most one tenth of the parent count, fixed now. The lane records N and k in red.out. If the parent count does not reach 10× the after count the lane STOPS: R1 is not built without red, no case is dropped, and the orchestrator rules. W1's exact after-count of 1 for each static piece is the positive control for the spy; a spy that reads 0 on the parent is broken.
+- **W6. Catalogue reads once.** The W1 call with a Proxy over `seeds.catalogue` counting reads of `geometry_inputs`, `facts` and `rows`. Parent: `geometry_inputs` and `facts` once per computed expression row (rows.js:299, :301), `rows` several times per row (:325, :355, :442, :282). After: `geometry_inputs` exactly 1, `facts` exactly 1, `rows` at most one tenth of the parent count, fixed now. Same STOP rule as W5. This locks the geometryDecls, factDecls, rowIds and id-Map hoists.
 
 **GUARDS** (written now; green on the parent where they compile, and after):
 - **G1. Seam equality.** For all 69 key cases (src/tests/fixtures/layer3/golden-25/addon-key-v2.1-suite.json), every candidate in chooseSplit's `options` and `best`, recomputed by `candidateOf(evaluate(inputs, decl, ctx, c.d, []), decl, ctx, widthMin)`, is toStrictEqual to the stored one.
-- **G2. Helper equality.** For each arm, rowCandidateValues equals separate one-row runRowsIn calls (toStrictEqual), and candidateDepths with either set returns the same array.
-  - G2 cannot run on the parent: it calls the new helper. It is not counted as red evidence; W3 carries the red (F2 (d)).
+- **G2. Helper equality (through chooseSplit; the helper is module-private, fold F2).** A passthrough vi.spyOn on rows.runRowsIn captures the one call per arm whose ids hold row-kind candidate ids; its result equals separate one-row runRowsIn calls for the same ids (toStrictEqual), and candidateDepths called with either set returns the same array; and for every context of both paths on all 25 golden lots × 3 types, every row-kind candidate id that candidateDepths reads is a key of the captured batch result.
+  - G2 has no meaning on the parent: the one batched call per arm does not exist there. It is not counted as red evidence; W3 carries the red (F2 (d)).
 - **G3. Order and isolation (F4 (c)).** One lot's rows computed in reverse order and in declared order over fresh runners are toStrictEqual. Two lots with different pools run in one process, A then B then A, and the two A results are equal (no cache leaks across runners).
 - **G4. Messages (F3 (c)).** An unknown run, row and candidate id throw `runRowsIn: unknown run x` (rows.js:485), `runRow: unknown row x` (:489), and the same message through chooseSplit.
+- **G5. Id Map semantics.** A seeds copy whose catalogue has a duplicated row id (the second copy with a different expression) and a numeric entry (not null: a null entry throws at rowIds, :325, and that throw is kept). runRowIn returns the first copy's value and the numeric entry causes no error in the id lookup. Green on the parent and after.
 
 **Red run** (the 490/486 form):
 - The prereg commit is already HEAD. Stage only the test file and the task file and commit through the real hooks.
@@ -285,14 +293,16 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
 
 ## 5. Output identity: how it is proven, with no database job by the lane
 1. **Dump, the proof of record.** The script is docs/reports/lanes/<date>/mcengine82/dump-split.cjs plus its fixed-seed pool generator, copied in the folder; .mjs lane tools are tracked there already (docs/reports/lanes/2026-11-20/BL-COMPLY/tools/build2.mjs).
-   - Each .out file opens with the sha256 of the script, the generator and the archive's commit sha (F3 (d)).
-   - It is run on `git archive` of the launch base (at or after e9d3bc8b5, §0) and on the build tree; the read-only method is measure.md line 2. The two whole-file sha256 values must be equal.
+   - Each .out file opens with a header (the sha256 of dump-split.cjs, the sha256 of the generator, and the commit sha of the archive or tree), then a line BODY, then the body.
+   - It is run on `git archive` of the launch base (at or after e9d3bc8b5, §0) and on the build tree; the read-only method is measure.md line 2. The header differs between the two sides by construction (the commit sha) and is not compared. The proof is that the sha256 of the bytes after the BODY line is equal on both sides, each side printing it as its last line, and that the two script shas in the headers are equal (one script file runs on both sides).
    - It is saved as dump-before.out and dump-after.out.
    - Content, in JSON.stringify at full precision:
      - (D1) chooseSplit's full return; every candidateDepths array per arm, path and allocation; every evaluate result (F3 (a)); for 25 golden lots × 3 add-on types. These hold all 69 key v2.1 cases (F3 (e)).
+     - The D65 candidate set is these same cases. increment5-split-d65.logic.test.ts reads KEY from addon-key-v2.1-suite.json (:24) and its lots from goldenLotsWithEnv, and chooses with chooseSplit (:70), so every D65 lot is one of the 25 golden lots and D1 dumps its full return, candidate arrays and evaluate results. The 69 key cases fall on 23 of the 25 lots; the other 2 lots are dumped too. No separate D65 dump is needed. INV-1 and INV-3 constrain the P5.10 output rows (78:1168-1169), which D2 dumps.
      - (D2) splitResults' emitted rows.
      - (D3) runAllRows for all 12 building types (correction from 6).
      - (D4, new in v2) the step compute's rows arm over the golden batch: `materializeRows(goldenBatch().rows, {config, lookups})`, as customer-report-compute.logic.test.ts:111-116 and runtime-loader.logic.test.ts:57 build it (golden25-harness.ts:123). These are the stored rows themselves, with content_sha, so "same stored outputs" is shown directly.
+       golden25-harness.ts is TypeScript and a git archive tree has no vitest, so dump-split.cjs re-implements from committed JSON and CommonJS libraries only: seeds() with HEADLINE_ON, goldenLotsWithEnv and goldenBatch (fixtures: src/tests/fixtures/layer3/golden-25/parcels-rows.json, inputs.jsonl, expected.jsonl; docs/reference/bylaw-layer2-input.json; scripts/seeds/bylaw/layer2-scope.json, layer2-map.json, vocab.json; scripts/seeds/logic_variables.json). config is the seedConfig form of runtime-loader.logic.test.ts (for each name in the descriptor's config.logic_variables, the default from logic_variables.json); lookups is goldenBatch().raw. The same script file is hashed into both sides.
      - (D5) pools 145, 450, 900 and 1,271 on six lots (F3 (f)).
      - (D6) the owner-input variants (F3 (b)), the shuffled and declared lot orders, and the three error messages (F3 (c)).
    - If any sha differs: STOP. The change is not output-identical.
@@ -300,9 +310,9 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
    - increment5-split.logic.test.ts:80 ("equal totals within 0.02 m2 on 258 cells")
    - increment5-split-d65.logic.test.ts:80-115
    - golden-25.logic.test.ts:121 (175 cells) and :161, :204
-   - determinism.logic.test.ts:73 (165 equal rows)
+   - determinism.logic.test.ts:73-76 (312 equal rows)
    - increment2/3 worked examples, increment6-owner-input, option-runs, d8-read-wiring, disclosure-carriage(-stale), runtime-loader, customer-report-compute, step-closure, mcbylaws-literal(-real-scope), increment6-split-literals
-   - The split tests compare within tolerance. That is why D1 to D6 are the exact proof.
+   - The split tests compare within tolerance and are green guards, not the identity witness; D1 to D6 are the exact proof, and D1 covers the D65 set.
 3. **The loop record.** round-87 regenerated on the build tree must show zero case moves against the scorer run (revert round, R-LZ 124a:1046). This proves the CoA scorer's verdicts unchanged. Whether that scorer reaches split.js is UNVERIFIED, so it is a guard, not the split proof.
 4. **Stored hashes cannot move:**
    - The stored shas are seedShas plus settings and layer2 stamps (compute-maxbld-scenarios.js:114-121), with no code hash.
@@ -310,7 +320,7 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
    - expected-172.json and expected-4d.json pin table_version only (9d25bbe05 message), and it does not move.
 5. **Timing, before and after, no database:**
    - time-split.cjs (lane folder) on the same git archive and the build tree, synthetic pools, 3 repetitions. It records wall ms and the W-counts per lot as measure.out, marked informative.
-   - The closing record states the 1,271-entry figure against the 35 s screen (F1 (d)).
+   - The closing record states the 1,271-entry figure against the 35 s screen (F1 (d)) as informative only, not the ONE-4 a pass mark (real lots, O3).
    - The real 100-lot timing needs a read-only dev database read. It is orchestrator step O3, never a lane step (137:122; RR-0686).
 
 ## 6. Ordered commits and fold order
@@ -322,13 +332,15 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
     - READ FIRST bullet 4 (card :140)
     - the "Open for the operator" line (card :103), which becomes the RR-0686 ruling note (137:125 form)
   - (d) Redo the plan review: all eight lists (§2), plan-error-paths, the integration, reality-check and regression seats, a separate grounder, then FOLD-CHECK. The OPT label goes on only after that (RR-0695).
+  - (e) Through the backlog CLI, rewrite the dead cites on the card's AC and DoD lines to the lines in §0 "Cites that moved" (08_agents.md AC2 :465 to :503, AC4 :334 to :351, AC5 :458 to :492, AC6 and DoD 3 :490 to :528, DoD 2 :462 to :500, DoD 10 :505 to :545; 137_mcqueue and 124a likewise), the quoted words unchanged. The Files lines are not touched.
+  - (a) to (c) are done at e392a09fe: the MB-114 row is at .cursor/MCBYLAWS-QUEUE.md:1038 and Next free id MB-115 at :27, PLAN-82-v2 is on the card, and the Files lines are now at card :70 and :426. The line numbers :70, :142 and :143 above are stale. Only (d) and (e) remain.
 - **L. Launch** from that board tip (backlog-lane.mjs:149). Lane mcengine82.
 - **1. Prereg, alone with the task file.**
   - File: prereg-MB-114-1.json in the prereg-MB-113-4.json shape:
     - `round` 228, `task` "MB-114", `increment` "1"
     - `rules` ["M-403","M-415","M-321","R-MA"]
     - every expected_moves, totals and figure_changes field empty or zero, `expected_repin` []
-    - `expected_unchanged`: the golden 25, the 172, 4d and cumulative sets, and the D1-D6 dump shas
+    - `expected_unchanged`: the golden 25, the 172, 4d and cumulative sets, and the D1-D6 dump bodies, stated as an equality (the build tree's body sha256 equals the launch-base archive's, both recorded in dump-before.out and dump-after.out at step 3). The prereg carries no sha value, because none exists at step 1.
     - `expected_tests`: the new file and the §5 item 2 files
   - Message: `docs(69a_mcbylaw_register): MB-114 prereg 1, committed alone with the task file (task-82)`.
   - It cites no M-, LC- or R- id. It passes as the sole-prereg bootstrap (cite-arms.mjs:187) and avoids `FAIL:C:owed` (§2).
@@ -336,7 +348,7 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
 - **2. Red attempt** (§4). Refused, nothing lands, red.out saved.
 - **3. Build commit**, directly on commit 1 (loop-gate-context.mjs:305-309).
   - Contents: rows.js, split.js, the test, panels/MB-114.json, the task-file note, and the lane records (red.out, green.out, dump-*.out, measure.out, the two scripts).
-  - Then round-87.json, written LAST after everything is staged (the 9d25bbe05 practice), by the loop tool's `run` with increment 1 and decision revert. The exact flags are UNVERIFIED (loop-gate.mjs:15, :18).
+  - Then round-87.json, written LAST after everything is staged (the 9d25bbe05 practice), by the loop tool's `run` with increment 1 and decision revert. The flags are read: write is a BOOL flag and mode, increment, decision and reason are VALUE flags (loop-gate.mjs:15, :18), so `run --increment 1 --decision revert --reason <text> --write` is expressible; the mode value is read from loop-gate-run.mjs:649-735 and the 9d25bbe05 precedent. Run it first WITHOUT --write (the dry run writes nothing, loop-gate-run.mjs:741-744) and check the case count. Then write ONCE, last. The writer takes the next round number from the records on disk and never rewrites a record (nextRound, writeRecordExclusive, EEXIST), so a second --write makes round-88, outside the Files line. If the build commit is refused after the write, delete the unstaged round-87.json and repeat; never write twice.
   - Subject: `refactor(78_optimal_lot_configuration): MB-114 the garden-suite split pass reads static env, switch state, neighbour facts and row candidates once, output-identical (task-82)`.
   - Trailers:
     - `Spec-diff: N-A outputs byte-identical (dump shas equal); no contract or owner spec text changes`
@@ -346,13 +358,14 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
   - No M-id anywhere in the message.
   - Before staging, run `npm run step:registry -- compute_maxbld_scenarios` and read every row (scripts/CLAUDE.md). It is read-only.
 - **4. Station:** the full pre-push list on commit 3, including `step-validate.mjs --all --fast` (.husky/pre-push-checks.sh:9) and step-conformance Rule 13. All expected unchanged (§7).
-- **5. Output review:** the inputs (one part), committed; then the separate grounder; then a fix round only if one is found.
+- **5. Output review** (the launch brief of backlog-lane.mjs governs the exact commands; every rule list is off at output, rule-lists.json output_off): the code-review lens on the diff, its input committed beside its output (in-out-code-review.txt, one part, §8); the hook checks already run at step 3; then one separate read-only grounder, whose name is not the lane's, writes GROUNDER.md with one verdict per finding; then TRIAGE.md with one outcome line per CONFIRMED or CONFLICT finding in the forms check-lane-close.mjs:174 reads; then a fix round only if one is found.
 - **6. Closing commit**, records only: the task file at BUILT, never DONE (F1 (b)), with "next: the 100-lot timing, owner the orchestrator, his read-only dev GO" and the evidence (the build sha, the test names, the equal dump shas, the counts and timings). The round line goes here only on a test-only skip (MD item 37). No queue edit by the lane.
 - **7. Fold:** a merge commit on wf2/board, board as first parent (MD item 34(b)). The orchestrator sets the MB-114 status line to BUILT on the board at the fold (decision 4).
 - **O3. Owed, orchestrator:** the 100-lot timing (named list, fixed seed, random lots across zone-pool sizes) on dev, read-only, under the operator's GO, before MB-38 (MCBYLAWS-QUEUE.md:738). It is never this lane's step.
+  - It also records the stored-record read p95 against the card's 1 s on the same list. The lane claims neither figure: stored-record reads p95 <= 1 s is storage-policy text (round-1 F1 (c)), this change touches no read path (rows.js and split.js are compute only, and there is no fill), and the card stays unticked until both are recorded.
 
 ## 7. Generated outputs and the integration check
-**Generated outputs on the Files line:** only docs/reports/loop-records/1/round-87.json. Generator: `node scripts/analysis/mcbylaws-loop/loop-gate.mjs run ...` (loop-gate.mjs:13-18; flags UNVERIFIED).
+**Generated outputs on the Files line:** only docs/reports/loop-records/1/round-87.json. Generator: `node scripts/analysis/mcbylaws-loop/loop-gate.mjs run ...` (loop-gate.mjs:13-18; mode value UNVERIFIED (read at step 3)).
 
 **Does a change under scripts/lib/compute/ move these? No to each:**
 - **The step scorecards.**
@@ -375,6 +388,7 @@ New file: src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.
   - no-retired-import.logic.test.ts:17-25 (a retired word)
 - The compute (compute-maxbld-scenarios.js:20, :24, :435) and its descriptor (:148 fingerprint_inputs) are unchanged.
 - The new test file is red on the parent by design (§4).
+- src/tests/mcbylaws-loop-prereg.logic.test.ts:643-656 reads every committed zero-move prereg-MB-<n>-<k>.json and runs check() on it; the new prereg must satisfy checkPreregShape (schema coa-round-prereg-v1, integer round, non-empty $comment and plan_ref, expected_moves array, expected_totals of integers) and the rules checks, or the pre-push suite turns red.
 
 ## 8. Size, conflicts and risks
 **Size** (review range = diffs; the task-486 inputs are diffs, in-out-code-review-p1.txt header; round-87 is exempt):
@@ -403,7 +417,7 @@ This is inside 80,000 and the 120,000 bound (rule-lists.mjs:29). There are 5 non
 
 ## 9. Operator rulings and acceptance
 **Rulings:**
-- None new.
+- RR-0271 (MD:1061, ruling 2, operator "2. y"): ST.P1 is split at the record write, LOAD.1 carries the compute half, and task-265 depends on task-82. It changes nothing in this card: slicePart S2, the Files line, the scope and the owed timing stand; its only effect is the dependency edge. No step of this plan needs to honour it. No other new ruling.
 - ONE-4 a (MD:738, RR-0164) and RR-0686 ("Task82 - yes", MD:3539) cover the scope and the owed timing.
 - Q2 (S3 out) and Q3 (a new row) stay orchestrator decisions (F1 (a)).
 
@@ -419,6 +433,7 @@ This is inside 80,000 and the 120,000 bound (rule-lists.mjs:29). There are 5 non
 | AC6 (red, then green) | §4 |
 | AC7 (OUTPUT panel record) | step 3 |
 | AC8 (McFrontend) | not applicable: no frontend path (protected-paths.json frontend globs) |
+| Card timing acceptance (first-open p95 on 100 lots; stored-record reads p95 <= 1 s) | O3 only; unticked until recorded |
 
 - The card's own timing acceptance ("timed on 100 lots ... p95") stays unticked until O3 is recorded (F1 (b)).
 - DoD #6 ("queue row in the same commit") is satisfied by the board edits O1 (a) and step 7 under decision 4 (VAL:236-238).
@@ -429,16 +444,45 @@ Operator steps:
 - none for the lane
 - O3 needs his read-only dev database GO (already answered "yes" in RR-0686; the GO itself is given at run time)
 
-STATUS: ready (after O1)
+STATUS: ready
 
 ## 10. UNVERIFIED (the planner could not confirm these by reading)
-- The exact `loop-gate.mjs run` flags that write round-87. Only the flag names are read (loop-gate.mjs:15, :18). Task-486's precedent text says "run --write through loop-record.mjs" (in-out-code-review-p3.txt:782), but `--write` is not in VALUE_FLAGS.
+- The mode value for `loop-gate.mjs run` (read at step 3; fold F10).
 - That vi.spyOn on the createRequire'd module objects sees rows.js's own calls. The source shows module-object calls (§2), but only the red run proves it.
 - The parent counts for W1, W2 and W5, and so whether W5's 10× ratio holds. Nothing was run.
 - Whether the loop scorer's cases reach rows.js or split.js, beyond the binding (§5 item 3).
 - All size and time estimates (§8), and the runtime of G1 (69 cases) under J2.
 - The identity of OPT's "Option 5 engine card" (OPT :134). No card's Files line names these paths.
 - Whether any lane other than this one plans a loop record before this card's build commit (none found by grep of backlog/tasks).
+
+Plan review round 1: 52 folded, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-82/GROUNDER-PLAN.md; triage docs/reports/reviews/task-82/TRIAGE-PLAN.md
+plan-compliance-agents-s7-s11#1 MED folded every rule list is o
+plan-compliance-agents-s7-s11#7 MED folded No case is dropped,
+plan-compliance-bylaw-133-p1#1 MED folded stored-record read p
+plan-compliance-bylaw-133-p2#1 MED folded The D65 candidate se
+plan-compliance-bylaw-133-p2#3 MED folded stored-record read p
+plan-compliance-bylaw-133-p2#6 MED folded The prereg carries n
+plan-compliance-bylaw-133-p3#1 MED folded The D65 candidate se
+plan-compliance-bylaw-133-p3#3 MED folded No case is dropped,
+plan-compliance-inc-5#1 MED folded stays module-private
+plan-compliance-inc-5#2 MED folded stored-record read p
+plan-compliance-inc-5#4 MED folded The D65 candidate se
+plan-compliance-inc-5#5 MED folded No case is dropped,
+plan-compliance-ms-5#1 MED folded stored-record read p
+plan-compliance-ms-5#8 MED folded W6. Catalogue reads
+plan-compliance-plan-protocol#1 MED folded The D65 candidate se
+plan-compliance-step-132#1 MED folded It changes nothing i
+plan-compliance-step-132#2 MED folded stays module-private
+plan-compliance-step-132#4 MED folded No case is dropped,
+plan-compliance-step-132#5 MED folded The D65 candidate se
+plan-engineering-eng-all#1 MED folded W6. Catalogue reads
+plan-engineering-eng-all#2 MED folded No case is dropped,
+plan-error-paths#1 HIGH folded sha256 of the bytes
+plan-error-paths#6 MED folded never rewrites a rec
+integration#2 MED folded on the first l3Env c
+regression#1 MED folded right after the suit
+reality-check#3 MED folded No case is dropped,
+reality-check#4 MED folded sha256 of the bytes
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
