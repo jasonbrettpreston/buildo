@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
+updated_date: '2026-12-03T17:41:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -26,7 +27,7 @@ type: build
 
 Files: (set at the plan stage)
 
-Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0716 "yes to all" (item 4 as put: "Move the fold command off the tooling card?"). RR-0711 "Where is the tooling card in the queue? this is critical to get teh system working properly" (the tooling work it came from). RR-0672 (no tool may get round the intention of a rule) governs every refusal here. RR-0690 decision 5 (ceiling two review parts).
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0716 "yes to all" (item 4 as put: "Move the fold command off the tooling card?"). RR-0711 "Where is the tooling card in the queue? this is critical to get teh system working properly" (the tooling work it came from). RR-0672 (no tool may get round the intention of a rule) governs every refusal here. RR-0690 decision 5 (ceiling two review parts). RR-0725 (the push check joins this card). RR-0688 item 2 (the push window rule the check enforces).
 
 Source the plan must use: task-493's card plan as reviewed (section 3 item D11 and D12, section 4 tests F1 to F16 and FO1, section 5 text 7.4, and section 15 folds F3, F11, F12, F13, F14, F15, F16), its review evidence under docs/reports/reviews/task-493/, and the three hand folds already made in this form (for example a3e3eb653). The plan is re-cut to stand alone on the head task-493 leaves; it is not re-designed.
 
@@ -35,6 +36,7 @@ Scope:
 2. Its tests, each red first (the script does not exist on the parent).
 3. The board auto-commit skip while a merge is in progress (D12), only on the operator's yes to question Q1.
 4. Spec 137 section 7.4 text for the command, replacing the by-hand wording task-493 writes.
+5. Added by RR-0725 (operator, verbatim: "Perhaps add it to another tool change task that already exists"): the push refuses while any live lane has a build commit not yet folded into the board, and names the lane. Why: on 2026-12-02 (task-484, orchestrator item 25) and again on 2026-12-03 (task-494) a push went out while a lane was about to make its review inputs; the station then required the lane to merge the pushed tip, which changed reviewed files and cost each card an extra review round. RR-0688 item 2 states the rule (no push while a lane is between its last review round and its close); nothing enforces it. The plan says where the check lives (the push station script is outside the repo today), reuses the window check of scope item 1 so there is one rule and not two, and gives no flag a session can pass to get past it (RR-0672).
 
 Three questions travel with this card, not yet answered (task-493 plan section 16): Q1 may the 10-minute board auto-commit skip its run while a merge is in progress; Q2 may the command run git merge --abort on a merge it began when a hook refuses its commit; Q3 should it also fold a lane's work before its close. The plan states each with what a yes and a no change.
 
