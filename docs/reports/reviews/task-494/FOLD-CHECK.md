@@ -37,3 +37,5 @@ Verdict: PASS
 Tidy points for the lane:
 - Card line 117, in the §1 list headed "Operator rulings", cites RR-0689 and RR-0691 for right-sized cards. The RR-0691 quote is the operator's own words, so it is accurate. But RR-0691's no-phases reading is the orchestrator's, as F19 now says. Consider moving that cite under "Repo rules" or adding "(operator's words)".
 - Card lines 56 and 545 say "no phases" as plain plan statements. They are consistent with F19's wording and need no change.
+
+Plan: task-494 sha256:579ca18b2a07

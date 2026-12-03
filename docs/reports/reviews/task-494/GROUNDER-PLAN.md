@@ -128,3 +128,5 @@ regression#7 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-split
 regression#8 CONFIRMED scripts/lib/compute/maxbld/split.js:57 "if (main === null || suite === null || width === null) return null;" LOW: the total output takes its trace from the total row result, so S4 must assert a non-empty trace and a status or value for every emitted result; see F7.
 regression#9 CONFIRMED scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json:542 "scenarios.cards[].storeys_fit" LOW: a row with no label shows its raw id in the generated declaration, so the nine copies would show raw ids; see F4.
 regression#10 REJECTED scripts/lib/compute/compute-parcel-cost-estimates.js:236 "FROM parcel_maxbld_scenarios s" The commit B prereg in the plan already lists every content, catalogue, switchboard and building_types sha as moving; cost reads named keys and goes stale and recomputes as it does after every past seed change.
+
+Plan: task-494 sha256:579ca18b2a07
