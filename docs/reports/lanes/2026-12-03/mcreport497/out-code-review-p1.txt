@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T19:40:53.120Z file_sha256=81d4332caf6e4dae459ee93c6106ad390b854a4db74b5c49c87f1460c6aca849 prompt_sha256=0e01a9bc120c2e9410aace3277ad2d018713c2f8b4df4474a5a64c318a1bd565
+🔍 Lens review of docs/reports/lanes/2026-12-03/mcreport497/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+REJECT — mobile/__tests__/reportScreens.golden.test.ts "expect(resolveValue({ part: 'o1.27.size.value' }, c)).toBe('2,670');" — the 5→27, 6→28, 13→35 shift looks like an off-by-22 error — it is correct: the schema inserts 13 above parts (1 label + 6 rows × 2) plus 9 side parts (1 + 4 × 2) = 22 parts between the lot view and the tiles, so every o1 tile index moves up by exactly 22.
+DEFER severity=LOW — mobile/__tests__/reportScreens.golden.test.ts "const wide = face ? nodes(face).map((n) => String(n.props.className ?? '')).filter((c) => /(^|\s)(w-\[|min-w-|md:)/.test(c)) : [];" — the "no fixed width" assertion only matches `w-[`/`min-w-`/`md:`, so a plain fixed width such as `w-64` or `w-1/2` in L.lotView would slip through and the fold-F20 claim passes while a fixed width exists — broaden the token match (e.g. any `w-` that is not `w-full`/`w-auto`) so the assertion enforces what its name claims.
+DEFER severity=NIT — mobile/__tests__/reportScreens.golden.test.ts "for (const bad of ['o1.28.size.value', 'o1.27.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.027.size.value', 'o1.x.size.value']) {" — the comment says the padded-index case moved by 22 (o1.06 → padded 28 = o1.028) but the code uses o1.027 (padded 27), a valid index; it still throws because zero-padding is rejected, but the comment's "+22" narrative is off by one for this element — use o1.028 or correct the comment so the intent matches the literal.
+DEFER severity=NIT — mobile/__tests__/reportScreens.golden.test.ts "const ROWS: Record<string, number> = { above: 6, side: 4 };" and "1 + 2 * (ROWS[view] as number)" — `Record<string, number>` plus `as number` is an unchecked cast (under noUncheckedIndexedAccess it silences a real `undefined`); the keys are a fixed pair, so type it `Record<'above' | 'side', number>` and drop the cast.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  69455ms (69.5s)
+📊 Tokens — total: 30111, input: 14613, output: 15498, reasoning: 14908
