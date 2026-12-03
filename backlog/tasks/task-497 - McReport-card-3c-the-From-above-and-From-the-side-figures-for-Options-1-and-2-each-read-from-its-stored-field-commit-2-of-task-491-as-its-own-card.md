@@ -3,10 +3,11 @@ id: TASK-497
 title: >-
   McReport card 3c: the From above and From the side figures for Options 1 and
   2, each read from its stored field (commit 2 of task-491 as its own card)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport497'
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T18:52:00Z'
+updated_date: '2026-12-03T18:56:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -19,6 +20,16 @@ references:
   - docs/reports/reviews/task-497/seat-integration-1.md
   - docs/reports/reviews/task-497/seat-reality-check-1.md
   - docs/reports/reviews/task-497/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 190210
@@ -792,4 +803,6 @@ regression#4 MED folded whose lines 2 to 10
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 Files line: seven conditional paths added by the orchestrator before launch, as fold F15 of the plan orders (the admin preview test, the four docs/reference report-v2 files that report-schema.mjs writes, catalogue-fields.json, the phone behaviour test); the lane edits them only if the build needs it. Base: the board after the task-494 fold (0ec47667e, station PASS).
+
+2026-12-03 taken on the board at lane launch (lane mcreport497, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport497, branch wf2/mcreport497), RR-0240
 <!-- SECTION:NOTES:END -->
