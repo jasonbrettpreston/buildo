@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport497'
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T18:56:00Z'
+updated_date: '2026-12-03T19:00:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -805,4 +805,6 @@ regression#4 MED folded whose lines 2 to 10
 2026-12-03 Files line: seven conditional paths added by the orchestrator before launch, as fold F15 of the plan orders (the admin preview test, the four docs/reference report-v2 files that report-schema.mjs writes, catalogue-fields.json, the phone behaviour test); the lane edits them only if the build needs it. Base: the board after the task-494 fold (0ec47667e, station PASS).
 
 2026-12-03 taken on the board at lane launch (lane mcreport497, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport497, branch wf2/mcreport497), RR-0240
+
+2026-12-03 lane mcreport497 commit 0: round-236 claimed in ~/Buildo-scratch/ids (round-233 to round-235 held by task-494); prereg-MF-113-1.json written by a node script from prereg-MB-115-2.json (round 235, the newest prereg on the base d773fad09), every CoA total key copied, none typed (fold F3). U6 resolved: rule-lists.mjs resolve on the Files line (131 paths, type build, letter 1) attaches the eight lists of the brief: surface-136, eng-all, mobile-90, mobile-98, mobile-99, plan-protocol, inc-1, ms-1.
 <!-- SECTION:NOTES:END -->
