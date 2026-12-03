@@ -3,11 +3,11 @@ id: TASK-494
 title: >-
   McEngine card A: the shared fitted family as data, Option 5 fitted house and
   total, the family lock and the work-count guard
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T18:06:00Z'
+updated_date: '2026-12-03T18:11:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mcengine494/REPORT.md
+  - docs/reports/lanes/2026-12-03/mcengine494/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mcengine494/TRIAGE.md
 priority: high
 type: build
 ordinal: 187210
@@ -797,10 +800,20 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 round 2 size (orchestrator reading, not a ruling): three review parts at the default bound stand for this card under RR-0722 (operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner"); the growth of the review diff from 173,794 to 200,662 characters is the merged, already reviewed work of tasks 491 and 492 brought in by 4ccee3ade.
 
 2026-12-03 output review round 2: the code-review lens ran once per part from this worktree with --context docs/reports/reviews/task-494/context-r4.md and the five --section flags: out-code-review-p1.txt 5 findings (LOW 3, NIT 2), out-code-review-p2.txt 6 (MED 1, LOW 3, NIT 2), out-code-review-p3.txt 5 (MED 1, LOW 4); 16 in all, 0 CRITICAL, 0 HIGH. Listed in docs/reports/lanes/2026-12-03/mcengine494/FINDINGS.md. grounder owed; round 2 resolves CRITICAL and HIGH only (08_agents.md:365).
+
+2026-12-03 round 2 outcome (grounder Rowan-Rule-K3, docs/reports/lanes/2026-12-03/mcengine494/GROUNDER.md, citations corrected by the grounder): 13 CONFIRMED, all LOW or NIT, 3 REJECTED (out-code-review-p1#1, p1#3, p2#2); fix needed: none; nothing fixed in round 2 (Spec 08, 08_agents.md:365); TRIAGE.md holds 13 pile lines naming task-495.
+
+2026-12-03 the merge of the origin tip 7be7f8e39 (4ccee3ade, started by the orchestrator; orchestrator item 25 precedent, task-484) was made because the push station requires the lane to contain the current origin tip; it brought in the folds of tasks 491 and 492, its generated report files were rebuilt by their generators from the merged sources, and it made a whole-range round 2 owed. The first station run on 4ccee3ade failed with every test passing (1,282 files, 29,474 tests) and two test-runner worker RPC timeouts; the second run passed (pass/4ccee3adef8f913c6121ff62f1734a729f9bada4.pass).
+
+2026-12-03 19 findings carried to task-495 (card B), which takes or leaves each in its plan: round 1 out-code-review-p1#2, p2#2, p2#3, p2#4, p2#5, p2#6; round 2 out-code-review-p1#2, p1#4, p1#5, p2#1, p2#3, p2#4, p2#5, p2#6, p3#1, p3#2, p3#3, p3#4, p3#5 (round 2 p2#1, p2#3 and p2#4 repeat round 1 p2#5, p2#4 and p2#3).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mcengine494/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 4def9e6d7); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mcengine494/grounder-r1/TRIAGE.md
+
+BUILT 2026-12-03 (lane mcengine494, session 1). Build 04fd3c6e1 on prereg 2 9d2f029f5: the fitted family as data, the seven Option 5 fitted copies and the two house-plus-suite totals on the three garden-suite types, eight split outputs read once at the chosen candidate, the family and report-line locks and the work-count guard; red first (red.out), green through the real hooks (green.out); round 1 fix b69ee9bbc; merge of the origin tip 4ccee3ade; station PASS on 4ccee3ade. 19 LOW/NIT findings carried to task-495.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 13 pile; grounder docs/reports/lanes/2026-12-03/mcengine494/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mcengine494/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
