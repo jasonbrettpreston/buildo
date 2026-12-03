@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-03T17:36:18.845Z file_sha256=5b8885d3405e69034cff34ccb59c2dfbdab6efa6a27a3480edd9d6baef536403 prompt_sha256=ce8bbe051261465c0cb978040a125f2df974fe8d79a1a76212ad1175ec891fcf
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — Files line "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-1.json, docs/reports/panels/MF-113.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json" — six paths under `scripts/` are edited by a labelled McFrontend card and the plan never quotes or addresses §10.2, so the clause is unmet, not argued — add a plan line stating the §10.2 reading (surface declarations are render contracts, not pipeline ingestion) with the operator ruling that permits it, or move those schema edits to a pipeline card.
+
+DEFER severity=MED — 5. Testing Standards "`*.ui.test.tsx` | React component rendering, interactions | Any new/changed component" — "**T8: phone golden**, mobile/__tests__/reportScreens.golden.test.ts." — `mobile/src/components/surfaces/ReportBinding.tsx` is changed and the only phone test named is a golden over `reportProps` output, no `*.ui.test.tsx` render case exists — add a mobile UI render case for the two faces or record why the golden layer is the mandated one.
+
+DEFER severity=MED — 11. Plan Compliance Checklist "375px viewport test in test plan" — "T7: web UI, src/tests/surfaces/report-page.ui.test.tsx ... (g) The 375px class case (F20, precedent search-web-binding.ui.test.tsx:277): neither block carries a `w-[`, `min-w-` or `md:` class." — a class-name string check is not a 375px viewport test, no case renders at 375px — add a render-at-375px case asserting one column and no horizontal overflow for both faces.
+
+DEFER severity=MED — 11. Plan Compliance Checklist "Pre-Review Self-Checklist (always applies, every WF): Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests." — "**Commit 1 (the work)** ... **Gates:** arm C reads prereg-MF-113-1 at the parent;" — the always-applies self-check and the WF3 3-5 sibling-bug variant are never scheduled in section 5 — add both as explicit steps between Green Light and the station run.
+
+DEFER severity=MED — 1. Architecture & UI Standards "Responsive Layout: Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop." — "No `md:` grid is built (F20: the 430 frame is the contract)." — the two face cards stay single-column at every width, so the desktop half of the rule is not met and the 430px frame is a design fold, not a pasted-rule exemption — either add the `md:` reflow or record the single-column face as an operator-approved exception.
+
+DEFER severity=LOW — 5. Testing Standards "You MUST always import typed factories from `src/tests/factories.ts`." — "**T3b: named re-pin**, src/tests/report-record.logic.test.ts ... :117 `toBe(18)` becomes `toBe(19)`." — the record shape gains front_rear_wall_width_m and the plan never mentions `src/tests/factories.ts` in section 10 or its not-on-the-line list, so §5.1 coverage for the new field is unstated — add factories.ts to the Files line or state it carries no report-record shape.
+
+MET — 5. Testing Standards (§5.3) — "The refused attempt is saved as lane red.out." — failing tests are written and refused through the real hooks before the work commit.
+
+MET — 5. Testing Standards (§5.2 layers) — "new describe \"task-497 the From above and From the side faces\"" — derivation tests go to `report-page.logic.test.ts`, the web render test to `report-page.ui.test.tsx`, matching the pattern table.
+
+MET — 2. Error Handling & Stability (§2.3) — "No new `!` (pin 5, src/tests/non-null-assertion-comment.logic.test.ts:37)." — no non-null assertion is added and the pin stays green.
+
+MET — 1. Architecture & UI Standards (§1.1 mobile-first half) — "className=\"m-0 mx-[2px] grid gap-2 rounded-[14px] border border-report-tile-border bg-report-tile p-3\"" — base utilities only, no desktop-first base classes.
+
+MET — 5. Testing Standards (parity battery) — "Then run `--check` by hand. No hook runs it (F8)." — generated presentation, decl and goldens are regenerated and diff-checked, the drift guard runs.
+
+REJECT — 4. Security & API Contracts "Never `SELECT *` — always project specific columns." — accused of exposing stored columns to the page — no API route is created or modified; the declaration binding of `storeys_fit` predates this card (report-page.json:1230).
+
+REJECT — 3. Database Management & Scaling "Any API route that reads from growing database tables ... MUST enforce pagination" — accused of an unbounded read — the plan adds no API route and no query, values come from the already-projected stored record.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 34   Unmet: 6
+
+---
+⏱  67286ms (67.3s)
+📊 Tokens — total: 48071, input: 33775, output: 14296, reasoning: 13014

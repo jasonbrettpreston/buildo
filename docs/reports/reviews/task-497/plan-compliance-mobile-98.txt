@@ -1,0 +1,47 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T17:36:18.847Z file_sha256=da274cdfb3a9d076fe5bc55caeec296b36c0989b31c7b3271adcf91aa7609689 prompt_sha256=88a930b5b7f43280502148d79f41e51ae313498986daac91e2971bb30fac2c3d
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card source line "the commit 2 parts of sections 3 to 7 and folds F4, F5, F7 to F14, F19, F20 of section 12" — plan §11 trap 16 "Folds touching commit 2, and where this plan carries each:" "F1 second half (T3b): section 4. ... F4 (T6 values; o1 face pending): sections 3 and 4. ... F21: section 2 step 4." — the ledger carries F1, F2, F3, F4, F6, F7 to F9, F11 to F15, F17 to F21 and R1 to R7 but names no F5 and no F10, so two folds the card requires commit 2 to carry have no step, test or Files entry — add an F5 row and an F10 row to trap 16 naming the section, the test and the Files path that carry each, or state why each falls outside commit 2.
+
+DEFER severity=MED — card ruling gloss "RR-0703 and RR-0661 A2 (Not yet available where no stored field exists; Option 1 has no pitched fitted row until card B, task-495)" — plan §2 step 4 "front_setback_used_m and front_rear_wall_width_m have no roof form and could be read. F4 still keeps \"the o1 face Front, Width and every o1 face value\" pending ... although the o1 size-sheet Front (:748-750) is bound." — the same stored value is shown on Option 1's size sheet and declared Not yet available on Option 1's face of the same card, and the plan leaves the contradiction to open question 2 — bind o1 Front and Width in the face, or obtain the operator answer to open question 2 before plan-lock.
+
+DEFER severity=MED — RR-0706 "They all get the same treatment even the About the Lot" and RR-0705 "1. great ! - we need a standardized approach" — plan §2 step 3 "the face Footprint uses area_sqft_m2_dot, the mock's \"1,063 sq ft · 99 m²\" form (B.html:636). The size sheet keeps area_sqft_m2_paren." — one footprint figure is rendered in two forms on one page and the dot form is named only by a mock that is not in the pasted context — use area_sqft_m2_paren on the face as well, or record an operator ruling for the dot form.
+
+DEFER severity=MED — card ruling gloss "Not yet available where no stored field exists" — plan §3 "So o2 Rear, Storeys below the main walls and Walls draw the ruled dash" "not Not yet available" — a bound field with no stored value is rendered as a dash where the card puts Not yet available, and the plan defers it to open question 3 — render pending.available for unpopulated bound rows, or take the P1 answer from the operator before plan-lock.
+
+DEFER severity=LOW — Spec 98 dated note "Expo SDK 58 tooling requires Node \"22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later\"; odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job." — plan §5 "pre-commit: typecheck, lint, vitest related, and the phone suite because phone files are staged" and §6 step 5 "the scratch tsx run under mobile/tsconfig.json that commit 1 used" — neither the phone suite run nor the scratch tsx run names the Node floor the spec requires — state the Node 22.13 or newer check before both runs.
+
+DEFER severity=LOW — card scope item 5 "The phone-width layout of the two faces stated and tested (fold F20)" — plan §4 T7 (g) "neither block carries a `w-[`, `min-w-` or `md:` class" and T8 "the face View class has no fixed width (no `w-[`)" — the layout is proven only by class absence, no test asserts a rendered 375 px face or that a long label wraps beside its value — add one rendered-width or row-wrap assertion on the face node.
+
+DEFER severity=LOW — card scope item 4 "The tests task-491's plan names for commit 2 (T6, T6b and the second cases of T2), fixtures, goldens and generated files, all on the Files line" — plan §8 "If red, the admin test joins the Files line by dated note." and "any such test joins the Files line by dated note." — the plan concedes it may edit src/tests/admin-report-preview-live.logic.test.ts and unnamed phone tests that the Files line does not carry — add those paths to the Files line before launch, or prove them green before plan-lock.
+
+DEFER severity=NIT — Spec 98 dated note "there is no phone lint step. The phone app has no lint tool installed" — plan §5 "pre-commit: typecheck, lint, vitest related, and the phone suite because phone files are staged" — the gate line places "lint" beside staged phone files, which reads as a phone lint step the spec says does not exist — write "root lint only" in the gate list.
+
+MET — RR-0652 (f) "From above and From the side viws are for the fitted house and not bylaw maximums" — plan §3 rows 1 to 10 — every o2 face value binds footprint_fit_m2, depth_fit_m, front_rear_wall_width_m, front_setback_used_m, rear_yard_fit_m, storeys_fit, wall_storeys_fit, height_fit_m, main_wall_height_fit_m, and T6 plants storeys_max as refused.
+
+MET — RR-0663 "Absolutely  - approved Recommendation: the fitted house" — plan §3 rows 7 to 10 — the o2 face reads the same fitted rows the o2 size sheet reads, so sheet and face agree.
+
+MET — RR-0632 "just state the total nbr of stories and it should match the main image" — plan T6b — face Storeys equals size-sheet Storeys equals stored storeys_fit on A0175 ("2") and on the A0561 plant ("4").
+
+MET — RR-0703 item 2 "Option 1 view - Not yet available is fine" — plan §2 step 4 — every o1 face value part is pending available under page-text.json pending.available.
+
+MET — RR-0703 item 4 "the two value blocks reuse existing pieces" (card gloss) — plan steps 2, 5 and 6 — six roles join kinds.option with no new kind, and T, Rows, P.text, P.rows, L.lotView, L.row and L.rowLabel are reused with reportPage.ts untouched.
+
+MET — RR-0713 "successor card as you recommend" — plan §0 — the plan is a standalone card cut at lane tip 387819abd, commit 2 only, commit 1 taken as landed.
+
+MET — Spec 98 §4 "UI component snapshot testing is deliberately excluded" with the M-246 note "a render smoke (throws / renders non-empty / finds its test ids, labels and host props) ... are not snapshots" — plan T8 in mobile/__tests__/reportScreens.golden.test.ts — the phone test asserts test ids, labels, host props and the "not placed" throw, which is the permitted render smoke, not a snapshot.
+
+MET — card scope item 3 "the bound field count moves from 18 to 19, named re-pin" — report-record.logic.test.ts:117 — toBe(18) becomes toBe(19) with the :111 title, the :119 list and the prior pin kept in a dated comment.
+
+REJECT — RR-0632 — adding "Storeys below the main walls" is accused of breaking "just state the total nbr of stories" — card scope item 2 names that fourth row and the Storeys row still reads the total storeys_fit, so the ruling is not breached.
+
+REJECT — Spec 98 §4 snapshot exclusion — T8 is accused of being a forbidden UI snapshot test — the M-246 note permits a render smoke that finds test ids, labels and host props, which is exactly what T8 asserts.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 4
+Rules met: none
+
+---
+⏱  103628ms (103.6s)
+📊 Tokens — total: 48742, input: 25315, output: 23427, reasoning: 21547

@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-03T17:36:18.848Z file_sha256=650135ca18d6a29a688166d2adc11ceb76efde62c8739da5575b35682fb1815d prompt_sha256=f699daef350a0945b3f688624c2717f244972cbabad70ddd9d7eb2fa81656594
+🔍 Lens review of docs/reports/reviews/task-497/context-r2.md (model: deepseek-reasoner)
+
+BUG/DEFER lines below. Every finding quotes the pasted plan.
+
+DEFER severity=MED — src/tests/surfaces/report-page.logic.test.ts:576 "front_rear_wall_width_m: 5.81 in the A0175 constant" — the new record field (18 to 19) renders Width on every Option 2 page, but its only asserted value comes from a hand-set fixture entry, and U5 ("That KEY[0] of the golden-25 harness has a computed front_rear_wall_width_m row for detached_house") is unverified, so if the engine emits no such row every real page shows the null dash and no test fails — add one engine-output case (the increment5-fitted oracle for A0175) plus a dash case before pinning 18 to 19.
+DEFER severity=MED — section 2 step 7 "Add nine o2 face keys to the response_fixture `values` of:" — nine keys are hand-added to 37 files with no per-file presence assertion, so a missed or mistyped key in any one falls to the null dash and the regenerated golden records the dash with the whole suite green — add a looped test asserting all nine keys are present in all 37 fixtures.
+DEFER severity=MED — section 2 step 7 "taken from those files' own o2.row values (v21.web.json:20-27)" — the nine face values are hand copies of that file's size-sheet texts with nothing asserting they still agree, and section 0 states "It may land fix commits before task-491 folds", so a later base change to one o2.row value leaves the face showing the old number beside the new size row in the same golden — derive each face value from its size value at capture time, or assert per fixture that the pair agrees.
+DEFER severity=LOW — section 2 step 6 "Every face part is placed, so P.done() (:120-130) throws on none" — a single unplaced face part throws the whole option section on the phone (ReportBinding.tsx:128), while the web drops just that row, and the plan adds 44 parts while testing only the happy path — add one T8 case with a face part removed and pin the intended output (dash row or explicit throw).
+DEFER severity=LOW — section 2 step 5 "`Face` renders only when `one(s, '<view>.label')` exists" — if the presentation loses lotview.above.label or lotview.side.label the block silently vanishes on web and phone with no logged reason; only T7 (a) guards it, on fixtures that carry the text — add a seed-presentation assertion that both label texts exist, so the failure is loud and not a short page.
+REJECT — section 2 step 5 "No `!`, no maths, no field name, no new file." — double-submit and repeat concern — the change is a pure read of the already-built props and the page table, no write and no counted event is added, so a second render or a second open cannot double-count.
+REJECT — section 3 "A stored lot has no rear_yard_fit_m, wall_storeys_fit or main_wall_height_fit_m row yet" — three of ten rows drawing the dash before the dev re-run looks like a missing value — it fails closed to states.null_value (core.ts:531), no wrong number is rendered, and T6c pins the null path.
+REJECT — section 0 b "A figure would turn that test red on all four targets" — the `<div data-view>` choice could look like dodging the fail-closed check — the MF-38 empty-image lock stays unedited while T7 (c) keeps `[data-lotview]` absent, so nothing is faked and no assertion is weakened.
+
+VERDICT: PASS on error-path safety
+Paths walked: empty/null stored field (dash), no source kind (pending text), missing label text (silent hide), new record field with no engine row, 37 hand-edited response fixtures, face-vs-size-sheet copy drift, phone unplaced-part throw, regeneration order and --check, repeat render and double open (no write)
+Unguarded: 3
+
+---
+⏱  86574ms (86.6s)
+📊 Tokens — total: 55017, input: 38000, output: 17017, reasoning: 16106

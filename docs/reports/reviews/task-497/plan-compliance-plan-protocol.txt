@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T17:36:18.846Z file_sha256=b7f996f5655d9704825e1c150ecdd92d513e6e171b2babb47f0787bcaa7ae70c prompt_sha256=4fa0c06274fa56e9a6c20a9a93053761196de7b126b840ff304722f6061fa4bc
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope item 1 — "each from its stored fitted field or Not yet available, in the one length rule." — PLAN-497-v1 section 3 "So o2 Rear, Storeys below the main walls and Walls draw the ruled dash "—", not Not yet available." — the card names exactly two states and the plan adds a third (the dash) on five of the ten o2 face rows, resting on a fold (F18) that the pasted context does not contain — either render pending.available for a bound field whose stored value is null, or get the dash recorded as an operator ruling on the card before plan-lock.
+
+BUG severity=HIGH — Source clause — "the commit 2 parts of sections 3 to 7 and folds F4, F5, F7 to F14, F19, F20 of section 12" — PLAN-497-v1 Known traps 16 ends "R1 to R7: landed in task-491 commit 1; lengths reuse len_ft_m_paren." — the fold ledger above that line accounts for F1, F2, F3, F4, F6, F7, F8, F9, F11, F12, F13, F14, F15, F17 to F21 and never names F5 or F10, two folds the card names as sources the plan must use — add a ledger row for F5 and for F10 stating where each is carried or why it does not touch commit 2.
+
+DEFER severity=MED — Source clause — "and the plan review evidence under docs/reports/reviews/task-491/" — PLAN-497-v1 section 0 "Source plan:** the board card of task-491 says "Plan id: PLAN-491-v2" (card line 76)." — the plan cites the card and the lane tip but never the review evidence the card names, so the re-cut is not shown to stand on what that review found — cite the review files and the disposition of each finding they raised.
+
+DEFER severity=MED — plan-protocol dated note 2026-11-20 item 4 — "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — PLAN-497-v1 Planner preamble "refused with "the task has no Files: line". I did not work around it (see UNVERIFIED U6)." — the plan never names the lens set that binds this lane task and leaves the resolve refused although the card now carries a Files line — run `rule-lists.mjs resolve` against the card's Files line and name the lens set plus the separate grounder in section 5.
+
+DEFER severity=MED — card scope item 1 — "each from its stored fitted field or Not yet available, in the one length rule." — PLAN-497-v1 section 2 step 3 "the face Footprint uses area_sqft_m2_dot, the mock's "1,063 sq ft · 99 m²" form (B.html:636). The size sheet keeps area_sqft_m2_paren." — the same stored value is rendered under two forms, sheet versus face, and the dot form rests on a mock that is not pasted as approved design text — use the size sheet's area rule on the face, or put the second form to the operator as a ruling and log it.
+
+DEFER severity=MED — pasted rulings line — "RR-0703 and RR-0661 A2 (Not yet available where no stored field exists; Option 1 has no pitched fitted row until card B, task-495)" — PLAN-497-v1 section 2 step 4 "front_setback_used_m and front_rear_wall_width_m have no roof form and could be read." — the plan shows Not yet available for o1 Front and Width where a stored field does exist, which is the one case the pasted ruling does not cover, and it leaves that to open question 2 instead of settling it — record the operator's answer to open question 2 on the card before plan-lock, with the o1 rows it changes.
+
+DEFER severity=LOW — plan-protocol section 3 — "Rulings: only when a search of the record finds none; the search is quoted." — PLAN-497-v1 open question 1 "Should the From the side face show "Storeys below the main walls" as a fourth row, as the task-497 card lists?" — the card's scope item 2 already names that row, so the question is not open and no search is quoted — record it as already ruled by the card and drop the question.
+
+MET — card scope item 2 — PLAN-497-v1 section 4 T6b — the face Storeys equals the size-sheet Storeys and the stored storeys_fit is locked on A0175 and the planted A0561 case.
+
+MET — card scope item 3 — PLAN-497-v1 section 4 T3b — the bound field count moves 18 to 19 as a named re-pin at report-record.logic.test.ts:111, :117 and :119, with front_rear_wall_width_m listed.
+
+MET — card scope item 5 — PLAN-497-v1 section 4 T7 (g), T8 — the 375 px layout of both faces is stated for web and phone and tested for no fixed width class.
+
+MET — RR-0705 and RR-0706 — PLAN-497-v1 section 2 step 3 "every length uses len_ft_m_paren (RR-0705, RR-0706)" — all nine face lengths take the one rule, both units.
+
+MET — RR-0652 (f) — PLAN-497-v1 section 3 table — every bound face row reads a fitted field (footprint_fit_m2, depth_fit_m, front_setback_used_m, rear_yard_fit_m, storeys_fit, wall_storeys_fit, height_fit_m, main_wall_height_fit_m), no maximum field.
+
+MET — card Size clause — PLAN-497-v1 section 7 "If it is over 80,000:** the lane stops before review and hands back with the number and the per-file split" — a hard measured stop is named at the card's bound.
+
+MET — card Not in scope — PLAN-497-v1 section 2 "Not built here" — no side elevation drawing, no Options 3 to 8 binding, no length-rule change, no task-491 commit 1 change.
+
+REJECT — Source clause, "it is not re-designed" — accused of re-designing commit 2 by using `<div data-view>` instead of the figure the earlier plan had — the plan keeps the same parts, keys, classes and rows and documents the swap as required by an existing lock, so the semantics are unchanged.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 6
+Rules met: none
+
+---
+⏱  65021ms (65.0s)
+📊 Tokens — total: 38066, input: 24204, output: 13862, reasoning: 12336

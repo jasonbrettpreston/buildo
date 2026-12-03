@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T17:36:18.848Z file_sha256=40b417c4a379908fa20be90b65b16c89cdf286e85565aea921733474b5a6423e prompt_sha256=f4bae89dc60e2c74a0383891dc47550016b678b360216d08e2ed77bb74273765
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope item 1 "each from its stored fitted field or Not yet available" — plan section 3 "A stored lot has no rear_yard_fit_m, wall_storeys_fit or main_wall_height_fit_m row yet. So o2 Rear, Storeys below the main walls and Walls draw the ruled dash" — three of the ten o2 face rows ship a third state the card and the pasted rulings (RR-0703 item 2, RR-0661 A2) do not name, and the decision sits in Open question 3, unanswered, which is a TODO — fix: get the operator answer to Open question 3 recorded as a ruling and cited in section 3 and T6c, or bind those three rows to pending available so the card's two states hold.
+
+BUG severity=MED — pasted card "Not in scope: Option 1's fitted figures (card B, then a page card); Options 3 to 8" — plan section 2 step 7 "o4, o5, o6 and o7 (clones of o1, :131, :157, :183, :209) each gain the same five fills from their own size fills" — the change adds face blocks and hand-authored values to four options the card puts out of scope, and no pasted clause names that behaviour — fix: declare the clone propagation as a named consequence with its ruling, or stop the o1 parts reaching o4 to o7 so their rendered output stays as it is.
+
+DEFER severity=MED — card scope item 1 "Width, Depth, Footprint, Front, Rear, Sides, each from its stored fitted field or Not yet available, in the one length rule" — plan section 2 step 3 "The size sheet keeps area_sqft_m2_paren." while "the face Footprint uses area_sqft_m2_dot" for the same brief B9.11 — one value gets two forms on one page against RR-0705 "we need a standardized approach" — fix: use one area rule on face and sheet, or record the operator ruling that authorises the dotted face form.
+
+DEFER severity=LOW — card scope item 5 "the phone-width layout of the two faces stated and tested" — plan section 4 T7 (g) "neither block carries a `w-[`, `min-w-` or `md:` class" — "tested" rests on a class-absence assertion, no render at 375 px measures wrapping or overflow — fix: add a 375 px render case asserting one column and no overflow, or record the cited precedent as the accepted test form.
+
+DEFER severity=LOW — spec99 §3 "Adding a field to the mobile app requires adding a row here." — plan section 2 step 8 "RECORD_FIELDS and RECORD_SHAPE_SHA are derived (project.ts:210, :212); no code line changes." — a new value shown on the phone (front_rear_wall_width_m and the nine face keys) gets neither a §3 row nor a stated reason none is needed — fix: one line in section 2 saying the value is read from the fetched projection with no Layer-3 mirror, so §3 needs no row.
+
+DEFER severity=LOW — card scope 3 "the bound field count moves from 18 to 19, named re-pin" — plan section 2 step 7 "the same texts as the size-row common fills (web_landing.sample.json:45-47)" including "above.row.value#B17" — the plan's own evidence implies a size-sheet part already carries brief B17, so "bound by no section before" and the 18 to 19 arithmetic are not proven — fix: name the existing B17 part in section 0 and show that no section binds front_rear_wall_width_m at the parent.
+
+MET — spec99 amendment 2026-09-15 "the client renders a fetched projection ... the server owns section order, labels, formatting decisions" — src/components/report/ReportPage.tsx:60-73 and mobile/src/components/surfaces/ReportBinding.tsx:128-130 — both faces draw projection rows and the length, area and int rules live in src/lib/report-projection/format.ts:19, so no formatting decision moves to the client.
+
+MET — spec99 amendment 2026-09-15 "Anything else computed on the client is a Spec 128 rule-2 violation needing a dated `deviations[]` row" — plan section 2 step 5 "No `!`, no maths, no field name, no new file." with step 6 "One helper `faces(s, P)`" — no client computation is added and no deviations row is owed.
+
+MET — spec99 §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing `useEffect` requires either matching an existing pattern in §3-§5 or amending this spec" — the Files line has no store, hook, layout or router file.
+
+MET — spec99 §2.1 "Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror" — plan section 2 step 6 uses P.has, P.text and P.rows only, with no store write and no persisted blob.
+
+MET — RR-0652 (f) "From above and From the side viws are for the fitted house and not bylaw maximums" — section 3 binds footprint_fit_m2, depth_fit_m, front_rear_wall_width_m, front_setback_used_m, rear_yard_fit_m, storeys_fit, wall_storeys_fit, height_fit_m and main_wall_height_fit_m, and the mock's by-law maximums line is dropped.
+
+MET — RR-0705 "1. great ! - we need a standardized approach" with RR-0706 "They all get the same treatment even the About the Lot" — every face length in section 3 uses len_ft_m_paren.
+
+MET — RR-0703 item 2 with RR-0661 A2 "Not yet available where no stored field exists" — section 2 step 4 makes every o1 face value pending available with the why naming task-495.
+
+MET — card scope 3 "The record gains front_rear_wall_width_m (the bound field count moves from 18 to 19, named re-pin)" — section 4 T3b re-pins src/tests/report-record.logic.test.ts:117 to toBe(19) with :111 and :119 updated and a dated prior pin.
+
+REJECT — spec99 §8.6 amendment "Wiring it into `mobile-ci.yml` is Spec 126 §12 phase **P0b**" — not wiring mobile/scripts/check-spec99-matrix.mjs in this card — the pasted amendment gives that wiring to P0b, and this card adds no store or matrix field.
+
+REJECT — RR-0662 "Question Option1 0 that's fine its temproary" — shipping the Option 1 faces as Not yet available — the ruling says that is fine and the plan names task-495 as the close-out.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 6
+Rules met: none
+
+---
+⏱  114986ms (115.0s)
+📊 Tokens — total: 61986, input: 37117, output: 24869, reasoning: 23282

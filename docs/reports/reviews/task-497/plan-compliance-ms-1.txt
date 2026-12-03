@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T17:36:18.848Z file_sha256=c0e6886a03292ba04429ca6701500317bf857a3f46037ecab377fac1bb00b858 prompt_sha256=e2ebde13ca2a1e955e4d1a0e43c12c9cb80a83721072d699a44343693b842312
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Source the plan must use "folds F4, F5, F7 to F14, F19, F20 of section 12" — PLAN-497-v1 §Known traps 16 "F4 (T6 values; o1 face pending): sections 3 and 4" — the fold table carries F4, F6, F7, F8, F9, F11 to F15, F17 to F21 but has no entry for F5 or F10, two of the folds the source clause names — add one line each for F5 and F10 naming the section that carries them, or state with evidence why neither touches commit 2
+BUG severity=HIGH — Not in scope "Options 3 to 8" and Increment objectives "Detached house (Option 1 pitched roof, Option 2 flat roof)" — PLAN-497-v1 §2 step 7 "o4, o5, o6 and o7 (clones of o1, :131, :157, :183, :209) each gain the same five fills from their own size fills" — because the clones carry o1's new face parts, the landing sample will draw both faces on Options 4 to 7, which the card excludes — keep the face parts off the cloned options in the sample, or take an operator ruling for the sample before lock
+DEFER severity=MED — Card Scope 1 "each from its stored fitted field or Not yet available, in the one length rule" — PLAN-497-v1 §Before the dev re-run (F18) "So o2 Rear, Storeys below the main walls and Walls draw the ruled dash "—", not Not yet available" — a third display state not named by the card ships for three of the ten face rows — get the operator answer to open question 3 before lock, or show Not yet available until the dev re-run
+DEFER severity=MED — RR-0652 (f) "From above and From the side viws are for the fitted house and not bylaw maximums" — PLAN-497-v1 §2 step 3 "value B17 field front_rear_wall_width_m, rule len_ft_m_paren, key o2.above.width" — the plan never shows front_rear_wall_width_m is the fitted wall width, the name carries neither _fit nor _used, and T6 (a) plants only storeys_max — state the field's fitted provenance and plant a maximum binding on Width that the fixture refuses
+DEFER severity=MED — Source the plan must use "the plan review evidence under docs/reports/reviews/task-491/" — PLAN-497-v1 §0 "Source plan: the board card of task-491 says "Plan id: PLAN-491-v2" (card line 76)" — the third named source, the review evidence directory, is never cited or folded in anywhere in the plan — cite each review finding the plan answers, or name the review record as read
+DEFER severity=LOW — RR-0632 "just state the total nbr of stories and it should match the main image" — PLAN-497-v1 §AC #2 (the storeys agree) "On A0175: o2.side.storeys = o2.row.storeys = "2" = stored storeys_fit 2" — the third leg, the match with the main image, is not asserted or stated to read storeys_fit — state that the drawing reads storeys_fit, or add the image leg to T6b
+DEFER severity=LOW — Five principles "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — PLAN-497-v1 §2 step 3 "The face Footprint uses area_sqft_m2_dot, the mock's "1,063 sq ft · 99 m²" form (B.html:636). The size sheet keeps area_sqft_m2_paren" — one fitted area shows in two forms on one page with no pasted ruling for the second form — use the sheet's area rule, or record the dot form as a ruled departure alongside F15
+
+MET — RR-0705, RR-0706 — PLAN-497-v1 §2 step 3 "Lengths: every length uses len_ft_m_paren (RR-0705, RR-0706)" — every face length uses the one rule in both units
+MET — Card Scope 3 — PLAN-497-v1 §4 "T3b at report-record.logic.test.ts:111, :117, :119" — 18 to 19 re-pin named with list and title
+MET — Card Scope 5 — PLAN-497-v1 §9 row 5 "T7 (g), T8" — the 375 px one-column layout is stated in steps 5 and 6 and asserted by class cases on web and phone
+MET — RR-0703 item 2 — PLAN-497-v1 §2 step 4 "Every value part is `pending: available` with no field and no key" — the Option 1 face reads Not yet available per row
+MET — RR-0661 A2 — PLAN-497-v1 §2 step 3 "value B9.16 pending available, why "no source kind"" — the approved words are used where no stored field exists
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 5
+Rules met: none
+
+---
+⏱  80470ms (80.5s)
+📊 Tokens — total: 40038, input: 22438, output: 17600, reasoning: 16428

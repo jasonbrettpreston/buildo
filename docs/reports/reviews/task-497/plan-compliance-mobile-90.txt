@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T17:36:18.845Z file_sha256=203c384344aad1a2332a3b48c969dc31343a82fe29e421cc694c63fe7254a141 prompt_sha256=95b6916b644886a72b0c13a746727d983110cce5b067f237789827d1a0c9bebf
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-497 scope "Not in scope: Option 1's fitted figures (card B, then a page card); Options 3 to 8; a side elevation drawing" — PLAN-497-v1 §2 step 7 "o4, o5, o6 and o7 (clones of o1, :131, :157, :183, :209) each gain the same five fills from their own size fills ... Otherwise capture throws 'cloned value left unfilled' or 'parts left pending'" — the o1 clone path carries the new face parts onto Options 4 to 7, so both faces render on pages the card excludes, and the plan books this only as fill bookkeeping ("Not built here: Options 3 to 8" in the same section) — restrict the added roles and parts to the two option sections the card names, or record a dated ruling that Options 4 to 7 render both faces as Not yet available.
+
+DEFER severity=MED — task-497 "the commit 2 parts of sections 3 to 7 and folds F4, F5, F7 to F14, F19, F20 of section 12" — PLAN-497-v1 known traps 16 "F1 second half (T3b): section 4. F2 last clause: section 2 step 7. F3 second half: section 2 step 7, refined in section 0 d. F4 (T6 values; o1 face pending): sections 3 and 4. F6 face part: already in the code at admin :321, section 4. F7: section 5." — the fold index names neither F5 nor F10, both inside the card's named range, so two fold obligations are unaccounted for and the "every applicable fold applied" claim is unproven — add one line per fold giving where it is carried or that it does not touch commit 2.
+
+DEFER severity=MED — Spec 90 §2 "**Tablet (iPad/Android):** UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — PLAN-497-v1 §2 step 5 "No `md:` grid is built (F20: the 430 frame is the contract)." and T7 (g) "neither block carries a `w-[`, `min-w-` or `md:` class" — the two new face blocks stay stacked at every width and a test locks breakpoints out; the pasted card requires only "The phone-width layout of the two faces stated and tested (fold F20)" and no pasted ruling fixes the 430 frame — cite the ruling that fixes the frame inside the plan, or add the `md:` treatment and adjust T7 (g).
+
+DEFER severity=MED — RR-0652 (f) "Just to confirm From above and From the side viws are for the fitted house and not bylaw maximums" — PLAN-497-v1 §2 step 4 "front_setback_used_m and front_rear_wall_width_m have no roof form and could be read" and step 7 "This is a synthetic width, a 10.00 m frontage less two 0.90 m sides" — nothing in the plan establishes that front_rear_wall_width_m is the fitted house's width rather than a maximum envelope, yet that field is the one that moves the record 18 to 19 and T6 plants only storeys_max — state the field's fitted provenance in section 3 and add a planted red that binds a bylaw-maximum width and is refused.
+
+DEFER severity=MED — task-497 rulings "RR-0703 and RR-0661 A2 (Not yet available where no stored field exists; Option 1 has no pitched fitted row until card B, task-495)" — PLAN-497-v1 §3 "o2 Rear, Storeys below the main walls and Walls draw the ruled dash '—', not Not yet available." and open question 3 — three of the nine Option 2 face rows show the dash until the dev re-run and T6c pins `states.null_value`, so the user-visible string rests on an unresolved operator question at plan-lock — get the answer before lock, or state the dash rule alongside the same three rows on the size sheet.
+
+DEFER severity=LOW — RR-0705 "1. great ! - we need a standardized approach" and RR-0706 "They all get the same treatment even the About the Lot" — PLAN-497-v1 §2 step 3 "the face Footprint uses area_sqft_m2_dot, the mock's '1,063 sq ft · 99 m²' form (B.html:636). The size sheet keeps area_sqft_m2_paren." — one stored field, footprint_fit_m2, renders in two forms on one page against the standardisation direction, which is length-scoped hence LOW — name the ruling that permits two area forms, or use one form on face and sheet.
+
+REJECT — Spec 90 §5 "NO HTML/DOM: Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`." — adding `<div data-view={view}>` — §5 governs the Expo app, src/components/report/ReportPage.tsx is the Next.js web renderer (the 2026-11-09 dated note: "descriptor-governed web surfaces render as Next.js RSC"), and the phone side uses `node('View', ...)`.
+
+MET — Spec 90 §3 "MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — PLAN-497-v1 §2 step 3 "every length uses len_ft_m_paren (RR-0705, RR-0706)" — every face cell is a page-rule string off the stored record, and the phone renders only P.text and P.rows.
+
+MET — Spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`." — PLAN-497-v1 §1 "fe.57 (136:202), the 44 px floor. This card adds no touch target." — both faces are read-only label and value rows.
+
+MET — Spec 90 §2 Theme Constraint "The app must natively support System Dark Mode." — the 2026-11-30 dated note "the MaxBLD phone app is Daylight only ... 'must natively support System Dark Mode' above does not hold for MaxBLD pages" — the plan adds no new dark: twin and reuses L.lotView and the existing class constants.
+
+MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — PLAN-497-v1 §2 step 6 "reportPage.ts is not touched" — the change adds no fetch and no query key; the face values arrive as pre-rendered strings in the existing props.
+
+MET — Spec 90 §7 "Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache" — PLAN-497-v1 §2 "Not built here" — the change adds no mutation, so the queue rule and the MF-106 heart exception are untouched.
+
+MET — Spec 90 §12 "**FlashList Mastery:** Use `@shopify/flash-list` for native GPU memory recycling." — PLAN-497-v1 §2 step 6 "L.lotView has no fixed width" — no list, image or cache configuration is touched; the faces are static nodes.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 6
+Rules met: none
+
+---
+⏱  145506ms (145.5s)
+📊 Tokens — total: 58733, input: 26333, output: 32400, reasoning: 30730

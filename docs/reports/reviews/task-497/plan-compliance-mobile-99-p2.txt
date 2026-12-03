@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T17:36:18.845Z file_sha256=c3c0d810fcc63d626732e449e18c5e240f49dee802a512ff4ba8d9b5859eebd9 prompt_sha256=1f0f6d0151b8f6f4e2a56102107afa2caa5dd795d2b2585b5401b33334a3bb00
+🔍 Lens review of docs/reports/reviews/task-497/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0703 / RR-0661 A2 — "Not yet available where no stored field exists; Option 1 has no pitched fitted row until card B, task-495" — PLAN-497-v1 §2 step 4 "front_setback_used_m and front_rear_wall_width_m have no roof form and could be read" — the plan makes Option 1 Front and Width read 'Not yet available' although both stored fields exist and are bindable, so the approved placeholder is used where the pasted ruling reserves it for a value with no stored field, and the plan itself parks this as Open question 2 — bind o1 Front and Width to their stored fields, or record the operator's answer to Open question 2 before plan lock and quote it in step 4 and T6c.
+
+BUG severity=MED — RR-0706 — "They all get the same treatment even the About the Lot" — PLAN-497-v1 §2 step 3 "the face Footprint uses area_sqft_m2_dot, the mock's '1,063 sq ft · 99 m²' form (B.html:636). The size sheet keeps area_sqft_m2_paren" — one stored field (footprint_fit_m2) is rendered under two different page rules on the same page and no ruling is cited for the split, so the same value does not get the same treatment — use one area rule on face and size sheet, or cite the ruling that permits the divergence.
+
+DEFER severity=MED — task-497 scope item 5 — "The phone-width layout of the two faces stated and tested (fold F20)" — PLAN-497-v1 §4 T7(g) "neither block carries a `w-[`, `min-w-` or `md:` class" and T8 "the face View class has no fixed width (no `w-[`)" — the width requirement is discharged by class absence assertions only, with no 375 px render of either face on web or phone, so a wrapping or overflow failure at 375 px is untested — add a mounted 375 px assertion for both faces, or state that the class lock plus the max-w-[430px] frame is the accepted contract and cite the precedent.
+
+DEFER severity=LOW — RR-0652 (f) — "From above and From the side viws are for the fitted house and not bylaw maximums" — PLAN-497-v1 §2 step 3 "Width: label B17 content above.width; value B17 field front_rear_wall_width_m, rule len_ft_m_paren" — the face Width reads a field whose name carries no fitted marker and the plan never states it is the fitted house's width, so RR-0652 (f) is unevidenced for that row — state in step 3 and in T6 that front_rear_wall_width_m is the fitted house's wall width and name where that is proven.
+
+REJECT — Spec 99 §6.1 / §9.15 — adding a zero-arg whole-store read under mobile/src/components/** — plan step 6 composes only "P.text(...), ...P.rows(...), L.lotView", and §9.15 flags only a "useXStore() zero-arg whole-store read".
+
+REJECT — Spec 99 §7.6 — dropping the product funnel events — §7.6 pins its sites ("mobile/app/(app)/[lead].tsx", "PaywallScreen.tsx"), none of which this plan edits, and the report page is not an enumerated site.
+
+MET — task-497 scope item 3 (record gains front_rear_wall_width_m, 18 to 19, named re-pin) — PLAN-497-v1 §4 T3b ":117 `toBe(18)` becomes `toBe(19)`", with the :111 title and a dated prior-pin comment.
+
+MET — task-497 scope item 2 (face Storeys equals size-sheet Storeys and the stored value) — PLAN-497-v1 §4 T6b "o2.side.storeys === o2.row.storeys === "2"" plus the planted A0561 case.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 2
+Rules met: 6.1, 6.5, 7.6, 8.3, 9.15
+
+---
+⏱  54820ms (54.8s)
+📊 Tokens — total: 44386, input: 32630, output: 11756, reasoning: 10812
