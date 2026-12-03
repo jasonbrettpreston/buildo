@@ -32,7 +32,9 @@ const { splitTemplate, substitutePlaceholders, loadReviewNotesBlock, extractSect
 const MODEL = process.env.DEEPSEEK_MODEL || (process.argv.includes('--fast') ? 'deepseek-chat' : 'deepseek-reasoner');
 // 2026-10-03: whole-spec contexts (Spec 122 = 206 KB) plus ~30K reasoning tokens ran past every
 // caller's cap with nothing printed (non-streaming). Bound the prompt and stream with progress.
-const MAX_PROMPT_CHARS = Number(process.env.DEEPSEEK_REVIEW_MAX_CHARS) || 120000;
+// task-493 D5 (F6; RR-0710, RR-0712 item 6, RR-0716): the bound is set in main() by sizeBound (scripts/analysis/rule-lists.mjs, the one copy of the rule): a raise above 120000 needs
+// --max-chars N --ruling RR-NNNN (or DEEPSEEK_REVIEW_MAX_CHARS with DEEPSEEK_REVIEW_RULING), N at most 200000; otherwise exit 2 before any network call.
+let MAX_PROMPT_CHARS = 120000;
 const TIMEOUT_MS = Number(process.env.DEEPSEEK_REVIEW_TIMEOUT_MS) || 900000;
 const BASE_URL = 'https://api.deepseek.com';
 
@@ -62,7 +64,7 @@ async function callDeepSeek(prompt, systemInstruction = null) {
     throw new Error(
       `prompt is ${promptChars} chars, over the ${MAX_PROMPT_CHARS} bound — refusing to send (it would run past any caller's cap). ` +
       'Pass only the relevant part of a large context with --section "<heading text>" (repeatable), ' +
-      'or raise DEEPSEEK_REVIEW_MAX_CHARS deliberately.',
+      'or raise the bound by a ruling with --max-chars N --ruling RR-NNNN (ceiling 200000; RR-0710).',
     );
   }
 
@@ -333,7 +335,7 @@ Examples:
   node scripts/deepseek-review.js test
   node scripts/deepseek-review.js review scripts/link-coa.js
   node scripts/deepseek-review.js review <plan.md> --context <big-spec.md> --section "6.6.1" [--fast]
-    (prompts over DEEPSEEK_REVIEW_MAX_CHARS=120000 are refused — pass --section; output streams;
+    (prompts over 120000 chars are refused — pass --section, or --max-chars N --ruling RR-NNNN up to 200000; output streams;
      DEEPSEEK_REVIEW_TIMEOUT_MS=900000 deadline; --fast = deepseek-chat)
   node scripts/deepseek-review.js spec docs/specs/03-mobile/75_lead_feed_implementation_guide.md
   node scripts/deepseek-review.js plan
@@ -344,6 +346,14 @@ Examples:
 `);
     return;
   }
+
+  // task-493 D5: the size bound, before any network call
+  const { sizeBound } = await import('./analysis/rule-lists.mjs');
+  const at = (k) => { const i = args.indexOf(k); return i === -1 ? undefined : (args[i + 1] === undefined || args[i + 1].startsWith('--') ? true : args[i + 1]); };
+  const sb = sizeBound({ flagMax: at('--max-chars'), flagRuling: at('--ruling'), env: process.env });
+  if (sb.error) { console.error(`❌ ${sb.error}`); process.exit(2); }
+  MAX_PROMPT_CHARS = sb.max;
+  if (sb.max !== 120000) console.error(sb.line); // a raised or a lowered bound is printed (round 1 fix, out-code-review-p1#1)
 
   try {
     if (command === 'test') {

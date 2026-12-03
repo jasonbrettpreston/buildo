@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-03T19:52:48.805Z file_sha256=a76cc191da9dd9b5fc3e98d89ad88567b1c6c71c0e613ffcded28226c61970d5 prompt_sha256=2b29be12e849ce5a8bcc6e1d7946f1cb6d11a9134d814f51df058eb975ad00f7
+🔍 Lens review of docs/reports/lanes/2026-12-03/mctool493/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/rule-lists.mjs (planPrep) "if (bound.max !== BOUND) { env.DEEPSEEK_REVIEW_MAX_CHARS = String(bound.max); if (bound.ruling) env.DEEPSEEK_REVIEW_RULING = bound.ruling; }" — the resolved bound reaches the child processes only when it differs from 120000, so a DEEPSEEK_REVIEW_MAX_CHARS already in the shell wins over `--max-chars 120000` (or over a lower flag), and FINDINGS-PLAN.md line 1 then records a bound the run did not use, while lens-input splits for the stale value — always assign `env.DEEPSEEK_REVIEW_MAX_CHARS = String(bound.max)` from the resolved value and set or delete the ruling with it.
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs (closeErrors) "if (build && i.validationRequired) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }" — the new Validation gate is fail-open: an input that omits the field skips it, and this file's own header says "`closeErrors` is exported for a push-range arm.", so any caller that does not compute the flag loses the check — default it to required (`i.validationRequired !== false`) or compute it inside closeErrors from L and the root.
+DEFER severity=MED — scripts/analysis/backlog-brief.mjs "const kt = knownTraps(root);" — the planner brief hashes Spec 137 7.6 from `--root` while plan-prep review checks it with `knownTraps(board)`, so when the two checkouts differ the line the planner prints is never the line the review demands, with no remedy in the refusal text — read the section (and print the HEAD) from the board checkout, or accept either hash.
+DEFER severity=LOW — scripts/hooks/check-backlog-task.mjs "const named = [...text.matchAll(/^Task:\s*(task-\d+)\s*$/gim)]" — the new card check is gated on `named.length` and the regex captures only `task-N`, so a commit whose trailer is `Task: draft-N` that stages another card's file is not refused even though the trailer check below accepts drafts — capture `(?:task|draft)-\d+` or gate the block on the presence of any `Task:` trailer.
+DEFER severity=LOW — scripts/analysis/backlog-brief.mjs "  process.exit(0);" — exiting immediately after console.log can truncate the brief when stdout is a pipe, which is how the launcher and the KT2 test read it — write with fs.writeSync(1, ...) before exiting, or restructure so the process ends on its own.
+DEFER severity=NIT — src/tests/backlog/backlog-brief.logic.test.ts "const kt = m.knownTraps(d)!;" — the non-null assertion turns a broken knownTraps into a TypeError instead of a readable failure, unlike the sectionOf case above it which asserts `expect(sec).not.toBeNull()` first — add `expect(kt).not.toBeNull()` before dereferencing.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  187798ms (187.8s)
+📊 Tokens — total: 75726, input: 34343, output: 41383, reasoning: 40670

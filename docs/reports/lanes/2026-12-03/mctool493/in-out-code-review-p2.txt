@@ -1,0 +1,642 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0673f3cdc8d3d86657f30433f5da240fa8fde18b43de036dbd70d935fa3eca01 part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-backlog-task.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts","src/tests/backlog/deepseek-review-bound.logic.test.ts","src/tests/backlog/rule-lists-table.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index 461f1cb9cc3e893ac849e59d7c91387637d54af6..04741a287547f731def125fb4809be96610f098c 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -30,6 +30,7 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
+ type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
+ function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
+   const board = makeProject(), base = tmp('lane');
++  const type = opts.type ?? 'build'; // task-493 F4 (pending open item 9): the default card is a build card; type '' asks for the typeless case
+   fs.mkdirSync(path.join(board, 'backlog/milestones'), { recursive: true });
+   fs.writeFileSync(path.join(board, 'backlog/milestones/m-0 - foundations.md'), `---\nid: m-0\ntitle: "Increment 1·A Foundations [${opts.letter ?? 'F'}]"\n---\n\n## Description\n\nx\n`);
+   fs.writeFileSync(path.join(board, '.gitignore'), '.board/\n.cursor/active_task*\n');
+@@ -39,9 +40,9 @@ function fixture(opts: { status?: string; hook?: boolean; files?: string | null;
+   fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
+   fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
+   fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
+-  const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(opts.type ? ['--type', opts.type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
++  const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+   git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
+-  if (['build', 'fix'].includes(opts.type ?? '') && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
++  if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
+   const main = path.join(base, 'main');
+   fs.mkdirSync(path.join(main, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(main, 'mobile/node_modules'), { recursive: true });
+@@ -261,13 +262,7 @@ describe('backlog-lane real launch on the temp board (AC #1)', () => {
+ // task-358 (REVIEW.LENSES): the brief names the Spec 08 lens set (08_agents.md:334 "NEVER run one generic pass") for plan and output review, by task type.
+ describe('backlog-lane review line names the lens set (task-358)', () => {
+   const lensBrief = (type: string | null, files: string) => {
+-    const f = fixture();
+-    const dir = path.join(f.board, 'backlog/tasks');
+-    const file = path.join(dir, fs.readdirSync(dir).find((n) => n.startsWith(f.task))!);
+-    let body = fs.readFileSync(file, 'utf8').replace('Launch description text.', `Launch description text. Files: ${files}`);
+-    if (type) body = body.replace(/^labels: .*$/m, (m) => `${m}\ntype: ${type}`);
+-    fs.writeFileSync(file, body);
+-    if (type === 'build' || type === 'fix') plantEvidence(f.board, f.task);
++    const f = fixture({ type: type ?? '', files }); // task-493 F4: fixture() types the card and plants the evidence of a build or fix card itself
+     const r = lane(f, ['--dry-run']);
+     const spec = JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null');
+     expect(spec, r.stdout + r.stderr).not.toBeNull();
+@@ -367,18 +362,14 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+     expect(e).not.toContain('<pasted-context file>');
+     expect(e).not.toMatch(/context-<date>|context-20\d\d/);
+     expect(e).not.toContain('lens-input --list L'); // task-460: a build brief orders no compliance run at output
+-    expect(lensBrief('check', 'scripts/analysis/x.mjs, src/tests/')).toContain('lens-input --list L --context docs/reports/reviews/'); // the per-document form is the default (RR-0374) where lists are asked
++    expect(lensBrief('record', 'docs/specs/00-architecture/08_agents.md')).toContain('lens-input --list L --context docs/reports/reviews/'); // task-493 F4: a record card with a docs-only Files line (a non-code type naming code files is refused) // the per-document form is the default (RR-0374) where lists are asked
+     expect(e).not.toContain('plan: --material-from'); // no plan stage
+     expect(e).toMatch(/lens-input --context \S+ --material <diff file>/);
+   });
+   // task-432 (INPUTS.4, RR-0378 step 5, 08_agents.md:529): the lens line gives the lane the command that makes the next context file each review round
+   it('T4: the lens line of a build brief and of a record brief holds the re-run command with --task, --lane, --stage, --root <worktree> and --board <board>, and the word highest-numbered', () => {
+     for (const type of ['build', 'record'] as const) {
+-      const f = fixture();
+-      const dir = path.join(f.board, 'backlog/tasks');
+-      const file = path.join(dir, fs.readdirSync(dir).find((n) => n.startsWith(f.task))!);
+-      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('Launch description text.', 'Launch description text. Files: scripts/analysis/x.mjs, src/tests/').replace(/^labels: .*$/m, (m) => `${m}\ntype: ${type}`));
+-      if (type === 'build') plantEvidence(f.board, f.task);
++      const f = fixture({ type, files: type === 'build' ? 'scripts/analysis/x.mjs, src/tests/' : 'docs/specs/00-architecture/08_agents.md' }); // task-493 F4
+       const r = lane(f, ['--dry-run']);
+       const e = (JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null') as { extra: string[] } | null)?.extra.join('\n') ?? '';
+       expect(e, r.stdout + r.stderr).not.toBe('');
+@@ -432,33 +423,8 @@ describe('backlog-lane attaches the rule lists by touched path (task-366)', () =
+     expect(inputs).toContain('backlog/docs/increments/doc-1 - Increment-F-requirements.md');
+   });
+   it('task-423 (d), RR-0374: the lens line orders the per-document compliance review at the output stage only (one run per resolved list), names the joined command in one clause as an accepted form that is not the default, and no longer says to copy plan-*.txt', () => {
+-    // task-460: the list text is pinned on a check brief (a build or fix brief asks no list at output, asserted at the end of this case)
+-    const { extra } = dry({ files: 'mobile/src/app/x.tsx, src/app/api/parcels/search/route.ts', type: 'check' });
+-    expect(extra).not.toContain('out-compliance-storage-doc16'); // task-448 (RR-0421 item 3 a)
+-    for (const l of ['mobile-98', 'inc-F']) {
+-      expect(extra).toContain('out-compliance-' + l);
+-      expect(extra).not.toContain('plan-compliance-' + l);
+-    }
+-    // task-438 T5 (RR-0385 item 2): the engineering standards list goes to the engineering seat, with its own template; never under the compliance name
+-    // task-431 (RR-0385 item 7): the phone file resolves eng-front + eng-shared and the API route (back end: ui-app no longer matches src/app/api) eng-back + eng-shared, so the brief names three engineering outputs and no eng-all
+-    for (const l of ['eng-front', 'eng-back', 'eng-shared']) {
+-      expect(extra).toContain('out-engineering-' + l);
+-      expect(extra).not.toContain('out-compliance-' + l);
+-    }
+-    expect(extra).not.toContain('out-engineering-eng-all');
+-    expect(extra).not.toContain('plan-engineering-eng-all');
+-    // planted defect: the table with ui-app matching src/app/api again (its `not` removed) brings eng-all back (the de-dup keeps the whole list)
+-    {
+-      const f = fixture({ files: 'mobile/src/app/x.tsx, src/app/api/parcels/search/route.ts' }); // no type: the launch plan gate (build/fix) would judge the evidence planted for the real table
+-      const t = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { rows: { id: string; not?: string[] }[] };
+-      for (const row of t.rows) if (row.id === 'ui-app') delete row.not;
+-      const fake = path.join(f.base, 'ui-app-without-not.json');
+-      fs.writeFileSync(fake, JSON.stringify(t));
+-      const r = run('node', [SCRIPT, ...f.args, '--dry-run', '--rule-lists', fake], { env: { ...ID, RULE_LISTS_ALLOW_OVERRIDE: '1' } });
+-      const planted = (JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null')?.extra ?? []).join('\n') as string;
+-      expect(planted, r.stdout + r.stderr).toContain('out-engineering-eng-all');
+-    }
+-    expect(extra).toContain('lens-engineering.md');
++    // task-493 F4: the list text of a check card on code paths moves in process to rule-lists-table.logic.test.ts (RT1, RT2: a non-code type naming code files is refused at launch); the record brief keeps the per-list text
++    const extra = dry({ files: 'docs/specs/00-architecture/08_agents.md', type: 'record' }).extra;
+     expect(extra).toContain('ONCE PER RULE LIST');
+     expect(extra).not.toContain('ONE JOINED RUN PER STAGE');
+     expect(extra).toContain('lens-input --list L --context');
+@@ -590,7 +556,7 @@ describe('backlog-lane attaches the rule lists by touched path (task-366)', () =
+     expect(inputs).toContain('plan-protocol.md');
+   });
+   it('ATTACK 11: --rule-lists with a table other than the repo one is refused unless the test env var is set; a Files line of only exempt paths for a build task is refused', () => {
+-    const f = fixture();
++    const f = fixture({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' }); // task-493 F4
+     const fake = path.join(f.base, 'fake-table.json');
+     fs.writeFileSync(fake, JSON.stringify({ contract_version: 1, lists: {}, rows: [{ id: 'all', globs: ['**'], lists: [], why: 'x' }], exempt: [], increment_docs: { F: 'none' } }));
+     const r = lane(f, ['--dry-run', '--rule-lists', fake]);
+@@ -623,7 +589,7 @@ describe('backlog-lane attaches the rule lists by touched path (task-366)', () =
+   it('launch refuses a build task with no milestone, and a table whose every_task is empty; the control launches (dry-run)', () => {
+     expect(lane(fixture(), ['--dry-run']).status).toBe(0);
+     refused(lane(fixture({ noMilestone: true, type: 'build' }), ['--dry-run']), /no milestone/);
+-    const f = fixture();
++    const f = fixture({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' }); // task-493 F4
+     const t = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as Record<string, unknown>;
+     t.every_task = [];
+     const fake = path.join(f.base, 'empty-every-task.json');
+@@ -655,14 +621,20 @@ if (mode !== 'noverdict') console.log('VERDICT: PASS on stub');
+   return p;
+ })();
+ type PF = Fx & { rev: string };
++// task-493 D7 (F7): every plan plan-prep reviews carries the known-traps line and a block with one line per trap; the board holds Spec 137 (prepFixture copies the real one)
++const S137 = 'docs/specs/00-architecture/137_mcqueue.md';
++const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analysis/rule-lists.mjs').then((m)=>console.log(JSON.stringify(m.knownTraps('.'))))"], { cwd: ROOT }); return JSON.parse(r.stdout) as { line: string; items: string[] } | null; } catch { return null; } })();
++const ktBlock = (o: { drop?: number; extra?: string; short?: number } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : [])].join('\n');
++const withSpec137 = (board: string) => { fs.mkdirSync(path.join(board, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(board, S137)); };
+ function prepFixture(opts: { type?: string; files?: string | null; status?: string; plan?: string | null; evidence?: boolean } = {}): PF {
+   const f = fixture({ type: opts.type ?? 'build', ...(opts.files !== undefined ? { files: opts.files } : {}), noEvidence: !opts.evidence });
+   git(f.board, 'config', 'user.name', 't'); git(f.board, 'config', 'user.email', 't@t'); // plan-prep runs git with a GIT_*-free environment: the identity comes from the repository
+   if (!opts.evidence) {
+     const rs = run('node', [RL, 'resolve', '--root', f.board, '--files', opts.files ?? 'scripts/analysis/thing.mjs', '--type', opts.type ?? 'build', '--letter', 'F']);
+     for (const l of rs.status === 0 ? (JSON.parse(rs.stdout) as { lists: { file: string }[] }).lists : []) { fs.mkdirSync(path.dirname(path.join(f.board, l.file)), { recursive: true }); fs.copyFileSync(path.join(ROOT, l.file), path.join(f.board, l.file)); }
++    withSpec137(f.board); // task-493 F7
+     git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'lists');
+-    if (opts.plan !== null) backlog(f.board, ['task', 'edit', f.task, '--plan', opts.plan ?? 'step 1: do the thing; step 2: test it']);
++    if (opts.plan !== null) backlog(f.board, ['task', 'edit', f.task, '--plan', `${opts.plan ?? 'step 1: do the thing; step 2: test it'}\n${ktBlock()}`]); // task-493 F7 (c): every plan it writes, overrides included
+   }
+   if (opts.status) backlog(f.board, ['task', 'edit', f.task, '-s', opts.status]);
+   return { ...f, rev: path.join(f.base, 'rev') };
+@@ -682,7 +654,7 @@ describe('plan-prep review (task-418): refusals, one line, nothing written; each
+     const f = prepFixture({ plan: null });
+     refusal(review(f), /Implementation Plan/);
+     expect(fs.existsSync(dirOf(f))).toBe(false);
+-    backlog(f.board, ['task', 'edit', f.task, '--plan', 'a plan']);
++    backlog(f.board, ['task', 'edit', f.task, '--plan', `a plan\n${ktBlock()}`]); // task-493 F7 (c)
+     const ok = review(f);
+     expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+     expect(names(f, /^context-r1\.md$/)).toHaveLength(1);
+@@ -708,7 +680,7 @@ describe('plan-prep review (task-418): refusals, one line, nothing written; each
+     const f = prepFixture();
+     fs.mkdirSync(dirOf(f), { recursive: true });
+     fs.writeFileSync(path.join(dirOf(f), 'plan-compliance-x.txt'), 'old bytes\n');
+-    refusal(review(f), /plan-compliance-x\.txt/);
++    refusal(review(f), /plan-compliance-x\.txt.*--new-round/); // task-493 D3: the refusal names the route
+     expect(fs.readFileSync(path.join(dirOf(f), 'plan-compliance-x.txt'), 'utf8')).toBe('old bytes\n');
+     expect(names(f, /^context-/)).toHaveLength(0);
+     fs.rmSync(path.join(dirOf(f), 'plan-compliance-x.txt'));
+@@ -1021,7 +993,7 @@ describe('task-453: output_off in the brief, and the recovery lines after a fail
+       expect(x, type).toContain('none for this task'); // task-460: every list is off at output
+       expect(x, type).not.toContain('out-compliance-five-words');
+     }
+-    expect(extraOf({ type: 'check' })).toContain('out-compliance-plan-protocol');
++    expect(extraOf({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' })).toContain('out-compliance-plan-protocol'); // task-493 F4: a non-code card names docs only
+   });
+   it('D16 / T9: a brief.mjs that exits 1 after the take: exit 1, FAILED at, the undo command and the worktree and branch removal lines; the task stays RUNNING', () => {
+     const f = fixture();
+@@ -1055,7 +1027,7 @@ describe('task-460: the brief names the code review and the validating grounder'
+     }
+   });
+   it('T10 control: a check brief keeps the list text and carries no validation duty sentence', () => {
+-    const x = extraOf({ type: 'check', files: 'mobile/src/app/x.tsx, scripts/analysis/x.mjs' });
++    const x = extraOf({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' }); // task-493 F4
+     expect(x).toContain('out-compliance-');
+     expect(x).toContain('lens-compliance.md');
+     expect(x).not.toContain('each changed descriptor');
+@@ -1069,3 +1041,221 @@ describe('task-460: the brief names the code review and the validating grounder'
+     }
+   });
+ });
++
++// task-493 D2 (F2, RR-0712 item 1, RR-0715): the grounder brief states every cite rule of grounderErrors, numbered, and the three RR-0715 rules as brief text.
++describe('task-493 BR1: the grounder brief states the cite rules 1 to 13', () => {
++  const extraOf = (o: Parameters<typeof fixture>[0]) => {
++    const f = fixture(o);
++    const r = lane(f, ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    return ((JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null') as { extra?: string[] } | null)?.extra ?? []).join('\n');
++  };
++  const PHRASES = ['the full id of the findings list', 'has no space', 'one line number that exists', 'copied from that one line', '20 or more characters', 'no double quote, no backtick and no asterisk',
++    'unique across all verdict lines', 'at most 3 times in its file', 'a reason of 30 or more characters', 'a Ruled line for every output', 'pending that item', 'never as a ruling', 'names every earlier sentence it replaces',
++    'a lane report or a backlog card may not be cited'];
++  it('every rule is numbered (1) to (13) and pinned by its key phrase in the build and fix briefs', () => {
++    for (const type of ['build', 'fix']) {
++      const x = extraOf({ type, files: 'scripts/analysis/x.mjs' });
++      for (let n = 1; n <= 13; n += 1) expect(x, `${type} (${n})`).toContain(`(${n}) `);
++      for (const p of PHRASES) expect(x, `${type} ${p}`).toContain(p);
++    }
++  });
++});
++
++// task-493 A2: D6 with F4 (a card that names code files is type build or fix), F3 (another card's untracked review files are not dirt), D3 with F5 (plan-prep review --new-round), D5 with F6 (the size flag).
++describe('task-493 F4: a card that names code files must be type build or fix', () => {
++  it('TY1: a typeless, check or record card with a code Files line is refused at the launch dry run naming the command; build and fix pass', () => {
++    for (const type of ['', 'check', 'record']) refused(lane(fixture({ type, files: 'scripts/analysis/thing.mjs' }), ['--dry-run']), /is type .*: a card that names code files must be type build or fix: backlog task edit task-\d+ --type build/);
++    for (const type of ['build', 'fix']) { const r = lane(fixture({ type }), ['--dry-run']); expect(r.status, r.stdout + r.stderr).toBe(0); }
++  });
++  it('TY1d: the typeless cases kept: a typeless docs-only card launches; lensSet and codeTypeError read a typeless card as non-code', async () => {
++    const r = lane(fixture({ type: '', files: 'docs/specs/00-architecture/08_agents.md' }), ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    const m = await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { lensSet: (a: { type: string; files: string }) => { out: string[] }; codeTypeError: (id: string, type: string, body: string) => string | null };
++    expect(m.lensSet({ type: '', files: 'scripts/analysis/x.mjs' }).out).not.toContain('code-review');
++    expect(m.codeTypeError('task-9', '', 'Files: docs/a.md')).toBeNull();
++    expect(m.codeTypeError('task-9', '', 'Files: migrations/001.sql')).toMatch(/is type \(none\)/);
++  });
++  it('FX1: the default fixture (a build card with its plan evidence) launches in a dry run', () => {
++    const r = lane(fixture(), ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++  });
++  it('TY2: plan-prep review on a typeless card with a code Files line prints the command', () => {
++    refusal(review(prepFixture({ type: '' })), /a card that names code files must be type build or fix: backlog task edit task-\d+ --type build/);
++  });
++});
++
++describe('task-493 F3: another card\'s untracked review files are not dirt', () => {
++  const plant = (f: Fx) => { fs.mkdirSync(path.join(f.board, 'docs/reports/reviews/task-9'), { recursive: true }); fs.writeFileSync(path.join(f.board, 'docs/reports/reviews/task-9/x.txt'), 'another card review file\n'); };
++  it('DB1: plan-prep review passes with an untracked docs/reports/reviews/task-9/x.txt; controls: the same path tracked and modified, staged, and an untracked docs/x.txt still refuse', () => {
++    const f = prepFixture(); plant(f);
++    const ok = review(f);
++    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
++    const m = prepFixture(); plant(m); git(m.board, 'add', '-A'); git(m.board, 'commit', '-q', '-m', 'tracked'); fs.appendFileSync(path.join(m.board, 'docs/reports/reviews/task-9/x.txt'), 'edit\n');
++    refusal(review(m), /dirty outside backlog\/.*task-9\/x\.txt/);
++    const s = prepFixture(); plant(s); git(s.board, 'add', '-A');
++    refusal(review(s), /dirty outside backlog\/.*task-9\/x\.txt/);
++    const d = prepFixture(); fs.mkdirSync(path.join(d.board, 'docs'), { recursive: true }); fs.writeFileSync(path.join(d.board, 'docs/x.txt'), 'x\n');
++    refusal(review(d), /dirty outside backlog\/.*docs\/x\.txt/);
++  });
++  it('DB2: plan-prep commit (dry run) passes with the untracked review file of another card', () => {
++    const e = prepFixture({ evidence: true }); plant(e);
++    const c = prep(e, 'commit', ['--dry-run']);
++    expect(c.status, c.stdout + c.stderr).toBe(0);
++  });
++  it('DB3: the launch dry run passes with the untracked review file of another card; an untracked file elsewhere is refused', () => {
++    const f = fixture(); plant(f);
++    const r = lane(f, ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    const g = fixture(); fs.writeFileSync(path.join(g.board, 'docs-x.txt'), 'x\n');
++    refused(lane(g, ['--dry-run']), /dirty outside backlog\//);
++  });
++});
++
++describe('task-493 D3 (F5): plan-prep review --new-round', () => {
++  const changePlan = (f: Fx) => { withSpec137(f.board); backlog(f.board, ['task', 'edit', f.task, '--append-plan', `step 3: one more step after the review\n${ktBlock()}`]); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'plan changed'); }; // task-493 F7: the changed plan carries the known traps
++  const head = (f: Fx, rel: string) => git(f.board, 'show', `HEAD:${rel}`);
++  it('NR4b, NR4g: a changed plan whose earlier round is committed and closed is reviewed again; the earlier files are in history at HEAD and the grounder file is kept as a -r1 copy', () => {
++    const f = prepFixture({ evidence: true });
++    changePlan(f);
++    const rel = `docs/reports/reviews/${f.task}`;
++    const old = names(f, /^(in-)?plan-.*\.txt$/);
++    expect(old.length).toBeGreaterThan(0);
++    const r = review(f, ['--new-round']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stdout).toMatch(new RegExp(`removed ${old.length} files of the earlier round \\(in history at [0-9a-f]+\\)`));
++    for (const n of old) expect(head(f, `${rel}/${n}`).status, n).toBe(0);
++    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-r1.md'), 'utf8')).toBe(head(f, `${rel}/GROUNDER-PLAN.md`).stdout);
++  });
++  it('NR4c: an unchanged plan is refused /unchanged/', async () => {
++    const f = prepFixture({ evidence: true });
++    changePlan(f); // the plan with the known traps, then the grounder Plan line re-stamped to it: the plan is unchanged since grounding
++    const clc = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string };
++    const gp = path.join(dirOf(f), 'GROUNDER-PLAN.md');
++    fs.writeFileSync(gp, fs.readFileSync(gp, 'utf8').replace(/^(\s*Plan:\s*\S+\s+sha256:)[0-9a-f]{12}(\s*)$/m, `$1${clc.planHash(fs.readFileSync(taskFile(f), 'utf8'))}$2`)); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'regrounded');
++    refusal(review(f, ['--new-round']), /unchanged/);
++  });
++  it('NR4d: no GROUNDER-PLAN.md at HEAD is refused', () => {
++    const f = prepFixture({ evidence: true }); changePlan(f);
++    git(f.board, 'rm', '-q', `docs/reports/reviews/${f.task}/GROUNDER-PLAN.md`); git(f.board, 'commit', '-q', '-m', 'no grounder');
++    refusal(review(f, ['--new-round']), /GROUNDER-PLAN\.md/);
++  });
++  it('NR4e: an earlier file that is not committed unmodified is refused', () => {
++    const f = prepFixture({ evidence: true }); changePlan(f);
++    const n = names(f, /^plan-.*\.txt$/)[0]!;
++    fs.appendFileSync(path.join(dirOf(f), n), 'edited\n');
++    refusal(review(f, ['--new-round']), /not committed/);
++  });
++  it('NR4f: a changed plan whose earlier round has an open MED outcome is refused /open outcome/', () => {
++    const f = prepFixture({ evidence: true });
++    confirmSeat(f, 'integration', 'MED'); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'an open MED');
++    changePlan(f);
++    refusal(review(f, ['--new-round']), /open outcome/);
++  });
++  it('NR4h: --new-round with no earlier plan-*.txt is refused', () => {
++    refusal(review(prepFixture(), ['--new-round']), /no earlier plan-/);
++  });
++});
++
++describe('task-493 D5 (F6): the size flag of plan-prep review', () => {
++  const REC = (() => {
++    const p = path.join(tmp('stubrec'), 'review-rec.mjs');
++    fs.writeFileSync(p, `import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
++const a = process.argv; const file = a[3]; const tpl = path.basename(a[a.indexOf('--template') + 1]);
++fs.appendFileSync(process.env.STUB_LOG, (process.env.DEEPSEEK_REVIEW_MAX_CHARS || 'unset') + ' ' + (process.env.DEEPSEEK_REVIEW_RULING || 'unset') + '\\n');
++if (process.env.STUB_OVER) { console.error('prompt is 125000 chars, over the 120000 bound'); process.exit(1); }
++console.log('REVIEW template=' + tpl + ' model=stub at=2026-11-21T00:00:00.000Z file_sha256=' + crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') + ' prompt_sha256=' + 'c'.repeat(64));
++console.log('VERDICT: PASS on stub');
++`);
++    return p;
++  })();
++  const rec = (f: Fx, extra: string[], env: Record<string, string> = {}) => { const log = path.join(f.base, 'stub.log'); fs.writeFileSync(log, ''); const r = prep(f, 'review', ['--review-bin', REC, ...extra], { STUB_LOG: log, ...env }); return { r, calls: fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) }; };
++  it('MC1: --max-chars 130000 --ruling RR-0712 reaches every call, the result line says bound 130000 and FINDINGS-PLAN.md line 1 records it', () => {
++    const f = prepFixture();
++    const { r, calls } = rec(f, ['--max-chars', '130000', '--ruling', 'RR-0712']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(calls.length).toBeGreaterThan(0);
++    for (const c of calls) expect(c).toBe('130000 RR-0712');
++    expect(r.stdout).toMatch(/bound 130000/);
++    expect(fs.readFileSync(path.join(dirOf(f), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 130000 (RR-0712)');
++    const d = prepFixture(); const dr = rec(d, []);
++    expect(dr.r.status, dr.r.stdout + dr.r.stderr).toBe(0);
++    expect(fs.readFileSync(path.join(dirOf(d), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 120000 (default)');
++  });
++  it('MC5 (round 1 fix, out-code-review-p1#1): --max-chars 50000 with no ruling lowers the bound: every call sees 50000, the result line says bound 50000 and FINDINGS-PLAN.md line 1 says lowered', () => {
++    const f = prepFixture();
++    const { r, calls } = rec(f, ['--max-chars', '50000']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(calls.length).toBeGreaterThan(0);
++    for (const c of calls) expect(c).toBe('50000 unset');
++    expect(r.stdout).toMatch(/bound 50000/);
++    expect(fs.readFileSync(path.join(dirOf(f), 'FINDINGS-PLAN.md'), 'utf8').split('\n')[0]).toBe('Size bound: 50000 (lowered)');
++  });
++  it('MC2: --max-chars 0, abc or 250000, and a malformed ruling id, exit 2', () => {
++    for (const x of [['--max-chars', '0', '--ruling', 'RR-0712'], ['--max-chars', 'abc', '--ruling', 'RR-0712'], ['--max-chars', '250000', '--ruling', 'RR-0712'], ['--max-chars', '130000', '--ruling', 'RR-12']]) expect(rec(prepFixture(), x).r.status, x.join(' ')).toBe(2);
++  });
++  it('MC3: an ambient 130000 with no ruling id is refused naming --max-chars; with DEEPSEEK_REVIEW_RULING it passes', () => {
++    const { r } = rec(prepFixture(), [], { DEEPSEEK_REVIEW_MAX_CHARS: '130000' });
++    expect(r.status, r.stdout + r.stderr).toBe(2);
++    expect(r.stderr).toMatch(/--max-chars/);
++    const ok = rec(prepFixture(), [], { DEEPSEEK_REVIEW_MAX_CHARS: '130000', DEEPSEEK_REVIEW_RULING: 'RR-0712' });
++    expect(ok.r.status, ok.r.stdout + ok.r.stderr).toBe(0);
++  });
++  it('MC4: a call failing over the bound gives a message naming --max-chars', () => {
++    const { r } = rec(prepFixture(), [], { STUB_OVER: '1' });
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/--max-chars <n> --ruling RR-NNNN/);
++  });
++});
++
++describe('task-493 KT3: plan-prep review checks the known traps of the plan', () => {
++  it('KT3: a plan without the known-traps line is refused and the refusal prints the expected line; with the line and block it passes; a stale hash is refused', () => {
++    const f = prepFixture({ plan: null });
++    backlog(f.board, ['task', 'edit', f.task, '--plan', 'step 1: do the thing']);
++    refusal(review(f), new RegExp(`lacks the known-traps line.*${(KT?.line ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
++    backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1: do the thing\n${ktBlock()}`]);
++    const ok = review(f);
++    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
++    const g = prepFixture({ plan: null });
++    backlog(g.board, ['task', 'edit', g.task, '--plan', `step 1\n${ktBlock().replace(/sha256:[0-9a-f]{12}/, 'sha256:000000000000')}`]);
++    refusal(review(g), /lacks the known-traps line/);
++  });
++  it('KT3b: a block missing a trap number is refused; KT3c: a number outside 1..N is refused; KT3d: a 29-character reason is refused; each prints the expected block', () => {
++    const one = (block: string) => { const f = prepFixture({ plan: null }); backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1\n${block}`]); return review(f); };
++    refusal(one(ktBlock({ drop: 2 })), /Known traps block.*trap 2 has no line.*1: applies/);
++    refusal(one(ktBlock({ extra: `${(KT?.items.length ?? 0) + 1}: applies, section 3` })), /outside 1\.\.\d+/);
++    refusal(one(ktBlock({ short: 3 })), /trap 3: the reason is 29 characters/);
++  });
++});
++
++// task-493 D9 (the --main default, the Validation brief text) and D10 with F10 (the exempt-entries sentence)
++describe('task-493 M1, E1, V-brief: the launcher', () => {
++  const specOf = (r: { stdout: string }) => JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null') as { inputs: string[]; extra: string[] } | null;
++  it('M1: a dry run without --main links the board checkout node_modules (mobile included), not a stale copy', () => {
++    const f = fixture();
++    fs.mkdirSync(path.join(f.board, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(f.board, 'mobile/node_modules'), { recursive: true });
++    const k = f.args.indexOf('--main');
++    const args = [...f.args.slice(0, k), ...f.args.slice(k + 2)];
++    const r = run('node', [SCRIPT, ...args, '--dry-run'], { env: ID });
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stdout).toContain(`ln -s ${path.join(f.board, 'mobile/node_modules')} `);
++    expect(r.stdout).toContain(`ln -s ${path.join(f.board, 'node_modules')} `);
++  });
++  it('E1: an exempt Files entry prints the sentence naming the proving checks and the code hook G1, not "the hooks always allow them"', () => {
++    const f = fixture({ files: 'scripts/analysis/thing.mjs, docs/reports/lanes/x/' });
++    const r = lane(f, ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    const inputs = (specOf(r)?.inputs ?? []).join('\n');
++    expect(inputs).toContain('- Files entries with no rule list (exempt paths: records the lane writes and generated or gate-checked files, each with its proving check in scripts/analysis/rule-lists.json; the code hook G1 refuses a write under src, scripts, mobile or migrations');
++    expect(inputs).not.toContain('the hooks always allow them');
++  });
++  it('V-brief: the build and fix briefs ask for "## Validation" with the six labels, and say the close refuses a missing label', () => {
++    for (const type of ['build', 'fix']) {
++      const x = (specOf(lane(fixture({ type }), ['--dry-run']))?.extra ?? []).join('\n');
++      expect(x, type).toContain('## Validation');
++      expect(x, type).toContain('labels plan, findings, descriptors, milestone, exploit, red-green');
++      expect(x, type).toContain('the close refuses a missing label');
++      expect(x, type).toContain('Validation section');
++    }
++  });
++});
+diff --git a/src/tests/backlog/check-backlog-task.logic.test.ts b/src/tests/backlog/check-backlog-task.logic.test.ts
+index d9a60e3d9146b5362af8a2441dc7849fb9e052f8..9f14185447bca5a7e2ddeffdaf70094d5e92ead9 100644
+--- a/src/tests/backlog/check-backlog-task.logic.test.ts
++++ b/src/tests/backlog/check-backlog-task.logic.test.ts
+@@ -85,7 +85,37 @@ describe('G3 check-backlog-task (test 6)', () => {
+     expect(hook).toMatch(/scripts\/hooks\/check-backlog-task\.mjs "\$1"/);
+     const f = path.join(tmp('chain'), 'MSG');
+     fs.writeFileSync(f, 'docs(137_mcqueue): add the Backlog home note\n\nTask: task-1\n');
+-    const r = run('sh', [path.join(ROOT, '.husky/commit-msg'), f], { cwd: ROOT });
++    // task-493: the chain runs on an index equal to HEAD (a copy), not the live index of the repo, which holds the staged files of the commit running this test (they made it fail in any commit staging code)
++    const idx = path.join(tmp('chainidx'), 'index');
++    expect(run('git', ['read-tree', `--index-output=${idx}`, 'HEAD'], { cwd: ROOT }).status).toBe(0);
++    const r = run('sh', [path.join(ROOT, '.husky/commit-msg'), f], { cwd: ROOT, env: { GIT_INDEX_FILE: idx } });
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+   });
+ });
++
++// task-493 D14 (F8, RR-0712 item 4): a commit with a Task: trailer stages no card it does not name
++describe('task-493 TC: a staged card is named by a Task trailer', () => {
++  const cards = (d: string, g: (...a: string[]) => unknown) => stage(d, g, { 'backlog/tasks/task-491 - A.md': '---\nid: TASK-491\n---\nx\n', 'backlog/tasks/task-486 - B.md': '---\nid: TASK-486\n---\ny\n', 'docs/n.md': 'note\n' });
++  it('TC1: a docs-only commit staging the task-491 and task-486 cards with Task: task-491 is refused naming task-486', () => {
++    const { d, g } = repo(); cards(d, g);
++    const r = check(d, 'docs(137_mcqueue): notes\n\nTask: task-491\n');
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/task-486 card is staged under Task: task-491/);
++  });
++  it('TC2: two trailers naming both cards pass', () => {
++    const { d, g } = repo(); cards(d, g);
++    const r = check(d, 'docs(137_mcqueue): notes\n\nTask: task-491\nTask: task-486\n');
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('TC3: no trailer passes (the board auto-commit carries none)', () => {
++    const { d, g } = repo(); cards(d, g);
++    const r = check(d, 'docs(137_mcqueue): board edits\n');
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('TC4: a merge passes', () => {
++    const { d, g } = repo(); cards(d, g);
++    fs.writeFileSync(path.join(d, '.git/MERGE_HEAD'), `${String((g('rev-parse', 'HEAD') as { stdout: string }).stdout).trim()}\n`);
++    const r = check(d, 'Merge branch x\n\nTask: task-491\n');
++    expect(r.status, r.stderr).toBe(0);
++  });
++});
+diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
+index de52f35c59f24a20d4c6f93af1ebbc943dca60ff..a2a5906ba5404ff908e132e406bcfcdfdd76a052 100644
+--- a/src/tests/backlog/check-lane-close.logic.test.ts
++++ b/src/tests/backlog/check-lane-close.logic.test.ts
+@@ -77,7 +77,7 @@ type Opts = {
+   tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
+   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
+   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
+-  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
++  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
+   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
+   // of the range base; joinAll joins every list, eng included, into out-compliance-rules; engJoined files the engineering list as the joined out-engineering-rules
+   eng?: boolean; engAs?: string; engTpl?: string; noEngBase?: boolean; joinAll?: boolean; engJoined?: boolean;
+@@ -100,11 +100,12 @@ function scenario(o: Opts = {}) {
+   o.tableEdit?.(table);
+   if (o.table !== 'never') { w('scripts/analysis/rule-lists.json', JSON.stringify(table)); w('.git/table.json', JSON.stringify(table)); } // task-453 S2: lens-input reads the copy when the lane deleted the table
+   w('scripts/lib/review-template.js', '// stub prompt builder\n'); w('scripts/deepseek-review.js', '// stub review tool\n');
++  if (o.valMarker) w('scripts/hooks/check-lane-close.mjs', '// the close check at the launch commit\nexport const VALIDATION_LABELS = [];\n'); // task-493 D9: the launch commit holds the Validation contract
+   w('docs/a.md', '# A\nrule one text\nrule two text\n'); w('docs/ev.md', '# Ev\nthe five words and the plan protocol\n'); w('docs/ms.md', '# Ms\nthe milestone objectives\n'); w('docs/inc.md', '# Inc\nincrement text\n');
+   if (o.eng) w(ENG_PATH, ENG_TEXT);
+   w('src/a.ts', AFILE); w('src/long.ts', Array.from({ length: 40 }, (_, i) => `export const L${i} = ${i};`).join('\n') + '\n');
+   w('backlog/milestones/m-0 - inc.md', '---\nid: m-0\ntitle: "Increment 1·A Foundations [F]"\n---\n');
+-  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees })}${o.priorRound ? '\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\nReview round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y\n<!-- SECTION:FINAL_SUMMARY:END -->\n' : ''}`);
++  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees })}${o.priorRound || o.priorLine ? `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${o.priorLine ?? 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y'}\n<!-- SECTION:FINAL_SUMMARY:END -->\n` : ''}`);
+   if (!o.noDecision) w('backlog/decisions/decision-1 - RR-0001-test-ruling.md', '---\nid: decision-1\ntitle: RR-0001 test ruling\n---\n');
+   if (o.otherTask) w(OTHER, `${taskText({ id: 'TASK-8', status: o.otherStatus ?? 'RUNNING', type: o.otherType, assignees: o.otherAssignees })}${o.otherExtra ?? ''}`);
+   for (const [p, x] of LENS_TEMPLATES) if (!(o.noEngBase && p.endsWith('lens-engineering.md'))) w(p, x);
+@@ -1831,3 +1832,72 @@ describe('task-478 (RR-0565): a pure status move of an already finished card', (
+     refused(pure({ finalTaskPath: arch, taskFileText: done(HEADTXT, 'DONE').replace('\nprose\n', '\nprose x\n') }), /task-7/, 56);
+   });
+ });
++
++// task-493 D1 (F1, RR-0672): the round line committed before a test-only close stands in place of a new one; a real round 2 still needs its own line. D2 (F2): grounder cites are code, test, spec or hook lines.
++describe('task-493 D1: the round line before a test-only close (check-lane-close.mjs outcomeErrors, summary.skipped)', () => {
++  const OFF = (t: Record<string, unknown>) => { t.output_off = ['first', 'inc-F', 'ev', 'msf']; };
++  const noLists = (l: Lane): Lane => Object.fromEntries(Object.entries(l).map(([n, t]) => [n, /^(in-)?out-compliance-/.test(n) ? null : t]));
++  const R1o: Opts = { files: 'src/', tableEdit: OFF, mutate: noLists, crFinding: true };
++  const pass = (sha: string) => `RESULT: PASS\nsha: ${sha}\n`;
++  const TEST = { 'src/tests/x.test.ts': 'export const t = 1;\n' };
++  const SAME = `Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder ${LD}/GROUNDER.md; triage ${LD}/TRIAGE.md`;
++  it('R1: a round-1 line committed before a test-only close (STATION.pass, no round 2) closes with that line; the parent asked for a false Review round 2', () => {
++    const r = scenario({ ...R1o, fix: TEST, station: ({ fix }) => pass(fix), priorLine: SAME });
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('R2: a prior line with other counts still requires round 2; the :907 priorRound case is unchanged', () => {
++    refused(scenario({ ...R1o, fix: TEST, station: ({ fix }) => pass(fix), priorLine: SAME.replace('1 fixed', '2 fixed') }), /Review round 2: 1 fixed/);
++    closeRefused({ priorRound: true, summary: (b) => b.map((x) => x.replace('Review round 2', 'Review round 1')) }, /Review round 2: 1 fixed/);
++  });
++  it('R2: plan mode with an equal prior line still requires round 2 (no skipped fact at the plan)', async () => {
++    const m = await load470();
++    const line = 'Review round 1: 1 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder g; triage t';
++    const wrap = (x: string) => `<!-- SECTION:FINAL_SUMMARY:BEGIN -->${x}<!-- SECTION:FINAL_SUMMARY:END -->`;
++    const e = m.outcomeErrors({ verdicts: V('CONFIRMED'), triageText: 'id#1 folded:"the folded plan text holds this sentence whole"', lensKinds: K('BUG', 'HIGH'), facts: goodFacts, mode: 'plan', summary: { text: wrap(line), headText: wrap(line), grounderPath: 'g', triagePath: 't', skipped: true } }).errors.join('\n');
++    expect(e).toMatch(/Review round 2: 1 folded/);
++  });
++  it('R3 guard: a round 2 re-made with every output bound at HEAD, prior line equal in counts and paths, no round-2 line, is refused', () => {
++    refused(scenario({ ...R1o, priorLine: SAME }), /Review round 2:/);
++  });
++});
++
++describe('task-493 D2: grounder cites (check-lane-close.mjs grounderErrors)', () => {
++  const v = (s: string) => scenario({ g: { verdict: () => s } });
++  it('G1: a cite of a backlog card path (it has spaces) is refused naming the card form', () => {
++    refused(v('CONFIRMED backlog/tasks/task-7 - Lane work.md:3 "the quote taken from the card text"'), /a path with a space \(a backlog card\)/);
++  });
++  it('G2, G4: a cite under backlog/ is refused as a backlog card or board record', () => {
++    refused(v('CONFIRMED backlog/config.yml:1 "the quote taken from the config file"'), /backlog card or board record/);
++    refused(v('CONFIRMED backlog/decisions/x.md:1 "the quote taken from the decision file"'), /board record/);
++  });
++  it('G3: a loose match never fills verdicts: parseVerdicts returns no entry for a spaced-path line', async () => {
++    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { parseVerdicts: (g: string) => Map<string, unknown> };
++    expect(m.parseVerdicts('x#1 CONFIRMED backlog/tasks/task-7 - Lane work.md:3 "the quote taken from the card text"\n').size).toBe(0);
++  });
++});
++
++// task-493 D9 (F9, task-481): the grounder's Validation section is required of a build or fix close whose launch commit holds the VALIDATION_LABELS export of the close check.
++describe('task-493 D9: the Validation section of GROUNDER.md', () => {
++  const SIX = ['plan', 'findings', 'descriptors', 'milestone', 'exploit', 'red-green'];
++  const section = (labels: string[]) => `\n## Validation\n${labels.map((x) => `- ${x}: read src/a.ts:1 for this duty`).join('\n')}\n`;
++  const withSec = (labels: string[]) => (l: Lane): Lane => ({ ...l, 'GROUNDER.md': `${l['GROUNDER.md']}${section(labels)}` });
++  it('V1: with the export at the launch commit, no Validation section is refused naming the six labels; all six close; one label missing is refused naming it', () => {
++    refused(scenario({ valMarker: true }), /Validation[^\n]*plan, findings, descriptors, milestone, exploit, red-green/);
++    const ok = scenario({ valMarker: true, after: withSec(SIX) });
++    expect(ok.status, ok.stderr).toBe(0);
++    refused(scenario({ valMarker: true, after: withSec(SIX.filter((x) => x !== 'exploit')) }), /Validation[^\n]*lacks[^\n]*exploit/);
++  });
++  it('V1 control: without the export at the launch commit the section is not required (a lane launched before the fold)', () => {
++    const r = scenario({});
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('V2: validationRequiredFor fails closed: a failed ls-tree or a failed show is required; an empty listing or a copy without the export is not', async () => {
++    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { validationRequiredFor: (ls: { status: number; stdout: string }, show: { status: number; stdout: string }) => boolean; VALIDATION_LABELS: string[] };
++    expect(m.VALIDATION_LABELS).toEqual(SIX);
++    expect(m.validationRequiredFor({ status: 128, stdout: '' }, { status: 0, stdout: '' })).toBe(true);
++    expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 128, stdout: '' })).toBe(true);
++    expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: 'export const VALIDATION_LABELS = [];' })).toBe(true);
++    expect(m.validationRequiredFor({ status: 0, stdout: '' }, { status: 0, stdout: '' })).toBe(false);
++    expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: '// no export here' })).toBe(false);
++  });
++});
+diff --git a/src/tests/backlog/deepseek-review-bound.logic.test.ts b/src/tests/backlog/deepseek-review-bound.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..13819daa2ed0f831161d2d1ffbc0d1446d1e60bc
+--- /dev/null
++++ b/src/tests/backlog/deepseek-review-bound.logic.test.ts
+@@ -0,0 +1,47 @@
++// SPEC LINK: task-493 D5 (F6; RR-0710, RR-0712 item 6, RR-0716 the 200,000 ceiling): scripts/deepseek-review.js refuses an unruled raise of its size bound before any network call.
++// Spawns the tool with a dummy key and a review file that does not exist, so no call is made: a refused bound exits 2, an accepted one reaches the file error (exit 1).
++import { describe, expect, it } from 'vitest';
++import * as fs from 'node:fs';
++import * as path from 'node:path';
++import { ROOT, run, tmp } from './helpers';
++
++const TOOL = path.join(ROOT, 'scripts/deepseek-review.js');
++const go = (extra: string[], env: Record<string, string> = {}) => run('node', [TOOL, 'review', path.join(tmp('dsb'), 'missing.md'), ...extra], { cwd: tmp('dsbcwd'), env: { DEEPSEEK_API_KEY: 'dummy', DEEPSEEK_REVIEW_MAX_CHARS: '', DEEPSEEK_REVIEW_RULING: '', ...env } });
++
++describe('task-493 DR: the size bound of the review tool', () => {
++  it('DR1: an ambient 130000 with no ruling id exits 2 naming the flag', () => {
++    const r = go([], { DEEPSEEK_REVIEW_MAX_CHARS: '130000' });
++    expect(r.status, r.stderr).toBe(2);
++    expect(r.stderr).toMatch(/--max-chars N --ruling RR-NNNN/);
++  });
++  it('DR2: --max-chars 130000 --ruling RR-0712 prints the Size bound line and reaches the file error', () => {
++    const r = go(['--max-chars', '130000', '--ruling', 'RR-0712']);
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/^Size bound: 130000 \(RR-0712\)$/m);
++  });
++  it('DR3: 250000 exits 2 (above the 200000 ceiling); 200000 with a ruling id is accepted', () => {
++    const r = go(['--max-chars', '250000', '--ruling', 'RR-0712']);
++    expect(r.status, r.stderr).toBe(2);
++    expect(r.stderr).toMatch(/200000/);
++    const ok = go(['--max-chars', '200000', '--ruling', 'RR-0716']);
++    expect(ok.status, ok.stderr).toBe(1);
++    expect(ok.stderr).toMatch(/^Size bound: 200000 \(RR-0716\)$/m);
++  });
++  it('DR4: a malformed ruling id exits 2; a non-integer bound exits 2', () => {
++    expect(go(['--max-chars', '130000', '--ruling', 'RR-12']).status).toBe(2);
++    expect(go(['--max-chars', '13e4', '--ruling', 'RR-0712']).status).toBe(2);
++  });
++  it('DR5 (round 1 fix, out-code-review-p1#1): an ambient 50000 with no ruling prints the lowered bound and refuses a larger prompt before any call', () => {
++    const big = path.join(tmp('dsbig'), 'big.md');
++    fs.writeFileSync(big, 'x'.repeat(60000));
++    const r = run('node', [TOOL, 'review', big], { cwd: tmp('dsbcwd'), env: { DEEPSEEK_API_KEY: 'dummy', DEEPSEEK_REVIEW_MAX_CHARS: '50000', DEEPSEEK_REVIEW_RULING: '' } });
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/^Size bound: 50000 \(lowered\)$/m);
++    expect(r.stderr).toMatch(/over the 50000 bound/);
++  });
++  it('control: no flag and no ambient value keep the default 120000 silently and reach the file error', () => {
++    const r = go([]);
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).not.toMatch(/Size bound/);
++  });
++});
+diff --git a/src/tests/backlog/rule-lists-table.logic.test.ts b/src/tests/backlog/rule-lists-table.logic.test.ts
+index 8d3a1ba5bda741900faf274c676e181b90e45922..914146f64bad820d9b31b98a8f4c764eba3ca87a 100644
+--- a/src/tests/backlog/rule-lists-table.logic.test.ts
++++ b/src/tests/backlog/rule-lists-table.logic.test.ts
+@@ -493,3 +493,41 @@ describe('task-453: the lane-tools row and the review tools', () => {
+     expect(l).toEqual(expect.arrayContaining(['agents-s5-1to3', 'agents-s7-s11', 'eng-all']));
+   });
+ });
++
++// task-493 F4: a non-code card naming code files is refused at launch, so the list cases of a check card on code paths are read in process (moved from backlog-lane.logic.test.ts).
++describe('task-493 RT1, RT2: the lists a code path resolves to for a check card, in process', () => {
++  type RL = { readTable: (f?: string) => { rows: { id: string; not?: string[] }[] }; resolveTask: (a: Record<string, unknown>) => { lists: { id: string }[]; error?: string }; lensSet: (a: { type: string; files: string }) => { out: string[] }; seatOf: (l: { id: string }) => string };
++  const FILES = 'Files: mobile/src/app/x.tsx, src/app/api/parcels/search/route.ts';
++  const load = () => import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as Promise<RL>;
++  it('RT2: a check card on a phone file and an API route resolves mobile-98, inc-F and the three engineering lists (engineering seat), never eng-all or storage-doc16; lensSet asks no code review', async () => {
++    const m = await load();
++    const r = m.resolveTask({ table: m.readTable(), root: ROOT, body: FILES, type: 'check', letter: 'F' });
++    expect(r.error).toBeUndefined();
++    const ids = r.lists.map((l) => l.id);
++    for (const l of ['mobile-98', 'inc-F', 'eng-front', 'eng-back', 'eng-shared']) expect(ids, l).toContain(l);
++    for (const l of ['eng-front', 'eng-back', 'eng-shared']) expect(m.seatOf(r.lists.find((x) => x.id === l)!), l).toBe('engineering');
++    expect(ids).not.toContain('eng-all');
++    expect(ids).not.toContain('storage-doc16');
++    expect(m.lensSet({ type: 'check', files: FILES }).out).not.toContain('code-review');
++  });
++  it('RT1: the table with ui-app matching src/app/api again (its not entry removed) brings eng-all back (a check card asks every list at either stage, so the brief would name out-engineering-eng-all); the real table does not (RT2)', async () => {
++    const m = await load();
++    const t = m.readTable();
++    for (const row of t.rows) if (row.id === 'ui-app') delete row.not;
++    const lists = m.resolveTask({ table: t, root: ROOT, body: FILES, type: 'check', letter: 'F' }).lists;
++    expect(lists.map((l) => l.id)).toContain('eng-all');
++  });
++});
++
++// task-493 D10 (F10; task-490 grounder notes): the loop-records comment cites the lines where the comparison is not run (loop-gate-eval.mjs :287, :369; :39 returns early in staleLiveInputs) and says a CLEAN merge commit skips pre-commit
++describe('task-493 W1: the loop-records comment of the table', () => {
++  const loopLine = (j: { $comment: string[] }) => j.$comment.find((x) => x.startsWith('exempt docs/reports/loop-records/**')) ?? '';
++  const ok = (s: string) => !/\(:39, /.test(s) && s.includes('by a clean merge commit skips pre-commit');
++  it('the real comment cites (:287, :369), not :39, and says a clean merge commit; a planted :39 fails', () => {
++    const s = loopLine(JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')));
++    expect(s).not.toBe('');
++    expect(ok(s), s.slice(0, 120)).toBe(true);
++    expect(ok(s.replace('(:287, :369)', '(:39, :287, :369)'))).toBe(false);
++    for (const n of [287, 369]) expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs'), 'utf8').split('\n')[n - 1], String(n)).toMatch(/CI_NO_RUN/);
++  });
++});
+

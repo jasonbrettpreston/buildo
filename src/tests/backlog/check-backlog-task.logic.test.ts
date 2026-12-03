@@ -85,7 +85,37 @@ describe('G3 check-backlog-task (test 6)', () => {
     expect(hook).toMatch(/scripts\/hooks\/check-backlog-task\.mjs "\$1"/);
     const f = path.join(tmp('chain'), 'MSG');
     fs.writeFileSync(f, 'docs(137_mcqueue): add the Backlog home note\n\nTask: task-1\n');
-    const r = run('sh', [path.join(ROOT, '.husky/commit-msg'), f], { cwd: ROOT });
+    // task-493: the chain runs on an index equal to HEAD (a copy), not the live index of the repo, which holds the staged files of the commit running this test (they made it fail in any commit staging code)
+    const idx = path.join(tmp('chainidx'), 'index');
+    expect(run('git', ['read-tree', `--index-output=${idx}`, 'HEAD'], { cwd: ROOT }).status).toBe(0);
+    const r = run('sh', [path.join(ROOT, '.husky/commit-msg'), f], { cwd: ROOT, env: { GIT_INDEX_FILE: idx } });
     expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+});
+
+// task-493 D14 (F8, RR-0712 item 4): a commit with a Task: trailer stages no card it does not name
+describe('task-493 TC: a staged card is named by a Task trailer', () => {
+  const cards = (d: string, g: (...a: string[]) => unknown) => stage(d, g, { 'backlog/tasks/task-491 - A.md': '---\nid: TASK-491\n---\nx\n', 'backlog/tasks/task-486 - B.md': '---\nid: TASK-486\n---\ny\n', 'docs/n.md': 'note\n' });
+  it('TC1: a docs-only commit staging the task-491 and task-486 cards with Task: task-491 is refused naming task-486', () => {
+    const { d, g } = repo(); cards(d, g);
+    const r = check(d, 'docs(137_mcqueue): notes\n\nTask: task-491\n');
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/task-486 card is staged under Task: task-491/);
+  });
+  it('TC2: two trailers naming both cards pass', () => {
+    const { d, g } = repo(); cards(d, g);
+    const r = check(d, 'docs(137_mcqueue): notes\n\nTask: task-491\nTask: task-486\n');
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('TC3: no trailer passes (the board auto-commit carries none)', () => {
+    const { d, g } = repo(); cards(d, g);
+    const r = check(d, 'docs(137_mcqueue): board edits\n');
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('TC4: a merge passes', () => {
+    const { d, g } = repo(); cards(d, g);
+    fs.writeFileSync(path.join(d, '.git/MERGE_HEAD'), `${String((g('rev-parse', 'HEAD') as { stdout: string }).stdout).trim()}\n`);
+    const r = check(d, 'Merge branch x\n\nTask: task-491\n');
+    expect(r.status, r.stderr).toBe(0);
   });
 });

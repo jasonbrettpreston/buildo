@@ -3,11 +3,11 @@ id: TASK-493
 title: >-
   TOOLS.LANE-LIFE Spec 137 A lane's life section, phone tests at commit, the
   Spec 135 short-notes form, and five lane-tool defects
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T16:22:00Z'
+updated_date: '2026-12-03T20:02:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -27,6 +27,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-03/mctool493/REPORT.md
+  - docs/reports/lanes/2026-12-03/mctool493/GROUNDER.md
+  - docs/reports/lanes/2026-12-03/mctool493/TRIAGE.md
 priority: high
 type: fix
 ordinal: 186210
@@ -73,16 +76,16 @@ Size: the plan must measure it. If it is over two review parts (about 160,000 ch
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -706,4 +709,44 @@ regression#10 MED folded the code hook G1 ref
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 taken on the board at lane launch (lane mctool493, worktree /Users/brettpreston_macmini/Buildo-wt-mctool493, branch wf2/mctool493), RR-0240
+
+2026-12-03 lane mctool493 session 1: building A0 to A6 as section 6 and fold F18 order them; D11, D12 and folds F11 to F16 are not built here (RR-0716, task-498). A6 and the D4 part of F5 are built on the recommended default of open item 6 (Q5 yes), pending that item; on a no, A6 and the Superseded lines are reverted and post keeps its remove-it-by-hand refusal. The fixture default of F4 is built as type build, pending open item 9 (PILE 9); on a no it becomes type record with the docs-only Files line. Open items 6 to 11 of section 16 stay the operator's.
+
+A1 red attempt: tests R1, R2, R3, G1-G4 (check-lane-close.logic.test.ts) and BR1 (backlog-lane.logic.test.ts) staged alone with this task file; the pre-commit related run is expected to refuse.
+
+A1 (D1 with F1, D2 with F2): red on the parent: R1, G1, G2/G4, BR1 (red-A1.out); R3 and the R2 plan-mode case red against a draft D1 testing line equality alone (red-A1-R3-draft.out); green in this commit's related run.
+
+A2 red attempt: TY1, TY1d, FX1, TY2, DB1-DB3, NR4b-NR4h, MC1-MC4 (backlog-lane.logic.test.ts), RT1 and RT2 (rule-lists-table.logic.test.ts, moved from the launch per F4), DR1-DR4 (new deepseek-review-bound.logic.test.ts), staged alone with this task file.
+
+A2 (D3 with F5 parts (v) and the -r<N> copies, D5 with F6, D6 with F4, F3): red on the parent in red-A2.out (22 cases; RT1 was red there for a wrong outputLists assertion, removed: a check card asks every list, so the moved case pins resolveTask only); the fixture() default is type build, pending open item 9 (PILE 9). The size rule has one copy, sizeBound in rule-lists.mjs, which deepseek-review.js imports and enforces before any call; buildLensInputs keeps reading DEEPSEEK_REVIEW_MAX_CHARS unchanged.
+
+A3 red attempt: KT1, SP1, SP2, KT2, TY3 (backlog-brief.logic.test.ts), KT3, KT3b-d and the known-traps line and block in every prepFixture plan (backlog-lane.logic.test.ts), staged alone with this task file.
+
+A3 (D7, D8, D13 with F7, F15, F17): red on the parent in red-A3.out (KT1, SP1, SP2, KT2, TY3, KT3, KT3b-d). Spec 137 section 7 appended after section 6 (no line above moves); 7.6 holds the 14 traps of F7; the known-traps line at this head is printed by backlog-brief.mjs --planner. The rule-lists page stays current (page --check).
+
+A4 red attempt: V1, V1 control, V2 (check-lane-close.logic.test.ts), M1, E1, V-brief (backlog-lane.logic.test.ts), staged alone with this task file.
+
+A4 (D9 with F9, the :209 part of D10 with F10): red on the parent in red-A4.out (M1, E1, V-brief, V1, V2). The G1 lines of ~/.claude/hooks/lane-guard.mjs:37-44 were read in place before the sentence landed.
+
+A4 note: E1 first ran on a Files line whose rule-lists page entry matches a row (not exempt), so its red on the parent was the missing line itself; the case was moved to the exempt path docs/reports/lanes/x/, where the parent prints the old sentence. A5 red attempt: W1 (rule-lists-table.logic.test.ts) and TC1-TC4 (check-backlog-task.logic.test.ts), staged alone with this task file.
+
+A5 (D10 rule-lists.json line 23 with F10; D14 with F8): red on the parent in red-A5.out (W1, TC1). The lines were re-read at this head: loop-gate-eval.mjs:287 and :369 set CI_NO_RUN; :39 returns early in staleLiveInputs. Deviation: the existing chain test of check-backlog-task.logic.test.ts ran .husky/commit-msg on the live index of the repo, so it failed in any commit that stages code (seen on the parent in red-A5.out); it now runs on an index copy equal to HEAD. D14 look-back: of the last 200 commits with a Task: trailer, 6 stage another card (510e2427a, b383cf1ce, 948728f02, 65fbdc49f, 05a8f9172, 550358a3a); the check would have refused those, none of them a lane code commit of this card.
+
+Size (check-lane-close.mjs --review-diff task-493 | wc -c): after A2 95,373; after A4 139,354; after A5 152,294. Over the orchestrator's 140,000 line at A5, so the lane stopped before A6 and reported (open item 8 stays the operator's). Largest parts: backlog-lane.logic.test.ts 32,569; rule-lists.mjs 26,555; backlog-lane.mjs 23,643 (each edit of a long brief line shows the whole line twice); check-lane-close.mjs 17,263.
+
+2026-12-03 RR-0727 (operator, verbatim: "2. yes", to the line "Task-493: close what is built and move the sixth commit to task-498"): this card is reviewed and closed on A1 to A5 at 152,294 characters, two review parts; A6 (D4, the Superseded lines of F5, open item 6) is not built here and moves to task-498 (RR-0725); open items 6 to 8 are settled by that for this card. The lane merged the origin tip 7be7f8e39 at a0ed61de6 (review size unchanged, 152,294); station PASS on a0ed61de6 (~/Buildo-scratch/push-station/pass/a0ed61de624cfebe0611ddfac424b14784e18c4c.pass).
+
+Round 1 fix (out-code-review-p1#1 MED, grounder Alder-Rule-T4): red attempt with MC5 (backlog-lane.logic.test.ts) and DR5 (deepseek-review-bound.logic.test.ts) staged alone with this task file.
+
+Round 1 fix of out-code-review-p1#1 (MED): red in docs/reports/lanes/2026-12-03/mctool493/red-fix-r1.out (MC5, DR5); a bound other than 120000 now reaches the plan-prep spawns, a lowered one is labelled (lowered) in sizeBound, FINDINGS-PLAN.md line 1 and the review tool's stderr. The six LOW and NIT findings are recorded in TRIAGE.md as pile, carried to task-498.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/GROUNDER.md (round 1 as ruled, committed in the lane folder at 823ae1d8f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/TRIAGE.md
+
+Landed: A1 to A5 of the plan (ffe2b88fb, 081488e35, bf8e1ed91, 83c9ef35e, 9f87ea13e), the origin-tip merge a0ed61de6 and the round 1 fix c884c5026 (out-code-review-p1#1, MED), each through the real hooks with red then green evidence in docs/reports/lanes/2026-12-03/mctool493; station PASS on 31e81dbe1 (~/Buildo-scratch/push-station/pass/31e81dbe1348cebd601d62b12b0b2f61838d494b.pass), only records and this task file after it. A6 (D4, the Superseded lines) is not built here and moves to task-498 (RR-0727, RR-0725); D11 and D12 are task-498's (RR-0716). Review range 153,851 characters, two parts; round 2 grounder Elm-Rule-V9: no CRITICAL or HIGH; nine LOW and NIT findings recorded (pile) and carried to task-498.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-12-03/mctool493/GROUNDER.md; triage docs/reports/lanes/2026-12-03/mctool493/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
