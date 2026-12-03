@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport491'
 created_date: '2026-12-02T19:04:00Z'
-updated_date: '2026-12-03T15:20:00Z'
+updated_date: '2026-12-03T15:22:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -549,4 +549,6 @@ regression#5 MED folded every pending part i
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 taken on the board at lane launch (lane mcreport491, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport491, branch wf2/mcreport491), RR-0240
+
+2026-12-03 session 1 commit 0: prereg-MF-108-2.json (round 231, claimed in ~/Buildo-scratch/ids/round-231) lands alone with this file before any surface path moves (MCBYLAWS-QUEUE.md:109); rules are the eight RULED Spec 135 rows of plan section 3; totals copied from prereg-MF-108-1.json.
 <!-- SECTION:NOTES:END -->
