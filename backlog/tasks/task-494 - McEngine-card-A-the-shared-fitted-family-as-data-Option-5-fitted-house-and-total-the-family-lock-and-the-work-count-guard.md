@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T16:51:00Z'
+updated_date: '2026-12-03T16:52:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -773,4 +773,6 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 prereg 2 (round 235, claimed in ~/Buildo-scratch/ids/round-235): my error in prereg 1 was the increment, "5" where the plan asked for the prereg-MB-113-4 / prereg-MB-114-1 shape, increment "1" (R-LZ revert round). The loop gate refused commit D with these five lines: "loop: FAIL oracle_moved_with_code:1 oracle beside 4 code in range", "loop: FAIL oracle_door_prereg_missing", "loop: FAIL increment_not_one_id:prereg", "loop: FAIL increment_differs_prereg_vs_record", "loop: FAIL prereg_missing". prereg-MB-115-2.json is the remedy the gate names: increment "1", and the oracle-door entries (prereg-MB-27-62 form, ruling M-481, ref CHAT-225.Q-CONF) for the one changed line of src/tests/bylaw-switchboard-confidence.logic.test.ts, old READINGS.length + 19 and new READINGS.length + 20, the fold F3 re-pin; prereg 1 is not edited (M-321). It lands alone with this file directly below commit D.
 
 2026-12-03 Files line: prereg-MB-115-2.json added on the orchestrator's instruction 2026-12-03, the remedy check-task-files names, after the loop gate refused commit D for the prereg 1 increment error.
+
+2026-12-03 size ruling for this card (once per card, RR-0688 item 1): RR-0722, operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3720-3721). The card size limit is raised to fit its build: one build commit, no cut; the output review takes as many parts of the default per-part size as the tool makes. Before the ruling the lane began a cut analysis (committed range after commit B prime, review-diff 26,531 characters; the staged build not yet measured); it is dropped. Commit B prime 9d2f029f5: prereg-MB-115-2.json (round 235) landed alone with this file (GATE OK).
 <!-- SECTION:NOTES:END -->

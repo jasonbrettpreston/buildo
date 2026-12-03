@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "c82a9823b60beb74"
+    "inputs_sha256_16": "1e52fd97c958a160"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1508,6 +1508,94 @@
           "unit": "m",
           "status": "planned",
           "source": "catalogue:main_wall_height_fit_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_storeys_fit",
+          "name": "addon_storeys_fit",
+          "label": "addon storeys fit (full-depth copy, not shown)",
+          "type": "number",
+          "status": "planned",
+          "source": "catalogue:addon_storeys_fit",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_footprint_fit_m2",
+          "name": "addon_footprint_fit_m2",
+          "label": "addon footprint fit m2 (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:addon_footprint_fit_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_depth_fit_m",
+          "name": "addon_depth_fit_m",
+          "label": "addon depth fit m (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:addon_depth_fit_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_height_fit_m",
+          "name": "addon_height_fit_m",
+          "label": "addon height fit m (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:addon_height_fit_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_rear_yard_fit_m",
+          "name": "addon_rear_yard_fit_m",
+          "label": "addon rear yard fit m (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:addon_rear_yard_fit_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_wall_storeys_fit",
+          "name": "addon_wall_storeys_fit",
+          "label": "addon wall storeys fit (full-depth copy, not shown)",
+          "type": "number",
+          "status": "planned",
+          "source": "catalogue:addon_wall_storeys_fit",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_main_wall_height_fit_m",
+          "name": "addon_main_wall_height_fit_m",
+          "label": "addon main wall height fit m (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:addon_main_wall_height_fit_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_total_gfa_a_m2",
+          "name": "addon_total_gfa_a_m2",
+          "label": "addon total gfa a m2 (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:addon_total_gfa_a_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].addon_total_gfa_b_m2",
+          "name": "addon_total_gfa_b_m2",
+          "label": "addon total gfa b m2 (full-depth copy, not shown)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:addon_total_gfa_b_m2",
           "render": "rendered"
         },
         {
