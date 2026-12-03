@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T19:27:00Z'
+updated_date: '2026-12-03T19:51:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -737,3 +737,9 @@ Round 1 fix (out-code-review-p1#1 MED, grounder Alder-Rule-T4): red attempt with
 
 Round 1 fix of out-code-review-p1#1 (MED): red in docs/reports/lanes/2026-12-03/mctool493/red-fix-r1.out (MC5, DR5); a bound other than 120000 now reaches the plan-prep spawns, a lowered one is labelled (lowered) in sizeBound, FINDINGS-PLAN.md line 1 and the review tool's stderr. The six LOW and NIT findings are recorded in TRIAGE.md as pile, carried to task-498.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/GROUNDER.md (round 1 as ruled, committed in the lane folder at 823ae1d8f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
