@@ -27,5 +27,7 @@
     "a pitched fitted form: its own card after a Spec 78 ruling (FD-2, C7)"
   ],
   "evidence": "docs/reports/lanes/2026-12-01/mcreport486/",
-  "notes": []
+  "notes": [
+    "2026-12-03 (task-491, lane mcreport491, the report half of task-486 split off by RR-0691): prereg-MF-108-2.json (round 231) landed alone in commit 0; commit 1 lands the length rule len_ft_m_paren (RR-0703, RR-0705, RR-0706; len2 retired), the Option 2 size sheet on the stored fitted rows (RR-0663), the Option 1 fitted rows Not yet available (RR-0703 item 2) and the three row labels; commit 2 the From above and From the side value blocks. Plan PLAN-491-v2 with the round 1 folds (task-491 Implementation Plan); output review owed at the lane output stage in docs/reports/lanes/2026-12-03/mcreport491/."
+  ]
 }

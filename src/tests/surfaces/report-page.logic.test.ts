@@ -14,6 +14,9 @@ import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from 
 import { reportCtx } from '../../lib/surfaces/report/data';
 import { capturePages, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
 import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
+import { projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
+import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
+import { makeLotStamp, makeStoredScenarioRow } from '../factories';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
 const ROOT = process.cwd();
@@ -486,5 +489,116 @@ describe('P5 MF-19 plan v3: the sheet takes width and depth and the closed role 
       const sec = ((golden(t).tree ?? golden(t)) as Json).sections?.find?.((s: Json) => s.kind === 'sheet');
       if (sec) expect((sec.parts as Json[]).some((p) => p.role === 'link')).toBe(true);
     }
+  });
+});
+
+// task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 items 1 to 3; RR-0706; RR-0646 "the report should be a schema
+// and match to the existing database fields"): the Options 1 and 2 size sheet. Option 2 (flat) reads the stored fitted house rows; Option 1 (pitched) has no
+// pitched fitted row (task-495 builds it) so its fitted rows read Not yet available, except the front setback actually used (no roof form). Lengths use the one
+// length rule len_ft_m_paren (feet first, metres in brackets). B9.16 (side setbacks) and the version line have no source kind (RR-0661 A2).
+type SizeRow = [brief: string, field: string | null, rule: string | null, key: string | null];
+const O2_SIZE: SizeRow[] = [
+  ['B9.1', 'gfa_flat_m2', 'area_sqft_m2_paren', 'o2.row.max'],
+  ['B9.2', 'storeys_fit', 'int', 'o2.row.storeys'],
+  ['B9.2', 'wall_storeys_fit', 'int', 'o2.row.wall_storeys'],
+  ['B9.3', 'height_fit_m', 'len_ft_m_paren', 'o2.row.height'],
+  ['B9.11', 'footprint_fit_m2', 'area_sqft_m2_paren', 'o2.row.footprint'],
+  ['B9.12', null, null, null], ['B9.13', null, null, null],
+  ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o2.row.front'],
+  ['B9.15', 'rear_yard_fit_m', 'len_ft_m_paren', 'o2.row.rear'],
+  ['B9.16', null, null, null],
+  ['B9.17', 'depth_fit_m', 'len_ft_m_paren', 'o2.row.depth'],
+  ['B9.18', 'main_wall_height_fit_m', 'len_ft_m_paren', 'o2.row.main_wall'],
+  ['B9.19', 'units_max', 'int', 'o2.row.homes'],
+];
+const O1_SIZE: SizeRow[] = [
+  ['B9.1', 'gfa_pitched_m2', 'area_sqft_m2_paren', 'o1.row.max'],
+  ['B9.2', null, null, null], ['B9.2', null, null, null], ['B9.3', null, null, null], ['B9.11', null, null, null],
+  ['B9.12', null, null, null], ['B9.13', null, null, null],
+  ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o1.row.front'],
+  ['B9.15', null, null, null], ['B9.16', null, null, null], ['B9.17', null, null, null], ['B9.18', null, null, null],
+  ['B9.19', 'units_max', 'int', 'o1.row.homes'],
+];
+const sizeRowsOf = (t: Json, id: string): SizeRow[] => (((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[])
+  .filter((p) => p.role === 'size.row.value').map((p) => [String(p.brief), p.field ?? null, p.rule ?? null, p.key ?? null]);
+/** Every way the size rows of Options 1 and 2 differ from the field table (empty = the table holds). */
+const sizeSheetProblems = (t: Json): string[] => {
+  const out: string[] = [];
+  for (const [id, want] of [['o1', O1_SIZE], ['o2', O2_SIZE]] as Array<[string, SizeRow[]]>) {
+    const got = sizeRowsOf(t, id);
+    if (got.length !== want.length) out.push(`${id}: ${got.length} size rows, want ${want.length}`);
+    want.forEach((w, i) => { if (JSON.stringify(got[i]) !== JSON.stringify(w)) out.push(`${id} row ${i}: ${JSON.stringify(got[i])} want ${JSON.stringify(w)}`); });
+  }
+  return out;
+};
+describe('task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1)', () => {
+  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+  it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 fitted rows are pending, Front bound', () => {
+    expect(sizeSheetProblems(table())).toEqual([]);
+    const labels = sec(table(), 'o2').filter((p) => p.role === 'size.row.label').map((p) => p.content);
+    expect(labels.slice(1, 4)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
+  });
+  it('(b) every Option 1 fitted row waits with the pending text available, naming MF-108 and the missing pitched fitted row', () => {
+    const pend = sec(table(), 'o1').filter((p) => p.role === 'size.row.value' && ['B9.2', 'B9.3', 'B9.11', 'B9.15', 'B9.17', 'B9.18'].includes(p.brief));
+    expect(pend).toHaveLength(7);
+    for (const p of pend) {
+      expect(p.pending, JSON.stringify(p)).toBe('available');
+      for (const w of ['MF-108', 'RR-0703', 'task-495']) expect(String(p.why), JSON.stringify(p)).toContain(w);
+    }
+  });
+  it('(c) B9.16 and the version line read Not yet available on both options (no source kind; RR-0661 A2)', () => {
+    for (const id of ['o1', 'o2']) {
+      const ps = sec(table(), id).filter((p) => (p.role === 'size.row.value' && p.brief === 'B9.16') || p.role === 'size.panel.ver');
+      expect(ps.map((p) => p.pending), id).toEqual(['available', 'available']);
+    }
+    expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet available');
+  });
+  it('(d) RED (planted): a copy binding Option 1 Storeys to storeys_fit, or Option 2 Storeys to storeys_max, is refused', () => {
+    const a = clone(table());
+    Object.assign(sec(a, 'o1').filter((p) => p.role === 'size.row.value' && p.brief === 'B9.2')[0] as Json, { field: 'storeys_fit', rule: 'int', key: 'o1.row.storeys', pending: undefined });
+    expect(sizeSheetProblems(a).some((x) => x.startsWith('o1 row 1:'))).toBe(true);
+    const b = clone(table());
+    (sec(b, 'o2').find((p) => p.key === 'o2.row.storeys') as Json).field = 'storeys_max';
+    expect(sizeSheetProblems(b)).toEqual([expect.stringMatching(/^o2 row 1:/)]);
+  });
+  it('the About this lot frontage and depth take the same length rule (RR-0706); no page part binds len2', () => {
+    expect(sec(table(), 'lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
+    expect(parts(table()).some((p) => p.rule === 'len2')).toBe(false);
+  });
+});
+
+describe('task-491 the producer sends the stored fitted values in the ruled forms (AC #1, AC #2)', () => {
+  const fitted = (o: Record<string, number | null>): StoredRow[] => [
+    makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }),
+    ...Object.entries(o).map(([field_id, v]) => makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, field_id, status: v === null ? 'not_evaluated' : 'computed', value: v === null ? null : String(v), reason: v === null ? 'planted' : null })),
+  ];
+  // golden-25 case A0175_26NY (parcel 173273) as the engine stores it (expected.jsonl and the fitted oracle test increment5-fitted-walls.logic.test.ts)
+  const A0175 = { storeys_fit: 2, wall_storeys_fit: 2, wall_storeys: 3, height_fit_m: 5.536, footprint_fit_m2: 76.626, front_setback_used_m: 4.37, rear_yard_fit_m: 16.01136, depth_fit_m: 13.18864, main_wall_height_fit_m: 5.236, front_rear_wall_width_m: 5.81 };
+  const run = (rows: StoredRow[]) => projectStoredPage({
+    lot: { id: 173273, parcel_id: 'P-173273', address: null, zoning: null, columns: { lot_size_sqm: 255.4, frontage_m: 7.61, depth_m: 33.57 } },
+    stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS,
+  }).response.values;
+  it('Option 2 reads every fitted row; the lengths are feet first with metres in brackets', () => {
+    const v = run(fitted(A0175));
+    expect([v['o2.row.storeys'], v['o2.row.wall_storeys'], v['o2.row.rear'], v['o2.row.main_wall'], v['o2.row.height'], v['o2.row.depth'], v['o2.row.front'], v['o2.row.footprint']])
+      .toEqual(['2', '2', '52.5 ft (16.01 m)', '17.2 ft (5.24 m)', '18.2 ft (5.54 m)', '43.3 ft (13.19 m)', '14.3 ft (4.37 m)', '825 sq ft (77 m²)']);
+    expect([v['lot.frontage'], v['lot.depth']]).toEqual(['25.0 ft (7.61 m)', '110.1 ft (33.57 m)']);
+  });
+  it('Option 1 reads only the front setback actually used; no other Option 1 fitted key is sent', () => {
+    const v = run(fitted(A0175));
+    expect(v['o1.row.front']).toBe('14.3 ft (4.37 m)');
+    for (const k of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(v[`o1.row.${k}`], k).toBeUndefined();
+  });
+  it('a fitted row that is not computed (before the dev re-run, or not_evaluated) sends no key: the page draws the ruled null dash', () => {
+    const v = run(fitted({ ...A0175, rear_yard_fit_m: null }));
+    expect(v['o2.row.rear']).toBeUndefined();
+    const w = run(fitted({ storeys_fit: 2, height_fit_m: 5.536 }));
+    for (const k of ['rear', 'wall_storeys', 'main_wall']) expect(w[`o2.row.${k}`], k).toBeUndefined();
+    const page = parts(buildPage({ page: 'v21', values: w, hidden: [], not_evaluated: [], flags: {} }, reportCtx));
+    expect((page.find((p) => p.key === 'o2.row.rear') as Json).text).toBe(reportCtx.content.states.null_value);
+  });
+  it('a lot that can tell a wrong binding apart (golden-25 A0561: storeys_fit 4, wall_storeys_fit 3)', () => {
+    const v = run(fitted({ ...A0175, storeys_fit: 4, wall_storeys_fit: 3, main_wall_height_fit_m: 7.748 }));
+    expect([v['o2.row.storeys'], v['o2.row.wall_storeys'], v['o2.row.main_wall']]).toEqual(['4', '3', '25.4 ft (7.75 m)']);
   });
 });

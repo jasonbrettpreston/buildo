@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport491'
 created_date: '2026-12-02T19:04:00Z'
-updated_date: '2026-12-03T15:22:00Z'
+updated_date: '2026-12-03T15:31:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -551,4 +551,8 @@ regression#5 MED folded every pending part i
 2026-12-03 taken on the board at lane launch (lane mcreport491, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport491, branch wf2/mcreport491), RR-0240
 
 2026-12-03 session 1 commit 0: prereg-MF-108-2.json (round 231, claimed in ~/Buildo-scratch/ids/round-231) lands alone with this file before any surface path moves (MCBYLAWS-QUEUE.md:109); rules are the eight RULED Spec 135 rows of plan section 3; totals copied from prereg-MF-108-1.json.
+
+2026-12-03 commit 1 red attempt: tests T0 (report-length.property), T1/T2 (report-page.logic task-491 describes), T3 (report-record 11 to 18), T4 (admin preview c, G25 + G25f, ST, live read), T5 (customer-report-read), T10 (report-shell-fields len_ft_m_paren) staged alone with this file; the refused attempt is lane red.out.
+
+2026-12-03 commit 1 (the length rule and the size sheet): len_ft_m_paren in format.ts (len2 retired, RR-0706); project.ts passes M_TO_FT from geometry.ts (F10); report-page.json o2 size rows on the fitted fields, the new Storeys below the main walls pair, o1 fitted rows pending available (RR-0703 item 2) with o1 B9.14 bound, B9.16 and size.panel.ver pending available (RR-0661 A2), lot frontage and depth on len_ft_m_paren; three row labels and page text row.wall_storeys; Spec 135 units row dated note (RR-0703, RR-0706) with Spec 136 regenerated (rule-lists page unchanged by --write, --check current); fixtures by hand (F2) and the landing length fills (F3; every illustrative length fill of the sample takes the new form, o3 to o8 included, for one form on the page); generators and captures re-run; the props member set from reportProps by a scratch tsx run under mobile/tsconfig.json, first proved to reproduce the committed props at the parent (U1 resolved). Lifecycle and checked props unchanged (F11). Red: lane red.out (typecheck: formatPageRule takes 3 arguments).
 <!-- SECTION:NOTES:END -->

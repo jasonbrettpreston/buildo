@@ -107,6 +107,10 @@ const CURRENT_STAMP = { layer2_table_version: 'T1', settings_sha: 'S-CUR', ...CU
 const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
   row('permitted', 'permitted', null, extra), row('gfa_pitched_m2', 'computed', '248.05', extra), row('gfa_flat_m2', 'computed', '120', extra),
   row('storeys_max', 'computed', '3', extra), row('footprint_max_m2', 'computed', '120', extra), row('units_max', 'computed', '1', extra),
+  // task-491 (MF-108; RR-0663, RR-0703, RR-0706), dated 2026-12-03: + the stored fitted house rows Option 2 reads (Option 1 reads only the front setback used)
+  row('storeys_fit', 'computed', '2', extra), row('wall_storeys_fit', 'computed', '2', extra), row('height_fit_m', 'computed', '7.5', extra),
+  row('footprint_fit_m2', 'computed', '100', extra), row('front_setback_used_m', 'computed', '6', extra), row('rear_yard_fit_m', 'computed', '7.5', extra),
+  row('depth_fit_m', 'computed', '17', extra), row('main_wall_height_fit_m', 'computed', '7', extra),
 ];
 const CURRENT_LOT: Lot = { parcel: PARCEL_ROW, stamp: STAMP, present: true, rows: ROWS() };
 const GATED_LOT: Lot = { ...CURRENT_LOT, stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] };
@@ -137,9 +141,13 @@ const EXPECTED_CURRENT = {
   page: 'v21',
   values: {
     'o1.size.value': '2,670', 'o1.size.unit': 'sq ft', 'o1.size.m2': '248 m²', 'o1.row.max': '2,670 sq ft (248 m²)',
-    'o1.row.storeys': '3', 'o1.row.footprint': '1,292 sq ft (120 m²)', 'o1.row.homes': '1',
+    // task-491 (MF-108; RR-0663, RR-0703 items 1 to 3), dated 2026-12-03, prior pins o1.row.storeys '3', o1.row.footprint '1,292 sq ft (120 m²)', o2.row.storeys '3',
+    // o2.row.footprint '1,292 sq ft (120 m²)' (the by-law maximums): Option 1 waits for a pitched fitted row (only its front setback is sent); Option 2 reads the
+    // fitted rows; 100 m2 = 1,076 sq ft; lengths feet first: 6 m = 19.7 ft, 7.5 m = 24.6 ft, 17 m = 55.8 ft, 7 m = 23.0 ft.
+    'o1.row.homes': '1', 'o1.row.front': '19.7 ft (6.00 m)',
     'o2.size.value': '1,292', 'o2.size.unit': 'sq ft', 'o2.size.m2': '120 m²', 'o2.row.max': '1,292 sq ft (120 m²)',
-    'o2.row.storeys': '3', 'o2.row.footprint': '1,292 sq ft (120 m²)', 'o2.row.homes': '1',
+    'o2.row.storeys': '2', 'o2.row.wall_storeys': '2', 'o2.row.height': '24.6 ft (7.50 m)', 'o2.row.footprint': '1,076 sq ft (100 m²)',
+    'o2.row.front': '19.7 ft (6.00 m)', 'o2.row.rear': '24.6 ft (7.50 m)', 'o2.row.depth': '55.8 ft (17.00 m)', 'o2.row.main_wall': '23.0 ft (7.00 m)', 'o2.row.homes': '1',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
   },
