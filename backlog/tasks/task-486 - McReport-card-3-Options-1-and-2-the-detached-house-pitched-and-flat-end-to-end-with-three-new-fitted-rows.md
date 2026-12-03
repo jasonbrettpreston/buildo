@@ -3,11 +3,11 @@ id: TASK-486
 title: >-
   McReport card 3: Options 1 and 2, the detached house (pitched and flat), end
   to end with three new fitted rows
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-03T04:08:00Z'
+updated_date: '2026-12-03T04:31:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -35,6 +35,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-01/mcreport486/REPORT.md
+  - docs/reports/lanes/2026-12-01/mcreport486/GROUNDER.md
+  - docs/reports/lanes/2026-12-01/mcreport486/TRIAGE.md
 type: build
 ordinal: 180210
 ---
@@ -51,7 +54,7 @@ Files: backlog/tasks/task-486 - McReport-card-3-Options-1-and-2-the-detached-hou
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Every value in Options 1 and 2 is read from the stored field in the field table
-- [ ] #2 The three new rows are stored, with worked examples, and validated against the by-law text
+- [x] #2 The three new rows are stored, with worked examples, and validated against the by-law text
 - [ ] #3 The storeys label, the drawing and the stored fitted storeys agree
 <!-- AC:END -->
 
@@ -762,3 +765,11 @@ Dated note 2026-12-02 (card scope; RR-0691 right-size cards, no phases; RR-0693 
 
 Session 10 (2026-12-02): round 1 ruled by grounder Linden-Rule-H8 (20 verdicts: 8 confirmed, all LOW or NIT; 12 rejected). Two LOW findings fixed test-only in src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts: out-code-review-p3#2 (a new it at the end of the parapet-lock describe pins the two copies of S in the main_wall_height_fit_m expression equal, both ways) and out-code-review-p5#1 (a new describe at the end of the file asserts upper_storey_depth_fit_m computed on every golden row whose fitted depth is computed, so the setback identity cannot pass on a null). The p5#1 check is its own it at the end of the file, not a line after line 88, so no line the grounder cites (88, 147) moves. Red first through a refused commit attempt on a throwaway copy, then green on the landed commit. No round 2 (test-only fix, RR-0511).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Engine half of McReport card 3 (MB-113) landed: the three fitted rows rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m in the catalogue and switchboard (RR-0654 items 1 and 2), prereg MB-113-4 with the seven worked examples (RR-0662), the generated declaration and reference docs, red then green through the real hooks; station PASS e80a92c76. The report half, AC 1 and AC 3 are carried by task-491 (dated note 2026-12-02; RR-0691, RR-0693); the dev re-run of the compute job is its own DB card (RR-0696 item 4).
+
+Review round 1: 2 fixed, 0 task, 0 ruling, 6 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-01/mcreport486/GROUNDER.md; triage docs/reports/lanes/2026-12-01/mcreport486/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
