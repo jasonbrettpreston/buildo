@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool493'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T16:22:00Z'
+updated_date: '2026-12-03T16:23:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -706,4 +706,6 @@ regression#10 MED folded the code hook G1 ref
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 taken on the board at lane launch (lane mctool493, worktree /Users/brettpreston_macmini/Buildo-wt-mctool493, branch wf2/mctool493), RR-0240
+
+2026-12-03 lane mctool493 session 1: building A0 to A6 as section 6 and fold F18 order them; D11, D12 and folds F11 to F16 are not built here (RR-0716, task-498). A6 and the D4 part of F5 are built on the recommended default of open item 6 (Q5 yes), pending that item; on a no, A6 and the Superseded lines are reverted and post keeps its remove-it-by-hand refusal. The fixture default of F4 is built as type build, pending open item 9 (PILE 9); on a no it becomes type record with the docs-only Files line. Open items 6 to 11 of section 16 stay the operator's.
 <!-- SECTION:NOTES:END -->
