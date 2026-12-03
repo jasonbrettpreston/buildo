@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp492'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T15:25:00Z'
+updated_date: '2026-12-03T15:28:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -731,4 +731,6 @@ regression#8 MED folded Every re-pinned line
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 taken on the board at lane launch (lane mcapp492, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp492, branch wf2/mcapp492), RR-0240
+
+2026-12-03 session 1 (lane mcapp492): commit P, the prereg prereg-MF-111-1.json (round 232, claimed in ~/Buildo-scratch/ids/round-232), committed alone with this task file.
 <!-- SECTION:NOTES:END -->
