@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T17:01:00Z'
+updated_date: '2026-12-03T17:15:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -777,4 +777,6 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 size ruling for this card (once per card, RR-0688 item 1): RR-0722, operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3720-3721). The card size limit is raised to fit its build: one build commit, no cut; the output review takes as many parts of the default per-part size as the tool makes. Before the ruling the lane began a cut analysis (committed range after commit B prime, review-diff 26,531 characters; the staged build not yet measured); it is dropped. Commit B prime 9d2f029f5: prereg-MB-115-2.json (round 235) landed alone with this file (GATE OK).
 
 2026-12-03 commit D 04fd3c6e1 landed through the real hooks on the prereg 2 commit 9d2f029f5 (GATE OK; the J2 steps suite 209 files passed, 2 skipped, 3674 tests passed; the related run 11 files, 144 tests passed): the green half of the red-then-green proof (docs/reports/lanes/2026-12-03/mcengine494/green.out; red.out landed with D). Review diff measured with node scripts/hooks/check-lane-close.mjs --review-diff task-494 | wc -c: 173,794 characters, 35 files (RR-0722: the limit is raised for this card). The first push-station run refused "worktree ... is not clean (2 entries). Commit first" on the two uncommitted evidence files (green.out, commit-D-refused.out); this records commit is the remedy it names.
+
+2026-12-03 push station PASS on 5c94a2c0a (~/Buildo-scratch/push-station/pass/5c94a2c0adfbcbf0345331552ed2859c1e352893.pass; spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0). Output review round 1 inputs: context docs/reports/reviews/task-494/context-r3.md (backlog-brief.mjs); the review diff (check-lane-close --review-diff task-494, 173,794 characters, 35 files) cut by rule-lists.mjs lens-input at the default bound into two chunks: in-out-code-review-p1.txt (92,189) and in-out-code-review-p2.txt (84,566), lens lens-code-review.md, no rule list. The lens command was not sent: the orchestrator rule is to run pwd alone first and send the command bare only if pwd prints this worktree; this agent shell resets its directory to /Users/brettpreston_macmini/Buildo-wt-board on every call, so pwd never prints the worktree.
 <!-- SECTION:NOTES:END -->
