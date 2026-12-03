@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T17:35:00Z'
+updated_date: '2026-12-03T17:59:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -791,4 +791,12 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 round 1 fix commit b69ee9bbc landed through the real hooks (GATE OK; the related run 1 file, 5 tests passed): the green half, docs/reports/lanes/2026-12-03/mcengine494/fix-green.out.
 
 2026-12-03 merge of the origin tip 7be7f8e39 into this lane (started by the orchestrator, orchestrator item 25 precedent; the push station requires the lane to contain the origin tip): conflicts in the generated report files rebuilt by their generators; row-labels.json the union of both sides. The merge commit carries Operator-Ruling RR-0666, MD:2026-11-26:2747 (task-492) and RR-0663, RR-0703, RR-0705, RR-0706, RR-0713 (task-491) only because it brings in tasks 491 and 492 (the commit-msg policy ledger asks for the ruling ids of the rows the merge brings in), not because task-494 rests on them; task-494 rests on RR-0716 and RR-0722 there.
+
+2026-12-03 round 1 closed by outcomes: out-code-review-p2#1 fixed in b69ee9bbc (test-only); out-code-review-p1#2 and p2#2 to p2#6 pile, carried to task-495 (card B), which takes or leaves them in its plan; p1#1 and p1#3 REJECTED by the grounder. The grounder validation: every CONFIRMED item but p2#1 is LOW or NIT; scope items 1 to 4, 6 and 7 met, and scope item 5 is met as the plan section 3.1 wrote it (the declared list drives the refusal fan-out and the checks; the six success emits stay fixed and are pinned by C12 and the parent hashes). The orchestrator-started merge of the origin tip (4ccee3ade) changes covered non-test paths after the round 1 inputs, so the test-only skip no longer applies and a whole-range round 2 is owed (check-lane-close fixPaths; task-484 precedent). Station PASS on 4ccee3ade (~/Buildo-scratch/push-station/pass/4ccee3adef8f913c6121ff62f1734a729f9bada4.pass; a first run on the same tip failed only on two test-runner worker RPC timeouts with every test passed and was run again once). Review diff now 200,662 characters.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mcengine494/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 4def9e6d7); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261203/mcengine494/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
