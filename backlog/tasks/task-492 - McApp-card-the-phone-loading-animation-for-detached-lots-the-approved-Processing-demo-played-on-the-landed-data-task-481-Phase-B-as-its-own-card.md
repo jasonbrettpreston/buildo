@@ -3,10 +3,11 @@ id: TASK-492
 title: >-
   McApp card: the phone loading animation for detached lots, the approved
   Processing demo played on the landed data (task-481 Phase B as its own card)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcapp492'
 created_date: '2026-12-03T14:17:00Z'
-updated_date: '2026-12-03T15:17:00Z'
+updated_date: '2026-12-03T15:25:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -19,6 +20,17 @@ references:
   - docs/reports/reviews/task-492/seat-integration-1.md
   - docs/reports/reviews/task-492/seat-reality-check-1.md
   - docs/reports/reviews/task-492/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 185210
@@ -714,3 +726,9 @@ regression#6 MED folded wraps each engine st
 regression#7 MED folded the task-481 F16 ite
 regression#8 MED folded Every re-pinned line
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 taken on the board at lane launch (lane mcapp492, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp492, branch wf2/mcapp492), RR-0240
+<!-- SECTION:NOTES:END -->
