@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T14:26:29.334Z file_sha256=fbf018c150e36dc1a979cead1a3fd65017de9f89853504067c3b2b36f5e13eb2 prompt_sha256=ea81457d161cec4a7a1d8012280a134d4f110368df6a8202f56673e57799587e
+🔍 Lens review of docs/reports/reviews/task-491/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card AC #2 "The storeys label, the drawing and the stored fitted storeys agree" — plan §9 "AC #2: T6b. The face Storeys = the size-sheet Storeys = stored storeys_fit. The side drawing is not drawn (RR-0662) and the main image is task-485." — the clause's third term (the drawing) is expressly excluded and no step or test ties any drawing to storeys_fit, so only two of the three named parties agree — fix: add a drawing assertion to T6b (From above drawing or side elevation rendered from storeys_fit) or record a written operator waiver of AC #2's drawing term on task-491.
+
+BUG severity=HIGH — card AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan §3 step 9 "B9.12, B9.13 and every cost part are unchanged." together with the commit-2 table "Sides | pending available, why "no source kind" | — | B9.16" — Option 2 still draws pending text or the dash for lot coverage, FSI, side setbacks and every cost value, so "every value" is not met — fix: bind coverage, FSI, sides and cost parts to their stored fields in this card, or have the operator narrow AC #1 in writing.
+
+BUG severity=HIGH — doc-4 Built state "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served" — plan §3 step 7 "B9.3 | height_fit_m | len_ft_m_paren | o2.row.height", "B9.14 | front_setback_used_m | len_ft_m_paren", "B9.15 | rear_yard_fit_m", "B9.18 | main_wall_height_fit_m" — the change serves height, setback, depth and wall-height fields the governing spec states are not declared or served, and doc-4 is not on the plan's Files line — fix: amend doc-4's Built state and the B9.3/B9.11/B9.14-B9.18 element rows in the same change, or hold the bindings.
+
+BUG severity=HIGH — doc-4 Built state "Not built: the gallery, the side view, summary photos, the units switch, the heart, share, the extra lot rows." and element row "VIEW-S | From the side (fixed image per scenario, labels from data) | ... | NOT BUILT" — plan commit 2 "o2 From the side: | Storeys | storeys_fit | int | B9.2 | Height ... | Walls" — the change builds a From the side surface the governing spec lists as not built, and no pasted ruling replaces that clause — fix: drop commit 2's side block, or land the doc-4 status change that moves VIEW-S out of NOT BUILT first.
+
+DEFER severity=MED — doc-4 is the whole governing spec and is absent from the plan's file list — plan Files "Files: the 136 paths of the Files line in the card Description above" with no doc-4 path — "counts: {"BUILT":29,"BUILT-NO-DATA":38,"NOT BUILT":11}" and the element statuses will be stale the moment this merges — rationale: a stale governing spec is cheap to fix now and costly to audit later.
+
+DEFER severity=MED — doc-4 F-LOTVIEW "the reader is not wired into any response and the table parcel_lot_view is the pipeline task MB-109 (absent)" with "VIEW-A ... BUILT-NO-DATA" — plan commit 2 "The new blocks carry no `needs`." and §8 "Duplicate "From above" label only on the synthetic lot_view_* goldens (no live drawings)" — the From above block will print label and number rows while the drawn element stays absent, so the shipped element no longer matches the spec's built state — rationale: needs a spec status note or a drawing gate, not a behaviour change.
+
+MET — RR-0663 "Absolutely - approved Recommendation: the fitted house" — plan §3 step 7 "B9.11 | footprint_fit_m2 | area_sqft_m2_paren, unchanged" and the fitted rows — the Option 2 size sheet reads the fitted house fields.
+MET — RR-0662 "... approved add rule list ..." — plan §3 step 4 "node scripts/analysis/rule-lists.mjs page --write" — the rule list is added and re-checked.
+MET — card Design "existing components and bindings only" — plan commit 2 "one local composition of the existing T and Rows" / "one helper of P.text plus P.rows" — no new component kind is introduced.
+MET — doc-4 "R+3 | Units switch (sq ft / m2 and ft / m), default imperial (page, every scenario) | ... | NOT BUILT" — plan §3 "A units toggle (RR-0661 Q6; FE-44's lock stays owed)" — the units switch is left unbuilt.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 4
+Rules met: none
+
+---
+⏱  37471ms (37.5s)
+📊 Tokens — total: 29690, input: 21704, output: 7986, reasoning: 6821

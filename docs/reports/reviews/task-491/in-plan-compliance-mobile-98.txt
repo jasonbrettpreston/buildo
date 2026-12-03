@@ -1,0 +1,542 @@
+LIST mobile-98 sha256:2529d40ace46539e7c1112bce84d960b139456d19c757294ea50ad9e8da22811 material sha256:e42836c1763e35b422d59c19f8d21d8d14d3ae70121ed8b5344f2a70ab4ddc05 part 1 of 1
+RULE LIST mobile-98 (docs/specs/03-mobile/98_mobile_testing_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 98 — Mobile Testing Protocol & Local Environment
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+**Status:** ACTIVE
+**Cross-references:** Spec 90 (Engineering Protocol), Spec 93 (Auth), Spec 94 (Onboarding), Spec 96 (Subscription)
+
+## 1. Goal & Scope
+**Goal:** Establish a bulletproof, reproducible testing environment for the Buildo mobile app, focusing on End-to-End (E2E) testing via Maestro, unit testing via Jest, and safe data-seeding practices.
+**Scope:** This spec defines the Windows/Android local development startup routine, the organization of Maestro E2E test flows, database cloning for realistic test data, and the unit testing boundaries for Zustand stores and routing guards.
+
+## 2. Local Environment Setup (Windows / Android)
+This is the canonical startup routine for developing and testing the Buildo native app locally on a Windows machine.
+
+### 2.1 Prerequisites
+- **Android Studio:** Installed with a configured Virtual Device (Emulator). Target: Pixel 8 (API 34+).
+- **Maestro CLI:** Installed via WSL or Windows command line.
+- **Postgres CLI Tools:** `pg_dump` and `pg_restore` installed and added to the Windows System PATH.
+- **Expo CLI:** `npm install -g eas-cli`
+
+### 2.2 Boot Sequence
+**Step 1: Boot the Physical Environment (Emulator)**
+Always start the emulator via Android Studio before running any Expo commands to ensure background ADB daemons initialize correctly.
+1. Open Android Studio.
+2. Open Device Manager.
+3. Click Play on the Pixel 8 emulator. Wait for the home screen.
+
+**Step 2: Boot the App (Metro Bundler)**
+Open a PowerShell terminal at the project root:
+```powershell
+cd mobile
+npx expo run:android
+```
+*Note: `run:android` compiles the native C++/Java shell (Firebase, Reanimated) and boots the Metro bundler. Leave this terminal open. To recover from a red-screen crash, press `r` in this terminal to reload the JS bundle.*
+
+**Step 3: Seed Local Database (Production Clone)**
+To test real-world scrolling, ranking, and UI rendering, tests must run against production-volume data. Do NOT point the local app at the live production database. Open a second PowerShell terminal:
+```powershell
+# 1. Download a snapshot of production
+pg_dump "postgresql://<PROD_USER>:<PASSWORD>@<HOST>:5432/<DB_NAME>" -F c -f buildo_prod.dump
+
+# 2. Restore to local Postgres instance
+pg_restore --clean --if-exists --no-owner --host=localhost --port=5432 --username=postgres --dbname=buildo buildo_prod.dump
+```
+
+## 3. End-to-End (E2E) Testing Strategy
+**Tool:** Maestro
+**Location:** `mobile/maestro/`
+
+Maestro is used to validate critical user journeys from the perspective of a black-box user. Tests interact with the rendered UI accessibility layer, not internal state.
+
+### 3.1 State Management in Tests
+Every Maestro YAML file must explicitly define its state expectations using `clearState`:
+- **`clearState: true` (Clean Slate):** Used for Auth and Onboarding flows. Wipes MMKV cache and Firebase Auth session before the test runs, simulating a fresh App Store install.
+- **`clearState: false` (Persistent State):** Used for Feed, Settings, and Flight Board flows. Assumes the user has already completed onboarding. Requires manual setup (or a setup script) to populate the local MMKV state before running.
+
+### 3.2 Required Test Suites (Launch Blockers)
+The following YAML flows must pass cleanly before any production release:
+- **`auth.yaml`**: `clearState: true`. Validates sign-in (email/password), sign-out reset behavior, and account linking UI.
+- **`onboarding-leads.yaml`**: `clearState: true`. Validates trade selection lock, address geocoding bounds validation, and routing to the Lead Feed.
+- **`onboarding-tracking.yaml`**: `clearState: true`. Validates bypassing address input, supplier selection, and routing to the Flight Board.
+- **`scroll-feed.yaml`**: `clearState: false`. Validates infinite scrolling, empty states (NO LEADS IN RANGE), and tap-to-save interactions.
+- **`subscription-paywall.yaml`**: Validates the 14-day expiry lock, the lead-count display on the paywall, and the "Maybe later" inline-blur feed state.
+
+### 3.3 Maestro Execution Commands
+Run from the mobile directory in PowerShell:
+```powershell
+# Run a specific flow
+maestro test maestro/auth.yaml
+
+# Open Maestro Studio to inspect UI elements and auto-generate YAML commands
+maestro studio
+```
+
+## 4. Unit & Integration Testing Strategy
+**Tool:** Jest + jest-expo
+**Location:** `mobile/__tests__/`
+
+Unit tests focus strictly on business logic, state machines, and Expo Router guards. UI component snapshot testing is deliberately excluded (Maestro handles UI validation).
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; H9, P35-D6 as recommended; operator, verbatim: "approved except for 9 - the report should still show with the google street view photo if its not available - just the photo space should not show"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: Wave 1 decision batch"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): a render smoke (throws / renders non-empty / finds its test ids, labels and host props) and a screen-behaviour test are not snapshots. React Native Testing Library is the tool Spec 90 names for logic hooks (90:88); MF-35 extends its use to the mobile binding and the parcel search screen, and adds it as a dev dependency (`@testing-library/react-native` 13.3.3 with `react-test-renderer` 19.1.0). No Maestro flow covers parcel-tool today.
+
+### 4.1 Required Test Boundaries
+
+This section is **non-exhaustive**. The normative test mandate set lives in **Spec 99 §8 (Test Mandates)** — every implementation MUST satisfy:
+- **§8.1** — idempotency tests for every bridge (B1 server→TanStack, B2 TanStack→Zustand, B3 mutation rollback, B4 auth invalidation, B5 sign-out reset, B6 mid-session 401 refresh).
+- **§8.2** — router branch coverage (AuthGate's 9 routing arms per §5.3).
+- **§8.3** — gate-stability tests (no `isFetching` in render gates per §6.5).
+- **§8.5** — store-enumeration grep test (`mobile/__tests__/storeReset.coverage.test.ts`) — every `create<*Store>(` in `mobile/src/store/*.ts` has a `.getState().reset()` call in `clearLocalSessionState`.
+
+The boundaries below are illustrative examples within those mandates.
+
+**AuthGate & Routing (`subscriptionGate.test.ts`)** — Spec 99 §8.2 + §8.3
+- Validates that unauthenticated users are forced to `/(auth)`.
+- Validates that incomplete profiles are forced to `/(onboarding)`.
+- Validates that `subscription_status = 'expired'` forces `<PaywallScreen>`.
+- Validates that `account_deleted_at = NOT NULL` forces sign-out.
+
+**Zustand Stores (`store.test.ts`)** — Spec 99 §8.1 (idempotency) + §8.5 (store-enumeration)
+- `authStore`: `signOut()` must trigger the §B5 fan-out (`filterStore.reset()`, `userProfileStore.reset()`, `paywallStore.reset()`, `notificationStore.reset()`, `onboardingStore.reset()`, `flightBoardSeenStore.reset()` + `queryClient.clear()` + `mmkvPersister.removeClient()`).
+- `paywallStore`: Must default to `visible: false, dismissed: false` on cold boot. Method renamed `clear()` → `reset()` on 2026-05-03 per Spec 99 §3.4 + §9.19.
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; operator, verbatim: "D15 b, D16 a, D17 a D18 a, D-2 a , D-9 a, D-1 a"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-10: MF-35 v3 and MF-51 decisions"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): the §B5 fan-out above also calls `recentSearchesStore.reset()` (MF-35; Spec 99 §3.4c). `mobile/__tests__/recentSearchesStore.test.ts` pins the store's own reset, and `storeReset.coverage.test.ts` finds it with no count change.
+
+**Data Transformations (`utils.test.ts`)**
+- `snapCoord.ts`: Verify 500m snapping logic and Toronto bounding box re-validation.
+- `formatCurrency.ts`: Verify CAD formatting for permit valuations.
+
+**Parcel Cost Tool (Spec 100)** — Spec 90 §13 (Zod boundary) + Spec 100 §6
+- `useParcelLookup.test.ts`: `fetchParcelLookup` Zod-parses the whitelist envelope (`raw.data`); miss (`match:null, parcel:null`) is a valid parse; drift → `ParcelLookupSchemaError`; the CROSS-CONTRACT LOCK (a server-emitted `parcelId` from the SEARCH response pipes into the LOOKUP path, same schema); `shouldRetryParcelLookup` skips 400/403/429/drift.
+- `parcelCostFormat.test.ts`: envelope-fallback label ("maximum envelope" when `opt_aor` null), absent ≠ `fits:false`, `getCostLine`/`costLineState`, currency/FSI/area formatters, and `SponsorSlot` renders `null` while flag-off.
+
+## 5. Continuous Integration (CI)
+**Tool:** GitHub Actions + EAS (Expo Application Services)
+
+**Pull Request Checks:** On every PR targeting `main`, GitHub Actions runs:
+- `npm run typecheck` (TypeScript compiler)
+- `npm run test` (Jest unit tests)
+
+**Pre-Build Checks:** EAS Build runs the above sequence natively before attempting an iOS/Android build. If tests fail, the build is aborted to save queue time and credits.
+
+**E2E Automation (Phase 2):** Maestro tests will be integrated into GitHub Actions via Maestro Cloud to run automatically against staging builds.
+
+> Dated note 2026-11-24 (task-462, RR-0462, step 4 of the approved quick plan): the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh` (before the web suite, no coverage written); Mobile CI still runs after the push.
+
+> Dated note 2026-11-24 (task-463, RR-0462, step 5 of the approved quick plan): there is no phone lint step. The phone app has no lint tool installed, so the lint item is removed from this list and the unused `lint` script from `mobile/package.json`.
+
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the Node floor. Expo SDK 58 tooling requires Node "22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later"; odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job. The fresh-build proof: a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios: right after `npx expo prebuild --platform ios --clean`, SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest and no file under mobile/ios carries a LOCAL TEST PATCH mark; the sha256 list of the files under mobile/ios (Pods and build left out) taken before and after pod install and the simulator build shows no difference. mobile/ios is ignored by git, so these commands, not git status, are the proof.
+
+## 6. Historical Context & Past Issues
+To prevent future developers from falling into the same local development traps, we document the major environment issues that forced the transition to this protocol.
+
+### 6.1 The "Pointing" Issues (Path Configuration)
+There were persistent issues related to Windows environment variables failing to point correctly to the ADB (Android Debug Bridge) and Android SDK paths. The system would lose track of where the necessary Android build tools were located. This caused frustrating moments where the emulator was running perfectly in Android Studio, but Expo or Maestro couldn't connect to it because they couldn't find the `adb` executable. *Fix: Ensure ANDROID_HOME and platform-tools are permanently added to the Windows System PATH.*
+
+### 6.2 The Great Migration: Expo Go vs. Development Builds
+**The Errors:** The project hit massive dependency mismatches between React Native, Expo Go, and the Reanimated library, resulting in fatal TurboModule and worklet compatibility errors.
+**The Solution:** Expo Go is a sandboxed testing app and cannot run custom native code. Because the Buildo app requires heavy native modules (like Firebase Auth, Apple Sign-In, and Sentry), the transition to a standalone "Development Build" was mandatory. That is why the boot sequence now explicitly uses `npx expo run:android` to physically compile a custom version of the app directly onto the emulator, rather than relying on Expo Go.
+
+### 6.3 Navigation and Missing Plugins
+After moving to the native development build, two significant configuration bugs emerged:
+- **Expo Router Timing Crash:** There were navigation-related crashes where the Expo Router tried to aggressively redirect users (e.g., sending an unauthenticated user to the onboarding flow) before the root app layout had finished mounting.
+- **Plugin Resolution Failures:** There were native build failures related to missing or improperly configured Expo plugins in `app.json`, specifically `@sentry/react-native/app-plugin`, which aborted the native compile step.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: Options 1 and 2 on the report page. Every value the page draws for the detached house, pitched and flat (sizes, From above, From the side, the size sheet, See details), is read from the stored field its field table names. This is the report half of task-486, split off so each card stays inside one review (operator, RR-0691, verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."; RR-0693: a new card only when it replaces part of a running card).
+
+Starts from: PLAN-486-v1 on task-486, the report half (commits R1 to R3 and the field tables "From above", "From the side", "Size sheet"), as folded there. Carried from task-486: acceptance lines 1 and 3; the row labels in row-labels.json for rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m (the declaration lists them as labels owed); the size sheet Storeys row reading the fitted storeys; fold 19 of that plan (the See-details sheets and the lot-view fallback line); queue row MF-108.
+
+Needs first: task-486 BUILT and folded (the three fitted rows on the board); the dev re-run of the compute job on its own DB card (rehearsal on the test stack, then the operator's typed GO), because the three rows show Not yet available until it runs.
+
+Design: the approved report (Daylight B mock, pub/B.html); existing components and bindings only; the report face shows label and number only.
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-108-2.json, docs/reports/panels/MF-108.json, src/lib/report-projection/format.ts, src/lib/report-projection/project.ts, src/tests/property/report-length.property.test.ts, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/generated/rule-lists-by-kind.md, scripts/surfaces/_schema/report-v2-seed/row-labels.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/tests/fixtures/report-page/props/page_all_null.mobile.json, src/tests/fixtures/report-page/props/page_no_ad.mobile.json, src/tests/fixtures/report-page/props/page_not_evaluated.mobile.json, src/tests/fixtures/report-page/props/page_option_hidden.mobile.json, src/tests/fixtures/report-page/props/page_v21.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_absent.admin.json, src/tests/fixtures/surfaces/report/ad_slot_absent.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_absent.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_absent.web.json, src/tests/fixtures/surfaces/report/ad_slot_present.admin.json, src/tests/fixtures/surfaces/report/ad_slot_present.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_present.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_present.web.json, src/tests/fixtures/surfaces/report/at_least.admin.json, src/tests/fixtures/surfaces/report/at_least.mobile.json, src/tests/fixtures/surfaces/report/at_least.pdf.json, src/tests/fixtures/surfaces/report/at_least.web.json, src/tests/fixtures/surfaces/report/error.admin.json, src/tests/fixtures/surfaces/report/error.mobile.json, src/tests/fixtures/surfaces/report/error.pdf.json, src/tests/fixtures/surfaces/report/error.web.json, src/tests/fixtures/surfaces/report/images_empty.admin.json, src/tests/fixtures/surfaces/report/images_empty.mobile.json, src/tests/fixtures/surfaces/report/images_empty.pdf.json, src/tests/fixtures/surfaces/report/images_empty.web.json, src/tests/fixtures/surfaces/report/images_present.admin.json, src/tests/fixtures/surfaces/report/images_present.mobile.json, src/tests/fixtures/surfaces/report/images_present.pdf.json, src/tests/fixtures/surfaces/report/images_present.web.json, src/tests/fixtures/surfaces/report/loading_checked_gated.admin.json, src/tests/fixtures/surfaces/report/loading_checked_gated.mobile.json, src/tests/fixtures/surfaces/report/loading_checked_gated.pdf.json, src/tests/fixtures/surfaces/report/loading_checked_gated.web.json, src/tests/fixtures/surfaces/report/loading_checked.admin.json, src/tests/fixtures/surfaces/report/loading_checked.mobile.json, src/tests/fixtures/surfaces/report/loading_checked.pdf.json, src/tests/fixtures/surfaces/report/loading_checked.web.json, src/tests/fixtures/surfaces/report/loading.admin.json, src/tests/fixtures/surfaces/report/loading.mobile.json, src/tests/fixtures/surfaces/report/loading.pdf.json, src/tests/fixtures/surfaces/report/loading.web.json, src/tests/fixtures/surfaces/report/miss.admin.json, src/tests/fixtures/surfaces/report/miss.mobile.json, src/tests/fixtures/surfaces/report/miss.pdf.json, src/tests/fixtures/surfaces/report/miss.web.json, src/tests/fixtures/surfaces/report/not_buildable.admin.json, src/tests/fixtures/surfaces/report/not_buildable.mobile.json, src/tests/fixtures/surfaces/report/not_buildable.pdf.json, src/tests/fixtures/surfaces/report/not_buildable.web.json, src/tests/fixtures/surfaces/report/not_evaluated.admin.json, src/tests/fixtures/surfaces/report/not_evaluated.mobile.json, src/tests/fixtures/surfaces/report/not_evaluated.pdf.json, src/tests/fixtures/surfaces/report/not_evaluated.web.json, src/tests/fixtures/surfaces/report/not_modelled.admin.json, src/tests/fixtures/surfaces/report/not_modelled.mobile.json, src/tests/fixtures/surfaces/report/not_modelled.pdf.json, src/tests/fixtures/surfaces/report/not_modelled.web.json, src/tests/fixtures/surfaces/report/not_permitted.admin.json, src/tests/fixtures/surfaces/report/not_permitted.mobile.json, src/tests/fixtures/surfaces/report/not_permitted.pdf.json, src/tests/fixtures/surfaces/report/not_permitted.web.json, src/tests/fixtures/surfaces/report/permitted.admin.json, src/tests/fixtures/surfaces/report/permitted.mobile.json, src/tests/fixtures/surfaces/report/permitted.pdf.json, src/tests/fixtures/surfaces/report/permitted.web.json, src/tests/fixtures/surfaces/report/variant_flat.admin.json, src/tests/fixtures/surfaces/report/variant_flat.mobile.json, src/tests/fixtures/surfaces/report/variant_flat.pdf.json, src/tests/fixtures/surfaces/report/variant_flat.web.json, src/tests/fixtures/surfaces/report/variant_pitched_a.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_a.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_a.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_a.web.json, src/tests/fixtures/surfaces/report/variant_pitched_b.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_b.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_b.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_b.web.json
+
+
+## Acceptance criteria
+- #1 Every value in Options 1 and 2 is read from the stored field in the field table
+- #2 The storeys label, the drawing and the stored fitted storeys agree
+
+
+## Implementation Plan
+Planner: read-only planner (not the lane, not the grounder)
+Plan id: PLAN-491-v2 (v1 with the operator's answers of RR-0703)
+
+Head read: wf2/board 7b0f48378 "docs(137_mcqueue): board edits 2026-12-03 08:22" (/Users/brettpreston_macmini/Buildo-wt-board).
+- Since e9d3bc8b5, `git diff --name-only e9d3bc8b5..HEAD` shows only docs/reports/reviews/task-82/*, the task-82 card and .cursor/MCBYLAWS-QUEUE.md.
+- The MCBYLAWS-QUEUE.md hunk is at :24. Lines :104, :107 and :109 still read the same.
+- No file cited below moved.
+- Read-only: I wrote no file and ran no test, hook, generator, checkout or database command. I ran git reads, grep, Read and in-memory `node` reads, including the gate's own parseRegisterRows over Spec 135.
+- Approved artifact: ~/Buildo-scratch/mcfrontend/report-themes/pub/B.html. Spec 135 cites it as "the approved report, RR-0634 frozen" (docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:86).
+
+#### 0. Card, row, scope
+- Card task-491: AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table"; AC #2 "The storeys label, the drawing and the stored fitted storeys agree".
+- Queue row MF-108 (.cursor/MCFRONTEND-QUEUE.md:760-764) still reads RUNNING for lane mcreport486 (:761). The orchestrator moves it (section 6).
+- The engine half is on the board: catalogue-fields.json:1259-1265 and report-v2.decl.json:1485-1491 declare rear_yard_fit_m. The same holds for wall_storeys_fit and main_wall_height_fit_m (node read).
+- The task-484 shell is built:
+  - eight option sections, the pending text `available` = "Not yet available" (report-v2-seed/page-text.json, `pending.available`);
+  - len2 (src/lib/report-projection/format.ts:16, :50-53).
+- **Web and phone: both are in this card.**
+  - The phone binding renders the same page table and throws on any part it does not place (mobile/src/components/surfaces/ReportBinding.tsx:121-130).
+  - report-page-capture.ts writes the mobile views (scripts/surfaces/report-page-capture.ts:12-16).
+  - fe.07 "mobile, web, admin and PDF render the same declaration" (docs/specs/02-web-admin/136_mcfrontend_handbook.md:52).
+  - Commit 1 needs no phone code: size rows are drawn by P.rows (ReportBinding.tsx:225). Commit 2 adds roles, so the phone code changes there.
+
+#### 1. Rules quoted first
+- **RR-0703** (2026-12-03, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3626-3627), operator, verbatim: "1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change. 2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes". Applied here:
+  - Q1 = not metric only: lengths show both units, imperial first, and no toggle on this card.
+  - Q2 = yes, Option 1 views read Not yet available per row.
+  - Q3 = yes, the Option 1 size sheet's Storeys and Footprint read Not yet available.
+  - Q4 = yes, the two value blocks are reuse.
+  - Q5 = yes, the front yard "(estimated)" mark is left off.
+- **FE-44** (Spec 135:66): "Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths ...; the conversion factor is content/settings, never code; one toggle ...; the default is imperial". Operator, 2026-11-14: "store metric and show both. y". Its lock is OWED: src/tests/surfaces/report-units.logic.test.ts (gate parser: FE-44 status OWED).
+- **RR-0661 Q6** (FE-44 dated note, Spec 135:66): "no units switch on this card". This card keeps that.
+- **RR-0646** (MD:3299-3300): "the report should be a schema and match to the existing database fields".
+- **RR-0663** (MD:3387-3389): "Absolutely - approved Recommendation: the fitted house" (the Option 2 size sheet).
+- **RR-0662** (MD:3382-3384): "... Question Option1 0 that's fine its temproary - question 2 - sure ...".
+- **RR-0632** (MD:3234), **RR-0619** (MD:3178).
+- **RR-0691** (MD:3563-3564): right-sized cards. MD item 31 (MD:3571): about 80,000 characters of room per review part.
+- **RR-0696 item 4** (MD:3588-3590): the recompute is a separate DB card.
+- **Spec 136:**
+  - fe.05 "no maths in the UI" (136:46)
+  - fe.06 (136:49)
+  - fe.18 (136:85)
+  - fe.24 "the renderer throws on an unknown field" (136:103)
+  - fe.34 page contract (136:133)
+  - fe.42 "the callout and dimension labels wait for by-law row parts that carry a field"; fail closed (136:157)
+  - fe.44 (136:163)
+  - fe.46 "a new component kind ... is an operator ruling" (136:169); Q4 answered yes
+  - fe.48 "Anything ... with no source ... is left out" (136:175)
+  - fe.53 read Spec 126 §11b.3 first (136:190)
+  - fe.57 44 px (136:202)
+- docs/specs/00_engineering_standards.md:379: unit conversions "MUST have at least one fast-check property test".
+- **Spec 137:**
+  - Rule 3 (docs/specs/00-architecture/137_mcqueue.md:98) with the two-commit close note (:132-133)
+  - Rule 10 (:125)
+  - DONE (:77)
+  - lane practices (:154)
+- **Spec 08:** "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:500); "Red tests first, then the code, through the real hooks" (:528); STATUS line (:545).
+- **McBylaws queue:** .cursor/MCBYLAWS-QUEUE.md:107 "Changing a test assertion ... is a ruling" (each re-pin below names RR-0663, RR-0662 or RR-0703); :109 prereg alone, the card file may ride with it; :104 principles.
+- **Card DoD citations that moved** (verified): 08 :462 is now :500, :490 is now :528, :505 is now :545; 137 :109 is now :125, :84 is now :98, :63 is now :77; 124a :988 is now :992 (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:992).
+- **Principles served:** accurate (one stored field per value) and understandable (both units, imperial first, as the areas).
+
+#### 2. Facts found (code, seed, spec, hook lines only)
+- **Bindings are data.**
+  - project.ts:119-151; the type is the scenario before "/", so o1 and o2 both read detached_house (:141).
+  - A value is sent only for a computed row the formatter accepts; otherwise the dash (:323-333; report-presentation.json `states.null_value` "—").
+  - RECORD_FIELDS (:208) and RECORD_SHAPE_SHA (:210) derive from the bound fields.
+- **The area rules are already imperial first, both units:**
+  - area_sqft_m2_paren "2,670 sq ft (248 m²)" (format.ts:44-45)
+  - area_sqft_m2_dot (:46-47)
+  - the tile area_sqft plus area_m2 (:40-43)
+  - whole sq ft and whole m², half-up (:37-38)
+  - **These stay as they are.** The size-sheet Footprint keeps area_sqft_m2_paren. The face Footprint uses area_sqft_m2_dot, the mock's "1,063 sq ft · 99 m²" (B.html:636).
+- **The factor is a pinned setting.**
+  - parcels_m_to_ft: default 3.28084, min = max 3.28084 (scripts/seeds/logic_variables.json:8212-8217).
+  - It is already read once by pinnedSetting in src/lib/parcels/geometry.ts:8.
+  - project.ts reads its own area factor the same way (project.ts:97) and passes it to the formatter, which imports nothing (format.ts:11; pinned at src/tests/admin-report-preview-live.logic.test.ts:149).
+  - formatPageRule(rule, n, sqftPerM2) is called with three arguments by project.ts:330 and :340, src/lib/parcels/tracked.ts:138 and :159, and three tests (grep).
+- **Feet precedent:** formatHeight prints feet to one decimal from the passed-in parcels_m_to_ft (src/lib/massing/geometry.ts:116-120).
+- **Today's o1/o2 size rows** (report-page.json o2 parts 27-50):
+  - B9.2 binds storeys_max; B9.11 binds footprint_max_m2.
+  - B9.3, B9.14 and B9.17 are pending "len1 owed".
+  - B9.15 and B9.18 are pending "no field".
+  - B9.16 and size.panel.ver are pending "estimated".
+  - There are no From above or From the side value parts. kinds.option is closed and buildPage checks it (src/lib/surfaces/report/core.ts:493).
+- **No live drawings.** No producer sends `drawings` (only core.ts:483-488 reads them), so live lotview parts with `needs` are dropped (core.ts:510). The new blocks carry no `needs`.
+- **Mock, Options 1 and 2:**
+  - Face From above (B.html:636, :700): Footprint, Depth, Width, Front, Sides, Rear.
+  - Face From the side (:637, :701): storeys, Height, Walls.
+  - Size sheet (:986, :1028): adds "Storeys below the main walls".
+  - The mock has no set-back depth and no parapet note, so neither is built (fe.48).
+- **Renderers.**
+  - Web: Rows (src/components/report/ReportPage.tsx:60-73), LotView returns null without a drawing (:170-187), option (:189-226).
+  - Phone: picker (ReportBinding.tsx:69-131), lotView (:153-167), assembly (:269-284).
+  - Phone classes reused: L.lotView and L.lotViewLabel (mobile/src/constants/reportPage.ts:104-105), L.row, L.rowLabel and L.rowValue (:148-150). **reportPage.ts is not touched.**
+- **Generated outputs.**
+  - Row labels flow into catalogue-fields.json and report-v2.decl.json (scripts/surfaces/_schema/seed-report-v2.mjs:47, :578). Then report-schema writes the label into docs/reference/maxbld-report-v2-schema.md (form at :102), maxbld-report-v2.types.ts (:339 form) and maxbld-report-v2.schema.json (:1561 form).
+  - report-v2.rulings.json and maxbld-report-v2.sample.json do not carry these labels (seed-report-v2.mjs:525-528 builds rulings from entries; grep finds no catalogue label in either).
+  - Page texts flow into report-presentation.json (seed-report-v2.mjs:688, :703).
+- **Fingerprints.**
+  - FP_FILES = ad-contract, binding-sources, report-presentation, report-tree.schema, report-v2.decl (scripts/surfaces/report-checks.mjs:22-28). The page goldens add report-page.json and report-page.schema.json (report-page-capture.ts:27).
+  - 72 report goldens, 32 page goldens; web_landing.sample.json carries the fingerprint (:4660-4672).
+  - Exempt globs cover the goldens and props (scripts/analysis/rule-lists.json `exempt`). The landing sample is not exempt.
+- **A dated note on a Spec 135 row moves Spec 136.** The status line counts notes ("+1 dated note", 795bc0810 diff of 136_mcfrontend_handbook.md). It also moves the generated rule-lists page (its 136 character count; same commit). It does not move scripts/surfaces/_schema/surface-rule-map.json: that holds only id, status and anchor (FE-44 entry), and 795bc0810 did not touch it.
+- **Gate arm C** (scripts/analysis/mcbylaws/cite-arms.mjs):
+  - It reads the newest prereg-MF-108-k at the parent (:80, :154-158).
+  - Every rule must be RULED (:160-162).
+  - Every FE id named anywhere in the message (scripts/analysis/mcbylaws/cite-parse.mjs:38-44) must be in rules and not OWED, unless its lock lands with red evidence under docs/reports/red-evidence/ (cite-arms.mjs:112, :123-128, :163-168).
+  - Gate statuses (parseRegisterRows): FE-05, FE-06, FE-07, FE-18, FE-24, FE-30, FE-34, FE-41, FE-42, FE-63, FE-64 are RULED. **FE-44 and FE-46 are OWED.**
+  - Precedent: task-484's FE-44 note commit 795bc0810 named only FE-06, FE-34 and FE-41 in its message, and its prereg rules were FE-05, FE-06, FE-18, FE-31, FE-34, FE-41 (prereg-MF-106-1.json).
+- **CHK.3 / ledger.** It fires only on an ADDED file under src/components/report/**, mobile/src/components/** or mobile/src/constants/report*, a new dependency, or a binding-sources.json change (scripts/analysis/policy-checks/chk3-nothing-new.mjs:4-6, :22-24; docs/reports/policy/policy-config.json chk3_component_globs). **This card adds no such file, so no ledger row and no Operator-Ruling escape are needed.** (U5 resolved.)
+- **Protected paths** need the owner's y at push: docs/reports/panels/**, src/tests/fixtures/surfaces/**, Spec 135 (mcbylaws/protected-paths.json:55, :68-69).
+- **Customer records.**
+  - A shape-moved record is never served and is recomputed on the one-lot path (src/lib/parcels/report-record.ts:6-12).
+  - That path computes with the step's own core and writes nothing (src/lib/parcels/report-compute.ts:5-8). It is dark behind the web live switch (:10-12).
+  - So no refresh job and no DB step. (U8 resolved.)
+- **The golden-25 harness** of admin-report-preview-live builds rows with the step's own buildParcelRows and the board catalogue, flat option cells included (src/tests/admin-report-preview-live.logic.test.ts:49-57, :65-74, :89-96). It is the same call the fitted-rows oracle test reads (src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts:24-28). **So the rows carry the fitted ids, and (a) "findings []" (:180-183) stays green.** (U3 resolved.)
+- **sampleScene.ts** reads only the summary, title and address sections (src/components/surfaces/web/sampleScene.ts:20-33, :42-51). It is not affected. (U6 resolved.)
+- **The phone props `props` member** has no writer in the repo. report-page-capture.ts carries it over (:14, :188). No writeFileSync under mobile/__tests__ (grep). It was last moved by hand from the binding output (commit 247026905, "report golden props").
+- **The field inventory's inputs** name none of this card's files (docs/reference/maxbld-report-field-inventory.md:89-110). Off the line.
+
+#### 3. The change, in build order
+
+**Commit 0 (records, alone):** prereg-MF-108-2.json plus the task file (MCBYLAWS-QUEUE.md:109).
+- Content is prereg-1's form with:
+  - plan_ref PLAN-491-v2 (task-491);
+  - rules FE-05, FE-06, FE-07, FE-18, FE-24, FE-30, FE-34, FE-42 (all RULED). FE-44 is NOT in rules: it is OWED (cite-arms.mjs:160-162).
+  - expected_moves [], totals copied from prereg-1;
+  - expected_other_moves: the o1/o2 size rows, the two value blocks, the length rule.
+- The round is claimed in ~/Buildo-scratch/ids. prereg-1 is not edited.
+- Every draft message is first run through `node scripts/analysis/mcbylaws/gate.mjs --commit-msg <file>` (MCBYLAWS-QUEUE.md:108 note C1).
+
+**Commit 1: the length rule and the size sheet** (review part 1). Tests first (section 4), then:
+
+1. **Length rule** in src/lib/report-projection/format.ts:
+   - PAGE_RULES gains `len_ft_m_paren` (format.ts:16).
+   - formatPageRule gains an optional fourth argument `ftPerM`. The rule refuses (null) when ftPerM is not a finite positive number (the same guard as sqftPerM2 at :35). Other rules ignore it, so tracked.ts and the three-argument tests are untouched.
+   - Form: `${feet to one decimal, half-up, grouped} ft (${metres to two decimals, half-up} m)`, half-up as len2 (:51-52). Example: 16.01136 gives "52.5 ft (16.01 m)".
+   - format.ts still imports nothing.
+2. **project.ts:**
+   - adds `export const FT_PER_M = pinnedSetting(seed, 'parcels_m_to_ft')` beside :97 (the SQFT_PER_M2 pattern; fe.44 "the conversion factor is ... settings, never code");
+   - passes it at :330 and :340;
+   - the known-rule list (:134) already includes PAGE_RULES.
+   - No source kind changes; RECORD_* are derived.
+3. **Property test,** new: src/tests/property/report-length.property.test.ts, the report-sqft-rounding form. It asserts for every finite n ≥ 0 up to 1,000,000:
+   - feet within 0.05 of n × 3.28084 (typed as the independent reference);
+   - metres within 0.005;
+   - monotone;
+   - the exact shape `^\d{1,3}(,\d{3})*\.\d ft \(\d{1,3}(,\d{3})*\.\d{2} m\)$`;
+   - refusal of NaN, ±∞ and negatives, and of a missing or bad ftPerM.
+   - Examples: 16.011359725 gives "52.5 ft (16.01 m)"; 5.236 gives "17.2 ft (5.24 m)"; 0 gives "0.0 ft (0.00 m)".
+4. **Spec 135 FE-44 dated note** (row at :66), M-246 form, prior text kept. It quotes RR-0703 verbatim and states: lengths in Options 1 and 2 are sent in both units, imperial first, metric in brackets, by the page rule len_ft_m_paren from the registered parcels_m_to_ft; no toggle on this card (RR-0661 Q6 stands); the report-units lock stays owed. About this lot keeps len2 (RR-0661 Q7).
+   - Regenerate: `node scripts/surfaces/generate-surface-handbook.mjs --write` (Spec 136's fe.44 status line count) and `node scripts/analysis/rule-lists.mjs page --write` (the rule-lists page).
+   - `--check` on both after writing (.husky/pre-commit:44; handbook-rule-map.logic.test.ts).
+5. **row-labels.json** gains the three entries the card names: rear_yard_fit_m "Rear setback", wall_storeys_fit "Storeys below the main walls", main_wall_height_fit_m "Main wall height". These are the page-text wording (page-text.json row.rear_setback, row.main_wall) and B.html:986.
+6. **page-text.json** gains `row.wall_storeys` "Storeys below the main walls" (B.html:986).
+7. **report-page.json, o2 size rows** (RR-0663, RR-0646):
+
+   | Brief | Field | Rule | Key |
+   |---|---|---|---|
+   | B9.2 | storeys_fit | int | unchanged |
+   | NEW pair after B9.2: label row.wall_storeys, brief B9.2 | wall_storeys_fit | int | o2.row.wall_storeys |
+   | B9.3 | height_fit_m | len_ft_m_paren | o2.row.height |
+   | B9.11 | footprint_fit_m2 | area_sqft_m2_paren, unchanged | unchanged |
+   | B9.14 | front_setback_used_m | len_ft_m_paren | o2.row.front |
+   | B9.15 | rear_yard_fit_m | len_ft_m_paren | o2.row.rear |
+   | B9.17 | depth_fit_m | len_ft_m_paren | o2.row.depth |
+   | B9.18 | main_wall_height_fit_m | len_ft_m_paren | o2.row.main_wall |
+
+8. **report-page.json, o1 (Q3 yes):**
+   - B9.2, the new B9.2 pair, B9.3, B9.11, B9.15, B9.17 and B9.18 become `pending: available`. The `why` is "no pitched fitted row: Spec 78 FD-2, C7; RR-0662, RR-0703 item 2; MF-108".
+   - B9.14 binds front_setback_used_m (len_ft_m_paren, o1.row.front).
+9. **Both options:** B9.16 and size.panel.ver become `pending: available` with why "no source kind (bylaw_resolution_results; the scenario computed_at)". B9.12, B9.13 and every cost part are unchanged.
+10. **$comment** gains one dated note quoting RR-0663, RR-0662 and RR-0703 verbatim.
+11. **Landing fills** (web_landing.sample.json `illustrative.common`): every length fill takes the new form, e.g. "size.row.value#B9.14": "19.7 ft (6.00 m)". Missing B9.3, B9.17 and B9.18 fills are added.
+12. **Synthetic response fixtures:** the new o2 value keys are added by hand to the response_fixture of v21.{web,mobile,admin,pdf}.json and props/page_*.mobile.json (capture never changes fixtures: report-page-capture.ts:4-5).
+13. **Regenerate, in order:**
+    1. `node scripts/surfaces/_schema/seed-report-v2.mjs --write`: catalogue-fields.json, report-v2.decl.json, report-presentation.json.
+    2. `node scripts/analysis/report-schema.mjs --write`: the three docs/reference files.
+    3. `npx tsx scripts/surfaces/report-capture.ts`: the 72 report goldens.
+    4. `npx tsx scripts/surfaces/report-page-capture.ts`: the 32 page goldens, the props views and the landing sample.
+    5. The props `props` member is then set from the binding's output (no writer exists; see UNVERIFIED U1).
+14. `npm run typecheck`, then the station after the commit (137:154).
+
+**Commit 2: the two face blocks** (review part 2). Tests first, then:
+- **page-text.json** gains:
+  - `lotview.side.label` "From the side"
+  - `above.depth` "Depth", `above.width` "Width", `above.front` "Front", `above.sides` "Sides", `above.rear` "Rear"
+  - `side.walls` "Walls"
+  - (B.html:636-637). It reuses lotview.above.label, row.footprint, row.height and row.storeys. Every new text is digit-free (B2 lock, admin-report-preview-live.logic.test.ts:243-248).
+- **report-page.json** `kinds.option` gains `above.label`, `above.row.label`, `above.row.value`, `side.label`, `side.row.label`, `side.row.value` (Q4 yes). None carries `needs`.
+- **o2 From above,** in mock order:
+
+  | Label | Field | Rule | Brief |
+  |---|---|---|---|
+  | Footprint | footprint_fit_m2 | area_sqft_m2_dot | B9.11 |
+  | Depth | depth_fit_m | len_ft_m_paren | B9.17 |
+  | Width | front_rear_wall_width_m | len_ft_m_paren | B17 |
+  | Front | front_setback_used_m | len_ft_m_paren | B9.14 |
+  | Sides | pending available, why "no source kind" | — | B9.16 |
+  | Rear | rear_yard_fit_m | len_ft_m_paren | B9.15 |
+
+- **o2 From the side:**
+
+  | Label | Field | Rule | Brief |
+  |---|---|---|---|
+  | Storeys | storeys_fit | int | B9.2 |
+  | Height | height_fit_m | len_ft_m_paren | B9.3 |
+  | Walls | main_wall_height_fit_m | len_ft_m_paren | B9.18 |
+
+  - Keys are o2.above.* and o2.side.*.
+- **o1:** the same labels, every value `pending: available` with the Option 1 why (RR-0703 item 2 yes).
+- **Web, ReportPage.tsx:** one local composition of the existing T and Rows. Two `<figure data-view="above|side">` with the LotView class set (:175-176), placed after `<LotView>` (:207). One column inside the 430 frame. No `!`, no maths.
+- **Phone, ReportBinding.tsx:** one helper of P.text plus P.rows with L.lotView, L.lotViewLabel, L.row, L.rowLabel and L.rowValue. It is spliced after `...lotView(s, P)` (:279). testIDs report-<id>-above and report-<id>-side. No new `!` (ceiling 5, src/tests/non-null-assertion-comment.logic.test.ts:37).
+- **Landing fills** for the new value roles go in `illustrative.common` (lengths in the new form).
+- Regenerate: seed-report-v2 --write, report-capture, report-page-capture, then the props member.
+- Re-measure the conformance pin. Station.
+
+**Commit 3:** review records (docs/reports/lanes/).
+
+**Commit 4:** the two-commit close (137:132-133). Records only; no protected path (scripts/hooks/check-lane-close.mjs:887-888).
+
+**Not built here:**
+- Sides, the step-back, the by-law rows, the Calculated date and the by-law version: no source kind.
+- A units toggle (RR-0661 Q6; FE-44's lock stays owed).
+- A pitched fitted form: no card exists (MD:3628 reading), owed to the operator as an answer.
+- The side elevation drawing; the main image storeys (task-485); costs.
+- The parapet note and set-back depth (fe.48).
+- The "(estimated)" mark (Q5 yes).
+- About this lot lengths: they stay len2 (RR-0661 Q7).
+
+#### 4. Tests first: red, then green
+Red is proven by a refused commit attempt through the real hooks, saved as lane red.out.
+
+**Commit 1:**
+- **T0** src/tests/property/report-length.property.test.ts (new; SPEC LINK docs/specs/00_engineering_standards.md:377-379 and Spec 135 FE-44). Red: formatPageRule returns null for the unknown rule.
+- **T1** src/tests/surfaces/report-page.logic.test.ts, new describe "task-491 size sheet":
+  - (a) the o2 table above;
+  - (b) the o1 pending set naming MF-108, with o1 B9.14 bound;
+  - (c) B9.16 and size.panel.ver pending `available`;
+  - (d) planted: o1 B9.2 bound to storeys_fit fails.
+  - Red: o2 B9.2 is storeys_max today.
+- **T2** same file, projectStoredPage with makeStoredScenarioRow rows (src/tests/factories.ts:825), values as the engine stores for parcel 173273 (depth_m 33.57; front 4.37; depth_fit 13.18864; storeys_fit 2; wall_storeys 3; footprint_fit 76.626; height_fit 5.536). Expected:
+  - o2.row.storeys "2"; o2.row.wall_storeys "2";
+  - o2.row.rear "52.5 ft (16.01 m)"; o2.row.main_wall "17.2 ft (5.24 m)"; o2.row.height "18.2 ft (5.54 m)"; o2.row.depth "43.3 ft (13.19 m)"; o2.row.front "14.3 ft (4.37 m)";
+  - o2.row.footprint "825 sq ft (77 m²)";
+  - no o1 fitted key;
+  - a not_evaluated rear row sends no key;
+  - storeys 4 with wall storeys 3 shows "4" and "3".
+- **T3** src/tests/report-record.logic.test.ts:114: `toBe(11)` becomes `toBe(18)`, named (RR-0663): footprint_max_m2 leaves, eight fitted fields join.
+- **T4** src/tests/admin-report-preview-live.logic.test.ts:
+  - :189-191 (c) becomes "['o2 storeys_fit detached_house']";
+  - :306-310 G25 drops o1/o2 storeys and footprint (the golden-25 key has no fitted keys: expected.jsonl columns), with a named comment pointing to the fitted oracle test increment5-fitted-walls.logic.test.ts and T2;
+  - :458-463 moves to the o2 storeys_fit row;
+  - :563 reads o2.row.storeys.
+  - The rule list check :127-133 stays green: len_ft_m_paren is bound.
+- **T5** src/tests/customer-report-read.logic.test.ts:109, :139-142: the fixture gains the fitted rows, the o1 storeys/footprint keys leave, and the o2 keys take the new values.
+
+**Commit 2:**
+- **T6** report-page.logic.test.ts:
+  - (a) the o2 and o1 block bindings;
+  - (b) **AC #2 lock:** for one stored set, o2.side.storeys = o2.row.storeys = stored storeys_fit, and o2.side.walls = o2.row.main_wall. Planted: binding side Storeys to storeys_max fails.
+  - Red: buildPage refuses an unknown role (core.ts:493).
+- **T7** src/tests/surfaces/report-page.ui.test.tsx: `[data-view=above]` and `[data-view=side]` dt/dd in mock order; o1 dd data-pending; both blocks drawn with no drawings (the :168 fail-closed check kept).
+- **T8** mobile/__tests__/reportScreens.golden.test.ts: report-o2-above and report-o2-side place every row part. Red before the binding: "part o2.N.above.row.label ... is not placed" (ReportBinding.tsx:128).
+- **T9** src/tests/surfaces/surface-conformance.logic.test.ts:48: a named re-measure of ReportPage.tsx C-2b and C-8, prior pin { 94, 181 }, under the rule at :40-41.
+
+#### 4b. Integration check
+
+| Reader | What happens | Handling |
+|---|---|---|
+| report-page.logic P1 :44-72; P4 :395, :400 | unchanged (no new brief or tile part) | none |
+| admin F :127-133 | green (rule bound) | none |
+| admin F :149 | green (format.ts imports nothing) | none |
+| admin (a) :180-183 | green (U3 resolved) | none |
+| admin (c), G25, :458-463, :563 | red | T4 |
+| customer-report-read :109, :139-142 | red | T5 |
+| report-record :114 | red | T3 |
+| report-lot-size-rule :64, :70, :91 | follows RECORD_FIELDS; calls formatPageRule with three arguments, unaffected (optional fourth) | none |
+| report-most-space :26 | follows RECORD_FIELDS | none |
+| tracked.ts :138, :159 | unaffected (optional argument) | none |
+| report-sqft-rounding.property :15 | unaffected | none |
+| report-record.infra :47; parcels-tracked.infra :75 | symbolic sha | none |
+| report-honest :30 | count 72 unchanged | none |
+| report-no-maths | format.ts and project.ts are outside its four dirs (admin :144-148) | none |
+| handbook-rule-map.logic | green after the 136 write | none |
+| rule-lists page --check (.husky/pre-commit:44) | green after page --write | none |
+| seed-report-v2, report-schema, report-fields --check (.husky/pre-commit:35, :42) | green after --write; inventory unchanged | none |
+| mobile reportScreen.mount, reportChecked, gateStability | read the props goldens | if the station shows red, they join by dated note (RR-0570 form) |
+| web-landing.logic :541 | unchanged | none |
+| sampleScene.ts | not affected | none |
+| non-null pin :37 | no new `!` | none |
+
+#### 5. Gates each commit meets
+- **Trailers on each code commit:** `Task: task-491` with the task file staged; `McFrontend-Task: MF-108` with docs/reports/panels/MF-108.json updated in commit 1 (plan PLAN-491-v2).
+- **FE ids in messages:** only from prereg-2's rules. **The message never writes the id of the units row**, because an OWED id named in a message fails unless its lock lands (cite-arms.mjs:163-166). It says "the Spec 135 units row (dated note, RR-0703)", the 795bc0810 precedent.
+- **CHK.3:** no ledger row (no added component file, no binding-sources change).
+- **check-spec-diff:** not triggered.
+- **Loop arm:** not triggered (no layer23 or scorer path).
+- **Push:** the owner's y for Spec 135, the panel record and src/tests/fixtures/surfaces/** (protected-paths.json:55, :68-69).
+
+#### 6. Ordered commits, fold order and standing lane rules
+- Order: 0 prereg-2 alone; 1 red attempt, then work, then station; 2 red attempt, then work, then station; review in two parts, then grounder, then 3 records; fold as a merge commit with the board as first parent (MD:3603; RR-0694 item 34); 4 close; fold.
+- The walk on lot 173273 waits for the separate DB card's dev re-run (RR-0696 item 4). The build uses planted rows.
+- **Standing lane rules:**
+  1. The lane merges no other lane and not the board. The orchestrator makes the board merges into the lane (137:154, practice 1).
+  2. On a test-only skip, the "Review round" line goes ONLY in the closing commit (MD:3618-3622, orchestrator item 37).
+  3. Queue row MF-108 is moved by the orchestrator on the board, at launch and at fold (RR-0690 decision 4, validated at MD:3571). The lane does not touch .cursor/MCFRONTEND-QUEUE.md.
+  4. Commit at a boundary, write the next-steps file, and run the station after each large commit (137:154).
+
+#### 7. Size (GUESS; file sizes and part counts, not a measured diff)
+- **Part 1 (commits 0-1):** about 65,000-70,000 non-exempt characters:
+  - report-page.json ~13k
+  - tests ~20k
+  - property test ~4k
+  - format.ts and project.ts ~4k
+  - Spec 135 FE-44 line, old and new, plus note ~4k
+  - Spec 136 ~1k
+  - generated decl, catalogue-fields and reference docs ~5k
+  - landing sample ~7k
+  - prereg ~5k
+  - texts and labels ~1.5k
+- **Part 2 (commit 2):** about 55,000-60,000:
+  - report-page.json ~10k
+  - landing sample ~18k (o1's parts cloned into o4 to o7)
+  - renderers ~7k
+  - texts ~3k
+  - tests ~15k
+  - pin ~1k
+- The goldens, props and rule-lists page are exempt.
+- Total about 120,000-130,000, under 160,000. **One card, two parts.** No cut is needed. If the measured range passes 160,000, cut after commit 1: commit 2 becomes its own card, and the lane stops and hands back.
+
+#### 8. Risks
+- **Shared files.** task-485, the task-487 page-half card and the Options 3/4 card share report-page.json, page-text, presentation, the renderers and the goldens. The second lander re-runs the three generators; nothing is hand-merged.
+- **Two length forms on one page:** About this lot stays len2 metric (RR-0661 Q7, FE-44 note at Spec 135:66) while Options 1 and 2 show both units. The FE-44 note states it. The toggle card unifies it later.
+- **Landing fill:** the B9.2 fill fills both Storeys rows of a cloned landing option with one illustrative digit.
+- **Duplicate "From above" label** only on the synthetic lot_view_* goldens (no live drawings).
+- **Before the dev re-run,** stored lots show the dash for the three new rows (project.ts:329).
+
+#### 9. Operator rulings and acceptance
+- **Rulings used:** RR-0703, RR-0663, RR-0662, RR-0646, RR-0632, RR-0619, RR-0661 Q6/Q7, FE-44.
+- **Acceptance:**
+  - AC #1: T1, T2, T6a, T7, T8.
+  - AC #2: T6b. The face Storeys = the size-sheet Storeys = stored storeys_fit. The side drawing is not drawn (RR-0662) and the main image is task-485.
+
+**Files** (generators in section 3; goldens exempt but named because the hooks check them):
+
+Files: the 136 paths of the Files line in the card Description above (one list, kept in one place; the same paths this plan was written with).
+
+Not on the line:
+- .cursor/MCFRONTEND-QUEUE.md (the orchestrator)
+- scripts/surfaces/_schema/surface-rule-map.json (unchanged by a dated note)
+- mobile/src/constants/reportPage.ts, src/lib/parcels/tracked.ts, src/tests/factories.ts, the field inventory (not touched)
+
+Operator steps: the owner's y at push (protected paths). No DB step. The walk after the separate DB card's re-run.
+STATUS: ready
+
+#### 10. Decisions taken at the plan stage (orchestrator; RR-0703, RR-0705)
+1. **Length form "52.5 ft (16.01 m)":** feet to one decimal, metres to two decimals, half-up, imperial first with metric in brackets. Your proposal holds against the code:
+   - It is the bracket shape of the existing area rule "2,670 sq ft (248 m²)" (format.ts:44-45).
+   - Feet to one decimal is the existing height formatter (src/lib/massing/geometry.ts:116-120).
+   - Metres to two decimals is the existing len2 the operator ruled for lengths (format.ts:50-53; RR-0661 Q7 note, Spec 135:66) and the mock's size sheet "5.81 m", "4.37 m" (B.html:986).
+   - Rule name: len_ft_m_paren, beside area_sqft_m2_paren (format.ts:16).
+2. **The factor:** project.ts reads parcels_m_to_ft by pinnedSetting beside SQFT_PER_M2 (project.ts:97; logic_variables.json:8212-8217) and passes it as an optional fourth argument. format.ts stays import-free (admin-report-preview-live.logic.test.ts:149), and three-argument callers (tracked.ts:138, :159) are untouched.
+3. **The area rules stay as they are:** area_sqft_m2_paren on the size sheet; area_sqft_m2_dot on the face Footprint as the mock draws it (B.html:636). Both are already imperial first, both units (format.ts:44-47).
+4. **About this lot frontage and depth stay len2 metric** (RR-0661 Q7). Not this card's rows.
+5. **The units row is cited without its id.** It is kept out of prereg-2's rules, and the commit message does not write the OWED units-row id. Otherwise arm C refuses: cite-arms.mjs:160-168; the gate parser reads FE-44 as OWED. Precedent: 795bc0810 and prereg-MF-106-1.json.
+6. **The new FE-44 note moves Spec 136 and the rule-lists page**, both on the line. It does not move surface-rule-map.json (795bc0810's file list).
+7. RR-0705 (operator, verbatim: "1. great ! - we need a standardized approach"): len_ft_m_paren is the ONE standard rule for a length shown to the customer; later cards bind it and add no second length form.
+
+#### 11. UNVERIFIED (the planner could not confirm these by reading)
+- **U1.** The props member of props/page_*.mobile.json has no writer (report-page-capture.ts:14, :188; no writeFileSync under mobile/__tests__). The lane sets it from reportProps(view) for each view, as commit 247026905 did by hand. Exact procedure not read.
+- **U2.** That the 7 lifecycle and checked props do not move. Their content comes from lifecycle/checked inputs, not the page table (report-page-capture.ts:183-198), so expected unchanged. Confirm by the capture run.
+- **U7.** Section 7 sizes are estimates, not a measured diff.
+- **U10.** That handbook-rule-map.logic.test.ts needs no edit for one more FE-44 note. 795bc0810 moved 136 without editing it (its file list).
+- **Resolved since v1:** U3 (rows carry the fitted ids), U4 (FE statuses read by the gate's own parser; FE-44 OWED, handled by decision 5), U5 (no ledger row: chk3 scope), U6 (sampleScene unaffected), U8 (one-lot compute uses the step core, dark behind the switch). U9 is dropped (card status lines are not facts about code).
+

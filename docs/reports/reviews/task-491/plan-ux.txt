@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-03T14:26:29.333Z file_sha256=da84c8469573df2528ea5d7658bfaf57263a5f839afa33a7361fa6d1d4c182bc prompt_sha256=126eed6843e95fa4af559a316b2154b293445a9e775d2a600671f0f719ca648e
+🔍 Lens review of docs/reports/reviews/task-491/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-491-v2 §8 "Before the dev re-run, stored lots show the dash for the three new rows (project.ts:329)" vs card Description "because the three rows show Not yet available until it runs" — on every lot already stored when this card lands, the customer's fitted rows (Storeys, Storeys below the main walls, Height, Footprint, Front, Rear, Depth, Main wall height and both face blocks) draw a bare "—" with nothing saying the number exists or when it will appear, and the operator was told they would read "Not yet available" — make a bound fitted field that is null draw the row's pending text ("Not yet available") instead of the dash, or hold the card until the DB re-run lands.
+
+BUG severity=MED — PLAN-491-v2 §10.7 "len_ft_m_paren is the ONE standard rule for a length shown to the customer; later cards bind it and add no second length form" vs RR-0705 verbatim "1. great ! - we need a standardized approach" — one page shows the same kind of length two ways, About this lot in metres only (RR-0661 Q7) and Options 1 and 2 imperial first, so the person reads "7.62 m" and "14.3 ft (4.37 m)" for lengths of the same house on the same scroll — bind the About this lot frontage and depth rows to the same rule in this card, or record the operator's answer that two forms stand until the toggle card.
+
+BUG severity=MED — PLAN-491-v2 step 8 "B9.2, the new B9.2 pair, B9.3, B9.11, B9.15, B9.17 and B9.18 become `pending: available`" vs RR-0703 verbatim "2. Option 1 view - Not yet available is fine - but when will the actual data be available" — Option 1's size sheet and both blocks read "Not yet available" on eight or more rows, a phrase that promises the number is coming when the plan itself says "A pitched fitted form: no card exists (MD:3628 reading), owed to the operator as an answer", so the person choosing the pitched option sees an option that is all nothing and has no way to learn whether it ever will be filled — replace the Option 1 phrase with wording that says the pitched figures are not available yet and when they may be, once the operator answers the question they asked.
+
+BUG severity=MED — PLAN-491-v2 commit 2 table "| Sides | pending available, why "no source kind" | — | B9.16 |" vs fe.48 "Anything ... with no source ... is left out" (136:175) — From above draws five live numbers and one dead row, "Sides, Not yet available", in the mock's own order, so the person reads the block as broken or half-loaded rather than as a report with a chosen gap — leave the Sides row out of the drawn block until it has a source kind.
+
+DEFER severity=MED — card Description "the size sheet, See details" — no step in PLAN-491-v2 (commits 1 and 2, or "Not built here") binds or checks any See-details value, so a person opening See details after this card may still read values that are not the stored field the table names; I cannot see what See details draws, so this is deferred to the grounder rather than claimed as a fault.
+
+DEFER severity=LOW — PLAN-491-v2 test T2 "a not_evaluated rear row sends no key" — a lot whose rear yard is not evaluated still draws the Rear row with the dash, the same unexplained "—" the card promised would read "Not yet available", so the not-evaluated person gets no reason for the gap; give the not-evaluated state its own short reason text per row before the page goes to a customer.
+
+REJECT — PLAN-491-v2 §10.1 "the mock's size sheet "5.81 m", "4.37 m" (B.html:986)" — lengths change from the mock's metres only to "19.7 ft (6.00 m)", which looks like a departure from the approved design text — RR-0703 item 1, "the user - prefers sq ft and perhaps - both or an option to change", is the operator's later word and governs.
+
+VERDICT: FAIL on the person's experience
+States checked: Option 2 size sheet and both face blocks with stored values; Option 2 before the dev re-run (null fitted fields); Option 2 with rear yard not evaluated; Option 1 size sheet and both blocks (all pending); About this lot lengths on the same page; phone rendering of both blocks; See details (cannot see); loading, error, empty, offline, back and repeat visit are not drawn by this change   Dead ends found: 1
+
+---
+⏱  60531ms (60.5s)
+📊 Tokens — total: 45584, input: 33389, output: 12195, reasoning: 11136

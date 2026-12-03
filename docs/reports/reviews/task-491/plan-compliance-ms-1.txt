@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T14:26:29.334Z file_sha256=5f3f6fd51e8fd5be00716862634a1d1be12fe22934b94360bfab082d292a4238 prompt_sha256=c5fce7cab511e6726df001dac95afc14751617b14f4f66e63506ae0f5d4a66cb
+🔍 Lens review of docs/reports/reviews/task-491/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #2 "The storeys label, the drawing and the stored fitted storeys agree" — plan §9 "AC #2: T6b. The face Storeys = the size-sheet Storeys = stored storeys_fit. The side drawing is not drawn (RR-0662) and the main image is task-485." — the drawing half of AC #2 is excluded from the plan and pushed to task-485, so nothing in this card proves the drawing's storeys equals storeys_fit — add a step (T6c) that binds the drawn side elevation storeys, or obtain a pasted operator ruling narrowing AC #2 to label and size sheet only.
+
+BUG severity=HIGH — Project objectives "Five principles, keep it simple; no scope creep" and Description "Design: the approved report (Daylight B mock, pub/B.html)" — plan §10 decision 1 "feet to one decimal, metres to two decimals, half-up, imperial first with metric in brackets" against plan §10 decision 1 "the mock's size sheet \"5.81 m\", \"4.37 m\" (B.html:986)" — the card's AC and the pasted design name no unit change, and the approved mock draws these lengths metric only, so len_ft_m_paren, the new property test, the Spec 135 note, the Spec 136 and rule-lists regeneration and the landing fills are behaviour no pasted clause names — drop the length rule and the Spec 135/136 edits from this card, or get the units ruling pasted into the packet before plan-lock.
+
+BUG severity=MED — Acceptance #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan §3 commit 2 "| Width | front_rear_wall_width_m | len_ft_m_paren | B17 |" against plan §4b "report-page.logic P1 :44-72; P4 :395, :400 | unchanged (no new brief or tile part) | none" — the plan verifies declarations only for rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m, yet binds front_rear_wall_width_m under an unverified brief B17 while claiming no new brief part — confirm front_rear_wall_width_m and B17 exist in catalogue-fields/decl and in the brief list, and add that check to T1/T2, or bind a verified field.
+
+BUG severity=MED — Increment objectives "Increment 1 adds the detached house core numbers only; cases are the 25 golden cases" — plan §4 T4 ":306-310 G25 drops o1/o2 storeys and footprint (the golden-25 key has no fitted keys: expected.jsonl columns)" — dropping the storeys and footprint assertions removes exactly the core numbers the increment is about from the 25 golden cases, so those cases no longer prove the values render — extend expected.jsonl with the fitted columns and re-pin the G25 keys instead of dropping them.
+
+BUG severity=MED — Description "the dev re-run of the compute job on its own DB card ..., because the three rows show Not yet available until it runs" — plan §8 "Before the dev re-run, stored lots show the dash for the three new rows (project.ts:329)" — the plan makes the three fitted rows computed rows that render the dash, not the Not yet available state the pasted Description names, so the interim page contradicts the card — keep pending available on the three rows until the DB card's re-run lands, or get a pasted ruling for the dash.
+
+BUG severity=MED — Increment objectives "What the customer sees: Option 1 pitched roof and Option 2 flat roof" — plan §3 commit 1 "B9.2, the new B9.2 pair, B9.3, B9.11, B9.15, B9.17 and B9.18 become `pending: available`" — Option 1 renders labels with no number on every size row, so what the customer sees for the pitched option is not the option's numbers, and no pasted clause narrows that — obtain a pasted ruling for the Option 1 interim state, or bind the pitched fitted fields so Option 1 carries numbers.
+
+MET — Increment objectives "The shared slice pieces are built once with this first slice" — plan §5 "CHK.3: no ledger row (no added component file, no binding-sources change)" — the check is consumed here without a new component or ledger row.
+MET — Project objectives "One plan only" — plan "Plan id: PLAN-491-v2" with commits 0 to 4 in one order — a single plan covers the report half.
+MET — Description "existing components and bindings only" — plan §3 commit 2 "one local composition of the existing T and Rows" and "phone classes reused ... reportPage.ts is not touched" — no new component file is added to either renderer.
+MET — Acceptance #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan §3 commit 1 field table "| B9.15 | rear_yard_fit_m | len_ft_m_paren | o2.row.rear |" and T1(a) "the o2 table above" — each Option 2 row is bound to a named stored field and locked by a test.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 6
+Rules met: none
+
+---
+⏱  43949ms (43.9s)
+📊 Tokens — total: 26976, input: 17954, output: 9022, reasoning: 7832

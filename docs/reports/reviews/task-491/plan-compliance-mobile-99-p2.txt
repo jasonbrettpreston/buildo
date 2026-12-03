@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T14:26:29.333Z file_sha256=845245a250d468a82bbd44f3f170508f9667d536b2d9f8568315c7467e29cc0e prompt_sha256=cf2a5feb3071473cd4332a852d66d0972b5d9d6d6fc15676fc25f42f5e512efb
+🔍 Lens review of docs/reports/reviews/task-491/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #2 "The storeys label, the drawing and the stored fitted storeys agree" — plan §9 "The side drawing is not drawn (RR-0662) and the main image is task-485." — no step in commit 1 or commit 2 draws the side elevation and the plan's own "Not built here" list keeps it out, so the drawing half of AC #2 has no satisfying step and no pasted ruling removes it — fix: bind the side elevation storeys to storeys_fit in this card, or obtain a pasted ruling that amends AC #2 before plan-lock
+DEFER severity=MED — pasted RR-0662 "Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved" — plan "The side drawing is not drawn (RR-0662) and the main image is task-485." — RR-0662 as pasted names neither the side drawing nor any pending treatment for the o1 face blocks — fix: cite the ruling that actually names them, or drop the citation and record the item as owed to the operator
+DEFER severity=MED — pasted Description "Every value the page draws for the detached house, pitched and flat (sizes, From above, From the side, the size sheet, See details), is read from the stored field its field table names" and "fold 19 of that plan (the See-details sheets and the lot-view fallback line)" — plan commit 1 items 7 to 9 and commit 2 cover sizes, the size sheet and the two face blocks only, and no step names the See-details sheets — fix: name the See-details sheet step, or state that See details is the size sheet already built in commit 1
+DEFER severity=LOW — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan §8 "The B9.2 fill fills both Storeys rows of a cloned landing option with one illustrative digit." — two distinct stored fields (storeys_fit, wall_storeys_fit) then draw one hand-written number on that landing surface — fix: give the wall_storeys fill its own value
+MET — AC #1 — plan §3 step 7 table "B9.2 | storeys_fit | int | unchanged" through "B9.18 | main_wall_height_fit_m | len_ft_m_paren | o2.row.main_wall" — every Option 2 size-sheet row is bound to its stored fitted field
+MET — AC #1 — plan commit 2 From above table "Rear | rear_yard_fit_m | len_ft_m_paren | B9.15" — the face blocks read the same stored fields as the size sheet, not a second source
+MET — RR-0663 "Absolutely - approved Recommendation: the fitted house" — plan step 7 "B9.11 | footprint_fit_m2 | area_sqft_m2_paren, unchanged | unchanged" — the Option 2 size sheet reads the fitted house rows
+MET — RR-0662 "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved" — plan step 8 "B9.2, the new B9.2 pair, B9.3, B9.11, B9.15, B9.17 and B9.18 become `pending: available`" — Option 1 stays pending as the ruling allows
+MET — Description "the row labels in row-labels.json for rear_yard_fit_m, wall_storeys_fit and main_wall_height_fit_m (the declaration lists them as labels owed)" — plan step 5 "row-labels.json gains the three entries the card names" — the owed labels land in the same commit as the bindings
+MET — AC #2 — plan T6b "for one stored set, o2.side.storeys = o2.row.storeys = stored storeys_fit" — the two storeys labels are locked to one stored field by test
+REJECT — Description "existing components and bindings only" — the plan is accused of adding six roles to `kinds.option` in report-page.json — not a real breach: the roles ride the existing option kind through the existing T and Rows and P.rows, and the operator answered Q4 yes (plan: "5. yes - your decisions - yes and yes")
+REJECT — pasted spec §6.1 "Components MUST select only the primitives or stable references they need" — ReportBinding.tsx is in the §9.15 whole-store-read glob — not a real issue: the plan adds "one helper of P.text plus P.rows" and no store hook, so no whole-store read enters
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 4
+Rules met: none
+
+---
+⏱  53647ms (53.6s)
+📊 Tokens — total: 39813, input: 28146, output: 11667, reasoning: 10571

@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-03T14:26:29.323Z file_sha256=ac2d9e03196ac5a957b6b7e0d322e463f3c13626e9eb6a1b2ca17049137f75b2 prompt_sha256=2263a80229d058a87349f827f642009d8f43c40d7a42e5a3605d5535ffdd12bf
+🔍 Lens review of docs/reports/reviews/task-491/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.2 Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — scripts/surfaces/_schema/report-page.json (plan section 3 step "**report-page.json, o2 size rows** (RR-0663, RR-0646)") — this LANE-REPORT card hand-edits five files under scripts/ (report-page.json, report-v2-seed/row-labels.json, report-v2-seed/page-text.json, parcel_product/F06/surfaces/web_landing.sample.json, analysis/.../prereg-MF-108-2.json) and section 11 records no §10.2 exemption — record the owner's written carve-out for scripts/surfaces/_schema/** before plan-lock, or move those edits to the owning surface lane.
+
+BUG severity=HIGH — 11 Plan Compliance Checklist, UI Component Created/Modified "375px viewport test in test plan" — src/tests/surfaces/report-page.ui.test.tsx (plan T7 "`[data-view=above]` and `[data-view=side]` dt/dd in mock order; o1 dd data-pending; both blocks drawn with no drawings") — the plan adds two new blocks to the customer report page and never lists a 375px viewport check anywhere in section 4 — add a 375px assertion for both figures to T7.
+
+DEFER severity=MED — 10.2 Frontend/Backend Boundary "If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression." — src/lib/report-projection/format.ts (plan 4b row "tracked.ts :138, :159 | unaffected (optional argument)") — format.ts is reached from the API/customer-record path via tracked.ts and from the report page, yet section 4b enumerates readers by name and no step runs `npx vitest related` — add the command to commit 1's pre-commit checks.
+
+DEFER severity=MED — 5.2 Test File Pattern "`*.ui.test.tsx` | React component rendering, interactions | Any new/changed component" — mobile/src/components/surfaces/ReportBinding.tsx (plan T8 "mobile/__tests__/reportScreens.golden.test.ts: report-o2-above and report-o2-side place every row part") — the changed phone component gets a golden capture only, no `*.ui.test.tsx` render test — add a ui test for the above/side blocks, or record why the golden is the mobile-dir equivalent.
+
+DEFER severity=MED — 11 Pre-Review Self-Checklist "generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests" — NONE (plan section 6 practice "Commit at a boundary, write the next-steps file, and run the station after each large commit") — neither commit's station plans the PASS/FAIL self-checklist or the WF3 3-5 sibling-bug list — add both to section 4 per commit.
+
+DEFER severity=LOW — 1.1 Mobile-First UI Mandate "The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px)" — src/components/report/ReportPage.tsx (plan commit 2 "Two `<figure data-view="above|side">` with the LotView class set (:175-176) ... One column inside the 430 frame.") — the plan names a reused class set but states no base-versus-`md:` contract for the two new blocks — state the unprefixed mobile classes and that only `md:`/`lg:` reflow them.
+
+MET — 2.3 Assumption Documentation — mobile/src/components/surfaces/ReportBinding.tsx "No new `!` (ceiling 5, src/tests/non-null-assertion-comment.logic.test.ts:37)" — no new non-null assertion is planned on either renderer.
+
+MET — 12.12 Property-Based Tests — src/tests/property/report-length.property.test.ts — the new unit conversion lands with a fast-check property test on the mandated path, as docs/specs/00_engineering_standards.md:379 requires ("unit conversions 'MUST have at least one fast-check property test'").
+
+MET — 5.3 Red-Green Test Cycle — plan section 4 "Tests first: red, then green ... Red is proven by a refused commit attempt through the real hooks" — failing tests precede each commit's code, in the correct layer (`*.logic.test.ts` / property for pure logic).
+
+MET — 11 Cross-Layer Contracts Check — project.ts "adds `export const FT_PER_M = pinnedSetting(seed, 'parcels_m_to_ft')`" (logic_variables.json:8212-8217) — the 3.28084 factor is read from the pinned setting, not duplicated as a literal in code, and format.ts stays import-free.
+
+MET — 5.1 Typed Factories Only — plan T2 "projectStoredPage with makeStoredScenarioRow rows (src/tests/factories.ts:825)" — test inputs come from the typed factory, not inline shapes.
+
+REJECT — 5.1 Typed Factories Only — the plan hand-edits JSON fixtures (v21.*.json, props/page_*.mobile.json) instead of typed factories — these are committed fixture files consumed as data, not untyped inline mocks in test source, and no pasted rule governs fixture JSON.
+
+REJECT — 4.3 Frontend Security — the plan touches two `use client` renderers — it adds no key, credential or connection string, and no `dangerouslySetInnerHTML`; the values are React-escaped stored fields.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 5
+
+---
+⏱  50490ms (50.5s)
+📊 Tokens — total: 40550, input: 29291, output: 11259, reasoning: 9955

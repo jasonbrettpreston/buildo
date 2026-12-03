@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-03T14:26:29.310Z file_sha256=709efd0f95949a86956afb23ed5b06e11f44d427e38f8f878739a0bbbb872334 prompt_sha256=8d229a966a03ea0a54d6d8c2a611561fde5a208c22ea11931a28e5f5cd8f72dc
+🔍 Lens review of docs/reports/reviews/task-491/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card AC #2 "The storeys label, the drawing and the stored fitted storeys agree" — Implementation Plan §9 "AC #2: T6b. The face Storeys = the size-sheet Storeys = stored storeys_fit. The side drawing is not drawn (RR-0662) and the main image is task-485." — AC #2 names the drawing as the third leg of the agreement, and no plan step or test ties any drawn storeys (the lot_view_* fixtures or a side block) to stored storeys_fit; the pasted RR-0662 ("question 2 - sure q3 - unclear what this is asking - seven examples - approved") releases no drawing — add one lock that the drawn storeys equals the stored storeys_fit for a stored set, or record an operator ruling amending AC #2 before plan lock.
+
+DEFER severity=MED — card Description "existing components and bindings only; the report face shows label and number only" — Implementation Plan commit 2 "`kinds.option` gains `above.label`, `above.row.label`, `above.row.value`, `side.label`, `side.row.label`, `side.row.value` (Q4 yes)." — six new bindings are added where the design allows existing bindings only, and the plan's authority is its own reading "Q4 = yes, the two value blocks are reuse", which records reuse and not six new roles; no pasted ruling names them — compose both blocks from existing row and text roles, or record a written operator ruling naming each new role before commit 2.
+
+DEFER severity=MED — mobile-90 §2 "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — Implementation Plan commit 2 "**Phone, ReportBinding.tsx:** one helper of P.text plus P.rows with L.lotView, L.lotViewLabel, L.row, L.rowLabel and L.rowValue." — the two new phone blocks are placed with the reused stacked class set and the plan states no tablet layout and does not say L.lotView carries an md: breakpoint (reportPage.ts is not touched) — state the md: behaviour for the From above and From the side blocks, or record that the reused class set already satisfies the breakpoint rule.
+
+DEFER severity=MED — mobile-90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift." — Implementation Plan Files entry "mobile/src/components/surfaces/ReportBinding.tsx" with no mobile schema file named, against commit 2 "report-page.json `kinds.option` gains `above.label`" — six new page roles reach the phone with no Zod schema named, regenerated or tested, and the throw at ReportBinding.tsx:121-130 cited in the plan is a renderer throw, not a parse — name the mobile schema that carries the new roles and the test that parses them.
+
+DEFER severity=MED — card AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — Implementation Plan commit 2 table "| Width | front_rear_wall_width_m | len_ft_m_paren | B17 |" — the plan measures only three fields against the declaration ("The engine half is on the board: catalogue-fields.json:1259-1265 and report-v2.decl.json:1485-1491 declare rear_yard_fit_m"), and front_rear_wall_width_m is not among the eight fitted fields T3 counts, so the Width value's source is unmeasured — measure front_rear_wall_width_m in catalogue-fields.json and report-v2.decl.json, or bind the field the face Width row names.
+
+DEFER severity=LOW — card Description "fold 19 of that plan (the See-details sheets and the lot-view fallback line)" — Implementation Plan "Not built here: ... The side elevation drawing; the main image storeys (task-485); costs." — the carried lot-view fallback line has no step in any commit and no entry in the not built list, so the item is silently dropped — add the step or list it under not built with its reason.
+
+REJECT — mobile-90 §5 "NO HTML/DOM: Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`." — accused of adding `<figure data-view="above|side">` in ReportPage.tsx — that clause governs the Expo mobile app, `<figure>` is not in its enumerated list, and ReportPage.tsx is the descriptor-governed web surface named by the §2 dated note 2026-11-09.
+
+REJECT — mobile-90 §3 "The mobile app's sole responsibility is: ... 3. Rendering the UI at 60fps." — accused of doing m-to-ft maths in the client — the conversion sits in src/lib/report-projection/format.ts and the page producer sends each number pre-formatted, with "format.ts still imports nothing."
+
+MET — card AC #1 (storeys and size sheet rows) — Implementation Plan commit 1 item 7 — "| B9.2 | storeys_fit | int | unchanged |" and T2 projecting stored parcel-173273 values bound every o2 size sheet value to a stored field.
+MET — RR-0663 "Absolutely - approved Recommendation: the fitted house" — Implementation Plan commit 1 item 7 — Option 2's size sheet now reads storeys_fit, height_fit_m, footprint_fit_m2, the setbacks, depth and main_wall_height_fit_m.
+MET — mobile-90 §2 Theme Constraint with the dated note 2026-11-30 — Implementation Plan "Phone classes reused: L.lotView and L.lotViewLabel ... L.row, L.rowLabel and L.rowValue ... reportPage.ts is not touched." — no new class string is introduced, so the Daylight-only note holds.
+MET — mobile-90 §6 "We do not npm-install generic UI components." — Implementation Plan commit 2 "one local composition of the existing T and Rows" — no new component or dependency is installed.
+MET — mobile-90 §9 "Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`." — Implementation Plan commit 2 — both new blocks are label and number rows with no interactive element.
+MET — mobile-90 §5 "NO HTML/DOM" (mobile side) — Implementation Plan "**Phone, ReportBinding.tsx:** one helper of P.text plus P.rows" — no DOM element is added to the mobile code.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 1
+Rules met: none
+
+---
+⏱  121270ms (121.3s)
+📊 Tokens — total: 48058, input: 21849, output: 26209, reasoning: 24727
