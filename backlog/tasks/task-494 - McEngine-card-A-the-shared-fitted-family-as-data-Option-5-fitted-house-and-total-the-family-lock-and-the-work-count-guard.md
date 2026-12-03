@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T17:29:00Z'
+updated_date: '2026-12-03T17:30:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -787,4 +787,6 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 round 1 fix (grounder Hazel-Rule-W8, out-code-review-p2#1 CONFIRMED MED, test-only): red attempt first, with only the family test (the new planted case: a units_flat part in o4 carrying the key o3.row.units_flat must produce the R2b line) and this file staged, against the old key-only condition; evidence docs/reports/lanes/2026-12-03/mcengine494/fix-red.out.
 
 2026-12-03 round 1 fix: the red attempt was refused at the designed assertion ("AssertionError: expected [] to include R2b: o4 binds units_flat under a best..."; 1 failed, 4 passed); the fix makes the R2b allow-list the section o3 AND the key o3.row.units_flat (test-only, increment5-fitted-family.logic.test.ts); the real o3 B9.9 part still passes (R1 to R4 green on today page).
+
+2026-12-03 round 1 fix commit b69ee9bbc landed through the real hooks (GATE OK; the related run 1 file, 5 tests passed): the green half, docs/reports/lanes/2026-12-03/mcengine494/fix-green.out.
 <!-- SECTION:NOTES:END -->
