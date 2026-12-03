@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T16:28:00Z'
+updated_date: '2026-12-03T16:29:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -759,4 +759,6 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 deviations measured before the build commit: (1) the plan rounds round-231 and round-232 are claimed in ~/Buildo-scratch/ids by lanes mcreport491 and mcapp492, so the two preregs wait for rounds the orchestrator claims (the ledger is outside the lane write scope); (2) layer3-catalogue.logic.test.ts also needs a named re-pin the plan table does not list: its row loop pins rows 128 and up to the three principal types, so a branch for rows 131 to 139 (increment 5, the three garden-suite types) is added in the same named re-pin as 131 -> 140; no count differs from the plan table; (3) the split-six parent pin was run on the parent 4202f9e64 before any edit (docs/reports/lanes/2026-12-03/mcengine494/six-outputs.out); the new code reproduces all 25 hashes.
 
 2026-12-03 rounds: the orchestrator claimed round-233, round-234 and round-loop1-88 for task-494 in ~/Buildo-scratch/ids. round-233 (prereg-MF-112-1.json, commit A) replaces the plan round-231 and round-234 (prereg-MB-115-1.json, commit B) replaces the plan round-232; 231 and 232 went to tasks 491 and 492. The loop record is round-88 (round-loop1-88), as planned.
+
+2026-12-03 commit A 746536bab: prereg-MF-112-1.json (round 233) and docs/reports/panels/MF-112.json landed through the hooks (GATE OK). Commit B next: prereg-MB-115-1.json (round 234) alone with this file.
 <!-- SECTION:NOTES:END -->
