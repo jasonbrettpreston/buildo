@@ -7,9 +7,10 @@ status: BUILT
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T15:42:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McFrontend
+  - LANE-REPORT
 milestone: m-3
 dependencies:
   - TASK-75
@@ -678,6 +679,8 @@ Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676
 2026-12-02 session 16: round 3 fix (out-code-review-p8#2, LOW, test-only): the phone press test in src/tests/surfaces/report-favourite.logic.test.ts checks the cache write is present before the ordering check. Red: lane folder s16/red.out.
 
 2026-12-02 session 16 (orchestrator decision, MORNING-DECISIONS.md item 32): the Files line drops docs/reports/red-evidence/MF-106/heart-row-lock-red.txt and docs/reports/red-evidence/MF-106/footer-date-lock-red.txt. The closing commit was refused: "check-lane-close: task-484: Files path(s) matched by no row of scripts/analysis/rule-lists.json: docs/reports/red-evidence/MF-106/heart-row-lock-red.txt, docs/reports/red-evidence/MF-106/footer-date-lock-red.txt (add a row to the table, or fix the Files line); no silent "no rules apply"". Why: the two paths are not on the launch Files line (e0a5e4c22; added in 884ce675b and e549652e2 for check-task-files); they were in the review chunks of rounds 1 to 3 (off the Files line they are optional docs/reports paths, check-lane-close.mjs:160 and :131-133); the operator's ruled row for that folder (RR-0666 item 2) carries no rule lists and lives in lane mcreport486 until it folds.
+
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

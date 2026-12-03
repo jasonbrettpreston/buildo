@@ -8,9 +8,10 @@ status: BUILT
 assignee:
   - '@lane-mcapp481'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-02T16:17:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McApp
+  - LANE-PHONE
 milestone: m-2
 dependencies:
   - TASK-480
@@ -568,6 +569,8 @@ Round 1 fix (2026-12-02, session 2): grounder Sorrel-Rule-B5 FIX-LIST, out-code-
 2026-12-02 L4 (for the operator's look at the mock): the measured camera scales per option at the phone view (358 by 440, K 1): option 1 6.98, option 2 6.98, option 3 6.98, option 4 6.98, option 5 5.93 (zooms out), option 6 5.93 (holds), option 7 5.91, option 8 5.97 (a one-way rise of 0.06 inside option 8's own turn; S4 holds). They are data rows, changed with S4 and S10 after his look if he wants.
 
 2026-12-02, RR-0691 (operator, verbatim: "Rather than using phase for the larger cards - maybe the approach is just to appropiratly size the tasks on the baord themselves - then it is easier to follow."): Phase B (the loading animation on the phone: plan section 8, the between-the-phases mock block and open questions 1 to 3) moves to a new card the orchestrator creates after the fold; the compute worker (requests in parallel, RR-0686) is its own card (RR-0668)
+
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

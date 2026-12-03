@@ -5,9 +5,10 @@ status: BUILT
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-30T16:22:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McApp
+  - LANE-PHONE
 milestone: m-2
 dependencies: []
 references:
@@ -401,6 +402,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-30 output review round 3 ruled by the separate grounder (GROUNDER.md sha256 e7929927c4d3, TRIAGE.md sha256 970864a3968e, copied unchanged into docs/reports/lanes/2026-11-29/BL-MCAPP467/, replacing round 2's): 4 CONFIRMED (3 LOW, 1 NIT, all pile), 1 REJECTED, none MED or above; cf21531f4 reviewed as right and minimal. check-lane-close.mjs --outcomes: checked 4 ids.
 
 2026-11-30 close (lane BL-MCAPP467). Evidence: board push 70fd0870f -> wf1/mb-rulings rc=0 through the station (2026-11-30T16:05:33Z; pass file 70fd0870f98d57d5126ab21796a998c42fdbade5.pass, RESULT PASS, copied to docs/reports/lanes/2026-11-29/BL-MCAPP467/STATION.pass); lane tip bfdeac123 is in that push. Mobile CI run 46457949621 (workflow_dispatch, wf1/mb-rulings, headSha 70fd0870f98d57d5126ab21796a998c42fdbade5): conclusion success; jobs Jest + TypeCheck success, EAS Update (OTA) skipped, Maestro E2E (iOS Simulator) skipped. Simulator: fresh-build2 at 3110c8f92 passes (no hand patch, before.sha = after.sha). Device walk (~/Buildo-scratch/lanes-20261129/BL-MCAPP467/device-walk/steps.txt): build 6, the SDK 58 Release installed over the SDK 54 app, signed in with no typing (the stored session renewed in place) and reached search. Dated note 2026-11-29 (M-246, prior text kept; RR-0573, operator, verbatim: "accept without thos 2" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2959)): the walk is accepted without Apple sign-in on the device and the test push (and the background notification tap), owed to a going-live card not yet named. Dated note 2026-11-29 (M-246, prior text kept; RR-0574, operator, verbatim: "1. yes  - The push A" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2964)): the card lands by fold and board push, then Mobile CI at that tip, then the close; this departs from plan line 176. Principles served: standardization (Expo's own SDK table, one hop per SDK), accuracy (tests red then green, the fresh-build proof), observability (every hop's logs and the station pass), understandability (one card, dated spec notes), scalability (the app builds on current Xcode for store builds). Not done here and owed to the orchestrator: the MF-101 queue status line and the MF-101 panel record output (covered paths, refused in a records-only closing commit by check-lane-close.mjs), so Definition of Done #6 stays open; status DONE after the push is the board's move.
+
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

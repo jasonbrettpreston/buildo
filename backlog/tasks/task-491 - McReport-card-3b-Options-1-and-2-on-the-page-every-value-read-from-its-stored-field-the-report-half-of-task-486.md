@@ -7,10 +7,11 @@ status: BUILT
 assignee:
   - '@lane-mcreport491'
 created_date: '2026-12-02T19:04:00Z'
-updated_date: '2026-12-03T16:24:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
+  - R02
 milestone: m-3
 dependencies:
   - TASK-486
@@ -564,6 +565,8 @@ regression#5 MED folded every pending part i
 2026-12-03 RR-0713 (operator, verbatim: "successor card as you recommend") made commit 2 (the From above and From the side faces, the cut recorded above) the successor card task-497. Stated deviation for the grounder: the landing sample's illustrative length fills take the new form for every option, Options 3 and 8 included (F3 named only the o1 and o2 fills and their clones o4 to o7, and the common fills); rested on RR-0705 item 1 (one standard length rule) and RR-0706 so the landing sample shows one length form; no test pins those strings (web-landing.logic.test.ts checks sizes, costs and the alert figure). Output review round 1: station PASS on 387819abd; review diff 118,106 characters in two lens-input parts (p1 101,299 and p2 18,847 characters, default size, no bound raised); the refused review command was approved by RR-0717 ("491 refused command approved"); out-code-review-p1.txt findings:5, out-code-review-p2.txt findings:5 (no CRITICAL or HIGH; one MED). Grounder owed.
 
 2026-12-03 closing session: the two code-side LOW items (p1#2 rounding on an exact binary tie, src/lib/report-projection/format.ts:62; p1#3 the area-factor guard also blanking lengths, src/lib/report-projection/format.ts:45) and the test-side items (p1#4, p1#5, p2#1 to p2#5) are carried to task-497, the successor card (RR-0713, "successor card as you recommend"), for its plan to take or leave; no code or test edit is made here. Acceptance #1 stays open (met for the size sheet, About this lot lengths and See details rows; the From above and From the side part moves to task-497); #2 moves whole to task-497 and stays open. Definition of Done #8 stays open (the landing-sample deviation is a builder choice the card did not name, accepted by the grounder) and #10 is the close-out reply.
+
+2026-12-03 order label R02 added (the Options 1 and 2 step it belongs to); records pass, RR-0731, RR-0732.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

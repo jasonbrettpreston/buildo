@@ -6,9 +6,11 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T14:58:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
+  - R02
 milestone: m-3
 dependencies:
   - TASK-486
@@ -56,3 +58,9 @@ Size: a job folder and records; no review-range diff expected.
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 order label R02 added (the Options 1 and 2 step it belongs to); records pass, RR-0731, RR-0732.
+<!-- SECTION:NOTES:END -->

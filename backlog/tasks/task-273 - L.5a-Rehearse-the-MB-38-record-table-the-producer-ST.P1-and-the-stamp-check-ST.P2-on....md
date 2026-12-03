@@ -7,6 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -27,6 +28,7 @@ labels:
   - comp:DDV
   - comp:FIT
   - comp:BYL
+  - LANE-RECORDS
 milestone: m-13
 dependencies:
   - TASK-258
@@ -91,3 +93,9 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
+<!-- SECTION:NOTES:END -->

@@ -7,10 +7,11 @@ status: BUILT
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:58:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McWeb
   - McApp
+  - LANE-PHONE
 milestone: m-2
 dependencies:
   - TASK-474
@@ -320,6 +321,8 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, session 5, fix after the round 2 close: the push station on 65ec7398a failed at mobile-tests, one case (run 65ec7398a-20261130-143726 mobile-tests.log; lane proof/red-fix-r3-station.txt): mobile/__tests__/signUp.behaviour.test.tsx 'the footer: three links open the web pages' found two links named Terms of Service, because the NAV fix (86141b4bd) gave the terms-box links the link role and they carry the same names as the footer's links. Same name, same destination (openMaxbldPage('terms'), ('privacy')) is no fault under the rules read for the NAV fix, so the query was ambiguous: the case now takes each footer link by its own existing id auth-footer-<page> and still pins its role link and its name (the form of the Log in link case in the same file), on the same line (no cited line moves). Test-only fix; the whole phone set run by the lane from mobile/ with test:ci: 79 suites, 1220 tests passed (lane proof/phone-all-fix-r3.out). Gate path: the test-only NO ROUND 2 form (task-470, RR-0511): the card stays RUNNING until the station passes on the fix commit and its STATION.pass is committed in the lane folder; then the close (BUILT).
 
 2026-11-30, session 5 close after the test-only fix: the station passed on 428d54524 (run by the orchestrator; pass file ~/Buildo-scratch/push-station/pass/428d5452474d19634bb72940f1aaaca0a8553e99.pass), committed unedited as docs/reports/lanes/2026-11-30/BL-MCAPP479/STATION.pass in a6bdaef61 (the test-only no round 2 form, task-470, RR-0511); the round 2 outputs and GROUNDER.md stand (no cited line moved: the fix changed signUp.behaviour.test.tsx:187 in place). Task BUILT.
+
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

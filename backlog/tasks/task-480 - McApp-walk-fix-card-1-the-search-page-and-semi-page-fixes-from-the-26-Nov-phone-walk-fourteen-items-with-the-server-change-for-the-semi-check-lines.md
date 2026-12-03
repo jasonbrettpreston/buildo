@@ -7,9 +7,10 @@ status: BUILT
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T17:15:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McApp
+  - LANE-PHONE
 milestone: m-2
 dependencies: []
 references:
@@ -623,6 +624,8 @@ RR-0652 (2026-12-01, operator, verbatim: "keep both."): W6 ruled: the web search
 Session 4 (2026-12-01): round 1 fix of the five findings the separate grounder confirmed (grounder-r1, Granite-Check-Q1: 5 CONFIRMED, 24 REJECTED). p3#1 PageTableBinding: the barTitle guard runs before the empty-value return (red case B7 in pageTable.logic.test.ts). p4#2 lotForm addrParam: a lone high surrogate left by the 120-unit cut is dropped before encoding (red case in lotForm.test.ts; it threw URIError). p2#3 reportChecked C12 stored case pins report-page (shown real by a mutation: the page testID renamed, the case fails 'Unable to find an element with testID: report-page'). p1#3 Spec 135 FE-62 verbatim cite MORNING-DECISIONS.md:2969 -> :2971. p5#1 prereg-MF-102-1 expected_other_moves: the copied lot-size block becomes one no-move line (no reader validates the key). Code changed, so a whole-range round 2 follows.
 
 Session 4 correction: p5#1 is NOT in this fix commit. The commit with the prereg edit was refused by the McBylaws loop gate (loop: FAIL record_missing; a modified prereg is an oracle path and needs a loop record, loop-oracle.mjs:130-139, :144). The edit is withheld (lane dir p5-1-prereg-withheld.patch); the orchestrator decides.
+
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

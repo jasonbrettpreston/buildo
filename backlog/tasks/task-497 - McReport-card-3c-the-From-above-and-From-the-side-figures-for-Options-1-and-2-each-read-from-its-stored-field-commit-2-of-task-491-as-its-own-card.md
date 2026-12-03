@@ -7,10 +7,11 @@ status: BUILT
 assignee:
   - '@lane-mcreport497'
 created_date: '2026-12-03T15:35:00Z'
-updated_date: '2026-12-03T19:50:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
+  - R02
 milestone: m-3
 dependencies:
   - TASK-491
@@ -820,6 +821,8 @@ regression#4 MED folded whose lines 2 to 10
 2026-12-03 T9 (fold F13): the related run of the work does not reach the conformance pin, so the test was staged with its dated comment and the old pin { C-2b 94, C-8 181 }: refused, red-t9.out ('C-2b structural findings 97, pinned 94'; 'C-8 structural findings 186, pinned 181'); the pin is now { C-2b 97, C-8 186 } and the landed commit is its green.
 
 2026-12-03 size stop: the review diff after commit 1 (6529a1d73) is 83,986 characters against the 80,000 stop; the overrun is the landing sample (web_landing.sample.json 34,671 against the plan estimate of about 24,800, fold F17). The orchestrator chose review in two parts at the default per-part bound, the first path plan section 7 offers (RR-0690 decision 5: two parts is inside its ceiling); no bound is raised and the landing sample is not exempted. Nothing more is built on this card.
+
+2026-12-03 The four questions of plan section 13 are answered: RR-0730, operator, verbatim: "yes to all". Q1 both storeys rows stay; Q2 the Option 1 views read Not yet available in full until the next engine card; Q3 the three not-yet-stored Option 2 figures show the dash until the dev re-run; Q4 the landing sample Options 4 to 7 keep the two views with illustrative figures. The page is built on yes for each; nothing is rebuilt. Order label R02 added (records pass, RR-0731, RR-0732).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

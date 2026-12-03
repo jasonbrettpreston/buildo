@@ -7,10 +7,11 @@ status: BUILT
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-02T17:41:00Z'
+updated_date: '2026-12-03T21:19:00Z'
 labels:
   - McWeb
   - McApp
+  - LANE-PHONE
 milestone: m-2
 dependencies:
   - TASK-474
@@ -575,6 +576,8 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; o
 2026-12-02 round 1 fix (lane mcauth476, session 6; grounder Hazel-Rule-N2, out-code-review-p3#1 CONFIRMED, FIX-LIST.md): LoginForm.tsx handleResend clears resendSent on a non-sent answer and in its catch (line-neutral: the one-line else and catch forms), so a failed resend after a good send shows the generic line and no spam line (acceptance criterion 2). Tests: LoginForm.ui.test.tsx gains two cases (Log in banner; Check your email after the sign-up send), red first on the old code. The seven other confirmed findings are wontfix by the grounder's outcomes. The MF-105 status line is moved by the orchestrator at the fold.
 
 2026-12-02 AC #5 (Link expired), dated note: the round 1 output grounder (Hazel-Rule-N2) ruled that deviation D1 stands as built: an email link arriving with error_code=otp_expired on an exact link target takes the Link expired branch (src/app/auth/callback/route.ts), every other error param keeps /login?error=oauth_callback_failed. This is an orchestrator reading of the grounder's ruling, not an operator ruling.
+
+2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
