@@ -1,0 +1,572 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:5c84e18dfe4ef241f6d801879248e940f1f5557056558479f425819de20e719a part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/panels/MF-113.json","mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/ReportBinding.tsx","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-1.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/panels/MF-113.json b/docs/reports/panels/MF-113.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..90b65d597a7dc6b198b298cf14b01d9c598f3c2e
+--- /dev/null
++++ b/docs/reports/panels/MF-113.json
+@@ -0,0 +1,29 @@
++{
++  "task": "MF-113",
++  "item": "McReport card 3c (task-497): the From above and From the side figures for Options 1 and 2, each read from its stored field; commit 2 of task-491 as its own card (RR-0713). Option 2 reads the fitted house (footprint_fit_m2, depth_fit_m, front_rear_wall_width_m, front_setback_used_m, rear_yard_fit_m, storeys_fit, wall_storeys_fit, height_fit_m, main_wall_height_fit_m); Option 1 and the face Sides read Not yet available; every length uses the one length rule.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-03",
++  "head": "prereg-MF-113-1 (round 236) in commit 0 (de368d48a, records only); the faces, generated files and this record in commit 1",
++  "cards": [
++    "Operator, verbatim (RR-0713): \"successor card as you recommend\".",
++    "Operator, verbatim (RR-0652 f): \"Just to confirm From above and From the side viws are for the fitted house and not bylaw maximums\".",
++    "Operator, verbatim (RR-0663): \"Absolutely  - approved Recommendation: the fitted house\"."
++  ],
++  "plan": "The task-497 Implementation Plan (PLAN-497-v1 with section 12, the folds of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-497/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-497/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-03/mcreport497/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [
++    "four operator questions left open (plan section 13), built on the recommended yes as default until answered",
++    "Option 2 Rear, Storeys below the main walls and Walls draw the dash until the dev re-run (a separate DB card)"
++  ],
++  "followups": [
++    "Option 1 face values bind after task-495 (MB-116), its dev re-run and a page card"
++  ]
++}
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index e7b9d488ff285a4d9b53d6cd9a5ad1177a8b7fd0..d2ed12d2b98044bb800bf404a3e01a32a9a04349 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -225,7 +225,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     cost.props.className = String(cost.props.className).replace(REPORT_PENDING, '').trim();
+     const value = nodes(t).find((x) => x.props.key === 'o1-size-value')!;
+     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
+-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.5.size.value in the pending style', 'o1-cost-value: pending part o1.13.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
++    // task-497 (dated 2026-12-03; MF-113): the 22 face parts sit after the lot view and before the tiles, so each o1 tile part index moves up by 22; prior pins
++    // o1.5.size.value, o1.13.cost.value (the same parts).
++    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.27.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+   });
+   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
+     for (const n of Object.keys(goldens)) {
+@@ -249,10 +251,12 @@ describe('MF-48 mobile REPORT props goldens', () => {
+   it('T3 the part ref: a wrong index, a wrong role, ad.label, an unknown section and no page each throw', () => {
+     const v = viewOf('page_v21');
+     const c = ctxOf(v);
+-    expect(resolveValue({ part: 'o1.5.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
+-    expect(resolveValue({ part: 'o1.6.size.unit' }, c)).toBe('sq ft');
++    // task-497 (dated 2026-12-03; MF-113): + 22 face parts before the tiles, so the o1 size parts are 27 and 28; prior pins o1.5, o1.6, and in the bad list
++    // o1.6.size.value, o1.5.cost.value, o1.06.size.value (each the same wrong index, wrong role or padded index, moved by 22).
++    expect(resolveValue({ part: 'o1.27.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
++    expect(resolveValue({ part: 'o1.28.size.unit' }, c)).toBe('sq ft');
+     expect(resolveValue({ part: 'ad_o2.ad.disclosure' }, c)).toBe('Sponsored');
+-    for (const bad of ['o1.6.size.value', 'o1.5.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.06.size.value', 'o1.x.size.value']) {
++    for (const bad of ['o1.28.size.value', 'o1.27.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.027.size.value', 'o1.x.size.value']) {
+       expect(() => resolveValue({ part: bad }, c)).toThrow(`unresolved ref {"part":"${bad}"}`);
+     }
+     expect(() => resolveValue({ part: 'title.0.title' }, { ...c, data: { contract: {}, derived: {} } })).toThrow('unresolved ref');
+@@ -371,3 +375,23 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     }
+   });
+ });
++
++// task-497 (MF-113; RR-0652 (f); RR-0703 items 2 and 4): the From above and From the side faces on the phone, the lot view's frame and the size-sheet row form
++// reused. T8: in Options 1 and 2 each face is one View (testID report-<id>-above / -side) holding its label then its rows in the table order; the 375 px case
++// (engineering standards; fold F20): the face View carries no fixed width, so the label wraps (flex-1) and the value keeps its width.
++describe('task-497 the two faces on the phone (T8)', () => {
++  const ROWS: Record<string, number> = { above: 6, side: 4 };
++  it('page_v21: report-o1-above, report-o1-side, report-o2-above and report-o2-side, every face part placed in order; no fixed width', () => {
++    const v = viewOf('page_v21');
++    const all = nodes(reportProps(v).page);
++    for (const id of ['o1', 'o2']) for (const view of ['above', 'side']) {
++      const face = all.find((n) => n.props.testID === `report-${id}-${view}`);
++      const parts = v.sections.find((x) => x.id === id)?.parts ?? [];
++      const want = parts.flatMap((p, i) => (p.role.startsWith(`${view}.`) ? [`${id}.${i}.${p.role}`] : []));
++      expect([id, view, want.length]).toEqual([id, view, 1 + 2 * (ROWS[view] as number)]);
++      expect([id, view, face ? refs(face.children, 'part') : 'no face node']).toEqual([id, view, want]);
++      const wide = face ? nodes(face).map((n) => String(n.props.className ?? '')).filter((c) => /(^|\s)(w-\[|min-w-|md:)/.test(c)) : [];
++      expect([id, view, wide]).toEqual([id, view, []]);
++    }
++  });
++});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index f69cf9a690fe7d3242cd05ab96fc521690e6c9a6..a6077c3055674a14636f3962c862a22e26c94108 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -167,6 +167,16 @@ function lotView(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+   ])];
+ }
+ 
++/** task-497 (MF-113; RR-0652 (f); RR-0703 item 4 reuse): the option's faces (From above, From the side), each its label then label/value rows, in the lot
++ *  view's frame and the size-sheet row form; none for a face the section does not carry. No width of its own: the label wraps (flex-1), the value keeps its width. */
++function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
++  return (['above', 'side'] as const).filter((view) => P.has(`${view}.label`)).map((view) =>
++    node('View', { key: `${s.id}-${view}`, testID: `report-${s.id}-${view}`, className: L.lotView }, [
++      ...P.text(`${view}.label`, `${s.id}-${view}-label`, L.lotViewLabel),
++      ...P.rows(`${view}.row.label`, `${view}.row.value`, `${s.id}-${view}-row`, L.row, L.rowLabel, L.rowValue),
++    ]));
++}
++
+ /** MF-106: the heart row of one option frame (none without the host's heart state). */
+ function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+   if (heart === null) return [];
+@@ -279,6 +289,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+         ...P.text('picture.caption', `${id}-caption`, L.caption),
+       ]),
+       ...lotView(s, P),
++      ...faces(s, P),
+       ...P.text('spec_label', `${id}-spec`, L.specLabel),
+       node('View', { key: `${id}-tiles`, className: L.tiles }, tiles),
+       ...(sheetMode ? [] : panels),
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..923cf58ad1a83bb6b259b9b9b316a284d59e3868
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-1.json
+@@ -0,0 +1,110 @@
++{
++ "$comment": "Pre-registration, task MF-113 (task-497, McReport card 3c: the From above and From the side figures for Options 1 and 2, each read from its stored field; commit 2 of task-491 as its own card; lane mcreport497), prereg 1, round 236 (claimed in ~/Buildo-scratch/ids/round-236), committed alone with the task file (commit 0, MCBYLAWS-QUEUE.md:109) before any surface path of task-497 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-113-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. This prereg moves no by-law path, so every CoA total below is copied by script from the newest prereg on the base after the task-494 fold (prereg-MB-115-2.json, round 235), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement), the RULED set of prereg-MF-108-2: FE-05 (no maths in the UI), FE-06 (honest display), FE-07 (every target renders the same declaration), FE-18 (every displayed field binds to a source in the closed set), FE-24 (the renderer throws on an unknown field), FE-30 (report fields are generated from the catalogue), FE-34 (the page contract), FE-42 (lot-view labels wait for parts that carry a field; fail closed). The Spec 135 units row is OWED, so it is not in rules and no commit message names its id. The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 236,
++ "task": "MF-113",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-07",
++  "FE-18",
++  "FE-24",
++  "FE-30",
++  "FE-34",
++  "FE-42"
++ ],
++ "rulings": [
++  "RR-0713 (MD:3675, \"successor card as you recommend\"): task-491 closes on commits 0 and 1; its commit 2 is this card",
++  "RR-0652 (f) (MD:3336, \"Just to confirm From above and From the side viws are for the fitted house and not bylaw maximums\"): both faces bind fitted rows only",
++  "RR-0663 (MD:3389, \"Absolutely  - approved Recommendation: the fitted house\"): the Option 2 size sheet and face read the fitted house",
++  "RR-0632 (MD:3235, \"just state the total nbr of stories and it should match the main image\"): the face Storeys is the total storeys_fit, the same as the size sheet",
++  "RR-0703 (MD:3627, \"2. Option 1 view - Not yet available is fine\"; \"4. yes\"): Option 1 face values read Not yet available; the two value blocks reuse existing pieces",
++  "RR-0705 (MD:3635, \"1. great ! - we need a standardized approach\") and RR-0706 (MD:3639, \"They all get the same treatment even the About the Lot\"): every face length uses len_ft_m_paren",
++  "RR-0661 A2 (MD:3376): Not yet available for a value with no stored field (the face Sides)"
++ ],
++ "plan_ref": "backlog task-497 Implementation Plan (PLAN-497-v1 with section 12, the folds of plan review round 1); docs/reports/reviews/task-497/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: report-page.logic.test.ts task-497 faces (T6 face table with planted refusals, T6b storeys agree on A0175 and the A0561 plant, T6c face values on A0175, T6 (d) fixture presence and twins); report-page.ui.test.tsx the two faces on every target and the 375px class case; report-record (18 to 19) and customer-report-read named re-pins; the phone golden faces by a by-hand phone run; the ReportPage.tsx conformance pin re-measured; red first (FE-05, FE-07, FE-18, FE-34, FE-42)"
++ ],
++ "expected_other_moves": [
++  "the two value blocks From above (Footprint, Depth, Width, Front, Sides, Rear) and From the side (Storeys, Storeys below the main walls, Height, Walls) on the face of Options 1 and 2: Option 2 reads footprint_fit_m2, depth_fit_m, front_rear_wall_width_m, front_setback_used_m, rear_yard_fit_m, storeys_fit, wall_storeys_fit, height_fit_m and main_wall_height_fit_m; Sides and every Option 1 value read Not yet available",
++  "the record gains front_rear_wall_width_m (RECORD_FIELDS 18 to 19)",
++  "the generated presentation and declaration, the report and page goldens and the landing sample follow their generators"
++ ],
++ "expected_before_totals_source": "prereg-MB-115-2.json (round 235, the newest prereg on the base after the task-494 fold; every total key copied by script)",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index af75279b564a33454951475bf5f4103a186ef378..c4e7469e2222a1f7692837272f577c9d0f3d61cb 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -133,7 +133,13 @@
+       "unit.m2",
+       "lotview.above",
+       "lotview.note",
+-      "lotview.caption"
++      "lotview.caption",
++      "above.label",
++      "above.row.label",
++      "above.row.value",
++      "side.label",
++      "side.row.label",
++      "side.row.value"
+     ],
+     "lot_size": [
+       "title",
+@@ -548,6 +554,126 @@
+             "outline_unevaluated"
+           ]
+         },
++        {
++          "role": "above.label",
++          "brief": "B17",
++          "content": "lotview.above.label"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.11",
++          "content": "row.footprint"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.11",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.17",
++          "content": "above.depth"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.17",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B17",
++          "content": "above.width"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B17",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.14",
++          "content": "above.front"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.14",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.16",
++          "content": "above.sides"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.16",
++          "pending": "available",
++          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.15",
++          "content": "above.rear"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.15",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "side.label",
++          "brief": "B17",
++          "content": "lotview.side.label"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.2",
++          "content": "row.storeys"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.2",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.2",
++          "content": "row.wall_storeys"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.2",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.3",
++          "content": "row.height"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.3",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.18",
++          "content": "side.walls"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.18",
++          "pending": "available",
++          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++        },
+         {
+           "role": "spec_label",
+           "brief": "B5",
+@@ -1096,6 +1222,135 @@
+             "outline_unevaluated"
+           ]
+         },
++        {
++          "role": "above.label",
++          "brief": "B17",
++          "content": "lotview.above.label"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.11",
++          "content": "row.footprint"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.11",
++          "field": "footprint_fit_m2",
++          "rule": "area_sqft_m2_dot",
++          "key": "o2.above.footprint"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.17",
++          "content": "above.depth"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.17",
++          "field": "depth_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.above.depth"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B17",
++          "content": "above.width"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B17",
++          "field": "front_rear_wall_width_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.above.width"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.14",
++          "content": "above.front"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.14",
++          "field": "front_setback_used_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.above.front"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.16",
++          "content": "above.sides"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.16",
++          "pending": "available",
++          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113"
++        },
++        {
++          "role": "above.row.label",
++          "brief": "B9.15",
++          "content": "above.rear"
++        },
++        {
++          "role": "above.row.value",
++          "brief": "B9.15",
++          "field": "rear_yard_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.above.rear"
++        },
++        {
++          "role": "side.label",
++          "brief": "B17",
++          "content": "lotview.side.label"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.2",
++          "content": "row.storeys"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.2",
++          "field": "storeys_fit",
++          "rule": "int",
++          "key": "o2.side.storeys"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.2",
++          "content": "row.wall_storeys"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.2",
++          "field": "wall_storeys_fit",
++          "rule": "int",
++          "key": "o2.side.wall_storeys"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.3",
++          "content": "row.height"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.3",
++          "field": "height_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.side.height"
++        },
++        {
++          "role": "side.row.label",
++          "brief": "B9.18",
++          "content": "side.walls"
++        },
++        {
++          "role": "side.row.value",
++          "brief": "B9.18",
++          "field": "main_wall_height_fit_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.side.walls"
++        },
+         {
+           "role": "spec_label",
+           "brief": "B5",
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 96f08b63d5ef888b9ccee2af24422551eeb80be7..8af0fa34d0d450d8629bfbb62a3471745d04fc72 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -369,6 +369,13 @@
+     "summary.max": "Max build:",
+     "summary.not_evaluated": "Not yet estimated",
+     "lotview.above.label": "From above",
++    "lotview.side.label": "From the side",
++    "above.depth": "Depth",
++    "above.width": "Width",
++    "above.front": "Front",
++    "above.sides": "Sides",
++    "above.rear": "Rear",
++    "side.walls": "Walls",
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index d596f2cafe93a885c0c7fdf858e3e56bcd3c45ad..ebbc845c7acf40b0c1d816d4e9aa15e1526e346b 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -89,6 +89,13 @@
+     "summary.max": "Max build:",
+     "summary.not_evaluated": "Not yet estimated",
+     "lotview.above.label": "From above",
++    "lotview.side.label": "From the side",
++    "above.depth": "Depth",
++    "above.width": "Width",
++    "above.front": "Front",
++    "above.sides": "Sides",
++    "above.rear": "Rear",
++    "side.walls": "Walls",
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 6b1d7c4deeaff91a3cd5dace657db7264a0eedd4..64118e1c9c81921b57d23bacd83d981105a7856a 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "5abdc50918555186"
++    "inputs_sha256_16": "697df87f74482795"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+
