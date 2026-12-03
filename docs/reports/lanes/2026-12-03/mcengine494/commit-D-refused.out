@@ -1,0 +1,9 @@
+loop: FAIL oracle_moved_with_code:1 oracle beside 4 code in range
+loop: FAIL oracle_door_prereg_missing
+loop: FAIL increment_not_one_id:prereg
+loop: FAIL increment_differs_prereg_vs_record
+loop: FAIL prereg_missing
+loop: loop-gate commit: 5 failure(s)
+FAIL:X:arm-failed:loop
+GATE FAIL
+exit=1

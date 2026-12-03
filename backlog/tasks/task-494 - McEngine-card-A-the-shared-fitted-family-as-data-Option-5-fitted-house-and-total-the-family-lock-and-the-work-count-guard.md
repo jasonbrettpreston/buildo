@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine494'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-03T16:52:00Z'
+updated_date: '2026-12-03T17:01:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -775,4 +775,6 @@ regression#4 MED folded A no to PILE 1 flips
 2026-12-03 Files line: prereg-MB-115-2.json added on the orchestrator's instruction 2026-12-03, the remedy check-task-files names, after the loop gate refused commit D for the prereg 1 increment error.
 
 2026-12-03 size ruling for this card (once per card, RR-0688 item 1): RR-0722, operator, verbatim: "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3720-3721). The card size limit is raised to fit its build: one build commit, no cut; the output review takes as many parts of the default per-part size as the tool makes. Before the ruling the lane began a cut analysis (committed range after commit B prime, review-diff 26,531 characters; the staged build not yet measured); it is dropped. Commit B prime 9d2f029f5: prereg-MB-115-2.json (round 235) landed alone with this file (GATE OK).
+
+2026-12-03 commit D 04fd3c6e1 landed through the real hooks on the prereg 2 commit 9d2f029f5 (GATE OK; the J2 steps suite 209 files passed, 2 skipped, 3674 tests passed; the related run 11 files, 144 tests passed): the green half of the red-then-green proof (docs/reports/lanes/2026-12-03/mcengine494/green.out; red.out landed with D). Review diff measured with node scripts/hooks/check-lane-close.mjs --review-diff task-494 | wc -c: 173,794 characters, 35 files (RR-0722: the limit is raised for this card). The first push-station run refused "worktree ... is not clean (2 entries). Commit first" on the two uncommitted evidence files (green.out, commit-D-refused.out); this records commit is the remedy it names.
 <!-- SECTION:NOTES:END -->
