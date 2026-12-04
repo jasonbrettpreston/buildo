@@ -1,0 +1,100 @@
+{
+ "$comment": "Pre-registration, task MF-118 (task-508, the houseplex unit floor and the stored minimum houseplex_min_units = 2 with migration 339, cut from task-130 (RR-0763); lane mcengine508), prereg 1, round 245 (assigned to this lane by its brief), committed in the MF-118 records commit (commit A) before any surface path of task-508 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-118-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed and no field is added: the report declaration moves by hash only (seed-report-v2.mjs hashes the raw catalogue and switchboard text), catalogue-fields.json is expected byte-equal (no catalogue row is added), the reference schema files follow their generator, and the 104 report golden fingerprints and the web landing sample re-read the declaration sha. Every CoA total is copied from prereg-MB-116-1.json (round 238), not typed. rules[] holds RULED Spec 135 rows only, as prereg-MF-115-1.json: FE-05, FE-06, FE-18, FE-24, FE-30.",
+ "schema": "coa-round-prereg-v1",
+ "round": 245,
+ "task": "MF-118",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-24",
+  "FE-30"
+ ],
+ "rulings": [
+  "RR-0763 (MD:3975, \"yess to all\"): the houseplex floor and its migration are their own card, cut from task-130; one typed GO may cover migration 338 and the new migration (decision-346)",
+  "RR-0758 (MD:3945, \"we do need it - A. If we need it the answer is yes B. Yes\"): A the minimum of 2 units is a new stored setting with its migration, seed row and admin declaration; B the count is dropped, this card only hides the row",
+  "RR-0769 (MD:4020, \"1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it\"): item 2, the houseplex garden-suite engine type is hidden too below 2 units (decision-349)"
+ ],
+ "plan_ref": "backlog task-508 Implementation Plan (PLAN-508-v4, folds of plan review round 1); docs/reports/reviews/task-508/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_tests": [
+  "E (commit D, carries McFrontend-Task: MF-118): report-v2.decl.json moves by its catalogue and switchboard hashes only (seed-report-v2.mjs --write, --check clean); catalogue-fields.json byte-equal (no catalogue row added; the presentation and rulings files byte-equal); report-schema.mjs --write, --check clean; the 104 report golden fingerprints and web_landing.sample.json re-captured (report-capture.ts, report-page-capture.ts, --check clean) (FE-24, FE-30)"
+ ],
+ "expected_other_moves": [
+  "the declaration hash and the fixtures' declaration sha only; no field added or removed; no page part binds anything new; on a houseplex below 2 units gfa_max_m2 and unit_area_m2 read not_buildable 800.50(181), which the existing hidden list already hides (report-presentation.json, states.hidden; seed-report-v2.mjs not_buildable); no value on any golden lot moves on any report target; the scenario-level hide is task-132's"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
+}

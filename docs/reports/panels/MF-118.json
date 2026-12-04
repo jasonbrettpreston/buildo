@@ -1,0 +1,28 @@
+{
+  "task": "MF-118",
+  "item": "The generated surface files of task-508 (MB-118, the houseplex unit floor and the stored minimum houseplex_min_units = 2): report-v2.decl.json moves by hash only, catalogue-fields.json stays byte-equal, the reference schema files and the report golden fingerprints and the web landing sample follow their generators. No field is added and no page part is bound or changed; the scenario-level hide is task-132's.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-04",
+  "head": "prereg 1 (round 245) and this record in commit A (records only); the generated files land in the build commit",
+  "cards": [
+    "Operator, verbatim (RR-0763): \"yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures ... yess to all\"",
+    "Operator, verbatim (RR-0758): \"we do need it - A. If we need it the answer is yes B. Yes\"",
+    "Operator, verbatim (RR-0769): \"1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it\""
+  ],
+  "plan": "The task-508 Implementation Plan (PLAN-508-v4: the folds of plan review round 1 and the binding notes of 2026-12-04), reviewed by the repo review tool on docs/reports/reviews/task-508/context-r1.md (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-508/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 5.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-04/mcengine508/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-132: the scenario-level hide of Option 3 on the page; task-507: the count of hidden scenarios; task-143: migration 339 rehearsed on the test stack, then applied on dev with the operator typed GO (RR-0763 (3)) before this code serves reports"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-04/mcengine508/",
+  "notes": []
+}

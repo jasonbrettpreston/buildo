@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:38:00Z'
+updated_date: '2026-12-04T18:49:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -568,4 +568,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's re-read of plan v4 at 6
 Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end handbook lens at 6b36eec46; Board-Rule-B3; binding on the lane): (4) A stored headline stamped under the old formula stops being served after this card: stored rows carry the catalogue, switchboard and settings hashes, all three move here, so a stored record's stamp differs and it is recomputed (handbook fe.39). The report-record tests already on the kept-green list are the lock for this; no new test is needed. Say so in the section 2.2 text of the lane report. (5) The MF-118 queue row already exists in the McFrontend queue and its id is claimed in the id ledger; the Description and section 7 wording that calls MF-118 the next free id is out of date and is read as: the row exists, the claims are made.
 
 2026-12-04 taken on the board at lane launch (lane mcengine508, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine508, branch wf2/mcengine508), RR-0240
+
+2026-12-04 (lane mcengine508, session 1) measured before commit A, in memory on the golden 25 with the draft revision, setting, switch and seed row (not a test run; the plan section 11 UNVERIFIED items): (1) the exact floor expression parses with the Layer 3 parser and validateCatalogue reports 0 violations on a seed copy that carries it (0 before, 0 after); topoOrder gives 150 rows, no cycle. (2) The planted 0-unit fixture (F = 30): switch on, gfa_max_m2 not_buildable, reason null, clauses ['800.50(181)']; unit_area_m2 not_buildable ['800.50(181)']; unit_count computed 0; switch off, gfa_max_m2 computed and unit_area_m2 not_evaluated division_by_zero. (3) Golden 25 x 12 building types, switch on against today: status, value, reason, flags and clauses equal on every row; gfa_max_m2 differs in trace and switches only (the consulted entry, and on the houseplex the two readings unit_count rests on); the houseplex garden-suite rows differ in switches only; Option 5 (detached_house_garden_suite) does not move at all; unit_count appears in the gfa_max_m2 trace only on detached_houseplex. Switch off against today: every row equal in status, value, reason, flags, clauses and trace; gfa_max_m2 differs in switches only (the one consulted entry). (4) Golden houseplex unit_count is computed 4 on 24 lots; A0166 is not evaluated in units and gfa. (5) No ledger directories for round-245 and round-loop1-90 existed when the lane checked ~/Buildo-scratch/ids (mig-339 and round-244 did); the lane uses the numbers its brief assigns and reports the missing claims. (6) The gain row of note (2): only house_with_secondary_suite names a base_type in building-types.json, so no gain row is taken for the houseplex garden-suite type; case (h) asserts that with its cite.
 <!-- SECTION:NOTES:END -->
