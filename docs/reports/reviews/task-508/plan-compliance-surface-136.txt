@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T18:30:13.323Z file_sha256=5c51d1b0e984c9982d09d4858741dfc86625da01465e70b869eca7d0e0822a22 prompt_sha256=b0e7d4b5819adcb85d5a818fa970dc535637cb4ead2819a31484b5b843fcbb7c
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=NONE is not an allowed form, so here are the findings only.
+
+DEFER severity=MED — RR-0758 (pasted ruling) "B: the count is dropped, so this card only hides the row." — plan §1 "The count is task-507's (RR-0758 B)." — the plan hands the count to task-507 on the authority of the ruling that dropped it — fix the citation: name RR-0763 "new cards" as the source of task-507, or record that task-507 needs its own ruling before it is planned
+DEFER severity=MED — fe.39 "One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended)" — plan §2.2 "with 339 applied and the switch off, values equal today. The settings hash moves (descriptor :165), so a re-run rewrites rows whose values are equal." — the plan covers only the switch-off equality and a step re-run, and never states that a houseplex headline stored under the old formula stops being served once increment_3 is switched on — state that the switch moves the record stamp and forces recompute, with a named test
+DEFER severity=LOW — MB-118 card gate (pasted Description) "If a report generator moves a file, MF-118 is claimed before the build goes on." — plan §2.2 "node scripts/analysis/report-fields.mjs --write (the settings seed hash)", Files "docs/reference/maxbld-report-field-inventory.md" — the plan expects a generator to move two tracked files while the card states "No McFrontend row" — say whether report-fields.mjs counts as a report generator for that gate, or claim MF-118 in this plan
+DEFER severity=LOW — fe.09 "A separate decisions spec, 124a/69a form, with a Lock column that resolves." — plan §7 B "It carries rules[] and the hand-derived lines of cases (e), (f) and (i)." — the new 69a prereg row's Lock column is never stated to resolve to a lock — name the lock each MB-118 rule resolves to, or state why an MB prereg carries no Lock column
+DEFER severity=LOW — fe.30 "Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically" — plan §3 "The card adds no catalogue row" against plan §2.2 "Catalogue settings (:195-226): {\"id\":\"houseplex_min_units\",\"unit\":\"units\",...}" — the plan writes an entry into layer3-catalogue.json while asserting no catalogue row and never says whether the settings block is enumerated as report fields — state that the settings block is outside fe.30 enumeration and that src/tests/surfaces/report-generator-fields.logic.test.ts stays green
+
+MET — fe.06 — plan §8 "gfa_max_m2 and unit_area_m2 not_buildable on the houseplex: o3 hidden (states.hidden)" with §2.1 "report-presentation.json:78 (hidden list) and :18" — not_buildable already has a presentation entry, so the closed status handling is unchanged
+MET — fe.18 — plan §8 "No new binding." — the stored setting is a logic variable, no new member of the closed binding set is introduced
+MET — fe.24 — plan §3 "The card adds no catalogue row, so W3b (369 × 5 = 1,845 against 1,870) does not move." — no field is added, so no target gains an unknown field or status
+MET — fe.25 — plan §5 case (i) "every golden houseplex unit_count is 2 or more on the computed lots; A0166 is named" — with the guard reading true only at 2 or more units, no golden answer-key number moves
+MET — fe.47 — plan §2.2 "default 2, type number, min 2, max 2" and "{\"name\": \"houseplex_min_units\", \"min\": 2, \"max\": 2, \"on_invalid\": \"fail\"}" — the new tunable is a registered logic variable with bounds, posture and registry doc
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 68   Unmet: 0
+Rules met: fe.05, fe.06, fe.08, fe.16, fe.18, fe.24, fe.25, fe.47
+
+---
+⏱  103418ms (103.4s)
+📊 Tokens — total: 45400, input: 21825, output: 23575, reasoning: 22567
