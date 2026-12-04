@@ -1,0 +1,167 @@
+{
+ "$comment": "Pre-registration, task MB-116 (task-495, engine card B: the pitched fitted house for Options 1, 3 and 4, built as pitched members of the shared fitted family; lane mcengine495), prereg 1, round 238 (claimed in ~/Buildo-scratch/ids/round-238), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds. increment \"1\", the revert-round increment of R-LZ as prereg-MB-115-2.json carries it. Pre-registered by-law moves: none. Ten catalogue rows on the three principal types (two per-run inputs, seven pitched members, the floor above the main walls), two reading rows, two refuse words, seven audit entries; no existing row, switch or setting changes value, so every CoA total equals prereg-MB-115-2.json (round 235), copied, not typed. expected_value_changes holds only the oracle-door entries for the one re-pinned oracle line of src/tests/bylaw-switchboard-confidence.logic.test.ts, in the prereg-MB-115-2.json form; the plain-text value changes are in expected_value_changes_notes.",
+ "schema": "coa-round-prereg-v1",
+ "round": 238,
+ "task": "MB-116",
+ "increment": "1",
+ "rules": [
+  "M-461",
+  "M-464",
+  "M-470",
+  "M-473",
+  "M-477",
+  "M-481",
+  "M-520",
+  "M-404",
+  "M-425",
+  "M-459",
+  "M-321",
+  "R-MA"
+ ],
+ "rulings": [
+  "RR-0708 (MD:3649, \"yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority as well as TASK B ... the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error.\"); rulings 1 to 3 as asked (MD:3650, \"Ruled: yes to 1 to 4.\" MD:3651): 1 a smaller pitched house keeps its stored roof slope and lowers its peak; 2 at the fitted footprint the attic is counted by the same 10.5.40.40(1) rows, storeys = wall storeys plus the attic when it counts; 3 on lots with no floor-area limit the maximum pitched shape is the fitted house",
+  "RR-0707 (MD:3644, \"I do approve it - but let's look forward we need a fitted house for all the options and we still need the report to be calculated within 40 seconds. ...\")",
+  "RR-0740 (MD:3836, \"1. raise the size 2. yes 3. i dont understand\"): item 1 this card's size limit; item 2 Option 5's pitched copy is its own later card",
+  "RR-0741 (MD:3841, \"a now and c later\"): (a) lots whose ridge runs the other way read not available under fitted_ridge_runs_other_way and are counted (2 golden cases); (c) the second roof direction on a later card",
+  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): item 2, the roof pairing for Options 3 and 4 stays a check in the tests on task-495 and is stored when the houseplex pages are built (task-132)"
+ ],
+ "plan_ref": "backlog task-495 Implementation Plan (PLAN-495-v2, folds of plan review round 1, grounder Elm-Rule-B4); docs/reports/reviews/task-495/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "rows": {
+  "attic_plate_m2": "the pitched upper plate: the whole floor above the wall storeys at the full footprint (max of the two ridge-a attic variants less wall_storeys x footprint_max_m2; 0 where wall_storeys = storeys_max); reading:pitched_fit_attic_recount",
+  "roof_allowance_pitched_m": "the pitched roof allowance: l2 main wall less the wall storeys at the storey rule, less one floor assembly and the first floor above grade, plus roof_pitch_a x half_span_a_m (the rise to the peak at the kept slope); reading:pitched_fit_kept_slope",
+  "wall_storeys_fit_pitched .. main_wall_height_fit_pitched_m": "the seven pitched members of fitted_family.pitched: five own closed forms under RR-0708 ruling 1 (wall storeys, storeys, footprint, height to the peak, main wall) and two copies (depth, rear) equal to the flat rows after the declared inputs and members; each own member carries the ridge guard if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); ...)",
+  "floor_above_walls_fit_m2": "the floor above the main walls at the fitted footprint (the partial storey plus the attic): attic_plate_m2 x footprint_fit_pitched_m2 / footprint_max_m2; refuses fitted_attic_test_changes where an attic counted at the full footprint would fall under the qualifying area at the fitted footprint (0 golden cases)"
+ },
+ "oracle": {
+  "file": "src/tests/fixtures/layer3/increment-5/fitted-pitched.json (new; the McProof answer key, hand-worked from the full-footprint inputs of pitched-fit/VALIDATION.md section 4 and the plan section 4 table)",
+  "lines": [
+   "A0175 detached_house: 1+1=2 storeys / footprint 81.052 / depth 13.95 / floor above walls 72.2 / peak 5.976 / rear 15.25 / walls 3.476",
+   "A0561 detached_house: 3+1=4 storeys / footprint 51.376 / depth 14.391 / floor above walls 45.203 / peak 11 / rear 20.419 / walls 8.5",
+   "A0170 detached_house: 1+1=2 storeys / footprint 121.735 / depth 12.507 / floor above walls 121.735 / peak 6.988 / rear 12.373 / walls 4.488",
+   "A0097 detached_house: 2+1=3 storeys / footprint 160.928 / depth 17.001 / floor above walls 160.927 / peak 9 / rear 11.109 / walls 7",
+   "A0179 detached_house: 2+1=3 storeys / footprint 79.151 / depth 13.53 / floor above walls 79.15 / peak 9.5 / rear 7.5 / walls 7",
+   "A0553 detached_house: 2+1=3 storeys / footprint 53.31 / depth 4.816 / floor above walls 46.878 / peak 8.488 / rear 8.174 / walls 5.988",
+   "A0375 detached_house: 3+0=3 storeys / footprint 52.21 / depth 16.367 / floor above walls 0 / peak 10.488 / rear 12.888 / walls 7.988",
+   "A0182 detached_house: 2+0=2 storeys / footprint 191.247 / depth 17 / floor above walls 0 / peak 10 / rear 14.63 / walls 7.5",
+   "A0175 detached_houseplex: 3+1=4 storeys / footprint 98.77 / depth 17 / floor above walls 87.984 / peak 11 / rear 12.2 / walls 8.5",
+   "A0097 detached_houseplex: 2+1=3 storeys / footprint 187.34 / depth 17 / floor above walls 187.34 / peak 10 / rear 11.11 / walls 7.5",
+   "A0561 house_with_secondary_suite: 3+1=4 storeys / footprint 60.69 / depth 17 / floor above walls 53.399 / peak 11 / rear 17.81 / walls 8.5",
+   "A0097 house_with_secondary_suite: 2+1=3 storeys / footprint 187.34 / depth 17 / floor above walls 187.34 / peak 9 / rear 11.11 / walls 7",
+   "A0094 detached_houseplex: the ridge-a rafter span is over the cited table: all ten rows refuse no_cited_rafter_span",
+   "A0553 detached_houseplex and house_with_secondary_suite: ridge b leads (headline:gfa_pitched_b_m2): all ten rows refuse fitted_ridge_runs_other_way (RR-0741 (a))",
+   "A0166 detached_house, detached_houseplex, house_with_secondary_suite: no footprint (an unbounded side setback): all ten rows not evaluated with the reason of footprint_max_m2 (outside ruling 3)",
+   "planted vector (no golden case has counted attic 0 with plate above 0): attic_counted_a_m2 0, attic_plate_m2 above 0: the floor above the walls is the plate scaled to F and one level is added"
+  ]
+ },
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (new, red first: P1 the key, P2 bounds first then the identity and the ridge lock, P3 the uncapped lots and A0166, P4 the kept slope, P5 the floor above the walls, P6a the count of the ridge refusal, P6 the audit counts, the refusal plants, P7 tags, readings, the exact ten ids and the parent hash)",
+  "src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (red first at F4: the pitched block; units isolation and the no-direct-read guard on the pitched members; R2 by roof_form; R5 the same roof for Options 3 and 4 with the exact refusal set)",
+  "named re-pins: layer3-catalogue (140 -> 150, the row-loop branch for rows 140 to 149, two seed shas), switchboard (183 -> 195), determinism (339 -> 369), increment3-building-type (55 -> 65), customer-report-compute (385 -> 415), runner-plan (2 x 385 -> 2 x 415, three lines), runtime-loader (25 x 385 -> 25 x 415), increment5-work-guard (measured 1,695 -> 1,845, bound 1,870 kept), bylaw-switchboard-confidence (+ 20 -> + 22 readings)"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
+  "expected-172.json and expected-4d.json inputs.table_version only (hand-edited, totals equal); MB-27L2-G-STOR.json table_version",
+  "catalogue-fields.json, report-v2.decl.json (+10 planned fields), row-labels.json (+10 labels), the three reference schema files, the 104 report golden fingerprints and web_landing.sample.json",
+  "Spec 133 regenerated (the Spec 69a M-520 dated note)",
+  "the test re-pins listed in expected_tests"
+ ],
+ "expected_before_totals_source": "prereg-MB-115-2.json (round 235, the newest MB prereg on the tip carrying totals)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value; the flat fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit, rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m); the Option 5 copies (addon_*_fit and the two totals) with their 25 refusals; the six split outputs on the golden 25 x 3 (split-six-parent.json, hash for hash)",
+ "expected_value_changes": [
+  {
+   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
+   "case": "bylaw-switchboard-confidence: MB-116 named re-pin (reading:pitched_fit_kept_slope and reading:pitched_fit_attic_recount join the switchboard: the reading-row count line READINGS.length + 20 -> + 22; M-481)",
+   "ruling": "M-481",
+   "ruling_ref": "CHAT-225.Q-CONF",
+   "old": "expect(SW.rows.filter((x: Json) => x.kind === 'reading')).toHaveLength(READINGS.length + 20); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +1 reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5; it cites no confidence-register line); was + 19 // MB-27 increment 6 Part B (named re-pin): +10 readings (the renovation readings of BUILD-PLAN section 14, the frontage-is-a-cited-setting reading, the unsure-half and semi-suite readings and reading:reno_relief_71_4_not_applied_inc6, M-481, PANEL-71-3-4); was + 9 // MB-27 increment 5 (lane B5B-1, FD-4 a): +1 reading:fitted_house_storey_rule (medium; it cites no confidence-register line); was + 8 // +1 increment-4 reading (D-1 b); was + 7",
+   "new": null
+  },
+  {
+   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
+   "case": "bylaw-switchboard-confidence: MB-116 named re-pin (reading:pitched_fit_kept_slope and reading:pitched_fit_attic_recount join the switchboard: the reading-row count line READINGS.length + 20 -> + 22; M-481)",
+   "ruling": "M-481",
+   "ruling_ref": "CHAT-225.Q-CONF",
+   "old": null,
+   "new": "expect(SW.rows.filter((x: Json) => x.kind === 'reading')).toHaveLength(READINGS.length + 22); // MB-116 (task-495, RR-0708, named re-pin): +2 reading:pitched_fit_kept_slope (medium) and reading:pitched_fit_attic_recount (medium-low) (RR-0708 rulings 1 and 2; they cite no confidence-register line); was + 20 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +1 reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5; it cites no confidence-register line); was + 19 // MB-27 increment 6 Part B (named re-pin): +10 readings (the renovation readings of BUILD-PLAN section 14, the frontage-is-a-cited-setting reading, the unsure-half and semi-suite readings and reading:reno_relief_71_4_not_applied_inc6, M-481, PANEL-71-3-4); was + 9 // MB-27 increment 5 (lane B5B-1, FD-4 a): +1 reading:fitted_house_storey_rule (medium; it cites no confidence-register line); was + 8 // +1 increment-4 reading (D-1 b); was + 7"
+  }
+ ],
+ "expected_value_changes_notes": [
+  "dev re-run (task-496, which task-504 has joined: test-stack rehearsal, then the operator typed GO; not run by this lane): +30 rows per population lot (10 catalogue rows x 3 principal types); 0 existing values move; catalogue_sha and switchboard_sha move on every row",
+  "the addon_fitted_storeys_above_max why text is re-pointed from card B to the later Option 5 pitched card (RR-0740 item 2); its count 25 of 66 golden cases is unchanged",
+  "the ridge refusal fitted_ridge_runs_other_way is counted 2 of 75 golden cases (A0553 as detached_houseplex and as house_with_secondary_suite; RR-0741 (a)); fitted_attic_test_changes 0"
+ ]
+}
