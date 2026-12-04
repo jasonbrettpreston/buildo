@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
+updated_date: '2026-12-04T20:52:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -89,3 +90,9 @@ Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-04 RR-0786 e (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4122): the operator names a new planner trap for Spec 137 section 7.6 (the fifteenth, by ruling): a plan whose Files line names a converted step's step file, descriptor, notes file or compute module owes that step's witness re-capture in the same commit and names the capture job, its hours and its storage figure; a plan that changes only seeds or helper files says no fingerprinted file moves and names the later capture that carries its rows. Adding it changes the section's sha, so plans carrying the old Known traps line are re-lined (tasks 507, 512, 503 at their next plan version). Join this card's Spec 137 commit; a launch-time CAPTURE OWED line in the lane tool is the companion item.
+<!-- SECTION:NOTES:END -->
