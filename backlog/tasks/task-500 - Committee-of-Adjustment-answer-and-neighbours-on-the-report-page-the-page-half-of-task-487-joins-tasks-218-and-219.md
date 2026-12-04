@@ -3,10 +3,11 @@ id: TASK-500
 title: >-
   Committee of Adjustment answer and neighbours on the report page (the page
   half of task-487; joins tasks 218 and 219)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport500'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:06:00Z'
+updated_date: '2026-12-04T15:11:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -20,6 +21,15 @@ references:
   - docs/reports/reviews/task-500/seat-integration-1.md
   - docs/reports/reviews/task-500/seat-reality-check-1.md
   - docs/reports/reviews/task-500/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 910
@@ -535,3 +545,9 @@ regression#3 HIGH folded is updated by dated
 regression#4 MED folded The FAM secondary_su
 regression#5 MED folded A secondary_suite fa
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-04 taken on the board at lane launch (lane mcreport500, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport500, branch wf2/mcreport500), RR-0240
+<!-- SECTION:NOTES:END -->
