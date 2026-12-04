@@ -1,0 +1,207 @@
+LIST inc-7 sha256:08a388ea160c57946193e88c25de3e67224a5d56512a811cfac386fe65487f07 material sha256:703e497400b8fbdec48267fa5f5c07e2ddf2b55964a0a1885cdc6faafccb0b76 part 1 of 1
+RULE LIST inc-7 (backlog/docs/increments/doc-10 - Increment-7-requirements.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+---
+id: doc-10
+title: Increment 7 requirements
+type: specification
+created_date: '2026-11-19T04:56:00Z'
+updated_date: '2026-11-19T04:56:00Z'
+---
+# Increment 7 requirements
+
+Source: elements-by-inc.json, built.json (as of origin 154e7b13f), matrix-verified.json, current.json of the snapshot docs/reports/plan-import/raw/2026-11-19.
+
+## Built state
+The semi question page (R+26) is built on mobile; the semi renovation cards, the wall-distance input, and the semi-half disclosure are not built.
+counts: {"BUILT":1,"BUILT-NO-DATA":0,"NOT BUILT":4}
+
+- F-SEMI Semi question page (S-093): one-question LIST binding, lot-form read, route param carry: ON ORIGIN (origin/wf1/mb-rulings)
+
+## Scenario
+Semi-detached: renovation only (uses the renovation cards of increment 6; the "Semi-detached houseplex" future block belongs to no increment)
+
+## Elements
+| id | element | where | status | deliverers | built |
+|---|---|---|---|---|---|
+| R+26 | Semi question page: is this house one half of a semi-detached pair | main | ruled after the brief | MF-84 | BUILT |
+| R+27 | Renovation cards on a semi half, with costs, on the semi envelope | main | ruled after the brief | 7.25 | NOT BUILT |
+| R+28 | Wall-distance input, override control and assumption line (semi) | main | ruled after the brief | MF-89 7.25 | NOT BUILT |
+| R+29 | Semi-half disclosure: sixplex possible under the by-law but not practical (no card, no cost) | details | ruled after the brief | 8.15a MF-90 | NOT BUILT |
+| R+30 | Semi houseplex and garden-suite add-on on a semi | main | ruled after the brief |  | NOT BUILT |
+
+## Scenarios (matrix-verified.json)
+- Semi-detached renovation only (the renovation cards on a semi-detached lot): cards renovation_* with renovation class semi_detached_house; rows per category 0_lot=51 1_maxbuild=4 2_cost=1 3_images_side_above=15 4_coa_project=1 5_facts_header_image=16 6_details=2 7_search=46 suite_extra=0
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: migration 338 (the seven nearby Committee of Adjustment reach settings, written by task-487 and not yet applied anywhere the job runs) carries the secondary-suite neighbours family the operator approved, in the migration, the settings seed and the generated registry; then the job MF110-338 is rehearsed on the test stack so that task-143's typed GO on dev can be asked.
+
+type: build
+
+Files: migrations/338_nearby_coa_reach_settings.sql, scripts/seeds/logic_variables.json, docs/reference/logic-variables-registry.md, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/migration-338-nearby-coa-reach.infra.test.ts
+
+The change: in migrations/338_nearby_coa_reach_settings.sql:21 and scripts/seeds/logic_variables.json:10556 the description of nearby_coa_reach_m_secondary_suite replaces "(scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only)" with the approved sentence "(scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included; RR-0685, RR-0686 Q3 and RR-0691, for the neighbours only)"; the two copies stay byte-identical. Generated: docs/reference/logic-variables-registry.md (npm run logic-vars-docs) and the seed hash in docs/reference/maxbld-report-field-inventory.md and .json (node scripts/analysis/report-fields.mjs --write). The infra test gains one red-first case that pins the approved sentence in both copies. Outside the repo: the lane re-emits the job constants (PIN, BRANCH, the secondary-suite md5) in its own folder; the orchestrator rehearses (JOB_TARGET=teststack zsh -f rehearse.zsh in ~/Buildo-scratch/dbjobs/MF110-338).
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0734 (:3804) "For the migration we are talking about the COa fields - if so yes" (the sentence above, as put); RR-0691 (:3564) "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours."; RR-0696 (:3589) "6y" (as put: the description is corrected before the rehearsal); RR-0709 (:3655) "1 yes" (test-stack rehearsal); RR-0735 (:3809) "Follow the McLane protocol"; RR-0733 (:3798) "Teh migrations should run now tonight".
+
+Plan: ~/Buildo-scratch/lanes-20261203/plans/PLAN-142-v1.md.
+
+Not in scope: the neighbours family code and its test (task-500); the Spec 126 item 12 dated note (the orchestrator's own docs commit before the GO); J4, the MB-90 cost-rate refresh (open question Q3 of the plan); the dev run (task-143, the operator's typed GO); production.
+
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: about 17,000 characters of review diff, one part (plan section 6)
+
+
+## Acceptance criteria
+- #1 The job ran end to end on the test stack first — "Rehearse every DB job before the go." (docs/specs/00-architecture/08_agents.md:495)
+- #2 The real commit hooks ran on the rehearsal captures with rc 0 — "Then the real commit hooks run on the rehearsal captures" (docs/specs/00-architecture/08_agents.md:495)
+- #3 The Idempotency lens ran on the job — "Idempotency lens (mandatory)" (.cursor/MCBYLAWS-QUEUE.md:244)
+- #4 The night is sized with the exact G-STOR figure plus a measured test write — "exact G-STOR plus a measured test write" (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:75)
+
+
+## Implementation Plan
+#### PLAN-142-v1: migration 338, the secondary-suite description corrected, then the job rehearsed on the test stack
+
+Task: task-142 (type build). Planned lane: mcdb142 (worktree and branch as `backlog-lane.mjs` makes them; the 487 form gives /Users/brettpreston_macmini/Buildo-wt-mcdb142 on wf2/mcdb142, UNVERIFIED until launch). Board head read: 7d3836d13294e578c88288b3d71a9795781f26d3. origin/wf1/mb-rulings = 7fec3208e (board 3 ahead). Planner wrote these two files only; ran no database, no test, no job file.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+The Files line is in the Description (DESC-142-v1.md) and is not repeated here.
+
+#### 1. Rulings (verbatim; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, cited MD:line)
+- RR-0734 (MD:3804), the sentence: "For the migration we are talking about the COa fields - if so yes - 2. ground this first." Item 1 as put: use the planner's proposed sentence for migration 338's secondary-suite family. The sentence is quoted on the task-142 card (note 2026-12-03) and in the runbook (RUNBOOK.md, Job 1 (b)); the two are byte-identical.
+- RR-0691 (MD:3564): "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours."
+- RR-0690 (MD:3559), his message carried: "the permit's \"Second Suite (New)\" work type is the strongest signal, because it is the City's label, not ours. ... Adding it as a third way into the secondary-suite family would catch suites the description text misses."
+- RR-0685 (MD:3533) Q3: "teh two 2 unit detached should be classified as a detached house iwth a secondary suite." RR-0686 (MD:3539): "Q3 yes neighbors only".
+- RR-0696 (MD:3589): "1y 2y 3y 4y 5y 6y ...". Items 5 and 6 as put (the orchestrator's reading, MD:3590, not his words): tasks 142 and 143 stay the database cards for 338; 338's secondary-suite description is corrected before its rehearsal.
+- RR-0709 (MD:3655): "1 yes ..." (item 1 as put: rehearse 338 on the test stack; dev only on his own typed GO).
+- RR-0733 (MD:3798): "Teh migrations should run now tonight". RR-0735 (MD:3809): "Follow the McLane protocol ... accept the table copy for migration 338, as on migrations 335 and 336? ... yes".
+
+#### 2. The change, byte-exact (one replacement per file, the same 130 bytes to the same 243 bytes in each)
+Old fragment (once in each file at 7d3836d13):
+(scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only)
+New fragment (the RR-0734 sentence, unchanged):
+(scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included; RR-0685, RR-0686 Q3 and RR-0691, for the neighbours only)
+- migrations/338_nearby_coa_reach_settings.sql:21 (inside the SQL literal of 'nearby_coa_reach_m_secondary_suite'; the fragment holds no ' so no SQL doubling).
+- scripts/seeds/logic_variables.json:10556 (the "description" of nearby_coa_reach_m_secondary_suite; the fragment holds no " or \ so no JSON escaping).
+- docs/reference/logic-variables-registry.md:981: not edited by hand; regenerated (section 4).
+The decoded description goes from 814 to 927 bytes; seed and migration stay byte-identical (the existing test, src/tests/migration-338-nearby-coa-reach.infra.test.ts:39). Full old and new lines are in Appendix A. Nothing else in any line moves; the other six descriptions, values, bounds, header and DOWN are untouched.
+
+#### 3. Is editing a migration already on origin but never applied allowed?
+Yes. No repo rule forbids editing a committed migration that no database has applied; every rule found is about an APPLIED file:
+- docs/runbook/README.md:108: "**DRIFT = an applied file's checksum changed.** Do NOT apply — investigate."
+- docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:209: "migration 282's evidence_kinds closed-set check is fixed by a new migration 290; the applied 282 is never edited".
+- scripts/migrate.js:19: "--verify      exit non-zero if any checksum differs from what was applied".
+- migrations/338:31 "Forward-fix is the normal path." is the DOWN convention for after an apply.
+Searched (grep at 7d3836d13): CLAUDE.md, scripts/CLAUDE.md, docs/specs, .cursor/MCBYLAWS-QUEUE.md, scripts/hooks, scripts/analysis/mcbylaws; validate-migrations.sh and check-migration-down-comments.sh check UP/DOWN form only. The job tooling expects such an edit: dbjobs/_common/common.zsh tree_ok, "(the lane changed it: re-pin MIG_BLOB, MIG_SHA, PIN and re-rehearse)". The guard that it is unapplied where the job runs: c1.zsh:28 refuses unless `mig_338_unapplied 0` on the target (test stack and dev). The task-487 card item 3 (RR-0691 follow-up) says the same: "Update the seed and migration 338 description ... before the operator's typed GO for the DB job (migration is not applied)." Not verifiable here: that no other database (cloud, another laptop) applied 338; README:109 "Nothing applies migrations AUTOMATICALLY".
+
+#### 4. Commits, in order (lane mcdb142)
+R. Red (not a commit; the A3 precedent, c67aebc19 message "Red: the tests alone refused the commit"). Add to src/tests/migration-338-nearby-coa-reach.infra.test.ts one constant and one case, after line 81's case:
+   const SECONDARY_SUITE_FAMILY = '<the new fragment of section 2, exactly>';
+   it('the secondary-suite description carries the family approved by RR-0734 (RR-0691), in the seed and the migration', () => {
+     expect(SEED.nearby_coa_reach_m_secondary_suite?.description).toContain(SECONDARY_SUITE_FAMILY);
+     expect(read(MIGRATION)).toContain(sql(SECONDARY_SUITE_FAMILY));
+     expect(read(MIGRATION)).not.toContain('2 Unit - Detached, a duplex;');
+   });
+   Stage the test alone and commit: the pre-commit related run (.husky/pre-commit:85) must refuse with 1 failed (this case). Keep the console in the lane folder as red evidence. Stop if it passes or anything else fails.
+C1. Green, one commit: the test above; migration :21 and seed :10556 per section 2; then the generators, each by its own write mode, never by hand:
+   - `npm run logic-vars-docs` (scripts/generate-logic-vars-docs.mjs) -> docs/reference/logic-variables-registry.md :981 only.
+   - `node scripts/analysis/report-fields.mjs --write` -> docs/reference/maxbld-report-field-inventory.md :108 and .json :189, the seed's sha256 header only (4d6656052409aaf6 -> ab4ca512880a10a5 predicted).
+   Before staging: `node scripts/generate-logic-vars-docs.mjs --check`, `node scripts/analysis/report-fields.mjs --check`, `node scripts/generate-logic-variable-groups.mjs --check` all pass; `git diff --stat` names exactly the six Files-line paths plus the card file; `git diff -U0` shows one changed line in each of migration, seed, registry, inventory .md, inventory .json. Stop on any other moved file.
+   The card file (backlog/tasks/task-142 - ...md) rides in C1 (always allowed, check-task-files.mjs:70) with its dated note and status per Spec 137 §4 rule 3.
+   Message: subject `fix(126_maxbld_surface_standard): migration 338 and the seed: the secondary-suite neighbours family text the operator approved (task-142)`. Body names the change in words, the generators, the red result. Trailers: `Operator-Ruling: RR-0734 (MD:2026-12-03:3804, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3804, "For the migration we are talking about the COa fields - if so yes")`, `Task: task-142`, and the Co-Authored-By line. No M-n, LC-n, R-XX, INV-n or BOOT-1 token (cite-parse.mjs:11); RR ids and MF-110 do not match it.
+   The seed is a protected path (mcbylaws/protected-paths.json:36): the push asks the operator's y (gate.mjs push, :580-583). No Operator-Ruling trailer is required (no ledger row added; policy-checks.mjs:4); it is carried as the A3 precedent did.
+J. Outside the repo, after C1 (the lane's own folder; RUNBOOK says the re-emit is the lane's, j338.zsh:2): write ~/Buildo-scratch/lanes-20261203/mcdb142/jobs/ with
+   - j338.zsh = ~/Buildo-scratch/lanes-20261202/mcreport487/s2/jobs/j338.zsh with only: lines 1-2 (comment: lane mcdb142, task-142, PIN is the C1 commit), line 5 `BRANCH=wf2/mcdb142; PIN=<full sha of C1>` with its [src: git rev-parse C1], line 18 the secondary_suite md5 82c003a077d321c7d878268b352a35af -> the md5 of the C1 seed description (predicted 6e0790677b626ed6425279eb17c213d2), taken by node md5 of `git show C1:scripts/seeds/logic_variables.json`, never typed from this plan.
+   - new_rows.txt: the same one md5 replaced.
+   - restore338.sql, snap338.sql: copied unchanged (cmp equal to the 487 originals).
+   Check: `zsh -n j338.zsh` only. The 487 folder is not edited.
+Then the McLane close (Spec 137 §7.2): station on C1, review range by `check-lane-close.mjs --review-diff task-142`, grounder, close at BUILT. The lane runs no database; acceptance #1, #2, #3 and #4 stay open for the orchestrator's rehearsal record (section 8).
+
+#### 5. Every pin and generated output that moves (found by grep at 7d3836d13)
+| Path:line | Moves | By |
+|---|---|---|
+| migrations/338_nearby_coa_reach_settings.sql:21 | +113 bytes; blob be1e7943f052 -> 9446b3dd57b0, sha256 4e78bd1d02e9 -> 9d7ba292805e (predicted) | hand, C1 |
+| scripts/seeds/logic_variables.json:10556 | +113 bytes; sha256 4d6656052409 -> ab4ca512880a (predicted) | hand, C1 |
+| docs/reference/logic-variables-registry.md:981 | +113 bytes | scripts/generate-logic-vars-docs.mjs (`npm run logic-vars-docs`); drift: .husky/pre-commit:29, src/tests/logic-vars-registry.infra.test.ts |
+| docs/reference/maxbld-report-field-inventory.md:108, .json:189 | seed hash 4d6656052409aaf6 -> ab4ca512880a10a5 (predicted) | scripts/analysis/report-fields.mjs --write; drift: .husky/pre-commit:35 |
+| src/tests/migration-338-nearby-coa-reach.infra.test.ts | +1 case (7 -> 8); no file pins that count | hand, R/C1 |
+| (outside repo) j338.zsh:5, :18; new_rows.txt | PIN, BRANCH, one md5 | lane, J |
+| (outside repo) MF110-338/blocks/job.zsh MIG_BLOB, MIG_SHA; BLOCKS.sha256 | filled from the C1 tree | build338.zsh, section 8 step 5 |
+Does not move (checked): src/tests/db/nearby-coa-reach-settings.db.test.ts (reads the seed, :16, :39); scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-1.json:44 (describes the test, still true); src/features/admin-controls/generated/logic-variable-groups.json (keys only) and logic-variable-effect.json (no description); docs/reference/bylaw-code-findings.md:19 (seed hash already stale at 1c773b85efa08cea, staleness report-only: src/tests/bylaw-s8-check.infra.test.ts:118); scripts/steps/_schema/staleness-disposition.json:398 (seed "descriptive", "nothing hashes it"); no migration count changes, so no Rule 13 scorecard refresh (MD item 30's cause was the count). Staging the seed makes step-validate --staged select the whole registry (step-validate.mjs:445), as at A3.
+
+#### 6. Measured size
+Six repo files plus the card. Hunks with 3 context lines, measured from the 7d3836d13 lines: migration 4,284 + 944 = about 5,200 chars; registry 6,509 + 955 = about 7,500; seed 945 + 945 = about 1,900; inventory about 600; test about 1,800. About 17,000 characters of review diff: one part, under the 80,000 bound (Spec 137 §7.1).
+
+#### 7. Known traps
+1: not applicable, only C1 moves a test count (the infra test, 7 to 8 cases) and no file pins that count (grep for the test name finds prereg-MF-110-1.json:44 text only).
+2: applies, section 5 table (registry with generate-logic-vars-docs.mjs; inventory .md and .json with report-fields.mjs --write) and the Files line.
+3: applies, section 4 C1 message (no M-n, LC-n, R-XX, INV-n, BOOT-1; RR ids and MF-110 do not match cite-parse.mjs:11) and section 9 commit message.
+4: applies, every cite re-read at 7d3836d13; live worktrees mcengine494, mcreport497, mctool493, mcweb474 are BUILT and change none of these paths since their merge-base.
+5: not applicable, no page-table key is added or removed; the change is one admin description string in a settings row.
+6: not applicable, no new file is created; the only test change is a new case inside an existing infra test file.
+7: applies, section 5 (grep of the old sentence, of 338, of the seed hash 4d6656052409 and of the migration hashes; every hit listed as moving or not).
+8: applies, section 8 step 10: the text reads from logic_variables.description, written only when migration 338 inserts the row (c2 on the test stack, then on dev after the GO); ON CONFLICT DO NOTHING and the seed loader never rewrite an existing row, so c1 requires the seven keys absent.
+9: not applicable, there is no capture and no golden member in this change; no fixture or golden file is written.
+10: applies, the Files line is written once, in DESC-142-v1.md, and this plan refers to it.
+11: applies, section 8 step 8: rehearse.zsh writes REHEARSAL.pass once per pin; a second try needs the operator to remove ~/Buildo-wt-dbj-338hk (rehearse.zsh:24).
+12: not applicable, no UI file changes; the admin panel shows the longer description text through its existing field.
+13: applies, section 2: the copy is the RR-0734 sentence byte for byte, as quoted on the task-142 card.
+14: applies, section 10 (not built): the family code and its test (487 card item 3) go to task-500; the Spec 126 item 12 note (487 F5, item 5) is section 9's orchestrator commit.
+
+#### 8. Rehearsal, by the orchestrator, after the lane is closed BUILT and folded
+1. Fold (Spec 137 §7.4: merge --no-ff, board first parent, generated files regenerated, real hooks). Do NOT push before step 8: rehearse.zsh:48 takes BASE = merge-base(PIN, origin/wf1/mb-rulings); a pushed pin makes the gate range empty. Stop if `git -C /Users/brettpreston_macmini/Buildo-wt-board merge-base --is-ancestor <C1> origin/wf1/mb-rulings` succeeds.
+2. Spec 126 item 12 note commit (section 9). Not in the pin; must land before the GO is asked.
+3. Pin = C1 (the commit that writes the migration on its branch; RUNBOOK (a), MF86-336 RUN.md:4). Check: `git rev-parse C1` equals PIN in the lane's j338.zsh; C1 is an ancestor of wf2/mcdb142 (c1.zsh:19); the line-18 md5 equals node md5 of the C1 seed description; restore338.sql and snap338.sql cmp equal to the 487 copies. Then `cp ~/Buildo-scratch/lanes-20261203/mcdb142/jobs/{j338.zsh,restore338.sql,snap338.sql} ~/Buildo-scratch/dbjobs/_gen/`. Expect three files.
+4. `git -C /Users/brettpreston_macmini/Buildo-wt-board worktree add --detach /Users/brettpreston_macmini/Buildo-wt-dbj-338 <C1>`; `ln -s ~/Buildo/node_modules ~/Buildo-wt-dbj-338/node_modules`; `ln -s ~/Buildo/mobile/node_modules ~/Buildo-wt-dbj-338/mobile/node_modules`. Expect `git -C ~/Buildo-wt-dbj-338 status --porcelain` empty but node_modules. Do not make ~/Buildo-wt-dbj-338hk (rehearse.zsh:24, :36).
+5. Write ~/Buildo-scratch/dbjobs/MF110-338/build338.zsh = MF86-336/build336.zsh with its comment naming task-142 and its last line `build MF110-338 338`; `zsh -f` it. Expect `MF110-338 digest <12 hex>`; blocks/job.zsh holds no @BLOB@ or @SHA@; its MIG_BLOB and MIG_SHA equal `git -C ~/Buildo-wt-dbj-338 hash-object migrations/338_nearby_coa_reach_settings.sql` and its shasum (predicted 9446b3dd57b0, 9d7ba292805e). Never run _gen/build.zsh (it re-pins four old jobs, build.zsh:16).
+6. Acceptance #3, the Idempotency lens (.cursor/MCBYLAWS-QUEUE.md:244, "D DB nights | Idempotency lens (mandatory)"): a separate seat reads blocks/job.zsh, migration.pinned.sql, restore.sql.txt, snap.sql.txt and the DB test's re-apply case (nearby-coa-reach-settings.db.test.ts:50-57); output kept in MF110-338/. Stop on a finding that the re-run or the restore is not safe.
+7. Read-only: `ls -A ~/Buildo-scratch/dblock-teststack` empty; no ~/Buildo-scratch/SUITE.lock; ~/Buildo-scratch/mcbylaws/inc5/m14/REHEARSAL.pass present (rehearse.zsh:21-23). All three hold today.
+8. `cd ~/Buildo-scratch/dbjobs/MF110-338 && JOB_TARGET=teststack zsh -f rehearse.zsh`
+   Pass evidence (the MF86-336 rehearse.out form): `c1 rc=0` and c1.console "rehearsal gate: target 127.0.0.1:55322 is the test stack"; `c2 rc=0` "338_nearby_coa_reach_settings.sql applied"; `c3 rc=0` "logic_variables rows N = c1 M + 7; other rows unchanged (snap field 2 equal)"; `step-validate --staged rc=0; gate.mjs --ci --base <9 hex> rc=0`; `live-DB tests (testcontainers) rc=0 ... Test Files 1 passed (1) Tests 3 passed (3)`; `r-restore rc=0`; `REHEARSAL.pass written`. REHEARSAL.pass: target=127.0.0.1:55322/postgres, hooks_rc=0, origin_tip=<C1>, migration=338_nearby_coa_reach_settings.sql sha256=<MIG_SHA>, restore=PASS fingerprint_equal_c1=yes. Exit 2 = refused, nothing written. Exit 1 = REHEARSAL.fail; run `cd ~/Buildo-scratch/dbjobs/MF110-338/blocks && JOB_TARGET=teststack GO='OPERATOR-GO MF110-338' zsh -f r-restore.zsh` (r-release.zsh if before c2) and stop; a second try needs the operator to remove 338hk.
+9. Write MF110-338/RUN.md in the MF86-336 form.
+10. Record on task-142 (board record, dated note): blocks digest, REHEARSAL.pass sha256, timings.txt, the lens output path. Acceptance #4 (exact G-STOR plus a measured test write): the measured write is 7 logic_variables rows (5,397 bytes of description text) and one schema_migrations row, c3's count; see Q4. Then ask the operator (task-143).
+What his typed GO covers on dev (task-143): `cd ~/Buildo-scratch/dbjobs/MF110-338/blocks`; `export JOB_TARGET=dev GO='OPERATOR-GO MF110-338'`; `zsh -f c1.zsh && zsh -f c2.zsh && zsh -f c3.zsh && zsh -f c4.zsh`. c1 refuses without a REHEARSAL.pass of the same blocks digest, a test-stack target, hooks_rc 0, origin_tip = the job tree's HEAD (= C1, common.zsh:76) and its table_version (rehearsal-gate.zsh:41-51); it checks D-83 (c1.zsh:22), the seven keys absent and 338 unapplied, takes ~/Buildo-scratch/dblock/HELD and copies logic_variables (the table copy RR-0735 accepted). It writes the 7 rows and the 338 ledger row on dev; no table or column changes. It does not cover production, J4, task-500's page read or any recompute; r-restore on dev only after a STOP that names it, by the operator.
+
+#### 9. The Spec 126 item 12 note (orchestrator's own docs commit)
+File docs/specs/02-web-admin/126_maxbld_surface_standard.md: insert after line 1209 (the last bullet of item 13), before the blank line 1210, these two lines (prior text kept, nothing else moves):
+>
+> Dated note 2026-12-03 (M-246, prior text kept, items 12 and 13 unchanged; MF-110 · McFrontend queue · task-487 (the settings half, BUILT, migration 338 at c67aebc19) and task-142 (the description correction and the rehearsal); operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`: RR-0667 :3418 "ASK 3 Approved." and "DEFAULTS APPROVED"; RR-0685 :3533 "Q1 y", "Q5 - can we should all of them to a maximum of 10." and "teh two 2 unit detached should be classified as a detached house iwth a secondary suite."; RR-0686 :3539 "Q2. yes Q3 yes neighbors only", "Q4 approved Q5 approved"; RR-0690 :3559 "the permit's \"Second Suite (New)\" work type is the strongest signal"; RR-0691 :3564 "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours."; RR-0734 :3804 "For the migration we are talking about the COa fields - if so yes"): migration 338 (`migrations/338_nearby_coa_reach_settings.sql`) seeds seven keys in "MaxBLD Report", not the five above: the four reaches above (bounds 50 to 3000 m); a fifth reach `nearby_coa_reach_m_renovation_expand` 400 for Option 7 (residential applications whose `scope_tags` holds addition, mixed project types included; RR-0656 item 3, RR-0685 Q1); `nearby_coa_since_date` stored as a number written YYYYMMDD, 0 = all years, in place of NULL (bounds 0 to 99991231; RR-0686 Q2); and `nearby_coa_cards_max` 10, bounds 1 to 10 (the strip shows up to 10 cards, the summary counts every decided application in reach; RR-0685 and RR-0686 Q5). The fifth key, its 400, the reach bounds and the cards setting rest on ASK 3 as put to him (PLAN-487-v1 Q2). For the neighbours only, the secondary-suite family is: `scope_tags` holds secondary-suite, or `structure_type` 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included; the houseplex family is `structure_type` 3+ Unit - Detached, not tagged secondary-suite. "Refused" also reads Not Approved and Disapproved (`refus|disapprov|not\s+approv`, tested before the approved pattern; RR-0685 Q4, RR-0686 Q4). Reading "the reaches are a starting point" in RR-0654 is the orchestrator's (:3345), not his words.
+Commit: subject `docs(126_maxbld_surface_standard): item 12 dated note: the seven neighbour settings of migration 338 and the neighbour families (task-142)`; trailer `Task: task-142` and the Co-Authored-By line; no card staged; no M-n token in the message (the note text's M-246 is in the spec file, not the message). Stop on any hook refusal and report its text.
+
+#### 10. Not built here
+- The family code: src/lib/report-projection/neighbours.ts secondary-suite family (tag OR 2 Unit - Detached today) gains 2 Unit - Semi-detached and the permit work type with its test: task-500 (its Rulings line names RR-0690 and RR-0691). Until then the description says more than the code (Q5).
+- J4 (the MB-90 cost-rate refresh absorbed from 7.4, card planNote): not in this plan (Q3).
+- The DB test, the generators, the 487 job folder: unchanged.
+
+#### 11. Open questions (yes/no; recommendation; cite)
+Q1. The Spec 126 item 12 note is the orchestrator's commit before the GO, and task-500's line "The Spec 126 item 12 note task-487 left owed" is struck when it lands? Yes (task-142 note 2026-12-03 "The Spec 126 item 12 note is the orchestrator own commit before the typed GO"; 487 F5 "lands before the operator's typed GO for Job 1").
+Q2. BRANCH in j338.zsh is the lane branch wf2/mcdb142, not wf2/board? Yes (MF86-336 RUN.md:4 pinned on its lane branch; both hold C1 after the fold; c1.zsh:19 needs only ancestry).
+Q3. J4 leaves task-142 for its own database card? Yes (RR-0477, 137_mcqueue.md:152: "Keep anything with a database step or its own operator question on its own card.").
+Q4. Acceptance #4 is met by the measured 7-row write with no G-STOR record, since ST-3 scopes the sizing to "Every Layer 2 night, and every Layer 3 write night" (McSTORAGE-RULINGS.md:79)? Yes; MF86-336 recorded none (its RUN.md).
+Q5. The GO may be asked while the description names the permit work type and the semi-detached rows that the family code (task-500) does not yet read? Yes (RR-0696 item 6 orders the description before the rehearsal; RUNBOOK (b) last paragraph).
+Q6. Keep the approved sentence byte for byte though it cites RR-0691 and not RR-0690 (where the work type came in)? Yes (RR-0734 approved that sentence; a change goes back to him).
+
+#### 12. Could not verify
+- The pipeline step descriptor that lists the seed as a fingerprint input (the scripts/*.descriptor.json named by RUNBOOK's UNVERIFIED list, its line 165): the read was refused by the lane-guard hook, text: "BLOCKED by lane-guard B1: command text carries a forbidden name written whole (com...ios); PROTOCOL.md:41. Keep it in a file and run node /Users/brettpreston_macmini/Buildo-scratch/panel-tools/guard.mjs --file <path>." Not read another way. staleness-disposition.json:398 says nothing hashes the seed, and A3 changed the seed without a witness recapture.
+- The predicted hashes and md5 (computed in memory from 7d3836d13 with the fragment replaced); the lane and the orchestrator recompute from C1.
+- Whether 338 was ever applied on the test stack or dev (c1.zsh:28 checks at run time) or anywhere else.
+- The lane's worktree and branch names until launch; whether the pre-commit related run alone gives the red (A3 precedent says it does).
+
+#### Appendix A. Full lines (old at 7d3836d13; new = old with the fragment replaced)
+
+A.1 migrations/338_nearby_coa_reach_settings.sql:21 OLD
+  ('nearby_coa_reach_m_secondary_suite', 400, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only) for "Did the neighbours build bigger?" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
+
+A.1 NEW
+  ('nearby_coa_reach_m_secondary_suite', 400, NULL, 'MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included; RR-0685, RR-0686 Q3 and RR-0691, for the neighbours only) for "Did the neighbours build bigger?" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.'),
+
+A.2 scripts/seeds/logic_variables.json:10556 OLD
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached, a duplex; RR-0685 and RR-0686 Q3, for the neighbours only) for \"Did the neighbours build bigger?\" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+
+A.2 NEW
+    "description": "MF-110 (task-487; Spec 126 item 12; the seven settings approved by RR-0667 ASK 3; the reaches are a starting point, RR-0654): how far, in whole metres from the subject lot centroid, the report looks for decided Committee of Adjustment applications of the secondary-suite family (scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included; RR-0685, RR-0686 Q3 and RR-0691, for the neighbours only) for \"Did the neighbours build bigger?\" on Option 4. Starting value 400. Bounds 50 to 3000. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 338. Checked by neighbourSettings (src/lib/report-projection/neighbours.ts), the bounds check before the neighbours read of task-487 Phase B: a missing or bad value shows the neighbours as not yet available, never a default of its own.",
+
+A.3 docs/reference/logic-variables-registry.md:981 is regenerated by npm run logic-vars-docs; expected NEW = the old line with the same fragment replaced (never hand-edited).
+

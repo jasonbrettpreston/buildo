@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.291Z file_sha256=f0ac8d2f391422d4156d04ed7cce7ea22ec81897fb132bfab83706a14e47d029 prompt_sha256=5ab62dab9b2a5ea53fccf81b6d86d0323f1a5ef81183bfb510322d65d611b41b
+🔍 Lens review of docs/reports/reviews/task-142/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #4 "The night is sized with the exact G-STOR figure plus a measured test write" — PLAN-142-v1 §11 Q4 "Acceptance #4 is met by the measured 7-row write with no G-STOR record" — the plan self-waives the exact G-STOR figure, so the pasted acceptance criterion is unmet — record the exact G-STOR figure for the rehearsal night alongside the measured 7-row write, or obtain an operator ruling that waives it before plan-lock.
+
+DEFER severity=MED — RR-0691 "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours." — PLAN-142-v1 §10 "Until then the description says more than the code (Q5)." — the plan changes only the description and leaves the family code without semi-detached, so the ruling is documented but not delivered — make task-500 a prerequisite of the GO or obtain an operator ruling that the description may precede the code.
+
+DEFER severity=MED — RR-0734 "For the migration we are talking about the COa fields - if so yes" (the sentence above, as put) — PLAN-142-v1 §1 "For the migration we are talking about the COa fields - if so yes - 2. ground this first." — the plan adds words to a ruling it labels verbatim, so the quoted ruling is not the pasted ruling — quote RR-0734 exactly as pasted and put any separate instruction on its own line.
+
+DEFER severity=MED — task Not in scope "the Spec 126 item 12 dated note (the orchestrator's own docs commit before the GO)" — PLAN-142-v1 §8 step 2 "Spec 126 item 12 note (section 9). Not in the pin; must land before the GO is asked." — the plan includes and requires an out-of-scope docs commit, which is scope creep for task-142 — move section 9 to the orchestrator's separate commit or plan and keep PLAN-142 to the six Files-line paths.
+
+MET — acceptance #1 — PLAN-142-v1 §8 step 8 — "JOB_TARGET=teststack zsh -f rehearse.zsh" runs the job on the test stack before the dev GO.
+MET — acceptance #2 — PLAN-142-v1 §8 step 8 — pass evidence requires "step-validate --staged rc=0; gate.mjs --ci --base <9 hex> rc=0" and REHEARSAL.pass "hooks_rc=0".
+MET — acceptance #3 — PLAN-142-v1 §8 step 6 — "Acceptance #3, the Idempotency lens ... a separate seat reads blocks/job.zsh ...".
+MET — task "the two copies stay byte-identical" — PLAN-142-v1 §2 and §4 R — the new test and the existing test at migration-338-nearby-coa-reach.infra.test.ts:39 pin both copies.
+MET — plan-protocol dated note narrow lens set plus separate grounder — PLAN-142-v1 §4 — "Then the McLane close (Spec 137 §7.2)" uses "check-lane-close.mjs --review-diff task-142, grounder, close at BUILT".
+MET — RR-0735 — PLAN-142-v1 §8 step 8 — "copies logic_variables (the table copy RR-0735 accepted)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 1
+Rules met: none
+
+---
+⏱  121659ms (121.7s)
+📊 Tokens — total: 46754, input: 14560, output: 32194, reasoning: 31423

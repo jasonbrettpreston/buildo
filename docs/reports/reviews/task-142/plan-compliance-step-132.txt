@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.291Z file_sha256=b102e7595b3c294d5a6ca17d3c1fcdb7fe30471fd517f41bcf99d2841af51d7a prompt_sha256=b4c8425006eaa6fe3e7a15760db7f116b2cf063a73cb8cb478607a7f7958c4ac
+🔍 Lens review of docs/reports/reviews/task-142/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #4 "The night is sized with the exact G-STOR figure plus a measured test write" — plan §8 step 10 "Acceptance #4 (exact G-STOR plus a measured test write): the measured write is 7 logic_variables rows (5,397 bytes of description text) and one schema_migrations row, c3's count; see Q4" — only the measured-write half is produced; the exact G-STOR figure is dropped and Q4 waives it on an unpasted line (McSTORAGE-RULINGS.md:79) while the pasted criterion cites :75 — fix: record the exact G-STOR figure for MF110-338 in RUN.md, or land a dated operator ruling waiving it, before #4 is called met.
+DEFER severity=MED — acceptance #2 "Then the real commit hooks run on the rehearsal captures" — plan §8 step 8 "step-validate --staged rc=0; gate.mjs --ci --base <9 hex> rc=0" — the pass evidence names step-validate and gate.mjs but not the pre-commit hook set running on the captures, and hooks_rc=0 has no named producer — fix: name the .husky/pre-commit invocation and its console in the pass evidence.
+DEFER severity=MED — x-rulings.4 "each set of rulings ... is committed verbatim as `docs/reports/decisions/<date>-<slug>.json` ... `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one" — plan §4 C1 "`Operator-Ruling: RR-0734 (MD:2026-12-03:3804, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3804" — the 2026-12-03 ruling is cited only from an outside-repo file; no decision-log.mjs --write row and no --check pass appears in C1 — fix: add the committed decisions log entry and the --check pass for RR-0734 to C1.
+DEFER severity=MED — pasted RR-0734 "For the migration we are talking about the COa fields - if so yes" — plan §1 "RR-0734 (MD:3804), the sentence: \"For the migration we are talking about the COa fields - if so yes - 2. ground this first.\"" — the same ruling is quoted verbatim two ways, one carrying four words the pasted quote does not, so at least one quote is padded — fix: re-read MD:3804 and use one quote in §1 and in the C1 trailer.
+DEFER severity=LOW — x-captures.1 "Captures are reproducible from committed data alone: every capture has a `recapture.json` entry" — plan trap 9 "there is no capture and no golden member in this change" against §12 "The pipeline step descriptor that lists the seed as a fingerprint input ... the read was refused by the lane-guard hook" — the no-pin premise is unverified, so a descriptor that hashes the seed would move a fingerprint with no recapture — fix: read the descriptor via guard.mjs --file before C1 and record the result in §5.
+DEFER severity=LOW — x-tooling.1 "Pre-commit is file-only, staged-scoped and inside a pinned time budget (#52)" — plan §5 "Staging the seed makes step-validate --staged select the whole registry (step-validate.mjs:445), as at A3" — C1's pre-commit cost against the pinned budget is neither measured nor recorded — fix: record the staged pre-commit wall time for C1 in the lane folder.
+MET — card "the two copies stay byte-identical" — plan §2 — the same 243-byte sentence lands at migration :21 and seed :10556, no SQL or JSON escaping needed.
+MET — card "The infra test gains one red-first case that pins the approved sentence in both copies" — plan §4 R — the case asserts the seed description, the migration through sql(), and the old fragment absent.
+MET — RR-0696 item 6 "the description is corrected before the rehearsal" — plan §4 R/C1 then §8 step 8 — the correction lands in C1, the rehearsal follows the fold.
+MET — RR-0709 "1 yes" test-stack rehearsal — plan §8 step 8 "JOB_TARGET=teststack zsh -f rehearse.zsh" — test stack only, dev held for task-143's typed GO.
+MET — acceptance #1 "Rehearse every DB job before the go" — plan §8 step 8 — c1 through r-restore on the test stack with a written REHEARSAL.pass.
+MET — acceptance #3 "Idempotency lens (mandatory)" — plan §8 step 6 — a separate seat reads job.zsh, migration.pinned.sql, restore.sql.txt, snap.sql.txt and the DB test re-apply case.
+MET — RR-0735 "accept the table copy for migration 338" — plan §8 dev c1 "copies logic_variables (the table copy RR-0735 accepted)" — the accepted table copy is the dev path.
+REJECT — card Not in scope / Q5 — the change is accused of making the admin description name 2 Unit - Semi-detached and Second Suite (New) while neighbours.ts reads neither — not an issue: RR-0734 approved that exact sentence and RR-0696 item 6 orders it before the rehearsal; the family code is task-500.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 1
+Rules met: x-validate.1
+
+---
+⏱  59863ms (59.9s)
+📊 Tokens — total: 42304, input: 26666, output: 15638, reasoning: 14392

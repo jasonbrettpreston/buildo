@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.290Z file_sha256=05bcc83e29979db22033ffa6fd4d209e26878fe3f0fbd5f5880fdfda7820a967 prompt_sha256=05913d28d2719e2bbc11aace6f06c3e89724810c651de3307fb1b799ecf43905
+🔍 Lens review of docs/reports/reviews/task-142/in-plan-compliance-inc-7.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #4 "#4 The night is sized with the exact G-STOR figure plus a measured test write" — PLAN-142-v1 §11 Q4 "Acceptance #4 is met by the measured 7-row write with no G-STOR record, since ST-3 scopes the sizing to "Every Layer 2 night, and every Layer 3 write night" (McSTORAGE-RULINGS.md:79)" — the exact G-STOR figure the criterion requires is never produced anywhere in the plan; the exemption rests on McSTORAGE-RULINGS.md:79, which is not pasted and so cannot carry the criterion — add to §8 step 10 a recorded exact G-STOR figure for MF110-338 beside the 7-row measured write, or obtain the operator's ruling that the write alone satisfies #4.
+
+DEFER severity=MED — RR-0691 "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours." — PLAN-142-v1 §10 "Until then the description says more than the code (Q5)." — the shipped description (and the §9 Spec 126 note) assert a family the neighbours code will not select, so the ruling is documented on dev but not in force until task-500 — say in §10 and the §9 note that the family text leads the code, or land task-500 before the typed GO.
+
+DEFER severity=LOW — card "The Spec 126 item 12 note is the orchestrator own commit before the typed GO." — PLAN-142-v1 §9 "task-487 (the settings half, BUILT, migration 338 at c67aebc19)" against §4 "the A3 precedent, c67aebc19 message "Red: the tests alone refused the commit"" — one sha is cited both as migration 338's commit and as the red-only A3 precedent, so the spec note carries an unverified sha — re-read the commit that actually adds the 338 line at the plan head and cite that sha in §9.
+
+NIT — card "the lane re-emits the job constants (PIN, BRANCH, the secondary-suite md5) in its own folder" — PLAN-142-v1 §4 J "line 18 the secondary_suite md5 ... -> the md5 of the C1 seed description (predicted 6e0790677b626ed6425279eb17c213d2), taken by node md5 ... never typed from this plan" — the plan prints the predicted md5 while forbidding it be typed, so line 18 can be copied from the plan instead of the C1 tree — render line 18 as a placeholder filled only by the node md5 of the C1 seed.
+
+REJECT — RR-0733 "Teh migrations should run now tonight" — the plan stops at the rehearsal and leaves the dev run to task-143 — the dev run is gated behind the operator's typed GO per RR-0709 "1 yes and the card's own Not-in-scope line, so this material cannot run it.
+
+MET — RR-0734 / card sentence — PLAN-142-v1 §2 and Appendix A.1 NEW, A.2 NEW — the replacement text is byte-identical to the card's approved sentence.
+MET — card "the two copies stay byte-identical" — PLAN-142-v1 §2 with §4 test case — seed and migration carry the same fragment and the new case pins both.
+MET — RR-0696 "6y" — PLAN-142-v1 §4 C1 then §8 step 3 — the correction is inside PIN C1, rehearsed before the GO.
+MET — RR-0709 "1 yes" — PLAN-142-v1 §8 steps 7 to 8 and the "What his typed GO covers on dev" block — test-stack rehearsal first, dev only under the typed GO.
+MET — RR-0735 "Follow the McLane protocol" — PLAN-142-v1 §4 "Then the McLane close (Spec 137 §7.2)" with §8 step 1 fold.
+MET — Acceptance #1 "Rehearse every DB job before the go." — PLAN-142-v1 §8 step 8 "JOB_TARGET=teststack zsh -f rehearse.zsh" — end-to-end test-stack run precedes asking task-143.
+MET — Acceptance #3 "Idempotency lens (mandatory)" — PLAN-142-v1 §8 step 6 — a separate seat reads job.zsh, migration.pinned.sql, restore.sql.txt, snap.sql.txt and the re-apply case, stop on a finding.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 1
+Rules met: none
+
+---
+⏱  59331ms (59.3s)
+📊 Tokens — total: 27532, input: 12823, output: 14709, reasoning: 13687

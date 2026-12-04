@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.292Z file_sha256=28f1c5fd521efc8b0aad271c7a6a393b5a7ac8867719e13d8433bd3ba34f9192 prompt_sha256=0cc29856f17617bc0f3489897bb87fc9eb1c97c44dfabfd810299b628f31e135
+🔍 Lens review of docs/reports/reviews/task-142/in-plan-compliance-ms-7.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #4 "The night is sized with the exact G-STOR figure plus a measured test write" (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:75) — plan section 11 "Q4. Acceptance #4 is met by the measured 7-row write with no G-STOR record" — no step anywhere in the plan produces the exact G-STOR figure the criterion names; the plan substitutes a clause that is not pasted (McSTORAGE-RULINGS.md:79, ST-3) for the pasted one — fix: add the exact G-STOR figure to section 8 step 10's record ("Record on task-142 ... Acceptance #4"), or get the operator's ruling striking the figure and quote it on the card.
+
+BUG severity=HIGH — increment objectives "semi = renovation only, increment 7" — plan Appendix A.1 NEW "the report looks for decided Committee of Adjustment applications of the secondary-suite family" and section 10 "The family code: src/lib/report-projection/neighbours.ts secondary-suite family" — every step of the material is the secondary-suite neighbours family on Option 4, and no step names the renovation element the edited setting serves, so compliance with the renovation-only ruling cannot be read off the material — fix: state which renovation report element (the seventh key renovation_expand, or the semi Option) this setting serves, or move the change to the card that owns the neighbours family.
+
+DEFER severity=MED — card Not in scope "the dev run (task-143, the operator's typed GO)" — plan section 8 last block "export JOB_TARGET=dev GO='OPERATOR-GO MF110-338'" — the plan writes out task-143's dev run, its c1 checks and its held-lock behaviour on this card, against the card's own exclusion — fix: replace the block with a one-line reference to task-143 and keep the rehearsal record only.
+
+DEFER severity=MED — card Not in scope "the Spec 126 item 12 dated note (the orchestrator's own docs commit before the GO)" — plan section 9 "the houseplex family is `structure_type` 3+ Unit - Detached, not tagged secondary-suite" — the plan authors note text, including the houseplex family, the refus pattern and RR-0656 item 3, that no pasted ruling or card line names, and section 8 step 2 makes it a precondition of the GO — fix: leave the note text to the orchestrator's own commit, or cite the operator ruling behind each sentence in section 9.
+
+DEFER severity=LOW — project objectives "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — plan section 10 "Until then the description says more than the code (Q5)" — at the typed GO the settings description names semi-detached and the Second Suite (New) work type that neighbours.ts does not read, so the accuracy principle is unmet for the life of the row until task-500 lands — fix: land task-500's family read before the GO, or record the operator's acceptance of the interim text on task-142.
+
+DEFER severity=LOW — Rulings "RR-0733 (:3798) \"Teh migrations should run now tonight\"" — plan section 4 J "The lane runs no database; acceptance #1, #2, #3 and #4 stay open" — the plan ends at asking task-143 for a GO and commits to no time for the run, so "now tonight" is not shown to be met — fix: state in section 8 step 10 when the GO is asked and whether RR-0733 is served by the test-stack run alone.
+
+MET — acceptance #1 — plan section 8 step 8 "JOB_TARGET=teststack zsh -f rehearse.zsh" — the test-stack rehearsal is a scheduled step that precedes any dev run.
+MET — acceptance #2 — plan section 8 pass evidence "step-validate --staged rc=0; gate.mjs --ci --base <9 hex> rc=0" and "hooks_rc=0" — the hooks on the captures are recorded as pass evidence.
+MET — acceptance #3 — plan section 8 step 6 "a separate seat reads blocks/job.zsh, migration.pinned.sql, restore.sql.txt, snap.sql.txt" — the Idempotency lens is a numbered step with a stop condition.
+MET — RR-0696 item 6 "the description is corrected before the rehearsal" — plan section 4 C1 precedes section 8 — the correction is commit C1 and the job constants follow it.
+MET — RR-0477 "Keep anything with a database step or its own operator question on its own card" — plan section 10 "J4 (the MB-90 cost-rate refresh absorbed from 7.4, card planNote): not in this plan" — the other database item stays on its own card.
+MET — card "the two copies stay byte-identical" — plan section 2 "the same 130 bytes to the same 243 bytes in each" plus the new pinning case — both copies are edited by the same fragment.
+MET — project objectives "One plan only" — plan section 2 and section 4 C1 — one lane, one commit sequence, no parallel plan.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: none
+
+---
+⏱  56307ms (56.3s)
+📊 Tokens — total: 26399, input: 12773, output: 13626, reasoning: 12444
