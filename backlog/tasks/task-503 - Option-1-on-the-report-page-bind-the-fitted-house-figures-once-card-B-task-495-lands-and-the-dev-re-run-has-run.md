@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T20:58:00Z'
+updated_date: '2026-12-04T21:03:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -418,4 +418,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0777 · task-503 · Backlog; o
 2026-12-04 RR-0786 b (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4122): the plan review CONFLICT reality-check#1 is ruled: task-496's one dev recompute pass (after task-507 folds) stores task-495's pitched rows. Plan v3 owed: fold the 15 kept findings and name task-496 as the owner; this card folds only after that dev pass.
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-503 · Backlog; operator, verbatim: "This is approved as well.")
+
+2026-12-04 Grounder re-read of plan v3 (Ledger-Rule-M4): RE-READ PASS, all 15 kept findings and the ruled conflict folded. Binding notes for the lane: 1. the plan's head stamp 5e2893e1a is the planner's; the lane re-reads every cite at its launch head. 2. the declaration cites (:1702, :1722, :1751) and the catalogue-fields cites (:1396-1480) sit in files task-508 changes: treat them as unverified until re-read after task-508 folds. 3. SW-ORDER and SW-ROW wait on no operator decision; the built arms stand.
 <!-- SECTION:NOTES:END -->
