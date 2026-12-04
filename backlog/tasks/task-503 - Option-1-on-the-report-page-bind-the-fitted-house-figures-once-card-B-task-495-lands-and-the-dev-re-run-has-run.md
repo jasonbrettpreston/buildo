@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
+updated_date: '2026-12-04T18:44:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -56,3 +57,9 @@ Size: not measured; set at the plan stage (yesterday's estimates ran low: tasks 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0772 · task-503 · Backlog; operator, verbatim: "yes Question: shall Option 6 become")
+<!-- SECTION:NOTES:END -->

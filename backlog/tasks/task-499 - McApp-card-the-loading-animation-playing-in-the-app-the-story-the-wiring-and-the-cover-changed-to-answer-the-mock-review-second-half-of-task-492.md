@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:34:00Z'
+updated_date: '2026-12-04T18:44:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -549,4 +549,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0768 · task-499 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0769 · task-499 · Backlog; operator, verbatim: "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0771 · task-499 · Backlog; operator, verbatim: "A yes B yes C 30 Additional Question - server's off is enough.")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0772 · task-499 · Backlog; operator, verbatim: "yes Question: shall Option 6 become")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0770 · task-499 · Backlog; operator, verbatim: "The checklist on the animation no longer pulls")
 <!-- SECTION:NOTES:END -->
