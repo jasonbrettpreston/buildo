@@ -20,3 +20,10 @@
 ## Records
 - Lane report dir in the repo: docs/reports/lanes/2026-12-04/mcreport489/ (TASK, in-/out-code-review-p1/p2, FINDINGS.md, GROUNDER.md, TRIAGE.md, REPORT.md).
 - Review round 1: 0 folded, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
+
+## Session 1, continued: round 2 and close
+- The first close attempt was refused (round 1 bound at 750cf1389; fix 9149b5635 touched seed-report-v2.mjs after it; round line wording). The card went back to RUNNING.
+- Round 2 at HEAD 709b8cfb4 under the same names, records f279b8dfd: 7 findings. Grounder Maple-Rule-P2: 5 REJECTED, 2 CONFIRMED LOW (p2#1, p2#3) wontfix; outcomes check: checked 2 ids.
+- 8afb74427: the round 1 line in the Final Summary, round 1 files kept in scratch grounder-r1/ (byte copies of 709b8cfb4). 46b572982: round 2 GROUNDER.md (byte copy, sha256 896592d07558), TRIAGE.md, REPORT.md.
+- Station on 46b572982: STATION PASS, ~/Buildo-scratch/push-station/pass/46b5729829be602009576e52ef2da664a99e4102.pass (all steps rc 0, mobile-tests included).
+- Review round 2: 0 fixed, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
