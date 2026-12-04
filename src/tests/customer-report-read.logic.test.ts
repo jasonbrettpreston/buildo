@@ -79,8 +79,7 @@ import { buildPage } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { GET } from '@/app/api/parcels/lookup/route';
 import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
-import { makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld } from './factories';
+import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');

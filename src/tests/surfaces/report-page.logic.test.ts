@@ -744,7 +744,7 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
     for (const f of FAMILY) expect(table().flags).toEqual(expect.arrayContaining([`nbr_read_${f}`, `nbr_unread_${f}`]));
     expect((table().flags as string[]).filter((f) => f.startsWith('nbr_'))).toHaveLength(12);
   });
-  it('the pair shows exactly one part on every option, read or unread, on every target', () => {
+  it('the pair shows exactly one part on every option, read or unread', () => {
     for (const read of [true, false]) {
       const r = clone(response());
       r.flags = { ...r.flags, ...nbrFlags(read) };

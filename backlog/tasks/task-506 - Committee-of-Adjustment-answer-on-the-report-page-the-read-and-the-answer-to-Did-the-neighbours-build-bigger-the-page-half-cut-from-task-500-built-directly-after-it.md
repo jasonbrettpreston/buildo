@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport506'
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T18:28:00Z'
+updated_date: '2026-12-04T18:33:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -742,4 +742,6 @@ Dated note 2026-12-04 (task-506 commit 1, plan section 5 step 0): npm run target
 Dated note 2026-12-04 (task-506, after the station suite on 29dec6aa3 failed, fail file ~/Buildo-scratch/push-station/fail/29dec6aa3f4238d84b606b23cea06ad52f1101f5.fail): src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (three cases) read R4: o5 binds nbr_answer, not a split output (and o7). R4 locks the stored engine rows an option with no scenario may bind (the split outputs); the neighbours answer reads the coa_neighbours source, never a stored engine row. The test joins the Files line by this note and R4 skips the parts of rule neighbours_answer, with a dated comment, prior rule kept in words; no other station step failed (mobile tests and typecheck green). The station runs again on the fix commit before the output review.
 
 2026-12-04 output review round 1: the two code-review lens outputs (out-code-review-p1.txt, out-code-review-p2.txt) were run by the orchestrator in the brief's form on the operator's word (RR-0769, "run the lens for task-506"), both VERDICT: PASS on code correctness; each starts with the dotenv banner line, then the REVIEW header whose file_sha256 matches its input (610486bac9f9, 2e6510399 6b2). FINDINGS.md (rule-lists.mjs findings): 12 findings, p1 5 (3 MED, 2 LOW), p2 7 (1 MED, 6 LOW). The station passed on 106ac01b2 before the review (RR-0751 item 1). Nothing is ruled, triaged or fixed: grounder owed (RR-0359). The task stays RUNNING.
+
+2026-12-04 output review round 1 ruled by the separate grounder Spruce-Rule-K4 at 7491ead6a: 2 kept (both NIT, test-only), 10 not kept, 0 for the operator; the four lane deviations read as built with no defect. The fix commit fixes out-code-review-p2#2 (one import from ./factories in customer-report-read.logic.test.ts) and out-code-review-p2#6 (the T8 test name in report-page.logic.test.ts no longer says on every target). Test files only, so no round 2 (task-470, RR-0511); the station runs on the fix commit.
 <!-- SECTION:NOTES:END -->
