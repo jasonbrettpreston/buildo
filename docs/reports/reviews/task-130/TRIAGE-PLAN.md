@@ -25,7 +25,7 @@ plan-compliance-plan-protocol#8 folded:"GUESS labelled with its source: task-495
 plan-compliance-step-132#1 ruling:RR-0763
 plan-compliance-step-132#3 folded:"So commit B holds the expected moves before any code"
 plan-compliance-step-132#5 task:task-508
-plan-compliance-step-132#7 task:task-508
+plan-compliance-step-132#7 ruling:RR-0763
 plan-compliance-surface-136#1 ruling:RR-0763
 plan-engineering-eng-all#4 task:task-508
 plan-error-paths#1 ruling:RR-0763
@@ -33,7 +33,7 @@ plan-error-paths#2 ruling:RR-0763
 plan-error-paths#3 folded:"(iii) A refused share cell: the cell is planted not_evaluated"
 plan-error-paths#6 folded:"a field cannot carry not_permitted (vocab.json:466)"
 plan-ux#1 folded:"This makes one basement-bound and one cap-bound vector per roof form"
-plan-ux#2 task:task-508
+plan-ux#2 ruling:RR-0763
 plan-ux#3 folded:"The tile word is not_evaluated or not_buildable"
 plan-ux#4 folded:"Option 4 must not bind the flat copies before task-132 binds the roof-matched copy"
 integration#2 folded:"The four suite rows are increment 6, as the D-3 guard requires"
