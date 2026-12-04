@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:14:00Z'
+updated_date: '2026-12-04T16:21:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -21,83 +21,116 @@ ordinal: 890
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-What it brings: one fold command, so a lane's finished work is merged onto the board the same way every time. It also turns the hand steps around a review round into tool steps. Seat and grounder reports are saved and checked by a tool. The grounder and seat form is printed from the close check itself. The station suite runs before the output review in every brief. The triage outcome form is checked when the triage is written. One line per lane says whether the lane's next card is ready. The fold command is task-493's D11, with D12 and review folds F11 to F16, moved here by RR-0716. The unbuilt commit A6 of task-493 moved here too (RR-0727).
+What it brings: one fold command, so a lane's finished work is merged onto the board the same way every time. It also brings a push check that refuses a push while any live lane has build work not yet folded into the board (RR-0762 D2 wide). It turns the hand steps around a review round into tool steps:
+- Seat and grounder reports are saved and checked by a tool.
+- The grounder and seat form is printed from the close check itself.
+- Every build and fix brief says that the station suite passes on the last work commit before the output review.
+- A lens output that holds the model's working notes is refused before the grounder runs.
+- The triage outcome form is checked when the triage is written.
+- One line per lane says whether the lane's next card is ready.
+
+The fold command is task-493's D11, with D12 and review folds F11 to F16, moved here by RR-0716. The unbuilt commit A6 of task-493 moved here too (RR-0727).
 
 type: build
 
 Files: backlog/tasks/task-498 - TOOLS.FOLD-the-fold-command-a-lanes-finished-work-merged-onto-the-board-the-same-way-every-time-moved-off-task-493.md, scripts/analysis/backlog-fold.mjs, src/tests/backlog/backlog-fold.logic.test.ts, scripts/hooks/check-lane-close.mjs, src/tests/backlog/check-lane-close.logic.test.ts, scripts/analysis/rule-lists.mjs, scripts/analysis/backlog-lane.mjs, src/tests/backlog/backlog-lane.logic.test.ts, scripts/analysis/backlog-brief.mjs, src/tests/backlog/backlog-brief.logic.test.ts, scripts/analysis/backlog-next.mjs, src/tests/backlog/backlog-next.logic.test.ts, scripts/board/board-commit.zsh, src/tests/backlog/board-jobs.logic.test.ts, docs/specs/00-architecture/137_mcqueue.md
 
-Rule quoted first: Spec 137 7.4 (docs/specs/00-architecture/137_mcqueue.md:218) "These rules are policy only until task-498's fold command lands; no tool checks them." Spec 137 7.5 (:221) "the orchestrator names those lanes (read from the live worktrees by hand until task-498's command prints them) before giving the push command." Close check (scripts/hooks/check-lane-close.mjs:525) "The narrowed round 2 (piece 2) is not built: task-414 holds it".
+Rule quoted first:
+- Spec 137 7.4 (docs/specs/00-architecture/137_mcqueue.md:218): "These rules are policy only until task-498's fold command lands; no tool checks them."
+- Spec 137 7.5 (:221), verbatim: "No push while a lane is between its review inputs and its close (RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); the orchestrator names those lanes (read from the live worktrees by hand until task-498's command prints them) before giving the push command."
+- Close check (scripts/hooks/check-lane-close.mjs:525): "The narrowed round 2 (piece 2) is not built: task-414 holds it".
 
-Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, MD below):
+- RR-0762 (:3969), whole: "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes - make sure it is labelled with the right engine lane , dependancies and context from the other card.  Rate as high priority and ensure it is optimized - yes". The first "D1 yes, D2 yes" answers task-506, and the "Task 130" part answers task-130.
+- As put (:3970): D1 take the cut (task-414's narrowed round 2 and nine findings to a successor card; reverses the RR-0752 join); D2 push check wide or narrow; D3 (a) the fold command may undo its own unfinished merge when a hook refuses, (b) fold before close; D4 (a) build the superseded round lines, (b) one line in the push station script outside the repo.
+- Ruled (:3971): D1 yes, D2 wide, D3 (a) yes, (b) no, D4 (a) yes, (b) yes.
+- RR-0763 (:3975), whole: "yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures 1. task-498: raise to four review parts? 2. task-130: cut the houseplex floor and its migration into its own card? 3. Database run: one typed GO covering migration 338 and the new migration, if ready together? yess to all" (backlog/decisions decision-346). Items 2 and 3 answer task-130 and the database run.
+- Ruled (:3977): task-498 may run to four review parts; this is the card's one size ruling. The successor card carries the right labels, all the context and its dependency, and directly follows task-498 (Reading, :3978).
 - RR-0716 (:3690): "yes to all". Item 4 as put: "Move the fold command off the tooling card?"
 - RR-0727 (:3746): "2. yes and please explain 1 - task 497". This moved A6 here.
-- RR-0725 (:3736): "Perhaps add it to another tool change task that already exists". This is the push check.
+- RR-0725 (:3736): "Perhaps add it to another tool change task that already exists". This is the push check. Asked (:3737): the push station refuses a push while any live lane has a build commit not yet folded into the board. Reading (:3738): it joins task-498.
 - RR-0744 (:3857): "add the new tooling task to the current tooling card". This is the item that saves seat and grounder reports.
-- RR-0751 (:3899): "yes to both". The two practices: the station suite before the output review, and the grounder brief carries the current form from the close check.
-- RR-0752 (:3905): "Agreed update this task with the current tooling card". This joined task-414.
+- RR-0751 (:3899), whole: "yes to both - how do we resolve the sixth issue  A comment word tripped a lock after review, The biggest: a whole Running that scan before the review, in forcing a full round 2 on task-489" (the table cells as pasted from the orchestrator's reply).
+- It approved two practices: the station suite runs before the output review, and the grounder brief carries the current form from the close check.
+- Its Reading (:3902) builds no tooling that day (RR-0733). The tooling build on this card rests on RR-0753, not on RR-0751.
+- RR-0752 (:3905): "Agreed update this task with the current tooling card". This joined task-414. RR-0762 D1 reverses that join.
 - RR-0753 (:3911): "Now the tooling card is full and seems significant let's move it up in prioirty - these changes now seem significant - task 498".
 - RR-0754 (:3917): "can we add something to Task 498 to help with this". This is the next-card-ready item.
 - RR-0672 (:3441): "1 yes as long as these dont circumvent the interntion of the rules". It governs every refusal here.
-- RR-0688 item 2 (:3547): "1. yes 2. yes 3. yes".
-- RR-0690 decision 5 (:3560): the ceiling is two review parts.
-- RR-0544 (:2809): "we also creating larger cards/tasks".
+- RR-0688 item 2 (:3547): "1. yes 2. yes 3. yes". It is the review-to-close window. For the push check, RR-0762 D2 widens it.
+- RR-0690 decision 5 (:3560): the ceiling is two review parts. For this card RR-0763 raises it to four.
+- RR-0544 (:2809): "we also creating larger cards/tasks". RR-0762 D1 moves part of this card to a successor card.
+- RR-0721 (:3716): "can you not expand the size" (task-494). For this card RR-0763 is the later size ruling.
 
-Source the plan uses:
-- Task-493's card plan as reviewed: section 3, D11 and D12; folds F3 and F11 to F16; section 13, Q1 to Q3 and Q5.
+Sources the plan uses:
+- Task-493's card plan as reviewed: section 3, D11 and D12; section 4, the backlog-fold fixture and F1 to F9; folds F3 and F11 to F16; section 13, Q1 to Q3 and Q5.
 - Task-493's close records: docs/reports/lanes/2026-12-03/mctool493/ (REPORT.md, FINDINGS.md, TRIAGE.md) and ~/Buildo-scratch/lanes-20261203/mctool493/grounder-r1/TRIAGE.md.
-- Today's hand folds e579854ed, 83723eb63 and af56aba22, and a3e3eb653 before them.
-- Task-414 (joined, labelled dead).
+- The hand folds e579854ed, 83723eb63 and af56aba22 (a3e3eb653 before them), and today's task-495 folds bbfe29e1e, 43e6064b7 and 508dbef03.
+- Orchestrator item 41 (MD:3934-3935, not a ruling): a lens output with the model's working notes should be caught when the lens run ends, not at close.
+- The task-495 fold met conflicts in 107 generated files.
+- The plan review of v1: docs/reports/reviews/task-498/GROUNDER-PLAN.md (62 confirmed, 28 rejected, 1 conflict, ruled by RR-0762).
 
-Scope on this card (the plan's commits C1 to C6):
-1. Fold command (C4). This is `node scripts/analysis/backlog-fold.mjs --lane <name>`, task-493 D11 as re-cut by F11 to F16:
-   - It runs refusals R1 to R9, each before any write.
-   - It checks close first and grounder first.
-   - When the lane's commit 0 registers a pre-registration alone with the card, it folds that commit first as its own merge.
-   - It writes a merge commit with the board as first parent, through the real hooks.
-   - It runs the generated-file writers on the merged tree.
-   - It carries the Spec-diff N-A line from a lane commit.
-   - It joins the Operator-Ruling trailers.
-   - It prints the owed station run and the owed queue row; it writes neither.
-   - It has a `--push-check` mode for the push station (RR-0725).
-   - The board auto-commit skips its run while a merge is in progress (D12), only on a yes to Q2.
-2. Save and check a read-only session's report (C2). This is `node scripts/analysis/rule-lists.mjs save-report`:
-   - The session's final text is saved unchanged.
-   - It prints the Seat line or the Ruled lines.
-   - Every verdict line is checked by the close check's own functions before the file is kept.
-   - It refuses while the station's SUITE.lock names the target checkout.
+Scope on this card (the plan's commits C1, C2, C3, C3b, C4, C5, C6):
+1. Fold command (C4): `node scripts/analysis/backlog-fold.mjs --lane <name>`. This is task-493 D11 as re-cut by F11 to F16.
+ - It runs refusals R1 to R9, each before any write.
+ - It checks close first and grounder first. There is no fold before a lane's close (RR-0762 D3 b).
+ - Each leading lane commit that registers a pre-registration alone with the card (with its panel record, if any) is folded first as its own merge.
+ - It writes a merge commit with the board as first parent, through the real hooks.
+ - It regenerates the generated files on the merged tree. That includes the report family: the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check. It adds every path the writers changed.
+ - It copies the Spec-diff N-A line from a lane commit, or it refuses.
+ - It joins the Operator-Ruling trailers.
+ - When a hook refuses the commit, and on any failure after the merge began (INT and TERM included), it undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a).
+ - It prints the owed station run and the owed queue row, or no queue row owed. It writes neither.
+ - `--dry-run` runs R1 to R9 and prints the merges, the message and the writers. It writes nothing and refuses exactly what a live run refuses, so it is not the excluded override flag.
+ - `--push-check` refuses a push while ANY live lane has build work not yet folded into the board. It prints each blocking lane with its stage (RR-0725, RR-0762 D2 wide).
+ - The board auto-commit skips its run while a merge is in progress (D12). It is built unconditionally.
+2. Save and check a read-only session's report (C2): `node scripts/analysis/rule-lists.mjs save-report`.
+ - The session's final text is saved unchanged, written once through a temporary file.
+ - It prints the Seat line or the Ruled lines.
+ - Every verdict line is checked by the close check's own functions before the file is kept.
+ - It refuses empty text.
+ - It refuses while the station's SUITE.lock names the target checkout, compared by realpath. A lock in another format is refused (fail closed).
 3. Grounder and seat form printed from the close check's exports (C1): `backlog-brief.mjs --grounder plan|out`. The lane brief's rule text comes from the same export.
-4. The station suite passes on the last work commit before the output review (C1). This is a fourth lane practice line in every brief, plus Spec 137 7.2 text (C6).
-5. The triage outcome form is checked when the triage is written (C3): `check-lane-close.mjs --outcomes` accepts a plan evidence folder, and a fold quote not yet on the card is allowed at that point. A6 is part of the same commit: post --new-round keeps the old round as Superseded lines, pending Q5.
-6. Next card ready (C5): `backlog-next.mjs --lanes`. Per LANE-* label it prints the running card, its stage and whether the next card's plan passes the launch gate, and says it plainly when it does not.
-7. Five of task-493's fifteen recorded findings are taken: round 2 p1#1, p1#2 (the same fix as round 1 p1#5), p1#3 and p2#6, and round 1 p1#4. The plan gives a reason for each one left.
-8. Spec 137 7.2, 7.4 and 7.5 text for the above (C6).
+4. Lane practice 4 (C1, C6): the station suite passes on the last work commit before the output review. The line goes in build and fix briefs only, and Spec 137 gains a dated sentence.
+5. The triage outcome form is checked when the triage is written (C3). `check-lane-close.mjs --outcomes` accepts a plan evidence folder with --task and --lane. A fold quote not yet on the card is allowed at that point.
+6. A6 is its own commit (C3b, RR-0762 D4 a): post --new-round keeps the old round as Superseded lines.
+7. Next card ready (C5): `backlog-next.mjs --lanes`. Per LANE-* label it prints the running card, its stage, and whether the next card's plan passes the launch gate. It says plainly when it does not, and when a label has no running card or no next card.
+8. Five fixes (six ids) of task-493's fifteen recorded findings are taken:
+ - round 2 p1#1, round 2 p1#3, round 2 p2#6 and round 1 p1#4;
+ - round 1 p1#5 and round 2 p1#2, which are one fix with two ids.
+9. Spec 137 7.2, 7.4 and 7.5 text and the dated sentence for practice 4 (C6).
+10. The lens-count check before the grounder (orchestrator item 41, part i; C1 and C2). A lens output whose strict and loose finding counts differ is refused:
+  - by `backlog-brief.mjs --grounder` before it prints the prompt;
+  - by `plan-prep review` when its lens run ends.
+  Both use the close check's own function.
 
-Not on this card (the proposed cut, Q1; to a successor card):
-- Task-414's narrowed round 2 (re-review only the chunks a non-test fix touches). The plan carries its design as the successor's source.
-- Nine of the fifteen recorded findings.
-- The note of 2026-12-03: the whole phone suite at commit, the Spec 135 short notes form, and the CLAUDE.md sentence (RR-0704 items 4, 5, 6).
+Moved to the successor card, task-509 (RR-0762 D1; the orchestrator creates it from this plan, section 8; it directly follows task-498, RR-0763):
+- Task-414's narrowed round 2 (RR-0752's join, reversed).
+- The nine recorded findings left in plan section 7.
+- The 2026-12-03 note: the whole phone suite at commit, the Spec 135 short notes form, and the CLAUDE.md sentence (RR-0704 items 4, 5 and 6; RR-0544).
+- The same lens-count check at the end of an output lens run in scripts/deepseek-review.js, a file not on this card's Files line.
 
 Not in scope:
 - The station run itself.
-- Any write of a status line or queue row by the tool (it prints them, Q6).
+- Any write of a status line or queue row by the tool. It prints them.
 - Any override flag.
-- Any edit outside the repo. The push station script is outside the repo; its one call line is Q8.
+- Any edit outside the repo by the lane. The card's one edit outside the repo is the push station call line (RR-0762 D4 b). The orchestrator makes it after this card folds: one new line in ~/Buildo-scratch/push-station/station.sh between line 64 and line 65 (plan C4).
 
-Questions (each in the plan with what a yes and a no change):
-- Q1: the size and the cut.
-- Q2 to Q4: task-493's Q1 to Q3 (auto-commit skip, merge --abort, no before-close fold).
-- Q5: A6.
-- Q6: queue row printed, not written.
-- Q7: what the push check refuses on.
-- Q8: the station.sh call line.
-- Q9: docs/reports cites.
-- Q10: what "reviewed plan" means.
-- Q11: the successor card.
+Acceptance:
+- C1 to C6 and C3b each land red first, then green, through the real hooks. Each red output is saved under docs/reports/lanes/<date>/mctool498/.
+- `backlog-fold.mjs --lane <name>` folds a closed lane in the a3e3eb653 form, with these refusals, all before any write: R1 to R9, a modified or untracked backlog/ entry, a lane that is not closed, and a close commit with no GROUNDER.md.
+- A refused commit, a failed writer or check, INT or TERM after the merge began each leave the board with no MERGE_HEAD, a clean status and HEAD unchanged.
+- `--push-check` exits 3 naming every live lane with unfolded build work and its stage. It exits 1 naming any lane it cannot read. It exits 0 only after a clean read of every lane.
+- save-report writes a checked report once, atomically, and refuses empty text, an existing name and a lock naming the root.
+- `--outcomes` on a plan folder gives the same lines as the gate and post.
+- `post --new-round` leaves one live round line and Superseded lines that no count reads.
+- `backlog-next.mjs --lanes` prints one line per LANE-* label. The default output is byte-equal.
+- Spec 137 7.4 and 7.5 name the tools. The 7.5 window sentence states the wide rule, and SP1 and SP3 pin it.
+- The review range stays within four review parts (RR-0763), about 320,000 at about 80,000 per part. Above that the lane stops, folds nothing and asks (plan section 3).
 
 Depends on: task-493 (folded at 7fec3208e).
 
-Size: GUESS about 132,000 to 169,000 characters of review range on this card, two review parts. With the cut items the card would be about 205,000 to 250,000, three to four parts (Q1).
+Size: GUESS about 172,000 to 216,000 characters of review range on this card (raw), about 206,000 to 259,000 calibrated by task-493's measured ratio of 1.20. That is three to four parts, within the four review parts RR-0763 allows; C1 to C6 and C3b are all built. Plan section 3 has the one hard stop: a measure above four parts (about 320,000), at which the lane stops, folds nothing and asks. When the cut was put to the operator (RR-0762 D1), the whole uncut card was about 197,000 to 246,000.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -117,347 +150,549 @@ Size: GUESS about 132,000 to 169,000 characters of review range on this card, tw
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+# PLAN-498-v2
+
+Changes from v1: this version folds GROUNDER-PLAN.md (62 confirmed verdicts) and RR-0762 (the conflict integration#1 and Q1, Q3, Q4, Q5, Q7, Q8 and Q11). Q2, Q6, Q9 and Q10 are settled by rule (section 9). It also applies RR-0763 (MD:3975): task-498 may run to four review parts, its one size ruling.
+
+Test commands: the plan writes test runs as the repo's test package script with a file filter (`npm run test -- <file>`), called "the related-tests run". The plan never uses the bare script, which is the full suite and is the station's (B6).
+
 ## 0. Head and sources
-- Board HEAD: ee9de0d7b (/Users/brettpreston_macmini/Buildo-wt-board). The brief named 6c82ea85d. Since then only two task files changed (the task-498 card gained the RR-0754 note, and the task-500 and task-506 cards changed). No cited code, test or spec file changed. Every line cite below was read at ee9de0d7b.
-- The Files line is in the Description; this plan does not repeat it. Each commit below names the files it touches, all on that line.
+- Board HEAD: ed895ea2e (/Users/brettpreston_macmini/Buildo-wt-board). v2 was first read at 2f67d14bd, v1 at ee9de0d7b.
+- Between 2f67d14bd and ed895ea2e: task-500 folded at ad3a173bd, and decision-345 (RR-0762) and decision-346 (RR-0763) were added. The same `git diff --stat` over the cited folders (plus scripts/surfaces/report-checks.mjs and report-page-capture.ts) shows only docs/specs/00-architecture/00_system_map.md, which is not cited.
+- Between ee9de0d7b and 2f67d14bd (28 commits), `git diff --stat` over scripts/hooks, scripts/analysis, scripts/board, src/tests/backlog, docs/specs/00-architecture and .husky shows only four coa-expected JSON files under scripts/analysis/bylaw-validation. No cited code, test or spec file changed.
+- Every line cite below was re-read at 2f67d14bd, and none of the cited files moved by ed895ea2e.
+- The Files line is in the Description; this plan does not repeat it. Each commit below names the files it touches, all on that line. No new file is added: liveLanes lives in backlog-fold.mjs (C4).
 
 ## 1. Rules quoted first
 - Spec 137 7.4 (137_mcqueue.md:218): "These rules are policy only until task-498's fold command lands; no tool checks them."
-- Spec 137 7.5 (:221): "No push while a lane is between its review inputs and its close (RR-0688 item 2 ...)".
-- Spec 137 7.1 (:209): "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases".
+- Spec 137 7.5 (:221), verbatim: "No push while a lane is between its review inputs and its close (RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); the orchestrator names those lanes (read from the live worktrees by hand until task-498's command prints them) before giving the push command." v1 quoted an elided form of this line.
+- Spec 137 7.1 (:209): "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card (RR-0688 item 3, RR-0690 decision 5, RR-0691); a size ruling is made once per card (RR-0688 item 1, RR-0702)". The same line says "queue rows are written by the orchestrator on the board (RR-0690 decision 4)" and "A gap becomes a line on an existing card; a new card replaces part of a running card or is asked for (RR-0694)".
 - Spec 137 7.2 (:212): "A change to the check, its table, the review tool or the hooks lands in a commit before the close".
-- Spec 137 7.3 (:215): "no tool gets round the intention of a rule (RR-0672)".
-- Spec 137 §4 note 2026-12-02 (:154): the three lane practices, "said in every generated brief".
-- Spec 08 rule 6 note (08_agents.md:363): every CONFIRMED or CONFLICT id has one outcome line. The forms and which severity takes which form are stated there.
-- Spec 08 :364: "re-running only the changed chunks is task-414". Spec 08 :366: "task-414 narrows".
-- Spec 08 :365: two rounds at most. Round 2 resolves CRITICAL and HIGH.
-- Spec 08 11.3 (08_agents.md:500): "Every lock is proven in BOTH directions".
+- Spec 137 7.3 (:215): "no tool gets round the intention of a rule (RR-0672)". The same line lists "a lock, HELD or STOP file written, moved or removed (W1, B2)" among what a session is refused.
+- Spec 137 §4 note 2026-12-02 (:154): "three lane practices, said in every generated brief".
+- Spec 08 rule 6 notes (08_agents.md:363-366): every CONFIRMED or CONFLICT id has one outcome line, and the forms are stated there. :364 says "re-running only the changed chunks is task-414"; :366 says "task-414 narrows". Those two Spec 08 mentions are not on this card's Files line; the successor card updates them when it builds the narrowed round 2.
+- Spec 08 :365: two rounds at most.
+- Spec 08 11.3 (:500): "Every lock is proven in BOTH directions".
+- Spec 08 11.4 (:503): the tests "are written INTO the plan and reviewed at PLAN altitude".
+- Spec 08 rule 10 (a) (:373): "No recommendation goes to the operator without its rule quoted with `file:line`".
+- plan-protocol.md:12 (SOURCE), :23 ("red-first tests named, exact commands."), :31 ("Rulings: only when a search of the record finds none; the search is quoted.").
 - The close check's forms, read and never retyped:
-  - VERDICT (check-lane-close.mjs:73).
-  - The verdict form string (:417).
-  - The cite rules in grounderErrors (:395-440). A lane report cite is refused at :430; it covers docs/reports/lanes/ only.
-  - The seat finding form (:193-194, message at :224).
-  - VALIDATION_LABELS and validationErrors (:529-547).
-  - The FOLD-CHECK form (:827-846).
-  - outcomeErrors (:215-340).
-  - planHash (:731).
-  - PLAN_SEATS (:728).
+- VERDICT (check-lane-close.mjs:73).
+- The verdict form string (:417).
+- The cite rules in grounderErrors (:395-440); a lane report cite is refused at :430.
+- The seat finding form (:193-194, message at :224).
+- VALIDATION_LABELS and validationErrors (:532-547).
+- The FOLD-CHECK form (:827-846).
+- outcomeErrors (:215-340). The folded-quote test is at :290-291.
+- planHash (:731).
+- PLAN_SEATS (:728).
+- The strict and loose finding counts (:694-700, findingsIn and looseFindingCount of rule-lists.mjs:401-414).
 
 ## 2. Facts found (by reading)
 - No fold tool exists. Spec 137 7.4 is the by-hand text written by task-493.
-- dirtyOutside is exported for this card (rule-lists.mjs:57-61, F3).
-- The three folds of today:
-  - 83723eb63 (09:12) folded the lane's commit 0 f217a2032 alone. f217a2032 stages only scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json and the card.
-  - af56aba22 (09:15) folded the work. Its body carries "Spec-diff: N-A ...".
-  - e579854ed folded task-142 in one merge.
-  - All three: first parent the board, second parent the lane tip, and a Task trailer plus the joined Operator-Ruling trailers.
+- dirtyOutside is exported for this card (rule-lists.mjs:57-66, F3). It drops every backlog/ line (:63).
+- The hand folds:
+- 83723eb63 folded task-489's commit 0 alone. af56aba22 folded the work, and its body carries "Spec-diff: N-A ...". e579854ed folded task-142 in one merge.
+- Today task-495 was folded in three merges:
+  - bbfe29e1e, "step 1, the pre-registration prereg-MF-115-1 and its panel record alone with the card": the lane commit 5e04ef02e stages the card, docs/reports/panels/MF-115.json and the prereg.
+  - 43e6064b7, step 2, prereg-MB-116-1: the lane commit 54b808eac stages the card and the prereg.
+  - 508dbef03, the work. Its trailers carry one McBylaws-Task (MB-116) and one McFrontend-Task (MF-115), each a single id of its kind.
+- Every fold has the board as first parent, the lane tip as second parent, a Task trailer and the joined Operator-Ruling trailers.
+- 508dbef03 changed 155 paths, 105 of them under src/tests/fixtures:
+- 72 under src/tests/fixtures/surfaces/report (GOLDEN_DIR, scripts/surfaces/report-checks.mjs:18);
+- 32 under src/tests/fixtures/report-page (PAGE_GOLDEN_DIR, scripts/surfaces/report-page-capture.ts:25).
+- It also changed scripts/surfaces/_schema/report-v2.decl.json, docs/reference/maxbld-report-v2.types.ts and the landing sample scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json (LANDING_SAMPLE, report-page-capture.ts:54).
+- The report writers and their own usage lines:
+- scripts/surfaces/_schema/seed-report-v2.mjs --write | --check (:21-22);
+- scripts/analysis/report-schema.mjs --write | --check (:22-23). Its outputs are named in report-v2.decl.json:25-30. Pre-commit runs its --check (.husky/pre-commit:42).
+- `npx tsx scripts/surfaces/report-capture.ts [--check]` (:6-7);
+- `npx tsx scripts/surfaces/report-page-capture.ts [--check]` (:10-11). It also rebuilds the landing sample tree, keeping the sample's own landing words (:49-56).
+- None of these is in task-493's G list (task-493 card D11, "The generated set G": the generated_by lists, the rule-lists page, the system map).
 - The prereg name forms are exported: PREREG_FORM_RE and MF_PREREG_FORM_RE (scripts/analysis/mcbylaws/prereg-name.mjs:7, :26).
-- The Spec-diff trigger set is exported: TRIGGER_RES, SPEC_RE and specDiffDecision (scripts/hooks/check-spec-diff.mjs:38, :48, :74).
-- The station is ~/Buildo-scratch/push-station/station.sh, outside the repo:
-  - Line 37 writes ~/Buildo-scratch/SUITE.lock with "owner push-station suite <sha> <worktree> <time>".
-  - Line 46 fails a run when the worktree changed during it.
-  - So a file saved into a worktree under test spoils that run.
-- `--outcomes <lane dir>` exists and runs the close's grounderErrors and outcomeErrors (check-lane-close.mjs:1090-1128). It reads a lane folder only: "no GROUNDER.md" for a plan folder. It does not run validationErrors.
-- plan-prep post checks the outcome forms only at post (rule-lists.mjs:858-870). At post a `folded:` quote must already be on the card (:287-291), so post --dry-run cannot be run before the fold. That is why the form errors surface late.
-- Post refuses a second round line with "remove it by hand" (rule-lists.mjs:883). That is A6's D4.
-- The lane brief retypes the cite rules 1 to 13 (backlog-lane.mjs:201) and the six labels (:203). The close check's header comment retypes them again (:37-42). That makes three copies.
-- PRACTICE_LINES (backlog-lane.mjs:179-183). Practice 3 says "run the station after each large commit". No line puts the station before the review inputs.
-- backlog-next.mjs has no lane view (backlog-next.mjs:46-50).
-- Lane labels on cards: LANE-REPORT, LANE-ENGINE, LANE-PHONE, LANE-RECORDS. Sort order: ordinal. Many old RUNNING cards have no worktree (for example task-366, task-375 and task-406); D11 already excludes those ("22 dead branches").
-- The launch gate's git reading sits inline in backlog-lane.mjs:92-108. backlog-lane.mjs is a script with top-level side effects, so nothing can import it.
-- board-commit.zsh:10-13 commits whatever is staged under backlog/ with its own message. Lines 10 to 11 check only index.lock.
+- The Spec-diff set is exported: TRIGGER_RES, SPEC_RE and specDiffDecision (scripts/hooks/check-spec-diff.mjs:38, :48, :74). The N-A line is read from the message body (:79).
+- The push station is ~/Buildo-scratch/push-station/station.sh, outside the repo:
+- :37 writes ~/Buildo-scratch/SUITE.lock with "owner push-station suite <short sha> <worktree> <time>".
+- :38 removes it on EXIT, INT and TERM, so a kill -9 leaves a stale one.
+- :19-20 refuse a worktree with an untracked file.
+- :46 fails a run whose worktree changed during it.
+- The `push)` case runs :57-67. :64 refuses a moved origin, :65 echoes "station: pushing ...", and :66 runs git push.
+- `--outcomes <lane dir>` (check-lane-close.mjs:1090-1128) reads a lane folder only. A plan folder gives "no GROUNDER.md".
+- It takes the task number from the folder's TASK file (:1103). A plan folder has none, so the assignees would be [] and unreadCard would not fire (:1121): it fails open.
+- The folded quote is checked in outcomeErrors at check-lane-close.mjs:290-291, with rule-lists.mjs:729 and :865 (planFacts gives taskText). v1's cite rule-lists.mjs:287-291 was wrong.
+- Post refuses a second round line with "remove it by hand" (rule-lists.mjs:883). The gate counts round lines at check-lane-close.mjs:809, and post counts them at rule-lists.mjs:881.
+- The lane brief retypes the cite rules (backlog-lane.mjs:201) and the six labels (:203). The close check's header comment (:37-42) retypes them again.
+- Lines 200, 201 and 203 are 4,321, 3,342 and 1,459 characters.
+- Line 200 also names task-414, pinned by backlog-lane.logic.test.ts:301 (T7).
+- PRACTICE_LINES (backlog-lane.mjs:179-183) holds three lines, joined into every brief at :225. L2 (backlog-lane.logic.test.ts:333) pins "every brief, build or record-only, holds the three lane practice lines".
+- backlog-next.mjs is a top-level script with no lane view (:44-51).
+- backlog-lane.mjs is a top-level script (refuse calls process.exit at :29), so nothing imports it. Its git calls run in the board directory (`sh(board, ...)` with gitFreeEnv, :56-57).
+- check-lane-close.mjs imports rule-lists.mjs statically (:58). rule-lists.mjs reaches it only by dynamic import (:811, :846). Its entry guard is at :1170.
+- board-commit.zsh:
+- line 10 tests the porcelain status of backlog and exits when it is clean;
+- line 11 tests index.lock;
+- line 12 runs git add backlog;
+- line 13 commits.
+- Line 4 says "Never pushes, never merges".
+- plan-prep review writes each lens output at rule-lists.mjs:800 and checks only its REVIEW header and VERDICT line (:802-803). No strict-against-loose count runs there. At the close the count runs at check-lane-close.mjs:697-700. That is where task-495's close was refused (orchestrator item 41, MD:3935).
+- The lane guard exempts read-only agent types from the brief rule A2: ~/.claude/hooks/lane-guard.mjs:12 and :53 (Explore, Plan, claude-code-guide). Grounders run on Sonnet (backlog-lane.mjs:177).
+- No running or waiting lane card names these paths (read at ed895ea2e: task-500 is BUILT and folded at ad3a173bd; task-506, task-130 and task-505 are LATER).
 
-## 3. Size and the cut (MEASURED and GUESS)
+## 3. Size and the stop (MEASURED and GUESS)
 - MEASURED basis:
-  - Task-493's review range was 95,373 after A2, 139,354 after A4 and 152,294 after A5 (docs/reports/lanes/2026-12-03/mctool493/REPORT.md:14).
-  - File sizes now (wc -c): check-lane-close.mjs 120,156; rule-lists.mjs 89,595; backlog-lane.mjs 37,217 (line 200 is 4,321 characters, 201 is 3,342, 203 is 1,459; a changed long line shows twice in the diff); backlog-brief.mjs 20,012; backlog-next.mjs 3,817; board-commit.zsh 1,249.
+- Task-493's range was 95,373 after A2, 139,354 after A4 and 152,294 after A5 (docs/reports/lanes/2026-12-03/mctool493/REPORT.md:14).
+- Task-493 estimated about 127,000 at A5 (its card F18). The calibration ratio is 152,294 / 127,000 = 1.20.
+- File sizes now (wc -c): check-lane-close.mjs 120,156; rule-lists.mjs 89,595; backlog-lane.mjs 37,217; backlog-brief.mjs 20,012; backlog-next.mjs 3,817; board-commit.zsh 1,249.
+- Spec 137 lines 154, 212, 218 and 221 are 1,082, 531, 1,302 and 397 characters. A changed line shows twice in the diff.
 - GUESS per commit:
 
-| Commit | Content | Estimate |
-|---|---|---|
-| C1 | items 3, 4 and four findings | 25,000-32,000 |
-| C2 | item 2 and one finding | 15,000-19,000 |
-| C3 | item 7 and A6 | 13,000-16,000 |
-| C4 | item 1: fold, push check, D12 | 62,000-79,000 (task-493's own estimate for D11 with F11 to F16 was 53,000 to 70,000, a GUESS) |
-| C5 | item 6 | 13,000-17,000 |
-| C6 | Spec 137 text | 4,000-6,000 |
-| **Total** | | **132,000-169,000** |
+| Commit | Content | Raw | Calibrated (x1.20) |
+|---|---|---|---|
+| C1 | forms, practice 4, four findings, lens-count export | 37,000-45,000 | 44,000-54,000 |
+| C2 | save-report, one finding, plan-prep lens count | 18,000-23,000 | 22,000-28,000 |
+| C3 | --outcomes on a plan folder | 10,000-13,000 | 12,000-16,000 |
+| C3b | A6 | 6,000-8,000 | 7,000-10,000 |
+| C4 | fold, push check, D12 | 80,000-100,000 | 96,000-120,000 |
+| C5 | next card ready | 13,000-17,000 | 16,000-20,000 |
+| C6 | Spec 137 text | 8,000-10,000 | 10,000-12,000 |
+| **Total** | | **172,000-216,000** | **206,000-259,000** |
 
-- Review parts at about 80,000 each (137_mcqueue.md:209): two. 160,000 is derived from the two-part ceiling, not ruled.
-- Left out by the cut, GUESS: task-414's narrowed round 2 is 20,000 to 30,000. The nine findings are 8,000 to 10,000. The 2026-12-03 items are about 37,000 (task-493 §10 estimate). The whole card would be about 197,000 to 246,000, three to four parts.
-- The cut keeps items 1, 2, 3, 4, 6 and 7 and leaves item 5. Reasons:
-  - Item 5 is the largest piece that is not the fold.
-  - Item 4 already stops the task-489 case it was asked for (a word scan tripped after the review). With the station suite before the review, that scan runs first.
-  - Task-414's card has no scope beyond its two file names.
-- Lane stop: it measures `node scripts/hooks/check-lane-close.mjs --review-diff task-498 | wc -c` after every commit and writes each figure in its notes. If the figure after C4 is over 145,000, it stops and reports before C5. That number is derived: 160,000 minus the C5 and C6 estimates. It is pending Q1.
+- C1 is raised to 35,000 to 42,000, plus about 2,000 to 3,000 for the lens-count export. The rewritten lines 200, 201 and 203 show twice.
+- C4 is unmeasured: task-493 never built the fold. Expect it to run above v1's 79,000. RR-0763 allows the card four review parts, so this does not stop the lane.
+- C6 is higher than v1's 4,000 to 6,000 because four long Spec lines show twice.
+- Parts at about 80,000 each (137_mcqueue.md:209): three raw, three to four calibrated.
+- The size ruling: four review parts are allowed by RR-0763 (MD:3975-3977, "1. task-498: raise to four review parts? ... yess to all"; decision-346). It is this card's one size ruling (137_mcqueue.md:209 "a size ruling is made once per card"). C1, C2, C3, C3b, C4, C5 and C6 are all built, and none is conditional on a measure.
+- The lane measures `node scripts/hooks/check-lane-close.mjs --review-diff task-498 | wc -c` after every commit and writes each figure in its notes.
+- The hard stop: four review parts at about 80,000 each is about 320,000. If any measure passes 320,000, the lane stops before its next step, folds nothing, and the orchestrator asks the operator with the measured figure. Below that the lane does not stop on size. By this GUESS the total is 172,000 to 216,000 raw and 206,000 to 259,000 calibrated, under the hard stop.
+- RR-0721 is on record at MD:3715-3718 (task-494), so it may be quoted. For this card the later RR-0763 governs.
 
 ## 4. Commits, each red first then green
-Red form (task-493 §4): commit only the new tests with the task file through the real hooks. The pre-commit related run refuses. Save it as red-Cn.out. Then the green commit. No commit message carries an M-, LC-, R-XX, INV- or BOOT token. Refusal numbers are written in words ("the dirty-board refusal"), not as a bare R plus digit.
+Red form (task-493 §4):
+- Commit only the new tests with the task file through the real hooks. The pre-commit related-tests run refuses.
+- The red-Cn.out files are saved in docs/reports/lanes/<date>/mctool498/, a folder the Files hook always allows (scripts/hooks/check-task-files.mjs:10). Then the green commit.
+- No commit message carries an M-, LC-, R-XX, INV- or BOOT token. Refusal numbers are written in words ("the dirty-board refusal").
+- Each commit lists its exact command and PASS line. "PASS line" means the run's summary "Test Files  N passed (N)" with no failed file.
 
-**C1. Items 3 and 4: one form, printed from the close check; station before review.**
-- check-lane-close.mjs exports the following, and grounderErrors, validationErrors and the gate use them:
-  - GROUNDER_RULES: the 13 rule sentences, 1 to 10 checked and 11 to 13 stated, moved from the :37-42 comment, which then points to the export.
-  - VERDICT_FORM (the :417 string).
-  - SEAT_FORM (from :224).
-  - FOLD_CHECK_FORM (:828).
-  - FORM_WORDS (:200).
-  - grounderErrors.
-  - seatReportErrors(text), lifted from :223-224.
-  - foldCheckErrors(fc, {line, laneName, assignees}), lifted unchanged from :827-846 and called by the gate.
+**C1. One form, printed from the close check; practice 4; four findings; the lens-count export.**
+- check-lane-close.mjs exports the following. grounderErrors, validationErrors, the gate and the close use them.
+- GROUNDER_RULES: the 13 rule sentences, 1 to 10 checked and 11 to 13 stated. They are moved from the :37-42 comment, which then points to the export.
+- VERDICT_FORM, SEAT_FORM and FOLD_CHECK_FORM. Each exported form is a verbatim copy of the string inside its refusal (:417, :224, :828), and the refusals are built from the export, so the message bytes are unchanged.
+- FORM_WORDS (:200).
+- grounderErrors.
+- seatReportErrors(text), lifted from :223-224.
+- foldCheckErrors(fc, { form, line, laneName, assignees }), lifted unchanged from :827-846. It takes form and line as arguments, as the gate passes them per call.
+- lensCountErrors(files): lifted from :697-700 with the same message text. The close calls it, so one copy exists (orchestrator item 41, part i).
+- The :525 comment names the successor card, task-509, not task-414. The :688 message and backlog-lane.mjs:200 name task-509 the same way.
 - backlog-lane.mjs builds the rules part of the :201 sentence from GROUNDER_RULES, and the :203 label list from VALIDATION_LABELS.join(', ').
-- backlog-lane.mjs adds Lane practice 4 (RR-0751 item 1): "the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit".
-- backlog-brief.mjs gains `--grounder plan|out --task task-N --lane <l> [--dir <folder>]`. It prints, and writes no file:
-  - the headers;
-  - the expected Ruled lines (findingsReport, rule-lists.mjs:662);
-  - VERDICT_FORM and GROUNDER_RULES;
-  - for out, the six labels;
-  - for plan, the Seat line form per PLAN_SEATS name, SEAT_FORM for the seat prompts, FOLD_CHECK_FORM and the expected Plan line (planHash);
-  - the outcome forms.
+- backlog-lane.mjs adds "Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit."
+- It goes into build and fix briefs only: the :225 extra list adds it when the type is build or fix.
+- The :178 comment says four practices.
+- backlog-brief.mjs gains `--grounder plan|out --task task-N --lane <l> [--dir <folder>]`. It prints and writes no file:
+- the headers;
+- the expected Ruled lines (findingsReport, rule-lists.mjs:662);
+- VERDICT_FORM and GROUNDER_RULES;
+- for out, the six labels;
+- for plan, the Seat line form per PLAN_SEATS name, SEAT_FORM, FOLD_CHECK_FORM and the expected Plan line (planHash);
+- the outcome forms.
+- Before printing, `--grounder` runs lensCountErrors over the folder's lens outputs. On any error it exits 3, prints the close's line, and adds: "re-run that lens with the review tool on the unchanged input before the grounder (orchestrator item 41)".
 - Findings taken in C1:
-  - Round 1 p1#5 (the same fix as round 2 p1#2): closeErrors treats a missing validationRequired as required (`!== false`, :712). check() always sets the field (:1037), and no test calls closeErrors directly (grep: 0 calls).
-  - Round 2 p1#3: `--planner` and `--grounder` read 7.6 and the HEAD from `--board` when given (backlog-brief.mjs:40, :42).
-  - Round 1 p1#4: the usage line names --planner and --grounder (:32).
-  - Round 2 p2#6: BR1 asserts the ordered run of the 13 markers.
-- Tests:
-  - GF1 (backlog-brief.logic.test.ts): `--grounder out` on a fixture lane folder prints the GROUNDER_RULES text, the Ruled lines equal to findingsReport, the six labels and VERDICT_FORM. The directory listing is unchanged. Red on the parent: the flag is unknown and the normal brief writes context-rN.md.
-  - GF2: `--grounder plan` prints a Seat line form for integration and reality-check, FOLD_CHECK_FORM and the Plan line equal to planHash of the card. Red.
-  - GF3 (one copy): the build brief from a dry run contains GROUNDER_RULES joined exactly. A source canary: backlog-lane.mjs holds no literal "(5) the quote is 20 or more characters". Red on the parent, which holds it.
-  - GF4: seatReportErrors passes a SEAT_FORM file and refuses a file with no finding line with the :224 text. Red: the export is missing.
-  - SO1 (backlog-lane.logic.test.ts): build and fix briefs hold "Lane practice 4" and "only after STATION PASS". Red.
-  - VR1 (check-lane-close.logic.test.ts): the V1 fixture's closeErrors input with validationRequired deleted is refused, naming the six labels. False passes. Red on the parent (undefined skips).
-  - KB1 (backlog-brief.logic.test.ts): with --root holding another 7.6 than --board, the printed line equals knownTraps(board). Red.
-  - BR1 at backlog-lane.logic.test.ts:1046 is re-pinned to the ordered form.
-- Stay green, checked by grep:
-  - Practice pins :335-339 (the text is kept; a fourth line is added).
-  - O1 to O6 (check-lane-close.logic.test.ts:758-790).
-  - KT2 (backlog-brief.logic.test.ts:161).
+- Round 1 p1#5 and round 2 p1#2 are one fix: closeErrors reads a missing validationRequired as required. The :712 test becomes `i.validationRequired !== false`. check() always sets the field (:1037).
+- Round 2 p1#3: `--planner` and `--grounder` read 7.6 and the HEAD from `--board` when given (backlog-brief.mjs:40, :42).
+- Round 1 p1#4: the usage line (:32) names --planner and --grounder.
+- Round 2 p2#6: BR1 asserts the ordered run of the 13 markers.
+- Tests (red on the parent unless noted):
+- GF1 (backlog-brief.logic.test.ts): `--grounder out` on a fixture lane folder prints GROUNDER_RULES, Ruled lines equal to findingsReport, the six labels and VERDICT_FORM. The directory listing is unchanged. On the parent the flag is unknown and the normal brief writes context-rN.md.
+- GF2: `--grounder plan` prints a Seat line form for integration and reality-check, FOLD_CHECK_FORM, and the Plan line equal to planHash of the card.
+- GF3 (one copy): the build brief from a dry run contains GROUNDER_RULES joined exactly. As a source canary, backlog-lane.mjs holds no literal "(5) the quote is 20 or more characters".
+- GF4: seatReportErrors passes a SEAT_FORM file and refuses a file with no finding line with the :224 text.
+- FW1: VERDICT_FORM equals the form text inside a grounderErrors refusal, SEAT_FORM equals the text inside the :224 refusal, and FOLD_CHECK_FORM equals the gate's form.
+- LC1: a fixture lane folder whose out-code-review.txt holds a decorated working-notes line ("**BUG** severity=HIGH" inside notes) makes `--grounder out` exit 3 with the close's own line, byte-equal to the close's refusal on the same folder.
+- SO1 (backlog-lane.logic.test.ts): build and fix briefs hold "Lane practice 4" and "only after STATION PASS". A record-only brief does not.
+- L2 is retitled to four practices: practice lines 1 to 3 are in every brief, and practice 4 is in build and fix briefs only. The pins at :335-339 are kept.
+- T7 (:301) is re-pinned from task-414 to task-509.
+- VR1 is a source canary: check-lane-close.mjs holds `i.validationRequired !== false` and no `build && i.validationRequired)`. It is red on the parent. No test calls closeErrors today, and a minimal input does not reach :712.
+- KB1 (backlog-brief.logic.test.ts): with --root holding another 7.6 than --board, the printed line equals knownTraps(board).
+- BR1 (backlog-lane.logic.test.ts:1046) is re-pinned to the ordered form.
+- Stay green (checked by grep): O1 to O6 (check-lane-close.logic.test.ts:758-790), KT2 (backlog-brief.logic.test.ts:161), V1 and V2 (check-lane-close.logic.test.ts:1894).
+- Command: `npm run test -- src/tests/backlog/check-lane-close.logic.test.ts src/tests/backlog/backlog-lane.logic.test.ts src/tests/backlog/backlog-brief.logic.test.ts`. PASS line: Test Files  3 passed (3).
 - Touches: check-lane-close.mjs, backlog-lane.mjs, backlog-brief.mjs and their three tests.
 
-**C2. Item 2: save-report (RR-0744).**
+**C2. save-report (RR-0744), one finding, the plan-prep lens count.**
 - Command: `node scripts/analysis/rule-lists.mjs save-report --task task-N --name <file> [--lane-dir docs/reports/lanes/<date>/<lane>] [--root <checkout>] [--from <file>]`. The text comes from stdin by default.
+- save-report loads the close check by dynamic import, as :811 and :846 do. A static import would be a cycle with check-lane-close.mjs:58.
 - Destination:
-  - A plan name (seat-<seat>-<n>.md, GROUNDER-PLAN.md, FOLD-CHECK.md) goes to `<root>/docs/reports/reviews/task-N/`. The default root is the board.
-  - GROUNDER.md goes to `<root>/<lane-dir>`. Here `--root` is the lane worktree.
-- Checks, all in memory before any write, with the close check's own functions (one copy):
-  - A seat file goes through seatReportErrors. Then the command prints `Seat: <seat> <repo path> sha256:<12>` from the text it saved.
-  - GROUNDER-PLAN.md goes through grounderErrors over the folder's plan outputs and seats, plus the last Plan line against planHash of the card now.
-  - GROUNDER.md goes through grounderErrors over the lane folder's outputs and seats. It also goes through validationErrors when validationRequiredFor at the launch commit L (launchCommitOf, :150) says so. Then the command prints the Ruled lines.
-  - FOLD-CHECK.md goes through foldCheckErrors.
-  - Cited files are read like the close reads them (readRepo: the index, then HEAD of the root).
-- Refusals, exit 3, nothing written:
-  - A file of that name already exists. The tool writes it once; the next round takes the next number (trap 11).
-  - ~/Buildo-scratch/SUITE.lock exists and its worktree field (station.sh:37) is the root. Message: "a station run is in progress in <root>; save after it ends".
-  - Data source of that check: the lock file, read at the moment of saving. It holds a value only while a suite runs (station.sh:37-38). Tests set HOME to a temporary folder, so there is no override flag (RR-0672).
+- A plan name (seat-<seat>-<n>.md, GROUNDER-PLAN.md, FOLD-CHECK.md) goes to `<root>/docs/reports/reviews/task-N/`. The default root is the board.
+- GROUNDER.md goes to `<root>/<lane-dir>`, where `--root` is the lane worktree.
+- Checks, all in memory before any write, with the close check's own functions:
+- A seat file goes through seatReportErrors. Then it prints `Seat: <seat> <repo path> sha256:<12>`.
+- GROUNDER-PLAN.md goes through grounderErrors over the folder's plan outputs and seats, plus the last Plan line against planHash of the card now.
+- GROUNDER.md goes through grounderErrors over the lane folder's outputs and seats. It also goes through validationErrors when validationRequiredFor at the launch commit L (launchCommitOf) says so. Then it prints the Ruled lines.
+- FOLD-CHECK.md goes through foldCheckErrors.
+- Cited files are read as the close reads them (readRepo: the index, then HEAD of the root).
+- Refusals (exit 3, nothing written):
+- Empty text, after trimming, is refused before any write.
+- A file of that name already exists. The tool writes a name once, and the next round takes the next number (trap 11).
+- The station lock: ~/Buildo-scratch/SUITE.lock exists, has the station.sh:37 form, and its worktree field equals the root.
+  - The tool compares the lock's worktree field with the root by realpath.
+  - A lock in any other form is refused (fail closed), naming it.
+  - The message names the lock path, its time field and the one-line recovery: "a station run is in progress in <root> (lock <path>, written <time>); save after it ends. If no station run is alive, the operator removes the stale lock; a session cannot (Spec 137 7.3, W1 B2)".
+  - Data source: the lock file, read at the moment of saving. It holds a value only while a suite runs (station.sh:37-38). Tests set HOME to a temporary folder, so there is no override flag (RR-0672).
+- Write: it writes <name>.tmp beside the target, then renames it onto the name by a link that fails when the name exists, then removes the temporary file. A partial file never sits under the final name.
+- Saved reports are committed before a station run on that checkout. The station refuses an untracked file (station.sh:19-20) and fails a run whose worktree changed (:46).
 - Finding taken in C2: round 2 p1#1. When the flag is given, plan-prep review always assigns the bound to the spawns (rule-lists.mjs:698).
-- Tests (backlog-lane.logic.test.ts, prepFixture):
-  - SV1: a seat text is saved byte-equal. The printed Seat line equals its sha. Red: the subcommand is missing.
-  - SV2: a seat text with no finding line is refused with the :224 text. No file is written.
-  - SV3: a GROUNDER-PLAN.md whose quote is not on its cited line is refused with grounderErrors' line. Corrected, it is saved and the printed Ruled lines equal ruledLine.
-  - SV4: a stale Plan line is refused with the expected line.
-  - SV5: a lane GROUNDER.md, with the export at L and no "## Validation", is refused naming the six labels.
-  - SV6: a cite under docs/reports/lanes/ is refused with the :430 text.
-  - SV7: SUITE.lock naming the root is refused. A lock naming another worktree saves.
-  - SV8: an existing name is refused.
-  - SV9 (no copy): on SV3's lane form, the refusal lines equal `--outcomes` lines byte for byte (the O4 form).
-  - SV10: a FOLD-CHECK.md "Checked by" the lane is refused with the gate's line.
-  - MC6: an ambient bound with --max-chars 120000 gives every spawn 120000. Red on the parent.
+- Plan-prep lens count (orchestrator item 41, part i): after :803, plan-prep review runs lensCountErrors over the outputs it wrote. On any error it calls fail(), so the round's inputs and outputs are removed and "nothing is kept, run the phase again".
+- Tests (backlog-lane.logic.test.ts, prepFixture; red on the parent):
+- SV1: a seat text is saved byte-equal, and the printed Seat line equals its sha.
+- SV2: no finding line is refused with the :224 text, and no file is written.
+- SV3: a quote not on its cited line is refused with grounderErrors' line. Corrected, the file is saved and the printed Ruled lines equal ruledLine.
+- SV4: a stale Plan line is refused with the expected line.
+- SV5: a lane GROUNDER.md with the export at L and no "## Validation" is refused naming the six labels.
+- SV6: a cite under docs/reports/lanes/ is refused with the :430 text.
+- SV7: a lock naming the root through a symlinked path is refused, with the path, time and recovery in the message. A lock naming another worktree saves.
+- SV7b: a lock in another form is refused.
+- SV8: an existing name is refused.
+- SV9 (no copy): on SV3's lane form, the refusal lines equal the `--outcomes` lines byte for byte.
+- SV10: a FOLD-CHECK.md "Checked by" the lane is refused with the gate's line.
+- SV11: empty stdin is refused and no file or .tmp remains.
+- SV12: a stale <name>.tmp from an interrupted run does not block a save, and the final file is whole.
+- MC6: an ambient bound with --max-chars 120000 gives every spawn 120000.
+- LC2: a stub --review-bin whose output holds a decorated notes line makes plan-prep review exit 1 with the close's line, and keeps no plan-*.txt.
+- Command: `npm run test -- src/tests/backlog/backlog-lane.logic.test.ts`. PASS line: Test Files  1 passed (1).
 - Touches: rule-lists.mjs, backlog-lane.logic.test.ts.
 
-**C3. Item 7 and A6.**
-- `check-lane-close.mjs --outcomes <dir>` on a folder holding GROUNDER-PLAN.md (a plan folder):
-  - It runs grounderErrors and outcomeErrors in mode plan, with the plan facts read at HEAD.
-  - outcomeErrors gains `foldPending: true`. At triage time a `folded:` quote is not looked up in the card. Every other form rule runs: which word each severity, kind and CONFLICT takes, and the task, ruling and reason forms.
-  - Post is unchanged and still checks the quote (rule-lists.mjs:863-870).
-- A6 (task-493 D4 with F5's D4 part; pending Q5): `plan-prep post --new-round` does two things:
-  - It rewrites the old round line as "Superseded plan review round N: ..." and prefixes each old outcome line with "Superseded round N ".
-  - Then it appends the new block.
-  - Neither form matches the gate's round count (:809), so N does not move. Without the flag, the refusal at :883 names the flag.
-- Tests:
-  - TT1 (check-lane-close.logic.test.ts): a plan folder with `x#1 task:task-9` for a HIGH BUG is refused with outcomeErrors' "is not allowed for a HIGH BUG finding". Red on the parent ("no GROUNDER.md").
-  - TT2: a CONFLICT id with pile is refused "a CONFLICT takes ruling or folded only". Red.
-  - TT3: a `folded:` quote not yet on the card passes `--outcomes` and is refused by post until it is on the card. Green on post, red on `--outcomes`.
-  - TT4 (no copy): TT1's line equals post's line for the same folder.
-  - NR9d (backlog-lane.logic.test.ts): post --new-round leaves one new round line, a Superseded round 1 line and the prefixed old lines. Red on the parent ("remove it by hand").
-- Touches: check-lane-close.mjs, rule-lists.mjs, check-lane-close.logic.test.ts, backlog-lane.logic.test.ts.
+**C3. --outcomes on a plan folder (item 7 of v1).**
+- `check-lane-close.mjs --outcomes <dir> [--task task-N --lane <name>]`. A plan folder (one holding GROUNDER-PLAN.md) takes --task and --lane, and without both it exits 1 naming them.
+- It runs grounderErrors, the gate's Lane header test (:802-803) and outcomeErrors in mode plan.
+- The plan facts are read at HEAD: taskOf, decisionExists, and the card text as taskText.
+- The assignees come from the HEAD card. An unread card is a refusal line (fail closed, as :1121), never an empty list.
+- The folded-quote test is check-lane-close.mjs:290-291, with rule-lists.mjs:729 and :865 (planFacts). outcomeErrors gains `foldPending` at :290: at triage time a `folded:` quote is not looked up in the card, and every other form rule runs.
+- Post is unchanged and still checks the quote (rule-lists.mjs:863-870).
+- Tests (check-lane-close.logic.test.ts):
+- TT1: a plan folder with `x#1 task:task-9` for a HIGH BUG is refused with "is not allowed for a HIGH BUG finding". Red on the parent ("no GROUNDER.md").
+- TT2: a MED CONFLICT id with pile is refused "a CONFLICT takes ruling or folded only". Red.
+- TT3: a `folded:` quote not yet on the card passes `--outcomes` and is refused by post until it is on the card. Red on `--outcomes`, green on post.
+- TT4 (no copy): TT1's line equals post's line for the same folder. In the assignee-clash case, a Grounder named as an assignee of the card is refused by `--outcomes` with the gate's text, and an unread card is refused.
+- TT5: a plan folder without --task is refused.
+- Command: `npm run test -- src/tests/backlog/check-lane-close.logic.test.ts src/tests/backlog/backlog-lane.logic.test.ts`. PASS line: Test Files  2 passed (2).
+- Touches: check-lane-close.mjs, check-lane-close.logic.test.ts, backlog-lane.logic.test.ts.
 
-**C4. Item 1: the fold command, the push check, D12.**
-- Command: `node scripts/analysis/backlog-fold.mjs --lane <name> [--board ~/Buildo-wt-board] [--branch <b>] [--body <file>] [--dry-run]`. The branch rule and gitFreeEnv come from D11.
+**C3b. A6 (RR-0762 D4 a; task-493 D4 with F5's D4 part).**
+- A6 is its own commit, C3b, so C3 has one version at lock.
+- `plan-prep post --new-round`:
+- rewrites the old round line as "Superseded plan review round N: ...";
+- prefixes each old outcome line with "Superseded round N ";
+- then appends the new block.
+- Without the flag, the :883 refusal names the flag.
+- Superseded round lines are ignored by the gate round count (check-lane-close.mjs:809), the post round filter (rule-lists.mjs:881) and outcomeErrors' summary reading. None of those patterns matches a line that begins "Superseded".
+- Tests (backlog-lane.logic.test.ts; red on the parent):
+- NR9d: post --new-round leaves one new round line, a Superseded round 1 line and the prefixed old lines. On the parent the run says "remove it by hand".
+- SR1: the gate counts one round with a Superseded line present.
+- SR2: a second post after --new-round does not refuse on the Superseded line.
+- SR3: outcomeErrors in plan mode ignores the prefixed old lines (an id judged only by its live line).
+- Command: `npm run test -- src/tests/backlog/backlog-lane.logic.test.ts src/tests/backlog/check-lane-close.logic.test.ts`. PASS line: Test Files  2 passed (2).
+- Touches: rule-lists.mjs, backlog-lane.logic.test.ts, check-lane-close.logic.test.ts.
+
+**C4. The fold command, the push check, D12.**
+- Command: `node scripts/analysis/backlog-fold.mjs --lane <name> [--board ~/Buildo-wt-board] [--branch <b>] [--body <file>] [--dry-run]`.
+- The branch comes from the take note, else `wf2/<name lowercased, bl- removed>` (backlog-lane.mjs:38, :44).
+- Every git call uses gitFreeEnv.
 - Exit codes:
-  - 2: usage error, nothing read from git.
-  - 3: refused, one line, nothing written.
-  - 1: failed after the merge began.
-  - 0: folded.
-- Refusals, in F11's order:
-  - R1: the board is not on wf2/board.
-  - R2: a dirty board (dirtyOutside, plus a staged file and MERGE_HEAD; F12).
-  - R3: the branch is missing, or its tip T is already in the board.
-  - R4: close first and grounder first. The card is BUILT or DONE in T's tree. The close commit C is found. Every path changed from C to T is a record (F12). C's tree holds the lane folder's GROUNDER.md (the "grounder-before-fold" order, orchestrator item 40, MD:3769).
-  - R5: the review-to-close window, through liveLanes() below.
-  - R6: the card was edited on the board since the merge base (F14).
-  - R7: two or more distinct McBylaws-Task or McFrontend-Task ids (F16).
-  - R8: the owed Spec-diff N-A line. It is copied from the first lane commit that carries one, else taken from --body, else refused (F13, through specDiffDecision).
-  - R9: a conflict outside the generated set G (D11's G list).
-- Before step 1 the command re-reads the status and HEAD (F11).
-- Pre-registration first (fold order C, RR-0513 at MD:2665; the form of 83723eb63):
-  - Condition: the oldest first-parent commit of merge-base..T stages only one file matching PREREG_FORM_RE or MF_PREREG_FORM_RE plus the card, and that commit is not in the board.
-  - Then that commit is merged first as its own merge, subject "fold <task> step 1, the pre-registration <file> alone with the card", and T is merged second.
-  - If the first merge fails, the command stops with exit 1 before the second.
-- Steps (F11):
-  - `git merge --no-ff --no-commit`.
-  - The G writers run, and every unmerged G path is added.
-  - MERGE_HEAD and HEAD are checked.
-  - `git commit -F -` through the real hooks. A merge concluded this way runs the whole .husky/pre-commit (137_mcqueue.md:218), so the current checks run on the merged tree.
-  - On a refused commit: `git merge --abort` (Q3).
-  - verifyParents(sha) checks first parent = old HEAD and second parent = T.
+- 2: usage, nothing read from git.
+- 3: refused, one line, nothing written.
+- 1: failed after the merge began.
+- 0: folded.
+- Refusals in F11's order, all before any write:
+- R1: the board is not on wf2/board.
+- R2: a dirty board: dirtyOutside, plus a staged file, an index.lock or a MERGE_HEAD. R2 also refuses any modified or untracked entry under backlog/: "board edits under backlog/ are not yet committed (the board commit job takes them within 10 minutes)". The board is proved clean first, backlog/ included.
+- R3: the branch is missing, or its tip T is already in the board.
+- R4: close first and grounder first (no fold before the close, RR-0762 D3 b).
+  - The card is BUILT or DONE in T's tree.
+  - The close commit C is found: the first commit of HEAD..T whose copy of the card is finished.
+  - Every path changed from C to T is under docs/reports/lanes/, under docs/reports/reviews/<task>/, or is the card (F12).
+  - C's tree holds the lane folder's GROUNDER.md (orchestrator item 40, MD:3767).
+- R5: the review-to-close window, through liveLanes (the output review and grounded stages).
+- R6: the card was edited on the board since the merge base (F14).
+- R7: two or more distinct ids of one kind (McBylaws-Task or McFrontend-Task) in HEAD..T. One of each kind carries, as in 508dbef03 (F16).
+- R8: an owed Spec-diff N-A line. specDiffDecision over the paths of HEAD..T owes one when a trigger path is present and no spec path is.
+  - R8 has no --body fallback: the line is copied from the first lane commit that carries one, else refused, naming the trigger paths.
+  - Every lane commit that touched a trigger path already passed check-spec-diff.mjs with its own line (:79).
+- R9: a conflict outside the generated set G.
+- The generated set G: task-493's (i) to (iii), plus:
+- (iv) the report family. Its paths:
+  - scripts/surfaces/_schema/report-v2.decl.json and the other files seed-report-v2.mjs writes (its four files, :21);
+  - the four outputs of report-v2.decl.json:25-30;
+  - every path under GOLDEN_DIR and PAGE_GOLDEN_DIR;
+  - LANDING_SAMPLE.
+- The path lists are read from those exports and files at run time, not retyped.
+- A writer runs only when its output is tracked.
+- Before step 1, the command re-reads the status and HEAD, and refuses on a difference (F11).
+- Pre-registration first (fold order C, RR-0513 at MD:2663; the forms of 83723eb63, bbfe29e1e and 43e6064b7):
+- Condition: the leading run of first-parent commits of merge-base..T, oldest first. Each stages only prereg files (PREREG_FORM_RE or MF_PREREG_FORM_RE), at most its panel record docs/reports/panels/<id>.json, and the card, and is not in the board.
+- Each such commit is merged as its own step, subject "Merge <branch> (<sha>) into wf2/board: fold <task> step k, the pre-registration <file>[ and its panel record] alone with the card". Then T is merged.
+- Each step goes through the same steps and the same hooks, so the same policy checks run on a prereg-first merge.
+- A failed step stops the command with exit 1 after undoing that step's unfinished merge. The steps already landed are reported by sha.
+- Steps per merge (F11):
+1. `git merge --no-ff --no-commit <sha>`.
+2. Writers:
+   - The G (i) to (iii) writers run.
+   - For (iv), when any (iv) path is unmerged or changed in HEAD..T:
+     - the landing sample takes the board's side first (the HEAD blob written to the path by `git show HEAD:<path>`; no checkout or restore);
+     - then `node scripts/surfaces/_schema/seed-report-v2.mjs --write`, `node scripts/analysis/report-schema.mjs --write`, `npx tsx scripts/surfaces/report-capture.ts` and `npx tsx scripts/surfaces/report-page-capture.ts`, in that order, each followed by its --check.
+   - The command adds every path the writers changed, unmerged or merged clean, so check-partial-staging.sh:6 finds no staged file with unstaged edits. It also adds every unmerged G path.
+   - A writer or a --check that fails is a failure after the merge began.
+3. MERGE_HEAD must equal the step's sha and HEAD the sha read before step 1. If not (something else concluded the merge), the command exits 1 printing the sha and the hand recovery, with no abort.
+4. `git commit -F -` through the real hooks. A merge concluded this way runs the whole .husky/pre-commit (line 56). No timeout is set on the commit: a slow hook is not a failure, and only a non-zero commit exit is.
+5. verifyParents(sha): first parent = the old HEAD, second parent = the step's sha. A landed commit is never aborted, reset or amended; on a mismatch the command prints the recovery and exits 1.
+- On every failure after the merge began, INT and TERM included (RR-0762 D3 a), the command runs `git merge --abort` while its own MERGE_HEAD exists, so the board is left with no MERGE_HEAD, a clean status and HEAD unchanged. Failures here are a writer or check failure, a refused commit, or the step 3 check.
+- INT and TERM handlers wait for a running git child, then abort only when HEAD did not move. If HEAD moved, the commit landed and verifyParents runs.
+- If the abort itself fails, the command prints `git status --porcelain`, the MERGE_HEAD sha and the hand recovery (`git merge --abort` by the operator) and exits 1.
 - Message:
-  - Subject: "Merge <branch> (<T>) into wf2/board: fold <task>, <title>, <STATUS>".
-  - Body: the --body text.
-  - Trailers: the joined Operator-Ruling lines, the single McBylaws-Task or McFrontend-Task id, any Spec-diff line, and Task.
+- Subject: "Merge <branch> (<T>) into wf2/board: fold <task>, <title>, <STATUS>".
+- Body: the --body text (prose only; it never satisfies R8).
+- Trailers: the joined Operator-Ruling lines, the single McBylaws-Task id and the single McFrontend-Task id when present, any copied Spec-diff line, and Task.
 - It never pushes. It runs no reset, stash, checkout, switch, restore, amend, --no-verify or --force.
-- At the start and the end it prints the window lanes, "station owed on <new HEAD>", and the owed queue row ("<MF-n|MB-n> status line in <queue file>", from the trailer). It writes neither (Q6).
-- liveLanes(board), exported: one reading of the live lanes.
-  - Live: a RUNNING or BUILT card with a LANE-* label or an @lane-X assignee whose branch is checked out in a live worktree (`git worktree list --porcelain`).
-  - Stage, from disk in that worktree:
-    - building: no review inputs.
-    - output review: in-out-*.txt or out-*.txt present, no GROUNDER.md.
-    - grounded: GROUNDER.md present, the card not finished.
-    - closed, fold owed: BUILT or DONE in W, T not in the board.
-  - R5 refuses on the output review and grounded stages.
-  - A hand-launched lane with no take note is found by its lane folder (F11).
-- `--push-check`: exits 3 naming every live lane whose branch has a commit not in the board that touches a path outside docs/reports/ and backlog/ (Q7). Otherwise it exits 0 with "no lane blocks a push". It has no other flag (RR-0672).
-- D12 (only on a yes to Q2): board-commit.zsh, after :10, `[ -e "$(git rev-parse --git-path MERGE_HEAD)" ] && warn "a merge is in progress (a fold); board edits left for the next run"`.
-- Tests (backlog-fold.logic.test.ts, new, the task-493 §4 fixture; every case is red on the parent, where the script is missing):
-  - F1 to F9 as written in task-493 §4.
-  - F10 to F16, F8b and FO1 as written in F11 to F16.
-  - F17: commit 0 stages a prereg and the card, so there are two merges and the first one's second parent is commit 0. Control: a commit 0 that also touches src gives one merge.
-  - F18: C's tree has no GROUNDER.md, so the fold is refused.
-  - F19: the "station owed" line, the queue row line, and no change to any queue file.
-  - PK1: a live lane with an unfolded scripts/ commit makes `--push-check` exit 3 naming it. Controls: a lane whose tip is in the board, a records-only branch, and a dead branch with no worktree.
-  - PK2: a source canary showing the usage has no override flag.
-  - J1 (board-jobs.logic.test.ts, Q2 yes): with MERGE_HEAD present the job commits nothing and logs WARN.
+- At the start and the end it prints:
+- the window lanes;
+- "station owed on <new HEAD>";
+- either the owed queue row ("<MF-n|MB-n> status line in <queue file>", from the trailers) or "no queue row owed (the card has no MB or MF id)".
+- It writes neither.
+- `--dry-run` runs R1 to R9 and prints the steps, the message and the writers it would run. It writes nothing: no merge, no writer, no add. It refuses exactly what a live run refuses.
+- liveLanes(board) is exported from backlog-fold.mjs, which has a main guard (the check-lane-close.mjs:1170 form), so backlog-next.mjs imports it with no side effect.
+- Live means:
+  - a RUNNING or BUILT card with an @lane-X assignee;
+  - whose branch (the take note's branch, else wf2/<X lowercased, bl- removed>, backlog-lane.mjs:38, :44) is checked out in a worktree of `git worktree list --porcelain`;
+  - and whose tip is not in the board.
+- A BUILT or DONE card whose tip is already in the board is not live. Cards with no worktree drop out.
+- The LANE-* label of the card names its queue lane.
+- Stage, from disk in that worktree W. The lane folder is found by lane name under docs/reports/lanes/*/X/, newest date first, the one whose TASK names the card. A hand-launched lane with no take note is found by that folder (F11).
+  - building: no in-out-*.txt or out-*.txt.
+  - output review: out-*.txt or in-out-*.txt present and no GROUNDER.md, or any out-<lens>-r2* or in-out-<lens>-r2* file newer than GROUNDER.md. Round 2 files newer than GROUNDER.md count as output review (by file time on disk).
+  - grounded: GROUNDER.md present, no newer round 2 file, and the card not finished in W.
+  - closed, fold owed: BUILT or DONE in W's HEAD, with the tip not in the board.
+- Data source: card files, `git worktree list` and the lane folders on disk, read at call time (trap 8).
+- `--push-check [--board <dir>]` (RR-0762 D2 wide):
+- It exits 3 when ANY live lane has build work not yet folded into the board: a commit of board..tip that touches a path outside docs/reports/ and backlog/. It prints one line per blocking lane: "<lane> <task> <stage>: <n> unfolded build commit(s), first path <p>".
+- It exits 1 naming each lane it could not read (a worktree whose branch or tip will not resolve, a failed git call): "cannot read lane <X> (<worktree>): <git error>; the push is not cleared".
+- It exits 0 with "no lane blocks a push" only after a clean read of every lane.
+- Any other flag exits 2 (RR-0672).
+- The station call line (RR-0762 D4 b) is the card's one edit outside the repo. The orchestrator makes it after this card folds, not the lane.
+- In ~/Buildo-scratch/push-station/station.sh, one new line goes between line 64 (`[ "$now" = "$was" ] || die "origin/$br moved ..."`) and line 65 (`echo "station: pushing ..."`), inside the `push)` case:
+  `node "$HOME/Buildo-wt-board/scripts/analysis/backlog-fold.mjs" --push-check || die "a live lane holds build work not yet folded into the board (task-498 push check; Spec 137 7.5; RR-0762 D2)"`
+- Before task-498 folds, that file does not exist on the board, so the line waits for the fold.
+- D12: the MERGE_HEAD skip in board-commit.zsh is built unconditionally (Q2 is settled by rule, section 9). After :10 (the porcelain test of backlog) and before :11 (index.lock):
+`[ -e "$(git rev-parse --git-path MERGE_HEAD)" ] && warn "a merge is in progress (a fold); board edits left for the next run"`
+- It does not rest on index.lock, so the gap between merge --no-commit and commit is covered.
+- The C4 cases, written here in full:
+- File: backlog-fold.logic.test.ts, new. Every case is red on the parent, where the script is missing: node exits non-zero with "Cannot find module".
+- Fixture (task-493 §4 form):
+  - a makeProject() board on wf2/board with git user config;
+  - a fixture rule-lists.json whose list has generated_by scripts/gen.mjs (writes docs/gen.md from docs/src.txt);
+  - lanes made with `git worktree add -b` plus a take note;
+  - .git/hooks recorders: pre-commit and commit-msg stubs that write marker files and can be set to refuse or to sleep;
+  - for (iv), stub writers at the real paths that append their name to a log and write fixed outputs, the .ts stubs run through the repo's node_modules linked into the fixture.
+- Invocation:
+  - `node scripts/analysis/backlog-fold.mjs ... --board <fixture>`, spawned with gitFreeEnv and HOME set to a temporary folder;
+  - verifyParents and liveLanes are imported and called directly.
+- Every case checks HEAD, `git status --porcelain` and the MERGE_HEAD presence after the run.
+
+| Case | What it does | Expected |
+|---|---|---|
+| F1 | modified, untracked, staged, MERGE_HEAD, and (R2 widened) an untracked or modified file under backlog/ | each refused exit 3, HEAD unchanged |
+| F2 | a lane RUNNING at its tip | refused "close first" (D3 b) |
+| F3 | another live RUNNING lane with an untracked in-out-code-review-p1.txt | refused naming it. Controls: the same lane BUILT with its tip in the board; a RUNNING card whose branch has out files but no worktree; a lane with no review files |
+| F4 | board HEAD is an ancestor of T | still 2 parents, ^1 old HEAD, ^2 T |
+| F5 | a hand-file conflict; a docs/gen.md-only conflict | the first refused before any write; the second folds, and the file equals the generator output |
+| F6 | a refusing pre-commit | exit 1, no MERGE_HEAD, clean status, HEAD unchanged (D3 a) |
+| F7 | a bare remote, and a source canary | the remote ref is unchanged; the script text holds no push, reset, stash, checkout, switch, restore, --amend, --no-verify or --force, and a planted one fails |
+| F8 | two lane commits with different Operator-Ruling trailers | the message holds Task: and the union of both trailers |
+| F8b | two distinct McBylaws-Task ids | refused; one MB id and one MF id both carry |
+| F9 (dry run) | `--dry-run` on a foldable lane, and on a refused lane | R1 to R9 run and the plan is printed with exit 0; HEAD, `git write-tree` of the index and the status are unchanged; the refused lane gives the same line and exit 3 as a live run |
+| F10 | a missing --body file | exit 2, HEAD unchanged |
+| F11 | a G-only conflict whose regenerated text equals HEAD's | folds |
+| F11b | a generated file that merged clean but which the writer changes | staged in the fold; the partial-staging check passes |
+| F12 | a pre-commit stub that concludes the merge itself | exit 1 with the sha, no abort |
+| F13 | verifyParents with a wrong parent | returns the recovery text |
+| F14 | a src file committed after the close commit | refused naming C and the path; control: a records-only commit after the close folds |
+| F15 | a lane diff with a scripts/steps path and no spec | refused without the line; folds with a lane commit's N-A line; a --body holding an N-A line is still refused (no --body fallback) |
+| F16 | a card edited on the board after the branch point | refused; control: an untouched card folds |
+| FO1 | a board with two defects; a lane both in the window and card-edited | R2 reported before R4; R5 reported first |
+| F17 | commit 0 stages a prereg, its panel record and the card, and commit 1 stages a second prereg and the card | three merges, step 1's second parent commit 0 and step 2's commit 1; control: a commit 0 that also touches src gives one merge |
+| F17b | step 2's pre-commit refuses | step 1 stays landed and is reported by sha; step 2 is aborted (no MERGE_HEAD); exit 1 |
+| F18 | C's tree has no GROUNDER.md | refused |
+| F19 | a lane with an MF trailer; a lane with none | "station owed on <sha>" and the queue row line; then "no queue row owed"; no queue file changes |
+| F20 (report family) | lane and board both changed the stub report outputs, including the landing sample | the writers run in the order landing sample (board side), seed-report-v2, report-schema, report-capture, report-page-capture, each then --check (the log shows the order); every changed output is staged; the fold lands |
+| F20b | a stub --check that fails | exit 1, merge aborted, board clean |
+| F21 (gate-watched path) | the lane touches scripts/steps/x.mjs with its N-A line, and the fixture's pre-commit runs a policy stub that refuses | the fold reports the hook's refusal lines, exit 1, the abort leaves the board clean; the same policy stub refuses on a prereg-first step |
+| F22 | SIGINT and SIGTERM sent while a writer stub sleeps | exit non-zero, no MERGE_HEAD, clean status, HEAD unchanged |
+| F23 | a pre-commit stub that sleeps 3 s and passes | exit 0 (a slow hook is not a failure) |
+| LV1 | liveLanes with lane folders on disk | stages building, output review, grounded and fold owed; out-code-review-r2.txt newer than GROUNDER.md reads output review; BUILT with its tip in the board is not live; @lane-BL-Foo maps to wf2/foo |
+| PK1 | a live lane with an unfolded scripts/ commit; a lane at stage building | `--push-check` exits 3 naming each with its stage (wide). Controls: a lane whose tip is in the board, a records-only branch, a dead branch with no worktree |
+| PK2 | `--push-check --force` and an env variable; a source canary | exit 2; the source reads no env override |
+| PK3 | a listed worktree whose branch ref is deleted | exit 1 naming it |
+
+- J1 (board-jobs.logic.test.ts, red on the parent): with MERGE_HEAD present and backlog/ dirty, the job commits nothing and logs WARN.
+- J1b: the same with no index.lock, which proves the skip does not rest on the lock.
+- Command: `npm run test -- src/tests/backlog/backlog-fold.logic.test.ts src/tests/backlog/board-jobs.logic.test.ts`. PASS line: Test Files  2 passed (2).
 - Touches: backlog-fold.mjs and its test, board-commit.zsh, board-jobs.logic.test.ts.
 
-**C5. Item 6: next card ready (RR-0754).**
-- planGateAt({ board, taskId, lane }) is exported from check-lane-close.mjs. It is lifted from backlog-lane.mjs:92-106, with each git call made with `-C board`. backlog-lane.mjs calls it, so its behaviour is kept and the existing launch-gate tests pin it.
+**C5. Next card ready (RR-0754).**
+- planGateAt({ board, taskId, lane }) is exported from check-lane-close.mjs.
+- It is lifted from backlog-lane.mjs:92-106. Git runs in the board directory, as backlog-lane.mjs:56-57 does today (`sh(board, ...)` with gitFreeEnv), with the flat-folder rule of :96.
+- backlog-lane.mjs calls it and keeps its own output bytes: stdout "plan gate ok: ..." (:108), stderr "backlog-lane: refused: plan gate: <e>" (:107), and exit 3.
 - `backlog-next.mjs --lanes` prints per LANE-* label:
-  - "<label>: <running task> <stage>; next <task>: plan reviewed (Plan sha256:<12>)", or
-  - "... next <task>: NO reviewed plan; start its plan review now (RR-0754)".
-  - Running and stage come from liveLanes (C4).
-  - Next is the LATER or WAITS card of the label with the lowest ordinal.
-  - "Reviewed" means planGateAt returns no error. The lane name used is the Lane header of its GROUNDER-PLAN.md, and "no GROUNDER-PLAN.md" means not reviewed (Q10).
-- The default output is unchanged. backlog-next-operator.logic.test.ts:8 slices everything after its header, so no line is added there.
-- Data source (trap 8):
-  - Card files on disk in the board: current at any time.
-  - Live worktrees on disk.
-  - Plan evidence at board HEAD: it holds a value once plan-prep commit has landed.
+- "<label>: <running task> <stage>; next <task>: plan reviewed (Plan sha256:<12>)";
+- "<label>: <running task> <stage>; next <task>: NO reviewed plan; start its plan review now (RR-0754)";
+- "<label>: no running card; next <task>: ..." (one of the two forms above);
+- "<label>: <running task> <stage>; no next card of this label";
+- "<label>: no running card; no next card of this label".
+- Running and stage come from liveLanes (C4).
+- Next is the LATER or WAITS card of the label with the lowest ordinal.
+- "Reviewed" means planGateAt returns no error, with the lane name from the Lane header of its GROUNDER-PLAN.md. No GROUNDER-PLAN.md means not reviewed.
+- The default output is unchanged. The --lanes branch is separate, and the default is built before it.
+- Data source (trap 8): card files on disk in the board, live worktrees on disk, and the plan evidence at board HEAD (it holds a value once plan-prep commit has landed).
 - Tests:
-  - NX1 (backlog-next.logic.test.ts): a running lane in output review with a next card that has no evidence prints the NO line. Red: the flag is missing.
-  - NX3: a RUNNING card with no worktree is not a running card.
-  - NX4: the default output is byte-equal with and without the change.
-  - NX2 (backlog-lane.logic.test.ts, prepFixture): a next card whose evidence passes planGateAt prints "plan reviewed". Red.
+- NX1 (backlog-next.logic.test.ts): a running lane in output review with a next card that has no evidence prints the NO line. Red.
+- NX3: a RUNNING card with no worktree is not a running card, and the label prints "no running card".
+- NX5: a label with a running card and no LATER or WAITS card prints "no next card of this label".
+- NX4: the default output is byte-equal with and without the change.
+- NX2 (backlog-lane.logic.test.ts, prepFixture): a next card whose evidence passes planGateAt prints "plan reviewed". Red.
+- LG1: the launch dry run's "plan gate ok" stdout and refusal stderr bytes and exit 3 are unchanged (the existing launch-gate tests plus one exact-bytes case).
+- Command: `npm run test -- src/tests/backlog/backlog-next.logic.test.ts src/tests/backlog/backlog-lane.logic.test.ts src/tests/backlog/backlog-next-operator.logic.test.ts`. PASS line: Test Files  3 passed (3).
 - Touches: check-lane-close.mjs, backlog-lane.mjs, backlog-next.mjs, backlog-next.logic.test.ts, backlog-lane.logic.test.ts.
 
 **C6. Spec 137 text.**
-- 7.2 gains three sentences:
-  - The station suite passes on the last work commit before the review inputs (RR-0751 item 1).
-  - Seat and grounder reports are saved with save-report.
-  - The grounder and seat prompt is `backlog-brief.mjs --grounder`.
-  - It also says `--outcomes` takes a plan folder.
-- 7.4's by-hand text is replaced by the command's text. "policy only until task-498" is removed. The prereg-first order is stated.
-- 7.5 names `--push-check`.
+- 7.2 (:212) gains sentences:
+- the station suite passes on the last work commit before the review inputs (practice 4);
+- seat and grounder reports are saved with `rule-lists.mjs save-report`;
+- the grounder and seat prompt is `backlog-brief.mjs --grounder`, which refuses a lens output whose finding counts differ;
+- `--outcomes` takes a plan folder with --task and --lane.
+- 7.4 (:218) is rewritten to the command:
+- `node scripts/analysis/backlog-fold.mjs --lane <name>` folds in the a3e3eb653 form;
+- close first and grounder first, with no fold before the close (RR-0762 D3 b);
+- the refusals in words;
+- prereg-first steps;
+- the regenerated files, the report family included;
+- "a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56)", kept, because the command concludes its merge that way, so the line 56 mention stays true;
+- "only a merge made by git merge itself skips it", kept;
+- the abort on any failure after the merge began (RR-0762 D3 a);
+- "Never push (B4)" and the coverageOf sentence, kept;
+- "policy only until task-498" is removed.
+- 7.5 (:221): the 7.5 window sentence at :221 is rewritten to the wide rule of RR-0762 D2: "No push while any live lane (a RUNNING or BUILT card whose branch is checked out in a worktree and whose tip is not in the board) has build work not yet folded into the board (RR-0762 D2, widening RR-0688 item 2)".
+- The by-hand parenthetical is replaced by the push check and its stage list: "`node scripts/analysis/backlog-fold.mjs --push-check` prints each blocking lane with its stage (building, output review, grounded, closed with the fold owed) and the push station runs it before every push".
+- The last sentence ("After a push every running lane merges ...") is kept.
+- §4 (:154): a dated sentence at the end of the 2026-12-02 note, prior text kept: "Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both"): (4) the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit; said in build and fix briefs." The paragraph is extended, so no section 7 line moves.
 - 7.6 is not touched, so the known-traps hash is unchanged and KT2 stays green.
-- The text backticks no src/ path, so the system map is unchanged; its test runs at .husky/pre-commit:47.
-- Tests:
-  - SP1 (backlog-brief.logic.test.ts:150) is re-pinned. 7.4 holds "BUILT or DONE" and "backlog-fold.mjs", and not "policy only". Red on the parent.
-  - SP3: 7.2 holds "before the review inputs" and "save-report"; 7.5 holds "--push-check". Red.
-  - SP2 (:154) stays green: the merge sentence is kept.
+- The text backticks no src/ path, so the system map is unchanged (its test runs at .husky/pre-commit:47).
+- Tests (backlog-brief.logic.test.ts):
+- SP1 (:150) is re-pinned: 7.4 holds "BUILT or DONE" and "backlog-fold.mjs", and not "policy only". Red.
+- SP3: 7.2 holds "before the review inputs", "save-report" and "--grounder"; 7.5 holds "--push-check" and "any live lane" and not "by hand until"; :154 holds "(4) the orchestrator runs the station suite". Red.
+- SP2 (:154) stays green.
+- Command: `npm run test -- src/tests/backlog/backlog-brief.logic.test.ts src/tests/spec-notes-1b.logic.test.ts`. That runs src/tests/spec-notes-1b.logic.test.ts after C6, because Spec 137's dated notes are pinned there. PASS line: Test Files  2 passed (2).
 - Touches: 137_mcqueue.md, backlog-brief.logic.test.ts.
 
 ## 5. Generated outputs
-- None moves. rule-lists.json is unchanged, so the rule-lists page (renderPage) is unchanged. The system map is unchanged (C6).
-- If either check goes red, the lane stops and reports; it does not add a path by hand.
+- None moves. rule-lists.json is unchanged, so the rule-lists page is unchanged, and the system map is unchanged (C6).
+- The report family is run by the fold command, not changed by this card.
+- If a generator check goes red, the lane stops and reports; it adds no path by hand.
 
 ## 6. The lane's order of work
-1. A red attempt, then green, per commit C1 to C6.
-2. The measure after each commit (section 3).
-3. The orchestrator runs the station suite on the last work commit. The review inputs are made only after STATION PASS on that commit (item 4).
-4. The review diff via `--review-diff task-498`, and the code-review lens in two parts.
-5. A separate grounder, briefed with `backlog-brief.mjs --grounder out` from this card's tree. Its report is saved with save-report and checked with `--outcomes`.
-6. TRIAGE.md, then any round fix (two rounds at most, 08_agents.md:365), then a records-only close.
-7. The fold: by the new command from the lane tree (`node <lane worktree>/scripts/analysis/backlog-fold.mjs --lane mctool498 --dry-run` first), else by hand in the same form.
+1. A red attempt, then green, per commit in the order C1, C2, C3, C3b, C4, C5, C6.
+2. The measure after each commit, with the hard stop of section 3 (above four review parts, about 320,000).
+3. The orchestrator runs the station suite on the last work commit (practice 4). Saved reports on that checkout are committed first. The review inputs are made only after STATION PASS on that commit.
+4. The review:
+ - The diff: `node scripts/hooks/check-lane-close.mjs --review-diff task-498`.
+ - The output lens set is code-review plus the compliance lens per list (rule-lists.mjs:284; backlog-lane.mjs:198).
+ - The code-review inputs are made by `rule-lists.mjs lens-input --template .claude/review-templates/lens-code-review.md` (in-out-code-review-pN.txt, out-code-review-pN.txt).
+ - The compliance lens runs once per rule list, its inputs made by rule-lists.mjs lens-input `--list <id>` for each list the brief names (in-out-<seat>-<id>[-pN].txt, out-<seat>-<id>[-pN].txt). When the brief says none (every list output_off), no compliance output is made.
+5. `node scripts/analysis/backlog-brief.mjs --grounder out --task task-498 --lane mctool498` is printed from this card's tree. A lens-count refusal there means that lens is re-run with the review tool on the unchanged input first.
+6. A separate grounder takes the printed prompt. The grounder runs as an Explore agent on Sonnet: a read-only type, exempt from the brief rule A2 (~/.claude/hooks/lane-guard.mjs:12, :53; backlog-lane.mjs:177). Its report is saved with save-report into the lane worktree and checked with `--outcomes`.
+7. TRIAGE.md, then any round fix (two rounds at most, 08_agents.md:365), then a records-only close.
+8. The fold:
+ - `node <lane worktree>/scripts/analysis/backlog-fold.mjs --lane mctool498 --dry-run` first, then live, from the lane tree, else by hand in the same form.
+ - Queue row: none owed. task-498 carries no MB or MF id (a tooling card), so its fold prints the no-queue-row-owed line.
+ - After the fold the orchestrator adds the station.sh line (C4).
 
-## 7. Item 8: task-493's A6 and the fifteen recorded findings
-- A6 (D4): taken in C3, pending Q5. The reason: it is the same post step as item 7.
+## 7. Task-493's A6 and the fifteen recorded findings
+- A6 (D4): built in C3b (RR-0762 D4 a).
+- Round 1 p1#5 and round 2 p1#2 are one fix with two ids. So five fixes and six ids are taken, nine ids are left, fifteen in all.
 
 | Finding | Decision | Reason |
 |---|---|---|
 | round 1 out-code-review-p1#4 (usage names --planner) | take, C1 | backlog-brief.mjs usage changes in C1 anyway |
-| round 1 p1#5 and round 2 p1#2 (closeErrors fail closed) | take, C1 | save-report relies on validationErrors; fail-open would pass a missing section |
-| round 2 p1#1 (bound always reaches the spawns) | take, C2 | rule-lists.mjs is edited in C2; a stale ambient bound misrecords FINDINGS-PLAN.md |
+| round 1 p1#5 and round 2 p1#2 (closeErrors fail closed; one fix) | take, C1 | save-report relies on validationErrors; fail-open would pass a missing section |
+| round 2 p1#1 (bound always reaches the spawns) | take, C2 | rule-lists.mjs is edited in C2 |
 | round 2 p1#3 (brief reads 7.6 from the board) | take, C1 | --grounder reads the same root |
 | round 2 p2#6 (BR1 ordered markers) | take, C1 | C1 moves the rule text BR1 pins |
-| round 1 p2#1 and round 2 p2#1 (KT loader throws) | leave | test hygiene only; to the successor (size) |
-| round 1 p2#3 (rename R2b) | leave | a test name only (size) |
-| round 1 p2#4 (T10 title) | leave | a test title only (size) |
-| round 1 p2#6 (NR4e non-empty assert) | leave | test hygiene (size) |
-| round 2 p1#4 (Task: draft-N trailer) | leave | another hook file, LOW; drafts take no lane |
-| round 2 p1#6 (KT2 assert) | leave | NIT, test only |
-| round 2 p2#3 (lensBrief signature) | leave | NIT, test only |
-| round 2 p2#4 (W1 guard) | leave | LOW, test only, another test file |
+| round 1 p2#1 and round 2 p2#1 (KT loader throws) | successor | test hygiene (RR-0762 D1) |
+| round 1 p2#3 (rename R2b) | successor | a test name only |
+| round 1 p2#4 (T10 title) | successor | a test title only |
+| round 1 p2#6 (NR4e non-empty assert) | successor | test hygiene |
+| round 2 p1#4 (Task: draft-N trailer) | successor | another hook file, LOW |
+| round 2 p1#6 (KT2 assert) | successor | NIT, test only |
+| round 2 p2#3 (lensBrief signature) | successor | NIT, test only |
+| round 2 p2#4 (W1 guard) | successor | LOW, test only |
 
-- Six ids are taken, nine are left, fifteen in all.
-
-## 8. To the successor card (nothing dropped)
-- Task-414's narrowed round 2: the design is the source for its plan.
-  - ROUND2 gains `narrowed: true` (check-lane-close.mjs:527).
-  - `--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R.
-  - roundSkip (:565) stands round-1 outputs bound at R when out-<lens>-r2[-pN].txt with its in- input covers exactly those paths at HEAD.
-  - The round 2 GROUNDER.md re-issues the round-1 verdicts, as the no-round-2 form does (backlog-lane.mjs:200).
-  - The :688 message and the brief name it.
-  - Task-414's own Files: rule-lists.mjs, check-lane-close.mjs.
-- The nine findings left in section 7.
-- The note of 2026-12-03: the phone suite at commit, the Spec 135 short notes and the CLAUDE.md sentence (task-493 §10 card B text).
-- Task-493 §16 item 10 (a scripts/CLAUDE.md row) stays open. Item 11 is answered by RR-0751 item 2 and is built here as C1.
+## 8. To the successor card, task-509 (RR-0762 D1; it directly follows task-498, RR-0763; nothing dropped)
+- Source of the successor card:
+- RR-0762 D1 (MD:3969-3972; the Reading says the planner fold names it, RR-0693);
+- task-498 plan v1 section 8 and this section;
+- the task-498 card list "Moved to the successor card";
+- task-414 (backlog/tasks/task-414, RR-0336 item 7, RR-0371);
+- the task-498 note of 2026-12-03 (RR-0704 items 4, 5 and 6; ~/Buildo-scratch/lanes-20261202/OPT-LANE-PHONE-RECORDS.md RECORDS 5, from line 612).
+- RR-0762 D1 strikes the 2026-12-03 join note and the RR-0752 join. The orchestrator records that as a dated note on the task-498 card before lock.
+- Task-414's narrowed round 2 is not built on this card. Its design is the successor's source:
+- ROUND2 gains `narrowed: true` (check-lane-close.mjs:527).
+- `--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R.
+- roundSkip (:565) stands round-1 outputs bound at R when out-<lens>-r2[-pN].txt with its in- input covers exactly those paths at HEAD.
+- The round 2 GROUNDER.md re-issues the round-1 verdicts.
+- The :688 message, backlog-lane.mjs:200 and Spec 08 :364 and :366 name it.
+- Files: rule-lists.mjs, check-lane-close.mjs.
+- The nine findings of section 7.
+- The 2026-12-03 note items: the phone suite at commit, the Spec 135 short notes form and the CLAUDE.md sentence.
+- Task-493 §16 item 10 (a scripts/CLAUDE.md row).
+- Orchestrator item 41 part i at its true point: the lens-count refusal at the end of scripts/deepseek-review.js (not on this card's Files line).
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 Known traps block:
-1: not applicable, no count or exact-list pin is moved by two commits; each pin moved is moved once (BR1 in C1, SP1 in C6)
-2: applies, section 5 Generated outputs: no generated output moves; a red generator check stops the lane
+1: not applicable, no count or exact-list pin is moved by two commits; each pin moved is moved once (BR1, T7 and L2 in C1, SP1 in C6)
+2: applies, section 5 Generated outputs: no generated output moves; the fold runs the report family but this card changes none of its outputs; a red generator check stops the lane
 3: applies, section 4 red form: refusals are named in words in messages; no M-, LC-, R-XX, INV- or BOOT token
-4: applies, section 0: every cite re-read at ee9de0d7b; no running lane (task-495, task-501) names these paths
-5: not applicable, the card changes no page table, response fixture, page golden or landing sample
-6: not applicable, no new file lies under a chk3 component glob; new files are under scripts/analysis and src/tests/backlog
-7: applies, C1 (BR1, practice pins, O1-O6, KT2), C5 (operator test :8, launch-gate tests), C6 (SP1 re-pinned, SP2)
-8: applies, C2 (SUITE.lock, read at save time), C4 (worktree list and disk), C5 (card files, worktrees, board HEAD evidence)
+4: applies, section 0: every cite re-read at 2f67d14bd and unchanged at ed895ea2e; no running or waiting lane card names these paths (section 2, last line)
+5: not applicable, the card changes no page table, response fixture, page golden or landing sample; the fold only runs their writers
+6: not applicable, no new file lies under a chk3 component glob; the one new file is under scripts/analysis with its test under src/tests/backlog
+7: applies, C1 (BR1, T7, L2, practice pins, O1-O6, KT2, V1, V2), C5 (operator test, launch-gate tests, LG1), C6 (SP1 re-pinned, SP2, spec-notes-1b)
+8: applies, C2 (SUITE.lock, read at save time), C4 (worktree list, lane folders and file times on disk), C5 (card files, worktrees, board HEAD evidence)
 9: not applicable, the card has no golden capture and no member carried over unchanged
 10: applies, the Files line is in the Description only; section 0 says so
-11: applies, C2: save-report writes a name once and refuses an existing one; the next round takes the next number
+11: applies, C2: save-report writes a name once through a temporary file and refuses an existing one; the next round takes the next number
 12: not applicable, no UI change; every output is terminal text of the tools
 13: not applicable, no customer-facing copy; each tool message names its rule or ruling
-14: applies, sections 7 and 8: F3 and F11-F16 built in C4, A6 in C3, the not-built items listed in section 8
+14: applies, sections 7 and 8: F3 and F11-F16 built in C4, A6 in C3b, the moved items listed in section 8
 
-## 9. Questions for the operator (each with what a yes and a no change)
-- **Q1. Size.** Take the cut (this card about 132,000 to 169,000, two parts; the successor takes item 5, nine findings and the 2026-12-03 items), with a lane stop before C5 if the measure after C4 is over 145,000? Recommend **yes**: RR-0690 decision 5 and RR-0721 ("can you not expand the size"). A no is a raise for this card, as RR-0722, RR-0740 and RR-0748 did for others; it adds C7 (item 5) and the rest, three to four parts.
-- **Q2 (task-493 Q1).** May the board auto-commit skip its run while a merge is in progress? Recommend **yes** (board-commit.zsh:10-13). On a no, D12 and J1 are not built, and board-commit.zsh and board-jobs.logic.test.ts leave the Files line.
-- **Q3 (task-493 Q2).** May the command run `git merge --abort` on a merge it began when a hook refuses its commit? Recommend **yes**: the board is proved clean first (R2). On a no, it stops with the merge in progress and prints the state.
-- **Q4 (task-493 Q3).** A before-close fold mode? Recommend **no**. The prereg-first fold covers today's case, and Q3 makes nothing else need it.
-- **Q5.** Build A6 (Superseded lines in post --new-round)? Recommend **yes** (task-82's re-made round needed both hand steps). On a no, post keeps "remove it by hand" (rule-lists.mjs:883) and NR9d is dropped.
-- **Q6.** Does the command move the queue row status? Recommend **no**: it prints the owed row. This follows the card's Not in scope line and F12. On a yes, a queue-file write joins C4 with its own test.
-- **Q7.** The push check refuses on any live lane with an unfolded build commit (the RR-0725 question as put, the card text) rather than only the review-to-close window (RR-0688 item 2)? Recommend **yes**. On a no, `--push-check` uses the R5 stages only.
-- **Q8.** May the orchestrator add one call line, `node <board>/scripts/analysis/backlog-fold.mjs --push-check`, to station.sh's push path, outside the repo? Recommend **yes**. On a no, the check is a command the orchestrator runs before each push command.
-- **Q9.** The save check refuses every docs/reports/ cite, or keeps the close check's rule (docs/reports/lanes/ only, :430)? Recommend **keep**: a wider rule is not named by RR-0744 (DoD #8). On a yes, grounderErrors changes for the close and the gate too (one copy).
-- **Q10.** A "reviewed plan" means the launch gate passes at the board head? Recommend **yes**: it is RR-0745's launch rule. On a no, it means the presence of GROUNDER-PLAN.md with a current Plan line.
-- **Q11.** The cut items go to one new successor card? Recommend **yes** (RR-0694: a new card replaces part of a running card). On a no, they ride as lines on an existing tooling card when one exists.
+## 9. Questions: every v1 question, settled (no question remains)
+- Record search (quoted): `grep -n -E '^## RR-(0762|0725|0688|0752|0704|0544|0744|0751|0753|0754|0716|0727|0672|0690|0721|0694|0745|0513)\b|Orchestrator item 41|Orchestrator item 40' ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`. It found RR-0762 at :3968, RR-0763's verbatim line at :3975 (read later; Ruled at :3977), RR-0725 at :3735, RR-0688 at :3546, RR-0752 at :3904, RR-0704 at :3630, RR-0544 at :2808, RR-0745 at :3862, RR-0721 at :3715, and orchestrator item 41 at :3934.
+- **Q1. Size and the cut.** Ruled: RR-0762 D1 yes (MD:3971). RR-0762 D1 moves task-414 and the RR-0752 join (MD:3907), with RR-0704 items 4 to 6 (:3632) and RR-0544 (:2809) moving with it. As put, a yes was an explicit reversal of the RR-0752 join. The size of the card as cut is ruled by RR-0763 (MD:3977): four review parts, the card's one size ruling; section 3 holds the hard stop above four parts. Rule: 137_mcqueue.md:209.
+- **Q2. The auto-commit skip.** Settled by rule: board-commit.zsh:4 "Never pushes, never merges", and GROUNDER-PLAN.md:51 (plan-error-paths#1), so the skip is built unconditionally (C4 D12). Record search: none of RR-0762 D1 to D4 names it.
+- **Q3. merge --abort.** Ruled: RR-0762 D3 (a) yes (MD:3971). The board is proved clean first, backlog/ included (R2). Rule: 137_mcqueue.md:215 lists no merge or merge --abort among the refused git steps.
+- **Q4. A before-close fold.** Ruled: RR-0762 D3 (b) no (MD:3971). Q4 rule: 137_mcqueue.md:218 "Close first, then fold".
+- **Q5. A6.** Ruled: RR-0762 D4 (a) yes (MD:3971). It is built in C3b.
+- **Q6. Queue rows.** Settled by rule. Q6 rule: the card Not in scope line and 137_mcqueue.md:209 "queue rows are written by the orchestrator on the board (RR-0690 decision 4)". Record search: RR-0690 at :3560 (decision 4 as put). The fold prints the row or "no queue row owed".
+- **Q7. Push check width.** Ruled: RR-0762 D2 wide (MD:3971), which settles conflict integration#1. Meaning: RR-0725 Asked and Reading lines (MD:3737-3738), any live lane with an unfolded build commit. It widens RR-0688 item 2 (MD:3548-3549). C6 rewrites 7.5 to match.
+- **Q8. The station line.** Ruled: RR-0762 D4 (b) yes (MD:3971). The line and its place are in C4. The orchestrator makes it.
+- **Q9. docs/reports cites.** Settled by rule: keep the close's :430 rule. DoD #8 (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988): no rule the card or ruling did not name. Record search: RR-0744 (MD:3857) names no wider rule.
+- **Q10. Reviewed plan.** Settled by rule: RR-0745 (MD:3865), "the plan gate passes". "Reviewed" means planGateAt returns no error (backlog-lane.mjs:89-108).
+- **Q11. One successor card.** Ruled: RR-0762 D1 (MD:3971-3972, created by this fold under RR-0693). It is task-509, which directly follows task-498 with the right labels, context and dependency (RR-0763, MD:3977-3978). Rule: 137_mcqueue.md:209 "a new card replaces part of a running card".
 
 ## 10. UNVERIFIED
-- That today's launch gate refused eight docs/reports cites, that post refused task: and CONFLICT lines at post, and that one fold was refused for a missing Spec-diff line. These are the orchestrator's account; no record was read.
+- The orchestrator's account of today's eight refused cites, the post refusals and the refused Spec-diff fold. No record was read.
 - The rest:
-  - All size figures except those marked MEASURED.
-  - That the V1 fixture exposes its closeErrors input for VR1.
-  - That git holds index.lock while pre-commit runs for a merge commit (the Q2 window).
-  - How the session text reaches save-report (stdin or a file).
-  - That `rule-lists.mjs resolve` accepts the Files line (not run).
-STATUS: ready (C1 to C3 and C5 can start on the plan; C4 waits on Q2 to Q4, Q6 and Q7; A6 waits on Q5)
+- All size figures except those marked MEASURED.
+- The run time of the real report writers inside a fold.
+- That `npx tsx` resolves through the node_modules link in the C4 fixture.
+- The exact four files of seed-report-v2.mjs (read at build from the script).
+- How the session text reaches save-report (stdin or --from).
+- That `rule-lists.mjs resolve` accepts the Files line (not run; the lane-tools and tests rows glob both new paths, rule-lists.json:173, :252).
+- That this v2 plan fits the plan review bound without a raise (RR-0710 lets the orchestrator raise it).
+STATUS: ready (every operator question of v1 is answered by RR-0762 or settled by rule, and the size by RR-0763; none remains; the lane asks only if a measure passes four review parts)
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
