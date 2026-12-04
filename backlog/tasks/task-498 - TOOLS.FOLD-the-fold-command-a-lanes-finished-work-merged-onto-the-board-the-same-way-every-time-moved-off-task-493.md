@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T17:40:00Z'
+updated_date: '2026-12-04T17:41:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -792,4 +792,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 C4 landed at b81b25c84; review range 204,506 after C4. C5: planGateAt in the close check (lifted from the launch gate block of backlog-lane.mjs, its output bytes kept) and backlog-next.mjs --lanes (next card ready, RR-0754). NX4 pins the default output equal with and without live lanes on the same fixture (the parent script cannot run beside the new one in a test).
 
 2026-12-04 C5 landed at 5bf03a351; review range   221060 after C5. C6: Spec 137 7.2, 7.4 and 7.5 name the tools; the 2026-12-02 practices note gains the dated sentence for practice 4.
+
+2026-12-04 C6 landed at 58e2ef097; review range   236429 after C6 (C1 73,864; C2 101,921; C3 118,105; C3b 127,379; C4 204,506; C5 221,060), three review parts, under the four-part stop (RR-0763). Station suite next, then the output review.
 <!-- SECTION:NOTES:END -->
