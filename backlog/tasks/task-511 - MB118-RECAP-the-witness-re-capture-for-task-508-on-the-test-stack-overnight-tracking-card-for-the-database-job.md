@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-04T19:33:00Z'
-updated_date: '2026-12-04T19:37:00Z'
+updated_date: '2026-12-04T19:42:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -60,4 +60,6 @@ Rulings: RR-0775, RR-0776 (A confirmed), RR-0778 (18:00 start, overnight), RR-07
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-511 · Backlog; operator, verbatim: "all approved")
+
+2026-12-04 RR-0780 (operator: approved): storage over 1,650 MiB is reported and the job still passes (STORAGE_OVER=report); the 18:00 start stands with an end about 09:00 to 10:00. Step 1 done: PRECHECK.md and PREFLIGHT-1500.out in the job folder (all wanted values met; no earlier job needed).
 <!-- SECTION:NOTES:END -->
