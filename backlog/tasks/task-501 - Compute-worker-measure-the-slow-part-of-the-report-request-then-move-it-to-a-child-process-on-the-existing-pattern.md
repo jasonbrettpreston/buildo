@@ -4,13 +4,19 @@ title: 'Compute worker part A: measure the slow part of the report request'
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:22:00Z'
+updated_date: '2026-12-04T14:23:00Z'
 labels:
   - LANE-PHONE
   - McApp
 milestone: m-3
 dependencies:
   - TASK-481
+references:
+  - docs/reports/reviews/task-501/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-501/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-501/seat-integration-1.md
+  - docs/reports/reviews/task-501/seat-reality-check-1.md
+  - docs/reports/reviews/task-501/seat-regression-1.md
 priority: high
 type: build
 ordinal: 3010
@@ -204,6 +210,79 @@ Known traps:
 12: not applicable, no screen changes; the phone change is one request header in fetchParcelLookup with no layout at 375px or tablet
 13: not applicable, no no-value or placeholder copy is added or changed; the only new text is two log field names and a request header name
 14: applies, section 9: task-481 F1, F2 and F20 and the analysis build-error traps are carried; the child and its questions are named in the not-built list as task-505
+
+Plan review round 1: 40 folded, 27 task, 26 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-501/GROUNDER-PLAN.md; triage docs/reports/reviews/task-501/TRIAGE-PLAN.md
+plan-compliance-inc-1#4 MED folded One nullability rule
+plan-compliance-mobile-90#1 MED ruling RR-0749
+plan-compliance-mobile-90#2 MED task task-505
+plan-compliance-mobile-90#3 MED folded The note names compu
+plan-compliance-mobile-98#1 HIGH ruling RR-0749
+plan-compliance-mobile-98#2 MED ruling RR-0749
+plan-compliance-mobile-98#3 MED folded Eight exact-argument
+plan-compliance-mobile-98#4 MED folded RR-0686 (requests in
+plan-compliance-mobile-98#6 MED folded These are golden-poo
+plan-compliance-mobile-99-p1#1 MED task task-505
+plan-compliance-mobile-99-p2#1 HIGH ruling RR-0749
+plan-compliance-mobile-99-p2#2 HIGH folded the 25 golden batch
+plan-compliance-mobile-99-p2#3 MED folded NOTHING, a stored pa
+plan-compliance-mobile-99-p2#4 MED folded core_ms is always th
+plan-compliance-ms-1#2 MED folded RR-0686 (requests in
+plan-compliance-ms-1#3 MED task task-505
+plan-compliance-ms-1#4 MED folded child_ms is the spaw
+plan-compliance-ms-1#5 MED task task-505
+plan-compliance-ms-1#7 MED folded readOrComputeLot pas
+plan-compliance-plan-protocol#1 HIGH ruling RR-0749
+plan-compliance-plan-protocol#3 MED folded Commands. One web su
+plan-compliance-plan-protocol#4 MED folded The push runs .husky
+plan-compliance-step-132#1 MED task task-505
+plan-compliance-step-132#3 MED folded committed under docs
+plan-compliance-step-132#4 MED task task-505
+plan-compliance-step-132#5 MED task task-505
+plan-compliance-step-132#6 MED task task-505
+plan-compliance-surface-136#1 MED task task-505
+plan-compliance-surface-136#2 MED folded It is committed at c
+plan-engineering-eng-all#1 HIGH ruling RR-0749
+plan-engineering-eng-all#2 MED ruling RR-0749
+plan-engineering-eng-all#3 MED ruling RR-0749
+plan-engineering-eng-all#4 MED ruling RR-0749
+plan-error-paths#1 HIGH ruling RR-0749
+plan-error-paths#2 HIGH ruling RR-0749
+plan-error-paths#3 MED task task-505
+plan-error-paths#4 MED task task-505
+plan-security#1 MED task task-505
+plan-security#2 MED task task-505
+plan-ux#1 HIGH ruling RR-0749
+plan-ux#2 MED task task-505
+integration#1 HIGH folded served() at :57 gain
+integration#2 HIGH folded the toEqual at :310
+integration#3 HIGH folded and mobile/__tests__
+integration#5 HIGH ruling RR-0749
+integration#6 HIGH ruling RR-0749
+integration#7 HIGH folded Constraint line for
+integration#10 MED folded a compute that ends
+integration#11 MED folded The readOrComputeLot
+integration#12 MED ruling RR-0749
+integration#13 MED ruling RR-0749
+integration#14 MED folded useParcelLookup.ts:1
+integration#15 MED folded The system map does
+reality-check#1 HIGH folded Its reading (MD:3424
+reality-check#2 HIGH ruling RR-0749
+reality-check#3 MED ruling RR-0749
+reality-check#4 HIGH folded measure.out records
+reality-check#5 MED folded the whole compute of
+reality-check#6 MED folded one spawn-and-JSON r
+reality-check#7 MED ruling RR-0749
+reality-check#10 MED folded No user gets any ben
+regression#1 HIGH ruling RR-0749
+regression#2 HIGH ruling RR-0749
+regression#3 MED ruling RR-0749
+regression#4 MED ruling RR-0749
+regression#5 HIGH folded It keeps the value o
+regression#6 HIGH ruling RR-0749
+regression#7 MED folded It is non-null only
+regression#8 HIGH folded fetchParcelLookup bu
+regression#9 MED ruling RR-0749
+regression#10 HIGH ruling RR-0749
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
