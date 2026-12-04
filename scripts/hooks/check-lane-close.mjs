@@ -34,12 +34,9 @@
 //    (<file stem>#<1-based ordinal among BUG/DEFER lines>): `<id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]`; the quote is 20+ characters, is ON that line of a repo
 //    file (index, else HEAD), differs from every other finding's quote in the file, and the line does not occur more than 3 times in that file; REJECTED and CONFLICT need a reason of
 //    30+ characters; a lane report may not be cited.
-//    task-493 D2 (F2, RR-0712 item 1): the cite rules, the same numbers as the grounder brief (backlog-lane.mjs): (1) the id is the full id of the findings list; (2) the path is repo-relative, no ..,
-//    not absolute, in the index or at HEAD, has no space, and is not under docs/reports/lanes/ or backlog/ (a backlog card has spaces in its path and its text moves at the fold; rulings are checked
-//    by id through decisionExists, not by cite); (3) one line number that exists; (4) the quote is copied from that one line, whitespace runs squashed; (5) the quote is 20 or more characters;
-//    (6) no double quote, backtick or asterisk in it; (7) every quote is unique; (8) the cited line occurs at most 3 times in its file; (9) REJECTED and CONFLICT carry a 30+ character reason;
-//    (10) Grounder and Lane headers and a Ruled line for every output. Rules (11) to (13) of the brief (RR-0715: pending items, rulings cited only for their verbatim text, folds name what they
-//    replace) are brief text only and are not checked by grounderErrors. A loose match never fills verdicts: the strict VERDICT alone decides; the loose parse only chooses the refusal message.
+//    task-493 D2 (F2, RR-0712 item 1): the cite rules are the export GROUNDER_RULES below (task-498 C1: one copy, read by the lane brief and backlog-brief.mjs --grounder); rules (1) to (10) are
+//    checked by grounderErrors, (11) to (13) (RR-0715) are brief text only. Rulings are checked by id through decisionExists, not by cite. A loose match never fills verdicts: the strict VERDICT
+//    alone decides; the loose parse only chooses the refusal message.
 //  * self-edit: a commit that changes a protected path (table protected_paths: this check, the table, the helper, the review tool, the hooks) may not also move a task to finished.
 // Presence, form and the quote check; never judgement: THIS CHECK CANNOT PROVE THAT THE GROUNDER DID THE WORK WELL, that a quote bears on its finding, or that the grounder is truly a
 // different agent. Known limits: deleting the highest -pN output is not detected; ids are positional (a re-run lens needs fresh verdicts). `closeErrors` is exported for a push-range arm.
@@ -54,8 +51,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { asList, parseFM } from '../analysis/backlog-lib.mjs';
-import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
+import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
 import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
@@ -75,6 +72,30 @@ const VERDICT = /^\s*[-*]?\s*(\S+)\s+(CONFIRMED|REJECTED|CONFLICT)\s+(\S+?):(\d+
 const LOOSE_VERDICT = /^\s*[-*]?\s*(\S+)\s+(CONFIRMED|REJECTED|CONFLICT)\s+(.+?):(\d+)\s+"/;
 const BOARD_RECORD = (f) => `${f} is a backlog card or board record: cite the code, test, spec or hook line the finding is about, by a repo path without spaces; a card's text moves at the fold`;
 const REVIEW = /^REVIEW template=(\S+) model=(\S+) at=(\S+) file_sha256=([0-9a-f]{64}) prompt_sha256=([0-9a-f]{64})\s*$/m;
+/**
+ * task-498 C1 (RR-0751 "yes to both": the grounder brief carries the current form from the close check): the cite rules of a grounder file, ONE copy. (1) to (10) are checked by grounderErrors;
+ * (11) to (13) are stated, not checked (RR-0715). backlog-lane.mjs builds the brief's rule sentence from GROUNDER_RULES_TEXT and backlog-brief.mjs --grounder prints it.
+ */
+export const GROUNDER_RULES = [
+  '(1) the id is the full id of the findings list',
+  '(2) the path is repo-relative, no .., not absolute, in the index or at HEAD, has no space, and is not under docs/reports/lanes/ or backlog/',
+  '(3) one line number that exists',
+  '(4) the quote is copied from that one line, whitespace runs squashed',
+  '(5) the quote is 20 or more characters',
+  '(6) the quote holds no double quote, no backtick and no asterisk (a double quote ends the quote, and backticks and asterisks are stripped from the whole line, so the quote is then not found on its line)',
+  '(7) every quote is unique across all verdict lines',
+  '(8) the full text of the cited line occurs at most 3 times in its file',
+  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold',
+  '(10) the Grounder and Lane header lines, and a Ruled line for every output',
+  '(11) a fold does not decide a question left for the operator; it may build the recommended default only if it says pending that item and what a no changes',
+  '(12) a ruling is cited only for what its verbatim text holds; a Reading line or an orchestrator item is named as that, never as a ruling, and a number no ruling gives is called derived or put as a question',
+  '(13) a fold that changes plan text names every earlier sentence it replaces (Replace, quoted)',
+];
+export const GROUNDER_RULES_TEXT = `The cite rules the close check enforces (scripts/hooks/check-lane-close.mjs grounderErrors): ${GROUNDER_RULES.slice(0, 10).join('; ')}. Stated rules, not checked (RR-0715): ${GROUNDER_RULES.slice(10).join('; ')}.`;
+/** task-498 C1: the forms inside the close's own refusals, exported so a brief prints them and never retypes them (the refusals are built from these, so their bytes are unchanged). */
+export const VERDICT_FORM = '<id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]';
+export const SEAT_FORM = '### <seat id>#<n> CRITICAL|HIGH|MED|LOW|NIT: ...';
+export const FOLD_CHECK_FORM = 'write "Checked by: <name>", "Verdict: PASS" and last "Plan: <task id> sha256:<12 hex>"';
 
 /** The REVIEW header problems of one required lens output ([] when fine); `inputText` (or null) is the committed input it must have been run on. */
 function reviewErrors(name, text, template, inputText, opt = {}) {
@@ -197,7 +218,24 @@ export const seatLines = (g, read) => [...g.matchAll(SEAT_HEAD)].map((m) => ({ n
 /** S1 (task-453): the finding lines of the seat reports [{id, line}], so the quote, cited-line and reason checks of grounderErrors run on them too. A seat that outcomeErrors refuses (no text, another sha, outside the seat root) gives none here. */
 export const seatFindings = (seats, seatRoot = null) => seats.filter((s) => typeof s.text === 'string' && (!seatRoot || String(s.path).startsWith(seatRoot)) && sha(s.text).slice(0, 12) === s.sha)
   .flatMap((s) => s.text.split('\n').map((ln) => SEAT_LINE.exec(ln)).filter(Boolean).map((m) => ({ id: `${m[1]}#${m[2]}`, line: m[0].trim() })));
-const FORM_WORDS = { close: ['fixed', 'task', 'ruling', 'wontfix', 'pile'], plan: ['folded', 'task', 'ruling', 'wontfix', 'pile'] };
+export const FORM_WORDS = { close: ['fixed', 'task', 'ruling', 'wontfix', 'pile'], plan: ['folded', 'task', 'ruling', 'wontfix', 'pile'] };
+/** task-498 C1: the outcome form of each word (TRIAGE.md, TRIAGE-PLAN.md), the text outcomeErrors names in a refusal and backlog-brief.mjs --grounder prints. */
+export const OUTCOME_FORMS = { fixed: `fixed:<sha> <path the commit touches>`, folded: `folded:"<20+ characters present in the task text>"`, task: 'task:task-N (its text names this id)', ruling: 'ruling:RR-NNNN or ruling:decision-N', wontfix: 'wontfix:"<reason, 30+ characters>"', pile: 'pile:"<reason, 30+ characters>"' };
+/** task-498 C1 (lifted from outcomeErrors): the refusal of a seat report with no finding line ([] when it holds one); `name` and `path` name it in the message. */
+export function seatReportErrors(text, { name = 'seat', path: p = '<seat file>' } = {}) {
+  const found = String(text ?? '').split('\n').map((ln) => SEAT_LINE.exec(ln)).filter(Boolean);
+  return found.length ? [] : [`Seat ${name}: ${p} holds no finding line (form: "${SEAT_FORM}"); a seat file with no finding line is not a seat report`];
+}
+/** task-498 C1 (orchestrator item 41, part i; lifted from closeErrors): a lens output whose strict and loose finding counts differ. `files` [{name, text}] are already filtered by the caller. */
+export function lensCountErrors(files, id) {
+  const out = [];
+  for (const f of files) {
+    const strict = findingsIn([f]).length;
+    const loose = looseFindingCount(f.text);
+    if (strict !== loose) out.push(`${id}: ${f.name}: finding lines altered or unparsable (the strict reading counts ${strict} BUG/DEFER lines, a loose reading ${loose}): restore the review tool's own output`);
+  }
+  return out;
+}
 const unq = (s) => { const t = String(s).trim(); const m = /^"(.*)"$/s.exec(t) ?? /^'(.*)'$/s.exec(t) ?? /^`(.*)`$/s.exec(t); return squash(m ? m[1] : t); };
 const FAIL = Symbol('fact failed');
 
@@ -212,7 +250,7 @@ const FAIL = Symbol('fact failed');
  *   summary?:{text:string, headText:string, grounderPath:string, triagePath:string, skipped?:boolean}|null}} a
  * @returns {{errors:string[], ids:number}} refusal lines (one per failing id) and the number of CONFIRMED or CONFLICT ids checked
  */
-export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = 'close', seats = [], seatRoot = null, summary = null, selfTask = null, planFold = PLAN_FOLD }) {
+export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = 'close', seats = [], seatRoot = null, summary = null, selfTask = null, planFold = PLAN_FOLD, foldPending = false }) {
   const errors = [];
   const kinds = new Map(lensKinds ?? []);
   // seats (Integration, Reality-Check, Ground-truth): one report each, one finding per line; its findings are BUG kind and need a verdict and an outcome like any lens finding
@@ -221,11 +259,12 @@ export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = '
     if (s.text === null || s.text === undefined) { errors.push(`Seat ${s.name}: ${s.path} is not in the repo (the file the Seat line names must be committed)`); continue; }
     if (sha(s.text).slice(0, 12) !== s.sha) { errors.push(`Seat ${s.name}: ${s.path} has sha256:${sha(s.text).slice(0, 12)}, the Seat line says sha256:${s.sha} (the seat file was edited after the grounder ruled)`); continue; }
     const found = s.text.split('\n').map((ln) => SEAT_LINE.exec(ln)).filter(Boolean);
-    if (found.length === 0) { errors.push(`Seat ${s.name}: ${s.path} holds no finding line (form: "### <seat id>#<n> CRITICAL|HIGH|MED|LOW|NIT: ..."); a seat file with no finding line is not a seat report`); continue; }
+    const se = seatReportErrors(s.text, { name: s.name, path: s.path });
+    if (se.length) { errors.push(...se); continue; }
     for (const m of found) {
       const id = `${m[1]}#${m[2]}`;
       kinds.set(id, { kind: 'BUG', sev: normSev(m[3]), line: m[0].trim() });
-      if (!verdicts.has(id)) errors.push(`${id} ${m[3]}: seat finding of ${s.name} has no verdict line in GROUNDER.md (form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]) [Spec 08 section 5.3, 08_agents.md:225]`);
+      if (!verdicts.has(id)) errors.push(`${id} ${m[3]}: seat finding of ${s.name} has no verdict line in GROUNDER.md (form: ${VERDICT_FORM}) [Spec 08 section 5.3, 08_agents.md:225]`);
     }
   }
   // the outcome file: ONLY THE LAST LINE of an id is judged; a line for an id the grounder file does not hold is ignored
@@ -247,7 +286,7 @@ export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = '
     const conflict = v.word === 'CONFLICT';
     const fixWord = mode === 'plan' ? 'folded' : 'fixed';
     const allowed = conflict ? ['ruling', fixWord] : recorded ? FORM_WORDS[mode] : k.kind === 'DEFER' ? [fixWord, 'task', 'ruling'] : [fixWord, 'ruling'];
-    const pass = allowed.map((w) => ({ fixed: `fixed:<sha> <path the commit touches>`, folded: `folded:"<20+ characters present in the task text>"`, task: 'task:task-N (its text names this id)', ruling: 'ruling:RR-NNNN or ruling:decision-N', wontfix: 'wontfix:"<reason, 30+ characters>"', pile: 'pile:"<reason, 30+ characters>"' })[w]).join(' | ');
+    const pass = allowed.map((w) => OUTCOME_FORMS[w]).join(' | ');
     const rule = conflict ? 'Spec 08 section 5.3 (08_agents.md:225): a conflict waits for the operator ruling' : recorded && !low ? `RR-0511 (MORNING-DECISIONS.md:2654): at the plan ${planFold.join(', ')} are folded, the other severities are recorded` : k.kind === 'DEFER' && !low ? 'Spec 08 section 7 rule 6 (08_agents.md:360): DEFER goes to review_followups.md with reasons' : low ? 'Spec 08 section 7 rule 3 (08_agents.md:346) and the operator ruling :1580 (low priorities filed for later)' : 'Spec 08 section 7 rule 6 (08_agents.md:350): BUG goes to WF3 before Green Light, rule 3 (:346) fold survivors';
     const refuse = (why) => errors.push(`${id} ${sev}: ${why} [${rule}; verdict ${v.file}:${v.line}; form that passes: ${id} ${pass}]`);
     const text = last.get(id);
@@ -288,7 +327,8 @@ export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = '
       const q = unq(arg);
       ref = q.slice(0, 20);
       if (q.length < 20) errs.push('folded needs a quote of 20+ characters present in the task text');
-      else { const t = call(errs, 'the task text', () => facts.taskText()); if (t !== FAIL && !squash(t).includes(q)) errs.push(`the quote "${q.slice(0, 40)}" is not in the task text`); }
+      // task-498 C3: at triage time (--outcomes on a plan folder) the fold is not yet on the card, so the quote is not looked up; every other form rule runs, and post still checks it
+      else if (!foldPending) { const t = call(errs, 'the task text', () => facts.taskText()); if (t !== FAIL && !squash(t).includes(q)) errs.push(`the quote "${q.slice(0, 40)}" is not in the task text`); }
     } else if (word === 'task') {
       const tm = /^(task-\d+)\b/i.exec(arg);
       if (!tm) errs.push('task needs a task id: task:task-N');
@@ -332,7 +372,8 @@ export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = '
     const round = mode === 'close' && summary.skipped === true && n > 1 && head.split('\n').some((l) => l.trim() === prior) ? prior : `Review round ${n}: ${rest}`;
     const lines = rows.filter((r) => r.sev === 'CRITICAL' || r.sev === 'HIGH' || r.sev === 'MED').map((r) => `${r.id} ${r.sev} ${r.word} ${r.ref}`.trimEnd()); // task-470: a pile or wontfix has no ref, so no trailing space (plan-prep post compares trimmed lines)
     // the block is looked for in the Final Summary section only: a block placed in Notes does not make the outcomes visible on the page
-    const have = /<!-- SECTION:FINAL_SUMMARY:BEGIN -->([\s\S]*?)<!-- SECTION:FINAL_SUMMARY:END -->/.exec(String(summary.text ?? ''))?.[1] ?? '';
+    // task-498 C3b (RR-0762 D4 a): a line kept as "Superseded ..." by plan-prep post --new-round is history, never a live outcome or round line
+    const have = (/<!-- SECTION:FINAL_SUMMARY:BEGIN -->([\s\S]*?)<!-- SECTION:FINAL_SUMMARY:END -->/.exec(String(summary.text ?? ''))?.[1] ?? '').split('\n').filter((l) => !/^\s*Superseded\b/.test(l)).join('\n');
     const miss = [round, ...lines].filter((l) => !have.includes(l));
     if (miss.length) errors.push(`the task's Final Summary lacks ${miss.length} of ${lines.length + 1} required line(s) (the outcomes are shown on the task page, Spec 08 section 7 rule 3): ${miss.slice(0, 3).map((l) => `"${l.slice(0, 70)}"`).join(', ')}${miss.length > 3 ? ', ...' : ''}; the block is:\n${[round, ...lines].join('\n')}\n(one command: backlog task edit task-N --final-summary "<what landed>" --append-final-summary "<block>" -s BUILT)`);
   }
@@ -392,7 +433,7 @@ export function lensContexts(contexts, hasNotes = true) {
  * Grounder differs from the Lane header, the lane being worked or launched and every other assignee; one Ruled line per output, recomputed; one verdict per finding with a quote on its cited line.
  * Returns { errors, verdicts } (verdicts: parseVerdicts of g).
  */
-function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneName, assignees, id, readRepo }) {
+export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneName, assignees, id, readRepo }) {
   const errors = [];
   const head = g.split('\n').slice(0, 25).join('\n');
   const gr = /^\s*Grounder:\s*(.+?)\s*$/m.exec(head)?.[1];
@@ -414,7 +455,7 @@ function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneNam
   const seenQuote = new Map();
   for (const f of findings) {
     const v = verdicts.get(f.id);
-    const form = 'form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]';
+    const form = `form: ${VERDICT_FORM}`;
     if (!v) {
       const lv = g.split('\n').map((raw) => LOOSE_VERDICT.exec(raw.replace(/[`*]/g, ''))).find((m) => m && m[1] === f.id);
       if (lv && /\s/.test(lv[3])) { errors.push(`${label}: finding ${f.id} cites "${lv[3]}", a path with a space (a backlog card): cite the code, test, spec or hook line the finding is about, by a repo path without spaces; a card's text moves at the fold`); continue; }
@@ -522,7 +563,7 @@ export const planOnBoard = (text, id) => typeof text === 'string' && text.trim()
 
 /**
  * task-470 piece 3 (RR-0511 MORNING-DECISIONS.md:2654, RR-0467 :2425): the ONE switch of the test-only skip. testOnlySkip false = every output binds at HEAD, as before (no R search).
- * The narrowed round 2 (piece 2) is not built: task-414 holds it (RR-0514 :2668, answer 3b).
+ * The narrowed round 2 (piece 2) is not built: task-509 holds it (RR-0514 :2668, answer 3b; moved from task-414 by RR-0762 D1).
  */
 export const ROUND2 = { testOnlySkip: true };
 /**
@@ -685,7 +726,7 @@ export function closeErrors(i) {
       const rs = roundSkip({ lensErrorsAt: (c) => { const at = i.rounds.at(c); return at && at.expected.length ? lensOut(lens, at) : null; }, commits: i.rounds.commits, between: i.rounds.between, station: textOf('STATION.pass'), inRange: i.rounds.inRange, round2: i.round2 ?? ROUND2 });
       if (rs.skip) { skipped = true; continue; }
       errors.push(...atHead);
-      if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-414)${rs.why ? ` (${rs.why})` : ''}`}`);
+      if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}`}`);
     }
     // task-423 (adjustment 3): plan findings are ruled once, at the plan: with the plan evidence on the board no plan-stage output is required in the lane folder
     if (!i.planOnBoard && !files.some((f) => /^plan-.+\.txt$/.test(f.name))) errors.push(`${id}: no plan-stage lens output (plan-<lens>.txt) in ${dirNote}: the plan is reviewed before the build (Spec 08 section 7); ${layout}`);
@@ -694,11 +735,7 @@ export function closeErrors(i) {
   // finding lines: a loose reading must count the same as the strict one
   // task-423 (adjustment 3): with the plan evidence on the board a plan-*.txt in the lane folder is ignored (its findings were ruled at the plan)
   const lensFiles = files.filter((f) => isLensOutput(f.name) && !(i.planOnBoard && f.name.startsWith('plan-'))).sort((a, b) => a.name.localeCompare(b.name));
-  for (const f of lensFiles) {
-    const strict = findingsIn([f]).length;
-    const loose = looseFindingCount(f.text);
-    if (strict !== loose) errors.push(`${id}: ${f.name}: finding lines altered or unparsable (the strict reading counts ${strict} BUG/DEFER lines, a loose reading ${loose}): restore the review tool's own output`);
-  }
+  errors.push(...lensCountErrors(lensFiles, id));
 
   // (b) the separate grounder
   const findings = findingsIn(lensFiles);
@@ -709,7 +746,7 @@ export function closeErrors(i) {
   const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findings, ...seatFindings(closeSeats, `${mine[0][0]}/`)], laneName, assignees: i.assignees, id, readRepo });
   errors.push(...ge.errors);
   // task-493 D9: the Validation section, when the launch commit holds the contract
-  if (build && i.validationRequired) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }
+  if (build && i.validationRequired !== false) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }
   const verdicts = ge.verdicts;
   // task-399: every CONFIRMED or CONFLICT id carries one outcome (TRIAGE.md, last line wins), and the outcomes are shown on the task
   if (build) {
@@ -799,8 +836,8 @@ function planGateInner(i) {
     const seats = seatLines(g, i.readRepo);
     const ge = grounderErrors({ g, label: 'GROUNDER-PLAN.md', lensFiles, findings: [...found, ...seatFindings(seats, dirNote)], laneName: i.laneName, assignees: i.assignees, id, readRepo: i.readRepo });
     errors.push(...ge.errors);
-    const lh = /^\s*Lane:\s*(.+?)\s*$/m.exec(g.split('\n').slice(0, 25).join('\n'))?.[1];
-    if (lh && nameKey(lh) !== nameKey(i.laneName)) errors.push(`GROUNDER-PLAN.md: Lane "${lh}" is not the lane being launched (${i.laneName})`);
+    const le = planLaneError(g, i.laneName);
+    if (le) errors.push(le);
     // the seats (read above, S1)
     const need = [...PLAN_SEATS.always, ...(entriesOf(i.taskText).some((e) => i.tracked(e)) ? PLAN_SEATS.conditional : [])];
     for (const n of need) if (!seats.some((x) => x.name.toLowerCase() === n)) errors.push(`GROUNDER-PLAN.md: no "Seat: ${n} <repo path inside ${dirNote}> sha256:<12 hex>" line (a ${n} seat report is required at every build or fix launch${n === 'regression' ? ': the Files line names a path that exists at the board head' : ''})`);
@@ -825,28 +862,62 @@ function planGateInner(i) {
   }
   // task-419: the grounder's fold check (docs/reports/reviews/<task>/FOLD-CHECK.md) is a committed record beside GROUNDER-PLAN.md; the gate reads its form, never its body
   const fc = textOf('FOLD-CHECK.md');
-  const form = 'write "Checked by: <name>", "Verdict: PASS" and last "Plan: <task id> sha256:<12 hex>"';
+  const form = FOLD_CHECK_FORM;
   if (fc === undefined) errors.push(`FOLD-CHECK.md is missing in ${dirNote} (the separate grounder writes it beside GROUNDER-PLAN.md after checking the folded plan: ${form})`);
-  else {
-    const lastOf = (re) => [...fc.matchAll(re)].pop();
-    const by = lastOf(/^[ \t]*Checked by:(.*)$/gm);
-    const who = by ? by[1].split(/,| \(/)[0].trim() : '';
-    if (!by) errors.push(`FOLD-CHECK.md has no "Checked by: <name>" line (${form})`);
-    else if (!who) errors.push(`FOLD-CHECK.md: "Checked by:" names nobody (${form})`);
-    else {
-      if (clash(who, i.laneName)) errors.push(`FOLD-CHECK.md: Checked by "${who}" is the lane (${i.laneName}) or a name that contains or is contained in it; a separate agent must check (${form})`);
-      for (const a of i.assignees.filter((x) => nameKey(x) !== nameKey(i.laneName))) if (clash(who, a)) errors.push(`FOLD-CHECK.md: Checked by "${who}" is, contains or is contained in an assignee of ${id} (${a}); a separate agent must check (${form})`);
-    }
-    const vd = lastOf(/^[ \t]*Verdict:[ \t]*(.*?)[ \t\r]*$/gm);
-    if (!vd) errors.push(`FOLD-CHECK.md: no "Verdict: PASS" line (${form})`);
-    else if (vd[1] !== 'PASS') errors.push(`FOLD-CHECK.md: the Verdict is not PASS ("${vd[1]}") (${form})`);
-    const fp = lastOf(/^[ \t]*Plan:[ \t]*(\S+)[ \t]+sha256:([0-9a-f]{12})[ \t\r]*$/gm);
-    if (!fp) errors.push(`FOLD-CHECK.md: no last "Plan: <task id> sha256:<12 hex>" line (${form}); expected: ${line}`);
-    else if (`Plan: ${fp[1]} sha256:${fp[2]}` !== line) errors.push(`FOLD-CHECK.md: the Plan line "Plan: ${fp[1]} sha256:${fp[2]}" is not the hash of the task as it is now (the fold was checked on another text, so it must be checked again) (${form}); expected: ${line}`);
-  }
+  else errors.push(...foldCheckErrors(fc, { form, line, laneName: i.laneName, assignees: i.assignees, id }));
   return { errors, lists: r.lists.length, findings, line };
 }
+/** task-498 C1 (lifted unchanged from the launch gate): the form problems of a FOLD-CHECK.md text `fc` ([] when fine); `form` and `line` (the expected Plan line) as the gate passes them per call. */
+export function foldCheckErrors(fc, { form = FOLD_CHECK_FORM, line, laneName, assignees = [], id }) {
+  const errors = [];
+  const lastOf = (re) => [...fc.matchAll(re)].pop();
+  const by = lastOf(/^[ \t]*Checked by:(.*)$/gm);
+  const who = by ? by[1].split(/,| \(/)[0].trim() : '';
+  if (!by) errors.push(`FOLD-CHECK.md has no "Checked by: <name>" line (${form})`);
+  else if (!who) errors.push(`FOLD-CHECK.md: "Checked by:" names nobody (${form})`);
+  else {
+    if (clash(who, laneName)) errors.push(`FOLD-CHECK.md: Checked by "${who}" is the lane (${laneName}) or a name that contains or is contained in it; a separate agent must check (${form})`);
+    for (const a of assignees.filter((x) => nameKey(x) !== nameKey(laneName))) if (clash(who, a)) errors.push(`FOLD-CHECK.md: Checked by "${who}" is, contains or is contained in an assignee of ${id} (${a}); a separate agent must check (${form})`);
+  }
+  const vd = lastOf(/^[ \t]*Verdict:[ \t]*(.*?)[ \t\r]*$/gm);
+  if (!vd) errors.push(`FOLD-CHECK.md: no "Verdict: PASS" line (${form})`);
+  else if (vd[1] !== 'PASS') errors.push(`FOLD-CHECK.md: the Verdict is not PASS ("${vd[1]}") (${form})`);
+  const fp = lastOf(/^[ \t]*Plan:[ \t]*(\S+)[ \t]+sha256:([0-9a-f]{12})[ \t\r]*$/gm);
+  if (!fp) errors.push(`FOLD-CHECK.md: no last "Plan: <task id> sha256:<12 hex>" line (${form}); expected: ${line}`);
+  else if (`Plan: ${fp[1]} sha256:${fp[2]}` !== line) errors.push(`FOLD-CHECK.md: the Plan line "Plan: ${fp[1]} sha256:${fp[2]}" is not the hash of the task as it is now (the fold was checked on another text, so it must be checked again) (${form}); expected: ${line}`);
+  return errors;
+}
 const entriesOf = (taskText) => filesEntries(taskText) ?? [];
+/**
+ * task-498 C5 (RR-0754; lifted from backlog-lane.mjs's launch gate block, behaviour preserving): the launch gate of `taskId` read at the HEAD of the checkout `board` (git runs in that directory
+ * with gitFreeEnv, the flat-folder rule of the evidence folder kept), for the lane `lane`. `table` is the rule-list table (default: the repo table). Returns planGateErrors' result; a card that
+ * cannot be read is an error line (fail closed). backlog-lane.mjs (the launch) and backlog-next.mjs --lanes (next card ready) call this one function.
+ */
+export function planGateAt({ board, taskId, lane, table = null }) {
+  const g = (...a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
+  const t = readItems(board).find((x) => x.id === taskId);
+  if (!t) return { errors: [`${taskId}: no card under ${path.join(board, 'backlog/tasks')}`], lists: 0, findings: 0, line: '' };
+  let ruleTable = table;
+  try { ruleTable ??= readTable(); } catch (e) { return { errors: [`${taskId}: cannot read the rule-list table: ${String(e.message).split('\n')[0]}`], lists: 0, findings: 0, line: '' }; }
+  const ev = `docs/reports/reviews/${taskId}`;
+  const showHead = (pth) => { const r = g('show', `HEAD:${pth}`); return r.status === 0 ? r.stdout : null; };
+  const names = g('ls-tree', '-r', '--name-only', 'HEAD', '--', `${ev}/`).stdout.split('\n').filter((x) => x && path.posix.dirname(x) === ev); // flat: a file in a subfolder is never read
+  const headTasks = g('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);
+  return planGateErrors({
+    id: taskId, taskText: fs.readFileSync(t.file, 'utf8'), type: String(t.fm.type ?? '').toLowerCase(), table: ruleTable, root: board, letter: milestoneLetter(board, t.fm.milestone), laneName: lane, assignees: asList(t.fm.assignee).map(String),
+    folder: names.map((x) => ({ name: path.posix.basename(x), text: showHead(x) ?? '' })), readRepo: showHead,
+    tracked: (e) => g('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
+    facts: {
+      taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
+      decisionExists: (ref) => g('ls-tree', '--name-only', 'HEAD', 'backlog/decisions/').stdout.split('\n').some((x) => path.posix.basename(x).toLowerCase().startsWith(`${ref.toLowerCase()} -`) || path.posix.basename(x).includes(ref)),
+    },
+  });
+}
+/** task-498 C3 (lifted from the launch gate): the Lane header of a GROUNDER-PLAN.md that is not the lane being launched (null when it is, or when there is no header: grounderErrors names that). */
+export function planLaneError(g, laneName) {
+  const lh = /^\s*Lane:\s*(.+?)\s*$/m.exec(String(g).split('\n').slice(0, 25).join('\n'))?.[1];
+  return lh && nameKey(lh) !== nameKey(laneName) ? `GROUNDER-PLAN.md: Lane "${lh}" is not the lane being launched (${laneName})` : null;
+}
 /**
  * task-478 (RR-0565): true only when HEAD's copy of a task file is already in a finished status and the staged copy differs from it only in the status line (to a finished word),
  * the updated_date line and the Implementation Notes block (created or changed). Anything it cannot read is false (the full close runs: fail closed); it never throws.
@@ -1086,13 +1157,18 @@ function recordsFormErrors(boardRef) {
   }
   return errors.length ? fail(errors) : 0;
 }
-/** CLI: node scripts/hooks/check-lane-close.mjs --outcomes <lane dir>: prints "checked N ids", then one line per refusal; exit 1 on any refusal (reads the directory on disk and the git facts of the current repo). */
-export function outcomesCli(dir) {
-  if (!dir) { process.stderr.write('usage: check-lane-close.mjs --outcomes <lane dir>\n'); return 1; }
+/**
+ * CLI: node scripts/hooks/check-lane-close.mjs --outcomes <lane dir>: prints "checked N ids", then one line per refusal; exit 1 on any refusal (reads the directory on disk and the git facts of the current repo).
+ * task-498 C3: --outcomes <plan folder> --task task-N --lane <name>: a folder holding GROUNDER-PLAN.md is checked in mode plan at triage time (grounderErrors, the gate's Lane header test, outcomeErrors
+ * with the fold quote not yet looked up); the plan facts and the card are read at HEAD, and an unread card is a refusal line (fail closed).
+ */
+export function outcomesCli(dir, opt = {}) {
+  if (!dir) { process.stderr.write('usage: check-lane-close.mjs --outcomes <lane dir> | --outcomes <plan folder> --task task-N --lane <name>\n'); return 1; }
   const abs = path.resolve(dir);
   if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) { process.stdout.write(`no lane directory ${dir}: cannot check outcomes (usage: --outcomes docs/reports/lanes/<date>/<lane>)\n`); return 1; }
   const top = git(['rev-parse', '--show-toplevel']).stdout.trim() || process.cwd();
   const rd = (n) => { try { return fs.readFileSync(path.join(abs, n), 'utf8'); } catch { return null; } };
+  if (rd('GROUNDER-PLAN.md') !== null) return planOutcomesCli({ abs, dir, top, rd, ...opt });
   const g = rd('GROUNDER.md');
   if (g === null) { process.stdout.write(`no GROUNDER.md in ${dir}\n`); return 1; }
   const lensFiles = fs.readdirSync(abs).filter(isLensOutput).sort().map((name) => ({ name, text: fs.readFileSync(path.join(abs, name), 'utf8') }));
@@ -1121,8 +1197,39 @@ export function outcomesCli(dir) {
   const unreadCard = num && cardText === null ? [`task-${num}: the card's assignee list cannot be read (HEAD and index), so the grounder-is-not-an-assignee test cannot run (fail closed)`] : [];
   const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findingsIn(lensFiles), ...seatFindings(seats, `${rel}/`)], laneName: path.basename(abs), assignees, id: num ? `task-${num}` : 'the task', readRepo });
   // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
-  const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: <id> CONFIRMED|REJECTED|CONFLICT <path>:<line> "<quote>" [reason]); the close refuses it too`);
+  const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: ${VERDICT_FORM}); the close refuses it too`);
   const all = [...r.errors, ...ge.errors, ...unruled, ...unreadCard];
+  process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
+  return all.length ? 1 : 0;
+}
+/** task-498 C3: --outcomes on a plan folder (see outcomesCli). */
+function planOutcomesCli({ abs, dir, top, rd, task, lane }) {
+  const num = /^task-0*(\d+)$/i.exec(String(task ?? ''))?.[1];
+  if (!num || !lane) { process.stdout.write(`${dir} holds GROUNDER-PLAN.md, a plan folder: it needs --task task-N and --lane <name> (usage: --outcomes <plan folder> --task task-N --lane <name>)\n`); return 1; }
+  const id = `task-${num}`;
+  const g = rd('GROUNDER-PLAN.md');
+  const rel = path.relative(top, abs).split(path.sep).join('/');
+  const lensFiles = fs.readdirSync(abs).filter((n) => isLensOutput(n) && n.startsWith('plan-')).sort().map((name) => ({ name, text: fs.readFileSync(path.join(abs, name), 'utf8') }));
+  const showHead = (p) => { const x = git(['show', `HEAD:${p}`]); return x.status === 0 ? x.stdout : null; };
+  const headTasks = git(['ls-tree', '--name-only', 'HEAD', 'backlog/tasks/']).stdout.split('\n').filter(Boolean);
+  const own = headTasks.find((n) => isOwnTaskFile(num, n));
+  const cardText = own ? showHead(own) : null;
+  const unreadCard = cardText === null ? [`${id}: the card cannot be read at HEAD, so its assignee list and text cannot be checked (fail closed)`] : [];
+  const assignees = cardText !== null ? asList(parseFM(cardText).fm.assignee).map(String) : [];
+  // the plan facts at HEAD, as plan-prep post reads them (rule-lists.mjs planFacts)
+  const facts = {
+    taskText: () => cardText ?? '',
+    taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
+    decisionExists: (ref) => git(['ls-tree', '--name-only', 'HEAD', 'backlog/decisions/']).stdout.split('\n').some((x) => path.posix.basename(x).toLowerCase().startsWith(`${ref.toLowerCase()} -`) || path.posix.basename(x).includes(ref)),
+  };
+  const seats = seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } });
+  const found = findingsIn(lensFiles);
+  const r = outcomeErrors({ verdicts: parseVerdicts(g), triageText: rd('TRIAGE-PLAN.md') ?? '', lensKinds: new Map(found.map((f) => [f.id, lensKindOf(f.line)])), facts, mode: 'plan', seats, seatRoot: `${rel}/`, selfTask: id, foldPending: true });
+  const ge = grounderErrors({ g, label: 'GROUNDER-PLAN.md', lensFiles, findings: [...found, ...seatFindings(seats, `${rel}/`)], laneName: lane, assignees, id, readRepo });
+  const le = planLaneError(g, lane);
+  const verdicts = parseVerdicts(g);
+  const unruled = found.filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER-PLAN.md (form: ${VERDICT_FORM}); the gate refuses it too`);
+  const all = [...r.errors, ...ge.errors, ...(le ? [le] : []), ...unruled, ...unreadCard];
   process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
   return all.length ? 1 : 0;
 }
@@ -1167,4 +1274,5 @@ export function reviewDiffCli(taskArg) {
   process.stdout.write(out);
   return 0;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3]) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);
+const argAfter = (k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3], { task: argAfter('--task'), lane: argAfter('--lane') }) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);

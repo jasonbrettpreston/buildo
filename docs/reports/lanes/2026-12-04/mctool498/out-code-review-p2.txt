@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T19:16:30.376Z file_sha256=042a22651817e30344177432340aa768116a013fa64d0f69d84e6527d5c7f0a2 prompt_sha256=3e9e6643e4adb51257d884711fb604a7e750c01c151c4890d146661a3c877a49
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs:749 "if (build && i.validationRequired !== false)" — the default flipped: an input that omits validationRequired (previously "not required") now forces the Validation section, so every caller of closeErrors must pass false explicitly and backlog-fold.mjs (not in this chunk) is one — set validationRequired at every closeErrors call site, or keep a default that matches the old reading and let validationRequiredFor decide.
+
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs:1005 "const card = readItems(root).find((x) => x.id === taskId);" — cannot see whether rule-lists.mjs imports readItems from backlog-lib (only asList and parseFM appear in the visible planPrep code), and no test file in this chunk exercises save-report, so a missing import would throw on every save — confirm the named import list of backlog-lib in rule-lists.mjs before merge.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs:907 "taskText: fs.readFileSync(t.file, 'utf8'), type: String(t.fm.type ?? '').toLowerCase()," — the card and its text are read from the working tree while the folder, tracked and facts are read at HEAD, so an uncommitted card edit makes --lanes report NO reviewed plan against committed evidence and contradicts the JSDoc "read at the HEAD" — read the card with showHead(own) as planOutcomesCli does, so one revision is judged.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs:898 "const t = readItems(board).find((x) => x.id === taskId);" — the documented contract "a card that cannot be read is an error line (fail closed)" covers only the missing card; a readItems or readFileSync failure (EACCES, a card deleted between the two reads) throws out of --lanes and out of the launch gate instead of returning an error line — wrap the readItems and the card read in a try/catch that returns { errors: [...], lists: 0, findings: 0, line: '' }.
+
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs:991 "text = a.from && a.from !== true ? fs.readFileSync(path.resolve(String(a.from)), 'utf8') : fs.readFileSync(0, 'utf8');" — a valueless --from (a typo) silently falls back to stdin and can hang a session, the same class as the --dir refusal fixed at round 1 p1#7 — refuse a.valued --from with the usage line (a.from === true) instead of reading fd 0.
+
+NIT — scripts/analysis/rule-lists.mjs:1012 "let errors = [];" and "let say = [];" — all three branches (seat, fold, else) reassign both before any read, so the initializers are dead — drop the initializers (let errors; let say;) or assign them in an if/else chain.
+
+REJECT — scripts/analysis/backlog-next.mjs:70 ".sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];" — looks wrong: two cards with no ordinal both give Infinity, so the comparator yields Infinity - Infinity = NaN and a NaN comparator is treated as 0 by sort — why it is correct: NaN is falsy, so the || falls through to byNum(x, y) and the sort still receives a real number, with the missing ordinals ordered by id.
+
+REJECT — scripts/analysis/rule-lists.mjs:895 "if (rm) { n = rm[1]; return `Superseded plan review round ${n}:${t.slice(rm[0].length)}`; }" — looks wrong: n is declared once outside the map, so a plan field holding two live round lines would prefix both rounds' outcomes with one number, and the new-round path returns before the otherRound refusal that normally forbids two round lines — why it is correct: n is reassigned at each round line before the outcome lines that follow it, so each round's outcome lines carry their own number.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  231117ms (231.1s)
+📊 Tokens — total: 90785, input: 32482, output: 58303, reasoning: 57375

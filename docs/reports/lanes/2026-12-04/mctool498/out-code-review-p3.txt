@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T19:20:21.606Z file_sha256=7287c66f4e598d85b0094d46fe75b25ba1b3439005d02e6ba8489e49897f627b prompt_sha256=caf65559212d3b4d79c987c18706d9af296781591172e57f1292f19dd0597ad2
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const close = (l: L, o: { grounder?: boolean; trailers?: string } = {}) => {" … "backlog(l.wt, ['task', 'edit', l.task, '-s', 'BUILT']); G(l.wt, 'add', '-A'); G(l.wt, 'commit', '-q', '-m', `close\n\n${o.trailers ?? ''}Task: ${l.task}\n`);" — the close helper (and `take`) never check the exit status of the backlog edit or the git commit, while the sibling helper `work` does: "const r = G(l.wt, 'commit', '-q', '-m', `${msg}\n\n${trailers}Task: ${l.task}\n`); expect(r.status, r.stdout + r.stderr).toBe(0);". A failed edit or refused commit makes every later refusal assertion fail for an unrelated reason — assert those statuses the way `work` does.
+
+DEFER severity=LOW — src/tests/backlog/backlog-lane.logic.test.ts "if (t) { fs.rmSync(f.board, { recursive: true, force: true }); fs.cpSync(t, f.board, { recursive: true, verbatimSymlinks: true }); return { ...f, rev: path.join(f.base, 'rev') }; }" — the cache hit runs after "const f = fixture({ type: opts.type ?? 'build', ... })", so every cached case still builds and copies a fixture board (fixtureBoard ends in fs.cpSync) and then deletes it, paying two board copies where the speed-fix comment promises one. Move the PREP_BOARDS lookup to the top of prepFixture, or copy the prepared delta onto the fixture board instead of replacing it.
+
+DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "expect(r.stderr).toContain(`p1 ${p1.task} output review: 1 unfolded build commit(s), first path`);" — the assertion stops at "first path" and never pins the path, while the neighbouring p2 line pins it ("first path src/p2.ts"), so a line that names no path at all still passes. End the match with a path regex, for example an escaped first path plus "\\s*$".
+
+DEFER severity=NIT — src/tests/backlog/backlog-lane.logic.test.ts "it('TT1, TT4: a HIGH BUG with task:task-9 is refused" and "it('TT4: a Grounder named as an assignee of the card is refused" — id TT4 labels two different cases in one describe, so a failure report naming TT4 is ambiguous. Rename one id, for example TT4b.
+
+DEFER severity=NIT — src/tests/backlog/backlog-lane.logic.test.ts "const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };" — the identical helper is declared twice in two sibling describes of the same file, and `const OUT` is also reused for two different fixtures. Hoist one helper (and rename the second OUT) so a future edit to the lock/home layout cannot diverge between the two blocks.
+
+REJECT — src/tests/backlog/backlog-fold.logic.test.ts "expect(r.stderr).toContain(now);" (F12) — a full 40 character sha from `headOf` looked too strict for a fold that abbreviates shas elsewhere (`C.slice(0, 9)` in F14) — the assertion is the test's pin that this one message prints the whole sha, and the git helpers keep it consistent with `expect(r.stderr).toContain(`step 1 landed ${s1}`)` in F17b.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking: the unchecked close/take helper statuses only degrade failure messages
+- the prepFixture cache hit still copies and discards a fixture board per case
+- the p1 push-check assertion leaves the printed path unpinned
+
+---
+⏱  218741ms (218.7s)
+📊 Tokens — total: 91566, input: 36969, output: 54597, reasoning: 53672

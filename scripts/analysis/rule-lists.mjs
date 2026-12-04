@@ -13,6 +13,7 @@
 //   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents and part counts
 //   findings --dir d                                        the finding ids of the lens outputs in d (<file stem>#<ordinal among BUG and DEFER lines>)
 //   plan-prep <review|post|commit> --task task-N --lane <name> [--board dir] [--dry-run]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing
+//   save-report --task task-N --name <file> [--lane-dir d] [--root dir] [--from f]   task-498 C2 (RR-0744): a seat or grounder session's text saved once, checked by the close check first
 // Rules: Spec 08 section 7 rule 4 and section 5.3 (08_agents.md), 00_engineering_standards.md section 14, operator 2026-11-20 (see the table's $comment); PLAN-PROTOCOL.md:3 simple.
 // Reused, not rebuilt: the glob matcher of scripts/analysis/mcbylaws/paths.mjs, the path maps of mcbylaws/protected-paths.json (globs_from), the Files grammar of check-task-files.mjs.
 import { spawn, spawnSync } from 'node:child_process';
@@ -685,7 +686,7 @@ export async function planPrep(a) {
   const phase = a._?.[0];
   const taskId = str('task', '').toLowerCase();
   const lane = str('lane', '');
-  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
+  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review or post: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
   const dry = a['dry-run'] === true;
   // task-493 D5 (F6): the size bound of the review calls, checked before anything is read; a raise is passed to every spawn as the pair and recorded in FINDINGS-PLAN.md
   const bound = sizeBound({ flagMax: a['max-chars'], flagRuling: a.ruling, env: process.env });
@@ -695,7 +696,8 @@ export async function planPrep(a) {
   const evAbs = path.join(board, ev);
   const env = gitFreeEnv();
   // round 1 fix (out-code-review-p1#1): any bound other than the default reaches the spawns (a lowered one too); the ruling id only when there is one (a null would become the string "null")
-  if (bound.max !== BOUND) { env.DEEPSEEK_REVIEW_MAX_CHARS = String(bound.max); if (bound.ruling) env.DEEPSEEK_REVIEW_RULING = bound.ruling; }
+  // task-498 C2 (task-493 round 2 p1#1): with the flag given the bound always reaches the spawns, so an ambient value never overrides --max-chars
+  if (bound.max !== BOUND || (a['max-chars'] !== undefined && a['max-chars'] !== true)) { env.DEEPSEEK_REVIEW_MAX_CHARS = String(bound.max); if (bound.ruling) env.DEEPSEEK_REVIEW_RULING = bound.ruling; }
   const git = (...g) => spawnSync('git', ['-c', 'core.quotepath=false', ...g], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env });
   const bin = path.resolve(home(str('backlog-bin', process.env.BACKLOG_BIN || [path.join(board, 'node_modules/.bin/backlog'), path.join(REPO, 'node_modules/.bin/backlog')].find((c) => fs.existsSync(c)) || path.join(REPO, 'node_modules/.bin/backlog'))));
   const say = (cwd, argv, e) => console.log(`$ ${cmdLine(cwd, argv, e)}`);
@@ -801,6 +803,9 @@ export async function planPrep(a) {
       // each output holds the REVIEW header of the template asked for in its first 15 lines (a dotenv banner may come first) and a VERDICT line (check-lane-close.mjs:57-70)
       const bad = done.map(({ j }) => ({ j, text: fs.readFileSync(path.join(evAbs, j.out), 'utf8') })).filter(({ j, text }) => !new RegExp(`^REVIEW template=${reEsc(j.tpl)} `, 'm').test(text.split('\n').slice(0, 15).join('\n')) || !/^VERDICT:/m.test(text));
       if (bad.length) fail(`${bad.length} output(s) lack the REVIEW header of their template in the first 15 lines or the VERDICT line: ${bad.map(({ j }) => `${ev}/${j.out}`).join(', ')}`);
+      // task-498 C2 (orchestrator item 41, part i): the close check's own count of finding lines, run when the lens run ends, so a lens output holding the model's working notes never reaches the grounder
+      const counted = (await import('../hooks/check-lane-close.mjs')).lensCountErrors(done.map(({ j }) => ({ name: j.out, text: fs.readFileSync(path.join(evAbs, j.out), 'utf8') })), taskId);
+      if (counted.length) fail(`${counted.join('; ')}; nothing is kept, run the phase again (orchestrator item 41)`);
       const report = findingsReport(evAbs);
       fs.writeFileSync(path.join(evAbs, 'FINDINGS-PLAN.md'), `${bound.line}\n${report.join('\n')}\n`); // task-493 D5: the bound of the run, line 1
       console.log(`plan-prep review: ${done.length} outputs (${nCompliance} compliance, ${nEngineering} engineering, ${lenses.length} plan lens), ${report.filter((l) => l.includes('\t')).length} findings, bound ${bound.max}, ${ev}/FINDINGS-PLAN.md`);
@@ -879,8 +884,31 @@ export async function planPrep(a) {
       if (!/^Plan review round 1: \d+ folded, \d+ task, \d+ ruling, \d+ wontfix, \d+ pile; grounder \S+; triage \S+$/.test(lines[0]) || !lines.slice(1).every((l) => /^\S+ (CRITICAL|HIGH|MED) (folded|task|ruling|wontfix|pile)(\s.*)?$/.test(l))) refuse(`the block read from the check is not in the expected form (the check's text changed?): ${lines[0].slice(0, 100)}; the task is unchanged`);
       const have = planField.split('\n').map((l) => l.trim());
       const rounds = have.filter((l) => /^Plan review round \d+:/.test(l));
+      // task-498 C3b (RR-0762 D4 a; task-493 D4 with F5): post --new-round keeps every earlier round as history: its round line becomes "Superseded plan review round N: ..." and each of its
+      // outcome lines is prefixed "Superseded round N ", then the new block is appended; no count reads a line that begins "Superseded" (the gate, this post and outcomeErrors)
+      if (a['new-round'] === true && rounds.length) {
+        const OUTCOME = /^\S+ (CRITICAL|HIGH|MED) (folded|task|ruling|wontfix|pile)(\s.*)?$/;
+        let n = null;
+        const kept = planField.split('\n').map((l) => {
+          const t = l.trim();
+          const rm = /^Plan review round (\d+):/.exec(t);
+          if (rm) { n = rm[1]; return `Superseded plan review round ${n}:${t.slice(rm[0].length)}`; }
+          if (n !== null && OUTCOME.test(t)) return `Superseded round ${n} ${t}`;
+          return l;
+        });
+        const next = `${kept.join('\n').replace(/\s+$/, '')}\n\n${block}`;
+        const refs = new Set(asList(parseFM(taskText).fm.references).map((x) => String(x).trim()));
+        const addR = [...new Set([`${ev}/GROUNDER-PLAN.md`, ...(triage ? [`${ev}/TRIAGE-PLAN.md`] : []), ...seats.map((x) => x.path)])].filter((x) => !refs.has(x));
+        const argv = [bin, 'task', 'edit', taskId, '--plan', next, ...addR.flatMap((x) => ['--add-ref', x])];
+        say(board, argv.map((x) => (x === next ? '<plan field with the earlier round kept as Superseded lines, then the new block>' : x)));
+        if (dry) return 0;
+        const e = sh(argv);
+        if (e.status !== 0) throw new Stop(1, `backlog task edit failed: ${first(e.stderr || e.stdout || e.error?.message, 3)}`);
+        console.log(`plan-prep post: ${rounds.length} earlier round line(s) kept as Superseded lines, block and ${addR.length} reference(s) added to ${taskId}`);
+        return 0;
+      }
       const otherRound = rounds.find((l) => l !== lines[0]);
-      if (otherRound) refuse(`the plan field already holds "${otherRound.slice(0, 90)}": a second round line moves the gate's N (one round line holds the latest counts); remove it by hand`);
+      if (otherRound) refuse(`the plan field already holds "${otherRound.slice(0, 90)}": a second round line moves the gate's N (one round line holds the latest counts); post the new round with plan-prep post --new-round, which keeps the earlier round as Superseded lines (RR-0762 D4 a)`);
       if (rounds.length && !lines.every((l) => have.includes(l))) refuse(`the plan field holds the round line but not every outcome line of the block; fix it by hand (${lines.filter((l) => !have.includes(l))[0].slice(0, 80)})`);
       const refs = new Set(asList(parseFM(taskText).fm.references).map((x) => String(x).trim()));
       const wantRefs = [...new Set([`${ev}/GROUNDER-PLAN.md`, ...(triage ? [`${ev}/TRIAGE-PLAN.md`] : []), ...seats.map((s) => s.path)])];
@@ -926,6 +954,112 @@ export async function planPrep(a) {
     if (e instanceof Stop) { process.stderr.write(`plan-prep: ${e.message}\n`); return e.code; }
     throw e;
   }
+}
+
+// ---- save-report (task-498 C2, RR-0744 "add the new tooling task to the current tooling card"): a read-only seat or grounder session's final text, saved unchanged once and checked first ----
+// The text (stdin, or --from <file>) is checked in memory by the close check's own functions (a dynamic import: that file imports this one), then written once through <name>.tmp and a hard link
+// that fails when the name exists. A plan name (seat-<seat>-<n>.md, GROUNDER-PLAN.md, FOLD-CHECK.md) goes to <root>/docs/reports/reviews/<task>/ (root: the board by default); GROUNDER.md goes to
+// <root>/<lane dir> (root: the lane worktree). Refused (exit 3, nothing written): empty text, an existing name, a station suite running in the root (its lock file names the root, compared by
+// realpath; a lock of any other form is refused, fail closed), and every refusal line of the check. No override flag (RR-0672); the lock is read at the moment of saving (trap 8).
+export const STATION_LOCK = () => path.join(os.homedir(), 'Buildo-scratch', 'SUITE.lock');
+const LOCK_FORM = /^owner push-station suite ([0-9a-f]{7,40}) (\S+) (\S+)\s*$/; // ~/Buildo-scratch/push-station/station.sh:37 writes "owner push-station suite <short sha> <worktree> <time>"
+/** The station-lock refusal for `root` (null when no lock, or a lock naming another worktree). */
+export function stationLockError(root, lockPath = STATION_LOCK()) {
+  let text;
+  try { text = fs.readFileSync(lockPath, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; return `the station lock ${lockPath} cannot be read (${e.code ?? e.message}): a save is refused while the station state is unknown (fail closed)`; }
+  const m = LOCK_FORM.exec(text.trim());
+  if (!m) return `the station lock ${lockPath} is not in the form the push station writes ("owner push-station suite <sha> <worktree> <time>"): ${JSON.stringify(text.trim().slice(0, 120))}; a save is refused while the station state is unknown (fail closed)`;
+  const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+  if (real(m[2]) !== real(root)) return null;
+  return `a station run is in progress in ${root} (lock ${lockPath}, written ${m[3]}); save after it ends. If no station run is alive, the operator removes the stale lock; a session cannot (Spec 137 7.3, W1 B2)`;
+}
+async function saveReport(a) {
+  const str = (k, d) => (a[k] && a[k] !== true ? String(a[k]) : d);
+  const out = (m) => process.stdout.write(`${m}\n`);
+  const no = (lines) => { for (const l of lines) process.stderr.write(`${l}\n`); process.stderr.write('save-report: refused; nothing written\n'); return 3; };
+  const usage = 'usage: save-report --task task-N --name <seat-<seat>-<n>.md | GROUNDER-PLAN.md | FOLD-CHECK.md | GROUNDER.md> [--lane-dir docs/reports/lanes/<date>/<lane>] [--root <checkout>] [--from <file>] (the text on stdin by default)';
+  const taskId = str('task', '').toLowerCase();
+  const name = str('name', '');
+  const seatM = /^seat-([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d+)\.md$/.exec(name);
+  const NAMES = { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' };
+  const kind = seatM ? 'seat' : Object.hasOwn(NAMES, name) ? NAMES[name] : undefined; // round 1 fix p2#3: an own property only (toString is no name)
+  const laneDir = str('lane-dir', '');
+  if (!/^task-\d+$/.test(taskId) || !kind || (kind === 'glane') !== Boolean(laneDir) || (laneDir && (path.isAbsolute(laneDir) || !/^docs\/reports\/lanes\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(laneDir)))) { process.stderr.write(`save-report: ${usage}\n`); return 2; }
+  // round 1 fix p2#1: a lane GROUNDER.md is saved in the lane worktree, so --root is required for it (the board default serves the plan names only)
+  if (kind === 'glane' && !str('root', '')) { process.stderr.write(`save-report: GROUNDER.md needs --root <lane worktree> (the board default is for the plan names); ${usage}\n`); return 2; }
+  const root = path.resolve(home(str('root', '~/Buildo-wt-board')));
+  if (!fs.existsSync(root)) return no([`save-report: the root ${root} does not exist`]);
+  let text;
+  try { text = a.from && a.from !== true ? fs.readFileSync(path.resolve(String(a.from)), 'utf8') : fs.readFileSync(0, 'utf8'); } catch (e) { return no([`save-report: the text cannot be read: ${e.message}`]); }
+  if (text.trim() === '') return no(['save-report: the text is empty (nothing to save)']);
+  const relDir = kind === 'glane' ? laneDir.replace(/\/+$/, '') : `docs/reports/reviews/${taskId}`;
+  const dir = path.join(root, relDir);
+  const target = path.join(dir, name);
+  if (fs.existsSync(target)) return no([`save-report: ${relDir}/${name} already exists: a name is written once; the next round takes the next number (Spec 137 7.6 trap 11)`]);
+  const lock = stationLockError(root);
+  if (lock) return no([`save-report: ${lock}`]);
+  // the close check's own functions, in the root (its git reads run in the working directory)
+  process.chdir(root);
+  const clc = await import('../hooks/check-lane-close.mjs');
+  const g = (...x) => spawnSync('git', ['-c', 'core.quotepath=false', ...x], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
+  const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = g('show', ref); if (x.status === 0) return x.stdout; } return null; }; // the close's reader: the index, then HEAD
+  const readDisk = (p) => { try { return fs.readFileSync(path.join(root, p), 'utf8'); } catch { return null; } };
+  const card = readItems(root).find((x) => x.id === taskId);
+  if (!card) return no([`save-report: ${taskId} has no card under ${path.join(root, 'backlog/tasks')}`]);
+  const cardText = fs.readFileSync(card.file, 'utf8');
+  const assignees = asList(card.fm.assignee).map(String);
+  const outputs = (re) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => isLensOutput(n) && re.test(n)).sort().map((n) => ({ name: n, text: fs.readFileSync(path.join(dir, n), 'utf8') })) : []);
+  const laneHeader = (t) => /^\s*Lane:\s*(.+?)\s*$/m.exec(String(t).split('\n').slice(0, 25).join('\n'))?.[1];
+  const plan = `Plan: ${taskId} sha256:${clc.planHash(cardText)}`;
+  let errors = [];
+  let say = [];
+  if (kind === 'seat') {
+    errors = clc.seatReportErrors(text, { name: seatM[1], path: `${relDir}/${name}` });
+    say = [`Seat: ${seatM[1]} ${relDir}/${name} sha256:${sha256(Buffer.from(text)).slice(0, 12)}`];
+  } else if (kind === 'fold') {
+    const lane = laneHeader(readDisk(`${relDir}/GROUNDER-PLAN.md`) ?? '');
+    if (!lane) return no([`save-report: FOLD-CHECK.md is saved after ${relDir}/GROUNDER-PLAN.md, whose Lane header names the lane the fold check may not be (none found)`]);
+    errors = clc.foldCheckErrors(text, { line: plan, laneName: lane, assignees, id: taskId });
+    say = [`FOLD-CHECK.md checked for lane ${lane}; ${plan}`];
+  } else {
+    const plans = kind === 'gplan';
+    const lensFiles = outputs(plans ? /^plan-/ : /^(plan|out)-/);
+    const seats = clc.seatLines(text, plans ? readDisk : readRepo);
+    // round 1 fix p2#6: a Seat line whose file cannot be read is refused with the close check's own words (outcomeErrors), not left to pass with no findings
+    const unread = seats.filter((s) => s.text === null || s.text === undefined).map((s) => `Seat ${s.name}: ${s.path} is not in the repo (the file the Seat line names must be committed)`);
+    const laneName = plans ? (laneHeader(text) ?? '') : path.posix.basename(relDir);
+    const ge = clc.grounderErrors({ g: text, label: name, lensFiles, findings: [...findingsIn(lensFiles), ...clc.seatFindings(seats, `${relDir}/`)], laneName, assignees, id: taskId, readRepo });
+    errors = [...(lensFiles.length ? [] : [`${name}: no lens output (${plans ? 'plan-*.txt' : 'plan-*.txt or out-*.txt'}) in ${relDir}/: a grounder file rules the outputs of its folder (round 1 fix p2#2)`]), ...unread, ...ge.errors];
+    if (plans) {
+      const pl = [...text.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+      if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${plan}`);
+      else if (`Plan: ${pl[1]} sha256:${pl[2]}` !== plan) errors.push(`GROUNDER-PLAN.md: the Plan line "Plan: ${pl[1]} sha256:${pl[2]}" is not the hash of the task as it is now (the title or body was edited after the grounder ruled, so the plan must be grounded again); expected: ${plan}`);
+    } else {
+      // the Validation section when the launch commit L holds the contract (validationRequiredFor fails closed: no L is required)
+      const boardRef = clc.BOARD_REFS.find((r) => g('rev-parse', '--verify', '--quiet', `${r}^{commit}`).status === 0);
+      const bf = boardRef ? g('ls-tree', '--name-only', boardRef, 'backlog/tasks/').stdout.split('\n').find((n) => clc.isOwnTaskFile(taskId.replace(/^task-/, ''), n)) : null;
+      const L = bf ? clc.launchCommitOf({ ref: boardRef, laneAssign: `@lane-${laneName}`, file: bf }) : null;
+      const P = 'scripts/hooks/check-lane-close.mjs';
+      const ls = L ? g('ls-tree', L, '--', P) : null;
+      if (clc.validationRequiredFor(ls, ls && ls.status === 0 && ls.stdout.trim() ? g('show', `${L}:${P}`) : null)) { const ve = clc.validationErrors(text); if (ve) errors.push(ve); }
+    }
+    say = [...lensFiles.map((f) => ruledLine(f.name, f.text)), ...(plans ? [plan] : [])];
+  }
+  if (errors.length) return no(errors);
+  // write once: <name>.tmp, then a hard link onto the name (it fails when the name exists), then the temporary file removed; a partial file never sits under the final name
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpFile = `${target}.tmp`;
+  try {
+    fs.writeFileSync(tmpFile, text);
+    fs.linkSync(tmpFile, target);
+  } catch (e) {
+    try { fs.rmSync(tmpFile, { force: true }); } catch { /* the refusal below names the state */ }
+    return no([`save-report: ${relDir}/${name} was not written (${e.code ?? e.message})${e.code === 'EEXIST' ? ': the name appeared during the save; a name is written once' : ''}`]);
+  }
+  fs.rmSync(tmpFile, { force: true });
+  out(`save-report: saved ${relDir}/${name} (${Buffer.byteLength(text)} bytes); commit it before a station run on this checkout`);
+  for (const l of say) out(l);
+  return 0;
 }
 // ---- CLI ----
 function cli() {
@@ -1009,8 +1143,10 @@ function cli() {
     const name = path.basename(out);
     if (!r.ids.length) console.log(`${name}: the sent list part holds no name.N bullet rule ids (ids of another shape are not read), nothing to report`);
     else console.log(`${name}: list ${r.list} part ${r.part} of ${r.parts}: ${r.missing.length} of ${r.ids.length} rule ids are in no finding and not in the Rules met line: ${r.missing.length ? r.missing.join(', ') : 'none'}${r.hasLine ? '' : ' [no "Rules met:" line in the output]'}`);
+  } else if (cmd === 'save-report') {
+    saveReport(a).then((c) => process.exit(c), (e) => die(1, `save-report: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}`));
   } else if (cmd === 'plan-prep') {
     planPrep(a).then((c) => process.exit(c), (e) => die(1, `plan-prep: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}`));
-  } else die(2, 'usage: rule-lists.mjs validate | resolve | lens-input | check-tasks | page | findings | unmentioned | plan-prep');
+  } else die(2, 'usage: rule-lists.mjs validate | resolve | lens-input | check-tasks | page | findings | unmentioned | plan-prep | save-report');
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli();

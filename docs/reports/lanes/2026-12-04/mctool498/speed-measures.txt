@@ -1,0 +1,6 @@
+task-498 speed fix after the station FAIL (RR-0751), commit da7b13118. Wall time per file from the pre-commit related run (4 forks), and from station run 2 (8 forks).
+file | before: hook run | before: station run 1600e8f7e-20261204-125301 | after: hook run of da7b13118 | cases before | cases after
+src/tests/backlog/check-lane-close.logic.test.ts | 176.0 s (C5 hook, 5bf03a351) | 354 s | 136.1 s | 273 | 273
+src/tests/backlog/backlog-lane.logic.test.ts | 174.4 s (C5 hook, 5bf03a351) | 154 s | 97.4 s | 124 | 124
+src/tests/backlog/backlog-fold.logic.test.ts | 63.3 s (C4 hook, b81b25c84) | 114 s | 55.2 s | 33 | 33
+it-blocks in source (HEAD before and after): 250/250, 122/122, 32/32; expect( calls 267/267, 528/528, 91/91.
