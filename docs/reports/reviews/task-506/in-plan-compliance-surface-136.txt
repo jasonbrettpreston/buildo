@@ -1,4 +1,4 @@
-LIST surface-136 sha256:e60019e1af05d8fa2e9d38a90a33126441f9758e6fdc223a65f54f23d63c63bf material sha256:fd7063633e9ded5d5cef890ff37d0825cbe9dd9a5da09894f4b648d591d07781 part 1 of 1
+LIST surface-136 sha256:42b097e93a2e03db46e1468e71eee97695f3502e33e2d5e18381f4250a24f2f1 material sha256:fd7063633e9ded5d5cef890ff37d0825cbe9dd9a5da09894f4b648d591d07781 part 1 of 1
 RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
 
 ## 2. Rules
@@ -194,6 +194,9 @@ RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, secti
 
 - **fe.64** The report footer's "Data as of" date (brief G2) reads the lot's by-law results date, bylaw_resolution_lots.resolved_at (the lot's one by-law results row, keyed by parcels.id; the date the loading screen shows as By-law results dated), through one new source kind of the closed binding set, bylaw_resolution_lots (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and formats it (rule data_date: the Toronto day, en-CA; SUPERSEDED 2026-12-02, M-246, prior text kept, task-484 round 2: the date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed) into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date. The data_date rule binds this source only and this source only that rule. The Sources sentence stays dropped (task-127).
   Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +1 dated note
+
+- **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
+  Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 ## Description

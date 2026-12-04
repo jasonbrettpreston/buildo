@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T16:20:00Z'
+updated_date: '2026-12-04T16:30:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -669,42 +669,6 @@ Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue 
 - That round-241 stays unclaimed until the orchestrator claims it.
 - That task-500's landed shapes (CT keys, neighbours.ts lines, the RS-1 reader) survive its fold unchanged. Re-read after task-500 folds.
 - That the measured size matches the GUESS.
-
-Plan review round 1: 57 folded, 0 task, 5 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-506/GROUNDER-PLAN.md; triage docs/reports/reviews/task-506/TRIAGE-PLAN.md
-plan-compliance-inc-1#1 HIGH ruling RR-0762
-plan-compliance-inc-1#2 MED folded every PLAN-500-v2 ci
-plan-compliance-inc-1#3 MED folded Each carries a {sinc
-plan-compliance-ms-1#1 HIGH ruling RR-0762
-plan-compliance-ms-1#2 HIGH folded Core has no role-uni
-plan-compliance-plan-protocol#1 HIGH ruling RR-0762
-plan-compliance-plan-protocol#2 MED folded Set the optimization
-plan-compliance-step-132#3 MED folded the fallback is one
-plan-compliance-step-132#4 MED ruling RR-0762
-plan-compliance-surface-136#2 MED folded Canaries a to f (fe.
-plan-compliance-surface-136#3 MED folded It is pinned in T8 b
-plan-engineering-eng-all#3 MED folded Step 0, the self-che
-plan-engineering-eng-all#4 MED folded A 375 px wrap assert
-plan-error-paths#1 MED folded the longitude half-s
-plan-error-paths#2 MED folded the existing stateme
-plan-error-paths#4 MED folded nbr_unread_<o> is it
-plan-error-paths#5 MED folded so one visible part
-plan-ux#1 HIGH folded never the dash that
-plan-ux#4 MED folded filled from nbr.sinc
-integration#1 MED folded report-lot-size-rule
-integration#2 MED folded step 2 (seed) runs b
-integration#3 MED folded web-landing.logic.te
-integration#4 MED folded C1 stages the regene
-integration#5 MED folded written by the orche
-integration#6 MED folded run npm run target-f
-integration#8 MED folded task-130 (LATER, MF-
-reality-check#1 MED folded v3 has no commit 4;
-reality-check#2 MED folded o1 and o2 nbr.answer
-regression#1 HIGH folded customer-report-read
-regression#2 HIGH folded REACH_SQL and NEIGHB
-regression#3 HIGH folded report-most-space.lo
-regression#6 MED folded C2 widens Source and
-regression#9 MED folded the cloned-value thr
-regression#13 MED folded nbr.answer is not a
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -713,4 +677,6 @@ regression#13 MED folded nbr.answer is not a
 Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-506 · Backlog; operator, verbatim: "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes")
 
 Dated note 2026-12-04 (M-246; task-506 plan review round 1, the grounder's re-read at 43d3ccb27, Birch-Rule-N6): (a) the since slot directly after the reach complies with Spec 126 item 12 (docs/specs/02-web-admin/126_maxbld_surface_standard.md:1204, the reach and any date window is always printed; no position is set). (b) The plan's UNVERIFIED line on the read's time limit is settled: no caller can hand the read one client and one transaction (src/lib/report-projection/read-stored.ts:20 Queryable holds only query; src/lib/parcels/report-page.ts:64 and src/lib/parcels/report-compute.ts:98 pass the shared pool), so the read takes its own client in the form of src/lib/parcels/report-record.ts:174-175 (withTransaction, src/lib/db/client.ts:129), and the fake-pool tests need matchers for the BEGIN and set_config statements. (c) One gap for the lane to settle at commit 1 and report: the admin preview (src/lib/admin/report-preview-live/stored-page.ts:70) receives only a Queryable, so say there whether that one read goes through the pool or runs without the time limit. Six verdict cites were re-issued after today's folds; verdicts unchanged.
+
+Dated note 2026-12-04 (M-246; task-506 plan review round 1, the handbook compliance lens re-made against the handbook as it stands after the task-500 fold (rule fe.65 added), ruled again by the same separate grounder, Birch-Rule-N6, at dd74952c8): eight findings, three confirmed and all three already carried by this plan, five rejected. fe.65 is met by the plan. Two stale wordings for the lane to read correctly, no behaviour change: section 2 does not quote fe.65 (docs/specs/02-web-admin/136_mcfrontend_handbook.md:226), and sections 2 and 14 still say FE-65 is ruled once task-500 folds and is on its branch; task-500 is folded (ad3a173bd) and FE-65 is on the board.
 <!-- SECTION:NOTES:END -->
