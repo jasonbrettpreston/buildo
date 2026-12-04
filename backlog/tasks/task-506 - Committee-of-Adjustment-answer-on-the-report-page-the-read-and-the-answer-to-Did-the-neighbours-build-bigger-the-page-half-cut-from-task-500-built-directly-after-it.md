@@ -4,11 +4,11 @@ title: >-
   Committee of Adjustment answer on the report page: the read and the answer to
   Did the neighbours build bigger (the page half cut from task-500, built
   directly after it)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport506'
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T18:33:00Z'
+updated_date: '2026-12-04T18:48:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -29,6 +29,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcreport506/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcreport506/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcreport506/TRIAGE.md
 priority: high
 type: build
 ordinal: 911
@@ -745,3 +748,11 @@ Dated note 2026-12-04 (task-506, after the station suite on 29dec6aa3 failed, fa
 
 2026-12-04 output review round 1 ruled by the separate grounder Spruce-Rule-K4 at 7491ead6a: 2 kept (both NIT, test-only), 10 not kept, 0 for the operator; the four lane deviations read as built with no defect. The fix commit fixes out-code-review-p2#2 (one import from ./factories in customer-report-read.logic.test.ts) and out-code-review-p2#6 (the T8 test name in report-page.logic.test.ts no longer says on every target). Test files only, so no round 2 (task-470, RR-0511); the station runs on the fix commit.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed (commits 0 to 2, RR-0762 D1 three review parts): 70306585e prereg-MF-110-3 (round 241); bc7e0ef35 the stored neighbours read (REACH_SQL, NEIGHBOURS_SQL, readCoaNeighbours under the existing statement time limit, own pool client); 29dec6aa3 the answer to Did the neighbours build bigger on web and phone for Options 1 to 5 and 7 (the reach in both units, since only when set), Not yet available on Options 6 and 8 and wherever the settings, centroid or read are missing, Not yet available for Can you build bigger on Options 4 to 8 (RR-0762 D2); 106ac01b2 the fitted-family R4 lock fix; 954b09824 the two review NIT fixes. Station PASS on 954b09824. Real values show on dev only after migration 338 runs (task-143).
+
+Review round 1: 2 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-04/mcreport506/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport506/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
