@@ -3,7 +3,66 @@ _Generated following the Pipeline Clean-up Mandate. Trimmed 2026-05-05 — full 
 
 ---
 
+## Weekly Triage — 2026-12-04
+_last_reviewed: 2026-12-04 · triage_after (next): 2027-01-01_
+
+**Triage summary (Spec 05 §6 weekly cadence):**
+
+All sections below were last reviewed before this date. No section carries a `last_reviewed` timestamp from a prior triage — the entire queue is a zombie cohort by the §6 definition (4+ weeks unreviewed). Today's pass assigns each open item a disposition and refreshes `last_reviewed`.
+
+| Metric | Count |
+|---|---|
+| Sections reviewed | 23+ |
+| Items reviewed (open, non-CLOSED) | ~75 |
+| Zombies (no last_reviewed or >4 wk) | ALL — first formal triage run |
+| **PROMOTE → WF** | **8** |
+| **CONVERT → task/spec** | **7** |
+| **KILL (resolved/superseded/refuted)** | **15** |
+| **DEFER (refreshed)** | **~45** |
+
+### PROMOTE items (file as WF — HIGH severity, still unactioned)
+
+1. **[PROMOTE → Cross-Domain WF3: Security hardening]** — Four HIGH findings from Spec 126 group A: (a) `/api/permits/[id]` serves whole `parcels` row unauthenticated; (b) `/api/builders/[id]` serves all `entity_contacts` with no projection/gate; (c) 11 `/api/admin/**` routes missing `verifyAdminAuth`; (d) 7 admin mutations writing no `admin_audit_log` row. One WF3 covers all four. Source: 2026-09-15 Spec 126 surface research §A.
+2. **[PROMOTE → WF3: Dead meter retirement]** — `useLeadView` has no caller; `user_profiles.lead_views_count` is structurally 0; paywall `leadViewsCount > 0` branch is unreachable. Spec 128 R-08. Source: 2026-09-15 §B.
+3. **[PROMOTE → WF3: Builder entities schema gap]** — Five columns the builder page renders are absent from `entities`; `SELECT *` hides the type error. Source: 2026-09-15 §C.
+4. **[PROMOTE → WF2: Step timeout wiring]** — 10 converted steps declare `execution.step_timeout` with no `manifest.scripts[slug].step_timeout_minutes`; each ceiling reads as inert. Source: 2026-09-15 EP-PHASE-DEADLINE HIGH.
+5. **[PROMOTE → Cross-Domain WF3: Admin dual-path `captureDataQualitySnapshot` race]** — TypeScript re-impl of `refresh-snapshot.js` with no advisory lock, 61 vs 68 columns, parallel-dispatch pathology. Pilot 8 Finding 7. Source: 2026-09-03.
+6. **[PROMOTE → WF3: `*_dataset_version_when_enriched` trigger invalidators]** — Three stamps have no invalidator trigger arm; can silently lie after any non-`load-parcels` write. Source: 2026-08-23 §P0 HIGH.
+7. **[PROMOTE → WF3: Massing-mislink $105M cost poison]** — Parcels 1944170/1944175 carry 14,171 m² `cur_floor_gfa_sqm` on NULL-lot parcels → gut line $105.24M, ≥15 permits affected. Source: 2026-07-06 HIGH (data).
+8. **[PROMOTE → WF3: `existing_structure` 4.5× regression investigation]** — `runPass3` 1,259 s → 5,661 s regression on 09-15; contention candidate (chain_coa opened 6 min into the phase) but not confirmed. Source: 2026-09-15 MED/ACT.
+
+### CONVERT items (route to test / spec / task — not a full WF, but durable destination needed)
+
+1. **[CONVERT → WF3 task]** — `manifest.json` `telemetry_tables` two proven omissions: `massing` missing `parcel_buildings`, `enrich_parcels` missing `enrich_parcels_pass3_scope`. Source: 2026-09-03 MED/ACT.
+2. **[CONVERT → WF3 task]** — False ordering lock `chain.logic.test.ts:173-174` pins incidental manifest ordering, not a real data dependency. Source: 2026-09-03 MED/ACT.
+3. **[CONVERT → WF3 task]** — Snapshot freshness no standing gate: `lineage-meta-snapshot.json` drift is structurally undetectable until a real run completes. Source: 2026-09-03 MED/ACT.
+4. **[CONVERT → WF3 task]** — `parcels_null_address_pct` WARN gate is permanently unsatisfiable (column deliberately dropped). Source: 2026-08-25 MED/ACT.
+5. **[CONVERT → WF3 task]** — `massing_zero_link_ghost` founding comment asserts "measured day-one value 0" but cloud data reads 1395 on every run. Source: 2026-08-25 MED/ACT.
+6. **[CONVERT → audit check (small WF3)]** — Add `existing_data_quality_flag` visibility INFO row to `parcel-sanity-audit.js`; 58,050 parcels carry this flag but audit grades them CLEAN. Source: 2026-08-23 MED/ACT.
+7. **[CONVERT → audit check (small WF3)]** — Add `existing_width_gt_30m`/`existing_length_gt_100m` BOUND checks + `existing_dim_exceeds_lot_dim` INVARIANT. Source: 2026-08-23 MED/ACT.
+
+### KILL items (closed, resolved, superseded, refuted — remove from active tracking)
+
+1. P-D6 parcels geom guard — **RULED/CLOSED 2026-09-28** (`make_valid` arm kept; re-validated).
+2. `retireStaleScope` SQL plan defect — **CLOSED in same WF3 (2026-09-15)** (`ownRunId` exclusion added + locked in test).
+3. `post_commit` phase deadline — **CLOSED in same WF3 (2026-09-15)** (armed with same re-arm semantics).
+4. Engine `write_file` shrink guard — **RESOLVED 2026-09-27** (F2 `WRITE_TOO_LARGE_USE_EDIT` + `WRITE_SHRINK` guards).
+5. `createPool()` localhost default — **CLOSED 2026-09-03** (delegates to `resolve-db.js`; fail-loud throw).
+6. `ai-env-check.mjs` mirrors default — **CLOSED 2026-09-03** (mirrors `createPool()` exact resolution).
+7. `backfill-smeared-enriched-status.js` default — **CLOSED automatically 2026-09-03** (inherits fail-loud throw).
+8. LDG-D1 `link_parcels` declared reads — **CLOSED (split, WF3 `wf3_link_parcels_declared_reads`, 2026-09-03)**.
+9. LM-D6/LM-D11 WARN conversion — **RULED/CLOSED 2026-08-30** (Validator v2 R-T addendum commit 3 `9019c3d3`; `violations.test.ts` locks shape).
+10. `max_build_dim_below_floor` check — **SUPERSEDED 2026-10-01** (re-scoped to applies=dims present; healthy run → PASS).
+11. Sibling numeric ceilings use `'min'` (Phase 2 / cost-menu defer) — **RESOLVED 2026-10-06** (E1 Spec 69 R-ZV: all 9 base parameters now `'dominant'`).
+12. `runVitest()` EINVAL on Windows — **DONE in session** (`process.execPath` direct spawn).
+13. `emitMeta` lists written columns as `parcels` reads — **REFUTED** by Integration (by-design 3-pass read chain).
+14. DeepSeek FALSE POSITIVE: `fetchStepOutput` missing pool — **REFUTED** (uses internal pool via `withTransaction`).
+15. DeepSeek CRIT: `LEAST` returns NULL if any arg NULL — **REFUTED** (PostgreSQL `LEAST` ignores NULLs).
+
+---
+
 ## 2026-09-27 — engine-fence panel residue (wf2/engine-fence)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: the WF2 engine-fence output panel (DeepSeek security lens on `scripts/deepseek-exec.js` + `scripts/lib/exec-tools.js`, grounded by Claude; Integration seat). Fixed on the branch: F1–F5, F4b, the prototype-key crash, sibling fence-module self-protection, G1–G4. Filed here by orchestrator ruling:
 
@@ -20,6 +79,7 @@ Source: the WF2 engine-fence output panel (DeepSeek security lens on `scripts/de
 | MED | **`scripts/hooks/**` and the `scripts/analysis/*` validators the pre-commit hook runs are engine-writable**, and execute inside the engine's own `git_commit`. Not folded into self-protection: the engine legitimately edits both (e.g. the `wf2-gates-j-hooks` brief). | **CLOSED BY conversion-simplification item 11** (gate freeze + `registry_reserved`). |
 
 ## 2026-09-24 — engine + golden residue
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: DeepSeek execution-engine runs across today's INGESTOR-prerequisite batch (0p/0q/0r/0s) and the parcels ③ cutover golden capture — residue noticed while finishing prerequisite 0s (`coerceKey` receives geojson), not fixed here (library/tooling/data-hygiene items, out of 0s's `write_scope`).
 
@@ -33,6 +93,7 @@ Source: DeepSeek execution-engine runs across today's INGESTOR-prerequisite batc
 ---
 
 ## 2026-09-22 — SUB-ENG-1 pilot (Phase 4) — v1 boundary + 2 LOW
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: `docs/reports/2026-09-22-sub-eng-1-pilot-record.md` §6 (exit-criteria verdicts), landed with Spec 08 §A STATUS PLANNED→live (commit 14, non-golden task class).
 
@@ -45,6 +106,7 @@ Source: `docs/reports/2026-09-22-sub-eng-1-pilot-record.md` §6 (exit-criteria v
 ---
 
 ## 2026-09-22 — SUB-ENG-1 Step 9 panel
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: the Step 9 output-panel fold on `ce096013` (A3 Code Reviewer, A5 Integration + Idempotency Lens, DeepSeek lenses), landed as SUB-ENG-1 commits 12b/12c. Everything CONFIRMED was fixed in 12b/12c; the two items below were explicitly DEFERRED by the fold ledger, not adjudicated here.
 
@@ -56,6 +118,7 @@ Source: the Step 9 output-panel fold on `ce096013` (A3 Code Reviewer, A5 Integra
 ---
 
 ## WF3 EP-PHASE-DEADLINE / EP-PASS3-BACKLOG — deferrals from the 2026-09-15 `enrich_parcels` incident
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: `.cursor/wf3_enrich_parcels_pass3_backlog_active_task.md`, implemented 2026-09-15. Everything below was measured during that WF3 and deliberately NOT fixed in it — each is either a different subject, a different step's risk, or needs a measurement this WF3 could not take.
 
@@ -74,6 +137,7 @@ Source: `.cursor/wf3_enrich_parcels_pass3_backlog_active_task.md`, implemented 2
 ---
 
 ## Spec 126 surface research (2026-09-15)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: the six-shard research pass over all 137 surfaces, contracts and jobs (`scripts/surfaces/_schema/census/*.json`, rendered at `docs/reports/generated/127-surface-registry.md`). Every row below was **measured while researching a descriptor field**, not sought out — which is the argument for the registry: these had all been green for months.
 
@@ -127,6 +191,7 @@ Three further defects surfaced by the pass are already filed above under *"Spec 
 ---
 
 ## Spec 126 WF1 (surface standard authoring) — findings filed, not fixed (2026-09-15)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: WF1 "Specs 126/127/128, the MaxBLD Surface Standard" (`.cursor/wf1_spec126_128_active_task.md`), grounder fold. These are defects in **another programme's** artifacts, found while authoring; filed rather than fixed, per the discoverer≠adjudicator rule (Spec 124 §4.2).
 
@@ -139,6 +204,7 @@ Source: WF1 "Specs 126/127/128, the MaxBLD Surface Standard" (`.cursor/wf1_spec1
 ---
 
 ## WF1 cross-step ledger (Spec 122 §6, LDG-4) — commits 5-6 findings (2026-09-03)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: `.cursor/wf1_cross_step_ledger_active_task.md` commit 5 — the descriptor↔ledger cross-check, `src/tests/step-conformance.infra.test.ts`'s new `LDG-4` describe block, verified live against the real 8 `converted.json` entries and both the local and cloud DB — plus commit 6's plan-named deferrals (Spec 122 §6.1/§6.3, `chain.logic.test.ts`), verified live the same session.
 
@@ -154,6 +220,7 @@ Source: `.cursor/wf1_cross_step_ledger_active_task.md` commit 5 — the descript
 ---
 
 ## Pilot 8 (`refresh_snapshot`) Finding 7 — admin dual-path re-implementation (2026-09-03)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: `docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md` §0.6 Finding 7, filed per the pilot's own Ask 3 (`.cursor/active_task.md:150`). Out of Backend/Pipeline Operating Boundary — Cross-Domain, not actioned by pilot 8.
 
@@ -164,6 +231,7 @@ Source: `docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md` §0.6 Fi
 ---
 
 ## `step:validate` scorecard remediation — pilots 1-4 (2026-08-29)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: `npm run step:validate -- --step=<slug>` run against all four converted-step assessment reports (`assert_schema`, `load_ravines`, `link_massing`, `link_wsib`) to close their outstanding hard stops (Spec 123 §6 G6/G8/G9) and other red gates. Items here are genuine gaps found and left open (Class C), not fixed silently — see each pilot's own report/`defect-ledger.md` for what WAS fixed.
 
@@ -177,6 +245,7 @@ Source: `npm run step:validate -- --step=<slug>` run against all four converted-
 ---
 
 ## `chain_sources` WARN classification — two check-calibration defects (2026-08-25)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: cloud `chain_sources` run 3463 (started 2026-08-24T21:22Z, `completed_with_warnings`) WARN classification sweep across all 8 WARN-verdict steps. Six traced to known/persistent data tails (footprint-coverage, geocode/link-rate backlogs, centreline feed tail, etc. — no action); two are newly-identified defects in the CHECKS themselves, filed here.
 
@@ -188,6 +257,7 @@ Source: cloud `chain_sources` run 3463 (started 2026-08-24T21:22Z, `completed_wi
 ---
 
 ## Spec 122 §S2-min — `pipeline.step()` output-review DEFER (2026-08-24)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: S2-min review panel (`scripts/lib/step/`). One item, and it BLOCKS a specific future decision rather than the current slice.
 
@@ -198,6 +268,7 @@ Source: S2-min review panel (`scripts/lib/step/`). One item, and it BLOCKS a spe
 ---
 
 ## Spec 122 §P0 — silent pre-cutover DB defaults: residuals after the resolver landed (2026-08-23)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: WF3 P0 (`scripts/lib/resolve-db.js` + 37 conversions). Closed this session: the 24-file census plus 13 more the census grep could not see. Items below were deliberately NOT converted, each with a stated fence.
 
@@ -213,6 +284,7 @@ Source: WF3 P0 (`scripts/lib/resolve-db.js` + 37 conversions). Closed this sessi
 | LOW | P0 conversion (restore tooling) | **`restore-db.js` pg_dump SOURCE + `supabase-load-gates.js#resolveSourcePool` take only HALF the contract** — fail-loud on a missing target, but NO migration floor, because a restore SOURCE may legitimately sit below it. Both now require an explicit `PG_HOST`/`PG_PORT`/`PG_DATABASE` triple (`envVars: []`, so `DATABASE_URL` — the restore TARGET — can never capture the source). | No action. Documented in-code as a Chesterton's fence at both sites. Revisit only if the restore SOURCE is ever re-pointed. |
 
 ## Spec 122 §P0 — the re-baseline: first true defect inventory against 54322 (2026-08-23)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: WF3 P0 last checkbox — re-ran `parcel-sanity-audit.js` + `parcel-field-dump.js` against the now-authoritative `127.0.0.1:54322/postgres` (242 migrations tracked, max 245). Result: **17/42 checks tripped, 1 FAIL-GATED, 30,288 HIGH/MED violations (+15,080 INFO), 7/8 distribution fields with outliers** — matching the P0 table's "authoritative" column exactly. Reviewed each violation for genuine-bug vs not-yet-re-run before filing.
 
@@ -229,6 +301,7 @@ Source: WF3 P0 last checkbox — re-ran `parcel-sanity-audit.js` + `parcel-field
 ---
 
 ## Spec 89 Parcel Cost Model Tool — WF1 build DEFERs (2026-07-06)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 | Severity | Source | Item | Disposition |
 |----------|--------|------|-------------|
@@ -239,6 +312,7 @@ Source: WF3 P0 last checkbox — re-ran `parcel-sanity-audit.js` + `parcel-field
 ---
 
 ## Parcel-sanity-audit residuals — WF3 heritage storeys + lot-size audit refinement (2026-07-02)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: parcel-sanity-audit triage. Shipped this session: lot_size audit Option A (gate `lot_size_out_of_range` on `max_buildable_footprint_sqm IS NOT NULL` + INFO visibility count `lot_implausible_correctly_excluded`); WF3 heritage storeys (retire massing `estimated_stories` → `stories_calc`). Items below deferred.
 
@@ -253,6 +327,7 @@ Source: parcel-sanity-audit triage. Shipped this session: lot_size audit Option 
 ---
 
 ## WF3 cost-menu coherence + zoning FSI mis-sourcing (Spec 88 Fix A + Spec 65 Fix B) — plan-review DEFERs (2026-07-01)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 2-round 3-reviewer plan panel (Integration + Regression Guardian + Code Reviewer, both converged). Fixes shipped: `bylaw_max_fsi` precedence `'min'→'dominant'` + B2 residential `fsi_max>10` source guard; cost `new_build` line → `COALESCE(opt_aor_gfa, max_buildable_gfa)`. Items below are accepted-limitation DEFERs.
 
@@ -270,6 +345,7 @@ Source: 2-round 3-reviewer plan panel (Integration + Regression Guardian + Code 
 ---
 
 ## Spec 65 Phase 3 (garage + rear-suite accessory fit + CoA permission) — WF6 output-altitude review DEFERs (2026-06-23)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 6-reviewer output review. Integration + Regression Guardian **PASS** (no undefended fences — heritage-freeze byte-stable via `FILTER(is_primary)`, garden-suite externalization byte-stable, #431-FU guards preserved, MAX_BUILD_COLS 17→25 / bool-cols unchanged). 2 findings folded into the commit: (a) `parcels_abuts_laneway_true_count` added to the `centreline_enrich` records_meta sub-object [Code Reviewer]; (b) `rear_suite_permission_as_of_right` count added to assert-global-coverage pa+ca [Observability]. Items below are DEFERs / refutations.
 
@@ -289,6 +365,7 @@ Source: 6-reviewer output review. Integration + Regression Guardian **PASS** (no
 ---
 
 ## Spec 65 Phase 2 (reno/build scenario GFAs + geom_basis + storey-height) — WF6 output-altitude review DEFERs (2026-06-22)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 6-reviewer output review (Gemini + DeepSeek + Code Reviewer + Observability + Integration + Regression Guardian) on the enrich-parcels Phase-2 diff. Integration + Regression Guardian PASS (no undefended fences). 3 findings folded into the commit: (a) Zod logic-var schema bounds aligned to `logic_variables.json` min/max + `.strict()` (was `.positive()`/`.passthrough()`) — closes the SC-3 "bad override FAILs loudly" gate [Code Reviewer #12 + DeepSeek upper-bounds]; (b) `assertMaxBuildColumns` error message now cites `185/189` + `186/190` (max_build_stories_basis ships in 189/190) [Code Reviewer #11]; (c) Spec 65 SC-6 clarified — `*_applied` provenance rows live at the producer (enrich-parcels) layer only [Observability]. Items below are DEFERs / refuted.
 
@@ -308,6 +385,7 @@ Source: 6-reviewer output review (Gemini + DeepSeek + Code Reviewer + Observabil
 ---
 
 ## Spec 26 (Step-Output Inspector) — WF1 output-altitude review DEFERs (2026-06-16)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 5-reviewer output review (Code Reviewer + Integration + Regression Guardian + Gemini + DeepSeek) on the admin Step-Output Inspector. Code Reviewer "safe to commit, no CRITICAL"; Integration + RG PASS. 1 fix folded (schema-qualify the `reltuples` query). Items below are DEFERs/accepted.
 
@@ -322,6 +400,7 @@ Source: 5-reviewer output review (Code Reviewer + Integration + Regression Guard
 ---
 
 ## Spec 30/48 (cov_* SDK vocabulary-coverage primitive) — WF1 output-altitude review DEFERs (2026-06-16)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 6-reviewer output review (Code Reviewer + Observability + Integration + Regression Guardian + Gemini + DeepSeek) on the `cov_*` SDK primitive diff. 4 findings fixed in the commit (pool.connect inside try; classify-permits config load before lock per §R5; cov_ threshold→passPct; db-test intersection mirror). Items below are DEFERs.
 
@@ -336,6 +415,7 @@ Source: 6-reviewer output review (Code Reviewer + Observability + Integration + 
 ---
 
 ## Spec 49 (Vocabulary-Coverage Profiling) — WF2 output-altitude review DEFERs (2026-06-16)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: output-altitude review (Integration general-purpose PASS + Regression Guardian PASS + Gemini + DeepSeek adversarial) on the vocabulary-coverage diff (`assert-global-coverage.js` `VOCAB_COVERAGE` matrix + `profileVocabTriple` + Zod keys, Spec 49 §3/§4.x). Both structural reviewers commit-ready; no BUG on the diff. Items below are DEFERs.
 
@@ -358,6 +438,7 @@ The adversarial models also flagged the **existing** field-coverage rows (predat
 ---
 
 ## Spec 62 (Toronto Centreline) — R3 SPEC review DEFERs (2026-05-26)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 3-reviewer adversarial R3 SPEC review (Gemini + DeepSeek + Independent code-reviewer) on `docs/specs/01-pipeline/62_source_centreline.md` v1.0. 5 CRIT + 7 HIGH folded to spec v1.1 (commit alongside). Items below are DEFERs.
 
@@ -377,6 +458,7 @@ Source: 3-reviewer adversarial R3 SPEC review (Gemini + DeepSeek + Independent c
 ---
 
 ## Phase F.4 (Lead Inspector CoA Classification Panel) — diff-stage 4-reviewer DEFERs (2026-05-17)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 4-reviewer diff-stage round (Gemini + DeepSeek + Independent worktree + Observability worktree) on F.4 v4.1 implementation. 11 BUG findings fixed in commit (1 CRIT + 7 HIGH + 3 MED). Items below are DEFERs.
 
@@ -407,6 +489,7 @@ Source: 4-reviewer diff-stage round (Gemini + DeepSeek + Independent worktree + 
 ---
 
 ## classify-coa-scope.js R5.3 — plan-review + Pre-Review deferrals (2026-05-14)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 3-reviewer adversarial plan review (Gemini + DeepSeek + worktree feature-dev:code-reviewer) on the WF1 R5.3 plan, plus Pre-Review Self-Checklist item (l) verification against the live script.
 
@@ -429,6 +512,7 @@ The initial verdict on item (l) was based on a search for `load_at` updates in `
 ---
 
 ## mig 139 — Phase C composite-UNIQUE WF3 follow-ups (2026-05-14)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 3-reviewer reviews across two passes (plan + diff). Plan-review findings already triaged in the active task. Diff-review (post-Fix) findings appended below:
 
@@ -470,6 +554,7 @@ Worktree verdict: **GO** with no issues found (all 8 checklist items PASS).
 ---
 
 ## migrate-to-lead-id.js + deriveLeadId — LPAD-collision WF3 follow-ups (2026-05-14)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 3-reviewer adversarial plan review on WF3 #lpad-revision-num-collision (Gemini + DeepSeek + worktree feature-dev:code-reviewer, user-requested adversarial). 14 findings total — 6 BUGs folded into the WF3 commit (administrative-exclusion + LPAD-collision preflight + Spec 42 §6.6.A.1 truncation correction + 4 plan refinements), 1 REJECTED (see below), 8 DEFER below.
 
@@ -490,6 +575,7 @@ The canonical `permit:<num>:LPAD(rev,2,'0')` form requires `LENGTH(revision_num)
 ---
 
 ## migrate-to-lead-id.js — Phase C hardening followups (WF3 2026-05-14)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: 3-reviewer adversarial plan review on the lead_type-drift WF3 (Gemini + DeepSeek + worktree code-reviewer, user-requested adversarial). 14 findings total — 5 BUGs folded into WF3 commit, 1 INCORRECT (DeepSeek CRIT advisory-lock claim, see below), 8 DEFER below. All DEFER items are pre-existing weaknesses in `scripts/migrate-to-lead-id.js` not introduced by the WF3 fix — appropriate destination is a future Phase C hardening WF or `tasks/lessons.md` if a pattern emerges.
 
@@ -510,6 +596,7 @@ DeepSeek flagged the advisory-lock-vs-transaction client mismatch as a CRITICAL 
 ---
 
 ## WF1 #coa-pipeline-parity-phase-a R2.v2 Multi-Agent Review Deferred Items (2026-05-13)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: R2.v2 re-review on `.cursor/active_task.md` + `docs/specs/01-pipeline/42_chain_coa.md` (Gemini + DeepSeek + worktree code-reviewer, after Round 1 BUG fixes + granular-first reframing + `lifecycle_status_history` unified table). 11 BUGs documented as known issues in the active task itself (under "Known Issues — Documented for Implementation"). Items below are accepted-and-deferred per user direction "B — authorize as-is with documented known issues."
 
@@ -528,6 +615,7 @@ Source: R2.v2 re-review on `.cursor/active_task.md` + `docs/specs/01-pipeline/42
 ---
 
 ## Spec 42 §6 — WF2 #coa-pipeline-parity R0 Multi-Agent Review Deferred Items (2026-05-13)
+_last_reviewed: 2026-12-04 · triage_after: 2027-01-01_
 
 Source: R0 plan review on `docs/specs/01-pipeline/42_chain_coa.md` §6 (Gemini + DeepSeek adversarial + worktree code-reviewer). Items below are accepted-and-deferred — either pre-existing pipeline concerns, operational hardening that fits a later WF, or specificity that resolves at WF1 plan-lock.
 
