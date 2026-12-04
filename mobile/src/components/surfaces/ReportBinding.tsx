@@ -25,8 +25,8 @@
 // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
 import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
-import { BUILD_LIST, BUILD_OPTION_KEYS } from '@/constants/buildAnimation';
-import { readyParts, type ListWords, type StoryRow } from '@/lib/buildFrame';
+// task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
+import type { ListWords, StoryRow } from '@/lib/buildFrame';
 
 /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
 export const REPORT_SLICE = slice;
@@ -579,14 +579,17 @@ export function backProps(title = false, track: TrackState | null = null): Props
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
  *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
  *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
-const STORY_OPTION_KEYS = BUILD_OPTION_KEYS;
+// The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
+// value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
+const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
+const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
 const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
 const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated' } as const;
 const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
 export const STORY_CONTENT_KEYS: string[] = [
   ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
   ...STORY_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
-  ...BUILD_LIST.flatMap((r) => [`build.list.${r.key}.load`, `build.list.${r.key}.done`]),
+  ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
 ];
 export type StoryWords = {
   options: { label: string; title: string }[]; texts: { [K in keyof typeof STORY_TEXT_KEYS]: string }; a11y: string; words: ListWords;
@@ -597,8 +600,8 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
   const options = STORY_OPTION_KEYS.map((k) => ({ label: c(`build.option.${k}.label`), title: c(`build.option.${k}.title`) }));
   const texts = Object.fromEntries(Object.entries(STORY_TEXT_KEYS).map(([n, k]) => [n, c(k)])) as StoryWords['texts'];
   const words: ListWords = {
-    load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, c(`build.list.${r.key}.load`)])),
-    done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, c(`build.list.${r.key}.done`)])),
+    load: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.load`)])),
+    done: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.done`)])),
     count: c(STORY_WORD_KEYS.count), optionDone: c(STORY_WORD_KEYS.optionDone), checkOn: c(STORY_WORD_KEYS.checkOn), checkDone: c(STORY_WORD_KEYS.checkDone),
     checks: STORY_CHECK_KEYS.map((k) => c(`build.check.${k}`)), names: options.map((o) => o.title),
   };
@@ -616,11 +619,6 @@ export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | nul
     const pending = v === undefined || isPending(v);
     return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
   });
-}
-
-/** task-499 W: the data the story's end area reads (data.derived.story): the rest of the server's ready sentence after the report name (readyParts). */
-export function storyDataOf(checked: CheckedView | null | undefined, content: Readonly<Record<string, string>>): { ready: { rest: string } } {
-  return { ready: { rest: checked ? readyParts(checked.ready.text, content['build.report_name'] ?? '').rest : '' } };
 }
 
 /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */

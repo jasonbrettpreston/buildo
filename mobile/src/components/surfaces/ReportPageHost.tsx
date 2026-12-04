@@ -31,7 +31,8 @@ import { BackHandler, View } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyDataOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { readyParts } from '@/lib/buildFrame';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
@@ -48,6 +49,11 @@ export const REPORT_UI = {
 
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
+/** task-499 W: the data the story's end area reads (data.derived.story): the rest of the server's ready sentence after the report name (readyParts). */
+function storyDataOf(checked: CheckedView | null | undefined, content: Readonly<Record<string, string>>): { ready: { rest: string } } {
+  return { ready: { rest: checked ? readyParts(checked.ready.text, content['build.report_name'] ?? '').rest : '' } };
+}
+
 /** task-499 W: the story signals the route passes for a lot that plays the loading story (null or absent: none). */
 export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; onFailed: () => void };
 

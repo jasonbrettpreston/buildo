@@ -1,0 +1,22 @@
+task: push-station suite
+RESULT: FAIL
+tip: 7fec3208e00721de3b2ff5a9e8889afee8bffbd1
+sha: 3b15c696ebb079dd0158f594e7042d72dcf69857
+run: /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/3b15c696e-20261204-160437
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=1
+FILE /Users/brettpreston_macmini/Buildo-wt-mcapp499/src/tests/surfaces/report-failure.logic.test.ts failed=0 (file-level error: Cannot find module '@/constants/buildAnimation' imported from '/Users/brettpreston_macmini/Buildo-wt-mcapp499/mobile/src/components/surfaces/ReportBinding.tsx'.)
