@@ -1,20 +1,21 @@
-// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10 (dated note 2026-12-03); docs/specs/01-pipeline/69a_mcbylaw_register.md M-403, M-415; MB-115
+// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10 (dated notes 2026-12-03 and 2026-12-04); docs/specs/01-pipeline/69a_mcbylaw_register.md M-403, M-415; MB-115, MB-116
 //
 // MB-115 (task-494, card A; RR-0707 "we still need the report to be calculated within 40 seconds"; RR-0686; RR-0696 item 12) · the
 // work-count guard, in the form of the task-82 count tests (increment5-split-speed.logic.test.ts): counts, never a wall clock.
 //   W1 the split's search stays inside a declared bound per lot (green both ways: green on the parent and after; a doubled allocation list goes red).
 //   W2 the rows read at the chosen candidate are never read inside the search, and are read in exactly ONE runner call per garden-suite
 //      type with a choice, which holds all of them. RED FIRST on the parent (no at_choice declared).
-//   W3 a growth guard: (a) the declared run count is 5; (b) the stored rows of one lot times the runs stay within 1,870 (measured
-//      339 x 5 = 1,695; 1,695 x 1.10 = 1,864.5, rounded up). An added run trips W3a first; card B re-pins W3b by its own ruling only if
-//      its rows pass 1,870.
+//   W3 a growth guard: (a) the declared run count is 5; (b) the stored rows of one lot times the runs stay within 1,870 (set at
+//      339 x 5 = 1,695; 1,695 x 1.10 = 1,864.5, rounded up). An added run trips W3a first.
+// MB-116 (task-495, card B; RR-0708, RR-0707) · measured text refreshed: 369 x 5 = 1,845; bound 1,870 kept (25 row-runs of room, which is
+//      5 more stored rows on A0175's six types). The bound and the assertions are unchanged; the O3 100-lot timing belongs to task-496.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { ROOT, req, readJson, seeds, goldenLots, parcelInput, type Json } from './golden25-harness';
 
 const LONG = 1_800_000;
 const W1 = { evaluated_per_type: 400, evaluated_per_lot: 1_100, runner_calls_per_lot: 5_000 };
-const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_695 }; // measured: 339 stored rows (A0175, six types) x 5 runs after MB-115; 312 x 5 = 1,560 before
+const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_845 }; // measured: 369 stored rows (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
 let S: Json;
 let SPLIT: Json;
 let R: Json;

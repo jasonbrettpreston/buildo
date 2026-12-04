@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T15:23:59.555Z file_sha256=d93c7cf938cfbc71f32b2c638f5eccea2ef8d4b8799ec111606f9cec2b4edda9 prompt_sha256=267e7aa169f8dad2b85fa78e0be70b4cc21059329e814d3a7e5daaba9dbfec89
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine495/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:59-61 "if ((num(r.footprint_fit_pitched_m2) as number) > (num(r.footprint_max_m2) as number) + E) out.push('F > footprint_max_m2');" — when the limit row is not_evaluated, num() is null and the `as number` cast makes the comparison null-vs-NaN false, so the footprint, depth and storeys bounds (the operator's named "reality check") pass silently instead of reporting — read the limit with num() and push a breach (or fail) when it is null, e.g. `const fMax = num(r.footprint_max_m2); if (fMax === null) out.push('footprint_max_m2 not evaluated'); else if (F > fMax + E) ...`, same for buildable_depth_m and storeys_max.
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:138 "expect([lot, type, scaled >= (cellOf(input, 'attic_qualifying_area_m2') as number) - E]).toEqual([lot, type, true]);" — if the l2 cell is null the cast yields null, `null - E` is -1e-6 and the assertion is vacuously true, so the attic-still-counts-at-F check can never fail — assert the cell is a number first and let the assertion rest on it, or push a named breach when it is null.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:44 "const setArea = (r: Json) => (num(r.wall_storeys_fit_pitched) as number) * (num(r.footprint_fit_pitched_m2) as number) + (num(r.floor_above_walls_fit_m2) as number);" — declared and never referenced anywhere in the file (the identity is checked through identityHolds instead), so it is dead code and a lint/type-check liability — delete it or use it inside the identity test.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:30-32 "function rowsOf(lot: string, type: string, edit?: (input: Json) => void, s: Json = seeds()): Json {" / "if (edit) edit(input);" — the edit hook is never supplied by any caller (both call sites thread `undefined` only to reach the seeds argument), so the parameter and its branch are dead — drop `edit` and move `s` into the third position, updating the two call sites.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:224 "expect(Math.abs(num(r.height_max_m)! - num(r.main_wall_height_fit_pitched_m)! - rise(r)) <= E).toBe(false);" — this "planted red" is pure arithmetic on stored values and passes for any case whose peak sits below the height limit, so it cannot detect the kept-slope failure it names — either delete it (the first test in P4 already checks the slope) or make it compare peak minus walls against a deliberately wrong rise.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:48 "const identityHolds = (n: number, f: number, up: number, g: number) => Math.abs(n * f + up - g) <= 1e-6 * Math.max(1, g);" — the tolerance is hardcoded 1e-6 while the module defines `const E = 1e-6` and every other tolerance reads E, so retightening E would silently leave the identity at the old tolerance — use `E * Math.max(1, g)`.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  98846ms (98.8s)
+📊 Tokens — total: 46537, input: 22882, output: 23655, reasoning: 22756

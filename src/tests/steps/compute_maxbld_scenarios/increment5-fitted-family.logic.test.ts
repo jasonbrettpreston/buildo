@@ -1,4 +1,4 @@
-// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5 (:1226 FD, :1230 M-520, dated note 2026-12-03); docs/specs/01-pipeline/69a_mcbylaw_register.md M-61, M-520; MB-115
+// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5 (:1226 FD, :1230 M-520, dated notes 2026-12-03 and 2026-12-04); docs/specs/01-pipeline/69a_mcbylaw_register.md M-61, M-520; MB-115, MB-116
 //
 // MB-115 (task-494, card A; RR-0708 item 4, RR-0716) · the fitted family as data and its lock. RED FIRST on the parent (no fitted_family).
 //   F1 the family is declared (seven rows, at least one copy, the two totals).
@@ -7,8 +7,14 @@
 //      switch on; the totals carry no design option and the totals reading. C6 and C7 for copies.
 //   F3 both ways: a changed token, an extra substitution and an undeclared copy each go red.
 //   R1 to R4 the report-line locks (RR-0708 "a double check on which report line is reading it. As per the error"; RR-0716 item 7).
-import { describe, expect, it } from 'vitest';
-import { readJson, type Json } from './golden25-harness';
+// MB-116 (task-495, card B; RR-0708 rulings 1 to 3, RR-0741 (a), RR-0746 item 2) · RED FIRST at F4 on the parent (no fitted_family.pitched).
+//   F4 the pitched block: one member per family row; copied members equal the base after inputs and members; own members listed with
+//      reasons; extra and inputs_rows exist; the units isolation and the no-direct-read guard extended to the pitched members.
+//   R1 also covers the pitched inputs rows; R2 reads roof_form by name; R5 the same roof for Options 3 and 4 (the roof pairing held as
+//      test constants, RR-0746 item 2), with the refusal set exact.
+import { beforeAll, describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
 
 const CAT = (): Json => readJson('scripts/seeds/bylaw/layer3-catalogue.json');
 const SW = (): Json => readJson('scripts/seeds/bylaw/switchboard.json');
@@ -26,7 +32,7 @@ function familyViolations(cat: Json, sw: Json): string[] {
   const rows = cat.rows as Json[];
   const byId = (id: string): Json[] => rows.filter((r) => r.id === id);
   const switchOn = (id: string): boolean => (sw.rows as Json[]).some((s) => s.id === id && s.kind === 'formula' && s.state === 'on');
-  const declared = new Set<string>([...fam.rows, ...fam.outside]);
+  const declared = new Set<string>([...fam.rows, ...(fam.outside ?? [])]); // MB-116 (carried r1 p2#3): a family with no outside list reads as empty
   for (const copy of fam.copies as Json[]) {
     const map: Record<string, string> = { ...copy.ids, ...copy.inputs };
     for (const b of fam.rows as string[]) {
@@ -41,7 +47,7 @@ function familyViolations(cat: Json, sw: Json): string[] {
       for (const k of ['form', 'unit', 'envelope', 'clauses', 'input_flags', 'reading']) if (JSON.stringify(c[k]) !== JSON.stringify(base[k])) out.push(`${id}: ${k} differs from ${b}`);
       if (JSON.stringify(c.design_option) !== JSON.stringify(copy.design_option)) out.push(`${id}: design_option is not the declared one`);
       if (JSON.stringify(c.building_type) !== JSON.stringify(copy.building_type)) out.push(`${id}: building_type is not the declared list`);
-      const rules = [...base.rules, ...(copy.rules_add as string[]).filter((x) => !base.rules.includes(x))];
+      const rules = [...base.rules, ...((copy.rules_add ?? []) as string[]).filter((x) => !base.rules.includes(x))];
       if (JSON.stringify(c.rules) !== JSON.stringify(rules)) out.push(`${id}: rules are not the base rules plus rules_add`);
       if (c.switch !== `formula:${id}` || !switchOn(c.switch)) out.push(`${id}: switch formula:${id} is not an on formula switch`);
       // C7 for copies (RR-0716 item 1): a copy reads the main with the suite, never the flat or best-of GFA directly
@@ -59,11 +65,60 @@ function familyViolations(cat: Json, sw: Json): string[] {
     if (r.reading !== TOTALS_READING) out.push(`${t}: reading is not ${TOTALS_READING}`);
     if (r.switch !== `formula:${t}` || !switchOn(r.switch)) out.push(`${t}: switch is not an on formula switch`);
   }
-  // C6 for copies: no fitted copy feeds a units row
-  const copyIds = new Set((fam.copies as Json[]).flatMap((c) => Object.values(c.ids) as string[]));
+  out.push(...pitchedViolations(fam, rows, switchOn, declared));
+  // C6 for copies and, MB-116 (F4), the pitched members: no fitted copy or pitched member feeds a units row
+  const copyIds = new Set([...(fam.copies as Json[]).flatMap((c) => Object.values(c.ids) as string[]), ...pitchedIds(fam)]);
   for (const u of UNITS_ROWS) for (const r of byId(u)) for (const t of String(r.expression || '').match(TOKEN) || []) if (copyIds.has(t)) out.push(`${u}: reads the copy ${t}`);
   // an undeclared copy: every fitted row (an id carrying _fit) is a base row, an outside row or a declared copy
   for (const r of rows) if (/_fit(_|$)/.test(r.id) && !declared.has(r.id)) out.push(`${r.id}: a fitted row the family does not declare`);
+  return out;
+}
+
+/** MB-116: every id of the pitched block (its seven members, the extra row and the two per-run inputs). */
+function pitchedIds(fam: Json): string[] {
+  const p = fam.pitched as Json | undefined;
+  return p ? [...(Object.values(p.members ?? {}) as string[]), ...((p.extra ?? []) as string[]), ...((p.inputs_rows ?? []) as string[])] : [];
+}
+
+/** F4 (MB-116): every way the catalogue breaks the pitched block (an empty list: it holds). Adds every pitched id to `declared`. */
+function pitchedViolations(fam: Json, rows: Json[], switchOn: (id: string) => boolean, declared: Set<string>): string[] {
+  const out: string[] = [];
+  const p = fam.pitched as Json | undefined;
+  if (!p) return ['pitched: fitted_family declares no pitched block'];
+  const byId = (id: string): Json[] => rows.filter((r) => r.id === id);
+  const map: Record<string, string> = { ...p.inputs, ...p.members };
+  const tagged = (id: string, r: Json): void => {
+    if (JSON.stringify(r.design_option) !== JSON.stringify(p.design_option)) out.push(`${id}: design_option is not the pitched one`);
+    if (JSON.stringify(r.building_type) !== JSON.stringify(p.building_type)) out.push(`${id}: building_type is not the declared list`);
+    if (r.switch !== `formula:${id}` || !switchOn(r.switch)) out.push(`${id}: switch formula:${id} is not an on formula switch`);
+    // the no-direct-read guard (C7 for the pitched members): a pitched row never reads the flat or the best-of floor area
+    const toks = new Set(String(r.expression).match(TOKEN));
+    if (toks.has('gfa_flat_m2') || toks.has('gfa_max_m2')) out.push(`${id}: reads gfa_flat_m2 or gfa_max_m2 directly`);
+  };
+  for (const b of fam.rows as string[]) {
+    const id = (p.members ?? {})[b] as string | undefined;
+    if (!id) { out.push(`pitched: ${b} has no member`); continue; }
+    declared.add(id);
+    const isCopied = ((p.copied ?? []) as string[]).includes(b);
+    const isOwn = typeof (p.own ?? {})[b] === 'string' && (p.own[b] as string).length > 0;
+    if (isCopied === isOwn) out.push(`${id}: ${b} is not exactly one of copied or own (with a reason)`);
+    const base = byId(b)[0];
+    const found = byId(id);
+    if (!base || found.length !== 1) { out.push(`${id}: ${found.length} rows`); continue; }
+    const c = found[0] as Json;
+    tagged(id, c);
+    if (isCopied) {
+      if (c.expression !== subst(base.expression, map)) out.push(`${id}: expression is not ${b} after the declared inputs and members`);
+      for (const k of ['form', 'unit', 'envelope']) if (JSON.stringify(c[k]) !== JSON.stringify(base[k])) out.push(`${id}: ${k} differs from ${b}`);
+    }
+  }
+  for (const id of [...((p.extra ?? []) as string[]), ...((p.inputs_rows ?? []) as string[])]) {
+    declared.add(id);
+    const found = byId(id);
+    if (found.length !== 1) { out.push(`${id}: ${found.length} rows`); continue; }
+    tagged(id, found[0] as Json);
+  }
+  for (const to of Object.values(p.inputs ?? {}) as string[]) if (byId(to).length !== 1) out.push(`pitched input ${to}: not a catalogue row`);
   return out;
 }
 
@@ -82,10 +137,11 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
   const fam = cat.fitted_family as Json;
   const copyIds = new Set<string>((fam.copies as Json[]).flatMap((c) => Object.values(c.ids) as string[]));
   const totals = new Set<string>(fam.totals);
-  const familyIds = new Set<string>([...fam.rows, ...fam.outside]);
+  const inputsRows = new Set<string>(fam.pitched?.inputs_rows ?? []); // MB-116: the pitched per-run inputs are never shown
+  const familyIds = new Set<string>([...fam.rows, ...(fam.outside ?? []), ...pitchedIds(fam).filter((id) => !inputsRows.has(id))]);
   const rowsById = new Map((cat.rows as Json[]).map((r) => [r.id, r]));
-  // R1: no page part binds a catalogue copy or a total (their stored values are the type's full-depth figures)
-  for (const f of allFields(page)) if (copyIds.has(f) || totals.has(f)) out.push(`R1: a part binds ${f}`);
+  // R1: no page part binds a catalogue copy or a total (their stored values are the type's full-depth figures), nor a pitched input (MB-116)
+  for (const f of allFields(page)) if (copyIds.has(f) || totals.has(f) || inputsRows.has(f)) out.push(`R1: a part binds ${f}`);
   const o = bt.split.outputs as Json;
   const allowNoScenario = new Set<string>([...(o.at_choice as Json[]).map((a) => a.id), ...(o.emit as string[]).map((k) => o[k].id)]);
   for (const s of (page.sections as Json[]).filter((x) => x.kind === 'option')) {
@@ -102,7 +158,7 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
         // R2: a roof-tagged section binds a family row only of its own design option
         const opt = scenario.split('/')[1];
         const row = rowsById.get(f) as Json | undefined;
-        const tag = row && row.design_option ? Object.values(row.design_option)[0] : null;
+        const tag = row?.design_option?.roof_form ?? null; // MB-116 (carried r1 p2#4): the roof form read by name
         if (tag !== opt) out.push(`R2: ${s.id} (${opt}) binds ${f} of ${String(tag)}`);
       }
     }
@@ -122,7 +178,8 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
 /** A page copy with one more part bound to `field` in section `sid`. */
 function planted(sid: string, field: string, key = `${sid}.row.planted`): Json {
   const page = PAGE();
-  const s = (page.sections as Json[]).find((x) => x.id === sid) as Json;
+  const s = (page.sections as Json[]).find((x) => x.id === sid) as Json | undefined;
+  if (!s) throw new Error(`planted: no section ${sid} in report-page.json`); // MB-116 (carried r2 p2#5): a named failure, not a bare TypeError
   s.parts.push({ role: 'size.row.value', brief: 'B9.2', field, key });
   return page;
 }
@@ -175,5 +232,114 @@ describe('R: the report-line locks (RR-0708, RR-0716 item 7)', () => {
     const renamed = BT();
     renamed.split.outputs.at_choice[0].row = 'storeys_fit';
     expect(lineViolations(PAGE(), cat, renamed)).toContain('R3: main_storeys_fit_with_suite reads storeys_fit, not a copy or a total');
+  });
+});
+
+describe('F4: the pitched block (MB-116, RR-0708 rulings 1 to 3)', () => {
+  it('F4 one member per family row; five own members with reasons, two copied; the extra row and the two inputs rows exist', () => {
+    const p = CAT().fitted_family?.pitched as Json | undefined;
+    expect(p?.design_option).toEqual({ roof_form: 'pitched' });
+    expect(Object.keys(p?.members ?? {}).sort()).toEqual([...CAT().fitted_family.rows].sort());
+    expect(p?.copied).toEqual(['depth_fit_m', 'rear_yard_fit_m']);
+    expect(Object.keys(p?.own ?? {}).sort()).toEqual(['footprint_fit_m2', 'height_fit_m', 'main_wall_height_fit_m', 'storeys_fit', 'wall_storeys_fit']);
+    expect([p?.extra, p?.inputs_rows]).toEqual([['floor_above_walls_fit_m2'], ['attic_plate_m2', 'roof_allowance_pitched_m']]);
+    expect(p?.inputs).toEqual({ gfa_flat_m2: 'gfa_pitched_m2', setback_plate_m2: 'attic_plate_m2', 'lv(s1_parapet_m)': 'roof_allowance_pitched_m' });
+    expect(familyViolations(CAT(), SW())).toEqual([]);
+  });
+  it('F4 plants: a changed token on a copied member, an undeclared pitched fitted row and a member dropped from copied each go red', () => {
+    const changed = CAT();
+    const d = (changed.rows as Json[]).find((r) => r.id === 'depth_fit_pitched_m') as Json;
+    d.expression = d.expression.replace('front_rear_wall_width_m', 'buildable_width_m');
+    expect(familyViolations(changed, SW())).toContain('depth_fit_pitched_m: expression is not depth_fit_m after the declared inputs and members');
+    const undeclared = CAT();
+    const u = (undeclared.rows as Json[]).find((r) => r.id === 'depth_fit_pitched_m') as Json;
+    (undeclared.rows as Json[]).push({ ...u, id: 'upper_storey_depth_fit_pitched_m' });
+    expect(familyViolations(undeclared, SW())).toContain('upper_storey_depth_fit_pitched_m: a fitted row the family does not declare');
+    const dropped = CAT();
+    dropped.fitted_family.pitched.copied = ['rear_yard_fit_m'];
+    expect(familyViolations(dropped, SW())).toContain('depth_fit_pitched_m: depth_fit_m is not exactly one of copied or own (with a reason)');
+  });
+  it('F4 the units isolation and the no-direct-read guard cover the pitched members (planted reds)', () => {
+    const units = CAT();
+    const ua = (units.rows as Json[]).find((r) => r.id === 'units_pitched_a') as Json;
+    ua.expression = `${ua.expression} + storeys_fit_pitched`;
+    expect(familyViolations(units, SW())).toContain('units_pitched_a: reads the copy storeys_fit_pitched');
+    const flat = CAT();
+    const fp = (flat.rows as Json[]).find((r) => r.id === 'footprint_fit_pitched_m2') as Json;
+    fp.expression = fp.expression.replace('gfa_pitched_m2 ÷', 'gfa_flat_m2 ÷');
+    expect(familyViolations(flat, SW())).toContain('footprint_fit_pitched_m2: reads gfa_flat_m2 or gfa_max_m2 directly');
+    const best = CAT();
+    const hp = (best.rows as Json[]).find((r) => r.id === 'height_fit_pitched_m') as Json;
+    hp.expression = hp.expression.replace('height_max_m', 'gfa_max_m2');
+    expect(familyViolations(best, SW())).toContain('height_fit_pitched_m: reads gfa_flat_m2 or gfa_max_m2 directly');
+  });
+  it('R1, R2 and R2b on the pitched members (planted lines)', () => {
+    const cat = CAT();
+    const bt = BT();
+    expect(lineViolations(planted('o1', 'attic_plate_m2'), cat, bt)).toContain('R1: a part binds attic_plate_m2');
+    expect(lineViolations(planted('o1', 'storeys_fit_pitched'), cat, bt)).toEqual([]);
+    expect(lineViolations(planted('o2', 'storeys_fit_pitched'), cat, bt)).toContain('R2: o2 (flat_or_shallow_roof) binds storeys_fit_pitched of pitched');
+    expect(lineViolations(planted('o3', 'storeys_fit_pitched'), cat, bt)).toContain('R2b: o3 binds storeys_fit_pitched under a best-of headline');
+  });
+});
+
+// R5 (MB-116; RR-0708 "which report line is reading it"; RR-0746 item 2 "reco approved": the pairing stays a check in the tests on
+// task-495 and is stored when the houseplex pages are built, task-132). Options 3 and 4 show gfa_max_m2, the best of three roofs; the
+// fitted set a page card binds must come from the roof the headline word names. The pairing, as test constants:
+const ROOF_PAIRING: Record<string, 'flat' | 'pitched' | 'refuse'> = {
+  'headline:gfa_flat_m2': 'flat', // the flat set, whose input gfa_flat_m2 is the headline
+  'headline:gfa_pitched_a_m2': 'pitched', // the pitched set (ridge across the width), whose area is the headline
+  'headline:gfa_pitched_b_m2': 'refuse', // RR-0741 (a): not available, fitted_ridge_runs_other_way
+};
+const R5_TYPES = ['detached_houseplex', 'house_with_secondary_suite'];
+const R5_REFUSED = ['A0166|detached_houseplex', 'A0166|house_with_secondary_suite', 'A0553|detached_houseplex', 'A0553|house_with_secondary_suite'];
+const val = (r: Json | undefined): number | null => (r && r.status === 'computed' && typeof r.value === 'number' ? r.value : null);
+
+/** R5: every Option 3 and 4 case reads its fitted set from the roof its headline names; the refusal set is exactly R5_REFUSED. */
+function roofViolations(res: Map<string, Json>, pairing: Record<string, string>): string[] {
+  const out: string[] = [];
+  const refused: string[] = [];
+  for (const [k, r] of res) {
+    const head = val(r.gfa_max_m2);
+    const word = ((r.gfa_max_m2?.flags ?? []) as string[]).find((f) => f.startsWith('headline:'));
+    const kind = word ? pairing[word] : undefined;
+    if (head === null || kind === undefined) { refused.push(k); continue; }
+    if (kind === 'refuse') {
+      if (val(r.footprint_fit_pitched_m2) !== null || r.footprint_fit_pitched_m2?.reason !== 'fitted_ridge_runs_other_way') out.push(`R5: ${k} shows a pitched set under ${word}`);
+      refused.push(k);
+      continue;
+    }
+    const area = kind === 'flat' ? val(r.gfa_flat_m2)
+      : val(r.footprint_fit_pitched_m2) === null ? null : val(r.wall_storeys_fit_pitched)! * val(r.footprint_fit_pitched_m2)! + val(r.floor_above_walls_fit_m2)!;
+    if (area === null) { refused.push(k); continue; }
+    if (Math.abs(area - head) > 1e-6 * Math.max(1, head)) out.push(`R5: ${k} ${kind} set ${area.toFixed(3)} is not the headline ${head.toFixed(3)} (${word})`);
+  }
+  if (JSON.stringify(refused.sort()) !== JSON.stringify(R5_REFUSED)) out.push(`R5: refused ${refused.join(', ')}`);
+  return out;
+}
+
+describe('R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants)', () => {
+  let RES: Map<string, Json>;
+  beforeAll(() => {
+    const S = req(path.join(ROOT, 'scripts/lib/compute/compute-maxbld-scenarios.js')) as Json;
+    const lots = goldenLots();
+    const s = seeds();
+    RES = new Map();
+    for (const lot of [...lots.keys()].sort()) for (const type of R5_TYPES) {
+      const input = parcelInput(lots.get(lot) as Json, (s.buildingTypes.rows as Json[]).find((b) => b.id === type) as Json);
+      RES.set(`${lot}|${type}`, Object.fromEntries((S.buildParcelRows(input, s, META) as Json[]).map((r) => [r.field_id, r])));
+    }
+  });
+  it('R5 holds on the golden 25 x 2: the area of the paired set is the headline; refused exactly A0166 and A0553 on both types', () => {
+    expect(RES.size).toBe(50);
+    expect(roofViolations(RES, ROOF_PAIRING)).toEqual([]);
+  });
+  it('R5 plants: the flat set under a ridge-a headline, a flat fallback where ridge b leads and an extra refusal each go red', () => {
+    expect(roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_a_m2': 'flat' })).toContain('R5: A0175|detached_houseplex flat set 378.812 is not the headline 384.294 (headline:gfa_pitched_a_m2)');
+    const fallback = roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_b_m2': 'flat' });
+    expect(fallback.some((v) => v.startsWith('R5: A0553|detached_houseplex flat set'))).toBe(true);
+    const extra = new Map(RES);
+    extra.set('A0175|detached_houseplex', { ...RES.get('A0175|detached_houseplex'), footprint_fit_pitched_m2: { status: 'not_evaluated', reason: 'planted', value: null } });
+    expect(roofViolations(extra, ROOF_PAIRING).some((v) => v.startsWith('R5: refused A0166|detached_houseplex, A0166|house_with_secondary_suite, A0175|detached_houseplex'))).toBe(true);
   });
 });

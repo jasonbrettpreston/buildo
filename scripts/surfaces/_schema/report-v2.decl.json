@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "64ae80f14657afc0"
+    "inputs_sha256_16": "98a8e322866a6a1c"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1666,6 +1666,104 @@
           "unit": "m²",
           "status": "planned",
           "source": "catalogue:addon_total_gfa_b_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].attic_plate_m2",
+          "name": "attic_plate_m2",
+          "label": "floor above the main walls at the full footprint (pitched upper plate, not shown)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:attic_plate_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].roof_allowance_pitched_m",
+          "name": "roof_allowance_pitched_m",
+          "label": "roof allowance (pitched, not shown)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:roof_allowance_pitched_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].wall_storeys_fit_pitched",
+          "name": "wall_storeys_fit_pitched",
+          "label": "Storeys below the main walls (pitched)",
+          "type": "number",
+          "status": "planned",
+          "source": "catalogue:wall_storeys_fit_pitched",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].footprint_fit_pitched_m2",
+          "name": "footprint_fit_pitched_m2",
+          "label": "Footprint (fitted, pitched)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:footprint_fit_pitched_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].floor_above_walls_fit_m2",
+          "name": "floor_above_walls_fit_m2",
+          "label": "Floor area above the main walls (fitted, pitched; partial storey and attic)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:floor_above_walls_fit_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].storeys_fit_pitched",
+          "name": "storeys_fit_pitched",
+          "label": "Storeys (fitted, pitched, with the floor above the main walls)",
+          "type": "number",
+          "status": "planned",
+          "source": "catalogue:storeys_fit_pitched",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].depth_fit_pitched_m",
+          "name": "depth_fit_pitched_m",
+          "label": "Building depth (fitted, pitched)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:depth_fit_pitched_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].height_fit_pitched_m",
+          "name": "height_fit_pitched_m",
+          "label": "Height to the peak (fitted, pitched)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:height_fit_pitched_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].rear_yard_fit_pitched_m",
+          "name": "rear_yard_fit_pitched_m",
+          "label": "Rear setback (fitted, pitched)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:rear_yard_fit_pitched_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].main_wall_height_fit_pitched_m",
+          "name": "main_wall_height_fit_pitched_m",
+          "label": "Main wall height (fitted, pitched)",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:main_wall_height_fit_pitched_m",
           "render": "rendered"
         },
         {

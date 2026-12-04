@@ -3,11 +3,11 @@ id: TASK-495
 title: >-
   McEngine card B: the pitched fitted house for Options 1, 3 and 4, built on the
   shared fitted family
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine495'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-04T14:14:00Z'
+updated_date: '2026-12-04T15:29:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcengine495/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcengine495/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcengine495/TRIAGE.md
 priority: high
 type: build
 ordinal: 1990
@@ -867,4 +870,28 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-495 · Backlog; o
 2026-12-04 (lane mcengine495, session 1) measured before commit A, in memory on the golden 25 x 3 principal types with the draft rows (not a test run; the plan section 18 UNVERIFIED items): (1) 69 computed, 6 refused (A0166 x 3; A0553 as detached_houseplex and house_with_secondary_suite: fitted_ridge_runs_other_way; A0094 as detached_houseplex: no_cited_rafter_span, the 75th case, so its key line is on the houseplex type, not detached); identity n x F + floor above walls = G on 69 of 69; F = Fmax on 47; floor above walls > 0 on 35; above 3 storeys 19; pitch above 1 9; height not evaluated 6; rows per type 65, 74, 65. (2) A0097 by option confirmed: houseplex peak 10 and walls 7.5, secondary suite peak 9 and walls 7. (3) A0375 has plate 0 and counted attic 0, and no golden case has counted attic 0 with plate above 0, so that line is a planted hand-built vector (plan section 7 P1, its own fallback); A0375 keeps its key line (3 storeys, no level above the walls). (4) The audit counter: no code under scripts/ reads audit_counts beyond validateCatalogue (grep audit_counts over scripts: catalogue.js and the seed only); the counts are declarations the tests count, so P6a proves the count with the test's own counter on the row's reason (direct raise on wall_storeys_fit_pitched, and the inherited reason on depth_fit_pitched_m).
 
 2026-12-04 commit B: prereg-MB-116-1.json, round 238 (claimed in ~/Buildo-scratch/ids/round-238), increment 1, with the two oracle-door entries for the confidence-test line (+ 20 -> + 22) and the 16 oracle lines of the answer key (12 computed lines hand-worked from the full-footprint inputs, 3 refusal lines, 1 planted vector).
+
+2026-12-04 commit C (red attempt): the new pitched test, its answer key fitted-pitched.json and the extended family test staged with the task file only, the build files held at the parent; expected refused at P1 and F4 (docs/reports/lanes/2026-12-04/mcengine495/red.out). Deviation from plan section 7 (refusal plants): raising lv(s2_first_floor_above_grade_m) cannot fire fitted_height_above_max, because the pitched roof allowance subtracts the same setting and the peak does not move; the plant uses the M-415 seam card A used (an injected height_max_m of 5 m, increment5-fitted.logic.test.ts:109-114). The no_cited_rafter_span case is A0094 as detached_houseplex.
+
+2026-12-04 commit D (build): catalogue, switchboard, labels, the Spec 78 and 69a dated notes, the named re-pins, the work-guard text refresh, the generators (Layer 2 input and amendment index table_version f2b03e756621; expected-172, expected-4d and MB-27L2-G-STOR re-bound; +10 declaration fields; schema files; 72 report goldens and 33 page goldens with the landing sample; Spec 133), the MB-116 panel record, loop record round-89 last. Every generator --check exit 0.
+
+2026-12-04 build commit 2230db3cb landed green through the real hooks (12 related test files, 173 tests, GATE OK, docs/reports/lanes/2026-12-04/mcengine495/green.out). The first build attempt was refused by the cite arm (FAIL:C:owed:M-520: the message named the register row id; message reworded, nothing else changed; commit-D-refused.out). Station before the review inputs per RR-0751.
+
+2026-12-04 station PASS on 6c5b1ca0f before the review inputs (RR-0751; ~/Buildo-scratch/push-station/pass/6c5b1ca0fb741ada2ff7f11487bc160c70a28d62.pass). Output review round 1 inputs: the review diff (check-lane-close --review-diff task-495) measures 209,316 characters, under the 210,000 ceiling of RR-0740 item 1; lens-input at --max 80000 packed it with context-r3.md and the code-review template into four parts (p1 to p4, split at file boundaries by the tool, not by hand), one more than the three parts the plan estimated.
+
+2026-12-04 output review round 1: the code-review lens on the four parts (out-code-review-p1 to p4), 25 findings listed in FINDINGS.md, untriaged; grounder owed. RUNNING with grounder owed.
+
+2026-12-04 round 1 fix (grounder Alder-Rule-K3, GROUNDER.md copied byte for byte, sha256 2a34374f4fec774d): out-code-review-p3#3 (the A0182 work text of fitted-pitched.json, no keyed value moves; no sha or pin covers the fixture text: grep of fitted-pitched over src, scripts and the loop records finds only the test that reads it, the prereg oracle file name and the catalogue example ids) and out-code-review-p4#9 (the unused setArea line deleted). Test-only, no assertion changes, so no red attempt can exist (both fixes leave every assertion as it was); green is the landed fix commit through the real hooks. NO ROUND 2 (task-470, RR-0511): the fix touches test files only.
+
+2026-12-04 round 1 outcome (grounder Alder-Rule-K3, docs/reports/lanes/2026-12-04/mcengine495/GROUNDER.md, its 11 moved citations re-issued by the same grounder at 25418bb60): 2 CONFIRMED, both LOW and test-only, fixed in 25418bb60; 23 REJECTED; 0 CONFLICT. Station PASS on the fix commit (STATION.pass, push-station/pass/25418bb607895d6f395c4474f9bf9b53fd1b8931.pass); no round 2 (task-470, RR-0511).
+
+2026-12-04 close: out-code-review-p4.txt re-made by the review tool (1b460a820; the first output held the model working notes, which the close check refused: strict 13, loose 19); the grounder ruled the re-made p4 and re-issued its whole file (sha256 c94e5c18310279a1): 18 verdicts, 3 CONFIRMED (out-code-review-p3#3 and p4#3 fixed in 25418bb60, p4#4 LOW recorded as pile), 15 REJECTED, 0 CONFLICT.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+BUILT 2026-12-04 (lane mcengine495, session 1). Build 2230db3cb on prereg 54b808eac (MB-116 prereg 1, round 238) and records 5e04ef02e (MF-115 prereg, round 237): ten pitched rows on the three principal types as fitted_family.pitched (two per-run inputs, five own closed forms under RR-0708 ruling 1, two copies, the floor above the main walls), two readings (medium, medium-low), two refuse words, seven audit entries; Spec 78 and 69a dated notes; the family lock F4 and the report-line lock R5 (the roof pairing as test constants, RR-0746). Red first (red.out), green through the real hooks (green.out); the answer key fitted-pitched.json 18 lines on 10 lots green; counts 69 computed, 6 refused, ridge 2. Station PASS before the review (6c5b1ca0f) and on the round 1 fix 25418bb60 (STATION.pass); the p4 lens output re-made in 1b460a820 (records only).
+
+Review round 1: 2 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-04/mcengine495/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcengine495/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,0 +1,751 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:5f8da3fb3e55049386d3020ddddafab7a1a5bc79572bfd56ebf8a20b64ebb504 part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/report-v2-seed/row-labels.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/tests/bylaw-switchboard-confidence.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/fixtures/layer3/increment-5/fitted-pitched.json","src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/_schema/report-v2-seed/row-labels.json b/scripts/surfaces/_schema/report-v2-seed/row-labels.json
+index 6c30c4e77cb8027f53f8d49d2b7344990599ad84..d1767b9f44b3470db7ddc844215d5d650d61d696 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/row-labels.json
++++ b/scripts/surfaces/_schema/report-v2-seed/row-labels.json
+@@ -14,5 +14,15 @@
+   "addon_wall_storeys_fit": "addon wall storeys fit (full-depth copy, not shown)",
+   "addon_main_wall_height_fit_m": "addon main wall height fit m (full-depth copy, not shown)",
+   "addon_total_gfa_a_m2": "addon total gfa a m2 (full-depth copy, not shown)",
+-  "addon_total_gfa_b_m2": "addon total gfa b m2 (full-depth copy, not shown)"
++  "addon_total_gfa_b_m2": "addon total gfa b m2 (full-depth copy, not shown)",
++  "storeys_fit_pitched": "Storeys (fitted, pitched, with the floor above the main walls)",
++  "wall_storeys_fit_pitched": "Storeys below the main walls (pitched)",
++  "footprint_fit_pitched_m2": "Footprint (fitted, pitched)",
++  "depth_fit_pitched_m": "Building depth (fitted, pitched)",
++  "height_fit_pitched_m": "Height to the peak (fitted, pitched)",
++  "rear_yard_fit_pitched_m": "Rear setback (fitted, pitched)",
++  "main_wall_height_fit_pitched_m": "Main wall height (fitted, pitched)",
++  "floor_above_walls_fit_m2": "Floor area above the main walls (fitted, pitched; partial storey and attic)",
++  "attic_plate_m2": "floor above the main walls at the full footprint (pitched upper plate, not shown)",
++  "roof_allowance_pitched_m": "roof allowance (pitched, not shown)"
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 64118e1c9c81921b57d23bacd83d981105a7856a..014f9b1c0da633411a303a6c02935fb03c8be94f 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "697df87f74482795"
++    "inputs_sha256_16": "74610dd5807662ad"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -1598,6 +1598,104 @@
+           "source": "catalogue:addon_total_gfa_b_m2",
+           "render": "rendered"
+         },
++        {
++          "path": "scenarios.cards[].attic_plate_m2",
++          "name": "attic_plate_m2",
++          "label": "floor above the main walls at the full footprint (pitched upper plate, not shown)",
++          "type": "number",
++          "unit": "m²",
++          "status": "planned",
++          "source": "catalogue:attic_plate_m2",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].roof_allowance_pitched_m",
++          "name": "roof_allowance_pitched_m",
++          "label": "roof allowance (pitched, not shown)",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:roof_allowance_pitched_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].wall_storeys_fit_pitched",
++          "name": "wall_storeys_fit_pitched",
++          "label": "Storeys below the main walls (pitched)",
++          "type": "number",
++          "status": "planned",
++          "source": "catalogue:wall_storeys_fit_pitched",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].footprint_fit_pitched_m2",
++          "name": "footprint_fit_pitched_m2",
++          "label": "Footprint (fitted, pitched)",
++          "type": "number",
++          "unit": "m²",
++          "status": "planned",
++          "source": "catalogue:footprint_fit_pitched_m2",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].floor_above_walls_fit_m2",
++          "name": "floor_above_walls_fit_m2",
++          "label": "Floor area above the main walls (fitted, pitched; partial storey and attic)",
++          "type": "number",
++          "unit": "m²",
++          "status": "planned",
++          "source": "catalogue:floor_above_walls_fit_m2",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].storeys_fit_pitched",
++          "name": "storeys_fit_pitched",
++          "label": "Storeys (fitted, pitched, with the floor above the main walls)",
++          "type": "number",
++          "status": "planned",
++          "source": "catalogue:storeys_fit_pitched",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].depth_fit_pitched_m",
++          "name": "depth_fit_pitched_m",
++          "label": "Building depth (fitted, pitched)",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:depth_fit_pitched_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].height_fit_pitched_m",
++          "name": "height_fit_pitched_m",
++          "label": "Height to the peak (fitted, pitched)",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:height_fit_pitched_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].rear_yard_fit_pitched_m",
++          "name": "rear_yard_fit_pitched_m",
++          "label": "Rear setback (fitted, pitched)",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:rear_yard_fit_pitched_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].main_wall_height_fit_pitched_m",
++          "name": "main_wall_height_fit_pitched_m",
++          "label": "Main wall height (fitted, pitched)",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:main_wall_height_fit_pitched_m",
++          "render": "rendered"
++        },
+         {
+           "path": "scenarios.cards[].status_text",
+           "name": "status_text",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index f03b4e72404d927f5f34456117411f00d712dc9a..60b1f03cbe76a2634c318a4aeca12fde8f7bf30d 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -5663,7 +5663,7 @@
+       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
+       "scripts/surfaces/_schema/report-presentation.json": "9206f8349687c1eb",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "abbb772c1780e03f",
++      "scripts/surfaces/_schema/report-v2.decl.json": "ac6df35a065868de",
+       "scripts/surfaces/_schema/report-page.json": "297f50783f354479",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+diff --git a/src/tests/bylaw-switchboard-confidence.logic.test.ts b/src/tests/bylaw-switchboard-confidence.logic.test.ts
+index f13ba3e4cb8f6b17c19c7c4c5bd08b6cc82fc2e8..5d6b841cdd497af61feb2891d5ccf7da023a3d20 100644
+--- a/src/tests/bylaw-switchboard-confidence.logic.test.ts
++++ b/src/tests/bylaw-switchboard-confidence.logic.test.ts
+@@ -106,7 +106,7 @@ describe('Q-CONF a switchboard data', () => {
+     for (const r of SW.rows.filter((x: Json) => x.kind === 'reading')) {
+       expect([r.id, /\bC(?:[89]|1\d)\b/.test(String(r.evidence))]).toEqual([r.id, SIX.has(r.id)]);
+     }
+-    expect(SW.rows.filter((x: Json) => x.kind === 'reading')).toHaveLength(READINGS.length + 20); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +1 reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5; it cites no confidence-register line); was + 19 // MB-27 increment 6 Part B (named re-pin): +10 readings (the renovation readings of BUILD-PLAN section 14, the frontage-is-a-cited-setting reading, the unsure-half and semi-suite readings and reading:reno_relief_71_4_not_applied_inc6, M-481, PANEL-71-3-4); was + 9 // MB-27 increment 5 (lane B5B-1, FD-4 a): +1 reading:fitted_house_storey_rule (medium; it cites no confidence-register line); was + 8 // +1 increment-4 reading (D-1 b); was + 7
++    expect(SW.rows.filter((x: Json) => x.kind === 'reading')).toHaveLength(READINGS.length + 22); // MB-116 (task-495, RR-0708, named re-pin): +2 reading:pitched_fit_kept_slope (medium) and reading:pitched_fit_attic_recount (medium-low) (RR-0708 rulings 1 and 2; they cite no confidence-register line); was + 20 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +1 reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5; it cites no confidence-register line); was + 19 // MB-27 increment 6 Part B (named re-pin): +10 readings (the renovation readings of BUILD-PLAN section 14, the frontage-is-a-cited-setting reading, the unsure-half and semi-suite readings and reading:reno_relief_71_4_not_applied_inc6, M-481, PANEL-71-3-4); was + 9 // MB-27 increment 5 (lane B5B-1, FD-4 a): +1 reading:fitted_house_storey_rule (medium; it cites no confidence-register line); was + 8 // +1 increment-4 reading (D-1 b); was + 7
+   });
+ 
+   it('D4 shape_calibration keeps its state and ruling and gains a confidence and evidence', () => {
+diff --git a/src/tests/customer-report-compute.logic.test.ts b/src/tests/customer-report-compute.logic.test.ts
+index 79f732f7e38f6e6e3db30c088f5dacdbd1770990..87893ad652e7e590551cb81404f6b7f49ecd2784 100644
+--- a/src/tests/customer-report-compute.logic.test.ts
++++ b/src/tests/customer-report-compute.logic.test.ts
+@@ -290,7 +290,7 @@ describe('C7 one core: the entry calls the step\'s own exports and holds none of
+   it('the rows the page was built from are the core\'s own output for the same batch row (parity run above), and the core exports what the entry calls', () => {
+     expect(typeof CORE.materializeRows).toBe('function');
+     expect(typeof CORE.buildSourceSql).toBe('function');
+-    expect(CORE_ROWS.length).toBe(385); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (9 catalogue rows x 3 garden-suite types = 27, plus 8 split outputs x 3 types = 24); was 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 325
++    expect(CORE_ROWS.length).toBe(415); // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x 3 principal types); was 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (9 catalogue rows x 3 garden-suite types = 27, plus 8 split outputs x 3 types = 24); was 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 325
+   });
+ });
+ 
+diff --git a/src/tests/fixtures/layer3/increment-5/fitted-pitched.json b/src/tests/fixtures/layer3/increment-5/fitted-pitched.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..15595099b0df057e693d65ce58d7837efa8fda3f
+--- /dev/null
++++ b/src/tests/fixtures/layer3/increment-5/fitted-pitched.json
+@@ -0,0 +1,266 @@
++{
++ "$comment": "MB-116 (task-495) McProof answer key for the pitched fitted house (plan section 7 P1; RR-0708 rulings 1 to 3; RR-0741 (a)). 18 lines on 10 golden lots. The computed lines are worked by hand with the closed form of RR-0708 ruling 1 from the full-footprint inputs each line names in work (pitched-fit/VALIDATION.md section 4 and the plan section 4 table): plate = max(attic_variant_noblock_a_m2, attic_variant_block_a_m2) - wall_storeys x Fmax (0 where wall_storeys = storeys_max); n = max(ceil((G - plate) / Fmax), 1); F = G / (n + plate / Fmax); floor above the walls = plate x F / Fmax; storeys = n plus the level above the walls when that floor counts; walls = the main wall limit - (min(wall_storeys, storeys_max) - n) x 2.512; peak = walls + the kept roof rise (height limit - main wall limit, M-461); depth = F / the front and rear wall width; rear = lot depth - front setback used - depth. Never copied from an engine run. reason footprint_max_m2 means the reason that row carries. planted: the counted attic 0 with plate above 0 case (no golden case has it).",
++ "tolerance_m": 0.001,
++ "tolerance_m2": 0.001,
++ "rows": [
++  {
++   "lot": "A0175",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 4 table; VALIDATION.md section 4 (footprint 98.77, 3 wall storeys, height 11, pitch a 0.86, attic 58.35)",
++   "wall_storeys_fit_pitched": 1,
++   "storeys_fit_pitched": 2,
++   "footprint_fit_pitched_m2": 81.052,
++   "depth_fit_pitched_m": 13.95,
++   "floor_above_walls_fit_m2": 72.2,
++   "height_fit_pitched_m": 5.976,
++   "rear_yard_fit_pitched_m": 15.25,
++   "main_wall_height_fit_pitched_m": 3.476,
++   "attic_plate_m2": 87.984,
++   "work": "G 153.252; Fmax 98.77; plate 87.984 = max(379.672, 384.294) - 3 x 98.77; n = max(ceil((G - plate) / Fmax), 1) = 1; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 8.5 - (3 - 1) x 2.512; peak = walls + rise, rise = pitch x half span = 11 - 8.5 (pitch 0.861, half span 2.905); depth = F / 5.81; rear = 33.57 - 4.37 - depth; by-law attic at F = 47.885"
++  },
++  {
++   "lot": "A0561",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 4 table; VALIDATION.md section 4 (footprint 60.69, 3 wall storeys, pitch a 1.40, attic 35.19)",
++   "wall_storeys_fit_pitched": 3,
++   "storeys_fit_pitched": 4,
++   "footprint_fit_pitched_m2": 51.376,
++   "depth_fit_pitched_m": 14.391,
++   "floor_above_walls_fit_m2": 45.203,
++   "height_fit_pitched_m": 11,
++   "rear_yard_fit_pitched_m": 20.419,
++   "main_wall_height_fit_pitched_m": 8.5,
++   "attic_plate_m2": 53.399,
++   "work": "G 199.33; Fmax 60.69; plate 53.399 = max(232.344, 235.469) - 3 x 60.69; n = max(ceil((G - plate) / Fmax), 1) = 3; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 8.5 - (3 - 3) x 2.512; peak = walls + rise, rise = pitch x half span = 11 - 8.5 (pitch 1.401, half span 1.785); depth = F / 3.57; rear = 37.15 - 2.34 - depth; by-law attic at F = 29.791"
++  },
++  {
++   "lot": "A0170",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 4 table",
++   "wall_storeys_fit_pitched": 1,
++   "storeys_fit_pitched": 2,
++   "footprint_fit_pitched_m2": 121.735,
++   "depth_fit_pitched_m": 12.507,
++   "floor_above_walls_fit_m2": 121.735,
++   "height_fit_pitched_m": 6.988,
++   "rear_yard_fit_pitched_m": 12.373,
++   "main_wall_height_fit_pitched_m": 4.488,
++   "attic_plate_m2": 160.691,
++   "work": "G 243.47; Fmax 160.69; plate 160.691 = max(482.071, 482.071) - 2 x 160.69; n = max(ceil((G - plate) / Fmax), 1) = 1; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7 - (2 - 1) x 2.512; peak = walls + rise, rise = pitch x half span = 9.5 - 7 (pitch 0.514, half span 4.866); depth = F / 9.733; rear = 33.48 - 8.6 - depth; by-law attic at F = 85.214"
++  },
++  {
++   "lot": "A0097",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 4 table (Options 1, 3 and 4 rows)",
++   "wall_storeys_fit_pitched": 2,
++   "storeys_fit_pitched": 3,
++   "footprint_fit_pitched_m2": 160.928,
++   "depth_fit_pitched_m": 17.001,
++   "floor_above_walls_fit_m2": 160.927,
++   "height_fit_pitched_m": 9,
++   "rear_yard_fit_pitched_m": 11.109,
++   "main_wall_height_fit_pitched_m": 7,
++   "attic_plate_m2": 160.927,
++   "work": "G 482.783; Fmax 160.928; plate 160.927 = max(482.783, 482.783) - 2 x 160.928; n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 9 - 7 (pitch 0.423, half span 4.733); depth = F / 9.466; rear = 38.05 - 9.94 - depth; by-law attic at F = 112.649"
++  },
++  {
++   "lot": "A0179",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 4 table; VALIDATION.md section 4 (uncapped: 2 wall storeys + attic, peak 9.5)",
++   "wall_storeys_fit_pitched": 2,
++   "storeys_fit_pitched": 3,
++   "footprint_fit_pitched_m2": 79.151,
++   "depth_fit_pitched_m": 13.53,
++   "floor_above_walls_fit_m2": 79.15,
++   "height_fit_pitched_m": 9.5,
++   "rear_yard_fit_pitched_m": 7.5,
++   "main_wall_height_fit_pitched_m": 7,
++   "attic_plate_m2": 79.15,
++   "work": "G 237.452; Fmax 79.151; plate 79.15 = max(237.452, 237.452) - 2 x 79.151; n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 9.5 - 7 (pitch 0.855, half span 2.925); depth = F / 5.85; rear = 27.41 - 6.38 - depth; by-law attic at F = 55.405"
++  },
++  {
++   "lot": "A0553",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 4 table",
++   "wall_storeys_fit_pitched": 2,
++   "storeys_fit_pitched": 3,
++   "footprint_fit_pitched_m2": 53.31,
++   "depth_fit_pitched_m": 4.816,
++   "floor_above_walls_fit_m2": 46.878,
++   "height_fit_pitched_m": 8.488,
++   "rear_yard_fit_pitched_m": 8.174,
++   "main_wall_height_fit_pitched_m": 5.988,
++   "attic_plate_m2": 53.442,
++   "work": "G 153.498; Fmax 60.774; plate 53.442 = max(232.621, 235.764) - 3 x 60.774; n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 8.5 - (3 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 11 - 8.5 (pitch 0.452, half span 5.535); depth = F / 11.07; rear = 18.99 - 6 - depth; by-law attic at F = 30.885"
++  },
++  {
++   "lot": "A0375",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "VALIDATION.md section 4 (pitched = flat = 156.63, pitch a 1.57, attic 0): plate 0 as wall_storeys = storeys_max, so no level above the walls",
++   "wall_storeys_fit_pitched": 3,
++   "storeys_fit_pitched": 3,
++   "footprint_fit_pitched_m2": 52.21,
++   "depth_fit_pitched_m": 16.367,
++   "floor_above_walls_fit_m2": 0,
++   "height_fit_pitched_m": 10.488,
++   "rear_yard_fit_pitched_m": 12.888,
++   "main_wall_height_fit_pitched_m": 7.988,
++   "attic_plate_m2": 0,
++   "work": "G 156.63; Fmax 54.23; plate 0 = max(216.92, 216.92) - 4 x 54.23 (0: wall storeys = storeys_max); n = max(ceil((G - plate) / Fmax), 1) = 3; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 10.5 - (4 - 3) x 2.512; peak = walls + rise, rise = pitch x half span = 13 - 10.5 (pitch 1.567, half span 1.595); depth = F / 3.19; rear = 31.38 - 2.125 - depth; by-law attic at F = 0"
++  },
++  {
++   "lot": "A0182",
++   "type": "detached_house",
++   "status": "computed",
++   "source": "plan section 7 P1: one mechanical-attic lot (increment2-revisions.logic.test.ts:171): attic outside the floor area, plate 0, no storey added",
++   "wall_storeys_fit_pitched": 2,
++   "storeys_fit_pitched": 2,
++   "footprint_fit_pitched_m2": 191.247,
++   "depth_fit_pitched_m": 17,
++   "floor_above_walls_fit_m2": 0,
++   "height_fit_pitched_m": 10,
++   "rear_yard_fit_pitched_m": 14.63,
++   "main_wall_height_fit_pitched_m": 7.5,
++   "attic_plate_m2": 0,
++   "work": "G 382.494; Fmax 191.247; plate 0 = max(573.741, 516.367) - 2 x 191.247 (0: wall storeys = storeys_max); n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7.5 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 10 - 7.5 (pitch 0.444, half span 5.625); depth = F / 11.25; rear = 40.15 - 8.52 - depth; by-law attic at F = 0"
++  },
++  {
++   "lot": "A0175",
++   "type": "detached_houseplex",
++   "status": "computed",
++   "source": "plan section 4 table; VALIDATION.md section 4 (footprint 98.77, 3 wall storeys, height 11, pitch a 0.86, attic 58.35)",
++   "wall_storeys_fit_pitched": 3,
++   "storeys_fit_pitched": 4,
++   "footprint_fit_pitched_m2": 98.77,
++   "depth_fit_pitched_m": 17,
++   "floor_above_walls_fit_m2": 87.984,
++   "height_fit_pitched_m": 11,
++   "rear_yard_fit_pitched_m": 12.2,
++   "main_wall_height_fit_pitched_m": 8.5,
++   "attic_plate_m2": 87.984,
++   "work": "G 384.294; Fmax 98.77; plate 87.984 = max(379.672, 384.294) - 3 x 98.77; n = max(ceil((G - plate) / Fmax), 1) = 3; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 8.5 - (3 - 3) x 2.512; peak = walls + rise, rise = pitch x half span = 11 - 8.5 (pitch 0.861, half span 2.905); depth = F / 5.81; rear = 33.57 - 4.37 - depth; by-law attic at F = 58.353"
++  },
++  {
++   "lot": "A0097",
++   "type": "detached_houseplex",
++   "status": "computed",
++   "source": "plan section 4 table (Options 1, 3 and 4 rows)",
++   "wall_storeys_fit_pitched": 2,
++   "storeys_fit_pitched": 3,
++   "footprint_fit_pitched_m2": 187.34,
++   "depth_fit_pitched_m": 17,
++   "floor_above_walls_fit_m2": 187.34,
++   "height_fit_pitched_m": 10,
++   "rear_yard_fit_pitched_m": 11.11,
++   "main_wall_height_fit_pitched_m": 7.5,
++   "attic_plate_m2": 187.34,
++   "work": "G 562.02; Fmax 187.34; plate 187.34 = max(562.02, 562.02) - 2 x 187.34; n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7.5 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 10 - 7.5 (pitch 0.454, half span 5.51); depth = F / 11.02; rear = 38.05 - 9.94 - depth; by-law attic at F = 131.138"
++  },
++  {
++   "lot": "A0561",
++   "type": "house_with_secondary_suite",
++   "status": "computed",
++   "source": "plan section 4 table; VALIDATION.md section 4 (footprint 60.69, 3 wall storeys, pitch a 1.40, attic 35.19)",
++   "wall_storeys_fit_pitched": 3,
++   "storeys_fit_pitched": 4,
++   "footprint_fit_pitched_m2": 60.69,
++   "depth_fit_pitched_m": 17,
++   "floor_above_walls_fit_m2": 53.399,
++   "height_fit_pitched_m": 11,
++   "rear_yard_fit_pitched_m": 17.81,
++   "main_wall_height_fit_pitched_m": 8.5,
++   "attic_plate_m2": 53.399,
++   "work": "G 235.469; Fmax 60.69; plate 53.399 = max(232.344, 235.469) - 3 x 60.69; n = max(ceil((G - plate) / Fmax), 1) = 3; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 8.5 - (3 - 3) x 2.512; peak = walls + rise, rise = pitch x half span = 11 - 8.5 (pitch 1.401, half span 1.785); depth = F / 3.57; rear = 37.15 - 2.34 - depth; by-law attic at F = 35.192"
++  },
++  {
++   "lot": "A0097",
++   "type": "house_with_secondary_suite",
++   "status": "computed",
++   "source": "plan section 4 table (Options 1, 3 and 4 rows)",
++   "wall_storeys_fit_pitched": 2,
++   "storeys_fit_pitched": 3,
++   "footprint_fit_pitched_m2": 187.34,
++   "depth_fit_pitched_m": 17,
++   "floor_above_walls_fit_m2": 187.34,
++   "height_fit_pitched_m": 9,
++   "rear_yard_fit_pitched_m": 11.11,
++   "main_wall_height_fit_pitched_m": 7,
++   "attic_plate_m2": 187.34,
++   "work": "G 562.02; Fmax 187.34; plate 187.34 = max(562.02, 562.02) - 2 x 187.34; n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 9 - 7 (pitch 0.363, half span 5.51); depth = F / 11.02; rear = 38.05 - 9.94 - depth; by-law attic at F = 131.138"
++  },
++  {
++   "lot": "A0094",
++   "type": "detached_houseplex",
++   "status": "not_evaluated",
++   "reason": "no_cited_rafter_span",
++   "source": "plan section 4: the 75th case, the one case whose ridge-a rafter span is over the cited table (lot id from the in-memory sweep before commit C)",
++   "work": "roof_assembly_depth_a_m refuses no_cited_rafter_span, so gfa_pitched_a_m2 and every row that reads it refuse"
++  },
++  {
++   "lot": "A0553",
++   "type": "detached_houseplex",
++   "status": "not_evaluated",
++   "reason": "fitted_ridge_runs_other_way",
++   "source": "RR-0741 (a): ridge b leads (headline:gfa_pitched_b_m2, 237.362); plan section 4",
++   "work": "gfa_pitched_m2 237.362 > gfa_pitched_a_m2, so the ridge guard refuses"
++  },
++  {
++   "lot": "A0553",
++   "type": "house_with_secondary_suite",
++   "status": "not_evaluated",
++   "reason": "fitted_ridge_runs_other_way",
++   "source": "RR-0741 (a): ridge b leads (headline:gfa_pitched_b_m2, 237.362); plan section 4",
++   "work": "gfa_pitched_m2 237.362 > gfa_pitched_a_m2, so the ridge guard refuses"
++  },
++  {
++   "lot": "A0166",
++   "type": "detached_house",
++   "status": "not_evaluated",
++   "reason": "footprint_max_m2",
++   "source": "plan section 4 and P3: an unbounded side setback, no footprint; outside ruling 3; the golden key footprint reason side_setback_m=unlimited_in_arithmetic (golden-25/expected.jsonl:4)",
++   "work": "every row carries the reason of footprint_max_m2"
++  },
++  {
++   "lot": "A0166",
++   "type": "detached_houseplex",
++   "status": "not_evaluated",
++   "reason": "footprint_max_m2",
++   "source": "plan section 4 and P3: an unbounded side setback, no footprint; outside ruling 3; the golden key footprint reason side_setback_m=unlimited_in_arithmetic (golden-25/expected.jsonl:4)",
++   "work": "every row carries the reason of footprint_max_m2"
++  },
++  {
++   "lot": "A0166",
++   "type": "house_with_secondary_suite",
++   "status": "not_evaluated",
++   "reason": "footprint_max_m2",
++   "source": "plan section 4 and P3: an unbounded side setback, no footprint; outside ruling 3; the golden key footprint reason side_setback_m=unlimited_in_arithmetic (golden-25/expected.jsonl:4)",
++   "work": "every row carries the reason of footprint_max_m2"
++  }
++ ],
++ "planted": {
++  "lot": "A0175",
++  "type": "detached_house",
++  "source": "plan section 7 P1 fallback: no golden case has attic_counted_a_m2 0 with attic_plate_m2 above 0",
++  "rows": {
++   "gfa_pitched_m2": 200,
++   "gfa_pitched_a_m2": 200,
++   "attic_counted_a_m2": 0,
++   "attic_plate_m2": 40,
++   "footprint_fit_pitched_m2": 80,
++   "footprint_max_m2": 100,
++   "wall_storeys_fit_pitched": 2,
++   "attic_variant_block_a_m2": 300,
++   "attic_variant_noblock_a_m2": 300
++  },
++  "floor_above_walls_fit_m2": 32,
++  "storeys_fit_pitched": 3,
++  "work": "40 x 80 / 100 = 32; the floor counts, block = noblock, so one level is added: 2 + 1 = 3"
++ }
++}
+diff --git a/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+index e9aadbb3da638dbd5a9d2dadeab3281db3d2ec4c..d3fb0c87cc0d87033d4744eda065156d825664b3 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+@@ -70,11 +70,11 @@ describe('MB-31 determinism, G68-11 (waits B5)', () => {
+     SEEDS = loadSeeds();
+   });
+ 
+-  it('two calls on the same parcel give one hundred and sixty-five equal rows', () => {
++  it('two calls on the same parcel give three hundred and sixty-nine equal rows', () => {
+     const a = S.buildParcelRows(makeParcel(false), SEEDS, META);
+     const b = S.buildParcelRows(makeParcel(false), SEEDS, META);
+-    expect(a).toHaveLength(339); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 garden-suite types); was 312 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel (3 rows x 3 types); was 303 // MB-27 increment 5 Part B (B5B-6, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 add-on types: P2 a / P3 a rows addon_suite_rear_m, addon_total_cov_a_m2, addon_unit_cap_gate; D-65 rows addon_pitched_b_raw_m2, addon_main_footprint_min_pitched_b_a_m2, four rafter-span candidates); was 276 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +16 (5 fitted rows x 3 types + units_fit on the houseplex); was 149 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379 dated note 2026-11-11): +47 house_with_secondary_suite rows (the 47 increment-1/2 rows list it); was 102 // MB-27 inc3 E8 (DL-21 a): 47 house rows plus 47 houseplex rows (every row lists both types) plus 8 houseplex-only rows; was 47 // MB-27 switch-on (operator D-5): the three GFA form rows are shown with their switches on; was 44 (D3 a), was 10
+-    expect(b).toHaveLength(339);
++    expect(a).toHaveLength(369); // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x the 3 principal types); was 339 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 garden-suite types); was 312 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel (3 rows x 3 types); was 303 // MB-27 increment 5 Part B (B5B-6, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 add-on types: P2 a / P3 a rows addon_suite_rear_m, addon_total_cov_a_m2, addon_unit_cap_gate; D-65 rows addon_pitched_b_raw_m2, addon_main_footprint_min_pitched_b_a_m2, four rafter-span candidates); was 276 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +16 (5 fitted rows x 3 types + units_fit on the houseplex); was 149 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379 dated note 2026-11-11): +47 house_with_secondary_suite rows (the 47 increment-1/2 rows list it); was 102 // MB-27 inc3 E8 (DL-21 a): 47 house rows plus 47 houseplex rows (every row lists both types) plus 8 houseplex-only rows; was 47 // MB-27 switch-on (operator D-5): the three GFA form rows are shown with their switches on; was 44 (D3 a), was 10
++    expect(b).toHaveLength(369);
+     const pick = (rows: Json[]) => rows.map((r) => [r.field_id, r.status, r.value, r.reason, r.content_sha]);
+     expect(pick(a)).toEqual(pick(b));
+   });
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
+index 2bea53a558bb4d7a19b899494f09a59170e1fe98..0158a867df2768017b7fb72774d30f25376137b1 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
+@@ -68,11 +68,11 @@ describe('the step: one row per (building_type, field), the house unchanged', ()
+       { seeds: s, vocab: s.vocab, layer2Classes: [], permissionKeys: {}, texts: {} });
+     const keys = (out.rows.e1 as Json[]).map((r) => `${r.building_type}|${r.field_id}`);
+     expect(keys.length).toBe(new Set(keys).size);
+-    expect((out.rows.e1 as Json[]).filter((r) => r.building_type === "detached_house")).toHaveLength(55); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +5 fitted rows on the house; was 47 // not 2 x 47 (the per-type loop)
++    expect((out.rows.e1 as Json[]).filter((r) => r.building_type === "detached_house")).toHaveLength(65); // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows on the three principal types; was 55 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +5 fitted rows on the house; was 47 // not 2 x 47 (the per-type loop)
+   });
+   it('detached_house: the same 47 field ids and content shas as the increment-2 seeds (green on both trees; the house never moves)', () => {
+     const rows = (S.buildParcelRows(PARCEL, seeds(), META) as Json[]).filter((r) => r.building_type === 'detached_house');
+-    expect(rows).toHaveLength(55); // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): the 47 increment-1..4 house rows plus the 5 fitted rows (flat card); was 47
++    expect(rows).toHaveLength(65); // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows on the three principal types; was 55 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): the 47 increment-1..4 house rows plus the 5 fitted rows (flat card); was 47
+   });
+ });
+ 
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
+index 7c1e6ea044f97bd72cdb2f25cfac67b36a98fc59..57638d5ecf29c9ba5c3170b4a97168bba2582c08 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
+@@ -1,4 +1,4 @@
+-// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5 (:1226 FD, :1230 M-520, dated note 2026-12-03); docs/specs/01-pipeline/69a_mcbylaw_register.md M-61, M-520; MB-115
++// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5 (:1226 FD, :1230 M-520, dated notes 2026-12-03 and 2026-12-04); docs/specs/01-pipeline/69a_mcbylaw_register.md M-61, M-520; MB-115, MB-116
+ //
+ // MB-115 (task-494, card A; RR-0708 item 4, RR-0716) · the fitted family as data and its lock. RED FIRST on the parent (no fitted_family).
+ //   F1 the family is declared (seven rows, at least one copy, the two totals).
+@@ -7,8 +7,14 @@
+ //      switch on; the totals carry no design option and the totals reading. C6 and C7 for copies.
+ //   F3 both ways: a changed token, an extra substitution and an undeclared copy each go red.
+ //   R1 to R4 the report-line locks (RR-0708 "a double check on which report line is reading it. As per the error"; RR-0716 item 7).
+-import { describe, expect, it } from 'vitest';
+-import { readJson, type Json } from './golden25-harness';
++// MB-116 (task-495, card B; RR-0708 rulings 1 to 3, RR-0741 (a), RR-0746 item 2) · RED FIRST at F4 on the parent (no fitted_family.pitched).
++//   F4 the pitched block: one member per family row; copied members equal the base after inputs and members; own members listed with
++//      reasons; extra and inputs_rows exist; the units isolation and the no-direct-read guard extended to the pitched members.
++//   R1 also covers the pitched inputs rows; R2 reads roof_form by name; R5 the same roof for Options 3 and 4 (the roof pairing held as
++//      test constants, RR-0746 item 2), with the refusal set exact.
++import { beforeAll, describe, expect, it } from 'vitest';
++import path from 'node:path';
++import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
+ 
+ const CAT = (): Json => readJson('scripts/seeds/bylaw/layer3-catalogue.json');
+ const SW = (): Json => readJson('scripts/seeds/bylaw/switchboard.json');
+@@ -26,7 +32,7 @@ function familyViolations(cat: Json, sw: Json): string[] {
+   const rows = cat.rows as Json[];
+   const byId = (id: string): Json[] => rows.filter((r) => r.id === id);
+   const switchOn = (id: string): boolean => (sw.rows as Json[]).some((s) => s.id === id && s.kind === 'formula' && s.state === 'on');
+-  const declared = new Set<string>([...fam.rows, ...fam.outside]);
++  const declared = new Set<string>([...fam.rows, ...(fam.outside ?? [])]); // MB-116 (carried r1 p2#3): a family with no outside list reads as empty
+   for (const copy of fam.copies as Json[]) {
+     const map: Record<string, string> = { ...copy.ids, ...copy.inputs };
+     for (const b of fam.rows as string[]) {
+@@ -41,7 +47,7 @@ function familyViolations(cat: Json, sw: Json): string[] {
+       for (const k of ['form', 'unit', 'envelope', 'clauses', 'input_flags', 'reading']) if (JSON.stringify(c[k]) !== JSON.stringify(base[k])) out.push(`${id}: ${k} differs from ${b}`);
+       if (JSON.stringify(c.design_option) !== JSON.stringify(copy.design_option)) out.push(`${id}: design_option is not the declared one`);
+       if (JSON.stringify(c.building_type) !== JSON.stringify(copy.building_type)) out.push(`${id}: building_type is not the declared list`);
+-      const rules = [...base.rules, ...(copy.rules_add as string[]).filter((x) => !base.rules.includes(x))];
++      const rules = [...base.rules, ...((copy.rules_add ?? []) as string[]).filter((x) => !base.rules.includes(x))];
+       if (JSON.stringify(c.rules) !== JSON.stringify(rules)) out.push(`${id}: rules are not the base rules plus rules_add`);
+       if (c.switch !== `formula:${id}` || !switchOn(c.switch)) out.push(`${id}: switch formula:${id} is not an on formula switch`);
+       // C7 for copies (RR-0716 item 1): a copy reads the main with the suite, never the flat or best-of GFA directly
+@@ -59,14 +65,63 @@ function familyViolations(cat: Json, sw: Json): string[] {
+     if (r.reading !== TOTALS_READING) out.push(`${t}: reading is not ${TOTALS_READING}`);
+     if (r.switch !== `formula:${t}` || !switchOn(r.switch)) out.push(`${t}: switch is not an on formula switch`);
+   }
+-  // C6 for copies: no fitted copy feeds a units row
+-  const copyIds = new Set((fam.copies as Json[]).flatMap((c) => Object.values(c.ids) as string[]));
++  out.push(...pitchedViolations(fam, rows, switchOn, declared));
++  // C6 for copies and, MB-116 (F4), the pitched members: no fitted copy or pitched member feeds a units row
++  const copyIds = new Set([...(fam.copies as Json[]).flatMap((c) => Object.values(c.ids) as string[]), ...pitchedIds(fam)]);
+   for (const u of UNITS_ROWS) for (const r of byId(u)) for (const t of String(r.expression || '').match(TOKEN) || []) if (copyIds.has(t)) out.push(`${u}: reads the copy ${t}`);
+   // an undeclared copy: every fitted row (an id carrying _fit) is a base row, an outside row or a declared copy
+   for (const r of rows) if (/_fit(_|$)/.test(r.id) && !declared.has(r.id)) out.push(`${r.id}: a fitted row the family does not declare`);
+   return out;
+ }
+ 
++/** MB-116: every id of the pitched block (its seven members, the extra row and the two per-run inputs). */
++function pitchedIds(fam: Json): string[] {
++  const p = fam.pitched as Json | undefined;
++  return p ? [...(Object.values(p.members ?? {}) as string[]), ...((p.extra ?? []) as string[]), ...((p.inputs_rows ?? []) as string[])] : [];
++}
++
++/** F4 (MB-116): every way the catalogue breaks the pitched block (an empty list: it holds). Adds every pitched id to `declared`. */
++function pitchedViolations(fam: Json, rows: Json[], switchOn: (id: string) => boolean, declared: Set<string>): string[] {
++  const out: string[] = [];
++  const p = fam.pitched as Json | undefined;
++  if (!p) return ['pitched: fitted_family declares no pitched block'];
++  const byId = (id: string): Json[] => rows.filter((r) => r.id === id);
++  const map: Record<string, string> = { ...p.inputs, ...p.members };
++  const tagged = (id: string, r: Json): void => {
++    if (JSON.stringify(r.design_option) !== JSON.stringify(p.design_option)) out.push(`${id}: design_option is not the pitched one`);
++    if (JSON.stringify(r.building_type) !== JSON.stringify(p.building_type)) out.push(`${id}: building_type is not the declared list`);
++    if (r.switch !== `formula:${id}` || !switchOn(r.switch)) out.push(`${id}: switch formula:${id} is not an on formula switch`);
++    // the no-direct-read guard (C7 for the pitched members): a pitched row never reads the flat or the best-of floor area
++    const toks = new Set(String(r.expression).match(TOKEN));
++    if (toks.has('gfa_flat_m2') || toks.has('gfa_max_m2')) out.push(`${id}: reads gfa_flat_m2 or gfa_max_m2 directly`);
++  };
++  for (const b of fam.rows as string[]) {
++    const id = (p.members ?? {})[b] as string | undefined;
++    if (!id) { out.push(`pitched: ${b} has no member`); continue; }
++    declared.add(id);
++    const isCopied = ((p.copied ?? []) as string[]).includes(b);
++    const isOwn = typeof (p.own ?? {})[b] === 'string' && (p.own[b] as string).length > 0;
++    if (isCopied === isOwn) out.push(`${id}: ${b} is not exactly one of copied or own (with a reason)`);
++    const base = byId(b)[0];
++    const found = byId(id);
++    if (!base || found.length !== 1) { out.push(`${id}: ${found.length} rows`); continue; }
++    const c = found[0] as Json;
++    tagged(id, c);
++    if (isCopied) {
++      if (c.expression !== subst(base.expression, map)) out.push(`${id}: expression is not ${b} after the declared inputs and members`);
++      for (const k of ['form', 'unit', 'envelope']) if (JSON.stringify(c[k]) !== JSON.stringify(base[k])) out.push(`${id}: ${k} differs from ${b}`);
++    }
++  }
++  for (const id of [...((p.extra ?? []) as string[]), ...((p.inputs_rows ?? []) as string[])]) {
++    declared.add(id);
++    const found = byId(id);
++    if (found.length !== 1) { out.push(`${id}: ${found.length} rows`); continue; }
++    tagged(id, found[0] as Json);
++  }
++  for (const to of Object.values(p.inputs ?? {}) as string[]) if (byId(to).length !== 1) out.push(`pitched input ${to}: not a catalogue row`);
++  return out;
++}
++
+ /** Every field a part binds, per option section. */
+ const boundIn = (s: Json): Json[] => (s.parts as Json[] || []).filter((p) => typeof p.field === 'string');
+ const allFields = (x: unknown, acc: string[] = []): string[] => {
+@@ -82,10 +137,11 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
+   const fam = cat.fitted_family as Json;
+   const copyIds = new Set<string>((fam.copies as Json[]).flatMap((c) => Object.values(c.ids) as string[]));
+   const totals = new Set<string>(fam.totals);
+-  const familyIds = new Set<string>([...fam.rows, ...fam.outside]);
++  const inputsRows = new Set<string>(fam.pitched?.inputs_rows ?? []); // MB-116: the pitched per-run inputs are never shown
++  const familyIds = new Set<string>([...fam.rows, ...(fam.outside ?? []), ...pitchedIds(fam).filter((id) => !inputsRows.has(id))]);
+   const rowsById = new Map((cat.rows as Json[]).map((r) => [r.id, r]));
+-  // R1: no page part binds a catalogue copy or a total (their stored values are the type's full-depth figures)
+-  for (const f of allFields(page)) if (copyIds.has(f) || totals.has(f)) out.push(`R1: a part binds ${f}`);
++  // R1: no page part binds a catalogue copy or a total (their stored values are the type's full-depth figures), nor a pitched input (MB-116)
++  for (const f of allFields(page)) if (copyIds.has(f) || totals.has(f) || inputsRows.has(f)) out.push(`R1: a part binds ${f}`);
+   const o = bt.split.outputs as Json;
+   const allowNoScenario = new Set<string>([...(o.at_choice as Json[]).map((a) => a.id), ...(o.emit as string[]).map((k) => o[k].id)]);
+   for (const s of (page.sections as Json[]).filter((x) => x.kind === 'option')) {
+@@ -102,7 +158,7 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
+         // R2: a roof-tagged section binds a family row only of its own design option
+         const opt = scenario.split('/')[1];
+         const row = rowsById.get(f) as Json | undefined;
+-        const tag = row && row.design_option ? Object.values(row.design_option)[0] : null;
++        const tag = row?.design_option?.roof_form ?? null; // MB-116 (carried r1 p2#4): the roof form read by name
+         if (tag !== opt) out.push(`R2: ${s.id} (${opt}) binds ${f} of ${String(tag)}`);
+       }
+     }
+@@ -122,7 +178,8 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
+ /** A page copy with one more part bound to `field` in section `sid`. */
+ function planted(sid: string, field: string, key = `${sid}.row.planted`): Json {
+   const page = PAGE();
+-  const s = (page.sections as Json[]).find((x) => x.id === sid) as Json;
++  const s = (page.sections as Json[]).find((x) => x.id === sid) as Json | undefined;
++  if (!s) throw new Error(`planted: no section ${sid} in report-page.json`); // MB-116 (carried r2 p2#5): a named failure, not a bare TypeError
+   s.parts.push({ role: 'size.row.value', brief: 'B9.2', field, key });
+   return page;
+ }
+@@ -177,3 +234,112 @@ describe('R: the report-line locks (RR-0708, RR-0716 item 7)', () => {
+     expect(lineViolations(PAGE(), cat, renamed)).toContain('R3: main_storeys_fit_with_suite reads storeys_fit, not a copy or a total');
+   });
+ });
++
++describe('F4: the pitched block (MB-116, RR-0708 rulings 1 to 3)', () => {
++  it('F4 one member per family row; five own members with reasons, two copied; the extra row and the two inputs rows exist', () => {
++    const p = CAT().fitted_family?.pitched as Json | undefined;
++    expect(p?.design_option).toEqual({ roof_form: 'pitched' });
++    expect(Object.keys(p?.members ?? {}).sort()).toEqual([...CAT().fitted_family.rows].sort());
++    expect(p?.copied).toEqual(['depth_fit_m', 'rear_yard_fit_m']);
++    expect(Object.keys(p?.own ?? {}).sort()).toEqual(['footprint_fit_m2', 'height_fit_m', 'main_wall_height_fit_m', 'storeys_fit', 'wall_storeys_fit']);
++    expect([p?.extra, p?.inputs_rows]).toEqual([['floor_above_walls_fit_m2'], ['attic_plate_m2', 'roof_allowance_pitched_m']]);
++    expect(p?.inputs).toEqual({ gfa_flat_m2: 'gfa_pitched_m2', setback_plate_m2: 'attic_plate_m2', 'lv(s1_parapet_m)': 'roof_allowance_pitched_m' });
++    expect(familyViolations(CAT(), SW())).toEqual([]);
++  });
++  it('F4 plants: a changed token on a copied member, an undeclared pitched fitted row and a member dropped from copied each go red', () => {
++    const changed = CAT();
++    const d = (changed.rows as Json[]).find((r) => r.id === 'depth_fit_pitched_m') as Json;
++    d.expression = d.expression.replace('front_rear_wall_width_m', 'buildable_width_m');
++    expect(familyViolations(changed, SW())).toContain('depth_fit_pitched_m: expression is not depth_fit_m after the declared inputs and members');
++    const undeclared = CAT();
++    const u = (undeclared.rows as Json[]).find((r) => r.id === 'depth_fit_pitched_m') as Json;
++    (undeclared.rows as Json[]).push({ ...u, id: 'upper_storey_depth_fit_pitched_m' });
++    expect(familyViolations(undeclared, SW())).toContain('upper_storey_depth_fit_pitched_m: a fitted row the family does not declare');
++    const dropped = CAT();
++    dropped.fitted_family.pitched.copied = ['rear_yard_fit_m'];
++    expect(familyViolations(dropped, SW())).toContain('depth_fit_pitched_m: depth_fit_m is not exactly one of copied or own (with a reason)');
++  });
++  it('F4 the units isolation and the no-direct-read guard cover the pitched members (planted reds)', () => {
++    const units = CAT();
++    const ua = (units.rows as Json[]).find((r) => r.id === 'units_pitched_a') as Json;
++    ua.expression = `${ua.expression} + storeys_fit_pitched`;
++    expect(familyViolations(units, SW())).toContain('units_pitched_a: reads the copy storeys_fit_pitched');
++    const flat = CAT();
++    const fp = (flat.rows as Json[]).find((r) => r.id === 'footprint_fit_pitched_m2') as Json;
++    fp.expression = fp.expression.replace('gfa_pitched_m2 ÷', 'gfa_flat_m2 ÷');
++    expect(familyViolations(flat, SW())).toContain('footprint_fit_pitched_m2: reads gfa_flat_m2 or gfa_max_m2 directly');
++    const best = CAT();
++    const hp = (best.rows as Json[]).find((r) => r.id === 'height_fit_pitched_m') as Json;
++    hp.expression = hp.expression.replace('height_max_m', 'gfa_max_m2');
++    expect(familyViolations(best, SW())).toContain('height_fit_pitched_m: reads gfa_flat_m2 or gfa_max_m2 directly');
++  });
++  it('R1, R2 and R2b on the pitched members (planted lines)', () => {
++    const cat = CAT();
++    const bt = BT();
++    expect(lineViolations(planted('o1', 'attic_plate_m2'), cat, bt)).toContain('R1: a part binds attic_plate_m2');
++    expect(lineViolations(planted('o1', 'storeys_fit_pitched'), cat, bt)).toEqual([]);
++    expect(lineViolations(planted('o2', 'storeys_fit_pitched'), cat, bt)).toContain('R2: o2 (flat_or_shallow_roof) binds storeys_fit_pitched of pitched');
++    expect(lineViolations(planted('o3', 'storeys_fit_pitched'), cat, bt)).toContain('R2b: o3 binds storeys_fit_pitched under a best-of headline');
++  });
++});
++
++// R5 (MB-116; RR-0708 "which report line is reading it"; RR-0746 item 2 "reco approved": the pairing stays a check in the tests on
++// task-495 and is stored when the houseplex pages are built, task-132). Options 3 and 4 show gfa_max_m2, the best of three roofs; the
++// fitted set a page card binds must come from the roof the headline word names. The pairing, as test constants:
++const ROOF_PAIRING: Record<string, 'flat' | 'pitched' | 'refuse'> = {
++  'headline:gfa_flat_m2': 'flat', // the flat set, whose input gfa_flat_m2 is the headline
++  'headline:gfa_pitched_a_m2': 'pitched', // the pitched set (ridge across the width), whose area is the headline
++  'headline:gfa_pitched_b_m2': 'refuse', // RR-0741 (a): not available, fitted_ridge_runs_other_way
++};
++const R5_TYPES = ['detached_houseplex', 'house_with_secondary_suite'];
++const R5_REFUSED = ['A0166|detached_houseplex', 'A0166|house_with_secondary_suite', 'A0553|detached_houseplex', 'A0553|house_with_secondary_suite'];
++const val = (r: Json | undefined): number | null => (r && r.status === 'computed' && typeof r.value === 'number' ? r.value : null);
++
++/** R5: every Option 3 and 4 case reads its fitted set from the roof its headline names; the refusal set is exactly R5_REFUSED. */
++function roofViolations(res: Map<string, Json>, pairing: Record<string, string>): string[] {
++  const out: string[] = [];
++  const refused: string[] = [];
++  for (const [k, r] of res) {
++    const head = val(r.gfa_max_m2);
++    const word = ((r.gfa_max_m2?.flags ?? []) as string[]).find((f) => f.startsWith('headline:'));
++    const kind = word ? pairing[word] : undefined;
++    if (head === null || kind === undefined) { refused.push(k); continue; }
++    if (kind === 'refuse') {
++      if (val(r.footprint_fit_pitched_m2) !== null || r.footprint_fit_pitched_m2?.reason !== 'fitted_ridge_runs_other_way') out.push(`R5: ${k} shows a pitched set under ${word}`);
++      refused.push(k);
++      continue;
++    }
++    const area = kind === 'flat' ? val(r.gfa_flat_m2)
++      : val(r.footprint_fit_pitched_m2) === null ? null : val(r.wall_storeys_fit_pitched)! * val(r.footprint_fit_pitched_m2)! + val(r.floor_above_walls_fit_m2)!;
++    if (area === null) { refused.push(k); continue; }
++    if (Math.abs(area - head) > 1e-6 * Math.max(1, head)) out.push(`R5: ${k} ${kind} set ${area.toFixed(3)} is not the headline ${head.toFixed(3)} (${word})`);
++  }
++  if (JSON.stringify(refused.sort()) !== JSON.stringify(R5_REFUSED)) out.push(`R5: refused ${refused.join(', ')}`);
++  return out;
++}
++
++describe('R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants)', () => {
++  let RES: Map<string, Json>;
++  beforeAll(() => {
++    const S = req(path.join(ROOT, 'scripts/lib/compute/compute-maxbld-scenarios.js')) as Json;
++    const lots = goldenLots();
++    const s = seeds();
++    RES = new Map();
++    for (const lot of [...lots.keys()].sort()) for (const type of R5_TYPES) {
++      const input = parcelInput(lots.get(lot) as Json, (s.buildingTypes.rows as Json[]).find((b) => b.id === type) as Json);
++      RES.set(`${lot}|${type}`, Object.fromEntries((S.buildParcelRows(input, s, META) as Json[]).map((r) => [r.field_id, r])));
++    }
++  });
++  it('R5 holds on the golden 25 x 2: the area of the paired set is the headline; refused exactly A0166 and A0553 on both types', () => {
++    expect(RES.size).toBe(50);
++    expect(roofViolations(RES, ROOF_PAIRING)).toEqual([]);
++  });
++  it('R5 plants: the flat set under a ridge-a headline, a flat fallback where ridge b leads and an extra refusal each go red', () => {
++    expect(roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_a_m2': 'flat' })).toContain('R5: A0175|detached_houseplex flat set 378.812 is not the headline 384.294 (headline:gfa_pitched_a_m2)');
++    const fallback = roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_b_m2': 'flat' });
++    expect(fallback.some((v) => v.startsWith('R5: A0553|detached_houseplex flat set'))).toBe(true);
++    const extra = new Map(RES);
++    extra.set('A0175|detached_houseplex', { ...RES.get('A0175|detached_houseplex'), footprint_fit_pitched_m2: { status: 'not_evaluated', reason: 'planted', value: null } });
++    expect(roofViolations(extra, ROOF_PAIRING).some((v) => v.startsWith('R5: refused A0166|detached_houseplex, A0166|house_with_secondary_suite, A0175|detached_houseplex'))).toBe(true);
++  });
++});
+
