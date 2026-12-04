@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T13:16:00Z'
+updated_date: '2026-12-04T13:27:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -531,4 +531,6 @@ Dated note 2026-12-04 (commit 2, plan section 6 step 6 and trap 2): the target-f
 Dated note 2026-12-04 (Files line): the commit 2 attempt was refused by check-task-files for the four generated Spec blocks named in the note above (62, 65, 67, 78); the lane appended exactly those four paths to the Description Files line through backlog task edit --description (whole Description, only the four paths appended, nothing else changed), under the plan's rule that a generated output that moves joins the Files line by dated note (plan section 6, trap 2). Flagged to the orchestrator for confirmation.
 
 2026-12-04 output review round 1 (context-r3.md; diff from check-lane-close --review-diff, 83,103 characters, under the 160,000 stop; two parts at --max 80,000): out-code-review-p1.txt (2 findings, PASS) and out-code-review-p2.txt (8 findings, FAIL), inputs beside them, FINDINGS.md lists the 10 ids. The lane does not rule them: grounder owed (a separate grounder writes GROUNDER.md in docs/reports/lanes/2026-12-04/mcreport489/).
+
+2026-12-04 station on cbe7eb2f0 FAILED (fail/cbe7eb2f0...fail): report-binding.logic.test.ts MF-10 done-condition (the retired-source word scan of the seed-side files) found the word in the commit 2 seed comment, and mcfront-proof canary b control runs that lock. Fix commit: the seed comment says through a CASE on their enrichment column instead (comment only; seed --check current, no generated file moves). The review round 1 files were not yet ruled (grounder owed), so the lane re-makes them on the whole range after this fix under the same names.
 <!-- SECTION:NOTES:END -->

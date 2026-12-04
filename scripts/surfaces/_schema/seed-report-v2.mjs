@@ -488,7 +488,7 @@ for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number
   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
 }
 // MF-106 (task-489; RR-0738 "yes to both", RR-0742 item 1 "1 y"; RR-0746 "1 yes 2. reco approved"): task-128's About this lot rows bind their parcels
-// columns as read by the page producer (read-stored.ts PARCEL_SQL): through lot, irregular and zoning ambiguous through a lineage CASE (a column written
+// columns as read by the page producer (read-stored.ts PARCEL_SQL): through lot, irregular and zoning ambiguous through a CASE on their enrichment column (a column written
 // false with no data reads null), the exception number cast to text (plain digits), the others bare. Each path is on the S-001 field_whitelist (RS-2).
 for (const [name, label, type, note] of [
   ['is_through_lot', 'Through lot', 'boolean', 'null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash'],
