@@ -860,6 +860,14 @@ export interface StoredParcelRow {
   is_corner_lot: boolean | null;
   is_heritage_designated: boolean | null;
   is_in_ravine_protection_area: boolean | null;
+  // task-489 (MF-106): the About this lot rows the parcels read returns (the CASE aliases carry the bound name; no lineage column)
+  is_through_lot: boolean | null;
+  is_irregular: boolean | null;
+  in_sixplex_area: boolean | null;
+  zoning_holding: string | null;
+  exception_number: string | null;
+  zoning_is_ambiguous: boolean | null;
+  on_policy_road: boolean | null;
 }
 
 /** A stored parcels row; extra planted columns (a leak test) are allowed through the Record part. */
@@ -875,6 +883,13 @@ export function makeStoredParcelRow(
     is_corner_lot: false,
     is_heritage_designated: null,
     is_in_ravine_protection_area: null,
+    is_through_lot: null,
+    is_irregular: null,
+    in_sixplex_area: null,
+    zoning_holding: null,
+    exception_number: null,
+    zoning_is_ambiguous: null,
+    on_policy_road: null,
     ...o,
   };
 }

@@ -68,6 +68,19 @@ describe('the v21 page, four layout rows', () => {
     fireEvent.click(panels[1]?.querySelector('button[data-toggle="hide"]') as HTMLButtonElement);
     expect(panels.map((p) => p.hidden)).toEqual([true, true]);
   });
+  it('task-489: About this lot draws the eight new rows in order after the laneway row, each one flex line (label, value), no new element kind', () => {
+    const { container } = mount('web');
+    const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
+    const rows = [...lot.querySelectorAll(':scope > div > div')] as HTMLElement[];
+    const labels = rows.map((r) => r.firstElementChild?.textContent);
+    const page = reportCtx.content.page as Record<string, string>;
+    const NEW = ['lot.through', 'lot.irregular', 'lot.sixplex', 'lot.holding', 'lot.exception', 'lot.ambiguous', 'lot.major_street', 'lot.neighbourhood'].map((k) => page[k]);
+    expect(labels.slice(-9)).toEqual([page['lot.laneway'], ...NEW]);
+    for (const r of rows.slice(-8)) {
+      expect(r.className).toContain('flex');
+      expect(r.children.length).toBe(2); // the existing lot row: label, value (no new element kind)
+    }
+  });
   it('the ad is a sibling between options, labelled Sponsored, never inside an option (R-34, R-17)', () => {
     const { container } = mount('web');
     const ad = container.querySelector('[data-section="ad"]') as HTMLElement;

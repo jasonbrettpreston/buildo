@@ -120,6 +120,14 @@
     "address.city": ", Toronto",
     "lot.fd.sep": " × ",
     "lot.laneway": "Backs onto a laneway",
+    "lot.through": "Through lot",
+    "lot.irregular": "Irregular lot",
+    "lot.sixplex": "In the sixplex area",
+    "lot.holding": "Holding zone",
+    "lot.exception": "Exception number",
+    "lot.ambiguous": "Zoning is ambiguous",
+    "lot.major_street": "Abuts a major street",
+    "lot.neighbourhood": "Neighbourhood",
     "tag.most_space": "Most space",
     "address.sep": " "
   }

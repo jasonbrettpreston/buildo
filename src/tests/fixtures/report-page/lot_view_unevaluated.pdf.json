@@ -48,6 +48,13 @@
       "o3.row.storeys": "3",
       "o3.row.units_flat": "6",
       "lot.size": "3,057 sq ft · 284 m²",
+      "lot.through.value": "No",
+      "lot.irregular.value": "No",
+      "lot.sixplex.value": "Yes",
+      "lot.holding.value": "(H)",
+      "lot.exception.value": "1234",
+      "lot.ambiguous.value": "No",
+      "lot.major_street.value": "Yes",
       "sheet.record": "3,057 sq ft · 284 m²",
       "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
     },
@@ -3008,6 +3015,132 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "row.label",
+            "brief": "F9",
+            "kind": "content",
+            "content": "lot.through",
+            "text": "Through lot"
+          },
+          {
+            "role": "row.value",
+            "brief": "F9",
+            "kind": "value",
+            "field": "is_through_lot",
+            "key": "lot.through.value",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F10",
+            "kind": "content",
+            "content": "lot.irregular",
+            "text": "Irregular lot"
+          },
+          {
+            "role": "row.value",
+            "brief": "F10",
+            "kind": "value",
+            "field": "is_irregular",
+            "key": "lot.irregular.value",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F11",
+            "kind": "content",
+            "content": "lot.sixplex",
+            "text": "In the sixplex area"
+          },
+          {
+            "role": "row.value",
+            "brief": "F11",
+            "kind": "value",
+            "field": "in_sixplex_area",
+            "key": "lot.sixplex.value",
+            "rule": "yes_no",
+            "text": "Yes"
+          },
+          {
+            "role": "row.label",
+            "brief": "F12",
+            "kind": "content",
+            "content": "lot.holding",
+            "text": "Holding zone"
+          },
+          {
+            "role": "row.value",
+            "brief": "F12",
+            "kind": "value",
+            "field": "zoning_holding",
+            "key": "lot.holding.value",
+            "rule": "text",
+            "text": "(H)"
+          },
+          {
+            "role": "row.label",
+            "brief": "F13",
+            "kind": "content",
+            "content": "lot.exception",
+            "text": "Exception number"
+          },
+          {
+            "role": "row.value",
+            "brief": "F13",
+            "kind": "value",
+            "field": "exception_number",
+            "key": "lot.exception.value",
+            "rule": "text",
+            "text": "1234"
+          },
+          {
+            "role": "row.label",
+            "brief": "F14",
+            "kind": "content",
+            "content": "lot.ambiguous",
+            "text": "Zoning is ambiguous"
+          },
+          {
+            "role": "row.value",
+            "brief": "F14",
+            "kind": "value",
+            "field": "zoning_is_ambiguous",
+            "key": "lot.ambiguous.value",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F15",
+            "kind": "content",
+            "content": "lot.major_street",
+            "text": "Abuts a major street"
+          },
+          {
+            "role": "row.value",
+            "brief": "F15",
+            "kind": "value",
+            "field": "on_policy_road",
+            "key": "lot.major_street.value",
+            "rule": "yes_no",
+            "text": "Yes"
+          },
+          {
+            "role": "row.label",
+            "brief": "F16",
+            "kind": "content",
+            "content": "lot.neighbourhood",
+            "text": "Neighbourhood"
+          },
+          {
+            "role": "row.value",
+            "brief": "F16",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -3169,14 +3302,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "964fd92e33aa3589",
+    "response_fixture": "b9ce412cf78c48a9",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
-      "scripts/surfaces/_schema/report-presentation.json": "9206f8349687c1eb",
+      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "abbb772c1780e03f",
-      "scripts/surfaces/_schema/report-page.json": "297f50783f354479",
+      "scripts/surfaces/_schema/report-v2.decl.json": "7f67de8f419367fa",
+      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

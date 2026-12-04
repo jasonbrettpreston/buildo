@@ -2598,6 +2598,101 @@
           "brief": "F8",
           "pending": "available",
           "why": "MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13"
+        },
+        {
+          "role": "row.label",
+          "brief": "F9",
+          "content": "lot.through"
+        },
+        {
+          "role": "row.value",
+          "brief": "F9",
+          "field": "is_through_lot",
+          "rule": "yes_no",
+          "key": "lot.through.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F10",
+          "content": "lot.irregular"
+        },
+        {
+          "role": "row.value",
+          "brief": "F10",
+          "field": "is_irregular",
+          "rule": "yes_no",
+          "key": "lot.irregular.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F11",
+          "content": "lot.sixplex"
+        },
+        {
+          "role": "row.value",
+          "brief": "F11",
+          "field": "in_sixplex_area",
+          "rule": "yes_no",
+          "key": "lot.sixplex.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F12",
+          "content": "lot.holding"
+        },
+        {
+          "role": "row.value",
+          "brief": "F12",
+          "field": "zoning_holding",
+          "rule": "text",
+          "key": "lot.holding.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F13",
+          "content": "lot.exception"
+        },
+        {
+          "role": "row.value",
+          "brief": "F13",
+          "field": "exception_number",
+          "rule": "text",
+          "key": "lot.exception.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F14",
+          "content": "lot.ambiguous"
+        },
+        {
+          "role": "row.value",
+          "brief": "F14",
+          "field": "zoning_is_ambiguous",
+          "rule": "yes_no",
+          "key": "lot.ambiguous.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F15",
+          "content": "lot.major_street"
+        },
+        {
+          "role": "row.value",
+          "brief": "F15",
+          "field": "on_policy_road",
+          "rule": "yes_no",
+          "key": "lot.major_street.value"
+        },
+        {
+          "role": "row.label",
+          "brief": "F16",
+          "content": "lot.neighbourhood"
+        },
+        {
+          "role": "row.value",
+          "brief": "F16",
+          "pending": "available",
+          "why": "task-489 (MF-106): Neighbourhood shows Not yet available (RR-0661 A2); the name is neighbourhoods.name, not a parcels column, and is not brought in on this card (RR-0738, RR-0742 item 2)"
         }
       ]
     },

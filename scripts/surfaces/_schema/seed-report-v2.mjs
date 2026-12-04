@@ -487,6 +487,20 @@ idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at
 for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number', 'm', 'frontage_m'], ['depth_m', 'Depth', 'number', 'm', 'depth_m'], ['zone_label', 'Zone', 'text', null, 'zoning_zn_string']]) {
   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
 }
+// MF-106 (task-489; RR-0738 "yes to both", RR-0742 item 1 "1 y"; RR-0746 "1 yes 2. reco approved"): task-128's About this lot rows bind their parcels
+// columns as read by the page producer (read-stored.ts PARCEL_SQL): through lot, irregular and zoning ambiguous through a lineage CASE (a column written
+// false with no data reads null), the exception number cast to text (plain digits), the others bare. Each path is on the S-001 field_whitelist (RS-2).
+for (const [name, label, type, note] of [
+  ['is_through_lot', 'Through lot', 'boolean', 'null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash'],
+  ['is_irregular', 'Irregular lot', 'boolean', 'null when the lot has no measured frontage (frontage_m), the dash'],
+  ['in_sixplex_area', 'In the sixplex area', 'boolean', 'null when unclassified, the dash'],
+  ['zoning_holding', 'Holding zone', 'text', 'shown as stored; null means none or not known, the dash'],
+  ['exception_number', 'Exception number', 'text', 'read as text, shown in plain digits (1234, never 1,234); null means none or not known, the dash'],
+  ['zoning_is_ambiguous', 'Zoning is ambiguous', 'boolean', 'null when no base zone matched or zoning has not run (zoning_base_source_id), the dash'],
+  ['on_policy_road', 'Abuts a major street', 'boolean', 'a Yes is reliable; a No may come from a stale major-street layer or from road the map does not hold (RR-0746); null until enrich_parcels pass 1, the dash'],
+]) {
+  lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, status: 'live', source: `parcels:${name}`, render: 'rendered', note: `MF-106 (task-489): About this lot (rule ${type === 'boolean' ? 'yes_no' : 'text'}); ${note}` });
+}
 // MF-20 (Spec 126 11a.10, FE-23): one declared field per ad slot of the ad contract, bound ad_slot:<slot id>. The two Q-8 slots are fields named by their id;
 // the per-scenario slot is one field per scenario key (AD.scenario_fields), all bound ad_slot:scenario_card. Generated from the contract, never hand-edited.
 const adSec = out.find((x) => x.id === 'ads');
