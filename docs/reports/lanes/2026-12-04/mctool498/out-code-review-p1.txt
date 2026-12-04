@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T18:28:43.894Z file_sha256=e727d8f7dde3919283b7fc36df9a18f13e3f7977e7963a85ac71637ef15285ea prompt_sha256=c7ce363ca9b72b221f686706ba435f316728528e20488dc2d60e1af5d2f35a30
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/analysis/backlog-fold.mjs "  if (stop()) return stop();" — `stop()` is called twice: the first call runs `fail()` (git merge --abort, removing recorded untracked files) and returns an object that is discarded, the second call re-enters `fail()` which now sees no MERGE_HEAD and returns only the generic "FAILED ... interrupted" line, so a successful abort and any "path(s) could not be removed" or "merge --abort failed, recover by hand" warning is lost — Replace with `const s = stop(); if (s) return s;` (and the same at every `record(); if (stop()) return stop();` site).
+BUG severity=HIGH — scripts/analysis/backlog-brief.mjs:40 "if (a.grounder !== undefined) process.exit(await grounderBrief());" — `grounderBrief` ends with `console.log(lines.join('\n'))` and returning 0, then `process.exit` is called immediately; when stdout is a pipe (captured or piped), Node's write is async and `process.exit` discards it, so the tail of the brief (outcome forms, the `Plan:` line) can be truncated — Return the code and let the module end (set `process.exitCode = await grounderBrief(); return;`), as the file's own final `process.stdout.write(out)` already does.
+DEFER severity=MED — scripts/analysis/backlog-next.mjs "const gate = lane ? planGateAt({ board: root, taskId: next.id, lane }) : null;" — the neighbour call passes `table: ruleTable` (`planGateAt({ board, taskId, lane, table: ruleTable })` in backlog-lane.mjs); if `planGateAt` has no default table, `--lanes` either throws or wrongly reports "plan reviewed" — cannot see the signature, so pass the default explicitly (`table: DEFAULT_TABLE`) unless planGateAt defaults it.
+DEFER severity=MED — scripts/analysis/backlog-next.mjs "const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout : null; };" — every other git spawn in this change uses `env: gitFreeEnv()` (backlog-brief.mjs, backlog-fold.mjs `gitIn`/`run`); this one inherits GIT_* env and breaks the pattern — add `env: gitFreeEnv()`.
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "if (a['push-check'] !== true || Object.keys(a).some((k) => !['push-check', 'board'].includes(k))) return usage('--push-check takes only --board');" — if `args()` always returns a `_` key (the guard `a._?.length` above suggests it may), this always refuses `--push-check`; cannot see `args()` in backlog-lib.mjs — exclude `_` from the key check (`.filter((k) => k !== '_')`).
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "The generated set G of a tree read with `show(path)` (null when absent): [{group, outputs, run, check}]" — the function now returns `{ set, family, landing }`, not the array the JSDoc names — update the comment to the object shape.
+DEFER severity=LOW — scripts/analysis/backlog-brief.mjs "let dir = a.dir && a.dir !== true ? path.resolve(String(a.dir)) : null;" — a valueless `--dir` (`a.dir === true`) is silently ignored and the default folder is used instead of a usage refusal; every other valueless flag here dies — `if (a.dir === true) die('--dir needs a folder')`.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- `if (stop()) return stop();` invokes `fail()` twice, discarding the abort/cleanup report and hiding a failed `git merge --abort`
+- `process.exit(await grounderBrief())` can truncate the printed grounder brief on a pipe
+- `planGateAt` called without a table and `headOf` dropping `gitFreeEnv()`, against the neighbours' pattern
+
+---
+⏱  121573ms (121.6s)
+📊 Tokens — total: 66232, input: 35443, output: 30789, reasoning: 29824

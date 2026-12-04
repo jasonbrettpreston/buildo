@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T18:30:45.552Z file_sha256=50de5212efc5812f8eb13ea91e9f97fd60dbe2c82713d027fe4ea62137d20dc7 prompt_sha256=afb94649edff7ad010d1dd3bd84ac95d8b57c4de473688eef4730f83a3a0db38
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+BUG severity=MED — scripts/analysis/rule-lists.mjs "const root = path.resolve(home(str('root', '~/Buildo-wt-board')));" — the same board default serves every kind, so a GROUNDER.md save without `--root` writes the lane record into the board checkout and then checks it with the board's cards, index and seat files, while the header comment promises "GROUNDER.md goes to <root>/<lane dir> (root: the lane worktree)"; nothing refuses the board root for a lane record — require `--root` for the `glane` kind (and for `fold`, which reads its lane from that root), or refuse when the root is the board.
+
+BUG severity=MED — scripts/analysis/rule-lists.mjs "const outputs = (re) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => isLensOutput(n) && re.test(n)).sort().map((n) => ({ name: n, text: fs.readFileSync(path.join(dir, n), 'utf8') })) : []);" — a review folder that does not exist (a GROUNDER-PLAN.md saved before the lens outputs land, or under the wrong root) yields no lens files, so `findings` is empty and `grounderErrors` checks no Ruled line and no verdict, yet the file is kept — refuse the save when the folder is absent or holds no lens output for the gplan/glane kinds.
+
+BUG severity=LOW — scripts/analysis/rule-lists.mjs "const kind = seatM ? 'seat' : { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' }[name];" — the lookup inherits Object.prototype keys, so `--name constructor` (or `toString`, `__proto__`) passes the `!kind` test and is saved as a stray file under docs/reports/reviews/<task>/, skipping the name allowlist — use `Object.hasOwn(NAMES, name) ? NAMES[name] : undefined` or a Map.
+
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs "if (build && i.validationRequired !== false) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }" — an omitted `validationRequired` now means "required" where it meant "skip", and closeErrors is exported for the push-range arm, so any caller that does not set the field starts demanding a Validation section — set the field explicitly at every call site or state the default flip in the header comment.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const headTasks = g('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);" — on a spawn failure spawnSync leaves `stdout` null and this throws a TypeError inside a function documented to fail closed with an error line; the same pattern is used for `names` and in planOutcomesCli — check `status`/`error` and use `r.stdout ?? ''`.
+
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "const seats = clc.seatLines(text, plans ? readDisk : readRepo);" — a seat file that is not in the index or at HEAD comes back with no text, so its finding lines vanish and no verdict is required for them, while the refusal that names an unread seat file lives in outcomeErrors, which this path never calls — add an unread-seat line to the save-report refusals.
+
+DEFER severity=NIT — src/tests/backlog/backlog-brief.logic.test.ts "expect(m.knownTraps(b)!.line).not.toBe(m.knownTraps(d)!.line);" — the non-null assertions (also ".find((n) => n.startsWith(`${plan} `))!") turn a fixture that lacks 7.6 into a TypeError instead of a failed assertion — assert the value is non-null first, then read `.line`.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- save-report defaults the root to the board for every kind, so a lane's GROUNDER.md can be written and checked in the wrong checkout with no refusal
+- save-report accepts a grounder report on a folder with no lens output, checking no Ruled line and no verdict before keeping the file
+- the prototype-key lookup for `--name` lets names outside the allowlist (`toString`, `constructor`) be saved
+
+---
+⏱  157493ms (157.5s)
+📊 Tokens — total: 66836, input: 30107, output: 36729, reasoning: 35728

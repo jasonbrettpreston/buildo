@@ -1,0 +1,683 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0042b8427e2adee55e4d186e153f7a5c44d27d5baa14af0eff96ca67372c1049 part 1 of 1 chunk 1 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-brief.mjs","scripts/analysis/backlog-fold.mjs","scripts/analysis/backlog-lane.mjs","scripts/analysis/backlog-next.mjs"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index 4ebb268195f57bc2d800937a23b5d72d38d5de7b..f5e5b7559657298b09be11be67ae6c08cbffbcdb 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -151,7 +151,7 @@ Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTC
+ 
+ Dated note 2026-11-25 (M-246, prior text kept; RR-0477, decision-259; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2496 "batch items that touch the same files or the same kind of file and need no database step. Keep anything with a database step or its own operator question on its own card."): one card may hold several similar items under that test.
+ 
+-Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them.
++Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them. Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both"): (4) the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit; said in build and fix briefs.
+ 
+ ## 5. The weekly snapshot
+ 
+@@ -209,16 +209,16 @@ Operator, 2026-12-02, verbatim (RR-0699, `~/Buildo-scratch/queues-20261113/MORNI
+ A card is created with its type; a card that names code files (src, scripts, mobile, migrations) is type build or fix, and the planner brief, plan-prep review and the launch all refuse it otherwise, the planner brief first. Its planner gets `node scripts/analysis/backlog-brief.mjs --task task-N --lane <name> --planner`, which carries the known traps (§7.6). The plan review is made with `node scripts/analysis/rule-lists.mjs plan-prep review|post|commit`; a changed plan whose earlier round is committed and closed is reviewed again with `--new-round`; a plan over the size bound is reviewed with `--max-chars N --ruling RR-NNNN` (ceiling 200000, RR-0716), recorded in FINDINGS-PLAN.md (RR-0710). `node scripts/analysis/backlog-lane.mjs --task task-N --lane <name>` takes the task, makes the worktree, links node_modules from the board checkout, writes the ticket and review context (`scripts/analysis/backlog-brief.mjs`) and prints the brief, the lane's only instruction. Before any write it refuses a task not LATER or WAITS, a code card that is not build or fix, a board dirty outside backlog/ (another card's untracked review files excepted), an existing worktree or branch, a Files line no row of `scripts/analysis/rule-lists.json` matches, and a build or fix task whose checked plan is not on the board (planGateErrors in `scripts/hooks/check-lane-close.mjs`). The Files line is written once, in the Description, and names every path the work changes, generated outputs included (`scripts/hooks/check-task-files.mjs`); queue rows are written by the orchestrator on the board (RR-0690 decision 4). A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card (RR-0688 item 3, RR-0690 decision 5, RR-0691); a size ruling is made once per card (RR-0688 item 1, RR-0702). A gap becomes a line on an existing card; a new card replaces part of a running card or is asked for (RR-0694); OPT(date) follows a passed plan review (RR-0695).
+ 
+ ### 7.2 What a close contains
+-What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/check-lane-close.mjs` is the check and its refusal names what is missing. `--review-diff task-N` prints the range the review covers; `--outcomes <lane report dir>` checks the grounder file before the closing session (the lane practices, §4 note 2026-12-02). The review and grounding rules are Spec 08 §5.3, §7 and §11. A change to the check, its table, the review tool or the hooks lands in a commit before the close (`protected_paths` in the table).
++What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/check-lane-close.mjs` is the check and its refusal names what is missing. `--review-diff task-N` prints the range the review covers; `--outcomes <lane report dir>` checks the grounder file before the closing session (the lane practices, §4 note 2026-12-02); `--outcomes <plan folder> --task task-N --lane <name>` checks a plan grounder file and its triage outcome form when the triage is written. The station suite passes on the last work commit before the review inputs are made (lane practice 4, §4 note 2026-12-02 dated 2026-12-04). A seat or grounder report is saved with `node scripts/analysis/rule-lists.mjs save-report --task task-N --name <file>`, which checks it with the close check's own functions and writes it once. The grounder and seat prompt is `node scripts/analysis/backlog-brief.mjs --grounder plan|out --task task-N --lane <name>`, printed from the check's exports; it refuses a lens output whose strict and loose finding counts differ. The review and grounding rules are Spec 08 §5.3, §7 and §11. A change to the check, its table, the review tool or the hooks lands in a commit before the close (`protected_paths` in the table).
+ 
+ ### 7.3 What a session is refused outright
+ A hook outside the repo (LOCAL `~/.claude/hooks/lane-guard.mjs`) refuses before the tool runs: an env file read, written or named in a command (R1, W1, B3); a lock, HELD or STOP file written, moved or removed (W1, B2); code written in a worktree whose `.cursor/active_task.md` is not Implementation, or a lane whose write scope names one (G1, A3); an Agent call whose model is not sonnet or opus (fable only for a planner) (A1); a lane Agent without a brief made by brief.mjs (A2); a forbidden step name written whole (B1); git reset, stash, commit --amend, --no-verify, push, worktree remove, and rm of a worktree (B4); git switch, checkout or restore in a protected or unclaimed worktree (B5); the full suite from a session (B6). Python is refused by `block-python.sh`. In the repo every commit goes through the real hooks (Spec 08 §11.8 MCINC-4); a refusal is met by its own named remedy or the work stops, and no tool gets round the intention of a rule (RR-0672).
+ 
+ ### 7.4 Fold
+-A lane is folded into the board by hand, in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first, then fold: fold only a lane whose task is BUILT or DONE in the lane's tree, on a clean board, and while no running lane (a RUNNING task whose branch is checked out in a worktree) holds review inputs and has not closed; the orchestrator reads that from the live worktrees. Regenerate the generated files (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map) and commit through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. A conflict in a hand-written file is resolved by hand in a merge commit of the same form. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip. These rules are policy only until task-498's fold command lands; no tool checks them.
++A lane is folded into the board with `node scripts/analysis/backlog-fold.mjs --lane <name>` (task-498), in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first and grounder first: it folds only a lane whose task is BUILT or DONE in the lane's tree, whose close commit holds the lane's GROUNDER.md and after which only records changed; there is no fold before the close (RR-0762 D3 b). Before any write it refuses a board not on wf2/board; a dirty board (backlog/ edits not yet committed, a staged file, an index lock file or a MERGE_HEAD included); a missing or already folded branch; a lane that is not closed; a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close; a card edited on the board since the branch point; two ids of one kind among the McBylaws-Task or McFrontend-Task trailers; an owed Spec-diff N-A line no lane commit carries; and a conflict in a hand-written file, which is resolved by hand in a merge commit of the same form. A leading lane commit that registers a pre-registration alone with the card (and its panel record) is folded first as its own merge. It regenerates the generated files on the merged tree (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map, and the report family: the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check) and commits through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. On any failure after the merge began (a refused commit, a failed writer or check, INT or TERM) it undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a). It prints the station run and the queue row owed and writes neither; `--dry-run` runs the same refusals and writes nothing. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip.
+ 
+ ### 7.5 Push
+-The operator pushes (B4). No push while a lane is between its review inputs and its close (RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); the orchestrator names those lanes (read from the live worktrees by hand until task-498's command prints them) before giving the push command. After a push every running lane merges the pushed tip before its next station run, so a push is planned like a fold.
++The operator pushes (B4). No push while any live lane (a RUNNING or BUILT card whose branch is checked out in a worktree and whose tip is not in the board) has build work not yet folded into the board (RR-0762 D2, widening RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); `node scripts/analysis/backlog-fold.mjs --push-check` prints each blocking lane with its stage (building, output review, grounded, closed with the fold owed) and the push station runs it before every push. After a push every running lane merges the pushed tip before its next station run, so a push is planned like a fold.
+ 
+ ### 7.6 Known traps for planners
+ Every plan carries the line `backlog-brief.mjs --planner` prints and a Known traps block, one line per trap: `n: applies, <where in the plan>` or `n: not applicable, <reason of 30 or more characters>`. plan-prep review refuses a plan without both; they are checked at review only and are bound by the Plan hash. At most 15 traps, one line each with its source. A trap joins on two cards or by name in an operator ruling; a trap marked (one card) or (one source) leaves at the first review that does not repeat it; one leaves when the list is full.
+diff --git a/scripts/analysis/backlog-brief.mjs b/scripts/analysis/backlog-brief.mjs
+index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e654e9d92f07cade8ba3cd1d9ff03dbb96eb2107 100644
+--- a/scripts/analysis/backlog-brief.mjs
++++ b/scripts/analysis/backlog-brief.mjs
+@@ -7,6 +7,9 @@
+ // --board <dir>: read the decisions from that board checkout (<dir>/backlog/decisions) instead of <root>; a lane re-runs the brief each review round so the context holds the rulings as they are then (task-432, RR-0378 step 5).
+ // --planner (task-493 D8, RR-0711): print the planner brief (board HEAD, the card view command, the Files-once rule, the known traps of Spec 137 section 7.6 and the line the plan carries) and write NO file;
+ // a card with no type, or a non-code type naming code files, is refused first (F4).
++// --grounder plan|out [--dir <folder>] (task-498 C1, RR-0751): print the grounder and seat form from the close check's own exports (headers, Ruled lines, verdict form, cite rules, the Validation labels
++// (out), the Seat, fold-check and Plan lines (plan), the outcome forms) and write NO file; a lens output whose strict and loose finding counts differ is refused first (exit 3, orchestrator item 41).
++// --planner and --grounder read Spec 137 7.6 and the HEAD from --board when it is given (task-493 round 2 p1#3).
+ // Rules: Spec 08 TKT-1 (08_agents.md:504), Spec 08 section 7 rule 10 (a) (:341), Spec 137 rule 3 (137_mcqueue.md:84); RR-0207, RR-0212.
+ import fs from 'node:fs';
+ import { createRequire } from 'node:module';
+@@ -14,7 +17,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { spawnSync } from 'node:child_process';
+ import { args, asList, descriptionOf, die, parseFM, planLabels, readItems, REPO, sha256, today } from './backlog-lib.mjs';
+-import { codeTypeError, gitFreeEnv, knownTraps } from './rule-lists.mjs';
++import { codeTypeError, findingsReport, gitFreeEnv, isLensOutput, knownTraps } from './rule-lists.mjs';
+ 
+ // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
+ const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
+@@ -29,20 +32,23 @@ const taskId = String(a.task === true ? '' : a.task ?? '').toLowerCase();
+ const lane = String(a.lane === true ? '' : a.lane ?? '');
+ const stage = a.stage && a.stage !== true ? a.stage : '1';
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(lane) || !/^\d{1,3}$/.test(String(stage))) die('backlog-brief: --date must be YYYY-MM-DD, --lane a plain name (letters, digits, . _ -), --stage a number');
+-if (!/^task-\d+$/.test(taskId) || !lane) die('backlog-brief: usage: --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD]');
++if (!/^task-\d+$/.test(taskId) || !lane) die('backlog-brief: usage: --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD] [--planner] [--grounder plan|out [--dir <folder>]]');
+ const t = readItems(root).find((x) => x.id === taskId);
+ if (!t) die(`backlog-brief: ${taskId} not found: no such task file under ${path.join(root, 'backlog/tasks')}`);
++// task-493 round 2 p1#3: the board's 7.6 and HEAD when --board is given, else the root's
++const headRoot = boardDir ?? root;
++if (a.grounder !== undefined) process.exit(await grounderBrief());
+ if (a.planner !== undefined) {
+   const ty = String(t.fm.type ?? '').toLowerCase();
+   if (!ty) die(`backlog-brief: ${taskId} has no type: set it first with backlog task edit ${taskId} --type build (or fix); a card with no type gets no plan review and no launch gate`);
+   const cte = codeTypeError(taskId, ty, t.body);
+   if (cte) die(`backlog-brief: ${cte}`);
+-  const kt = knownTraps(root);
+-  if (!kt) die(`backlog-brief: ${root} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
+-  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: gitFreeEnv() });
++  const kt = knownTraps(headRoot);
++  if (!kt) die(`backlog-brief: ${headRoot} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
++  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: headRoot, encoding: 'utf8', env: gitFreeEnv() });
+   console.log([
+     `PLANNER BRIEF: ${taskId} (${String(t.fm.title)}), type ${ty}, planned lane ${lane}`,
+-    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${root}); read every cite at this head`,
++    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${headRoot}); read every cite at this head`,
+     `Read the card first: backlog task view ${taskId} --plain`,
+     'The Files line is written once, in the Description, and names every path the work changes, generated outputs included (scripts/hooks/check-task-files.mjs); the plan refers to it and never repeats it.',
+     'Check every trap below. The plan carries the line below and a Known traps block, one line per trap: "n: applies, <where in the plan>" or "n: not applicable, <reason of 30 or more characters>"; plan-prep review refuses a plan without both.',
+@@ -217,3 +223,59 @@ const out = [
+   '',
+ ].join('\n');
+ process.stdout.write(out);
++
++/**
++ * task-498 C1 (RR-0751, "yes to both": the grounder brief carries the current form from the close check; orchestrator item 41 part i): the prompt form of a separate grounder, printed from the
++ * close check's exports and the folder's own outputs; it writes no file. plan: the plan evidence folder docs/reports/reviews/<task>/ of --board (else --root); out: the lane folder
++ * docs/reports/lanes/<date>/<lane>/ of --root whose TASK names the task, newest date first. --dir names the folder instead. Exit 3 on a lens count refusal, 1 on a missing folder.
++ */
++async function grounderBrief() {
++  const clc = await import('../hooks/check-lane-close.mjs');
++  const mode = String(a.grounder);
++  if (mode !== 'plan' && mode !== 'out') die('backlog-brief: --grounder takes plan or out: --grounder plan|out --task task-N --lane <name> [--dir <folder>] [--board <dir>] [--root <dir>]');
++  const base = mode === 'plan' ? headRoot : root;
++  let dir = a.dir && a.dir !== true ? path.resolve(String(a.dir)) : null;
++  if (!dir && mode === 'plan') dir = path.join(base, 'docs/reports/reviews', taskId);
++  if (!dir) {
++    const lanes = path.join(base, 'docs/reports/lanes');
++    const dates = fs.existsSync(lanes) ? fs.readdirSync(lanes).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse() : [];
++    dir = dates.map((x) => path.join(lanes, x, lane)).find((x) => { try { return fs.readFileSync(path.join(x, 'TASK'), 'utf8').trim().toLowerCase() === taskId; } catch { return false; } }) ?? null;
++    if (!dir) die(`backlog-brief: no lane folder docs/reports/lanes/<date>/${lane}/ under ${base} holds a TASK file naming ${taskId} (pass --dir <folder>)`);
++  }
++  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) die(`backlog-brief: ${dir} is not a folder`);
++  const rel = path.relative(base, dir).split(path.sep).join('/');
++  const outs = fs.readdirSync(dir).filter(isLensOutput).sort().map((name) => ({ name, text: fs.readFileSync(path.join(dir, name), 'utf8') }));
++  const counts = clc.lensCountErrors(outs, taskId);
++  if (counts.length) {
++    for (const e of counts) process.stderr.write(`${e}\n`);
++    process.stderr.write('backlog-brief: re-run that lens with the review tool on the unchanged input before the grounder (orchestrator item 41)\n');
++    return 3;
++  }
++  const card = mode === 'plan' ? readItems(base).find((x) => x.id === taskId) ?? t : t;
++  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: base, encoding: 'utf8', env: gitFreeEnv() });
++  const file = mode === 'plan' ? 'GROUNDER-PLAN.md' : 'GROUNDER.md';
++  const words = clc.FORM_WORDS[mode === 'plan' ? 'plan' : 'close'];
++  const lines = [
++    `GROUNDER BRIEF (${mode}): ${taskId} (${String(card.fm.title)}), lane ${lane}; write ${rel}/${file}`,
++    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${base}); read every cite at this head`,
++    'Headers (first lines of the file):',
++    `Grounder: <your name; not the lane ${lane} and not an assignee of ${taskId}>`,
++    `Lane: ${lane}`,
++    'Ruled lines, one per output, then the findings to rule (one verdict line per id):',
++    ...findingsReport(dir),
++    `Verdict line form: ${clc.VERDICT_FORM}`,
++    clc.GROUNDER_RULES_TEXT,
++  ];
++  if (mode === 'out') lines.push(`End the file with a section headed "## Validation": one line "- <label>: <what it read (file:line), or none>" per label: ${clc.VALIDATION_LABELS.join(', ')}`);
++  else {
++    lines.push('Seat lines (one per seat report in this folder; regression when the Files line names a path tracked at the board head):',
++      ...[...clc.PLAN_SEATS.always, ...clc.PLAN_SEATS.conditional].map((n) => `Seat: ${n} ${rel}/seat-${n}-<n>.md sha256:<12 hex>`),
++      `Seat report form (one finding per line): ${clc.SEAT_FORM}`,
++      `FOLD-CHECK.md (after the fold is checked): ${clc.FOLD_CHECK_FORM}`,
++      'The last line of GROUNDER-PLAN.md:',
++      `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
++  }
++  lines.push(`Outcome forms (${mode === 'plan' ? 'TRIAGE-PLAN.md' : 'TRIAGE.md'}, one line "<id> <form>" per CONFIRMED or CONFLICT id): ${words.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`);
++  console.log(lines.join('\n'));
++  return 0;
++}
+diff --git a/scripts/analysis/backlog-fold.mjs b/scripts/analysis/backlog-fold.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d75e3c11a8
+--- /dev/null
++++ b/scripts/analysis/backlog-fold.mjs
+@@ -0,0 +1,410 @@
++#!/usr/bin/env node
++// task-498 C4 (RR-0716 moved task-493's D11 and D12 here with folds F11 to F16; RR-0762 D2 wide, D3 (a) yes, (b) no; RR-0725 the push check): THE FOLD COMMAND.
++//   node scripts/analysis/backlog-fold.mjs --lane <name> [--board ~/Buildo-wt-board] [--branch <b>] [--body <file>] [--dry-run]
++//   node scripts/analysis/backlog-fold.mjs --push-check [--board ~/Buildo-wt-board]
++// A lane's finished work is merged onto the board the same way every time (the a3e3eb653 form, Spec 137 7.4): a merge commit with the board as first parent and the lane tip as second,
++// through the real hooks, after refusals R1 to R9, each before any write. Close first and grounder first: there is no fold before a lane's close (RR-0762 D3 b). A leading lane commit that
++// registers a pre-registration alone with the card (and its panel record) is folded first as its own merge (RR-0513, the forms of 83723eb63, bbfe29e1e, 43e6064b7). The generated files are
++// regenerated on the merged tree, the report family included; every path a writer changed is added. On any failure after the merge began (a refused commit, a failed writer or check, INT or
++// TERM) the command undoes its OWN unfinished merge (git merge --abort, RR-0762 D3 a) and removes only the untracked paths it recorded, so the board is left with no MERGE_HEAD, a clean status
++// and HEAD unchanged. It prints the owed station run and the owed queue row and writes neither. It never pushes; it runs no reset, stash, branch switch, restore or amend, and no hook is skipped.
++// --dry-run runs R1 to R9 and prints the merges, the message and the writers; it writes nothing and refuses exactly what a live run refuses (so it is no override flag, RR-0672).
++// --push-check refuses a push while ANY live lane has build work not yet folded into the board (RR-0762 D2 wide): exit 3 naming each blocking lane and its stage, exit 1 naming a lane it cannot
++// read, exit 0 only after a clean read of every lane. Exit codes of the fold: 2 usage (nothing read from git), 3 refused (nothing written), 1 failed after the merge began, 0 folded.
++// liveLanes(board) is exported (backlog-next.mjs --lanes reads it); this file has a main guard, so an import runs nothing.
++import { spawn, spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
++import { dirtyOutside, gitFreeEnv } from './rule-lists.mjs';
++import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
++import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
++
++const BOARD_BRANCH = 'wf2/board';
++const FINISHED = ['BUILT', 'DONE'];
++const TAKE = /taken on the board at lane launch \(lane ([^,()]+), worktree ([^,()]+), branch ([^,()\s]+)\)/g;
++const LANE_ASSIGN = /^@lane-(.+)$/;
++
++const gitIn = (cwd, ...a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd, encoding: 'utf8', maxBuffer: 1 << 28, env: gitFreeEnv() }); return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: `${r.stderr ?? ''}${r.error ? r.error.message : ''}` }; };
++const first = (s, n = 1) => String(s).trim().split('\n').slice(0, n).join(' | ');
++/** The branch of a lane: the last take note of its card, else wf2/<name lowercased, bl- removed> (backlog-lane.mjs's default). */
++export function laneBranch(lane, cardText = '') {
++  const notes = [...String(cardText).matchAll(TAKE)].filter((m) => m[1].trim() === lane);
++  return notes.length ? notes[notes.length - 1][3].trim() : `wf2/${lane.toLowerCase().replace(/^bl-/, '')}`;
++}
++const laneOf = (fm) => asList(fm.assignee).map(String).map((a) => LANE_ASSIGN.exec(a)?.[1]).find(Boolean) ?? null;
++const statusOf = (text) => String(parseFM(String(text ?? '')).fm.status ?? '').toUpperCase();
++
++/**
++ * The live lanes of a board, read at call time from the card files on disk, `git worktree list --porcelain` and the lane folders on disk (no cache). Live: a RUNNING or BUILT card with an
++ * @lane-X assignee whose branch is checked out in a worktree and whose tip is not in the board. Stage, from disk in that worktree: building, output review, grounded, closed (fold owed).
++ * Returns { lanes: [{lane, task, label, branch, worktree, tip, stage, folder}], errors: [{lane, worktree, error}] } (errors: a listed lane whose branch or tip will not resolve).
++ */
++export function liveLanes(board) {
++  const lanes = []; const errors = [];
++  const g = (...a) => gitIn(board, ...a);
++  const head = g('rev-parse', 'HEAD');
++  if (head.status !== 0) return { lanes, errors: [{ lane: '(board)', worktree: board, error: first(head.stderr) }] };
++  const wl = g('worktree', 'list', '--porcelain');
++  if (wl.status !== 0) return { lanes, errors: [{ lane: '(board)', worktree: board, error: first(wl.stderr) }] };
++  const byBranch = new Map();
++  for (const block of wl.stdout.split('\n\n')) {
++    const wt = /^worktree (.+)$/m.exec(block)?.[1]; const br = /^branch refs\/heads\/(.+)$/m.exec(block)?.[1];
++    if (wt && br) byBranch.set(br, wt);
++  }
++  for (const t of readItems(board)) {
++    const st = String(t.fm.status ?? '').toUpperCase();
++    if (st !== 'RUNNING' && st !== 'BUILT') continue;
++    const lane = laneOf(t.fm);
++    if (!lane) continue;
++    const branch = laneBranch(lane, t.text);
++    const worktree = byBranch.get(branch);
++    if (!worktree) continue; // no worktree: a dead branch drops out
++    const label = asList(t.fm.labels).map(String).find((l) => /^LANE-/.test(l)) ?? null;
++    const tipR = g('rev-parse', '--verify', '--quiet', `refs/heads/${branch}^{commit}`);
++    if (tipR.status !== 0) { errors.push({ lane, worktree, error: `branch ${branch} does not resolve${tipR.stderr.trim() ? `: ${first(tipR.stderr)}` : ''}` }); continue; }
++    const tip = tipR.stdout.trim();
++    const anc = g('merge-base', '--is-ancestor', tip, head.stdout.trim());
++    if (anc.status === 0) continue; // the tip is in the board
++    if (anc.status !== 1) { errors.push({ lane, worktree, error: `git merge-base failed: ${first(anc.stderr)}` }); continue; }
++    lanes.push({ lane, task: t.id, label, branch, worktree, tip, ...laneStage({ worktree, lane, task: t.id, cardFile: path.relative(board, t.file).split(path.sep).join('/') }) });
++  }
++  return { lanes, errors };
++}
++/** The stage of a live lane, from disk in its worktree: its lane folder docs/reports/lanes/<date>/<lane>/ (newest date first, the one whose TASK names the card) and its card at the worktree HEAD. */
++export function laneStage({ worktree, lane, task, cardFile }) {
++  const lanesDir = path.join(worktree, 'docs/reports/lanes');
++  const dates = fs.existsSync(lanesDir) ? fs.readdirSync(lanesDir).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse() : [];
++  const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
++  const folder = dates.map((d) => path.join(lanesDir, d, lane)).find((d) => (read(path.join(d, 'TASK')) ?? '').trim().toLowerCase() === task) ?? null;
++  const own = gitIn(worktree, 'show', `HEAD:${cardFile}`);
++  if (own.status === 0 && FINISHED.includes(statusOf(own.stdout))) return { stage: 'closed, fold owed', folder };
++  if (!folder) return { stage: 'building', folder };
++  const names = fs.readdirSync(folder);
++  const mtime = (n) => fs.statSync(path.join(folder, n)).mtimeMs;
++  const reviewFiles = names.filter((n) => /^(in-)?out-.+\.txt$/.test(n));
++  if (names.includes('GROUNDER.md')) {
++    const gt = mtime('GROUNDER.md');
++    if (names.some((n) => /^(in-)?out-.+-r2(-p\d+)?\.txt$/.test(n) && mtime(n) > gt)) return { stage: 'output review', folder };
++    return { stage: 'grounded', folder };
++  }
++  return { stage: reviewFiles.length ? 'output review' : 'building', folder };
++}
++/** The review-to-close window: the live lanes in output review or grounded (Spec 137 7.5, RR-0688 item 2). */
++export const inWindow = (l) => l.stage === 'output review' || l.stage === 'grounded';
++
++/** verifyParents: a landed merge's parents ({first, second}) against the old HEAD and the step's sha; null when right, else the recovery text. A landed commit is never aborted, reset or amended. */
++export function verifyParents({ sha, parents, oldHead, step }) {
++  if (parents.length === 2 && parents[0] === oldHead && parents[1] === step) return null;
++  return `the commit ${sha} landed with parents ${parents.join(' ') || '(none)'}, not ${oldHead} then ${step}: the board holds a merge of the wrong form; recover by hand with a corrective merge commit of the same form (git merge --no-ff ${step} on wf2/board through the real hooks); the landed commit is not reset or amended (Spec 137 7.4)`;
++}
++
++/** The generated set G of a tree read with `show(path)` (null when absent): [{group, outputs, run, check}]. Every path list is read from the files and exports at run time, never retyped. */
++export function generatedSet(show) {
++  const set = [];
++  // (i) each rule list whose generated_by is a script; (ii) the rule-lists page; (iii) the system map
++  let table = null;
++  try { table = JSON.parse(show('scripts/analysis/rule-lists.json') ?? 'null'); } catch { table = null; }
++  for (const l of Object.values(table?.lists ?? {})) {
++    if (!l || typeof l.generated_by !== 'string' || !/\.(m?js)$/.test(l.generated_by)) continue;
++    if (set.some((w) => w.run.join(' ') === `node ${l.generated_by} --write`)) { set.find((w) => w.run.join(' ') === `node ${l.generated_by} --write`).outputs.push(l.file); continue; }
++    set.push({ group: 'i', outputs: [l.file], run: ['node', l.generated_by, '--write'], check: null });
++  }
++  set.push({ group: 'ii', outputs: ['docs/reports/generated/rule-lists-by-kind.md'], run: ['node', 'scripts/analysis/rule-lists.mjs', 'page', '--write'], check: null });
++  set.push({ group: 'iii', outputs: ['docs/specs/00-architecture/00_system_map.md'], run: ['node', 'scripts/generate-system-map.mjs'], check: null });
++  // (iv) the report family: seed-report-v2, report-schema, report-capture, report-page-capture, and the landing sample
++  const constOf = (text, name) => new RegExp(`(?:export\\s+)?const\\s+${name}\\s*=\\s*'([^']+)'`).exec(text ?? '')?.[1] ?? null;
++  const SCHEMA = 'scripts/surfaces/_schema';
++  const seed = show(`${SCHEMA}/seed-report-v2.mjs`);
++  const seedOut = seed === null ? [] : [...new Set([...seed.matchAll(/outFiles\[(?:'([^']+)'|([A-Z_]+))\]\s*=/g)].map((m) => m[1] ?? constOf(seed, m[2])).filter(Boolean).map((n) => `${SCHEMA}/${n}`))];
++  let decl = null;
++  try { decl = JSON.parse(show(`${SCHEMA}/report-v2.decl.json`) ?? 'null'); } catch { decl = null; }
++  const schemaOut = Object.values(decl?.outputs ?? {}).filter((x) => typeof x === 'string');
++  const golden = constOf(show('scripts/surfaces/report-checks.mjs'), 'GOLDEN_DIR');
++  const pageTs = show('scripts/surfaces/report-page-capture.ts');
++  const pageGolden = constOf(pageTs, 'PAGE_GOLDEN_DIR');
++  const landing = constOf(pageTs, 'LANDING_SAMPLE');
++  const family = [
++    { group: 'iv', name: 'seed-report-v2', outputs: seedOut, dirs: [], run: ['node', `${SCHEMA}/seed-report-v2.mjs`, '--write'], check: ['node', `${SCHEMA}/seed-report-v2.mjs`, '--check'] },
++    { group: 'iv', name: 'report-schema', outputs: schemaOut, dirs: [], run: ['node', 'scripts/analysis/report-schema.mjs', '--write'], check: ['node', 'scripts/analysis/report-schema.mjs', '--check'] },
++    { group: 'iv', name: 'report-capture', outputs: [], dirs: golden ? [golden] : [], run: ['npx', 'tsx', 'scripts/surfaces/report-capture.ts'], check: ['npx', 'tsx', 'scripts/surfaces/report-capture.ts', '--check'] },
++    { group: 'iv', name: 'report-page-capture', outputs: landing ? [landing] : [], dirs: pageGolden ? [pageGolden] : [], run: ['npx', 'tsx', 'scripts/surfaces/report-page-capture.ts'], check: ['npx', 'tsx', 'scripts/surfaces/report-page-capture.ts', '--check'] },
++  ];
++  return { set, family, landing };
++}
++const inSet = (p, w) => w.outputs.includes(p) || (w.dirs ?? []).some((d) => p.startsWith(`${d.replace(/\/+$/, '')}/`));
++
++function usage(m) { process.stderr.write(`backlog-fold: ${m}\nusage: backlog-fold.mjs --lane <name> [--board <dir>] [--branch <b>] [--body <file>] [--dry-run] | --push-check [--board <dir>]\n`); return 2; }
++
++/** --push-check (RR-0762 D2 wide; RR-0725): exit 3 while any live lane has a commit of board..tip touching a path outside docs/reports/ and backlog/; 1 naming a lane it cannot read; 0 after a clean read. */
++export function pushCheck(board) {
++  const { lanes, errors } = liveLanes(board);
++  const out = [];
++  const unread = errors.map((e) => `cannot read lane ${e.lane} (${e.worktree}): ${e.error}; the push is not cleared`);
++  for (const l of lanes) {
++    const lg = gitIn(board, 'log', '--format=%x00%H', '--name-only', '--no-renames', `HEAD..${l.tip}`);
++    if (lg.status !== 0) { unread.push(`cannot read lane ${l.lane} (${l.worktree}): ${first(lg.stderr)}; the push is not cleared`); continue; }
++    const commits = lg.stdout.split('\0').map((b) => b.trim()).filter(Boolean).map((b) => { const [sha, ...ps] = b.split('\n').filter(Boolean); return { sha, paths: ps }; });
++    const build = commits.filter((c) => c.paths.some((p) => !p.startsWith('docs/reports/') && !p.startsWith('backlog/')));
++    if (build.length) out.push(`${l.lane} ${l.task} ${l.stage}: ${build.length} unfolded build commit(s), first path ${build[build.length - 1].paths.find((p) => !p.startsWith('docs/reports/') && !p.startsWith('backlog/'))}`);
++  }
++  if (unread.length) { for (const u of unread) process.stderr.write(`backlog-fold: ${u}\n`); for (const o of out) process.stderr.write(`backlog-fold: ${o}\n`); return 1; }
++  if (out.length) { for (const o of out) process.stderr.write(`backlog-fold: push refused: ${o}\n`); process.stderr.write('backlog-fold: fold or finish these lanes before a push (Spec 137 7.5; RR-0762 D2)\n'); return 3; }
++  process.stdout.write('backlog-fold: no lane blocks a push\n');
++  return 0;
++}
++
++/** The plan of a fold (R1 to R9, all read-only), or {refuse: line}. */
++function planFold({ board, lane, branchArg, bodyText }) {
++  const g = (...a) => gitIn(board, ...a);
++  const refuse = (m) => ({ refuse: m });
++  // R1
++  const sym = g('symbolic-ref', '--short', '-q', 'HEAD');
++  if (sym.status !== 0 || sym.stdout.trim() !== BOARD_BRANCH) return refuse(`R1: the board ${board} is not on ${BOARD_BRANCH} (it is on ${sym.stdout.trim() || 'a detached HEAD'})`);
++  // R2: proved clean, backlog/ included (the abort relies on it)
++  const st = g('status', '--porcelain', '--untracked-files=all');
++  if (st.status !== 0) return refuse(`R2: git status failed on ${board}: ${first(st.stderr)}`);
++  const lines = st.stdout.split('\n').filter(Boolean);
++  const backlogDirt = lines.filter((l) => l.slice(3).replace(/^"(.*)"$/, '$1').startsWith('backlog/'));
++  if (backlogDirt.length) return refuse(`R2: board edits under backlog/ are not yet committed (the board commit job takes them within 10 minutes): ${backlogDirt.slice(0, 3).map((l) => l.slice(3)).join(', ')}`);
++  const staged = lines.filter((l) => l[0] !== ' ' && l[0] !== '?');
++  const dirt = [...new Set([...dirtyOutside(st.stdout), ...staged.map((l) => l.slice(3))])];
++  if (dirt.length) return refuse(`R2: the board ${board} is dirty (modified, staged or untracked): ${dirt.slice(0, 5).join(', ')}${dirt.length > 5 ? ', ...' : ''}`);
++  for (const k of ['index.lock', 'MERGE_HEAD']) { const p = path.resolve(board, g('rev-parse', '--git-path', k).stdout.trim()); if (fs.existsSync(p)) return refuse(`R2: ${p} exists (${k === 'MERGE_HEAD' ? 'a merge is in progress on the board' : 'another git command holds the index'})`); }
++  const head = g('rev-parse', 'HEAD').stdout.trim();
++  // the card of the lane, on the board
++  const cards = readItems(board).filter((t) => laneOf(t.fm) === lane && ['RUNNING', 'BUILT', 'DONE'].includes(String(t.fm.status ?? '').toUpperCase()));
++  if (cards.length !== 1) return refuse(`R3: ${cards.length === 0 ? 'no' : cards.length} board card(s) hold @lane-${lane} in RUNNING, BUILT or DONE${cards.length ? ` (${cards.map((c) => c.id).join(', ')})` : ''}: the fold needs exactly one`);
++  const card = cards[0];
++  const cardRel = path.relative(board, card.file).split(path.sep).join('/');
++  const task = card.id;
++  const branch = branchArg ?? laneBranch(lane, card.text);
++  // R3
++  const tipR = g('rev-parse', '--verify', '--quiet', `refs/heads/${branch}^{commit}`);
++  if (tipR.status !== 0) return refuse(`R3: the lane branch ${branch} does not exist on the board repository`);
++  const T = tipR.stdout.trim();
++  if (g('merge-base', '--is-ancestor', T, head).status === 0) return refuse(`R3: the tip ${T.slice(0, 9)} of ${branch} is already in the board (nothing to fold)`);
++  // R4: close first and grounder first (RR-0762 D3 b; orchestrator item 40)
++  const showAt = (rev, p) => { const x = g('show', `${rev}:${p}`); return x.status === 0 ? x.stdout : null; };
++  const atT = showAt(T, cardRel);
++  if (atT === null || !FINISHED.includes(statusOf(atT))) return refuse(`R4: close first: ${task} is ${atT === null ? 'missing' : statusOf(atT) || 'without a status'} in the lane tip ${T.slice(0, 9)}, not BUILT or DONE (no fold before the close, RR-0762 D3 b)`);
++  const range = g('rev-list', '--reverse', `${head}..${T}`).stdout.split('\n').filter(Boolean);
++  const C = range.find((c) => FINISHED.includes(statusOf(showAt(c, cardRel))));
++  if (!C) return refuse(`R4: no commit of ${head.slice(0, 9)}..${T.slice(0, 9)} holds ${task} finished: the close commit cannot be found`);
++  const after = g('diff', '--name-only', '--no-renames', C, T).stdout.split('\n').filter(Boolean).filter((p) => !p.startsWith('docs/reports/lanes/') && !p.startsWith(`docs/reports/reviews/${task}/`) && p !== cardRel);
++  if (after.length) return refuse(`R4: code changed after the close commit ${C.slice(0, 9)}: ${after.slice(0, 5).join(', ')}${after.length > 5 ? ', ...' : ''} (the close check ran on ${C.slice(0, 9)} only; close again)`);
++  const grounder = g('ls-tree', '-r', '--name-only', C, '--', 'docs/reports/lanes/').stdout.split('\n').filter((p) => new RegExp(`^docs/reports/lanes/\\d{4}-\\d{2}-\\d{2}/${lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/GROUNDER\\.md$`).test(p));
++  if (!grounder.length) return refuse(`R4: grounder first: the close commit ${C.slice(0, 9)} holds no docs/reports/lanes/<date>/${lane}/GROUNDER.md`);
++  // R5: the review-to-close window of the other live lanes
++  const live = liveLanes(board);
++  if (live.errors.length) return refuse(`R5: cannot read lane ${live.errors[0].lane} (${live.errors[0].worktree}): ${live.errors[0].error}; the window cannot be proved empty`);
++  const win = live.lanes.filter((l) => l.lane !== lane && inWindow(l));
++  if (win.length) return refuse(`R5: lane(s) in the review-to-close window: ${win.map((l) => `${l.lane} ${l.task} ${l.stage}${l.folder ? ` (${path.relative(l.worktree, l.folder)})` : ''}`).join('; ')} (Spec 137 7.5; fold after their close)`);
++  // R6: the card edited on the board since the branch point
++  const mb = g('merge-base', head, T).stdout.trim();
++  const blob = (rev) => g('rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
++  if (blob(head) !== blob(mb)) return refuse(`R6: ${task} was edited on the board after the branch point ${mb.slice(0, 9)}: merge the board into the lane first, or fold by hand`);
++  // R7: the McBylaws-Task and McFrontend-Task trailers, one id of each kind at most; the Operator-Ruling lines joined
++  const bodies = g('log', '--reverse', '--format=%B%x00', `${head}..${T}`).stdout.split('\0'); // oldest first: ids and rulings in commit order
++  const ids = (k) => [...new Set(bodies.flatMap((b) => [...b.matchAll(new RegExp(`^${k}:\\s*(\\S+)\\s*$`, 'gm'))].map((m) => m[1])))];
++  const mb2 = ids('McBylaws-Task'); const mf = ids('McFrontend-Task');
++  for (const [k, v] of [['McBylaws-Task', mb2], ['McFrontend-Task', mf]]) if (v.length > 1) return refuse(`R7: the lane commits name ${v.length} distinct ${k} ids (${v.join(', ')}); a fold carries one of each kind: fold by hand`);
++  const rulings = [...new Set(bodies.flatMap((b) => [...b.matchAll(/^Operator-Ruling:\s*(.+?)\s*$/gm)].flatMap((m) => m[1].split(/,\s*/))).map((x) => x.trim()).filter(Boolean))];
++  // R8: an owed Spec-diff N-A line, copied from a lane commit (no --body fallback)
++  const paths = g('diff', '--name-only', '--no-renames', mb, T).stdout.split('\n').filter(Boolean);
++  let naLine = null;
++  const sd = specDiffDecision(paths, 'subject\n');
++  if (sd.status === 'red') {
++    const lanesBodies = g('log', '--reverse', '--format=%B%x00', `${head}..${T}`).stdout.split('\0');
++    naLine = lanesBodies.flatMap((b) => b.split('\n')).find((l) => { const m = N_A_RE.exec(l.trim()); return m && m[1].trim().length >= 10; })?.trim() ?? null;
++    if (!naLine) return refuse(`R8: the lane diff touches ${sd.triggers.slice(0, 3).join(', ')} and no spec, and no lane commit carries a Spec-diff: N-A line to copy (the --body text never stands in for it)`);
++  }
++  // R9: conflicts outside the generated set G
++  const gs = generatedSet((p) => showAt(head, p));
++  const mt = g('merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
++  if (mt.status > 1) return refuse(`R9: git merge-tree failed: ${first(mt.stderr)}`);
++  const conflicts = mt.status === 1 ? mt.stdout.split('\n').slice(1).filter(Boolean) : [];
++  const all = [...gs.set, ...gs.family];
++  const outside = conflicts.filter((p) => !all.some((w) => inSet(p, w)));
++  if (outside.length) return refuse(`R9: the merge conflicts outside the generated set: ${outside.slice(0, 5).join(', ')}${outside.length > 5 ? ', ...' : ''} (resolve by hand in a merge commit of the same form)`);
++  // pre-registration first: the leading run of first-parent commits of mb..T that stage only prereg files, at most their panel record, and the card
++  const fp = g('rev-list', '--reverse', '--first-parent', `${mb}..${T}`).stdout.split('\n').filter(Boolean);
++  const steps = [];
++  for (const c of fp) {
++    if (c === T) break;
++    const ps = g('diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', c).stdout.split('\n').filter(Boolean);
++    const pre = ps.filter((p) => PREREG_FORM_RE.test(p) || MF_PREREG_FORM_RE.test(p));
++    const ids2 = pre.map((p) => (PREREG_FORM_RE.exec(p) ?? MF_PREREG_FORM_RE.exec(p))[1]);
++    const ok = pre.length > 0 && ps.every((p) => pre.includes(p) || p === cardRel || ids2.some((id) => p === `docs/reports/panels/${id}.json`));
++    if (!ok) break;
++    const panel = ps.find((p) => p.startsWith('docs/reports/panels/'));
++    steps.push({ sha: c, what: `the pre-registration ${pre.map((p) => path.posix.basename(p)).join(', ')}${panel ? ' and its panel record' : ''} alone with the card` });
++  }
++  const title = String(card.fm.title ?? task);
++  const status = statusOf(atT);
++  const trailers = [...(rulings.length ? [`Operator-Ruling: ${rulings.join(', ')}`] : []), ...(naLine ? [naLine] : []), ...(mb2.length ? [`McBylaws-Task: ${mb2[0]}`] : []), ...(mf.length ? [`McFrontend-Task: ${mf[0]}`] : []), `Task: ${task}`];
++  const msg = (k, s) => {
++    const subject = s.what ? `Merge ${branch} (${s.sha.slice(0, 9)}) into ${BOARD_BRANCH}: fold ${task} step ${k}, ${s.what}` : `Merge ${branch} (${s.sha.slice(0, 9)}) into ${BOARD_BRANCH}: fold ${task}, ${title}, ${status}`;
++    const body = `${bodyText ? `${bodyText.trim()}\n\n` : ''}Folded by scripts/analysis/backlog-fold.mjs (Spec 137 7.4): a merge commit with the board as first parent, through the real hooks.`;
++    return `${subject}\n\n${body}\n\n${trailers.join('\n')}\n`;
++  };
++  const merges = [...steps.map((s, k) => ({ sha: s.sha, message: msg(k + 1, s) })), { sha: T, message: msg(null, { sha: T }) }];
++  const queue = [...(mb2.length ? [`${mb2[0]} status line in the McBylaws queue`] : []), ...(mf.length ? [`${mf[0]} status line in the McFrontend queue`] : [])];
++  return { head, status: st.stdout, task, branch, T, C, merges, gs, window: live.lanes.filter(inWindow), queue, conflicts, mb, paths };
++}
++
++/** One merge step (F11): merge --no-commit, writers, the MERGE_HEAD and HEAD check, the commit through the real hooks, verifyParents. Async so INT and TERM are seen between children. */
++async function foldStep({ board, step, plan, state }) {
++  const run = (argv, input) => new Promise((resolve) => {
++    const c = spawn(argv[0], argv.slice(1), { cwd: board, env: gitFreeEnv(), stdio: ['pipe', 'pipe', 'pipe'] });
++    state.child = c;
++    let out = ''; let err = '';
++    c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; });
++    c.on('error', (e) => { state.child = null; resolve({ status: 1, stdout: out, stderr: `${err}${e.message}` }); });
++    c.on('close', (code) => { state.child = null; resolve({ status: code ?? 1, stdout: out, stderr: err }); });
++    c.stdin.end(input ?? '');
++  });
++  const g = (...a) => gitIn(board, ...a);
++  const before = g('rev-parse', 'HEAD').stdout.trim();
++  const untracked = () => new Set(g('status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter((l) => l.startsWith('?? ')).map((l) => l.slice(3).replace(/^"(.*)"$/, '$1')));
++  const base = untracked();
++  const made = new Set();
++  const record = () => { for (const p of untracked()) if (!base.has(p)) made.add(p); };
++  const mergeHead = () => { const p = path.resolve(board, g('rev-parse', '--git-path', 'MERGE_HEAD').stdout.trim()); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim() : null; };
++  const fail = (why) => {
++    // RR-0762 D3 (a): undo the command's own unfinished merge; only the paths this run made are removed, file by file (no git clean)
++    const lines = [`backlog-fold: FAILED at step ${step.k} (${step.sha.slice(0, 9)}): ${why}`];
++    if (g('rev-parse', 'HEAD').stdout.trim() === before && mergeHead() === step.sha) {
++      const ab = g('merge', '--abort');
++      if (ab.status !== 0) {
++        lines.push(`backlog-fold: git merge --abort failed: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `MERGE_HEAD ${mergeHead() ?? '(none)'}; recover by hand: git merge --abort (the operator)`);
++        return { code: 1, lines };
++      }
++      const left = [];
++      for (const p of made) { try { fs.rmSync(path.join(board, p), { force: true }); } catch { left.push(p); } }
++      if (left.length) { lines.push(`backlog-fold: the merge was aborted but ${left.length} path(s) the writers made could not be removed: ${left.join(', ')}; MERGE_HEAD ${mergeHead() ?? '(none)'}`); return { code: 1, lines }; }
++      lines.push(`backlog-fold: the merge was aborted; the board is back at ${before.slice(0, 9)} with a clean status`);
++    }
++    return { code: 1, lines };
++  };
++  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null);
++  const m = await run(['git', 'merge', '--no-ff', '--no-commit', step.sha]);
++  if (stop()) return stop();
++  if (mergeHead() !== step.sha) {
++    if (g('rev-parse', 'HEAD').stdout.trim() !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge concluded on its own (HEAD ${g('rev-parse', 'HEAD').stdout.trim()}); recover by hand (Spec 137 7.4)`] };
++    return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge --no-ff --no-commit ${step.sha.slice(0, 9)} did not begin a merge: ${first(m.stderr || m.stdout, 3)}`] };
++  }
++  // writers on the merged tree; a writer runs only when its output is tracked
++  const show = (p) => (fs.existsSync(path.join(board, p)) ? fs.readFileSync(path.join(board, p), 'utf8') : null);
++  const tracked = (p) => g('ls-files', '--', p).stdout.trim() !== '';
++  const unmerged = () => g('diff', '--name-only', '--diff-filter=U').stdout.split('\n').filter(Boolean);
++  const gs = generatedSet(show);
++  const log = [];
++  for (const w of gs.set) {
++    if (!w.outputs.some(tracked)) continue;
++    log.push(w.run.join(' '));
++    const r = await run(w.run);
++    record();
++    if (stop()) return stop();
++    if (r.status !== 0) return fail(`the writer ${w.run.join(' ')} failed: ${first(r.stderr || r.stdout, 3)}`);
++  }
++  const fam = [...gs.family];
++  const famPaths = (p) => fam.some((w) => inSet(p, w));
++  const changedFam = plan.paths.filter(famPaths).length > 0 || unmerged().some(famPaths);
++  if (changedFam && fam.some((w) => w.outputs.some(tracked) || (w.dirs ?? []).some(tracked))) {
++    if (gs.landing && tracked(gs.landing)) {
++      const hb = g('show', `HEAD:${gs.landing}`);
++      if (hb.status !== 0) return fail(`the landing sample ${gs.landing} cannot be read at HEAD: ${first(hb.stderr)}`);
++      fs.writeFileSync(path.join(board, gs.landing), hb.stdout); // the board's side first (no checkout or restore)
++      log.push(`landing sample ${gs.landing} from HEAD`);
++    }
++    for (const w of fam) {
++      for (const argv of [w.run, w.check]) {
++        log.push(argv.join(' '));
++        const r = await run(argv);
++        record();
++        if (stop()) return stop();
++        if (r.status !== 0) return fail(`${argv.join(' ')} failed: ${first(r.stderr || r.stdout, 3)}`);
++      }
++    }
++  }
++  // add every path the writers changed (merged clean or not) and every unmerged G path
++  const allW = [...gs.set, ...fam];
++  const UNMERGED = /^(UU|AA|DU|UD|AU|UA|DD) /;
++  const pathOf = (l) => l.slice(3).replace(/^"(.*)"$/, '$1');
++  // the merge leaves its result in the index, so a work-tree change now is a writer's; an untracked path is added only when this run made it
++  const changed = g('status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean).filter((l) => !UNMERGED.test(l) && (l.startsWith('?? ') ? made.has(pathOf(l)) : l[1] !== ' ')).map(pathOf);
++  const toAdd = [...new Set([...changed, ...unmerged().filter((p) => allW.some((w) => inSet(p, w)))])];
++  if (toAdd.length) { const ad = g('add', '--', ...toAdd); if (ad.status !== 0) return fail(`git add failed: ${first(ad.stderr, 2)}`); }
++  const left = unmerged();
++  if (left.length) return fail(`unmerged path(s) remain outside what the writers resolve: ${left.slice(0, 5).join(', ')}`);
++  if (stop()) return stop();
++  // step 3: something else concluded the merge?
++  const nowHead = g('rev-parse', 'HEAD').stdout.trim();
++  if (mergeHead() !== step.sha || nowHead !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: the merge was concluded by something else (MERGE_HEAD ${mergeHead() ?? '(none)'}, HEAD ${nowHead}, expected HEAD ${before}); nothing is aborted; recover by hand: check ${nowHead} is a merge of the same form (Spec 137 7.4)`] };
++  // step 4: the commit through the real hooks (no timeout: a slow hook is not a failure)
++  const c = await run(['git', 'commit', '-F', '-'], step.message);
++  const landed = g('rev-parse', 'HEAD').stdout.trim();
++  if (landed === before) {
++    const why = c.status !== 0 ? `the commit was refused (git exit ${c.status}):\n${String(`${c.stdout}\n${c.stderr}`).trim().split('\n').slice(-12).join('\n')}` : `interrupted by ${state.signal ?? 'a signal'} before the commit landed`;
++    return fail(why);
++  }
++  // step 5: verifyParents; a landed commit is never aborted, reset or amended
++  const parents = g('rev-list', '--parents', '-n', '1', landed).stdout.trim().split(' ').slice(1);
++  const bad = verifyParents({ sha: landed, parents, oldHead: before, step: step.sha });
++  if (bad) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: ${bad}`] };
++  return { code: state.signal ? 1 : 0, sha: landed, log, lines: [`backlog-fold: step ${step.k} landed ${landed} (${step.sha.slice(0, 9)})${state.signal ? `; then interrupted by ${state.signal}` : ''}`] };
++}
++
++async function main() {
++  const argv = process.argv.slice(2);
++  const a = args(argv);
++  const known = new Set(['lane', 'board', 'branch', 'body', 'dry-run', 'push-check', '_']);
++  const bad = Object.keys(a).filter((k) => !known.has(k));
++  if (bad.length || a._?.length) return usage(`unknown argument(s): ${[...bad.map((k) => `--${k}`), ...(a._ ?? [])].join(' ')} (no override flag exists, RR-0672)`);
++  const str = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
++  for (const k of ['board', 'branch', 'body', 'lane']) if (a[k] === true) return usage(`--${k} needs a value`);
++  const board = path.resolve(home(str('board') ?? '~/Buildo-wt-board'));
++  if (a['push-check'] !== undefined) {
++    if (a['push-check'] !== true || Object.keys(a).some((k) => !['push-check', 'board'].includes(k))) return usage('--push-check takes only --board');
++    return pushCheck(board);
++  }
++  const lane = str('lane');
++  if (!lane) return usage('--lane <name> is required');
++  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(lane)) return usage(`the lane name ${lane} is not a plain name`);
++  const branchArg = str('branch');
++  if (branchArg !== null && !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branchArg)) return usage(`the branch ${branchArg} is not a plain branch name`);
++  let bodyText = null;
++  if (str('body') !== null) { try { bodyText = fs.readFileSync(path.resolve(str('body')), 'utf8'); } catch (e) { return usage(`--body ${str('body')} cannot be read (${e.code ?? e.message})`); } if (!bodyText.trim()) return usage(`--body ${str('body')} is empty`); }
++  const dry = a['dry-run'] === true;
++  if (!fs.existsSync(board) || gitIn(board, 'rev-parse', '--git-dir').status !== 0) return usage(`the board ${board} is not a git checkout`);
++  const p = planFold({ board, lane, branchArg, bodyText });
++  if (p.refuse) { process.stderr.write(`backlog-fold: refused: ${p.refuse}\n`); return 3; }
++  const say = (m) => process.stdout.write(`${m}\n`);
++  say(`backlog-fold: lanes in the review-to-close window: ${p.window.length ? p.window.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') : 'none'}`);
++  say(`backlog-fold: fold ${p.task} (${p.branch} ${p.T.slice(0, 9)}, close commit ${p.C.slice(0, 9)}) into ${BOARD_BRANCH} at ${p.head.slice(0, 9)} in ${p.merges.length} merge(s)`);
++  for (const [k, m] of p.merges.entries()) say(`--- merge ${k + 1} of ${p.merges.length}: ${m.sha}\n${m.message}`);
++  const writers = [...p.gs.set.map((w) => w.run.join(' ')), ...(p.paths.some((x) => p.gs.family.some((w) => inSet(x, w))) || p.conflicts.some((x) => p.gs.family.some((w) => inSet(x, w))) ? [`landing sample from HEAD${p.gs.landing ? ` (${p.gs.landing})` : ''}`, ...p.gs.family.flatMap((w) => [w.run.join(' '), w.check.join(' ')])] : [])];
++  say(`backlog-fold: writers (each only when its output is tracked): ${writers.join('; ') || 'none'}`);
++  const queueLine = p.queue.length ? `backlog-fold: queue row owed: ${p.queue.join('; ')} (the orchestrator writes it on the board)` : 'backlog-fold: no queue row owed (the card has no MB or MF id)';
++  if (dry) { say('backlog-fold: dry run: nothing written'); say(queueLine); return 0; }
++  // F11: re-read the status and HEAD; refuse on a difference
++  if (gitIn(board, 'status', '--porcelain', '--untracked-files=all').stdout !== p.status || gitIn(board, 'rev-parse', 'HEAD').stdout.trim() !== p.head) { process.stderr.write('backlog-fold: refused: the board moved or changed while the refusals ran; run the command again\n'); return 3; }
++  const state = { signal: null, child: null };
++  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { state.signal = sig; }); // the running child finishes (it shares no signal), then the step aborts its own merge
++  let last = p.head;
++  for (const [k, m] of p.merges.entries()) {
++    const r = await foldStep({ board, step: { k: k + 1, sha: m.sha, message: m.message }, plan: p, state });
++    for (const l of r.lines) (r.code ? process.stderr : process.stdout).write(`${l}\n`);
++    if (r.code) { if (k > 0) process.stderr.write(`backlog-fold: landed before the failure: ${p.merges.slice(0, k).map((x, j) => `step ${j + 1} (${x.sha.slice(0, 9)})`).join(', ')} up to ${last}\n`); return 1; }
++    last = r.sha;
++  }
++  const after = liveLanes(board);
++  say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
++  say(`backlog-fold: station owed on ${last}`);
++  say(queueLine);
++  return 0;
++}
++
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });
+diff --git a/scripts/analysis/backlog-lane.mjs b/scripts/analysis/backlog-lane.mjs
+index 861fe6aaf65a276a4620065af941dab1f75f9f33..26e5b8ef6fa91dac065e7ad4c019bcef17210416 100644
+--- a/scripts/analysis/backlog-lane.mjs
++++ b/scripts/analysis/backlog-lane.mjs
+@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { args, asList, descriptionOf, home, parseFM, readItems, REPO, sha256, today } from './backlog-lib.mjs';
+-import { planGateErrors } from '../hooks/check-lane-close.mjs';
++import { GROUNDER_RULES_TEXT, planGateAt, VALIDATION_LABELS } from '../hooks/check-lane-close.mjs';
+ import { codeTypeError, complianceRefs, dirtyOutside, gitFreeEnv, DEFAULT_TABLE, filesText, lensSet, milestoneLetter, outputLists, readTable, resolveTask, seatOf, verifyResolved } from './rule-lists.mjs';
+ 
+ const a = args();
+@@ -91,19 +91,7 @@ if (dirty.length) refuse(`board checkout ${board} is dirty outside backlog/: ${d
+ // environment variable turns it off. If the gate has a defect and blocks every launch, the rollback is a git revert of the commit that added this block; --dry-run diagnoses without a take.
+ const gateType = String(t.fm.type ?? '').toLowerCase();
+ if (gateType === 'build' || gateType === 'fix') {
+-  const ev = `docs/reports/reviews/${taskId}`;
+-  const showHead = (pth) => { const r = git('show', `HEAD:${pth}`); return r.status === 0 ? r.stdout : null; };
+-  const names = git('ls-tree', '-r', '--name-only', 'HEAD', '--', `${ev}/`).stdout.split('\n').filter((x) => x && path.posix.dirname(x) === ev); // flat: a file in a subfolder is never read
+-  const headTasks = git('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);
+-  const gate = planGateErrors({
+-    id: taskId, taskText: fs.readFileSync(t.file, 'utf8'), type: gateType, table: ruleTable, root: board, letter: letterOf, laneName: lane, assignees: asList(t.fm.assignee).map(String),
+-    folder: names.map((x) => ({ name: path.posix.basename(x), text: showHead(x) ?? '' })), readRepo: showHead,
+-    tracked: (e) => git('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
+-    facts: {
+-      taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
+-      decisionExists: (ref) => git('ls-tree', '--name-only', 'HEAD', 'backlog/decisions/').stdout.split('\n').some((x) => path.posix.basename(x).toLowerCase().startsWith(`${ref.toLowerCase()} -`) || path.posix.basename(x).includes(ref)),
+-    },
+-  });
++  const gate = planGateAt({ board, taskId, lane, table: ruleTable }); // task-498 C5: the one gate reader (scripts/hooks/check-lane-close.mjs), also read by backlog-next.mjs --lanes
+   if (gate.errors.length) { for (const e of gate.errors) process.stderr.write(`backlog-lane: refused: plan gate: ${e}\n`); process.exit(3); }
+   console.log(`plan gate ok: ${gate.lists} lists, ${gate.findings} findings, ${gate.line.replace(/^Plan: \S+ /, 'Plan ')}`);
+ }
+@@ -175,12 +163,13 @@ if (!letter && !specGiven) process.stderr.write(`backlog-lane: note: no [group]
+ // task-375 A3: every lens command passes the committed context file and one --section per CONTEXT_SECTIONS entry (scripts/lib/review-template.js), so the reviewer's context is the task, sized
+ const { CONTEXT_SECTIONS, contextRound } = createRequire(import.meta.url)('../lib/review-template.js');
+ const MODEL_LINE = 'Model (RR-0385, decision-170): this lane is the building seat and runs on Opus; the reality-check, integration and regression seats and every grounder run on Sonnet; the review lenses are DeepSeek.'; // task-436 FINAL.1: the split in the brief (Spec 08 rule 9 dated note 2026-11-22)
+-// task-483 item 5b (RR-0679, RR-0683): the three lane practices of the Spec 137 note 2026-12-02, said in every brief (text only, no check)
++// task-483 item 5b (RR-0679, RR-0683): the lane practices of the Spec 137 note 2026-12-02, four with task-498's practice 4 (RR-0751), text only, no check: 1 to 3 in every brief, 4 in build and fix briefs only
+ const PRACTICE_LINES = [
+   'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane.',
+   'Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked with `node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>` before the closing session.',
+   'Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary, write NEXT.md in the lane dir before the context runs out, and run the station after each large commit, not once at the end.',
+ ];
++const PRACTICE_4 = 'Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit.';
+ const sectionFlags = CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
+ const lensLine = (task, ctx, lists) => {
+   const ctxArgs = `--context ${ctx} ${sectionFlags}`;
+@@ -197,10 +186,10 @@ const lensLine = (task, ctx, lists) => {
+   const none = `Compliance lens, ONCE PER RULE LIST, at the output stage only: none for this task (every list it resolves is off: output_off in scripts/analysis/rule-lists.json); make no out-compliance or out-engineering file.${tail}`;
+   const per = code && outLs.length === 0 && lists.length > 0 ? none : `Compliance lens, ONCE PER RULE LIST (the lists of the "Rule lists that govern this task" input, each pasted WHOLE ahead of the material; a list is never trimmed), at the output stage only${code && outLs.length < lists.length ? ` (${lists.filter((l) => !outLs.includes(l)).map((l) => l.id).join(', ')} off: output_off)` : ''}: for each list id L, \`node scripts/analysis/rule-lists.mjs lens-input --list L --context ${ctx} --material <diff file> --out <lane dir>/in-out-compliance-L\` writes the input file (list part first, then the material; parts -p1..-pN only when list plus material would pass the review tool's 120000 character bound; then the diff is split by the tool too, see below), then \`${cmd} <each input file> --template .claude/review-templates/lens-compliance.md ${ctxArgs} > out-compliance-L[-pN].txt\`. Files to produce, one per list: ${ids.map((i) => 'out-compliance-' + i + '.txt').join(', ')}. The joined run (\`lens-input --list rules --lists <the compliance list ids>\`, one set out-compliance-rules[-pN].txt for all the compliance lists) is an accepted form that is not the default (RR-0374, measured: joined whole documents found 10 of 15 findings against the per-document form's 14 of 15); a stage holding both forms is refused.${engIds.length ? ` Engineering lens, once per engineering list: the same commands with \`--out <lane dir>/in-out-engineering-L --template .claude/review-templates/lens-engineering.md\` on lens-input and the review tool; files ${engIds.map((i) => 'out-engineering-' + i + '.txt').join(', ')}.` : ''} Commit each lens input beside its output (in-<output name>, the file the review tool read) and a file TASK holding exactly ${task.id}; never edit a lens output (the review tool writes its REVIEW header, the close check recomputes the hashes). The close of this task is refused without an out-compliance output per list (or the joined set), an out-<lens>.txt for every other output lens named above, and the grounder file below (scripts/hooks/check-lane-close.mjs). The plan was ruled once, at the plan: the lane runs no plan lens.`;
+   // task-407 (V2.LAYOUT): the one place the close check reads (scripts/hooks/check-lane-close.mjs: lane files at path depth 6, plan-*.txt / out-*.txt, in- beside them), said in every brief
+-  const layout = ` REVIEW FILES GO IN ONE PLACE: docs/reports/lanes/${date}/${lane}/ directly (no subfolders; a file in a subfolder (lens-plan/, lens-out/, stage2/) is never read), named plan-<lens>[-<list id>][-pN].txt, out-<lens>[-<list id>][-pN].txt, in-<same name> inputs beside them, plus the file TASK; the second (fix) round (r2; two output rounds at most, RR-0385): the fix commit changes the diff, so no round-1 input or output still matches it; round 2 re-makes ALL of them under the SAME names (overwrite out-<lens>[-<list id>][-pN].txt and in-<same name>, then a new GROUNDER.md and its outcome file); the round-1 grounder and outcome files are kept outside the folder and named by one line "Review round 1: <counts>; grounder <path>; triage <path>" added once to the Final Summary, in a commit of its own before the closing commit (task-446, d04026fe5); a file out-<lens>[-<list id>]-rN.txt is read for findings like any out- file but never stands in for a round-1 name; a name not starting plan- or out- (fix-*.txt) is never read. NO ROUND 2 (task-470, RR-0511): when the round-1 fix touches test files only (src/tests, mobile/__tests__, scripts/tests, tests, supabase/tests) and the station passed on the fix commit, keep the round-1 files and run no round 2: the orchestrator copies ~/Buildo-scratch/push-station/pass/<sha>.pass into the lane folder as STATION.pass and commits it after the fix commit; GROUNDER.md and its outcome file in the lane folder then hold every id of the lane, one "Review round 1: <counts>" line carries the counts, and the grounder re-issues the verdict line of each id whose cited line the fix moved, citing the line now at HEAD; a fix that touches non-test code keeps the whole-range round 2 above under the SAME names (the narrowed round 2 is task-414). Every output lens reviews the WHOLE change: make the diff with \`node scripts/hooks/check-lane-close.mjs --review-diff ${task.id} > <diff file>\` (task-483: the close check's own function prints what the close demands; never trimmed to core files; the base is the task's launch commit on the board, the first commit that holds this lane's assignee on the task file, so a lane already folded into the board still shows its whole change; the paths the launch and current Files lines cover are in it, and the exempt paths and the card's own task file are left out); lens-input splits the rule list at its headings and, when the diff leaves no room for a list part, splits the DIFF at file boundaries into chunks (never by hand, never inside a file); each chunk goes against every list part; the files are -p1..-pN, chunk by chunk, each stamped chunk c of m with its path list; the output lenses named above (the code review for a build or fix task) whose prompt would pass the bound use the same tool with their own template and no --list (\`lens-input --context ${ctx} --material <diff file> --out <lane dir>/in-out-<lens> --template .claude/review-templates/lens-<lens>.md\`) and are filed out-<lens>-pN.txt with their in-<same name>; one file alone over the room is refused naming the file and its size: report that to the orchestrator at once. A lane build or fix task closes in TWO commits (Spec 137 Rule 3 as amended for lane build and fix tasks): the work (code, tests, task notes) lands first; the closing commit carries only the lane's records (its report directory, the review context directory, the task file with the status, the decision record). The close check recomputes the changed paths of the task range (minus the exempt paths) and refuses when the chunks together are not exactly that list, when a chunk is not what that git diff prints for its paths, or when a stamp was edited. Fresh context every review round (RR-0378 step 5, 08_agents.md:529). Before the lens inputs of each review round (the first output round and every fix round) run in the worktree \`node scripts/analysis/backlog-brief.mjs --task ${task.id} --lane ${lane} --stage ${stage} --root ${wt} --board ${board} > /dev/null\`, which writes the next docs/reports/reviews/${task.id}/context-rN.md from your task file and the decisions of the board as they are then; the file named in the commands above is the launch file, so use the highest-numbered context-rN.md instead in every --context of that round and commit it with the round.`;
+-  const grounder = ' Session rule (Spec 08 section 7 rule 4 and section 5.3; COMPLY.2): a separate grounder rules on every finding. You do not rule on your own findings: list each finding with its id (`node scripts/analysis/rule-lists.mjs findings --dir <lane report dir>`), copy out-*.txt and FINDINGS.md into docs/reports/lanes/<date>/<lane>/ and leave the task RUNNING with "grounder owed"; the orchestrator launches a grounder that is not you, who writes GROUNDER.md there: headers `Grounder: <name>` and `Lane: <lane>` (the grounder is not the lane and not any assignee of the task); a line `Ruled: <output file> sha256:<12 hex> findings:<n>` for EVERY out-*.txt (and every plan-*.txt when the plan evidence is not on the board; rule-lists.mjs findings prints them; an output edited after grounding is refused); one line `<finding id> CONFIRMED|REJECTED|CONFLICT <repo path>:<line> "<quote on that line>" [reason: needed for REJECTED and CONFLICT]` per finding (the quote is checked against the repo; cite a code, test, spec or hook line by its repo path, which has no spaces; a lane report or a backlog card may not be cited: a card\'s path has spaces and its text moves at the fold). The cite rules the close check enforces (scripts/hooks/check-lane-close.mjs grounderErrors): (1) the id is the full id of the findings list; (2) the path is repo-relative, no .., not absolute, in the index or at HEAD, has no space, and is not under docs/reports/lanes/ or backlog/; (3) one line number that exists; (4) the quote is copied from that one line, whitespace runs squashed; (5) the quote is 20 or more characters; (6) the quote holds no double quote, no backtick and no asterisk (a double quote ends the quote, and backticks and asterisks are stripped from the whole line, so the quote is then not found on its line); (7) every quote is unique across all verdict lines; (8) the full text of the cited line occurs at most 3 times in its file; (9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; (10) the Grounder and Lane header lines, and a Ruled line for every output. Stated rules, not checked (RR-0715): (11) a fold does not decide a question left for the operator; it may build the recommended default only if it says pending that item and what a no changes; (12) a ruling is cited only for what its verbatim text holds; a Reading line or an orchestrator item is named as that, never as a ruling, and a number no ruling gives is called derived or put as a question; (13) a fold that changes plan text names every earlier sentence it replaces (Replace, quoted). A build or fix task needs GROUNDER.md even with zero findings. The commit that sets the task BUILT is refused without all of it. ROUNDS (RR-0385, Spec 08 dated note 2026-11-22): round 1 resolves CRITICAL, HIGH and MED findings; round 2 resolves CRITICAL and HIGH only, and a MED the grounder confirms in round 2 gets the outcome line `<id> ruling:RR-0385` (the grounder decides it, the lane does not rule); LOW and NIT are recorded (pile or wontfix, 30+ character reason), not fixed or folded; there is no third round: a CRITICAL or HIGH still open after round 2 is reported with STATUS: blocked, for the operator; a test-only fix with STATION.pass committed has no round 2 (the NO ROUND 2 form above).';
++  const layout = ` REVIEW FILES GO IN ONE PLACE: docs/reports/lanes/${date}/${lane}/ directly (no subfolders; a file in a subfolder (lens-plan/, lens-out/, stage2/) is never read), named plan-<lens>[-<list id>][-pN].txt, out-<lens>[-<list id>][-pN].txt, in-<same name> inputs beside them, plus the file TASK; the second (fix) round (r2; two output rounds at most, RR-0385): the fix commit changes the diff, so no round-1 input or output still matches it; round 2 re-makes ALL of them under the SAME names (overwrite out-<lens>[-<list id>][-pN].txt and in-<same name>, then a new GROUNDER.md and its outcome file); the round-1 grounder and outcome files are kept outside the folder and named by one line "Review round 1: <counts>; grounder <path>; triage <path>" added once to the Final Summary, in a commit of its own before the closing commit (task-446, d04026fe5); a file out-<lens>[-<list id>]-rN.txt is read for findings like any out- file but never stands in for a round-1 name; a name not starting plan- or out- (fix-*.txt) is never read. NO ROUND 2 (task-470, RR-0511): when the round-1 fix touches test files only (src/tests, mobile/__tests__, scripts/tests, tests, supabase/tests) and the station passed on the fix commit, keep the round-1 files and run no round 2: the orchestrator copies ~/Buildo-scratch/push-station/pass/<sha>.pass into the lane folder as STATION.pass and commits it after the fix commit; GROUNDER.md and its outcome file in the lane folder then hold every id of the lane, one "Review round 1: <counts>" line carries the counts, and the grounder re-issues the verdict line of each id whose cited line the fix moved, citing the line now at HEAD; a fix that touches non-test code keeps the whole-range round 2 above under the SAME names (the narrowed round 2 is task-509). Every output lens reviews the WHOLE change: make the diff with \`node scripts/hooks/check-lane-close.mjs --review-diff ${task.id} > <diff file>\` (task-483: the close check's own function prints what the close demands; never trimmed to core files; the base is the task's launch commit on the board, the first commit that holds this lane's assignee on the task file, so a lane already folded into the board still shows its whole change; the paths the launch and current Files lines cover are in it, and the exempt paths and the card's own task file are left out); lens-input splits the rule list at its headings and, when the diff leaves no room for a list part, splits the DIFF at file boundaries into chunks (never by hand, never inside a file); each chunk goes against every list part; the files are -p1..-pN, chunk by chunk, each stamped chunk c of m with its path list; the output lenses named above (the code review for a build or fix task) whose prompt would pass the bound use the same tool with their own template and no --list (\`lens-input --context ${ctx} --material <diff file> --out <lane dir>/in-out-<lens> --template .claude/review-templates/lens-<lens>.md\`) and are filed out-<lens>-pN.txt with their in-<same name>; one file alone over the room is refused naming the file and its size: report that to the orchestrator at once. A lane build or fix task closes in TWO commits (Spec 137 Rule 3 as amended for lane build and fix tasks): the work (code, tests, task notes) lands first; the closing commit carries only the lane's records (its report directory, the review context directory, the task file with the status, the decision record). The close check recomputes the changed paths of the task range (minus the exempt paths) and refuses when the chunks together are not exactly that list, when a chunk is not what that git diff prints for its paths, or when a stamp was edited. Fresh context every review round (RR-0378 step 5, 08_agents.md:529). Before the lens inputs of each review round (the first output round and every fix round) run in the worktree \`node scripts/analysis/backlog-brief.mjs --task ${task.id} --lane ${lane} --stage ${stage} --root ${wt} --board ${board} > /dev/null\`, which writes the next docs/reports/reviews/${task.id}/context-rN.md from your task file and the decisions of the board as they are then; the file named in the commands above is the launch file, so use the highest-numbered context-rN.md instead in every --context of that round and commit it with the round.`;
++  const grounder = ` Session rule (Spec 08 section 7 rule 4 and section 5.3; COMPLY.2): a separate grounder rules on every finding. You do not rule on your own findings: list each finding with its id (\`node scripts/analysis/rule-lists.mjs findings --dir <lane report dir>\`), copy out-*.txt and FINDINGS.md into docs/reports/lanes/<date>/<lane>/ and leave the task RUNNING with "grounder owed"; the orchestrator launches a grounder that is not you, who writes GROUNDER.md there: headers \`Grounder: <name>\` and \`Lane: <lane>\` (the grounder is not the lane and not any assignee of the task); a line \`Ruled: <output file> sha256:<12 hex> findings:<n>\` for EVERY out-*.txt (and every plan-*.txt when the plan evidence is not on the board; rule-lists.mjs findings prints them; an output edited after grounding is refused); one line \`<finding id> CONFIRMED|REJECTED|CONFLICT <repo path>:<line> "<quote on that line>" [reason: needed for REJECTED and CONFLICT]\` per finding (the quote is checked against the repo; cite a code, test, spec or hook line by its repo path, which has no spaces; a lane report or a backlog card may not be cited: a card's path has spaces and its text moves at the fold). ${GROUNDER_RULES_TEXT} A build or fix task needs GROUNDER.md even with zero findings. The commit that sets the task BUILT is refused without all of it. ROUNDS (RR-0385, Spec 08 dated note 2026-11-22): round 1 resolves CRITICAL, HIGH and MED findings; round 2 resolves CRITICAL and HIGH only, and a MED the grounder confirms in round 2 gets the outcome line \`<id> ruling:RR-0385\` (the grounder decides it, the lane does not rule); LOW and NIT are recorded (pile or wontfix, 30+ character reason), not fixed or folded; there is no third round: a CRITICAL or HIGH still open after round 2 is reported with STATUS: blocked, for the operator; a test-only fix with STATION.pass committed has no round 2 (the NO ROUND 2 form above).`;
+   // task-460 (RR-0457 MORNING-DECISIONS.md:2366-2367, RR-0459 :2378): for a build or fix task the grounder also validates; prose in GROUNDER.md, not a seat report (plan Q4: check-lane-close.mjs refuses a seat file with no finding line)
+-  const validate = code ? " VALIDATION (task-460): the grounder of a build or fix task also rules, in GROUNDER.md: the diff against the plan as folded and each acceptance line; the code-review findings; each changed descriptor against the code it describes: \"For every changed descriptor (scripts/**/*.descriptor.json, *.notes.json, and a file under scripts/surfaces/ with its census row), read it beside the code it describes. Rule each prose field (description, why, why_lock, docs.purpose, docs.data_story, docs.under_126, inputs.why, outputs.why, checks[].why) TRUE or FALSE with a file:line quote. Every number or list it states (tables read or written, fields, counts, ledger events, limits) must equal the code or array it describes. A sentence you cannot tie to a line is a finding.\" The milestone objectives against the diff: \"Also read the milestone objectives list of the task's milestone (the ms-<letter> sections) against the diff.\" Each changed file on an API route, library, money, sign-in, personal-data or admin path read for exploit paths (RR-0464). Red then green for each named test. It ends GROUNDER.md with a Validation section headed \"## Validation\": one line per duty, \"- <label>: <what it read (file:line), or none>\", labels plan, findings, descriptors, milestone, exploit, red-green (the close refuses a missing label); a finding raised there is fixed in the lane's own round or reported, never filed as a seat report." : '';
++  const validate = code ? " VALIDATION (task-460): the grounder of a build or fix task also rules, in GROUNDER.md: the diff against the plan as folded and each acceptance line; the code-review findings; each changed descriptor against the code it describes: \"For every changed descriptor (scripts/**/*.descriptor.json, *.notes.json, and a file under scripts/surfaces/ with its census row), read it beside the code it describes. Rule each prose field (description, why, why_lock, docs.purpose, docs.data_story, docs.under_126, inputs.why, outputs.why, checks[].why) TRUE or FALSE with a file:line quote. Every number or list it states (tables read or written, fields, counts, ledger events, limits) must equal the code or array it describes. A sentence you cannot tie to a line is a finding.\" The milestone objectives against the diff: \"Also read the milestone objectives list of the task's milestone (the ms-<letter> sections) against the diff.\" Each changed file on an API route, library, money, sign-in, personal-data or admin path read for exploit paths (RR-0464). Red then green for each named test. It ends GROUNDER.md with a Validation section headed \"## Validation\": one line per duty, \"- <label>: <what it read (file:line), or none>\", labels " + VALIDATION_LABELS.join(', ') + " (the close refuses a missing label); a finding raised there is fixed in the lane's own round or reported, never filed as a seat report." : '';
+   return `Review lens set (Spec 08 section 7 rule 4, 08_agents.md:334 "NEVER run one generic pass"; lens table in .claude/review-templates/README.md; task type ${task.fm.type ?? 'unknown'}${code ? '' : ', record-only: compliance only'}). Output review lenses (the diff; the pasted spec clauses, rulings and design text in the context file ${ctx}, which holds the task's Description, Acceptance criteria, Implementation Plan and Notes and the decisions naming it, one --section per entry; without --context a lens sees "(no pasted context provided)"): ${out.map(f).join(', ')}, each \`${cmd} <diff file> --template .claude/review-templates/<lens file> ${ctxArgs}\`. ${per}${layout} Run the lenses in parallel, one call each, outputs out-<lens>.txt in the lane report dir; then a separate grounder rules every finding in GROUNDER.md (below).${grounder}${validate}`;
+ };
+ const ctxRel = `docs/reports/reviews/${taskId}/context-r${contextRound(path.join(board, 'docs/reports/reviews', taskId))}.md`; // the round the brief writes at launch: the same count (review-template.js contextRound) over the same tree
+@@ -222,7 +211,7 @@ const spec = {
+   outputs: [...new Set([...pathy.map(abs), path.join(laneDir, 'REPORT.md')])],
+   groups: [letter ?? 'F'],
+   writeScope: [laneDir, wt],
+-  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
++  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
+ };
+ let specPath = specGiven ?? path.join(laneDir, 'task.json');
+ if (!specGiven) {
+diff --git a/scripts/analysis/backlog-next.mjs b/scripts/analysis/backlog-next.mjs
+index 17d629439eb60d415f00c0aa44f54e68d589a9f3..0934f5f6c616d97ecd944fcb8cdcfc1bb5630be2 100644
+--- a/scripts/analysis/backlog-next.mjs
++++ b/scripts/analysis/backlog-next.mjs
+@@ -6,6 +6,9 @@
+ // tasks are listed in their own sections. Usage: node scripts/analysis/backlog-next.mjs [--root <dir>] [--today YYYY-MM-DD]
+ // OPERATOR section (advisory, exit code unchanged): tasks in status OPERATOR with their milestone, marked `ok` or `MISSING Grounded:` / `MISSING Recommendation:`
+ // (a line counts only at the start of a description line; Spec 137 rule 13 dated note 2026-11-19, RR-0232, RR-0233).
++// --lanes (task-498 C5, RR-0754 "can we add something to Task 498 to help with this"): one line per LANE-* label: the running card and its stage (liveLanes of backlog-fold.mjs) and whether the
++// next card of the label (its LATER or WAITS card with the lowest ordinal) has a plan that passes the launch gate (planGateAt, with the lane of its GROUNDER-PLAN.md Lane header), read at call time
++// from the card files, the live worktrees and the plan evidence at HEAD. The default output is built first and is unchanged; --lanes prints only the lane lines.
+ // Rules: Spec 137 section 4 rule 7 (137_mcqueue.md:98) and rule 12 (:115); RR-0205, RR-0212.
+ import path from 'node:path';
+ import { args, asList, descriptionOf, planLabels, readItems, REPO, today } from './backlog-lib.mjs';
+@@ -48,4 +51,28 @@ const operator = items.filter((t) => !t.draft && status(t) === 'OPERATOR').sort(
+ const lacks = (t) => ['Grounded:', 'Recommendation:'].filter((w) => !new RegExp(`^${w}`, 'm').test((descriptionOf(t) || t.body).replace(/\r\n/g, '\n'))).map((w) => `MISSING ${w}`);
+ const opLine = (t) => `  ${t.id}  ${String(t.fm.title)}  [${t.fm.milestone ?? 'no milestone'}]  ${lacks(t).join(' ') || 'ok'}`;
+ out.push(`OPERATOR (waiting on the operator): ${operator.length}`, ...operator.map(opLine));
+-process.stdout.write(`${out.join('\n')}\n`);
++if (a.lanes === true) process.stdout.write(`${(await laneLines()).join('\n')}\n`);
++else process.stdout.write(`${out.join('\n')}\n`);
++
++async function laneLines() {
++  const { liveLanes } = await import('./backlog-fold.mjs');
++  const { planGateAt } = await import('../hooks/check-lane-close.mjs');
++  const { spawnSync } = await import('node:child_process');
++  const cards = items.filter((t) => !t.draft);
++  const labels = [...new Set(cards.flatMap((t) => asList(t.fm.labels).map(String)).filter((l) => /^LANE-/.test(l)))].sort();
++  const live = liveLanes(root);
++  const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
++  const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout : null; };
++  return labels.map((label) => {
++    const running = live.lanes.filter((l) => l.label === label);
++    const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';
++    const next = cards.filter((t) => asList(t.fm.labels).map(String).includes(label) && ['LATER', 'WAITS'].includes(status(t))).sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];
++    if (!next) return `${label}: ${head}; no next card of this label`;
++    const gp = headOf(`docs/reports/reviews/${next.id}/GROUNDER-PLAN.md`);
++    const lane = gp === null ? null : /^\s*Lane:\s*(.+?)\s*$/m.exec(gp.split('\n').slice(0, 25).join('\n'))?.[1];
++    const gate = lane ? planGateAt({ board: root, taskId: next.id, lane }) : null;
++    return gate && gate.errors.length === 0
++      ? `${label}: ${head}; next ${next.id}: plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})`
++      : `${label}: ${head}; next ${next.id}: NO reviewed plan; start its plan review now (RR-0754)`;
++  });
++}
+

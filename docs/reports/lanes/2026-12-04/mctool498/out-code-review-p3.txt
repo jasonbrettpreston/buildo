@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T18:33:23.104Z file_sha256=ff8fa6ddd9fc04058dd386bfa505a75e1e5e5d1686193e5d8e0c1fc48e977b6f prompt_sha256=4df992a05c266f4dcd6378720b120803853bbef1c3e1ed0f57b57a1e0dd86dfb
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/backlog/check-lane-close.logic.test.ts "const RLX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { readTable: (f: string) => Record<string, unknown>; ..." — the unchecked cast on an in-process require means a renamed or dropped export in rule-lists.mjs still compiles and only fails at call time, where the scenario turns it into `status: 1` and the `table: 'never'` / `table: 'delete'` cases (which expect a non-zero status) would stay green for the wrong reason — fix: check `typeof RLX.readTable === 'function'` (and joinLists, buildLensInputs) once before the loop and throw a named error, or import the module through a typed .d.ts.
+
+DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "it('F16: a card edited on the board after the branch point is refused; control: an untouched card folds', () => {" — the control the title names is never executed; the body ends at the R6 refusal, so nothing pins that an untouched card still folds — fix: add the control as F14 does, a second board via closedLane and `expect(fold(c).status, ...).toBe(0)`.
+
+DEFER severity=LOW — src/tests/backlog/check-lane-close.logic.test.ts "const context = RTX.extractSections(fs.readFileSync(arg('context') as string, 'utf8'), RTX.CONTEXT_SECTIONS);" — `arg` returns `string | undefined` and the `as string` casts hide it for --context and --out; a missing flag raises a Node TypeError that the outer catch reports as `status: 1`, indistinguishable from the refusals the scenario expects — fix: return `{ status: 1, stdout: '', stderr: 'missing --context' }` when a required argument is undefined.
+
+DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "const card = path.join(b.board, 'backlog/tasks', fs.readdirSync(path.join(b.board, 'backlog/tasks'))[0]!);" — an arbitrary directory entry is taken and the possible undefined is silenced; if the tasks folder ever holds a non-card entry the test appends to the wrong file or throws — fix: select the entry that starts with `b.task`.
+
+REJECT — src/tests/backlog/backlog-lane.logic.test.ts "expect(ls.indexOf('Superseded round 1 int#1 HIGH folded the plan text of the')).toBeLessThan(ls.indexOf('int#1 HIGH folded the plan text of the'));" — looks vacuous because the second string appears inside the first — `ls` is an array of trimmed lines and Array.indexOf compares whole elements for equality, so this really does compare the positions of the two different lines.
+
+REJECT — src/tests/backlog/backlog-fold.logic.test.ts "let t = BOARDS.get(key); if (!t) { t = buildBoard(o); BOARDS.set(key, t); } ... fs.cpSync(t.dir, board, { recursive: true, verbatimSymlinks: true });" — a cached template board shared by every case looks like cross-test contamination — every case gets its own cpSync copy, the hooks resolve their flag folder from that copy's own git dir (`git rev-parse --git-common-dir`), and the card, flags and calls file all travel with the copy, so no case sees another's writes.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  180205ms (180.2s)
+📊 Tokens — total: 79538, input: 37328, output: 42210, reasoning: 41403
