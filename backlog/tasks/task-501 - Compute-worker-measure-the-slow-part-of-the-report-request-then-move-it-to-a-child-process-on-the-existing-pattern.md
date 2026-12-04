@@ -1,11 +1,11 @@
 ---
 id: TASK-501
 title: 'Compute worker part A: measure the slow part of the report request'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:37:00Z'
+updated_date: '2026-12-04T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -29,6 +29,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcapp501/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcapp501/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcapp501/TRIAGE.md
 priority: high
 type: build
 ordinal: 3010
@@ -318,3 +321,11 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; o
 
 2026-12-04 lane mcapp501 output review round 1 rerun: the first lens run lacked --context and the five --section flags, so its prompt hash did not bind the committed context (the close check refused it, check-lane-close.mjs:91); re-run with context-r3.md and the sections: 4 findings (2 LOW, 2 NIT).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-501 Part A built (PLAN-501-v3 commits 0 to 3; RR-0696 item 12, RR-0749). ca461c027: computeLot returns seven whole-ms phases (child_ms null), LotOutcome.phases non-null exactly when computed, the lookup log carries compute_phases and client_sent_at (x-client-sent-at, strict ISO else null). 44405a720: measure.out (25 golden lots, no database): max core 2,468 ms (lot 258388), median 1,523 ms; one child round trip max 3,146 ms; the child's real extra cost +309 to +375 ms median (fresh process), 70 ms of it spawn and JSON; Spec 100 section 2 item 8 dated note. d0c5ee4e0: hook line count kept after station 1 failed on the entitlement call-site cite. Red: red.out (typecheck refusal; phone 8 of 29). Green: related run 544 passed, phone 93 of 93. Station PASS d0c5ee4e0 (STATION.pass). Carried to task-505: no test ties a phase value to a real span.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/lanes/2026-12-04/mcapp501/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcapp501/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
