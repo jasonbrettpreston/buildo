@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T22:15:00Z'
+updated_date: '2026-12-04T22:18:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -445,4 +445,12 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0777 · task-503 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-503 · Backlog; operator, verbatim: "This is approved as well.")
 
 2026-12-04 Grounder re-read of plan v3 (Ledger-Rule-M4): RE-READ PASS, all 15 kept findings and the ruled conflict folded. Binding notes for the lane: 1. the plan's head stamp 5e2893e1a is the planner's; the lane re-reads every cite at its launch head. 2. the declaration cites (:1702, :1722, :1751) and the catalogue-fields cites (:1396-1480) sit in files task-508 changes: treat them as unverified until re-read after task-508 folds. 3. SW-ORDER and SW-ROW wait on no operator decision; the built arms stand.
+
+Dated note 2026-12-04 (grounder Ledger-Rule-M4, RE-READ 2: PASS on the plan as amended at board commit 465cf468b to the approved report draft v3, RR-0794, RR-0797). Binding notes for the lane:
+1. Section 0's head stamp 5e2893e1a is stale; re-read all cites at launch (trap 4).
+2. The Fields section's decl and catalogue-fields line cites are changed by task-508; treat them as unverified until task-508 folds.
+3. SW-ORDER and SW-ROW are marked not ruled; the card waits on no operator decision for either.
+4. Both units on the face rest on RR-0705 and RR-0706; the units switch stays with card 75.
+5. Front yard (estimated), Buildable width and the draft's single-total storeys form are draft v3 differences left to the design sweep; do not bind them in this card.
+6. Main wall height in the side view also changes Option 2's built face; N4 asserts it for o1 and o2 on every target (report-page.ui.test.tsx:315).
 <!-- SECTION:NOTES:END -->
