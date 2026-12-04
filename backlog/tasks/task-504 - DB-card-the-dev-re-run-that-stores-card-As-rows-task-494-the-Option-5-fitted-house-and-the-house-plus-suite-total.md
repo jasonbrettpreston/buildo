@@ -6,10 +6,12 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
+updated_date: '2026-12-04T12:36:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
   - R07
+  - dead
 milestone: m-3
 dependencies:
   - TASK-494
@@ -56,3 +58,9 @@ Size: not measured; set at the plan stage (yesterday's estimates ran low: tasks 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-496 (the dev recompute that stores the fitted rows of tasks 486 and 494 in one run (the plan measured 60 new rows per lot at the pushed tip)); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-496's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
+<!-- SECTION:NOTES:END -->

@@ -15,7 +15,7 @@ dependencies:
   - TASK-487
 priority: high
 type: build
-ordinal: 193210
+ordinal: 910
 ---
 
 ## Description

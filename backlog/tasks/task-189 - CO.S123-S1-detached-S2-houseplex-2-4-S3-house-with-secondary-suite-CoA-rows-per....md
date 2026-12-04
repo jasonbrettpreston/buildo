@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:53:00Z'
+updated_date: '2026-12-04T12:36:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -24,6 +24,7 @@ labels:
   - comp:HS
   - R04
   - LANE-ENGINE
+  - dead
 milestone: m-3
 dependencies:
   - TASK-188
@@ -94,4 +95,6 @@ element ids delivered: B12
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card does NOT join task-487; it stays with task-188 as the engine card.
+
+DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-188 (the Committee of Adjustment answer per option (the rest of task-124 is named beside it)); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-188's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
 <!-- SECTION:NOTES:END -->

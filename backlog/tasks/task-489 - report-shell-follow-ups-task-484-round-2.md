@@ -12,7 +12,7 @@ milestone: m-3
 dependencies:
   - TASK-484
 type: fix
-ordinal: 183210
+ordinal: 900
 ---
 
 ## Description

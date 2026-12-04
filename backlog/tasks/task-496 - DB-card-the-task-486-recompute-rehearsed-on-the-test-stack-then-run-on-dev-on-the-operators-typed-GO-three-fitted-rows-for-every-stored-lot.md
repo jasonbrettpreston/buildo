@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T14:58:00Z'
-updated_date: '2026-12-03T21:19:00Z'
+updated_date: '2026-12-04T12:36:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -16,7 +16,7 @@ dependencies:
   - TASK-486
 priority: high
 type: build
-ordinal: 189210
+ordinal: 3980
 ---
 
 ## Description
@@ -63,4 +63,6 @@ Size: a job folder and records; no review-range diff expected.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 order label R02 added (the Options 1 and 2 step it belongs to); records pass, RR-0731, RR-0732.
+
+DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card is now the one card for the dev recompute that stores the fitted rows of tasks 486 and 494 in one run (the plan measured 60 new rows per lot at the pushed tip). Joined into it: task-504 (each labelled dead). Source of the merge: ~/Buildo-scratch/lanes-20261203/plans/PLAN-496-v1.md (not yet plan reviewed). The planner reads the joined cards whole and carries their scope, acceptance lines and rulings; the Files line, the measured size and the conflict check against running lanes are set at the plan stage. No OPT label until the plan review passes (RR-0695).
 <!-- SECTION:NOTES:END -->
