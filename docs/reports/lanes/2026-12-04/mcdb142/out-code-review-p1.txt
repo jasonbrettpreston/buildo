@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T12:47:18.883Z file_sha256=a09ead5ab055ccdd4278f3823d994ec1a10aaa36dc4c6ac2ce5caa60410b5ca9 prompt_sha256=95ad4b2776d9d85b1a0f0ca10d0d177b08954c570df4334c0e2633a09412c26b
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcdb142/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11176 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 22161 chars, answer 0 chars, 30s
+DEFER severity=NIT — src/tests/migration-338-nearby-coa-reach.infra.test.ts "expect(read(MIGRATION)).toContain(sql(SECONDARY_SUITE_FAMILY));" — SECONDARY_SUITE_FAMILY contains no single quote, so sql() is an identity call here and the assertion does not actually exercise SQL escaping — either drop sql() for this constant or keep it knowingly, since the seed assertion already uses the raw string
+REJECT — migrations/338_nearby_coa_reach_settings.sql "('nearby_coa_reach_m_secondary_suite', 400, NULL, 'MF-110 ... RR-0685, RR-0686 Q3 and RR-0691, for the neighbours only)" — looks like the seed/migration/registry copies could diverge — they are byte-identical: the same sentence appears unchanged in scripts/seeds/logic_variables.json (escaped only for JSON quotes) and docs/reference/logic-variables-registry.md
+REJECT — docs/reference/maxbld-report-field-inventory.json "sha256": "ab4ca512880a10a5" — an unverifiable hash change looks like a possible stale value — it is the generated 16-hex truncated hash of the now-changed seed, updated consistently in the .json and .md at once, cannot verify the digest itself without the file
+REJECT — src/tests/migration-338-nearby-coa-reach.infra.test.ts "expect(read(MIGRATION)).not.toContain('2 Unit - Detached, a duplex;');" — seems to only guard the migration not the seed — the seed is covered by the positive toContain on the new sentence, and the old comma fragment is not a substring of the new sentence, so a stray old fragment cannot survive there
+
+VERDICT: PASS on code correctness
+
+---
+⏱  41981ms (42.0s)
+📊 Tokens — total: 16421, input: 8644, output: 7777, reasoning: 7379
