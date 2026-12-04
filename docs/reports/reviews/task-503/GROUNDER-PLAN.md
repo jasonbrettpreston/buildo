@@ -93,3 +93,5 @@ regression#11 REJECTED mobile/__tests__/trackedScreens.golden.test.ts:143 "const
 regression#12 REJECTED docs/reports/reviews/task-503/context-r1.md:311 "cites re-read at 1d642edbf" the lane re-reads the cites at launch (the plan launches after task-499 folds), and the head re-stamp is carried by reality-check#6.
 
 Validation: confirmed=15 rejected=57 conflict=1 (73 findings: 46 lens, 27 seat). Each re-issued quote was checked with grep -F against the cited line in the working tree, and each cited line occurs once in its file.
+
+Plan: task-503 sha256:96778045dd40
