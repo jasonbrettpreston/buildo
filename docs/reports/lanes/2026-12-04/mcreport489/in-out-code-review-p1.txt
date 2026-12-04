@@ -1,0 +1,987 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ed3e4cbb31a5b91e2e3f0752a0d9b55062174bfe7a545e9d7f11625739a7c2ce part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/panels/MF-106.json","docs/specs/01-pipeline/55_source_parcels.md","docs/specs/01-pipeline/62_source_centreline.md","docs/specs/01-pipeline/65_enrich_parcels.md","docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md","docs/specs/01-pipeline/78_optimal_lot_configuration.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json","scripts/steps/_schema/consumer-registry.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/app/api/parcels/tracked/types.ts","src/components/report/ReportPage.tsx","src/lib/report-projection/read-stored.ts","src/tests/customer-report-read.logic.test.ts","src/tests/factories.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index dc88fb461635500faa938dae9ceaee894a194556..2fa110d7062bb10ad1909fcb0aa29e620a4cacb0 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -8,7 +8,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ ## Totals
+ 
+-217 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
++224 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+ 
+ | Source | Fields |
+ |---|---|
+@@ -16,7 +16,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | `bylaw_resolution_lots` | 1 |
+ | `catalogue` | 140 |
+ | `content` | 35 |
+-| `parcels` | 35 |
++| `parcels` | 42 |
+ | `user_input` | 2 |
+ 
+ ## Gates
+@@ -86,6 +86,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | Frontage | `parcel.lot.frontage_m` | number | m | live | rendered | `parcels:frontage_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+ | Depth | `parcel.lot.depth_m` | number | m | live | rendered | `parcels:depth_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+ | Zone | `parcel.lot.zone_label` | text |  | live | rendered | `parcels:zoning_zn_string` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
++| Through lot | `parcel.lot.is_through_lot` | boolean |  | live | rendered | `parcels:is_through_lot` | MF-106 (task-489): About this lot (rule yes_no); null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash |
++| Irregular lot | `parcel.lot.is_irregular` | boolean |  | live | rendered | `parcels:is_irregular` | MF-106 (task-489): About this lot (rule yes_no); null when the lot has no measured frontage (frontage_m), the dash |
++| In the sixplex area | `parcel.lot.in_sixplex_area` | boolean |  | live | rendered | `parcels:in_sixplex_area` | MF-106 (task-489): About this lot (rule yes_no); null when unclassified, the dash |
++| Holding zone | `parcel.lot.zoning_holding` | text |  | live | rendered | `parcels:zoning_holding` | MF-106 (task-489): About this lot (rule text); shown as stored; null means none or not known, the dash |
++| Exception number | `parcel.lot.exception_number` | text |  | live | rendered | `parcels:exception_number` | MF-106 (task-489): About this lot (rule text); read as text, shown in plain digits (1234, never 1,234); null means none or not known, the dash |
++| Zoning is ambiguous | `parcel.lot.zoning_is_ambiguous` | boolean |  | live | rendered | `parcels:zoning_is_ambiguous` | MF-106 (task-489): About this lot (rule yes_no); null when no base zone matched or zoning has not run (zoning_base_source_id), the dash |
++| Abuts a major street | `parcel.lot.on_policy_road` | boolean |  | live | rendered | `parcels:on_policy_road` | MF-106 (task-489): About this lot (rule yes_no); a Yes is reliable; a No may come from a stale major-street layer or from road the map does not hold (RR-0746); null until enrich_parcels pass 1, the dash |
+ 
+ ## Max build card (one per new-build scenario) (`card`)
+ 
+diff --git a/docs/reference/maxbld-report-v2.sample.json b/docs/reference/maxbld-report-v2.sample.json
+index 13a9ee31e210fb134193b8a6c4db39702b91aaab..16af3c8e2a48ec247bc4b7a9df87786cd3c2d8fb 100644
+--- a/docs/reference/maxbld-report-v2.sample.json
++++ b/docs/reference/maxbld-report-v2.sample.json
+@@ -68,11 +68,18 @@
+           },
+           "lot": {
+             "depth_m": null,
++            "exception_number": null,
+             "frontage_m": 9.48,
++            "in_sixplex_area": null,
+             "is_corner_lot": null,
+             "is_heritage_designated": null,
+             "is_in_ravine_protection_area": null,
+-            "zone_label": "RM (f18.0; a665; u4)"
++            "is_irregular": null,
++            "is_through_lot": null,
++            "on_policy_road": null,
++            "zone_label": "RM (f18.0; a665; u4)",
++            "zoning_holding": null,
++            "zoning_is_ambiguous": null
+           },
+           "neighbourhood": {
+             "compStats": {
+diff --git a/docs/reports/panels/MF-106.json b/docs/reports/panels/MF-106.json
+index 546342485b92edd0b7f21429701651c36c8ef209..1385ae4c8dc999f14e7ab7631824adf34f48cadf 100644
+--- a/docs/reports/panels/MF-106.json
++++ b/docs/reports/panels/MF-106.json
+@@ -35,6 +35,7 @@
+   "evidence": "docs/reports/lanes/2026-12-01/mcreport484/",
+   "notes": [
+     "Spec 126 section 0b item 1 (126:72, queue row first) is met by this commit: the MF-106 row lands before any build commit. The report sub-note items 1 and 2 (126:1166-1167: one card per scenario; the rear suite an add-on inside the other cards, never its own card) are superseded by RR-0653 to RR-0655 (Option 5 is its own card), on the form Spec 126 already uses at 126:1150 (\"the later operator ruling governs\"); the dated note lands in commit 1.",
+-    "Dated note 2026-12-01 (task-484, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; register row FE-64): the panel record of the new binding source. binding-sources.json gains the kind bylaw_resolution_lots (resolver migration_column with table bylaw_resolution_lots; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs); the declaration binds parcel.bylaw_results.resolved_at to bylaw_resolution_lots:resolved_at; the footer G2 part is that value (rule data_date) filled into the page text footer.data_as_of \"Data as of {date}\" by the producer; the stored read takes it inside the one static parcels statement; lock src/tests/surfaces/report-footer-date.logic.test.ts, red evidence docs/reports/red-evidence/MF-106/footer-date-lock-red.txt; policy-ledger row chk3-binding-source (MD:2026-12-01:3400)."
++    "Dated note 2026-12-01 (task-484, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; register row FE-64): the panel record of the new binding source. binding-sources.json gains the kind bylaw_resolution_lots (resolver migration_column with table bylaw_resolution_lots; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs); the declaration binds parcel.bylaw_results.resolved_at to bylaw_resolution_lots:resolved_at; the footer G2 part is that value (rule data_date) filled into the page text footer.data_as_of \"Data as of {date}\" by the producer; the stored read takes it inside the one static parcels statement; lock src/tests/surfaces/report-footer-date.logic.test.ts, red evidence docs/reports/red-evidence/MF-106/footer-date-lock-red.txt; policy-ledger row chk3-binding-source (MD:2026-12-01:3400).",
++    "Dated note 2026-12-04 (task-489 commit 1; RR-0738 Q-C \"yes to both\"; task-484 review round 2 out-code-review-p6#1; Spec 136 fe.63 \"or null to clear\"): the heart clear. The hearted option form posts an empty favourite; favouriteBodyFromForm (src/app/api/parcels/tracked/types.ts) maps only that empty string to null before PATCH /api/parcels/tracked (the strict body: an option id or null) and refuses a missing or non-string value; the ReportHeart comment says so. Locked by report-favourite.logic.test.ts (b2) and (e). Commit 2 of the card adds task-128 eight About this lot rows; the seven S-001 whitelist paths it adds are parcel.lot.is_through_lot, is_irregular, in_sixplex_area, zoning_holding, exception_number, zoning_is_ambiguous and on_policy_road (no Spec 100 section 3.2 dated note; named here and in the commit 2 message)."
+   ]
+ }
+diff --git a/docs/specs/01-pipeline/55_source_parcels.md b/docs/specs/01-pipeline/55_source_parcels.md
+index d91724279615ecae8ab65e93c053bb906447d9f0..2ce2bdcf3a13db33b30e3f8971ccab8ee8d828de 100644
+--- a/docs/specs/01-pipeline/55_source_parcels.md
++++ b/docs/specs/01-pipeline/55_source_parcels.md
+@@ -109,7 +109,7 @@ emitMeta writes — all `parcels` table columns including LEGACY 5 (still writte
+   - data (descriptor): `parcels` writes (migrations/011_parcels.sql)
+   - upstream: none
+   - downstream: assert_data_bounds · assert_global_coverage · assert_parcel_sanity · compute_centroids · compute_parcel_cost_estimates · enrich_centreline · enrich_heritage · enrich_parcels · enrich_ravines · link_massing · link_parcel_abutments · link_parcel_addresses · link_parcels
+-  - consumers: assert_data_bounds (records_meta audit_table) · parcels (records_meta parcels_load) · src/lib/leads/lead-inspect-query.ts (table parcels: 2 columns) · src/lib/parcels/lot-form.ts (table parcels: 2 columns) · src/lib/parcels/lot-map.ts (table parcels: 5 columns) · src/lib/parcels/lot-size-entry.ts (table parcels: 4 columns) · src/lib/parcels/lot-view.ts (table parcels: 2 columns) · src/lib/parcels/tracked.ts (table parcels: 3 columns) · src/lib/parcels/what-we-checked.ts (table parcels: 7 columns) · src/lib/report-projection/read-stored.ts (table parcels: 9 columns)
++  - consumers: assert_data_bounds (records_meta audit_table) · parcels (records_meta parcels_load) · src/lib/leads/lead-inspect-query.ts (table parcels: 2 columns) · src/lib/parcels/lot-form.ts (table parcels: 2 columns) · src/lib/parcels/lot-map.ts (table parcels: 5 columns) · src/lib/parcels/lot-size-entry.ts (table parcels: 4 columns) · src/lib/parcels/lot-view.ts (table parcels: 2 columns) · src/lib/parcels/tracked.ts (table parcels: 3 columns) · src/lib/parcels/what-we-checked.ts (table parcels: 7 columns) · src/lib/report-projection/read-stored.ts (table parcels: 11 columns)
+ <!-- /generated:target-files -->
+ - `scripts/lib/parcels-csv-drift.js` — the CSV header/null-fraction drift detector, shared with `assert_schema` (`EXPECTED_PARCEL_COLUMNS`) — its `0.10` null-address literal is a `assert-schema.descriptor.json` `fingerprint_inputs` entry, so it is NOT touched by this conversion (Rule 3 externalizes the boundary as a config value on the compute side instead; see the descriptor's `null_address_pct` check).
+ - `scripts/lib/address-normalizers.js` — the shared JOIN-key normalizer, also consumed by Spec 54's loader.
+diff --git a/docs/specs/01-pipeline/62_source_centreline.md b/docs/specs/01-pipeline/62_source_centreline.md
+index b9afea64ff126b72d932fbbc81a3a2012a30cca8..bbdfd94c6f7f2b865a74fa0d72e3706fbebcdd4e 100644
+--- a/docs/specs/01-pipeline/62_source_centreline.md
++++ b/docs/specs/01-pipeline/62_source_centreline.md
+@@ -504,7 +504,7 @@ The §11 8-CTE join over 486K parcels is the sources chain's single biggest cost
+   - data (descriptor): `parcels` reads+writes (migrations/011_parcels.sql); `toronto_centreline` reads (migrations/173_create_toronto_centreline.sql)
+   - upstream: load_centreline · parcels
+   - downstream: enrich_parcels · link_parcel_abutments
+-  - consumers: enrich_centreline (records_meta centreline_enrich) · scripts/analysis/enrich-centreline-cohort-differential.js (records_meta centreline_enrich) · src/components/FreshnessTimeline.tsx (records_meta duration_ms) · src/lib/admin/funnel.ts (records_meta duration_ms) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: enrich_centreline (records_meta centreline_enrich) · scripts/analysis/enrich-centreline-cohort-differential.js (records_meta centreline_enrich) · src/components/FreshnessTimeline.tsx (records_meta duration_ms) · src/lib/admin/funnel.ts (records_meta duration_ms) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 3 columns)
+ <!-- /generated:target-files -->
+ 
+ - `scripts/lib/source-version.js` (**[as-built ②]** the tier-1/tier-2 skip-check gate + skip re-emit, called via the library's `scripts/lib/step/{staleness,acquire}.js`, not from the step body)
+diff --git a/docs/specs/01-pipeline/65_enrich_parcels.md b/docs/specs/01-pipeline/65_enrich_parcels.md
+index deb471151154ad8582bd9b2256a81e4ec3814b88..1c6de50bfde3f36b5b294f6271becc44965e9075 100644
+--- a/docs/specs/01-pipeline/65_enrich_parcels.md
++++ b/docs/specs/01-pipeline/65_enrich_parcels.md
+@@ -339,7 +339,7 @@ Every test file carries the `SPEC LINK` header.
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
+ <!-- /generated:target-files -->
+ - `scripts/lib/zoning-precedence.js` (NEW)
+ - `scripts/lib/max-build.js` (NEW v1.1 — setback table, constants, `MAX_BUILD_COLS`, SQL fragments)
+diff --git a/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md b/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
+index 060640302c4cf8b1bf91e1f3dc5e3960c7f9aee9..883bc292f8911608cb489948bd01d903de525b83 100644
+--- a/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
++++ b/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
+@@ -2481,7 +2481,7 @@ A Committee-of-Adjustment MaxBuild will derive from the §5 MaxBuild result, wit
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
+ <!-- /generated:target-files -->
+ - `scripts/lib/max-build.js` — as-built constants + generators (`SETBACK_DEFAULTS`, `COVERAGE_DEFAULTS`, `buildSetbackCase`, `buildCoverageCase`, `buildSideCountCase`, `MAX_BUILD_COLS`) — documented here, owned by Spec 65
+ - `scripts/seeds/logic_variables.json` — the max-build / zoning-pass tunables of §3.3
+diff --git a/docs/specs/01-pipeline/78_optimal_lot_configuration.md b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+index 47f0e4e6d1c2c64cd7aadd22770ce61efc9e0633..3ad2a4ecb0006ea9339e963413ffcd363fc0072f 100644
+--- a/docs/specs/01-pipeline/78_optimal_lot_configuration.md
++++ b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+@@ -1607,7 +1607,7 @@ Unsure DeepSeek items left open for the keying lane: a3 (status for "clause exis
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
+ <!-- /generated:target-files -->
+ - `scripts/load-permits.js` (occupancy ingest), `scripts/lib/build-norms.js` (NEW, pure),
+   `scripts/compute-build-norms.js` (NEW, Mutator), `scripts/manifest.json` (chain wiring),
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a54c1dcc7441ab54bba49cb9747a1b31d27f0f8
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json
+@@ -0,0 +1,106 @@
++{
++ "$comment": "Pre-registration, task MF-106 (task-489, report shell follow-ups, task-484 round 2: the heart clear mapping and task-128 eight About this lot rows; lane mcreport489), prereg 2, round 239 (claimed in ~/Buildo-scratch/ids/round-239), committed alone with the task file (commit 0, MCBYLAWS-QUEUE.md:109) before any surface path of task-489 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-106-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-106-1.json (round 222, task-484) is not edited. Pre-registered by-law moves: none. This prereg moves no by-law path, so every CoA total below is copied from prereg-MF-106-1.json, not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI), FE-06 (honest display), FE-18 (every displayed field binds to a source in the closed set), FE-34 (the page contract), FE-63 (the favourite heart: the option id, or null to clear). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 239,
++ "task": "MF-106",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-34",
++  "FE-63"
++ ],
++ "rulings": [
++  "RR-0738 (MD:3825, \"yes to both\"): Q-B the eight About this lot rows are kept and built on task-489; Q-C the heart fix is built now as a tested helper",
++  "RR-0742 (MD:3846, \"1 y 2no 3 ?\"): 1 abuts a major street shows the stored value (parcels.on_policy_road); 2 the neighbourhood name is not brought in, the row reads Not yet available; 3 not answered, the plain digits form is built",
++  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): the abuts a major street row shows the stored Yes or No now, the limit written down, a later card makes the No trustworthy",
++  "RR-0661 (MD:3376, \"A2 yes\"): a value with no field reads Not yet available",
++  "RR-0646 (MD:3300, \"the report should be a schema and match to the existing database fields\")",
++  "RR-0662 (MD:3384, \"1. reco approved\"): the heart follows the Track-this-lot pattern"
++ ],
++ "plan_ref": "backlog task-489 Implementation Plan (PLAN-489-v3 with the folds of plan review round 1); docs/reports/reviews/task-489/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: src/tests/surfaces/report-favourite.logic.test.ts: the hearted option form posts an empty favourite and every other form its own id; favouriteBodyFromForm maps the empty string to null (a clear), keeps an option id, and refuses a missing or non-string value; red first (FE-63)",
++  "commit 2: report-shell-fields, report-honest-k2b, report-schema, engine-inputs-bind, report-page (logic and ui) and customer-report-read re-pins for the seven bound lot fields and the eight rows, with planted reds for each lineage-guarded read; red first (FE-05, FE-06, FE-18, FE-34)"
++ ],
++ "expected_other_moves": [
++  "the heart mapping: the web mount heart action passes the form favourite through favouriteBodyFromForm, the empty value to null before PATCH /api/parcels/tracked",
++  "eight About this lot rows: seven bound (through lot, irregular and zoning ambiguous through lineage CASE reads; the exception number in plain digits; abuts a major street from parcels.on_policy_road per RR-0742 item 1) and neighbourhood Not yet available per RR-0742 item 2",
++  "the generated surface files, reference docs, ledger, consumer registry, Spec 55 block and report and page goldens follow their generators"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
++}
+diff --git a/scripts/steps/_schema/consumer-registry.json b/scripts/steps/_schema/consumer-registry.json
+index 3400cf0db64c48a48c84f27e8290b30750769488..ae41903ffc1e6de35fcb1567ef64cbfe79ef55af 100644
+--- a/scripts/steps/_schema/consumer-registry.json
++++ b/scripts/steps/_schema/consumer-registry.json
+@@ -6443,6 +6443,14 @@
+       "value": "any",
+       "source": "emits"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_centreline",
++      "kind": "table",
++      "key": "parcels.centreline_dataset_version_when_enriched",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "enrich_centreline",
+@@ -6451,6 +6459,14 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_centreline",
++      "kind": "table",
++      "key": "parcels.is_through_lot",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "enrich_heritage",
+@@ -6467,6 +6483,54 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.exception_number",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.in_sixplex_area",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.on_policy_road",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.zoning_base_source_id",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.zoning_holding",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.zoning_is_ambiguous",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "enrich_parcels",
+@@ -6499,6 +6563,14 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "parcels",
++      "kind": "table",
++      "key": "parcels.centreline_dataset_version_when_enriched",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "parcels",
+@@ -6531,6 +6603,14 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "parcels",
++      "kind": "table",
++      "key": "parcels.is_irregular",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "parcels",
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 5e3ac5a70d0c6d694a4861619478cd3ec793143c..0a97283285b422cc1d229a85213b6ba0f86a623d 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -3163,7 +3163,7 @@
+         "468788336305f8a3",
+         "69f9cf13615dc89b",
+         "83cc21ad31fee961",
+-        "95518a385ec80534",
++        "955d2c35ddfe479e",
+         "b1b705ee13f829a0"
+       ],
+       "reads": {
+@@ -3216,17 +3216,26 @@
+         ],
+         "parcels": [
+           "address_number",
++          "centreline_dataset_version_when_enriched",
+           "depth_m",
++          "exception_number",
+           "frontage_m",
+           "heritage_dataset_version_when_enriched",
+           "id",
++          "in_sixplex_area",
+           "is_corner_lot",
+           "is_heritage_designated",
+           "is_in_ravine_protection_area",
++          "is_irregular",
++          "is_through_lot",
+           "linear_name_full",
+           "lot_size_sqm",
++          "on_policy_road",
+           "parcel_id",
+           "ravine_dataset_version_when_enriched",
++          "zoning_base_source_id",
++          "zoning_holding",
++          "zoning_is_ambiguous",
+           "zoning_zn_string"
+         ]
+       },
+diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
+index 1e40efc8688434e3f414db726286d3346dfff881..8b89994b5cdba8bd71099620a2e2d6a1b38e7ebd 100644
+--- a/scripts/surfaces/_schema/census/mobile-product.json
++++ b/scripts/surfaces/_schema/census/mobile-product.json
+@@ -6288,6 +6288,13 @@
+         "parcel.lot.frontage_m",
+         "parcel.lot.depth_m",
+         "parcel.lot.zone_label",
++        "parcel.lot.is_through_lot",
++        "parcel.lot.is_irregular",
++        "parcel.lot.in_sixplex_area",
++        "parcel.lot.zoning_holding",
++        "parcel.lot.exception_number",
++        "parcel.lot.zoning_is_ambiguous",
++        "parcel.lot.on_policy_road",
+         "parcel.address.address_number",
+         "parcel.address.linear_name_full",
+         "parcel.areas.lot_size_sqft",
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index c4e7469e2222a1f7692837272f577c9d0f3d61cb..e81ba5a77629d7c913649f6191534a6a8efaf9d8 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -2598,6 +2598,101 @@
+           "brief": "F8",
+           "pending": "available",
+           "why": "MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13"
++        },
++        {
++          "role": "row.label",
++          "brief": "F9",
++          "content": "lot.through"
++        },
++        {
++          "role": "row.value",
++          "brief": "F9",
++          "field": "is_through_lot",
++          "rule": "yes_no",
++          "key": "lot.through.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F10",
++          "content": "lot.irregular"
++        },
++        {
++          "role": "row.value",
++          "brief": "F10",
++          "field": "is_irregular",
++          "rule": "yes_no",
++          "key": "lot.irregular.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F11",
++          "content": "lot.sixplex"
++        },
++        {
++          "role": "row.value",
++          "brief": "F11",
++          "field": "in_sixplex_area",
++          "rule": "yes_no",
++          "key": "lot.sixplex.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F12",
++          "content": "lot.holding"
++        },
++        {
++          "role": "row.value",
++          "brief": "F12",
++          "field": "zoning_holding",
++          "rule": "text",
++          "key": "lot.holding.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F13",
++          "content": "lot.exception"
++        },
++        {
++          "role": "row.value",
++          "brief": "F13",
++          "field": "exception_number",
++          "rule": "text",
++          "key": "lot.exception.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F14",
++          "content": "lot.ambiguous"
++        },
++        {
++          "role": "row.value",
++          "brief": "F14",
++          "field": "zoning_is_ambiguous",
++          "rule": "yes_no",
++          "key": "lot.ambiguous.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F15",
++          "content": "lot.major_street"
++        },
++        {
++          "role": "row.value",
++          "brief": "F15",
++          "field": "on_policy_road",
++          "rule": "yes_no",
++          "key": "lot.major_street.value"
++        },
++        {
++          "role": "row.label",
++          "brief": "F16",
++          "content": "lot.neighbourhood"
++        },
++        {
++          "role": "row.value",
++          "brief": "F16",
++          "pending": "available",
++          "why": "task-489 (MF-106): Neighbourhood shows Not yet available (RR-0661 A2); the name is neighbourhoods.name, not a parcels column, and is not brought in on this card (RR-0738, RR-0742 item 2)"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 8af0fa34d0d450d8629bfbb62a3471745d04fc72..02e8df0e4f2d9a7c3555a9fc4f050dfb9a4ed848 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -400,6 +400,14 @@
+     "address.city": ", Toronto",
+     "lot.fd.sep": " × ",
+     "lot.laneway": "Backs onto a laneway",
++    "lot.through": "Through lot",
++    "lot.irregular": "Irregular lot",
++    "lot.sixplex": "In the sixplex area",
++    "lot.holding": "Holding zone",
++    "lot.exception": "Exception number",
++    "lot.ambiguous": "Zoning is ambiguous",
++    "lot.major_street": "Abuts a major street",
++    "lot.neighbourhood": "Neighbourhood",
+     "tag.most_space": "Most space",
+     "address.sep": " "
+   },
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index ebbc845c7acf40b0c1d816d4e9aa15e1526e346b..6d3820207b76b5c34cc423174156bfdf22bd214e 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -120,6 +120,14 @@
+     "address.city": ", Toronto",
+     "lot.fd.sep": " × ",
+     "lot.laneway": "Backs onto a laneway",
++    "lot.through": "Through lot",
++    "lot.irregular": "Irregular lot",
++    "lot.sixplex": "In the sixplex area",
++    "lot.holding": "Holding zone",
++    "lot.exception": "Exception number",
++    "lot.ambiguous": "Zoning is ambiguous",
++    "lot.major_street": "Abuts a major street",
++    "lot.neighbourhood": "Neighbourhood",
+     "tag.most_space": "Most space",
+     "address.sep": " "
+   }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 64118e1c9c81921b57d23bacd83d981105a7856a..de1ded2c5c4eb9761a2995aa23fa527f3868f780 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "697df87f74482795"
++    "inputs_sha256_16": "64ae80f14657afc0"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -209,6 +209,76 @@
+           "source": "parcels:zoning_zn_string",
+           "render": "rendered",
+           "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
++        },
++        {
++          "path": "parcel.lot.is_through_lot",
++          "name": "is_through_lot",
++          "label": "Through lot",
++          "type": "boolean",
++          "status": "live",
++          "source": "parcels:is_through_lot",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule yes_no); null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash"
++        },
++        {
++          "path": "parcel.lot.is_irregular",
++          "name": "is_irregular",
++          "label": "Irregular lot",
++          "type": "boolean",
++          "status": "live",
++          "source": "parcels:is_irregular",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule yes_no); null when the lot has no measured frontage (frontage_m), the dash"
++        },
++        {
++          "path": "parcel.lot.in_sixplex_area",
++          "name": "in_sixplex_area",
++          "label": "In the sixplex area",
++          "type": "boolean",
++          "status": "live",
++          "source": "parcels:in_sixplex_area",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule yes_no); null when unclassified, the dash"
++        },
++        {
++          "path": "parcel.lot.zoning_holding",
++          "name": "zoning_holding",
++          "label": "Holding zone",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:zoning_holding",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule text); shown as stored; null means none or not known, the dash"
++        },
++        {
++          "path": "parcel.lot.exception_number",
++          "name": "exception_number",
++          "label": "Exception number",
++          "type": "text",
++          "status": "live",
++          "source": "parcels:exception_number",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule text); read as text, shown in plain digits (1234, never 1,234); null means none or not known, the dash"
++        },
++        {
++          "path": "parcel.lot.zoning_is_ambiguous",
++          "name": "zoning_is_ambiguous",
++          "label": "Zoning is ambiguous",
++          "type": "boolean",
++          "status": "live",
++          "source": "parcels:zoning_is_ambiguous",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule yes_no); null when no base zone matched or zoning has not run (zoning_base_source_id), the dash"
++        },
++        {
++          "path": "parcel.lot.on_policy_road",
++          "name": "on_policy_road",
++          "label": "Abuts a major street",
++          "type": "boolean",
++          "status": "live",
++          "source": "parcels:on_policy_road",
++          "render": "rendered",
++          "note": "MF-106 (task-489): About this lot (rule yes_no); a Yes is reliable; a No may come from a stale major-street layer or from road the map does not hold (RR-0746); null until enrich_parcels pass 1, the dash"
+         }
+       ]
+     },
+@@ -2270,7 +2340,8 @@
+         "parcel.areas.lot_size_sqm": 329,
+         "parcel.areas.max_buildable_gfa_sqm": 197.5,
+         "parcel.lot.zone_label": "RM (f18.0; a665; u4)",
+-        "parcel.lot.frontage_m": 9.48
++        "parcel.lot.frontage_m": 9.48,
++        "parcel.lot.exception_number": null
+       },
+       "cards": [],
+       "renovations": [],
+diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
+index e3bb291d2640bf9b1b42fb89effa8b37043d7f82..98b4660e9077981d503c02770d80ff27253022a7 100644
+--- a/scripts/surfaces/_schema/seed-report-v2.mjs
++++ b/scripts/surfaces/_schema/seed-report-v2.mjs
+@@ -487,6 +487,20 @@ idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at
+ for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number', 'm', 'frontage_m'], ['depth_m', 'Depth', 'number', 'm', 'depth_m'], ['zone_label', 'Zone', 'text', null, 'zoning_zn_string']]) {
+   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
+ }
++// MF-106 (task-489; RR-0738 "yes to both", RR-0742 item 1 "1 y"; RR-0746 "1 yes 2. reco approved"): task-128's About this lot rows bind their parcels
++// columns as read by the page producer (read-stored.ts PARCEL_SQL): through lot, irregular and zoning ambiguous through a lineage CASE (a column written
++// false with no data reads null), the exception number cast to text (plain digits), the others bare. Each path is on the S-001 field_whitelist (RS-2).
++for (const [name, label, type, note] of [
++  ['is_through_lot', 'Through lot', 'boolean', 'null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash'],
++  ['is_irregular', 'Irregular lot', 'boolean', 'null when the lot has no measured frontage (frontage_m), the dash'],
++  ['in_sixplex_area', 'In the sixplex area', 'boolean', 'null when unclassified, the dash'],
++  ['zoning_holding', 'Holding zone', 'text', 'shown as stored; null means none or not known, the dash'],
++  ['exception_number', 'Exception number', 'text', 'read as text, shown in plain digits (1234, never 1,234); null means none or not known, the dash'],
++  ['zoning_is_ambiguous', 'Zoning is ambiguous', 'boolean', 'null when no base zone matched or zoning has not run (zoning_base_source_id), the dash'],
++  ['on_policy_road', 'Abuts a major street', 'boolean', 'a Yes is reliable; a No may come from a stale major-street layer or from road the map does not hold (RR-0746); null until enrich_parcels pass 1, the dash'],
++]) {
++  lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, status: 'live', source: `parcels:${name}`, render: 'rendered', note: `MF-106 (task-489): About this lot (rule ${type === 'boolean' ? 'yes_no' : 'text'}); ${note}` });
++}
+ // MF-20 (Spec 126 11a.10, FE-23): one declared field per ad slot of the ad contract, bound ad_slot:<slot id>. The two Q-8 slots are fields named by their id;
+ // the per-scenario slot is one field per scenario key (AD.scenario_fields), all bound ad_slot:scenario_card. Generated from the contract, never hand-edited.
+ const adSec = out.find((x) => x.id === 'ads');
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
+index 50fb7c9526a7e63492db9a342d0c61abb2e78e97..ccaba357c9dff5c7e99e77674119c44023449b37 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
+@@ -89,6 +89,13 @@
+       "parcel.lot.frontage_m",
+       "parcel.lot.depth_m",
+       "parcel.lot.zone_label",
++      "parcel.lot.is_through_lot",
++      "parcel.lot.is_irregular",
++      "parcel.lot.in_sixplex_area",
++      "parcel.lot.zoning_holding",
++      "parcel.lot.exception_number",
++      "parcel.lot.zoning_is_ambiguous",
++      "parcel.lot.on_policy_road",
+       "parcel.address.address_number",
+       "parcel.address.linear_name_full",
+       "parcel.areas.lot_size_sqft",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index f03b4e72404d927f5f34456117411f00d712dc9a..e18b3edb39c46817fbdb19328a38dac9884767c4 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -22,7 +22,16 @@
+         "row.value#F6": "No",
+         "row.value#F7": "No",
+         "row.label#F8": "Backs onto a laneway",
+-        "row.value#F8": "Yes"
++        "row.value#F8": "Yes",
++        "row.value#F9": "No",
++        "row.value#F10": "No",
++        "row.value#F11": "Yes",
++        "row.value#F12": "None",
++        "row.value#F13": "900",
++        "row.value#F14": "No",
++        "row.value#F15": "No",
++        "row.label#F16": "Neighbourhood",
++        "row.value#F16": "Sample Park"
+       },
+       "footer": {
+         "sources": "Sources: City of Toronto open data and Zoning By-law 569-2013, November 2026.",
+@@ -5613,6 +5622,109 @@
+             "brief": "F8",
+             "kind": "content",
+             "text": "Yes"
++          },
++          {
++            "role": "row.label",
++            "brief": "F9",
++            "kind": "content",
++            "content": "lot.through",
++            "text": "Through lot"
++          },
++          {
++            "role": "row.value",
++            "brief": "F9",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "row.label",
++            "brief": "F10",
++            "kind": "content",
++            "content": "lot.irregular",
++            "text": "Irregular lot"
++          },
++          {
++            "role": "row.value",
++            "brief": "F10",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "row.label",
++            "brief": "F11",
++            "kind": "content",
++            "content": "lot.sixplex",
++            "text": "In the sixplex area"
++          },
++          {
++            "role": "row.value",
++            "brief": "F11",
++            "kind": "content",
++            "text": "Yes"
++          },
++          {
++            "role": "row.label",
++            "brief": "F12",
++            "kind": "content",
++            "content": "lot.holding",
++            "text": "Holding zone"
++          },
++          {
++            "role": "row.value",
++            "brief": "F12",
++            "kind": "content",
++            "text": "None"
++          },
++          {
++            "role": "row.label",
++            "brief": "F13",
++            "kind": "content",
++            "content": "lot.exception",
++            "text": "Exception number"
++          },
++          {
++            "role": "row.value",
++            "brief": "F13",
++            "kind": "content",
++            "text": "900"
++          },
++          {
++            "role": "row.label",
++            "brief": "F14",
++            "kind": "content",
++            "content": "lot.ambiguous",
++            "text": "Zoning is ambiguous"
++          },
++          {
++            "role": "row.value",
++            "brief": "F14",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "row.label",
++            "brief": "F15",
++            "kind": "content",
++            "content": "lot.major_street",
++            "text": "Abuts a major street"
++          },
++          {
++            "role": "row.value",
++            "brief": "F15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "row.label",
++            "brief": "F16",
++            "kind": "content",
++            "text": "Neighbourhood"
++          },
++          {
++            "role": "row.value",
++            "brief": "F16",
++            "kind": "content",
++            "text": "Sample Park"
+           }
+         ]
+       },
+@@ -5661,10 +5773,10 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
+-      "scripts/surfaces/_schema/report-presentation.json": "9206f8349687c1eb",
++      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "abbb772c1780e03f",
+-      "scripts/surfaces/_schema/report-page.json": "297f50783f354479",
++      "scripts/surfaces/_schema/report-v2.decl.json": "7f67de8f419367fa",
++      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+   }
+diff --git a/src/app/api/parcels/tracked/types.ts b/src/app/api/parcels/tracked/types.ts
+index 7af4dbcfac3a53a1c013d9351de5964011a64be0..90e135347ea355a0cc7a060d9a6c116b88a0b282 100644
+--- a/src/app/api/parcels/tracked/types.ts
++++ b/src/app/api/parcels/tracked/types.ts
+@@ -49,3 +49,5 @@ export type TrackedListResponse = z.infer<typeof TrackedListResponseSchema>;
+ 
+ export const TrackedWriteResponseSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
+ export type TrackedWriteResponse = z.infer<typeof TrackedWriteResponseSchema>;
++/** task-489 (fe.63 "or null to clear"; task-484 review round 2 out-code-review-p6#1): the heart form's favourite to the PATCH body; only '' clears (null), a missing or non-string value is refused. */
++export const favouriteBodyFromForm = (parcelId: string, value: unknown) => TrackedFavouriteBodySchema.safeParse({ parcel_id: parcelId, favourite: value === '' ? null : (value ?? undefined) });
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index e12502270c11be8faa3839f82f0d3b18fa1f7046..d12645f0d8a35d9a08bac2feb7c16d22fd6db7d8 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -7,10 +7,10 @@
+ // (`details: collapsed`) or open without them (`expanded`). Every text is a part's text as built on the server; a pending part shows the ruled
+ // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
+ // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
+-// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
+-// `favourite` to the server action the mount passes; the option id, or empty on the favourite to clear it). No prop: nothing drawn (admin preview and the
+-// landing stay as they are; the live web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the
+-// phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
++// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1; task-489, fe.63): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
++// `favourite` to the server action the mount passes; the option id, or empty on the favourite, which the action maps to null through favouriteBodyFromForm
++// (src/app/api/parcels/tracked/types.ts) before PATCH /api/parcels/tracked, the clear). No prop: nothing drawn (admin preview and the landing stay as they are; the live
++// web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
+ import Link from 'next/link';
+ import { Fragment, type ReactElement } from 'react';
+ import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
+diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
+index 22392d30aece19df812d55876fcf7e27655f880f..67cd92bcbd2176aef7989a3a5d481025adf4dbbf 100644
+--- a/src/lib/report-projection/read-stored.ts
++++ b/src/lib/report-projection/read-stored.ts
+@@ -28,13 +28,20 @@ const PARCEL_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.so
+ const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
+ // K2: a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read "No"; the lineage column nulls it (the page then shows the dash).
+ // task-484 (MF-106): + the bare address number and street, frontage and depth (the report shell binds them; RR-0646).
++// task-489 (MF-106): through lot (centreline lineage), irregular (frontage_m) and zoning ambiguous (zoning_base_source_id) are guarded the same way; the
++// exception number is read as text (plain digits); sixplex, holding and on_policy_road are read bare (on_policy_road per RR-0742 item 1 and RR-0746).
+ const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_corner_lot, frontage_m, depth_m, address_number, linear_name_full,
+        CASE WHEN heritage_dataset_version_when_enriched IS NULL THEN NULL ELSE is_heritage_designated END AS is_heritage_designated,
+        CASE WHEN ravine_dataset_version_when_enriched IS NULL THEN NULL ELSE is_in_ravine_protection_area END AS is_in_ravine_protection_area,
++       CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot,
++       CASE WHEN frontage_m IS NULL THEN NULL ELSE is_irregular END AS is_irregular,
++       CASE WHEN zoning_base_source_id IS NULL THEN NULL ELSE zoning_is_ambiguous END AS zoning_is_ambiguous,
++       exception_number::text AS exception_number, in_sixplex_area, zoning_holding, on_policy_road,
+        NULLIF(TRIM(COALESCE(address_number, '') || ' ' || COALESCE(linear_name_full, '')), '') AS address,
+        (SELECT l.resolved_at FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS resolved_at
+   FROM parcels WHERE parcel_id = $1 LIMIT 1`;
+-const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'zoning_zn_string', 'frontage_m', 'depth_m', 'address_number', 'linear_name_full'];
++const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'zoning_zn_string', 'frontage_m', 'depth_m', 'address_number', 'linear_name_full',
++  'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road'];
+ for (const c of PARCEL_COLUMNS) if (!PARCEL_SELECTED.includes(c)) throw new Error(`MB-93: page field source parcels:${c} is not in the static parcels read`);
+ // task-484 (MF-106): the lot's by-law results row (bylaw_resolution_lots, keyed by parcels.id; at most one per lot) gives the footer date.
+ const RESOLUTION_SELECTED = ['resolved_at'];
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index d28c9eba6585c87886fcf29db1117a4e42abea05..6615b2e881f65a0ad9d29ba1e3cb3a148a7c09c6 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -88,7 +88,9 @@ const UID = '00000000-0000-0000-0000-000000000123';
+ const REF = 'P-123';
+ // task-456 D4 (Std §5.1, 00_engineering_standards.md:100): the lot's rows come from the typed builders in factories.ts.
+ interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null }
+-const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF });
++// task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
++// prior row: the factory defaults only (they are null, so a lot without them sends no key).
++const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true });
+ const STAMP = makeLotStamp();
+ /** One stored scenario row, current by default (the shas the page core is checked against). */
+ const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
+@@ -157,6 +159,8 @@ const EXPECTED_CURRENT = {
+     'o2.above.rear': '24.6 ft (7.50 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '24.6 ft (7.50 m)', 'o2.side.walls': '23.0 ft (7.00 m)',
+     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
+     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
++    // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
++    'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
+   },
+   hidden: [],
+   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
+@@ -168,6 +172,8 @@ const EXPECTED_GATED = {
+     'o1.panel.reason': 'Not yet evaluated', 'o2.panel.reason': 'Not yet evaluated', 'o3.panel.reason': 'Not yet evaluated',
+     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
+     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
++    // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
++    'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
+   },
+   hidden: [],
+   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
+diff --git a/src/tests/factories.ts b/src/tests/factories.ts
+index 044535382d1fa0ecd916ff587248e57022cbfdf4..e7248c4df80f9f76bc1615e8fabd811b3172b8cf 100644
+--- a/src/tests/factories.ts
++++ b/src/tests/factories.ts
+@@ -860,6 +860,14 @@ export interface StoredParcelRow {
+   is_corner_lot: boolean | null;
+   is_heritage_designated: boolean | null;
+   is_in_ravine_protection_area: boolean | null;
++  // task-489 (MF-106): the About this lot rows the parcels read returns (the CASE aliases carry the bound name; no lineage column)
++  is_through_lot: boolean | null;
++  is_irregular: boolean | null;
++  in_sixplex_area: boolean | null;
++  zoning_holding: string | null;
++  exception_number: string | null;
++  zoning_is_ambiguous: boolean | null;
++  on_policy_road: boolean | null;
+ }
+ 
+ /** A stored parcels row; extra planted columns (a leak test) are allowed through the Record part. */
+@@ -875,6 +883,13 @@ export function makeStoredParcelRow(
+     is_corner_lot: false,
+     is_heritage_designated: null,
+     is_in_ravine_protection_area: null,
++    is_through_lot: null,
++    is_irregular: null,
++    in_sixplex_area: null,
++    zoning_holding: null,
++    exception_number: null,
++    zoning_is_ambiguous: null,
++    on_policy_road: null,
+     ...o,
+   };
+ }
+

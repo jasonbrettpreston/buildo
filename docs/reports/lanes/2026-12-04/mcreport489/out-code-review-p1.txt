@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T13:13:41.260Z file_sha256=4276cfb5ebfc5a3be40d7fd024cf7f8f7c76841c1f118be99cc7936f37359f24 prompt_sha256=9d9b88786f2d82976cfe9013e7ebfdd4a289b7b1f6feb18a73b2ef7bdd687ce9
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport489/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/report-projection/read-stored.ts "exception_number::text AS exception_number, in_sixplex_area, zoning_holding, on_policy_road," — in_sixplex_area and on_policy_road are read bare, but the neighbour K2 comment in the same file says "a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read \"No\"; the lineage column nulls it", so an unenriched lot may show "No" instead of the dash both decl notes promise ("null until enrich_parcels pass 1") — confirm both columns are nullable with no default in migrations/011_parcels.sql, or guard them with a lineage CASE as done for is_through_lot and zoning_is_ambiguous.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "\"role\": \"row.label\", \"brief\": \"F16\", \"kind\": \"content\", \"text\": \"Neighbourhood\"" — the F16 label part omits the content key that every F9 to F15 label part carries (F9 has "\"content\": \"lot.through\"") and that report-page.json declares for F16 ("\"content\": \"lot.neighbourhood\""), so the fixture drops the binding key and instead relies on the extra "row.label#F16" map override — add "content": "lot.neighbourhood" to the F16 label part and drop the now-redundant map override.
+
+REJECT — src/app/api/parcels/tracked/types.ts "favourite: value === '' ? null : (value ?? undefined)" — it looks like a literal null value is silently downgraded to undefined rather than reaching the body as a clear — correct, because fe.63 says only the empty string clears and a missing or non-string value is refused, so null must fall through to the schema's required-favourite failure.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, verdict is PASS
+
+---
+⏱  127747ms (127.7s)
+📊 Tokens — total: 47739, input: 23752, output: 23987, reasoning: 23539
