@@ -41,11 +41,11 @@ reality-check#20 folded:"line 27 now leads with MB-119"
 regression#1 folded:"logic_variables.json is not pinned there"
 regression#11 folded:"unit_area_m2 not_evaluated with reason division_by_zero (status with reason, not a throw"
 regression#12 folded:"The baseline of (g) is (a) the seeds with the revision removed"
-plan-compliance-agents-s5-1to3#1 ruling:RR-0765
-plan-compliance-bylaw-133-p1#4 ruling:RR-0765
-plan-compliance-bylaw-133-p3#2 ruling:RR-0765
-plan-compliance-inc-3#4 ruling:RR-0765
-plan-compliance-plan-protocol#2 ruling:RR-0765
-plan-error-paths#4 ruling:RR-0765
-reality-check#1 ruling:RR-0765
-regression#5 ruling:RR-0765
+plan-compliance-agents-s5-1to3#1 ruling:RR-0769
+plan-compliance-bylaw-133-p1#4 ruling:RR-0769
+plan-compliance-bylaw-133-p3#2 ruling:RR-0769
+plan-compliance-inc-3#4 ruling:RR-0769
+plan-compliance-plan-protocol#2 ruling:RR-0769
+plan-error-paths#4 ruling:RR-0769
+reality-check#1 ruling:RR-0769
+regression#5 ruling:RR-0769

@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:11:00Z'
+updated_date: '2026-12-04T18:22:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -507,4 +507,6 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 Dated note 2026-12-04 (M-246, prior text kept; RR-0758 · task-508 · Backlog; operator, verbatim: "we do need it - A. If we need it the answer is yes B. Yes")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0768 · task-508 · Backlog; operator, verbatim: "yes. I believe the animation card for semi")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0769 · task-508 · Backlog; operator, verbatim: "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it")
 <!-- SECTION:NOTES:END -->

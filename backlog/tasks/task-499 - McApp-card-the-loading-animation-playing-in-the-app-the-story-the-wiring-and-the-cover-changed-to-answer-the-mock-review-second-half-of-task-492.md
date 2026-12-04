@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:11:00Z'
+updated_date: '2026-12-04T18:22:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -524,4 +524,6 @@ STATUS: ready
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-04 (M-246, prior text kept; RR-0768 · task-499 · Backlog; operator, verbatim: "yes. I believe the animation card for semi")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0769 · task-499 · Backlog; operator, verbatim: "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it")
 <!-- SECTION:NOTES:END -->
