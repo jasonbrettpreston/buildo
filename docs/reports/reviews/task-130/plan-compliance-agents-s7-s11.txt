@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.867Z file_sha256=0e6c09db76e42159e55773eb30979bfc76252139544115e992e066d792e793bd prompt_sha256=088d454fc8a9b8ebec70e6c762fab4a71d7ab4929ef076d290f45671dbb01fb3
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11.2 and the 2026-11-23 note "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" and "the launch gate ... requires their Seat lines in GROUNDER-PLAN.md" — plan §7 "Plan review, then OPT (RR-0695)." and NONE on the Files line — no plan-stage grounder is planned: no GROUNDER-PLAN.md with Integration, Reality-Check and Regression Seat lines (the Files line names paths tracked at the board head), no FOLD-CHECK.md; the plan also says "Both review stages carry the reality check", placing it at output where no seat is required — add the plan-fold step, the three Seat lines in GROUNDER-PLAN.md, one FOLD-CHECK.md, and put both records on the Files line.
+
+BUG severity=HIGH — 11.4 and AC#2 "are written INTO the plan and reviewed at PLAN altitude" — plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — the failing tests' red/green expectations for the 25 golden lots x 2 copies are not in the plan, so the test panel cannot review them at plan altitude — put the S1 oracle table and the invocation mode in the plan now, and have the prereg carry the same numbers.
+
+BUG severity=HIGH — 11.1 "a data claim carries its query run (host + current_database() printed" and 7.2 "validate the spec against reality before checking code against the spec" — plan §4 "The setting holds a value once migration 286 is applied on the target database (UNVERIFIED on dev)" and §11 "Whether migration 286 is applied on dev." — an executable data claim is left unrun while S1's oracle depends on it — run the check now, paste host, current_database() and the setting row, or name the query the lane runs before commit C.
+
+BUG severity=HIGH — task Description "(1) A houseplex that would fit fewer than 2 units is marked not buildable under the houseplex definition (800.50(181)), behind its own on/off switch." — plan §2.1 "with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — an unruled status change ships on the switch-off path, and no Q2 answer is pasted — carry envelope on the revision instead of the base row, or drop the base-row envelope:true from this card until Q2 is ruled.
+
+DEFER severity=MED — 7.3 "Round-2 always for money/pipeline-critical work (§5.3)" and the task-437 note "a second plan round line is entered by hand" — plan §7 "Plan review, then OPT (RR-0695)." — no plan round 2 is planned for pipeline data — add the round-2 line and its panel record to commits A and B.
+
+DEFER severity=MED — 7.4 "NEVER run one generic pass" and the 2026-11-21 note "The review context file of a task is docs/reports/reviews/<task>/context-rN.md, one per review round and never overwritten" — Files line "scripts/analysis/bylaw-validation/coa-expected/prereg-MF-116-1.json, docs/reports/panels/MF-116.json" with no docs/reports/reviews/task-130/ entry — the lens set and the context file are not planned, so no per-list compliance or engineering output exists and the close cannot recompute the prompt hash — add docs/reports/reviews/task-130/context-r1.md and one out-compliance-<id> or out-engineering-<id> per resolved list to the Files line and to the panel commits.
+
+DEFER severity=MED — 7.6 note "the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md ... has one outcome line in the lane's TRIAGE.md" — plan §7 "Close at BUILT; fold as a merge with the board as first parent." — no TRIAGE.md and no Final Summary round and finding lines are planned, so BUILT cannot close — add TRIAGE.md and the Final Summary lines to the Files line and the close step.
+
+DEFER severity=LOW — AC#3 "`write_scope` declared in the brief" — NONE — the plan sets only the Files line (trap 10) and never states the write_scope the brief must carry — name the write_scope list, or say where it is generated from.
+
+MET — 11.3 — plan §5 "A planted 0.55 share turns S2 red." and "A planted flat copy on A0175 (flat 378.812 ≠ 384.294) turns S3 red." — both locks are proven red against the defect they name.
+MET — MCINC-4 / AC#6 — plan §7 "C: red attempt. Only the new test, fixture, units-branches case and task file." before "D: the build." — red lands before the code on the tip.
+MET — AC#1 — plan §7 "B: MB prereg alone, with the task file." with "rules[] for both scopes." — the prereg is committed alone with its rules.
+MET — AC#8 — plan §7 "O1, orchestrator: ... The MB row and MF row." — the queue row precedes the work.
+MET — Spec 137:209 — plan §9 "two parts" with ~128,500 total — each part stays under the 80,000 character limit.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 8
+Rules met: 11.3, MCINC-4
+
+---
+⏱  76100ms (76.1s)
+📊 Tokens — total: 42041, input: 28730, output: 13311, reasoning: 11990

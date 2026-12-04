@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T15:16:19.095Z file_sha256=00ec0041a49aec56649f409457f39a81fbecf7c7737f7b2ddbc23631fc3167d5 prompt_sha256=3d3c329780d085c9d32d0f8f31e0f42697b33bd4231c96569b31ee9df631f21a
+🔍 Lens review of docs/reports/reviews/task-506/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — x-rulings.4 "each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`; `node scripts/analysis/decision-log.mjs --write` emits a register-row skeleton per approved decision ... `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one" — plan "Short names" "MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md" — the only home the plan gives the twelve rulings its `Operator-Ruling:` trailers cite is a scratch file outside the repo, with no docs/reports/decisions log, no decision-log.mjs --write/--check in the lane's checks and no `<log stem>#<decision id>` citation — add the decision log and register rows for RR-0748, RR-0751, RR-0755, RR-0661, RR-0667, RR-0706, RR-0668, RR-0646, RR-0655, RR-0656, RR-0634, RR-0693, run decision-log.mjs --check with the gate, and cite log stems in the trailers.
+
+BUG severity=HIGH — x-rulings.1 "the ruling gets a dated register row in Spec 124 §5 (or a 124a LIVE REGISTER section) that answers the seven admission questions and names a lock; the same commit adds the both-directions test and amends the spec" and "Cited ids must resolve" — plan section 1 "- RR-0706 (:3639): the reach in both units rests on this ruling by reading only (seat-reality-check-1 #13; question 7)" with section "No new register id: the source row is task-500's" — acceptance 4 (reach printed in both units, "1,312.3 ft (400.00 m)") and HB fe.44, "OWED at S135:66", rest on a reading with no register row and no lock — record RR-0706 and the both-units reach as a dated register row naming a lock and its both-directions test, or drop acceptance 4 from this card.
+
+BUG severity=MED — RR-0661 "A2 is the text 'Not yet available' for a value with no stored value" (card: "any lot whose settings or read are missing, show Not yet available") — plan UNVERIFIED "Fallback: one field part showing the ruled dash, put to the grounder" — if the role pair is refused, the plan's own fallback prints a dash (core.ts:531) where the ruling and the card require 'Not yet available' — make the fallback an explicit pending available part (PT:103) or a field default of the NYA text, never a dash.
+
+BUG severity=MED — RR-0755 "create the successor card ensure all the details from the task 500 are present ... they need to be built together one after the other" — plan C1 "SIZE STOP ... Otherwise the lane closes on C0 and C1 (the read, with no page change), and C2 becomes the next card in the RR-0713 form" with question 1 "Default: no raise" — the default path can fold task-506 with the page answer its own Description names (Options 1 to 5 and 7 on web and phone) unbuilt, a further split no ruling names — get question 1 answered before the C1 stop with the raise as default, or have the split ruled on the card.
+
+DEFER severity=MED — x-captures.3 "Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work" — plan step 11 "A diff review of every golden: only the new parts, the flags, the answer and the fingerprint lines may move" — 72 report goldens, 32 page goldens and the landing fingerprint move under a prose eyeball with no explained-diffs entry and no Defect Ledger id — add explained-diffs entries for the report and landing goldens, or write the surface-golden exemption down where the gate reads it.
+
+DEFER severity=MED — x-stages.4 "A cutover stages every owner spec named in the system map, or declares `Spec-diff: N-A` (#43)" — plan section 5 "C1 and C2 also carry `Spec-diff: N-A ...` (scripts/steps paths are staged; the task-489 precedent)" against section 6 step 7 "`npm run target-files` (C1): the Spec 55 block (55_source_parcels.md:99-113)" — the trailer declares no spec diff in the commit that writes Spec 55 and 00_system_map.md — replace the N-A trailer on C1 with the spec it stages, or state why a generated target-files block keeps the N-A form.
+
+MET — RR-0667 — plan section 3 "o6 (:2350) and o8 (:2450) gain the same with one nbr.answer pending available" — Options 6 and 8 read Not yet available, as Q6 ruled.
+MET — RR-0751 — plan after-C2 order 1 "It runs BEFORE the output review inputs are made (RR-0751 item 1)" — the station suite is ordered before the output review.
+MET — RR-0748 — plan section 14 maps every PLAN-500-v2 section 12 line and v1 commit-4 item onto C1, C2 or the not-built list — the cut at commit 3 is carried whole.
+MET — x-captures.1 — plan step 9 "Hand-set first (trap 5; the capture never changes fixtures, report-page-capture.ts:5)" — the goldens are re-derived from committed fixtures, not hand-edited after capture.
+MET — x-tooling.1 — plan T10 "src/tests/db/coa-neighbours.db.test.ts (new)" run "only by the orchestrator on a throw-away container (npm run test:db)" and "no other full suite or dev-DB writer running" — the db test naming and lane serialisation follow the rule.
+MET — x-tooling.2 — plan section 5 commits C0, C1, C2 — three commits, the compressed form.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 83   Unmet: 4
+Rules met: x-captures.1, x-tooling.1, x-tooling.2
+
+---
+⏱  89011ms (89.0s)
+📊 Tokens — total: 47500, input: 30064, output: 17436, reasoning: 15980

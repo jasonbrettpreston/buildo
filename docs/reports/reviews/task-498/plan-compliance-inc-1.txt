@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:52:35.632Z file_sha256=70004bbd777c9a76b8409848fcee4e7759b12d4ae6a8a8e9d44bf9b81bc40bcf prompt_sha256=8b2eae7914a7bd4abab4b88939ca4aaf2014f00f9c06dadc3a93c9ba9d5c73ac
+🔍 Lens review of docs/reports/reviews/task-498/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope item 8 "Spec 137 7.2, 7.4 and 7.5 text for the above (C6)" and the card's rule-quoted-first 7.5 "the orchestrator names those lanes (read from the live worktrees by hand until task-498's command prints them) before giving the push command." — plan C6 "7.5 names `--push-check`." — C6 adds only the command name and leaves 7.5's "read ... by hand until task-498's command prints them" sentence standing (the plan's own :221 quote in section 1 reads "No push while a lane is between its review inputs and its close", so it never accounts for that sentence), leaving the pasted clause false after C4 and C5 ship — replace the by-hand parenthetical with `--push-check` and the R5 stage list in C6, and pin both in SP3.
+DEFER severity=MED — RR-0752 "Agreed update this task with the current tooling card" with the card note "one more item joins this card: task-414, re-run only the review chunks that changed" and "The planner reads task-414 whole and carries its scope." — plan section 3 "The cut keeps items 1, 2, 3, 4, 6 and 7 and leaves item 5." — the recommended yes to Q1 takes task-414, and the RR-0704 items 4 to 6 that the 2026-12-03 note joined, off a card a pasted ruling put them on, and Q1 does not name RR-0752 or RR-0704 as reversed, so the default answer contradicts pasted rulings without saying so — state Q1 as an explicit reversal of RR-0752 and RR-0704 items 4 to 6, or keep those items on C1 to C6.
+DEFER severity=MED — card scope item 1 "It carries the Spec-diff N-A line from a lane commit." and Not in scope "Any override flag." — plan C4 R8 "It is copied from the first lane commit that carries one, else taken from --body, else refused (F13, through specDiffDecision)." — the --body fallback is a second source the card does not name and a hand-supplied override for the exact line R8 exists to derive, which PK2's "no override flag" canary does not catch — drop the --body fallback and refuse when no lane commit carries the line, or get a ruling naming the new source.
+MET — card scope item 1 "It prints the owed station run and the owed queue row; it writes neither" — plan C4 "It writes neither (Q6)" and F19 — both are printed and no queue file is changed.
+MET — card scope item 2 "It refuses while the station's SUITE.lock names the target checkout" — plan C2 SV7 "SUITE.lock naming the root is refused. A lock naming another worktree saves."
+MET — card scope item 5 "and a fold quote not yet on the card is allowed at that point" — plan C3 "outcomeErrors gains `foldPending: true`" with "Post is unchanged and still checks the quote".
+MET — RR-0751 "yes to both" — plan C1 "backlog-lane.mjs adds Lane practice 4 (RR-0751 item 1)" and `--grounder plan|out`, C6 "7.2 gains three sentences".
+MET — card scope item 6 "Per LANE-* label it prints the running card, its stage and whether the next card's plan passes the launch gate" — plan C5 prints "<label>: <running task> <stage>; next <task>: ..." from liveLanes and planGateAt.
+REJECT — card scope item 1 "The board auto-commit skips its run while a merge is in progress (D12), only on a yes to Q2" — the plan is accused of building D12 unconditionally — C4 marks it "(only on a yes to Q2)" and Q2's no-branch removes board-commit.zsh and board-jobs.logic.test.ts from the Files line, so the conditional is honoured.
+
+VERDICT: FAIL
+Clauses checked: 30   Unmet: 3
+Rules met: RR-0716, RR-0725, RR-0727, RR-0744, RR-0751, RR-0753, RR-0754, RR-0672, RR-0690
+
+---
+⏱  101640ms (101.6s)
+📊 Tokens — total: 40022, input: 20335, output: 19687, reasoning: 18704

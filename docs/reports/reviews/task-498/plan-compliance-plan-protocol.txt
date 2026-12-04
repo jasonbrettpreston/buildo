@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:52:35.631Z file_sha256=d19099b6aac8484df8238c5a67143a430a9db64e15f92c6b725779fb1013fd92 prompt_sha256=73a550e82e860c878943613507488c9da3a7ced43de15a23aa0a2c4eb404acc0
+🔍 Lens review of docs/reports/reviews/task-498/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol, dated note 2026-11-20 (M-246) item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan §6 step 4 "The review diff via `--review-diff task-498`, and the code-review lens in two parts." — only one lens is booked; the enforced lens set is neither named nor given inputs, so part of the review the ruling requires is never produced — read the lensSet ids from rule-lists.mjs and book each lens with its own input and part in §6 step 4.
+
+BUG severity=MED — pasted card note 2026-12-04 (RR-0752) "one more item joins this card: task-414, re-run only the review chunks that changed ... The planner reads task-414 whole and carries its scope." — plan §8 "To the successor card (nothing dropped): Task-414's narrowed round 2: the design is the source for its plan." — the plan removes from this card an item a pasted ruling joined to it, and puts the removal to the operator as Q1 instead of carrying it — carry task-414's scope in the C1 to C6 commits, or quote the later ruling that reopens the join before Q1 is put.
+
+BUG severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — plan §9 Q8 "May the orchestrator add one call line, `node <board>/scripts/analysis/backlog-fold.mjs --push-check`, to station.sh's push path, outside the repo?" — Q1 and Q6 to Q11 go to the operator with no quoted search of the record, and Q8 recommends an edit the card's own Not in scope line forbids ("Any edit outside the repo") — quote the search for each question, and drop the question where the record already answers.
+
+BUG severity=MED — pasted card "Rule quoted first: Spec 137 7.5 (:221) "the orchestrator names those lanes (read from the live worktrees by hand until task-498's command prints them) before giving the push command."" — plan §1 "Spec 137 7.5 (:221): "No push while a lane is between its review inputs and its close (RR-0688 item 2 ...)"" — two different texts are quoted for the same line :221, so at most one is verbatim, and C6 rewrites 7.5 from the unverified text — read :221 and quote it verbatim in §1 and in C6.
+
+DEFER severity=MED — plan-protocol §2 step D "red-first tests named, exact commands. | PASS lines" — plan §6 "1. A red attempt, then green, per commit C1 to C6." — no exact test command is given for any red or green run and no PASS line is named for any gate — add the exact command and the PASS line for each of C1 to C6.
+
+DEFER severity=LOW — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added." — plan §9 Q11 "The cut items go to one new successor card?" — the successor card is proposed with no source line for the new task itself, only per item — give the new card's source line in §8 before Q11 is put.
+
+MET — RR-0716 item 4 "Move the fold command off the tooling card?" / "yes to all" — plan §4 C4 "node scripts/analysis/backlog-fold.mjs --lane <name>" — the fold command is built here, its refusals R1 to R9 and the pre-registration first merge included.
+
+MET — RR-0751 item 1 "yes to both" (the station suite before the output review) — plan §4 C1 "Lane practice 4 ... only after STATION PASS on that commit" and C6 "The station suite passes on the last work commit before the review inputs".
+
+MET — RR-0744 "add the new tooling task to the current tooling card" — plan §4 C2 "`node scripts/analysis/rule-lists.mjs save-report`" — the text is saved unchanged, checked with the close check's own functions, and refused while SUITE.lock names the root.
+
+MET — RR-0727 "2. yes and please explain 1 - task 497" (A6 moved here) — plan §4 C3 "A6 ... post --new-round keeps the old round as Superseded lines, pending Q5".
+
+MET — RR-0754 "can we add something to Task 498 to help with this" — plan §4 C5 "`backlog-next.mjs --lanes` ... says it plainly when it does not".
+
+MET — Spec 137 7.4 "These rules are policy only until task-498's fold command lands; no tool checks them." — plan §4 C6 "7.4's by-hand text is replaced by the command's text. "policy only until task-498" is removed."
+
+MET — RR-0690 decision 5 "the ceiling is two review parts" — plan §3 "Review parts at about 80,000 each (137_mcqueue.md:209): two."
+
+REJECT — plan-protocol §3 "One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it." — that this tooling lane jumps the increment queue — RR-0753 "let's move it up in prioirty - these changes now seem significant - task 498" moves this card ahead by the operator's own word.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 6
+Rules met: none
+
+---
+⏱  83651ms (83.7s)
+📊 Tokens — total: 33916, input: 18351, output: 15565, reasoning: 14251

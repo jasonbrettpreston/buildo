@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T15:16:19.053Z file_sha256=620c76fcd8485e44e1b674113d6c2a99a1e8208880d8158e130d46dedb9dd5ac prompt_sha256=440fbbd29551a9dc69058339f6940dfa19e765882a9fc7a8409a6c17e3501f4b
+🔍 Lens review of docs/reports/reviews/task-506/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 3.3 Pagination Enforcement "Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden." — C1 "No counting or capping in SQL." — the new neighbours read hits coa_applications, coa_notice_variances and permits behind readCustomerRecord with a reach box only, so no LIMIT or pagination boundary is stated for a growing table — add a LIMIT (e.g. cards_max) and a stated pagination boundary to NEIGHBOURS_SQL, or record a dated reason the box makes it bounded.
+
+BUG severity=HIGH — 5.3 Red-Green Test Cycle "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code." — "Written by the lane, run only by the orchestrator on a throw-away container (npm run test:db). Red: the file does not typecheck at the parent, because readCoaNeighbours is not exported." — C1's SQL is written before T10 is ever executed, and its red is a TypeScript import error rather than a run test failure — run `BUILDO_TEST_DB=1 npm run test:db` for T10 (or land the orchestrator's red run before C1) and attach the failing output.
+
+BUG severity=MED — 11 Plan Compliance Checklist "Pre-Review Self-Checklist (always applies, every WF): Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests." — "1. The full station suite on a clean, quiet worktree" — the lane's after-C2 order has no self-skeptical PASS/FAIL checklist item — insert the 5-10 item checklist as step 0, before the station suite.
+
+DEFER severity=MED — 11 Plan Compliance Checklist (UI Component Created/Modified) "375px viewport test in test plan" — "3. The 375 px wrap in the QA box (ReportPage.tsx:259-270; ReportBinding.tsx:268-277)." — acceptance cites renderer source lines, no test asserts the 375 px wrap and T8 lists none — add a 375 px assertion to report-page.ui.test.tsx or name it in T8.
+
+DEFER severity=MED — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... distance/unit conversions ... MUST have at least one `fast-check` property test." — "rule int (format.ts:58-59)" and "rule len_ft_m_paren (format.ts:60-62)" plus the three-way sentence choice — the new sentence derivation and length rendering land with example tests only, no src/tests/property/*.property.test.ts — add one property test (reach always printed, exactly one of the three sentences) to C2 and the Files line.
+
+DEFER severity=MED — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — "scripts/surfaces/_schema/seed-report-v2.mjs: the decl field nbr_answer." — a McFrontend card (MF-110) edits files under scripts/ with no dated exemption named — state the exemption (generator-owned inputs re-run in §6) by dated note, or move those edits to a card that owns scripts/.
+
+DEFER severity=LOW — 4.3 Frontend Security "API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns." — "LATERAL json_agg of coa_notice_variances (retired_at IS NULL) and of permits (permit_num, residential_sqm, work)" — the variances aggregate names no columns while the permits one does — name the variance columns in NEIGHBOURS_SQL so the read carries no unreviewed columns.
+
+MET — 4.2 Parameterization — C1 — "$1 is the parcel pk, $2 the largest family reach, $3 and $4 the patterns" with readCoaNeighbours(db, lot), no concatenation.
+MET — 6.1 logError Mandate — C2 — "A throw goes to logError('report-neighbours', err, {parcelId}). The result is then unavailable and the report still serves".
+MET — 5.1 Typed Factories Only — C1 — "factories.ts: planted coa, variance and permit rows (beside makeCoaNoticeVariance :781)".
+MET — 5.2 Test File Pattern — C1/C2 — "src/tests/db/coa-neighbours.db.test.ts (new)" and report-page.ui.test.tsx added.
+
+REJECT — 12.11 Footgun Lint Gate (silent-catch-fallback) — the plan catches the neighbours read throw and returns an unavailable result — not a real issue, the catch calls logError and the reason is surfaced in the admin lineage (fe.54), so it is not a silent fallback.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 31   Unmet: 7
+
+---
+⏱  55286ms (55.3s)
+📊 Tokens — total: 37935, input: 27529, output: 10406, reasoning: 9277

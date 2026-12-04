@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T14:58:11.854Z file_sha256=ae8a95500295edf28c3d01f9c3f3b5d5fbd083375e0323d939dacb1012c94dae prompt_sha256=6ed1e88e59c04134415754d75630129cdbc17b4674eee456bd225e6da667d213
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11 Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests." and "WF3 variant: list 3-5 sibling bugs that could share the same root cause" — plan §7 "After D: station; output review (check-lane-close --review-diff task-130 | wc -c); a separate grounder." — the post-build stage names station, output review and a grounder only; no 5-10 item PASS/FAIL self-checklist and no 3-5 sibling-bug sweep appears anywhere, and this checklist is marked "always applies, every WF" — add a §7.1 that emits the 5-10 governing-spec items as PASS/FAIL against the real diff and lists 3-5 sibling bugs for the unit_count floor before tests run.
+
+BUG severity=HIGH — 11 Plan Compliance Checklist, Cross-Layer Contracts Check "If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure" and "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`" — plan §2.1 "Declare the setting in the catalogue "settings" list, citing migration 286. Add the same key to scripts/seeds/logic_variables.json" — this makes `compute_maxbld_scenarios_houseplex_min_units` (Spec 78:852 ↔ migration 286 ↔ catalogue ↔ seed) a live threshold read and adds a new consumer, yet neither `docs/specs/_contracts.json` nor `src/tests/contracts.infra.test.ts` is on the Files line and no step greps for the key — grep `_contracts.json` for the floor key and `suite_interior_share_pct`, then add or update the mapping row in the same commit, or record the grep result in §11 UNVERIFIED.
+
+BUG severity=HIGH — 12.12 Property-Based Tests "Pure functions with arithmetic invariants, scoring formulas, key normalizers, distance/unit conversions, cursor comparators, MUST have at least one `fast-check` property test asserting the invariant." — plan §5 "S2: identities on every computed case: suite ≤ 0.45 × host ÷ share-free whole (INV-13 form: suite ≤ l2 pct × host) ... A planted 0.55 share turns S2 red." — the three new invariants (suite ≤ l2 pct × host, suite ≤ share × footprint, host − suite > 0) are proven only by example-based cases over 25 golden lots; no `src/tests/property/*.property.test.ts` fast-check file is planned — add one property test per invariant on the new formula and add it to the Files line.
+
+DEFER severity=MED — 5.2 Test File Pattern, Parity battery "Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard)" — plan §5 "settings-drift.logic.test.ts | catalogue-setting list or count, if it pins one | +1" — the new setting is written to two surfaces (catalogue "settings" list and `scripts/seeds/logic_variables.json`), but the drift guard is left conditional and `logic-vars-registry.infra.test.ts`, which §5.2 names as the parity example, is neither re-pinned nor listed green — grep both at the folded head, state the exact count delta, and list `logic-vars-registry.infra.test.ts` green by name.
+
+DEFER severity=LOW — 5.2 Test File Pattern, `*.regression.test.ts` "Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard)" — plan §2.1 "Side effect: with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389." — a past division-by-zero fence on lot 12389 is re-shaped and deliberately re-created behind the switch with no regression file — add a `*.regression.test.ts` pinning lot 12389 both ways, or cite the Guardian's finding that no fence is flagged.
+
+DEFER severity=LOW — 11 Frontend Boundary Check "No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)" — Description Files line "scripts/seeds/bylaw/layer3-catalogue.json, scripts/seeds/bylaw/switchboard.json, scripts/seeds/logic_variables.json ..." and §7 "A: MF prereg and panel record" — the card carries an MF (McFrontend) row and edits `scripts/`, yet the plan never states which WF class governs it or addresses the boundary check — state in §0 that this is an engine/data WF and that the MF row is panel-record only, so §10.2 does not apply to these edits.
+
+REJECT — 3.2 Migration Rollback Safety — accused of shipping no migration while adding a setting — not a real issue, plan §1 already shows "migrations/286_compute_maxbld_scenarios_houseplex_min_units.sql:15-16 sets compute_maxbld_scenarios_houseplex_min_units = 2", so the UP/DOWN deliverable exists and is not skipped.
+
+REJECT — 2.2, 4.1, 6.1 — accused of missing try-catch, `verifyAdminAuth` and `logError` — not a real issue, the Files line contains no `src/app/api/` route and no `src/lib/` module, so those mandates do not bind this diff.
+
+MET — 5.3 Red-Green Test Cycle — plan §7 "C: red attempt. Only the new test, fixture, units-branches case and task file. It must be refused at S1 and case (e). Save red.out." — a failing `.logic.test.ts` is committed before the build commit D.
+
+MET — 5.2 Test File Pattern — plan §5 "New test: src/tests/steps/compute_maxbld_scenarios/increment5-suite-size.logic.test.ts" — the derivation logic is proven in the mandated `.logic.test.ts` layer.
+
+MET — 12.13 Mutation Testing — Files line contains no `cost-model.ts`, `distance.ts`, `record-lead-view.ts` or `builder-query.ts` test sibling — the mutation surface is untouched.
+
+MET — 1.1, 1.3 Mobile-first, touch targets, haptics — plan trap 12 "not applicable, no UI change on this card; Option 4's 375px and tablet layout belongs to task-132." — no Tailwind or Pressable code is added.
+
+MET — 12.8 SQL linting, 12.10 DB replay — plan §2.1 "No new migration." — no new migration file is added, so sqlfluff, `validate-migration.js` and `*.db.test.ts` do not bind.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 14   Unmet: 3
+
+---
+⏱  79762ms (79.8s)
+📊 Tokens — total: 41087, input: 27166, output: 13921, reasoning: 12320

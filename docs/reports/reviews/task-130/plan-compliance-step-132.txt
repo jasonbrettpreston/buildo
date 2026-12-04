@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.887Z file_sha256=3a424624c51885dfc557d1acd8d2403b7f40e25cd70838218b8e2d99ae6b9b6b prompt_sha256=18e7aae05d9c4818ff70c3bbff083c6a662bdfb102b248c10cd3c71adc746a11
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card ruling "Fewer makes the row `not_buildable:800.50(181)`" and "behind its own on/off switch" — plan §2.1 "with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — the switch-off state does not preserve today's output and ships a status clause no ruling names, on an unanswered question — gate the `envelope: true` change behind the same switch, or obtain Q2 before commit D.
+
+BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief — 'The brief file opens with a front-matter block' (docs/specs/00-architecture/08_agents.md:144)" — NONE — the plan names no brief file and no write_scope anywhere; Files and §7 are not the brief front-matter — add the brief with write_scope covering the Files line before commit A.
+
+BUG severity=HIGH — acceptance #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) with #2 "are written INTO the plan and reviewed at PLAN altitude" — plan §7 "Oracle lines are S1 and case (e), pasted only after the operator's approval (Q3)." — the pre-registration commit B carries no expected moves for S1 or case (e), and the plan's only worked figure is "UNVERIFIED until task-495 folds" — answer Q3 at plan lock and put the S1 and case (e) expected values into commit B.
+
+BUG severity=HIGH — card "The page already hides not-buildable rows, and they are counted." — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook (see report). If counting needs engine code, the lane STOPS and asks." — the counting outcome the card states has no plan step and rests on a file the lane could not read — verify the counter at the head (scenario counter plus the Spec 78:1293 surface) and name it in §2.1, or record the STOP as a blocker before plan lock.
+
+DEFER severity=MED — core.8 "A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable" — plan §2.1 "Copy the value, bounds and description from migration 286." — the seed-row spec omits on_invalid for a variable that flips unit_count's verdict — state `on_invalid: fail` and the pinned min = max = 2 in the seed edit.
+
+DEFER severity=MED — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan §11 lists six UNVERIFIED claims, and §5 "If task-495 folds with different numbers, the plan's targets are those plus the deltas above." — no plan-fold grounder is named; the only grounder runs after commit D — name the plan-fold grounder and its committed output before commit B.
+
+DEFER severity=MED — card "marked not buildable under the houseplex definition (800.50(181))" — plan §2.1 "The clauses are the row's clauses plus the l2 clauses the expression reads. This expression reads no l2, so the status is exactly not_buildable:800.50(181)." — the same plan says switch-off 0 units reads not_buildable:10.20.40.40(1), so the row's own clauses carry a second clause and the union rule yields a two-clause status, not the single clause the card names — state that the revision replaces the clause set, and assert the exact status in case (e).
+
+MET — RR-0746 "1 yes 2. reco approved" — plan §2.2 "No stored selector: RR-0746 item 2." — no roof selector is stored; the page picks the copy that matches the headline.
+MET — RR-0708 "a double check on which report line is reading it" — plan §8 report-line table — each new id is mapped to its reader and binding card.
+MET — card Not in scope "vocab.json; any migration; any engine code" — plan §1 "vocab.json is not edited (MB-31 hold; task-130 planNote)" and "No new migration."
+MET — card "Depends on: task-495 folded on the board, and task-489 folded if it is running." — plan §0 "This card launches only after task-495 (card B, lane mcengine495) has folded onto the board."
+MET — acceptance #6 "Red tests first, then the code, through the real hooks." — plan §7 "C: red attempt" then "D: the build."
+MET — acceptance #7 "is committed with the work (R-KM)." — plan §7 D "Order: ... panel, loop record, last."
+MET — card Not in scope "A floor on the flat fitted unit count units_fit." — plan §10 "units_fit (flat fitted) is not floored."
+MET — card "The lane stops at the build commit if it measures over 160,000." — plan §9 "Stop at D if the measured range is over 160,000 with no ruling."
+
+REJECT — core.2 — accused of not answering the 20 descriptor categories — not a real issue: this card is catalogue, switchboard and seed data, not a descriptor conversion, and the descriptor edit is conditional on the settings list.
+REJECT — x-captures.3 — accused of leaving the golden differential unexplained — not a real issue: §5 keeps the golden-25 mcproof key unedited and §6 regenerates the 104 goldens and the landing sample through the capture scripts.
+
+VERDICT: FAIL
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  110727ms (110.7s)
+📊 Tokens — total: 49743, input: 29701, output: 20042, reasoning: 18711

@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.855Z file_sha256=07a49cfcd440ec3ce6dea59a1f5bba62af5bf6d8ee1c6d3160475d9acc3dd507 prompt_sha256=646a10121ebddc55f8c4db4c04bfc4cc2f12343a325f1e94d1acf1a219510027
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card: houseplex floor "behind its own on/off switch" — plan §2.1 "Set the base row to \"envelope\": true." with "with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1)" — the not-buildable behaviour is not behind the switch: the envelope flag on the base row changes status with the formula switch off — move the not-buildable outcome onto the switchable revision (or gate the envelope flag on the switch) before plan-lock.
+
+BUG severity=HIGH — AC #3 "`write_scope` declared in the brief" — NONE in the plan, §7 A/B/D open no brief front-matter, only the card Files line exists — the plan declares no write_scope and no brief front-matter block — add the brief front-matter (write_scope from the Files line) to §7 commit A and name it in §0.
+
+DEFER severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — plan §2.1 "This needs the operator's yes (Q2)" and §5 "stops for the operator's approval of the oracle lines (Q3)" — two operator questions are raised with no quoted search of the record — quote the search for Q2 and Q3 or close them from the record before the plan review.
+
+DEFER severity=MED — AC #4 "NEVER run one generic pass" and the dated note "a single lane task takes the Spec 08 section 7 lens set ... (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`)" — plan §7 "Plan review, then OPT (RR-0695)." — the plan panel names no lens set, only the close check appears for the output review — name the rule-lists.mjs lensSet as the PLAN panel in §7 O1.
+
+DEFER severity=MED — AC #5 "one grounder re-executes every claim in the fold" — plan §7 "Both review stages carry the reality check: S2 identities, and suite ≤ basement on real lots" — the named grounder re-executes two claims and no grounder is named at the fold step ("Close at BUILT; fold as a merge with the board as first parent") — add a fold grounder that re-executes the §5 re-pin table and the §6 generator outputs.
+
+DEFER severity=MED — plan §1 "It is counted (`scenarios_not_buildable`)" (Spec 78:556) — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook" — the counting clause the card states is left unverified with no step to confirm it — make confirming the counter a named head check with its STOP stated in §6.
+
+DEFER severity=LOW — AC #1 "Pre-register the expected moves, committed alone" — plan §7 A "MF prereg and panel record, with the task file" — commit A bundles the panel record with the prereg so the prereg is not committed alone — split A into the prereg alone and leave the panel record to D.
+
+DEFER severity=LOW — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan §9 "This is not a measured diff: the build does not exist." — the size figure is neither measured nor labelled GUESS — label §9 GUESS with its task-495 and card A calibration source.
+
+MET — RR-0746 "1 yes 2. reco approved" (roof pairing not stored) — plan §2.2 "No stored selector: RR-0746 item 2."
+MET — card "The floor of 2 units is already ruled: Spec 78:852; migration 286" — plan §2.1 "lv(compute_maxbld_scenarios_houseplex_min_units)" citing migrations/286:15-16.
+MET — card "we esnure it's not more than 45% of the build" and "you use the fitted house footprint.." — plan §2.2 "min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))".
+MET — RR-0708 "a double check on which report line is reading it.  As per the error." — plan §8 report-line table names reader and binding card per new id.
+MET — AC #6 "Red tests first, then the code, through the real hooks." — plan §7 C "red attempt ... must be refused at S1 and case (e). Save red.out."
+MET — AC #2 "are written INTO the plan and reviewed at PLAN altitude" — plan §5 lists S1 to S5 and case (e) before the build.
+MET — card "Size: estimated 135,000 to 143,000 characters, two review parts." — plan §9 "gives about 135,000 to 143,000: two parts" with the 160,000 stop.
+MET — card "Depends on: task-495 folded on the board, and task-489 folded if it is running." — plan §0 launch order and head re-read.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 6
+Rules met: none
+
+---
+⏱  71380ms (71.4s)
+📊 Tokens — total: 30925, input: 17595, output: 13330, reasoning: 12135

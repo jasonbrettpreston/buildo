@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.887Z file_sha256=6fd2504aeb0ff32869eaf9b30fcda2e0e4dd90165d65fe979c050e23a0c8f035 prompt_sha256=26e6e4b6421e34b2a03bb3a32ba12f832d3b539bf8f01a6c1c5b7e927e24ca99
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-130 Description, item (1) "A houseplex that would fit fewer than 2 units is marked not buildable under the houseplex definition (800.50(181)), behind its own on/off switch." — Implementation Plan §2.1 "Side effect: with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — the unswitched base-row `envelope: true` emits a status word (10.20.40.40(1)) that neither the card nor any pasted ruling names, on the very switch-off path the card protects, and the plan itself records the ruling as ungranted — gate the envelope flag behind formula:unit_count:increment_3, or move the switch-off behaviour to its own card with a ruling first.
+
+BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief" "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE — no plan step declares write_scope anywhere; §7 commit O1 lists Description, MB/MF rows, rounds, plan review, §0 through §11 never mention a brief front-matter, and the Files line lives only in the Description (plan trap 10) — add an O1 step that writes write_scope into the brief's front-matter from the Files line before the lane launches.
+
+DEFER severity=MED — Spec 78:852 "A houseplex needs at least 2 units, one *\"entirely or partially above another\"* (800.50(181)(D)). Fewer makes the row `not_buildable:800.50(181)`." — Implementation Plan §2.1 "Expression: `if(min(units_max; best_of(units_flat; units_pitched_a; units_pitched_b)) < lv(compute_maxbld_scenarios_houseplex_min_units); 0 units; min(...))`" — only the count limb is implemented; the "entirely or partially above another" limb of the same cited definition is never tested, so a 2-unit non-stacked fit would pass the floor — add to case (e) a case where two units fit but do not stack, and state which status it takes.
+
+DEFER severity=MED — m.199 "A secondary suite may be up to 45 % of the interior floor area of the WHOLE house it sits in; the stricter reading is disclosed." — Implementation Plan §10 "The M-199 stricter main-unit figure and the 150.10.40.40(2) whole-basement allowance: page disclosure text, on task-132." — the stricter-reading disclosure is dumped onto task-132 with no pasted ruling assigning it there (the operator's "1y 2y" line assigns only the {X} m² sentence to the page card), yet this is the card that computes the 45 % figure — either carry the stricter-reading disclosure word here or cite the ruling that moves it.
+
+DEFER severity=MED — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465) — Implementation Plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — S1's 25-lot x 2-copy expected values are absent from the plan being reviewed, so the primary failing test's expectations are reviewed after plan-lock, not at plan altitude — paste the S1 expected values (or a bounded sample) into the plan, or show Q3 already ruled.
+
+DEFER severity=LOW — acceptance #4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — Implementation Plan §7 "A: MF prereg and panel record, with the task file." — the panel is named but the lens set it must run is never stated for MB-117 or MF-116 — list the lens set in §7 commit A/B beside the panel record.
+
+MET — m.199 (45 % of the WHOLE house) — Implementation Plan §2.2 "`lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))`" — the cap is taken against the whole-house interior, not the footprint alone.
+MET — m.199 (INV-13) — Implementation Plan §5 "S2: identities on every computed case: ... suite ≤ l2 pct × host" — the invariant is asserted and made red by a planted 0.55 share.
+MET — m.260 "The by-law handbook is Spec 133 — By-law Handbook, a generated reading spec." — Implementation Plan §3 "Spec 133 is regenerated." and §6 "133_bylaw_handbook.md | generate-bylaw-handbook.mjs --write" — regeneration, not hand editing.
+MET — RR-0746 "1 yes 2. reco approved" (no stored roof selector) — Implementation Plan §2.2 "No stored selector: RR-0746 item 2." — no roof lead column is added.
+MET — RR-0708 "a double check on which report line is reading it" — Implementation Plan §8 report-line table rows "suite_interior_sqm / suite_interior_pitched_sqm | o4 \"Suite Size (up to)\" tile and its See details line" — every new id is bound to a reading line and a card.
+MET — acceptance #6 "Red tests first, then the code, through the real hooks." — Implementation Plan §7 "C: red attempt. Only the new test, fixture, units-branches case and task file. It must be refused at S1 and case (e). Save red.out." then "D: the build." — red precedes green.
+MET — acceptance #7 "is committed with the work (R-KM)." — Implementation Plan §7 "Order: catalogue → ... → panel → loop record, last." — the OUTPUT panel record sits inside commit D.
+MET — m.194 "Houseplex cap: 4 units, 6 only inside a confirmed 600.60 area" — Implementation Plan §2.1 "`min(units_max; best_of(...))`" — the floor reads the stored cap rather than restating 4/6.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 2
+Rules met: m.194, m.202, m.260, m.376
+
+---
+⏱  51009ms (51.0s)
+📊 Tokens — total: 41361, input: 31934, output: 9427, reasoning: 7936

@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T15:16:19.057Z file_sha256=eecbd693ec8ca46477d3fe63d2f7fdff0dcf27e0bf84cfe3ca46d6cb66e7bfa9 prompt_sha256=1a224b95b4f183355ee2b4417441ce1476d50c5f5f713064452349ef3b2a79be
+🔍 Lens review of docs/reports/reviews/task-506/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.44 "the page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths" — plan section 3 "{reach} | logic_variables nearby_coa_reach_m_<family>, rule len_ft_m_paren (format.ts:60-62): "1,312.3 ft (400.00 m)"" — the card prints both units inside one always-shown string, so no length obeys the one remembered toggle, ui.format.area_unit is never built, and the bracket form that fe.44 rules for by-law quotes is applied to a settings value; RR-0706 pasted in the Description ("They all get the same treatment even the About the Lot") names no unit rule — carry both pre-formatted values and let the client switch, or take the always-both display to the operator as a ruling before plan-lock.
+
+BUG severity=HIGH — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — plan section 12 "## 12. Acceptance" "1. The answer on web and phone for o1 to o5 and o7 (T6, T8, the props tests)." — the acceptance criteria carry no canaries a-f and the card's "## Acceptance criteria" block is pasted empty — add canaries a-f, executable, to section 12.
+
+BUG severity=MED — RR-0661 "A2 is the text "Not yet available" for a value with no stored value" — plan UNVERIFIED "Fallback: one field part showing the ruled dash, put to the grounder." — the stated fallback shows the dash where the ruling requires "Not yet available", and the dash is ruled only for the footer source (fe.64 "the ruled dash") — settle the two-parts-of-one-role question before plan-lock and keep NYA as the no-value text in every branch.
+
+BUG severity=MED — fe.07 "mobile, web, admin and PDF render the same declaration; parity compares each target's real output" — plan section 3 "Phone: ReportBinding.tsx :297 turns the variances block on. The neighbours QA box is at :268-277." with section 12 "1. The answer on web and phone for o1 to o5 and o7" — admin and PDF targets are named nowhere and parity.golden.test.ts is absent from the kept-green list, so the four-target parity this REPORT surface owes is unproven — add the admin and PDF targets to T8 and name parity.golden.test.ts kept green.
+
+BUG severity=MED — RR-0668 ": ... the landing page the numbers just need to match asample report" — plan step 9 "The landing fills gain the flags and an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger." (RR-0668)" — an illustrative sentence replaces the numbers with words the ruling does not name, so the landing stops matching any sample report — fill the landing from the answer of one named sample report.
+
+DEFER severity=LOW — fe.33 "One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo)" — plan section 4 "Kept green, not edited (v1 section 4 plus the seat reports):" lists report-record.logic, surface-conformance, report-mobile SV-SBIND and does not list render-smoke.logic.test.ts — the new nbr.answer and nbr.q parts are new displayed strings on both platforms with no named smoke — name render-smoke.logic.test.ts kept green or add the mobile smoke to the post-C2 steps.
+
+DEFER severity=LOW — fe.49 "Spec 100 stays fenced. No linkage to LeadDetail, the flight board, or the lead feed." — plan C1 "then ST_MakePoint(...)::geography distance (the src/features/leads/lib/get-lead-feed.ts:179 form)" — the new surface SQL is specified from the fenced lead feed, the module fe.49 keeps out of surfaces, and a surface path naming it is what the fence lock greps for — take the PostGIS distance form from a non-leads cite.
+
+MET — fe.05 — plan section 3 "{approved} / {refused} | the family's decided coa_applications rows in reach, one per application_number (selectNeighbours, neighbours.ts:142), rule int (format.ts:58-59)" — counts and reach are server-counted and server-formatted, the renderer adds no maths.
+
+MET — fe.06 — plan section 3 "nbr.answer.zero: S126 item 13 with "{reach}"" and "NYA in place of the answer | pending available" — honest copy ("at least", "records we could classify") and the ruled not-available text are carried, never a zero or a blank.
+
+MET — fe.18 — plan section 0 "scripts/surfaces/_schema/binding-sources.json: the source coa_neighbours, resolver contract_id, register row FE-65" with RR-0667 "ASK 1 approved" — the displayed field binds to a source in the protected closed set and the schema names the field only.
+
+MET — fe.54 — plan C2 "A throw goes to logError('report-neighbours', err, {parcelId}). The result is then unavailable and the report still serves (fe.54)." — a visible state is declared for every failure, never a blank screen.
+
+MET — fe.03 — plan T3 addition "the projection refuses neighbours_answer on any other source, and coa_neighbours with any other rule (the project.ts:133 form)" — the new binding ships its both-directions lock.
+
+MET — fe.39 — Description ""At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m)"" — the ruled neighbours copy (approved, at least, records we could classify) and the always-printed reach of EI-D5 are carried.
+
+REJECT — fe.18 — adding a seventh binding source, coa_neighbours, to the pasted six-source closed set — RR-0667 is pasted in the Description ("ASK 1 approved. ... DEFAULTS APPROVED", "ASK 1 is the coa_neighbours source") and the row itself is task-500's, so the source is ruled.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 82   Unmet: 5
+Rules met: fe.01, fe.02, fe.03, fe.05, fe.06, fe.08, fe.09, fe.10, fe.11, fe.13, fe.14, fe.16, fe.17, fe.18, fe.19, fe.20, fe.21, fe.22, fe.23, fe.24, fe.27, fe.28, fe.29, fe.30, fe.31, fe.32, fe.34, fe.35, fe.36, fe.37, fe.38, fe.39, fe.40, fe.41, fe.42, fe.43, fe.45, fe.46, fe.47, fe.48, fe.50, fe.51, fe.52, fe.53, fe.54, fe.55, fe.56, fe.57, fe.58, fe.59, fe.60, fe.61, fe.62, fe.63, fe.64
+
+---
+⏱  122905ms (122.9s)
+📊 Tokens — total: 48323, input: 24985, output: 23338, reasoning: 21677

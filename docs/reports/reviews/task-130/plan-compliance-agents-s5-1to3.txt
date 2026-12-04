@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.874Z file_sha256=8176e544586daeac12b94b21e3c77fd77172c0cc8f5ec08e248fbde5f11bb2f5 prompt_sha256=4a1faa285717dbf7b3c44b838b146ec727f4ce9b932e98f858c3c5d3fe25d0c1
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "The page already hides not-buildable rows, and they are counted." — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run." — the counting half of the ruled behaviour is unverified and pushed to the lane behind a STOP, while the card forbids the engine code that fix may need — run Ground-truth on the step library now, name the code that increments scenarios_not_buildable and the test that proves it, or return the card to the operator before plan-lock.
+BUG severity=HIGH — card ruling "The floor of 2 units is already ruled: Spec 78:852; migration 286 (EVE.P3-Q8)." — plan §2.1 "This needs the operator's yes (Q2)." — the plan knowingly ships a second status word on 0-unit houseplexes (not_buildable:10.20.40.40(1) with the switch off) that no pasted clause or ruling names, and admits the ruling is absent — obtain the Q2 yes and paste it into the card, or scope the base-row envelope change so the switch-off path keeps today's reading.
+BUG severity=HIGH — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" — plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — the 25 golden-lot expected figures that decide S1 are not in the plan, so the failing test cannot be reviewed at plan altitude — compute the figures now and paste both roof-form columns into the plan and the prereg.
+BUG severity=HIGH — acceptance #3 "The brief file opens with a front-matter block" — NONE — the plan names no brief and no write_scope anywhere, its O1 hands the lane "The Description below." instead — add the brief front-matter block with write_scope listing the Files line paths and cite it in commit O1.
+BUG severity=HIGH — acceptance #4 "NEVER run one generic pass" — plan §7 "Plan review, then OPT (RR-0695)." — neither the plan panel nor the post-D panel names the lens set or a compliance run per attached rule list, so what the plan describes is one generic pass — name the lens set and one compliance output per attached list (or the joined out-compliance-rules form, per section 5.3 note) for each stage.
+BUG severity=HIGH — pasted close-gate clause "one `<finding id> CONFIRMED|REJECTED <file:line> [reason]` line per BUG or DEFER finding of the lens outputs" — plan §7 "a separate grounder." — the plan names no GROUNDER.md under docs/reports/lanes/<date>/<lane>/, no Grounder-differs-from-Lane rule and no per-finding lines, so acceptance #5 and the close check have nothing specified to satisfy — state the path, the Grounder line, and one line per BUG or DEFER finding of each lens output.
+DEFER severity=MED — section 5.3 "Rejected findings are written to the plan *with reasons* so they don't return every round" — plan §7 "Plan review, then OPT (RR-0695)." — there is no round-2 adjudication of the panel's findings and no place for rejections with reasons — add the round-2 pass over the O1 findings and a rejected-findings list carrying its reasons in the plan.
+DEFER severity=MED — Implementation Note "the Files line, the measured size and the conflict check against running lanes are set at the plan stage" — plan §9 "This is not a measured diff: the build does not exist." — the size is an estimate (about 128,500, calibrated to 135,000 to 143,000), not a measured size — measure the range at commit C and re-pin the two-part cut, or record the operator's ruling that accepts an estimate here; the 160,000 stop bounds the risk meanwhile.
+
+MET — ruling "we esnure it's not more than 45% of the build" — plan §2.2 — suite = 0.85 x min(footprint; 0.45 x host_raw) and host = 0.85 x host_raw, so the suite is capped at 45% of the host interior, asserted in S2.
+MET — ruling "you use the fitted house footprint.." — plan §2.2 — the suite row reads footprint_fit_m2 (and footprint_fit_pitched_m2), so the basement is the fitted footprint.
+MET — RR-0746 "1 yes 2. reco approved" — plan §2.2 — "No stored selector: RR-0746 item 2.", no roof selector row is added.
+MET — ruling "migration 286 (EVE.P3-Q8)" — plan §2.1 — the floor reads lv(compute_maxbld_scenarios_houseplex_min_units), not a hardcoded 2.
+MET — acceptance #1 "Pre-register the task's `rules[]` and expected moves" — plan §7 B — "MB prereg alone, with the task file.", a standalone prereg before any build commit.
+MET — acceptance #6 "Red tests first, then the code, through the real hooks." — plan §7 C — commit C is refused at S1 and case (e) before commit D builds.
+MET — Depends on "task-495 folded on the board, and task-489 folded if it is running." — plan §0 — both waits are stated, with task-489 taken only if running.
+MET — RR-0708 "a double check on which report line is reading it." — plan §8 — each new id names the reader and the binding card, and unit_count not_buildable is marked o3 hidden.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 8
+Rules met: none
+
+---
+⏱  89129ms (89.1s)
+📊 Tokens — total: 35956, input: 19689, output: 16267, reasoning: 14961

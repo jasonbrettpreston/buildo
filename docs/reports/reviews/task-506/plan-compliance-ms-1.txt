@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T15:16:19.073Z file_sha256=9dbd2ec550893492bb9ff2a9583b9c46b87dc05f98d792258b5a9519aa0993f4 prompt_sha256=1c9e12bb995cc327decfab558d47315d70e920d7e9a21805b26be2f030edf1b3
+🔍 Lens review of docs/reports/reviews/task-506/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0748 "task-500 is cut after commit 3. Commit 4 is this card." — PLAN-506-v1 §5 "Otherwise the lane closes on C0 and C1 (the read, with no page change), and C2 becomes the next card" — the default path (question 1 "Default: no raise. The C1 size stop decides.") can fold task-506 with no page answer at all, so commit 4's page half that RR-0748 names to this card is not on this card — make question 1 default yes, or move the SIZE STOP to after C2 so the ruled answer lands here
+BUG severity=HIGH — RR-0661 "A2 is the text "Not yet available" for a value with no stored value" — UNVERIFIED "Fallback: one field part showing the ruled dash, put to the grounder." — an answer with no stored value would render a dash instead of the A2 text if two parts of one role are refused — settle the two-part role with the named test "The pair shows exactly one part" before lock and delete the dash fallback
+DEFER severity=MED — increment objective "Detached house, core numbers only" — §3 "Option 3 (houseplex, 1,000 m): the same sentence for the houseplex family, "within 3,280.8 ft (1,000.00 m)". The question and the answer are new on this card." — four non-detached families land inside increment 1 with no pasted increment ruling that widens it (RR-0656 names only the renovation; RR-0685 to RR-0691 are stated as task-500's patterns) — cite the MD line that widens Increment 1 in the card Description, or hold o3, o4, o5 and o7 to increment 2
+DEFER severity=MED — RR-0668 "the landing page the numbers just need to match asample report" — §6 step 9 "The landing fills gain the flags and an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger." (RR-0668)" — no sample report is named whose numbers the landing must match, and question 4 defers the landing words ("Strip card only") — name the sample report and its numbers in step 9 and re-cite RR-0668 for the fill it changes
+DEFER severity=LOW — increment objective "the headline table (MB-38)" — Description Not in scope "The project cards strip, Most recent and Swipe ... These are a later card (questions 2 to 4)." — if MB-38 is the Most recent block, a shared slice piece named for the first slice is deferred past it — state which clause item MB-38 is and build it here if it is the Most recent block
+DEFER severity=LOW — RR-0667 "DEFAULTS covers PLAN-487-v1 Q3 (the none-approved sentence), Q4, Q6 (Options 6 and 8 show Not yet available) and Q7" — question 8 "It is a UNVERIFIED reading which default governs." — Q4's words (:535) are not pasted, so the default question 8 leans on cannot be checked — paste Q4 (:535) into the card
+MET — RR-0751 "the full station suite runs before the output review" — §5 after-C2 step 1 — "It runs BEFORE the output review inputs are made (RR-0751 item 1)"
+MET — RR-0706 "They all get the same treatment even the About the Lot" — question 7 default — "Print the reach in both units ... Default yes" on format.ts:60-62
+MET — RR-0667 "Q6 (Options 6 and 8 show Not yet available)" — §3 field table — "o6, o8 answer | pending available; why: no family"
+MET — RR-0656 "still need the same COA approach as the other options" — §3 — o7 gets the answer for family "addition"
+MET — RR-0646 "the report should be a schema and match to the existing database fields" — §3 field table — every shown number bound to coa_applications, logic_variables or the parcels centroid
+MET — RR-0755 "specificy the lane - optimization etc. and priority" — Description — "Lane: mcreport506 ... Priority high. It is sorted directly after task-500"
+MET — RR-0695 — §1 rulings list — "The optimization label is set only after its plan review passes (RR-0695)"
+MET — RR-0731 "all tasks should have lane labels" — Description — "labels: LANE-REPORT, McFrontend"
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 29   Unmet: 2
+Rules met: none
+
+---
+⏱  68678ms (68.7s)
+📊 Tokens — total: 29437, input: 16192, output: 13245, reasoning: 12192

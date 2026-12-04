@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.865Z file_sha256=9bc89462c1419173c9b2faaf806bf83353a1fc85cb2e8f25727691de0574b167 prompt_sha256=3c24e70f61edeb8aa2b6548acfc7c910fe7d65ec694e4538baf69897cdc9a8c4
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-inc-3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card clause "The page already hides not-buildable rows, and they are counted." — the plan's §11 says "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook (see report). If counting needs engine code, the lane STOPS and asks." — clause unmet: no step, test or re-pin establishes that the newly not_buildable o3 rows are counted, and the only fallback is a stop, which leaves the "counted" half of the clause with no deliverer — add a step and a test asserting scenarios_not_buildable moves for a lot where o3 becomes not_buildable:800.50(181), or take an operator ruling that drops the count.
+BUG severity=HIGH — the rule list enumerates the houseplex bindings "rows bound to gfa_max_m2, unit_area_m2, unit_count, houseplex_bedrooms and units_flat" and gives "B9.10 | Units with a pitched roof (houseplex) | details | NOT-BOUND" — the plan's §2.1 uses "if(min(units_max; best_of(units_flat; units_pitched_a; units_pitched_b)) < lv(compute_maxbld_scenarios_houseplex_min_units)" — the houseplex floor reads units_pitched_a and units_pitched_b, which the governing rule list does not give the detached_houseplex type (only units_flat is bound) — floor on units_flat alone, or list the pitched unit rows for the houseplex as an UNVERIFIED dependency with a stated stop.
+BUG severity=HIGH — card clause "behind its own on/off switch" — the plan's §2.1 says "with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — the off path is not unchanged: a 0-unit houseplex starts citing 10.20.40.40(1), a status no pasted clause or ruling names, so the change is not confined to its switch and rests on an unpasted operator yes — make the envelope flag apply only on the switch-on path so the off path is unchanged, or stop for a pasted Q2 ruling.
+DEFER severity=MED — acceptance #1 "Pre-register the expected moves, committed alone" — the plan's §7 says "A: MF prereg and panel record, with the task file." — the MF prereg is bundled with the panel record, so unlike commit B ("MB prereg alone") it is not committed alone — split A into A1, MF prereg alone, and A2, the panel record.
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief" against "The brief file opens with a front-matter block" — the plan's trap list says "10: applies, the Files line is only in the Description; this plan refers to it." — no write_scope front-matter appears anywhere in the pasted plan, only a Files line — add the brief front-matter with write_scope over the same paths, or quote the task file line that already declares it.
+DEFER severity=MED — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" — the plan's §5 says "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — the S1 failing assertions (25 golden lot values) are not in the plan, so the failing test content is not reviewed at plan altitude — paste the S1 expected values for at least the named lots into §5 before plan-lock.
+DEFER severity=LOW — acceptance #4 "NEVER run one generic pass" — the plan's §7 says "Plan review, then OPT (RR-0695)." — the PLAN panel's lens set is never named, so the plan does not show the panel runs the lens set rather than one generic pass — name the lens set in §7 O1.
+
+MET — rule list "Scenario Detached houseplex (2-4 units)" — plan §1 "migrations/286_compute_maxbld_scenarios_houseplex_min_units.sql:15-16 sets compute_maxbld_scenarios_houseplex_min_units = 2, pinned min = max = 2" — the 2-unit floor matches the 2-4 unit scenario.
+MET — rule list "No Most space tag part and no neighbour block on o3" — plan §2.1, §2.2 — no step adds a Most space tag (B3) or a neighbour block (R+20).
+MET — rule list "R+19 | Houseplex See details line: size per unit includes the basement and the circulation share ... BUILT" — plan §2.2 "Four rows on house_with_secondary_suite only" — the built o3 line is not edited.
+MET — rule list "suite_extra=0" for the houseplex scenario — plan §5 S5 "tags, types (house_with_secondary_suite only)" — no suite rows land on the houseplex type.
+MET — card "vocab.json; any migration" out of scope — plan §1 "vocab.json is not edited (MB-31 hold; task-130 planNote)." and §2.1 "No new migration."
+MET — RR-0746 "1 yes 2. reco approved" / "the roof pairing is not stored now" — plan §2.2 "No stored selector: RR-0746 item 2."
+MET — ruling "we esnure it's not more than 45% of the build" — plan §2.2 "min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))" — the min() caps the suite at 45% of the whole house interior.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 7
+Rules met: none
+
+---
+⏱  79251ms (79.3s)
+📊 Tokens — total: 31879, input: 17384, output: 14495, reasoning: 13148

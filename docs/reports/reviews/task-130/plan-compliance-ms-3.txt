@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.881Z file_sha256=88c4ad0f76357d55d64829a6463bd7814e6cab4b8a9762bb128114d5fd65c5dc prompt_sha256=5c1575da45bd962753e2212ffaa7f3a1ecd424e28c1001a2e0d13499dbbfac94
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-ms-3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task Description "The page already hides not-buildable rows, and they are counted." — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook (see report). If counting needs engine code, the lane STOPS and asks." — the counted requirement is left unverified and no test asserts scenarios_not_buildable, so the clause is unmet — read the step library at the head and add a case (e) assertion that the counter increments, or obtain a ruling that drops the count.
+
+BUG severity=HIGH — task Description "A houseplex that would fit fewer than 2 units is marked not buildable under the houseplex definition (800.50(181)), behind its own on/off switch." — plan §2.1 "with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — envelope:true sits on the base row and is not switch-gated, so the switch-off state changes to the wrong clause and no pasted ruling approves it — gate the envelope status with the revision switch, or obtain Q2 before plan-lock.
+
+BUG severity=HIGH — Acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" — plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — S1 expected values are not in the plan at review altitude; they are generated after plan review — put the 25-lot expected values, or the exact generation command plus the hand-checked A0175 line, in the plan now.
+
+BUG severity=HIGH — Acceptance #3 "`write_scope` declared in the brief" — NONE — no write_scope front-matter or declaration appears anywhere in the plan or the Files line — add the write_scope front-matter block to the brief/task file and cite it in §7.
+
+DEFER severity=MED — Acceptance #1 "committed alone" — plan §7 B "MB prereg alone, with the task file." — the prereg commit is not alone; the task file rides with it — drop the task file from commit B or get the convention ruled.
+
+DEFER severity=MED — Acceptance #4 "NEVER run one generic pass" — plan §7 O1 "Plan review, then OPT (RR-0695)." — O1 does not name the lens set for the PLAN panel, so one generic pass would satisfy the wording — name the lens set in O1.
+
+MET — Spec 78:852 floor rule — plan §2.1, §5 case (e) — uses lv(compute_maxbld_scenarios_houseplex_min_units) and produces not_buildable:800.50(181) for 0 and 1 units.
+
+MET — operator 2026-11-18 "we esnure it's not more than 45% of the build" and "you use the fitted house footprint.." — plan §2.2 — suite formula caps at l2(suite_interior_share_pct) and uses footprint_fit_m2.
+
+MET — RR-0708 "a double check on which report line is reading it" — plan §8 — report-line table names who reads each new id.
+
+MET — RR-0746 "1 yes 2. reco approved" — plan §2.2 — "No stored selector: RR-0746 item 2."
+
+MET — RR-0744 "Proceed with the big board optimization recommendation ..." — plan §0, §2 — one card for Options 3 and 4, task-77 joined.
+
+MET — Acceptance #6 "Red tests first, then the code, through the real hooks." — plan §7 C — red attempt before commit D.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 6
+Rules met: none
+
+---
+⏱  162663ms (162.7s)
+📊 Tokens — total: 47519, input: 15772, output: 31747, reasoning: 30861

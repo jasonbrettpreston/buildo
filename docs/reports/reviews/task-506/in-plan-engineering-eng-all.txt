@@ -1,0 +1,940 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:fd7063633e9ded5d5cef890ff37d0825cbe9dd9a5da09894f4b648d591d07781 part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: the report page answers "Did the neighbours build bigger?" for Options 1 to 5 and 7, on web and on the phone. The answer counts the decided Committee of Adjustment applications nearby of the option's family: how many were approved, how many were refused, and how far it looked. The values come from the stored applications and the reach settings, and the server writes the sentence. Options 6 and 8, and any lot whose settings or read are missing, show Not yet available. This is commit 4 of task-500's first plan. It was cut from task-500 by RR-0748 and made its own card by RR-0755.
+
+What a person sees, option by option (the reach is printed in both units by the one length rule, src/lib/report-projection/format.ts:60-62; the sample sentences use the starting reaches of migrations/338_nearby_coa_reach_settings.sql:20-26):
+- Option 1 and Option 2 (detached house): "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+- Option 3 (houseplex, 1,000 m): the same sentence for the houseplex family, "within 3,280.8 ft (1,000.00 m)". The question and the answer are new on this card.
+- Option 4 (secondary suite, 400 m), Option 5 (garden suite, 750 m, "2,460.6 ft (750.00 m)") and Option 7 (renovation that expands the envelope, 400 m): the same answer for their families. These cards newly show the "By-law variances" heading, "Can you build bigger?" (not yet estimated, as on Options 1 to 3) and the neighbours question.
+- Options 6 and 8: the same block, with "Not yet available" for the neighbours answer. These options have no family.
+- No approved application but some refused: "No nearby applications to build bigger were approved within {reach}. {refused} were refused."
+- No decided application at all: "We found no decided {family} applications within {reach} in the City records we could classify."
+- When a since date is set, the sentence also prints " since {date}".
+- Until migration 338 runs on dev (task-143), and on any lot with no centroid or a failed read, every answer reads "Not yet available". The report still loads.
+- An admin sees the same page in the live preview. The lineage also gives the reason (the bad setting keys, a missing centroid, or a failed read).
+- The landing sample shows an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger.".
+- On the phone and on web at 375 px, the sentence wraps inside the existing question box. Tablet and wide use the same one column. No renderer code changes.
+
+type: build
+
+Lane: mcreport506, the report lane (LANE-REPORT). Priority high. It is sorted directly after task-500. It launches as soon as task-500 folds (RR-0755).
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0755 (:3923): "yes. create the successor card ensure all the details from the task 500 are present - also specificy the lane - optimization etc. and priority to ensure we dont build one and forget the other - they need to be built together one after the other". Reading (:3926): same lane (report), high priority, sorted directly after task-500, depends on task-500, launches as soon as task-500 folds. The optimization label is set only after its plan review passes (RR-0695).
+- RR-0748 (:3881): "can you load up the mock 8 for me. task 495 y task 500 sure.  Task 501 - I have no idea about this! Child process for what? what are we talking about? does it meet the five principles?" Reading (:3884): task-500 is cut after commit 3. Commit 4 is this card.
+- RR-0751 (:3899): "yes to both ...". Item 1 (:3900): the full station suite runs before the output review.
+- RR-0667 (:3418): "ASK 1 approved. ... DEFAULTS APPROVED". ASK 1 is the coa_neighbours source. DEFAULTS covers PLAN-487-v1 Q3 (the none-approved sentence), Q4, Q6 (Options 6 and 8 show Not yet available) and Q7 (read at open) (~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v1.md:534, :535, :540, :541).
+- RR-0706 (:3639): "They all get the same treatment even the About the Lot". The reach in both units rests on this ruling by reading only (seat-reality-check-1 #13).
+- RR-0661 (:3376): "A1 yes A2 yes ...". A2 is the text "Not yet available" for a value with no stored value.
+- RR-0668 (:3423): "... the landing page the numbers just need to match asample report".
+- RR-0646 (:3300): "... the report should be a schema and match to the existing database fields ...".
+- RR-0655 (:3348): "1 decided only 2. Add it? if we have it ...".
+- RR-0656 (:3352): "... 3. yes - here were are referring to expanding the envelope for the renovation scenario - still need the same COA approach as the other options ...".
+- RR-0685 (:3533), RR-0686 (:3539), RR-0690 (:3559), RR-0691 (:3564): the five families and the patterns. task-500 builds them.
+- RR-0634 (:3243): the frozen round 4 mock (Daylight B).
+- RR-0693 (:3574): "1 yes 2 yes". RR-0731 (:3786): "... all tasks should have lane labels ...". RR-0732 (:3792): "yes yes (RR-0693)".
+
+Replaces (RR-0693): commit 4 of PLAN-500-v1, which is section 12 of PLAN-500-v2.
+
+Plan: PLAN-506-v1.
+- Queue row MF-110, stage 2. Pre-registration prereg-MF-110-3, round 241. No new register id: the source row is task-500's.
+- Size (GUESS): about 100,000 characters raw (two parts) and about 166,000 calibrated, which is over the two-part ceiling. The plan has a size stop after commit 1 and asks question 1.
+
+Not in scope:
+- The neighbours family, the Spec 126 note, the coa_neighbours source, its contract file and its register row. These are task-500's.
+- The project cards strip, Most recent and Swipe, Option 2's pointer, the How? steps and the McTest row. These are a later card (questions 2 to 4).
+- The "Can you build bigger?" answer (task-188).
+- Migration 338 on dev and the database jobs (task-143). The pilot read on lot 173273.
+- Q-A's by-law rows (question 5).
+- The live web mount (task-287).
+- Production.
+
+Depends on: task-500, which must be folded. This card reads its contract file, its binding source and its widened family. Real values on dev only after migration 338 runs (task-143). Shared paths: task-495 (running) holds the decl, the reference schema docs, the landing sample, the page goldens and the customer-report-compute test. task-501 (running) holds src/lib/parcels/report-compute.ts. Whichever card folds second re-runs the generators and the captures.
+
+Files: backlog/tasks/task-506 - Committee-of-Adjustment-answer-on-the-report-page-the-read-and-the-answer-to-Did-the-neighbours-build-bigger-the-page-half-cut-from-task-500-built-directly-after-it.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json, docs/reports/panels/MF-110.json, src/lib/report-projection/read-stored.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/parcels/report-page.ts, src/lib/parcels/report-compute.ts, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, docs/specs/00-architecture/00_system_map.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/factories.ts, src/tests/db/coa-neighbours.db.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+#### PLAN-506-v1: task-506, the stored neighbours read and the answer to "Did the neighbours build bigger?" on the report page (commit 4 of PLAN-500-v1)
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+**Launch gate.** This card launches only when task-500 is folded. Its plan review may run before that. Every cite marked "re-read after task-500 folds" points into a file task-500 creates or changes. The lane re-reads those cites at launch and corrects them by dated note.
+
+Head: ee9de0d7bbdf31045e4075dc01aac2901e8424d3 (wf2/board). I re-read every other cite at this head. No code path changed between 1f0f963fc (PLAN-500-v2) and ee9de0d7b; only three docs commits landed. This was a read-only plan: nothing was written, run or tested.
+- Lane: mcreport506. Type: build. Domain: Cross-Domain (the stored read, the projection, the page table, the page texts and generated files; no renderer code).
+- Queue row: MF-110, stage 2 (section 13).
+
+Short names:
+- MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+- S126 = docs/specs/02-web-admin/126_maxbld_surface_standard.md
+- S135 = docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+- HB = docs/specs/02-web-admin/136_mcfrontend_handbook.md
+- S137 = docs/specs/00-architecture/137_mcqueue.md
+- RP = scripts/surfaces/_schema/report-page.json
+- PT = scripts/surfaces/_schema/report-v2-seed/page-text.json
+- CT = scripts/surfaces/_schema/coa-neighbours-contract.json (task-500's new file; re-read after task-500 folds)
+- NYA = the ruled text "Not yet available" (PT:103 pending.available; RR-0661 A2)
+
+#### 0. Order, shared files and what task-500 leaves for this card
+
+Built on task-500's landed files (re-read after task-500 folds):
+- CT: the members (answer), the five families, the option-to-family map, the approved and refused patterns, the template keys (nbr.answer.some, nbr.answer.none_approved, nbr.answer.zero, nbr.since, nbr.family.<id>) and the setting key names (PLAN-500-v2:95, :186).
+- scripts/surfaces/_schema/binding-sources.json: the source coa_neighbours, resolver contract_id, register row FE-65 (PLAN-500-v2:181-185).
+- scripts/analysis/report-schema.mjs: RS-1 checks a coa_neighbours member against CT. This needs the loadInputs reader that seat-regression-1 #1 asks for.
+- src/lib/report-projection/neighbours.ts: NeighbourPermit gains work, which may be optional (seat-regression-1 #2), and NeighbourFilterField gains permit_work. Cites at this head: selectNeighbours :142, cardsOk :153, NEIGHBOUR_SETTING_KEYS :189, neighbourSettings :249. All are re-read after task-500 folds.
+- src/tests/surfaces/report-neighbours-source.logic.test.ts (task-500's T3). This card adds the projection pairing case to it.
+
+Running holders (no line is cited in their files; trap 4):
+- task-495 (RUNNING, MF-115) holds report-v2.decl.json, catalogue-fields.json, the reference schema docs, web_landing.sample.json, the page goldens and src/tests/customer-report-compute.logic.test.ts. Whichever card folds second re-runs section 6. Nothing is hand-merged (S137:218).
+- task-501 (RUNNING, MF-116) holds src/lib/parcels/report-compute.ts. This card changes one call there (the projectStoredPage call in computeLot) and cites no line in it. If task-501 is not folded at launch, the fold merge resolves the two edits (question 6).
+
+Cites at this head that this card changes:
+- src/lib/report-projection/read-stored.ts: PARCEL_SQL :33, readLotFacts :144, readStoredPage :157, readStoredRecord :180.
+- src/lib/report-projection/project.ts: Source :90, the kind check :130-131, the data_date pairing :133, the known rules :136, the footer template :194-196, BOUND_FIELDS and RECORD_SHAPE_SHA :205-212 (catalogue only, so the shape sha does not move), the value loop :297-335, the flags :346.
+- src/lib/report-projection/format.ts: DATA_DATE_RULE :87, int :58-59, len_ft_m_paren :60-62.
+- src/lib/parcels/report-page.ts: readCustomerRecord :61-65.
+- src/lib/admin/report-preview-live/stored-page.ts:70 is the only caller of readStoredPage. src/lib/parcels/tracked.ts:186 calls readStoredRecord with no neighbours and stays unchanged.
+
+No database step on this card. T10 is run by the orchestrator only, on a throw-away container.
+
+#### 1. Rulings (verbatim in the Description; MD lines)
+
+- RR-0755 (:3923, reading :3926): this card, its lane and its order.
+- RR-0748 (:3881, reading :3884): the cut of task-500 after commit 3.
+- RR-0751 (:3899, item 1 :3900): the station suite runs before the output review.
+- RR-0667 (:3418): ASK 1 (the source); DEFAULTS covers PLAN-487-v1 Q3 (:534, the none-approved sentence; seat-reality-check-1 #14 found it is new text, not S126 item 13), Q4 (:535), Q6 (:540) and Q7 (:541, read at open, never stored in the record).
+- RR-0706 (:3639): the reach in both units, by reading only (seat-reality-check-1 #13; question 7).
+- RR-0661 (:3376) A2: NYA. RR-0668 (:3423): the landing numbers match a sample report.
+- RR-0646 (:3300), RR-0655 (:3348), RR-0656 (:3352), RR-0634 (:3243).
+- Size: S137:209, "A review range stays within about 80,000 characters of diff per part, two parts at most". Raise precedents: RR-0722 (:3721) and RR-0740 (:3836). Counter-ruling: RR-0721 (:3716).
+- RR-0693 (:3574), RR-0695 (:3583), RR-0731 (:3786), RR-0732 (:3792).
+
+#### 2. Rules quoted first
+
+HB:
+- fe.05 (:46) "no maths in the UI".
+- fe.06 (:49) "Honest display".
+- fe.18 (:85) "every displayed field binds to a source in the closed set".
+- fe.31 (:124) the reuse rule.
+- fe.34 (:133) one page-tree contract.
+- fe.44 (:163) "store METRIC only. The page producer sends each number pre-formatted in both units".
+- fe.54 (:193) "An unhandled state is a FAIL".
+
+Correction to v1: HB :169 is fe.46 "Libraries". It is not a binding rule. The new binding's ruling is RR-0667 ASK 1 under fe.18.
+
+S126:
+- item 12 (:1197-1203): "The reach, and any date window, is always printed. "Decided" is keyed on the classified decision text only".
+- item 13 (:1205-1207): the some sentence and the zero sentence.
+
+S135 status:
+- RULED: FE-05 :27, FE-06 :28, FE-18 :40, FE-31 :53, FE-34 :56, FE-54 :76. FE-65 is RULED once task-500 folds (re-read after task-500 folds).
+- OWED, never named in a message: FE-39 :61, FE-44 :66, FE-46 :68.
+
+#### 3. What the page shows (field table; every shown number is bound to a stored field)
+
+| Shown | Source | When it holds a value |
+|---|---|---|
+| "Did the neighbours build bigger?" | content q.neighbours (PT:36) | always |
+| Answer sentence (o1, o2, o3, o4, o5, o7) | new decl field nbr_answer, source coa_neighbours:answer, rule neighbours_answer. A server-filled page template, in the footer form (project.ts:194-196; pairing in the :133 form) | the seven logic_variables settings pass neighbourSettings (neighbours.ts:249), the lot has a centroid (parcels centroid_lat and centroid_lng, migrations/016_parcel_centroids.sql), and the read did not throw |
+| {approved} / {refused} | the family's decided coa_applications rows in reach, one per application_number (selectNeighbours, neighbours.ts:142), rule int (format.ts:58-59) | stored coa rows, counted by the server |
+| {reach} | logic_variables nearby_coa_reach_m_<family>, rule len_ft_m_paren (format.ts:60-62): "1,312.3 ft (400.00 m)" | after migration 338 runs on dev (task-143 GO) |
+| {since} | nearby_coa_since_date. 0 means all years and nothing is printed; otherwise " since {date}" in the footer date form | same |
+| {family} (zero sentence only) | content nbr.family.<id>, digit-free: detached house, houseplex, secondary suite, garden suite, addition | always |
+| NYA in place of the answer | pending available; the why names the reach settings (migration 338, task-143) and the read | when any condition above fails |
+| o6, o8 answer | pending available; why: no family (PLAN-487-v1 Q6, RR-0667) | always |
+| "Can you build bigger?" answer | unchanged pending "estimated" on o1 to o3. o4 to o8 get the same (question 8). task-188 owns it | not on this card |
+| Most recent, Swipe, project cards (o1); pointer (o2) | unchanged pending parts | a later card (questions 2 to 4) |
+
+Templates in PT, all digit-free (the B2 lock, admin-report-preview-live.logic.test.ts:208-262):
+- nbr.answer.some: S126 item 13 with "{reach}" in place of "{reach} m".
+- nbr.answer.none_approved: "No nearby applications to build bigger were approved within {reach}. {refused} were refused."
+- nbr.answer.zero: S126 item 13 with "{reach}".
+- nbr.since: " since {date}".
+- The five family words.
+
+Which template is used:
+- approved ≥ 1: some.
+- approved 0 and refused ≥ 1: none_approved.
+- no decided rows: zero.
+- The reach is printed in every case.
+
+**Showing the answer or NYA.** The answer and its NYA twin are two parts of role nbr.answer. Each has a `when` on a new closed flag pair, nbr_read_<o> and nbr_unread_<o>. That is 12 flags in RP "flags" (RP:9-21), for o1, o2, o3, o4, o5 and o7.
+- This is the existing flag mechanism (core.ts:477-481) with the part-level precedent RP:508 (tag when most_space_o1).
+- core.ts:511 and :545 drop parts that are not shown, so each renderer sees one nbr.answer part.
+- The projection sends exactly one flag of each pair true. A test pins this.
+- A field part with no value would show the dash (core.ts:531). The pair makes the answer read NYA instead.
+
+**Layout (trap 12): no renderer change.**
+- Web: ReportPage.tsx :243 turns the variances block on with var_label. The neighbours QA box is at :259-270.
+- Phone: ReportBinding.tsx :297 turns the variances block on. The neighbours QA box is at :268-277.
+- RP: o3 (:1772) gains nbr.q and the nbr.answer pair. o4 (:2233), o5 (:2300) and o7 (:2400) gain var_label, bigger.q, bigger.answer, nbr.q and the nbr.answer pair. o6 (:2350) and o8 (:2450) gain the same with one nbr.answer pending available. o1 (:1066) and o2 (:1750) replace their single pending nbr.answer with the pair.
+- Briefs reused: B11, B12, B14.
+- At 375 px the sentence wraps inside the QA tile. Tablet and wide use the same one column (RR-0661, as v1).
+- Daylight B tokens are unchanged.
+- The mock's "Yes, 12 did (within 400 m). 3 refused." is replaced by the ruled copy (RR-0667 DEFAULTS).
+- RP's $comment (RP:2) is one line of 5,358 characters, and PT's $comment is one line of 2,992 (MEASURED). Neither is rewritten. The dated note sits in the commit and the prereg.
+
+#### 4. Tests first (red at the parent, then green), named per commit
+
+C1 (the read):
+- **T10** src/tests/db/coa-neighbours.db.test.ts (new):
+  - 399 m is in and 401 m is out.
+  - The bounding box never drops an in-reach row.
+  - The lot's own application is out.
+  - A duplicate application_number gives one card.
+  - The statement is static and parameterised.
+  - Written by the lane, run only by the orchestrator on a throw-away container (npm run test:db). Red: the file does not typecheck at the parent, because readCoaNeighbours is not exported.
+
+C2 (the projection and the page):
+- **T6** src/tests/customer-report-read.logic.test.ts:
+  - The flags pins at :167 and :180 gain the 12 flags.
+  - A planted read gives the some, none_approved and zero sentences, with the reach in both units.
+  - Bad settings give nbr_unread true and no value.
+  - A throwing neighbours read still serves the report (logError, nbr_unread).
+  - A hidden option has no parts.
+  - The fence at :343-365 stays green: '@/lib/logger' passes BAD_IMPORT (:345), and no SQL text holds a write verb (:352).
+- **T7** src/tests/admin-report-preview-live.logic.test.ts:
+  - The :134 rule set gains NEIGHBOURS_RULE (once).
+  - The B2 audit (:247-262) stays green: no digit in a new text, and the scanned count stays ≥ 90.
+  - The lineage names the neighbours reason.
+- **T8** src/tests/surfaces/report-page.logic.test.ts and report-page.ui.test.tsx:
+  - The o3 to o8 parts.
+  - The pair shows exactly one part.
+  - o6 and o8 read NYA.
+  - Unchanged: BRIEF_IDS (:35, used :54); the fe05 count `flagged.size toBe(15)` (:64); the panels count 6 (ui :51); the 37 files (:709).
+- **T9** src/tests/customer-report-compute.logic.test.ts:
+  - The computed path carries the answer.
+  - The scripted fake pool answers REACH_SQL and NEIGHBOURS_SQL on both sides of the C2 parity check.
+- **T3 addition** src/tests/surfaces/report-neighbours-source.logic.test.ts (re-read after task-500 folds): the projection refuses neighbours_answer on any other source, and coa_neighbours with any other rule (the project.ts:133 form). This moved here from task-500 (PLAN-500-v2:112).
+- **STORED_SOURCE** src/tests/surfaces/report-shell-fields.logic.test.ts:25. PLAN-500-v2:316 says it must admit coa_neighbours. At this head the check skips option roles outside FRAME_ROLES (:21, :37), and nbr.answer is not a frame role. So it is expected to stay green unchanged (question 9). If it turns red, it gets the one re-pin in the 8bfca734b form (dated comment, prior pin kept).
+
+Kept green, not edited (v1 section 4 plus the seat reports):
+- report-record.logic (RECORD_SHAPE_SHA).
+- surface-conformance (no markup change).
+- report-mobile SV-SBIND.
+- report-no-maths.
+- report-honest and report-honest-k2 (:28-37 reads only options with a size panel).
+- report-footer-date.
+- the tracked tests (tracked.ts reads no neighbours).
+- report-neighbours.logic, including F16 (no import line in neighbours.ts) and the F15 superset test.
+- migration-338-nearby-coa-reach.infra.test.ts.
+- report-binding (nine sources after task-500; no tenth).
+
+Red attempts: each code commit's tests are staged alone first. The refusal is saved as red.out, written once, last (trap 11).
+
+#### 5. Commits in order
+
+Trailers on every commit:
+- `Task: task-506`.
+- `McFrontend-Task: MF-110` on frontend paths.
+- `Operator-Ruling:` the section 1 lines the commit rests on.
+- C1 and C2 also carry `Spec-diff: N-A ...` (scripts/steps paths are staged; the task-489 precedent).
+
+Message rules:
+- Name only prereg FE ids. Never FE-39, FE-44 or FE-46.
+- No M-n, LC-n, R-XX, INV-n, BOOT-1, MB-94 or MF-71 token.
+- Check each message with `node scripts/analysis/mcbylaws/gate.mjs --commit-msg <file>`.
+
+Before launch (orchestrator, board):
+- Confirm task-500 is folded.
+- Claim round-241 (section 13).
+- Add the MF-110 stage 2 dated note.
+- Put this plan and the Files line on the card.
+
+**C0** (alone with the card file; scripts/analysis/mcbylaws-loop/loop-prereg.mjs:99): prereg-MF-110-3.json, in the form of prereg-MF-106-2.json.
+- Rules: FE-05, FE-06, FE-18, FE-31, FE-34, FE-54, and FE-65 if it is RULED at launch (question 10).
+- Expected moves:
+  - decl +1 field;
+  - presentation and PT + digit-free texts;
+  - RP +12 flags and the o1 to o8 parts;
+  - the report goldens, page goldens, props page views and the landing;
+  - src-sql-ledger, consumer-registry, Spec 55, the system map.
+- Expected unchanged:
+  - RECORD_SHAPE_SHA, settings_sha and the field inventory;
+  - report-page.schema.json and bindings.json;
+  - binding-sources.json and CT;
+  - SurfaceRenderer.tsx and both renderers;
+  - report-v2.rulings.json and catalogue-fields.json.
+
+**C1 (the read; red first: T10):**
+- read-stored.ts gains two static statements and one function:
+  - REACH_SQL: the seven keys of logic_variables (NEIGHBOUR_SETTING_KEYS, neighbours.ts:189), plus CURRENT_DATE as today.
+  - NEIGHBOURS_SQL:
+    - $1 is the parcel pk, $2 the largest family reach, $3 and $4 the patterns (a decided pre-filter only).
+    - The subject centroid comes from parcels. A lat/lng box first, then ST_MakePoint(...)::geography distance (the src/features/leads/lib/get-lead-feed.ts:179 form) over coa_applications latitude and longitude (migrations/133_extend_coa_applications_lead_id.sql:29).
+    - LATERAL json_agg of coa_notice_variances (retired_at IS NULL) and of permits (permit_num, residential_sqm, work) through linked_permit_num (migrations/009_coa_applications.sql:18), newest revision first.
+    - No counting or capping in SQL.
+  - readCoaNeighbours(db, lot) runs neighbourSettings (:249) and then selectNeighbours (:142), with the families, map and patterns read from CT.
+- factories.ts: planted coa, variance and permit rows (beside makeCoaNoticeVariance :781).
+- Generators: section 6 steps 5, 6, 7 and 12.
+- **SIZE STOP**: run `node scripts/hooks/check-lane-close.mjs --review-diff task-506 | wc -c`. Go on to C2 only if the measure plus 115,000 (C2 calibrated) is at most 160,000, or the operator has answered question 1 yes. Otherwise the lane closes on C0 and C1 (the read, with no page change), and C2 becomes the next card in the RR-0713 form.
+
+**C2 (projection and page; red first: T6 to T9 and the T3 addition):**
+- project.ts:
+  - Source (:90, :130-131) gains coa_neighbours.
+  - ProjectInput (:86) gains the neighbours result.
+  - The rule neighbours_answer pairs with this source only (the :133 form). Its constant NEIGHBOURS_RULE goes in format.ts beside DATA_DATE_RULE (:87) and joins the known rules (:136).
+  - The values `<o>.nbr.answer` are filled from the PT templates with formatPageRule int and len_ft_m_paren (M_TO_FT, as :332).
+  - The flag pairs join the flags at :346.
+  - A lineage reason: settings bad (the key list), centroid missing, or unavailable.
+- read-stored.ts:
+  - readStoredPage (:157) always reads the neighbours (admin preview, stored-page.ts:70).
+  - readStoredRecord (:180) reads them only with `{ neighbours: true }`. report-page.ts readCustomerRecord (:64) passes it. tracked.ts:186 is unchanged and reads none.
+  - A throw goes to logError('report-neighbours', err, {parcelId}). The result is then unavailable and the report still serves (fe.54).
+- report-compute.ts: computeLot passes the neighbours to its projectStoredPage call (held by task-501; no line cited).
+- PT: the templates and family words. seed-report-v2.mjs: the decl field nbr_answer.
+- RP: section 3.
+- The T3 addition. STORED_SOURCE only if red.
+- Generators: section 6 steps 2 to 4 and 8 to 12.
+
+**After C2 (or after C1 if cut), the lane's order of work:**
+1. The full station suite on a clean, quiet worktree: no other full suite or dev-DB writer running (CLAUDE.md R-CQ). It runs BEFORE the output review inputs are made (RR-0751 item 1). It is not run from a session (S137:215, B6).
+2. `--review-diff task-506`, then the output review in parts at --max 80000.
+3. The grounder. Its brief carries the current form from the close check (RR-0751 item 2).
+4. The review records and the panel record docs/reports/panels/MF-110.json (task-500 creates it; this card updates it, as task-489 did for MF-106 in 120790a34), written once, last.
+5. The two-commit close.
+6. The fold as a merge commit with the board as first parent (S137:218).
+
+#### 6. Generated outputs, each with its generator (v1 steps 2 to 11, plus the system map)
+
+2. `node scripts/surfaces/_schema/seed-report-v2.mjs --write` (C2): writes the decl and the presentation. report-v2.rulings.json and catalogue-fields.json are expected unchanged. If either moves, it joins the Files line by dated note. catalogue-fields.json is task-495's.
+3. `node scripts/analysis/report-schema.mjs --write` (C2): schema.md and sample.json. Also .schema.json and .types.ts, which are listed and may not move.
+4. `node scripts/analysis/report-fields.mjs --check` only. It is expected unchanged.
+5. `node scripts/analysis/src-sql-ledger.mjs --write` (C1): the two new statements (read-stored entry, src-sql-ledger.json:3154).
+6. `node scripts/analysis/gates/consumer-registry.mjs --write` (C1): rows for coa_applications, coa_notice_variances, permits, logic_variables and the parcels centroid.
+7. `npm run target-files` (C1): the Spec 55 block (55_source_parcels.md:99-113). Any other spec block it moves joins by dated note quoting the check's text. UNVERIFIED which.
+8. `npx tsx scripts/surfaces/report-capture.ts` (C2): 72 report goldens carry the fingerprint (73 files; states.json has none, seat-reality-check-1 #1). The decl and presentation are FP inputs (report-checks.mjs:22-28).
+9. `npx tsx scripts/surfaces/report-page-capture.ts` (C2): the 32 page goldens, the props page views and the landing tree and fingerprint. Hand-set first (trap 5; the capture never changes fixtures, report-page-capture.ts:5):
+   - Every response fixture gains the 12 flags. That is the 32 page goldens and the 5 props page_ files (report-page.logic.test.ts:709 counts 37). v21 gets nbr_read true with filled sentences. The others get nbr_unread true.
+   - The landing fills gain the flags and an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger." (RR-0668).
+10. The props `props` member has no writer. It is set by the task-489 / task-497 scratch run, once, last. Then run `npm --prefix mobile run test:ci -- --coverage=false --silent`.
+11. Checks:
+    - report-page-capture --check.
+    - `node scripts/violations/generate-surface-registry.mjs --check`.
+    - A diff review of every golden: only the new parts, the flags, the answer and the fingerprint lines may move.
+12. `npm run system-map` (C1): the new db test carries a SPEC LINK, and the map lists test files under their spec (as coa-notice-variances.db.test.ts). This step was not in v1.
+
+#### 7. Pins that move (each once)
+
+- C2:
+  - customer-report-read flags :167 and :180;
+  - admin-report-preview-live :134;
+  - the report and page golden fingerprints and the landing.
+- Unchanged:
+  - BRIEF_IDS :35 and the fe05 count :64;
+  - the ui panels :51 and the 37 files :709;
+  - RECORD_SHAPE_SHA;
+  - surface-conformance;
+  - the B2 list;
+  - the field inventory;
+  - report-footer-date;
+  - report-binding (task-500 moves it once, 8 to 9);
+  - STORED_SOURCE (question 9).
+- No count moves in two commits.
+
+#### 8. Size (GUESS; basis: PLAN-500-v1 section 8 and per-file diffs of 8bfca734b MEASURED at ee9de0d7b)
+
+Measured in 8bfca734b:
+- project.ts 5,789;
+- PT 5,538;
+- read-stored.ts 3,727;
+- panel MF-106.json 3,150;
+- admin test 2,169;
+- format.ts 1,370;
+- landing 1,269;
+- customer-report-read 1,201.
+
+Exempt from the review diff (scripts/analysis/rule-lists.json:255): the goldens, the page goldens, the props files and the lanes folder (red.out).
+
+| Commit | Characters |
+|---|---|
+| C0 (prereg and card) | 9,000 |
+| C1 (read 7,000; T10 5,000; ledger and registry 5,000; Spec 55 and system map 2,000; factories 2,000; context 1,500) | 22,500 |
+| C2 (project 7,000; format 1,000; RP 12,000; PT, decl, presentation and reference 14,000; T6 to T9 20,000; T3 addition 1,500; landing 6,000; report-page and report-compute 1,500; panel 3,000; context 3,500) | 69,500 |
+| **Total raw** | **about 101,000** (v1's whole first plan was about 156,000; this half is about 65 percent of it) |
+
+Calibrated (tasks 491 and 497 ran about 65 percent over): about 166,000. That is over two review parts of about 80,000 (S137:209).
+
+The cut is named: after C1 (about 31,500 raw, about 52,000 calibrated, one part). The SIZE STOP in C1 decides, unless question 1 is answered first.
+
+#### 9. Open questions (yes/no; the lane builds the default)
+
+1. Raise this card's limit to three review parts (about 170,000), so the answer reaches the page on this card? Default: no raise. The C1 size stop decides. Recommended yes, because RR-0755 says the two are built together (MD:3923; precedents RR-0722 :3721 and RR-0740 :3836; S137:209 "a size ruling is made once per card").
+2. (v1 Q2) Make the project cards strip (cards, Most recent/Swipe, o2's pointer, the How? sheet) its own later card? Default yes (S137:209; RR-0691 MD:3564; RR-0693 MD:3574). It does not block this card.
+3. (v1 Q3, Q-D) Count the phone's horizontal ScrollView as an existing component for that strip? Default yes (RR-0667 ASK 2, MD:3418). Strip card only.
+4. (v1 Q4, Q-E) Make the landing's neighbours words follow the mock (o2's pointer goes; one sample card)? Default yes (RR-0668 MD:3423, RR-0634 MD:3243). Strip card only. This card changes only the landing's nbr.answer fill.
+5. (v1 Q5, Q-A) Keep the by-law results rows (Sides, step-back, 29 rows) off this card? Default yes (PLAN-500-v1:355).
+6. Launch before task-501 folds, with report-compute.ts resolved at the fold merge? Default yes (S137:218; task-501 holds the file, PLAN section 0).
+7. Print the reach in both units, "within 1,312.3 ft (400.00 m)" by format.ts:60-62, rather than S126 item 13's "{reach} m"? Default yes (RR-0706 MD:3639 by reading; HB fe.44 :163, OWED at S135:66). v1's example "1,312 ft (400 m)" is not what the rule prints.
+8. Give o4 to o8's "Can you build bigger?" the same "not yet estimated" as o1 to o3 (v1 section 3), not NYA (PLAN-487-v1 Q4 default, :535)? Default yes, as v1 (RR-0667 DEFAULTS, MD:3418). It is a UNVERIFIED reading which default governs.
+9. Leave STORED_SOURCE (report-shell-fields.logic.test.ts:25) unchanged, because the check skips nbr.answer (:21, :37)? Default yes. It is re-pinned only if it turns red (PLAN-500-v2:316 said "must admit").
+10. Put FE-65 in the prereg rules once task-500 makes it RULED? Default yes (prereg-MF-106-2.json $comment: "rules[] holds RULED Spec 135 rows only"). Re-read after task-500 folds.
+
+#### 10. Failure paths
+
+- Before migration 338 runs on dev: every answer reads NYA, and the admin lineage names the settings.
+- No centroid: NYA (neighbours.ts:272).
+- The read throws: logError and NYA; the report still serves (fe.54).
+- No decided rows: the zero sentence, with the reach printed.
+- A bad pattern in CT: bad, never a throw (task-500's T1).
+- A non-integer cards_max: bad (neighbours.ts:153).
+- Query time: measured at the test-stack rehearsal (UNVERIFIED that the stack holds coa rows). If it is over the S126 §11a.8 budget (:885), stop and ask; an index is a new migration.
+- The ruled copy can print "1 were refused". The words stay as ruled and the sentence is flagged at the walk.
+
+#### 11. Not built here
+
+- task-500's work (section 0).
+- The strip, Swipe/Scroll, o2's pointer, the How? steps and the McTest row (task-487 follow-up item 4: acceptance #1's cards and #2's variance and floor-area lines).
+- The build-bigger answer (task-188).
+- task-143 and the pilot read.
+- Q-A's by-law rows.
+- The live web mount (task-287).
+
+task-487 follow-up item 1 is built here (C1, C2).
+
+#### 12. Acceptance
+
+1. The answer on web and phone for o1 to o5 and o7 (T6, T8, the props tests).
+2. NYA for o6 and o8, and for missing settings, centroid or read (T6, T8).
+3. The 375 px wrap in the QA box (ReportPage.tsx:259-270; ReportBinding.tsx:268-277).
+4. The three sentences with the reach in both units (T6, T7).
+
+#### 13. Queue row
+
+Ids:
+- MF-110 is claimed (~/Buildo-scratch/ids/MF-110, owner task-487). task-500 uses it for stage 1, and this card is stage 2. No new MF id is claimed. Next free id stays MF-117 (.cursor/MCFRONTEND-QUEUE.md:5).
+- The ids folder holds up to round-239. task-500 claims round-240, so the orchestrator claims round-241 before launch, after checking it with ls.
+- No FE id is claimed. S135:17 says FE-65, which is task-500's.
+
+Heading at launch: **MF-110 Report: the neighbours family, the source, then the answer on the page (tasks 500 and 506; RR-0748, RR-0755) — RUNNING** (E)
+
+Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue · task-506 · lane mcreport506 · stage 2; RR-0755, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:3923, operator, verbatim: "yes. create the successor card ensure all the details from the task 500 are present - also specificy the lane - optimization etc. and priority to ensure we dont build one and forget the other - they need to be built together one after the other"; RR-0751 (:3899), operator, verbatim: "yes to both"): row written by the orchestrator on the board; launches when task-500 folds; round-241 claimed in ~/Buildo-scratch/ids before launch; commits 0 to 2: the pre-registration, the stored neighbours read, and the answer to "Did the neighbours build bigger?" on web and phone for Options 1 to 5 and 7, with Not yet available for Options 6 and 8 and where settings or the read are missing; the full station suite runs before the output review; size stop after commit 1 (S137:209).
+
+#### 14. Carried from task-500 (PLAN-500-v2 section 12 and PLAN-500-v1 commit 4)
+
+- read-stored REACH_SQL, NEIGHBOURS_SQL, readCoaNeighbours (v2:300) → C1.
+- report-page.ts and report-compute.ts (v2:301) → C2.
+- project.ts source, pairing, values, flag pairs, lineage (v2:302) → C2.
+- format.ts rule constant (v2:303) → C2.
+- PT templates and family words (v2:304) → section 3, C2.
+- seed, decl, presentation, RP 12 flags and o3 to o8 parts (v2:305) → section 3, C2, section 6 step 2.
+- reference docs, src-sql-ledger, consumer-registry, Spec 55 (v2:306) → section 6 steps 3, 5, 6, 7.
+- factories.ts (v2:307) → C1.
+- response fixtures, landing fills, props member (v2:308) → section 6 steps 9, 10.
+- T6 (v2:311) → section 4. T7 (v2:312) → section 4. T8 (v2:313) → section 4. T9 (v2:314) → section 4. T10 (v2:315) → section 4, C1.
+- STORED_SOURCE (v2:316) → section 4, question 9.
+- Acceptance lines (v2:318-322) → section 12.
+- Field table, layout, failure paths, generator steps 2 to 11 (v2:324) → sections 3, 10, 6.
+- v1 Q2 to Q5 (v2:326) → questions 2 to 5.
+- v1 UNVERIFIED: `when` pairs, logger fence, RS-2 whitelist, query time (v2:326) → UNVERIFIED below.
+- Projection pairing test (v2:112) → T3 addition.
+- fe.05, fe.06, fe.34, fe.44 (v2:73) → section 2.
+- Page failure paths (v2:277) → section 10.
+- task-487 follow-up item 1 (v2:289) → section 11.
+- v1 C4 Spec-diff trailer, the logError path, `{ neighbours: true }`, tracked.ts unchanged, kept-green list, the C4 pins, the after-C4 steps (PLAN-500-v1:255-283, :199, :315-318) → sections 4, 5, 7.
+- v1 Q6 (reach units) → question 7.
+
+#### Known traps
+1: applies, section 7 (the customer-report-read flags and admin :134 move once, in C2; report-binding is task-500's; no count moves in two commits).
+2: applies, section 6 (every generated output with its generator and on the Description Files line, the system map included; rulings, catalogue-fields and any further target-files block join by dated note only if they drift).
+3: applies, section 5 (only prereg FE ids; no FE-39, FE-44, FE-46, M-n, LC-n, R-XX, INV-n, BOOT-1, MB-94 or MF-71; gate.mjs --commit-msg).
+4: applies, section 0 (cites re-read at ee9de0d7b; task-500's files marked for re-read after its fold; no line cited in task-495's or task-501's held files).
+5: applies, section 6 step 9 (12 flags and the new parts: 32 page goldens, 5 props page_ fixtures and the landing fills hand-set before the capture).
+6: not applicable, no new file under the chk3 component globs; the new files are a db test and fixture content, and no renderer component is added.
+7: applies, sections 4 and 7 (grep found customer-report-read :167/:180, admin :134, report-page.logic :35/:54/:64/:709, ui :51 and report-shell-fields :25; kept-green list stated).
+8: applies, section 3 (the flags read logic_variables, which hold values only after migration 338 runs on dev by task-143's GO, plus parcels centroid and coa_applications rows; NYA otherwise).
+9: applies, section 6 step 10 (the props member has no writer; set once, last, then the phone tests).
+10: applies, the Files list is in the card Description only; this plan refers to it.
+11: applies, sections 4 and 5 (red.out, the review records and the panel record written once, last; round-241 claimed once by the orchestrator).
+12: applies, section 3 Layout (no renderer change; 375 px wraps in the QA tile; tablet and wide one column).
+13: applies, section 3 (NYA from PT:103, RR-0661 A2, with a why naming migration 338 and task-143; o6 and o8 NYA per PLAN-487-v1 Q6 under RR-0667; the none-approved sentence named as RR-0667 DEFAULTS text, not S126 item 13).
+14: applies, section 14 (every PLAN-500-v2 section 12 line and every v1 commit 4 item is mapped; the strip, How? and McTest are on the not-built list).
+
+#### UNVERIFIED
+
+- `when` pairs: core.ts:511 and :545 drop parts that are not shown, and no role-uniqueness rule was found by grep. Whether report-page.logic or assertPage refuses two parts of one role is still UNVERIFIED. Fallback: one field part showing the ruled dash, put to the grounder.
+- Logger fence: '@/lib/logger' passes BAD_IMPORT (customer-report-read.logic.test.ts:345). VERIFIED by reading; no run.
+- RS-2: it judges parcels-kind fields only (report-schema.mjs:193), so it does not ask a coa_neighbours field for an S-001 path. VERIFIED by reading.
+- Query time, and whether the test stack holds coa rows.
+- Which spec blocks target-files moves besides Spec 55.
+- That round-241 stays unclaimed until the orchestrator claims it.
+- task-500's landed shapes: the CT keys, the permit work field and the RS-1 reader. Re-read after task-500 folds.
+- That the measured size matches the GUESS.
+

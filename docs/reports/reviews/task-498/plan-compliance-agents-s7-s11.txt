@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:52:35.632Z file_sha256=f45f21954ad712f4d7ed85c59bda922acd91ddd22bbb283a814726e0a2ae1fe9 prompt_sha256=bf561f25e556c6af08f18e438e270c0028463138c9edfce0695ebcc1ddc9ba2d
+🔍 Lens review of docs/reports/reviews/task-498/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 08 11.4 "are written INTO the plan and reviewed at PLAN altitude" — plan §4 C4 "F1 to F9 as written in task-493 §4. F10 to F16, F8b and FO1 as written in F11 to F16." — the largest commit's test cases, fixtures and red/green expectations live only in task-493's plan, so they are not reviewed at plan altitude and cannot be; C4 is the 62,000 to 79,000 character commit — write F1 to F16, F8b and FO1's cases, fixtures, invocation mode and red/green expectations into C4.
+
+BUG severity=HIGH — Spec 08 11.1 "a plan or fold may not contain a claim that COULD be executed but wasn't" — plan §10 "That git holds index.lock while pre-commit runs for a merge commit (the Q2 window)." — Q2's recommendation and the whole of D12 rest on an unrun, cheaply runnable git claim; if the lock is held the existing board-commit guard already covers the window and D12 is unnecessary — run one throwaway merge with hooks in a scratch worktree and record the lock observation in the plan before Q2 goes to the operator.
+
+DEFER severity=MED — Spec 137 7.1 (:209) "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases" — plan §3 "If the figure after C4 is over 145,000, it stops and reports before C5. That number is derived: 160,000 minus the C5 and C6 estimates." — 145,000 is above the 137,000 to 143,000 the stated derivation yields, and the plan's own 169,000 upper bound needs a third part, so the two-part ceiling RR-0690 decision 5 sets is not held — set the stop at 137,000 or re-cut C4, and state what happens if the total still passes 160,000.
+
+DEFER severity=MED — Implementation Note RR-0752 "The planner reads task-414 whole and carries its scope." — plan Q1 "the successor takes item 5, nine findings and the 2026-12-03 items" — the cut question put to the operator does not name task-414 although §8 and the card's Not-on-this-card list move it there, so a yes to Q1 does not authorise moving a ruled-in item off the card — name task-414 in Q1 and in Q11.
+
+DEFER severity=MED — Spec 08 rule 10 (a) "No recommendation goes to the operator without its rule quoted with `file:line`" — plan Q6 "Recommend **no**: it prints the owed row. This follows the card's Not in scope line and F12." — Q6 and Q4 carry no file:line, and Q4's ground is Q3, itself unanswered — quote the card's Not-in-scope line and F12 with file:line for Q6, and give Q4 a pasted rule with file:line.
+
+DEFER severity=MED — TKT-2 "blocked: a ruling, card or input is missing; the question names it" — plan last line "STATUS: ready (C1 to C3 and C5 can start on the plan; C4 waits on Q2 to Q4, Q6 and Q7)" — ready is claimed while Q2 to Q4, Q6 and Q7 are unanswered, and Q1 decides whether C1 to C3 stay on this card at all — make the line STATUS: blocked and name Q1, Q2, Q3, Q4, Q6, Q7.
+
+DEFER severity=MED — Spec 08 rule 6 note "LOW and NIT close by any form whatever the kind" — plan C3 "TT2: a CONFLICT id with pile is refused "a CONFLICT takes ruling or folded only"." — the fixture's severity is not stated, so the test would pin a refusal the pasted clause forbids for a LOW or NIT CONFLICT — state that the TT2 id is MED or HIGH, or gate the CONFLICT word rule on severity and add a LOW CONFLICT pile pass case.
+
+MET — RR-0751 "yes to both" (station suite before the output review) — plan C1 "backlog-lane.mjs adds Lane practice 4 (RR-0751 item 1)" and §6 step 3 — the practice line and the lane order put the station suite before the review inputs.
+MET — RR-0754 "can we add something to Task 498 to help with this" — plan C5 "backlog-next.mjs --lanes prints per LANE-* label" — running card, stage and next-card plan state are printed per label.
+MET — card Not in scope "Any write of a status line or queue row by the tool (it prints them, Q6)" — plan C4 "it prints the owed station run and the owed queue row; it writes neither" — the tool prints, never writes.
+MET — Spec 08 11.3 "Every lock is proven in BOTH directions" — plan C1 VR1 "False passes. Red on the parent (undefined skips)." — the fail-closed change is red on the old shape and green on the new.
+MET — Spec 137 7.4 (:218) "These rules are policy only until task-498's fold command lands" — plan C6 "7.4's by-hand text is replaced by the command's text" and SP1 "not "policy only"" — the by-hand policy line is retired with the command.
+
+REJECT — RR-0744 note ("saves it unchanged under docs/reports/reviews/task-N/") — the plan is accused of deviating by sending GROUNDER.md to the lane folder — not an issue, Spec 08 rule 6 reads "the lane's GROUNDER.md", which is the path the close actually reads.
+REJECT — card "Not in scope: Any edit outside the repo" — Q8 is accused of an out-of-repo edit — not an issue, the card itself puts that one line in Q8: "The push station script is outside the repo; its one call line is Q8."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 7
+Rules met: none
+
+---
+⏱  123522ms (123.5s)
+📊 Tokens — total: 52593, input: 29486, output: 23107, reasoning: 21714

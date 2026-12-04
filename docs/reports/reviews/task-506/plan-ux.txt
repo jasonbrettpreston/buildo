@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-04T15:16:19.055Z file_sha256=e37b104ecd18df060ea0564825f8bf181e3829fd4a12a6c8664ec8404521e64e prompt_sha256=12448ed5e441896e7755882ba32eb6061cb5a8c56360dc6c7210d876a446e0a4
+🔍 Lens review of docs/reports/reviews/task-506/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-506-v1 §UNVERIFIED "Fallback: one field part showing the ruled dash, put to the grounder." vs design "Options 6 and 8, and any lot whose settings or read are missing, show Not yet available." — if the two-part role is refused, the person reads a dash where the ruled words belong, the exact problem the pair was introduced to avoid (plan: "A field part with no value would show the dash (core.ts:531)") — the fallback must keep the ruled "Not yet available" text, never the dash.
+
+DEFER severity=MED — design "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused." with plan table "| {approved} / {refused} | the family's decided coa_applications rows in reach" and rule fe.18 (:85) "every displayed field binds to a source in the closed set" — the answered state prints "some with conditions" on every approved-at-least-one answer while no row in the field table backs that clause, so a person whose nearby approvals carried no conditions is told they did — bind the clause to whether any counted approval has conditions, or have the plan state the clause always holds.
+
+DEFER severity=MED — design "1 were refused." and plan §10 "The ruled copy can print "1 were refused". The words stay as ruled and the sentence is flagged at the walk." — on a lot with exactly one refusal the person reads "1 were refused", broken grammar on a paid report — let the template agree the count ("1 was refused") on that one state.
+
+DEFER severity=MED — plan "nbr.since: " since {date}"." together with "nbr.answer.none_approved: "No nearby applications to build bigger were approved within {reach}. {refused} were refused."" — when a since date is set the plan never states where the lower-case fragment lands, so the person can read "... were refused. since 2021", a stray fragment after a full stop — state the insertion point inside the sentence (before the final stop) and pin it in T6.
+
+DEFER severity=MED — plan table "| NYA in place of the answer | pending available; the why names the reach settings (migration 338, task-143) and the read |" vs design "An admin sees the same page in the live preview. The lineage also gives the reason (the bad setting keys, a missing centroid, or a failed read)." — the design puts the reason in the admin lineage only, so if the why renders with the customer's Not yet available the person reads internal task ids (migration 338, task-143) — keep the why on the lineage and give the customer only the ruled words.
+
+REJECT — design "Options 6 and 8, and any lot whose settings or read are missing, show Not yet available." and "These options have no family." — "Not yet available" on Options 6 and 8 promises a value that can never arrive, since those options have no family — matches the approved design text, note it for the walk.
+
+REJECT — plan §6 step 9 "The landing fills gain the flags and an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger." (RR-0668)." — a landing visitor reads specific counts with nothing in the plan marking them as an example — the design calls the sentence illustrative and it replaces copy of the same nature, so it is harmless and RR-0668 rules the numbers match a sample report.
+
+DEFER severity=LOW — plan "{since} | nearby_coa_since_date. 0 means all years and nothing is printed" vs S126 item 12 "The reach, and any date window, is always printed." — in the zero and no-approved states the person cannot tell whether the answer covers all years or a window that was silently dropped — design silent on how the all-years case is shown, so leave as a walk note.
+
+VERDICT: FAIL on the person's experience
+States checked: first view, answered some, answered none_approved, answered zero, Not yet available (no settings, no centroid, failed read), Options 6 and 8, since date set, hidden option, admin live preview with lineage, landing sample, phone 375 px, wide one column, repeat visit (read at open), back navigation, loading (not drawn), offline (not drawn)   Dead ends found: 0
+
+---
+⏱  82799ms (82.8s)
+📊 Tokens — total: 45782, input: 31109, output: 14673, reasoning: 13710

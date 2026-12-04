@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T15:16:19.076Z file_sha256=2fadbc176a43ed4068022c5e1d91a7bb4972299558a2c424a8f485b64e5d2435 prompt_sha256=21b8e9f2ce429cedec5b6ec814f6f466702c7126cc574b3fa704b7b1aceb8843
+🔍 Lens review of docs/reports/reviews/task-506/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-506 Description "What it brings: the report page answers "Did the neighbours build bigger?" for Options 1 to 5 and 7, on web and on the phone." — PLAN-506-v1 §5 "Otherwise the lane closes on C0 and C1 (the read, with no page change), and C2 becomes the next card in the RR-0713 form." — the default path (Q1 "Default: no raise") ships a card whose stated deliverable, the answer on web and phone for o1 to o5 and o7, is not built, cutting commit 4 a second time after RR-0748 already cut it — default Q1 to yes so C2 lands on this card, or make the size stop hard-gated on the operator's answer arriving before C1 closes.
+
+BUG severity=MED — RR-0755 reading "The optimization label is set only after its plan review passes (RR-0695)." — PLAN-506-v1 §5 "Before launch (orchestrator, board): Confirm task-500 is folded. Claim round-241 (section 13). Add the MF-110 stage 2 dated note. Put this plan and the Files line on the card." — no before-launch or after-review step sets the optimization label the ruling names — add a step to the before-launch list that sets the optimization label after the plan review records PASS, citing RR-0695.
+
+DEFER severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — PLAN-506-v1 §9 "## 9. Open questions (yes/no; the lane builds the default)" — ten open questions are put to the operator with no quoted search of the record for any of them — quote the search result per question, or convert the ones the record already answers into a ruling with a cite.
+
+DEFER severity=MED — RR-0668 "... the landing page the numbers just need to match asample report". — PLAN-506-v1 §6 step 9 "The landing fills gain the flags and an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger." (RR-0668)." — an "illustrative" sentence is not numbers matched to a sample report, and no sample report fixture is named as its source — name the sample report whose stored output the landing sentence is copied from, or state the numbers it carries and their fixture.
+
+DEFER severity=MED — plan-protocol §3 "One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it." — PLAN-506-v1 §0 "task-495 (RUNNING, MF-115) holds report-v2.decl.json, catalogue-fields.json, the reference schema docs, web_landing.sample.json, the page goldens ... task-501 (RUNNING, MF-116) holds src/lib/parcels/report-compute.ts." — mcreport506 launches alongside two running lanes that hold the same generated files, so more than one lane is live on the increment at a time — state which increment each running card belongs to and sequence this lane's C2 generators and captures after those folds, or gate launch on their fold.
+
+DEFER severity=LOW — plan-protocol §3 "Every step reports: tasks before, added (with source), removed-candidate, after." — PLAN-506-v1 §8 "| **Total raw** | **about 101,000** (v1's whole first plan was about 156,000; this half is about 65 percent of it) |" — the plan reports characters only, never the task counts with sources the guard requires — add a tasks before, added (with source), removed-candidate, after line to C0, C1, C2 and to the size stop.
+
+DEFER severity=LOW — RR-0731 "... all tasks should have lane labels ...". — PLAN-506-v1 §5 "Otherwise the lane closes on C0 and C1 (the read, with no page change), and C2 becomes the next card in the RR-0713 form." — if the size stop fires, the successor card is created with no lane label stated — carry LANE-REPORT, the priority and the after-task-506 sort order onto the successor card in the same step that creates it.
+
+REJECT — S137:209 "A review range stays within about 80,000 characters of diff per part, two parts at most" (quoted by the plan at §1 and §8) — the plan admits about 166,000 calibrated, over the two-part ceiling — S137 is not pasted in this context, so the ceiling is not mine to enforce; the card Description already records the size as a GUESS with the size stop and question 1.
+
+MET — RR-0751 item 1 "the full station suite runs before the output review" — PLAN-506-v1 §5 after C2 step 1 "It runs BEFORE the output review inputs are made (RR-0751 item 1)."
+MET — RR-0748 reading "task-500 is cut after commit 3. Commit 4 is this card." — PLAN-506-v1 §14 maps every PLAN-500-v2 section 12 line and every v1 commit 4 item to C1, C2, sections 3, 4, 6 or 7.
+MET — RR-0706 "They all get the same treatment even the About the Lot" — PLAN-506-v1 §3 "{reach} | ... rule len_ft_m_paren (format.ts:60-62): "1,312.3 ft (400.00 m)"" with question 7 printing both units.
+MET — RR-0667 DEFAULTS "Q6 (Options 6 and 8 show Not yet available)" — PLAN-506-v1 §3 "o6, o8 answer | pending available; why: no family (PLAN-487-v1 Q6, RR-0667)".
+MET — plan-protocol note 2026-11-20 item 4 "plus its separate grounder (Spec 08 section 7 rules 5 and 7" — PLAN-506-v1 §5 after C2 step 3 "The grounder. Its brief carries the current form from the close check (RR-0751 item 2)."
+MET — plan-protocol note 2026-11-20 item 3 "the board is the plan" — PLAN-506-v1 §13 "Heading at launch: **MF-110 Report: ... — RUNNING** (E)" with the dated note "row written by the orchestrator on the board".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 7
+Rules met: none
+
+---
+⏱  72748ms (72.7s)
+📊 Tokens — total: 32011, input: 17958, output: 14053, reasoning: 12594

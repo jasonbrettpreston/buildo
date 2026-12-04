@@ -1,0 +1,38 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T14:52:35.629Z file_sha256=9dc8b1136d9c874668e7c58d9c3827d0e15e334b391bc1bece44882c795c508d prompt_sha256=ad982da985eb352d96ca6c3787981a70410393dbd62c7ee2e630d05fb3bda9eb
+🔍 Lens review of docs/reports/reviews/task-498/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG/DEFER findings (no CRIT/HIGH found; see gate below)
+
+DEFER severity=MED — 5.2 Test File Pattern "`*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3)" — plan §4 C4 "Tests (backlog-fold.logic.test.ts, new, the task-493 §4 fixture; every case is red on the parent, where the script is missing)" — the new fold tool is a script that drives git merges, commits and the real hooks (external calls) and is proved only in a `.logic.test.ts`, the layer §5.5 reserves for "The pure function computes the right value" — add `src/tests/backlog/backlog-fold.infra.test.ts` to the Files line and move F1 to F19/PK1 there, or state in the plan why the infra layer does not bind.
+
+DEFER severity=MED — 11 Plan Compliance Checklist "Pre-Review Self-Checklist (always applies, every WF): Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change" — plan §6 "1. A red attempt, then green, per commit C1 to C6. 2. The measure after each commit (section 3). 3. The orchestrator runs the station suite on the last work commit" — the lane's order of work schedules no self-skeptical checklist before Green Light on any of C1 to C6 — insert a step 2b per commit: walk 5 to 10 self-chosen items from Spec 137 7.2/7.4/7.5 against the actual diff, PASS/FAIL, before the green commit.
+
+DEFER severity=LOW — 11 Plan Compliance Checklist "If Pipeline Script Created/Modified: [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)" — plan §4 C4 "Touches: backlog-fold.mjs and its test, board-commit.zsh, board-jobs.logic.test.ts" — the plan creates a new script under `scripts/` and neither uses the §9.4 SDK surface nor states that §9.4 and §13.3 (pipeline.log for errors) do not bind because the script writes no database — add one line to the plan's compliance walk saying §9.1 to §9.6 are not bound (no DB write, no external fetch), so the reviewer does not have to infer it.
+
+DEFER severity=LOW — 5.2 Test File Pattern "`*.regression.test.ts` ... Mandated when: When altering/deleting code the Regression Guardian flags as a fence" — plan §2 "Post refuses a second round line with 'remove it by hand' (rule-lists.mjs:883). That is A6's D4." — C3 retires a load-bearing refusal and replaces it with NR9d in a `.logic.test.ts`, with no statement whether the Regression Guardian flagged rule-lists.mjs:883, so the mandated fence-pin layer is unaddressed — add to C3 either a `.regression.test.ts` pinning the old refusal path or a recorded line that the Guardian did not flag :883 as a fence.
+
+DEFER severity=LOW — 5.1 Typed Factories Only "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — plan §4 C2 "Tests (backlog-lane.logic.test.ts, prepFixture)" and C4 "F1 to F9 as written in task-493 §4" — new fixtures (prepFixture, the task-493 §4 fixture, fixture lane folders) are built inside the test files and `src/tests/factories.ts` is absent from the Files line — either type the new fixtures in `src/tests/factories.ts` and import them, or state in the plan that existing typed fixture helpers are reused unchanged and no untyped inline object is added.
+
+MET — 5.3 Red-Green Test Cycle — plan §4 "Red form (task-493 §4): commit only the new tests with the task file through the real hooks ... Save it as red-Cn.out. Then the green commit." — every commit C1 to C6 is written red first, with the failing run recorded before the implementation.
+
+MET — 2.1 The "Unhappy Path" Test Mandate — plan §4 C4 "F18: C's tree has no GROUNDER.md, so the fold is refused." — the error paths are the test body throughout (R1 to R9 cases, SV2/SV5/SV7/SV8, TT1/TT2, PK1), not just the happy fold.
+
+MET — 5.5 Test-Layer Map, parity battery "a green suite in the wrong layer is false confidence" — plan §5 "None moves. rule-lists.json is unchanged ... If either check goes red, the lane stops and reports; it does not add a path by hand." — the generated artifacts are regenerated and diffed, never hand-edited, and the system map and KT2 stay green only if that holds.
+
+MET — 5.2 Test File Pattern, regression row "Pin a load-bearing behavior a diff must NOT retire" — plan §4 C1 "Stay green, checked by grep: Practice pins :335-339 (the text is kept; a fourth line is added). O1 to O6 ... KT2" — the existing pins that this diff could silently retire are re-pinned rather than deleted.
+
+REJECT — 3 / 12.10 Database rules — accused of adding a migration or schema constraint without UP/DOWN, DB replay and the test-image pin — the change touches no file under `migrations/` and creates no SQL, so §3.1 to §3.3 and §12.10 do not bind.
+
+REJECT — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — accused of a frontend WF editing `scripts/` — this is the tooling card task-498 (labels LANE-RECORDS, tooling), not a frontend WF, so the frontend-phase freeze on `scripts/` does not apply.
+
+REJECT — 4.1 Route Guarding "the authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler" — accused of an unguarded admin surface — the change creates no `src/app/api/` route (`backlog-fold.mjs --push-check` is a local CLI), so §4.1, §4.2 and §4.4 do not bind.
+
+REJECT — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test" — accused of shipping pure logic unpinned by properties — the new functions (`liveLanes`, `planGateAt`, `--push-check`) derive stage labels and git state, not an arithmetic invariant, so the clause does not bind.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 41   Unmet: 5
+
+---
+⏱  60374ms (60.4s)
+📊 Tokens — total: 38482, input: 27922, output: 10560, reasoning: 8979

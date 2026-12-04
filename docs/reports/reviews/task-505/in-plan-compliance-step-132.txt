@@ -1,0 +1,679 @@
+LIST step-132 sha256:24c4c710133ae4b359d5152281d799c142397c8c546c1c93f43d0a8d33033cc1 material sha256:465e41f826ed8a804c687bc4acc482f4d33bb0f13de2e3f1077c94f929d52ee0 part 1 of 1
+RULE LIST step-132 (docs/specs/01-pipeline/132_step_standard_handbook.md, sections 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Every step
+
+What every step declares and does, whatever its archetype.
+
+- **core.1** A step is three files: a descriptor (data only), a compute module and a thin shell that exports `pipeline.step(descriptor, compute)`. File names are hyphenated and need not match the slug; §1 table 1b lists every step's real paths. `scripts/steps/_schema/step.schema.json` is the vocabulary; prose never adds a field. Behaviour lives in descriptor data, a declared check, a shape rule or (last resort) a new schema field, never only in code (Rule 1).
+  *Why:* One place says what a step is, and the schema, not a reviewer, decides what is valid.
+  Rules: `Rule-1` `A1` `R2` · history: `P1` `GAP-G-1`
+
+- **core.2** All 20 categories are present and every field is answered; write `"none"` (with a why where the schema asks) instead of leaving a field out. Declare at least one check.
+  *Why:* An omitted field cannot be told apart from a forgotten one; "none" is a decision someone made.
+  Rules: `Rule-5` `Rule-6` · history: `R-Y` `K1`
+
+- **core.3** Use the closed vocabulary: full-word archetypes; a lock id unique across manifest, one-time and backfill scripts; `guards.schema_drift` none/propagate/pause (rule id V3, alias SPEC122A-V3, which is not the V3 standard); staleness as scope × trigger; typed `empty_source`; and the cross-step majority forms (`batch`, `spec_version`, terminal ids, flat emits with every declared emit present on every run and an empty cursor reading 0 (CHAT-90), notes keys). The old `outputs.writes[].replay` / `append_unsafe` field is deleted (V4, now history).
+  *Why:* Shared names let one library, one gate and one admin page read every step the same way.
+  Rules: `R-DE` `V1` (SPEC122A-V1) `V2` (SPEC122A-V2) `V3` (SPEC122A-V3) `V5` (SPEC122A-V5) `V6` (SPEC122A-V6) · history: `V4` (SPEC122A-V4)
+
+- **core.4** Take the archetype from the code: PH-0 derives it, and the census (`step-archetype-census.json`) must agree with the descriptor (#25). The archetype selects the required and forbidden categories. A step whose only write is a snapshot it exists to record is a RECORDER, not an ASSERT with a hidden write.
+  *Why:* The archetype drives which fields are required, so a wrong label silently drops checks.
+  Rules: `R-AE` `R-AO` `Rule-7`
+
+- **core.5** Where a machine can derive a descriptor value, it is gated rather than trusted: `mode_select` per archetype and emit types that match the captures (#47).
+  *Why:* A value the machine can check should never be the author's word alone.
+  Rules: `R-BH`
+
+- **core.6** The verdict comes only from check rows. Each row is PASS, WARN (through `warn_limit` / `warn_limit_from_config`) or its declared severity. `checks_failed` counts FAIL rows and `checks_warned` counts WARN rows. A metric that is never zero is WARN with a stated retighten condition; INFO is only for a purely descriptive counter. A uniqueness invariant is a check row, not a throw. A legacy exclusive ceiling becomes an inclusive `ceiling_max` with a declared deviation.
+  *Why:* A parallel boolean or a severity chosen to dodge red hides failures from the run row and the admin page.
+  Rules: `R-H` `R-Q` `R-AD` `R-CL` `Rule-10` `Rule-10-addendum-R-H` `GAP-G-5` `R-FD` `R-JV` `R-KD` · history: `W4A-R2`
+
+- **core.7** A rule kept inside compute is still written down: as a check's `why`, or as an Intent Ledger row naming where it lives, never only as a code comment (`checkPreservedInComputeHasWhy`).
+  *Why:* Nothing about a step's behaviour may live only in code.
+  Rules: `Rule-4` · history: `P5` `GAP-G-2`
+
+- **core.8** EXTERNALIZED. Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero. Step variables are named `<slug>_<name>`; a name shared by two or more steps comes only from the closed `SHARED_LOGIC_VARIABLES` map, and legacy shared names are renamed by migration with values carried. Unit constants and definitional windows are pinned (min = max). Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables. A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable. A variable is retired by a `config.retired[]` declaration, never deleted. A model constant ratified elsewhere becomes a variable with its existing value as default.
+  *Why:* The operator tunes the system from the admin page; a literal in code is a setting nobody can see or change.
+  Rules: `R-A` `R-G` `R-AW` `R-CV` `R-DR` `R-EB` `Rule-3` `R-FC` `R-FE` `R-JW` `R-KN` `R-KR` `R-LA` · history: `R-AU` `Rule-3-addendum-R-AU` `P4` `GAP-G-4` `W4A-R1` `W4A-R3` `Q-C3`
+
+- **core.9** Compute is pure. It receives `ctx` (config with `$meta`, clock, catalog, descriptor, `withinLimit`), reports every check value through `ctx.report(id, value)` and returns rows, a `write_plan` or `records_meta`. The runner owns every read set-up, write, transaction, session GUC (`execution.read_gucs`), catalog probe (`guards.requires` / `ctx.catalog`), calendar date (`ctx.clock` in `pipeline_timezone`) and the verdict. An ASSERT may read `ctx.pool` read-only over declared relations (R-CA (i)). Compute never branches on PostGIS; it never reads `logic_variables` SQL; a config value aliased inside a check body still counts as compute deciding (PURITY-G7). Gate E purity codes PURITY-G0…PURITY-G13 must read zero for a new conversion; the escape-hatch ban is an ast-grep rule.
+  *Why:* Pure compute can be tested with plain inputs, replayed from captures and reviewed without a database.
+  Rules: `R-W` `R-BZ` `R-CA` `R-CE` `R-CF` `R-CM` `R-CX` `R-CY` `R-DC` `Rule-2` `Rule-2-addendum-R-W` `A2` `K3` `R-KF` `R-KJ` `R-KT` · history: `P2`
+
+- **core.10** Compute reads the `ctx` shape the runner's dispatch for its descriptor actually builds (a multi-primary INGESTOR gets `acquired.primaries[id]` and `written.by_target.<table>`, not the flat shape), and its compute lock builds that ctx through the real dispatch, stubbing only DB and network answers.
+  *Why:* A hand-built ctx in a test can pass while the real run reads zeros.
+  Rules: `R-EW` `R-FG`
+
+- **core.11** Output is observable. `emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable. A step that can skip declares a `when:"pre"` check; one that can scope-defer also declares a `deferred_to_full` terminal. Every run row carries the propagated `chain_run_id`.
+  *Why:* A skipped or deferred run must say why in its own audit table, and runs correlate by id, not by time window.
+  Rules: `R-P` `R-U` `R-BU` `R-EP` `R-KS` · history: `Q-W4G-3`
+
+- **core.12** Declare write discipline per write target, never per step: mechanic ⊥ guard ⊥ scope ⊥ retract. A banned write shape ships only with a dated, SHA-anchored `grandfathered.json` entry naming its why; guard `none` needs a why. A target on an RLS-enabled table declares `guards.requires: rls_bypass_or_policy`. One upsert binds at most 65,535 parameters, so the batch keeps the measured worst case under it.
+  *Why:* Write safety differs per table; a per-step answer is wrong for at least one target.
+  Rules: `R-CT` `R-CU` `Rule-8` `Rule-9` `V7` (SPEC122A-V7) `R-KB`
+
+- **core.13** A destructive retraction declares a truthful crash posture (`recovery.interrupted`) and a `recovery.before_image`; the library writes the before-image before retracting, and the runner forces FULL after an interrupted run.
+  *Why:* A run killed half-way must never leave a half-retracted table that the next run calls unchanged.
+  Rules: `R-B` `R-M` `Rule-12`
+
+- **core.14** Declared equals witnessed. Acquisition reads go in `inputs.reads`; measurement reads (check SQL, emits) in `checks[].reads`; per-mode statement counts in `outputs.write_inventory.by_mode`; version pins in `staleness.pins`; invalidators in `outputs.invalidates[]` with a closed `by`. Fast invariant #44 traces what the step really runs and fails any gap; an unresolved invalidator fails (#44 (i)); a pin on a producer still awaiting captures prints OWED. Prior-run baselines accept only completed/completed_with_warnings runs.
+  *Why:* The cross-step ledger is only true if it is measured, never re-typed.
+  Rules: `R-BF` `R-BG` `R-BJ` `R-BK` `R-BL` `R-BM` `R-BW` `R-CB` `R-CW` `R-DB` `R-DG` `R-DI` `R-DO` `R-EA` `R-ER` `R-ES` `R-FF` `R-GP` `R-HA` `R-JF` · history: `W4A-R4`
+
+- **core.15** Every frozen enum value and every `execution.*` declaration has a disposition in its registry: executed (with a named executor or check), descriptive, or retired.
+  *Why:* A field that looks enforced but has no executor is a promise nobody keeps.
+  Rules: `R-X` `R-AJ` `R-AX` · history: `M4` (SPEC121-M4)
+
+- **core.16** The step is admin-verifiable: its registry, description, table-map and telemetry entries are derived from the descriptor (#51); range badges come from declared check bounds; each logic variable shows whether it is in effect (#53).
+  *Why:* The operator checks a step's output on the admin page, so the page must be derived, not hand-kept.
+  Rules: `R-DL` `R-DV` `R-DW` `R-EO`
+
+- **core.17** A priced or modelled output declares the population it is for, as a query bound on the producing step.
+  *Why:* A number without its population cannot be checked or compared.
+  Rules: `R-AY` `R-BT`
+
+- **core.18** Overrides are honest: `override.dry_run` is `"none"` unless the step honours it, and per-invocation row caps (`--limit=N`) are retired by deviation.
+  *Why:* A dry run that writes, or a cap that hides rows, makes the run report false.
+  Rules: `R-AV` `R-AZ` `R-GS` `R-GT`
+
+## 3. By archetype
+
+The archetype comes from `identity.archetype` (see `step-archetype-census.json`); it selects the required fields, and `execution.shape` selects the phase (§1). Every line in section 2 applies too.
+
+### INGESTOR
+
+Acquires an outside source and writes it into its own tables.
+
+- **ingestor.1** Phases run acquire → validate → write → score. Every "before X" guarantee in the owner spec becomes a `pre_write` check carrying an `order_guarantee` whose anchor is a literal sentence of that spec.
+  *Why:* A FAIL reported after rows are already written is a guarantee broken.
+  Rules: `Rule-11` `GAP-G-3`
+
+- **ingestor.2** A source-version skip is taken only when the target is non-empty.
+  *Why:* Skipping on an unchanged hash over an empty table leaves it empty for good.
+  Rules: `R-DD`
+
+- **ingestor.3** Primaries: a `ckan_datastore` primary is first-class (null geometry, targetless, union groups, per-member truth); a PDF document set is an acquisition format.
+  *Why:* Each source form gets one library path instead of a per-step reader.
+  Rules: `R-BY` `R-DX`
+
+- **ingestor.4** Derived secondary targets are written from a runner-owned prior-state read inside the primary transaction; one may be non-fatal (`on_error: warn_row`) with a declared zero-bound WARN check.
+  *Why:* The derived write stays atomic with its source and a failure still shows up as a row.
+  Rules: `R-DM` `R-DY`
+
+- **ingestor.5** A `written:"seen"` column is a runner-clock column touched for every fed key and excluded from the guard; its target declares `idempotent_rerun: "declared_drift"`, and the rerun proof passes only when rewritten == touched exactly.
+  *Why:* The touch rewrites rows on every run by design, so `zero_writes` would be a false claim.
+  Rules: `R-DZ` `R-EX`
+
+- **ingestor.6** Worked examples (one step each): load_parcels replaces geometry only on a material change beyond a variable tolerance; close_stale_permits folds into load_permits' declared retraction; coa made its change-detection hash timezone-independent at the cost of one measured re-upsert.
+  *Why:* Shows how the general rules were applied where they were first needed.
+  Rules: `R-BS` `R-BX` `R-EN` `R-EV` `R-JB`
+
+### LINK
+
+Joins two populations and writes the link rows or columns.
+
+- **link.1** `mode_select` is `tri_state`, or `none` with a `full_rescan` invalidator (the mode gate itself is R-BH (i), on core.5). Crash posture is `force_full_on_next_run`, and an autonomous FULL run happens only on a chain whose `chain_args` declare `--full`.
+  *Why:* A destructive rescan must be chosen on purpose, never by accident after a crash.
+  Rules: `R-L`
+
+- **link.2** `runLinkPhase` (shape `link`) serves more than one LINK family through opt-in arms; counter names come from the match plan. Other LINK steps run their own phase: shape `link_keyed` (`runLinkKeyedPhase`), `link_column` (`runLinkColumnPhase`); a MATCHER runs `runCascadePhase` (shape `cascade`), which hosts any declared cascade target, link_coa among them (R-JY, from the bundled runner night). §1 table 1a lists which step uses which. A match plan may also declare a closed `extra_counters` set, summed per batch (R-IG, from the bundled RE-FREEZE night).
+  *Why:* One library path, not a copy per link step.
+  Rules: `R-EG` `R-IG` `R-JY`
+
+- **link.3** Worked examples: a link-rate floor's denominator is the entity population, not the source-row count (link_wsib); a full-rescan LINK may keep its junction current with a declared material-geometry trigger (`guards.requires`, link_parcel_abutments).
+  *Why:* Shows the rules applied where they were first needed.
+  Rules: `R-N` `R-CR`
+
+- **link.4** Open operator question Q-B1: a better neighbour front-setback estimator (`front_setback_est_m`; owed to the Spec 130 lane). Since 2026-10-19 (operator ruling; Spec 130:93, Spec 131 LC-58, Spec 69a M-205(1) dated note) averaging is evaluated: max(neighbour estimate + `fya_porch_allowance_m`, the zone default), always "needs survey"; Q-B1 stays open only for a better estimator. A reader must not read a parcel with no abutment pairs (deleted until the next run by R-CR's trigger) as "no neighbours". Separately, R-CR's trigger form is replaced by the fleet keyed-delete arm when that lands; that does not close Q-B1. (124a R-CR's own cell still says averaging stays `not_evaluated` until Q-B1; that cell is stale, owed to a ruling lane.)
+  *Why:* An unanswered question stays visible on its own line, next to the rule that raised it.
+  Rules: `Q-B1`
+
+### MATCHER
+
+A LINK whose join is a fuzzy, tiered match. Everything under LINK applies except the phase: a MATCHER declares shape `cascade` and runs `runCascadePhase`, not `runLinkPhase`.
+
+- **matcher.1** Accuracy is a sampled precision/recall against a before-image, recorded at each repair, never a self-consistent predicate.
+  *Why:* A matcher graded against itself always passes.
+  Rules: `R-O`
+
+### ENRICHER
+
+Adds derived columns to rows another step owns, in scoped passes.
+
+- **enricher.1** No Layer-1 skip: a legacy skip gate moves into the write scope as a declared deviation, or, if it has no runner home and no lineage column, is knowingly retired.
+  *Why:* An ENRICHER that skips whole runs hides rows that changed upstream.
+  Rules: `R-AR` `R-AR.1`
+
+- **enricher.2** `runEnrichPhase` is generic: hooks are optional `enrich_hooks` declarations and intervals come from config. Pass DML goes through `ctx.exec(writesRef, sql, params)`; scope-ledger hygiene DELETEs are library-owned, and a guard-suppressed hygiene action emits one WARN row. Updated counters belong to whichever mechanism wrote the rows this run. One per-batch transaction may carry a step's statements (`ctx.flushBatch([...])`, a SAVEPOINT per warn_row statement), and an ENRICHER may write derived rows (R-JZ, from the bundled runner night). (Dated note 2026-10-26, `2026-10-26-batch-m#CHAT-174.ENRICHER2-HELD-NOTE`: the ENRICHER derive arm is held by CHAT-167 until designed with CLP ②; validate refuses `derive` on an ENRICHER by name.) (Dated note 2026-10-26, `2026-10-26-batch-r#CHAT-189.CLPD-Q4`, `2026-10-26-batch-r#CHAT-189.CLPD-Q5`: the ENRICHER derive arm is ruled for CLP ②; the list form's SAVEPOINT per warn_row statement is retired (a named refusal; the savepoint is the runner's derived-history write), and in an ENRICHER that declares derived rows `ctx.exec`, `joinUpdate` and `retract` refuse its root and history tables.)
+  *Why:* Writes stay behind the runner seam, and counters are not double-counted.
+  Rules: `R-AK` `R-AT` `R-CI` `R-CJ` `R-CK` `R-JZ`
+
+- **enricher.3** `execution.maintenance` may declare a dead-tuple-ratio dynamic-target arm, measured once and shared.
+  *Why:* Vacuum decisions follow the table's real state, from one measurement.
+  Rules: `R-CG`
+
+### MATERIALIZER
+
+Rebuilds a derived table from tables other steps own.
+
+- **materializer.1** `recovery.reset` is not none. `materialize_form` is `insert_select` or `rows` (rows computed in JS; the runner owns reads, writes and transactions), or `replace` (the whole table replaced through the existing staging executor in one transaction; zero rows leave it untouched; R-JX, from the bundled runner night); batch size comes from config.
+  *Why:* Rebuilds must be resumable, and JS rows must not bring their own I/O.
+  Rules: `R-EH` `R-JG` `R-JX` · history: `Q-MZ`
+
+### BACKFILL
+
+Fills historical rows in batches.
+
+- **backfill.1** Batch size comes from config. A one-time backfill leaves its chain once a measured run inserts 0 rows (backfill_realtor_permit_trades).
+  *Why:* A finished backfill should stop costing a chain slot.
+  Rules: `R-EM`
+
+### ASSERT
+
+Measures data quality and writes nothing but its own run row.
+
+- **assert.1** `outputs`, `recovery` and `counters` are none. Compute may read `ctx.pool` read-only over declared relations (R-CA (i), on core.9, corrects older text that says no pool is reachable); vocabulary-coverage reads use a runner-owned READ ONLY snapshot.
+  *Why:* An ASSERT measures; it must not change what it measures.
+  Rules: `R-CH`
+
+- **assert.2** Worked example: assert_schema checks at chain start that every declared logic variable has a DB row.
+  *Why:* A missing variable is caught before any step reads it.
+  Rules: `R-D`
+
+### RECORDER
+
+Records a snapshot it exists to publish.
+
+- **recorder.1** A RECORDER's `outputs` is an object (never `none`) and its snapshot write is declared in `outputs.writes[]`. Either `runRecorderPhase` executes it (shape `recorder`), or the step declares no shape and compute returns a `write_plan` that the runner executes after compute (`runWritePlan`, R-CD). (`outputs.publish` was deleted at a RE-FREEZE; Spec 124 §3's Rule 7 table still names it.)
+  *Why:* The snapshot is the step's purpose, so it is declared, not hidden.
+  Rules: `R-CD`
+
+### EFFECTOR
+
+Acts on the outside world (sends, calls, notifies). Census only until its first RE-FREEZE; not yet in the step.schema.json enum.
+
+- **effector.1** Four gates: a kill switch or injected transport, an exactly-once ledger, captured intended effects, and a dry run. Outside calls are replayed from recorded responses.
+  *Why:* An effect on the outside world cannot be rolled back, so it must be switchable, counted once and rehearsable.
+  Rules: `R-EI`
+
+### RUNNER (a home, not an archetype)
+
+Concerns the runner owns for every step.
+
+- **runner.1** Reconcile runs as a step at the head of the sources chain. A slug whose concern the runner owns (`reconcile`, `observe_chain`) is a declared `runner_owned` exemption, not a conversion; a step is retired, not converted, only under a closed predicate.
+  *Why:* Every chained slug has exactly one honest status.
+  Rules: `R-AP` `R-EJ` `R-EK` `A3`
+
+- **runner.2** Seam validation and chain-end synthesis derive from declared step edges; a chain step row's status is derived from its verdict (PASS → completed, WARN → completed_with_warnings, a covered FAIL → completed_with_errors); a hard-coded `'completed'` is retired.
+  *Why:* A chain that says completed after a FAIL is lying.
+  Rules: `R-V` `R-CC` `Q-S1-a`
+
+## 4. Cross-cutting
+
+### Lifecycle stages
+
+How a step moves from legacy script to converted.
+
+- **x-stages.1** A step's stage is declared data in `converted.json` `pending[]`: `red_suite` → `descriptor_only` → `compute_ported` → `runner_wired` → `shape_clean` (or `shape_clean_pending_recapture`) → converted. Red tests are declared there, never a code skip. The declared stage alone decides which gates cannot yet be answered (`stageAwaitsCaptures`); a pending row with no descriptor file does not block whole-registry selection.
+  *Why:* Progress is visible and a half-built step is graded for what it is.
+  Rules: `R-K` `R-K.1` `R-DU` `R-EF` `R-K.2` · history: `M5` (SPEC121-M5)
+
+- **x-stages.2** The commits are ① red suite + descriptor, ② compute + runner (the shell swap), ③ cutover into `converted[]`. A pending step lands ② at `compute_ported` with its legacy shell live, and may swap its shell before ③ only once every declared upstream (`inputs.reads.steps`) is converted, or pending past ② and not awaiting captures (`stageAwaitsCaptures`); fast invariant #54 checks this, and an unregistered or unknown upstream fails.
+  *Why:* A downstream step never runs on a converted shell before its producer.
+  Rules: `R-EQ` `Q-R-EQ-1` `R-FH` `R-JQ` · history: `W4A-R6`
+
+- **x-stages.3** A net-new step (no legacy predecessor) has no PRE capture; its G8 reference is its committed POST. It is accepted as net-new only with the full R-DK evidence set: census `legacy: "none"`, no git history of the script before its descriptor, no `legacy_citation`, a `recapture.json` entry with `via` bracket or env, a red-evidence artifact (gate K) and a rerun-zero proof on every POST. Otherwise fast invariant #22 refuses it by name, and any PRE file on an accepted slug is RED.
+  *Why:* There is nothing older to compare against.
+  Rules: `R-DK` · history: `R-CS`
+
+- **x-stages.4** A cutover stages every owner spec named in the system map, or declares `Spec-diff: N-A` (#43). Target Files are generated into the owner spec; every spec that names a chained step classifies it; fleet counts are derived from registries, never retyped.
+  *Why:* Specs and registries stay in step with the code without anyone remembering to update them.
+  Rules: `R-AF` `R-AN` `R-BB` `R-BE`
+
+### Captures, goldens and proof
+
+How a conversion proves it changed nothing it did not mean to.
+
+- **x-captures.1** Captures are reproducible from committed data alone: every capture has a `recapture.json` entry, and `node scripts/analysis/capture-step-golden.js --replay-all` prints the retake commands from those entries (plain and env captures first, then brackets; a ledger-gated step whose bracket recipe passes no force env has that bracket retaken before its standalone capture, CHAT-89); capture pairs follow the declared chain variance. Every harness run is ledgered as captured, never a baseline. PRE captures are committed before re-runs. A post witness trace with no golden capture and no `recapture.json` entry is an orphan: it is deleted by literal path only when a recipe-backed trace of the same slug witnesses a superset of its statement fingerprints, otherwise it gets a recipe and is retaken (R-IJ).
+  *Why:* A capture nobody can retake proves nothing.
+  Rules: `R-AC` `R-AI` `R-BQ` `R-CZ` `R-DQ` `R-IJ` `R-JP` `R-KC`
+
+- **x-captures.2** A forced-write table is proven by a bracket: a perturbation cohort (when a guard includes the step's own stamp), delete-and-reinsert (INSERT-only), or derived-status (derived targets), counted through gate G's `count_path`. A PRE taken with a retired input argv stands in only under a closed predicate.
+  *Why:* A rerun that writes nothing proves nothing about a guarded write path.
+  Rules: `R-AS` `R-BD` `R-BR` `R-DN` `R-DP` `R-ET` `R-GZ` `R-JH` `R-KA`
+
+- **x-captures.3** The golden differential is a mechanical fingerprint gate (G8, #38/#40). Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work.
+  *Why:* A commit message saying "diff is fine" is not evidence.
+  Rules: `R-C` `R-DA` `K4` `G8` (SCORECARD-G8) `R-GR`
+
+- **x-captures.4** A step that calls a paid or outside API is captured and replayed from committed recorded responses.
+  *Why:* Tests and captures must not spend money or depend on someone else's uptime.
+  Rules: `R-EL`
+
+- **x-captures.5** A class-A behaviour (Spec 123 risk class A) is proven by a both-directions lock, shown red then green (scorecard G7; mutation testing is not a gate). Tests write before-images into a per-file sandbox, never the real golden tree. A live test proves its child process completed before asserting on its output.
+  *Why:* A test that cannot fail, or that reads output that never arrived, proves nothing.
+  Rules: `R-E` `R-CO` `R-CP` `G7` (SCORECARD-G7) · history: `M7` (SPEC121-M7)
+
+### Cross-step order
+
+How steps that share tables are ordered and checked.
+
+- **x-crossstep.1** A same-statement write guard is not a chain-order edge. ORDER rows with neither endpoint converted and unproduced reads whose inserter is unconverted are counted against a shrink-only ceiling, not hard. Gate D reads one converted-set view.
+  *Why:* The ledger stays strict for converted steps without blocking on legacy ones.
+  Rules: `R-BN` `R-BO` `R-BP` `R-EE`
+
+### step-validate and the scorecard
+
+The one command that grades a step.
+
+- **x-validate.1** One command grades a step: `node scripts/analysis/step-validate.mjs --step=<slug>` (or `--all`, `--staged`, `--fast`). It validates the DATA (descriptor, fast invariants) and the scorecard grades the PROCESS; it runs in the hooks, never as a separate track.
+  *Why:* One integrated answer, the same at the desk and in the hook.
+  Rules: `R-R` `Rule-13` `Rule-13-addendum-R-T`
+
+- **x-validate.2** The scorecard gates G0–G9 (Spec 123 §6; aliases SCORECARD-G0…SCORECARD-G9, not the Gate E purity codes): G0 boundary freeze, G1 archaeology, G2 churn × complexity, G3 Intent Ledger (only tables with a Disposition column are scored), G4 risk class, G5 seam map, G6 classification with Defect Ledger ids, G7 test adequacy, G8 differential, G9 §R Reflection. Ship bar: ≥14/17 with G6–G8 full; with E3 on it is 17/17. Markdown header and separator rows are never counted as data.
+  *Why:* The assessment is graded by machine, the same for every step.
+  Rules: `R-F` `R-FA` `G0` (SCORECARD-G0) `G1` (SCORECARD-G1) `G2` (SCORECARD-G2) `G3` (SCORECARD-G3) `G4` (SCORECARD-G4) `G5` (SCORECARD-G5) `G6` (SCORECARD-G6) `G9` (SCORECARD-G9) `SHIP-BAR` `R-FB` `R-JD` `R-KM` `R-LC`
+
+### The V3 label
+
+What `standard=V3` means and how it is enforced.
+
+- **x-v3.1** `standard=V3` prints only when all nine R-EY conditions hold, fail closed: (1) compute purity clean, (2) no gate-ledger allowance, (3) #44 PASS with nothing attributed, (4) no blocking registry failure, (5) no stage-gated red, (6) G0–G8 at max with no other hard stop, (7) the five words all PASS with nothing deferred, (8) no unmet `cutover_prereq`, (9) every exception naming the step cites a register id. Otherwise it prints `standard=V2 (fails: …)`. E1 (ratchet: a step that read V3 never drops) and E2 (cutover gate) are on; E3 (every converted step V3) is built off behind `gate_v3_hard_gate_enabled`. R-IH stage 1: `step-validate` prints an advisory `R-EY (9) why-only` line for each step with a deviation whose only register id is in `why`, plus a run total; no verdict changes until stage 3 reads `adjudicated_by` only.
+  *Why:* One list replaces the older "five words", "six parts" and "four conditions"; the label means the same thing everywhere.
+  Rules: `R-IH` `R-IK` `R-JC` `R-BA` `R-CN` `R-DT` `R-EY` `STD-VERSIONS`
+
+- **x-v3.2** An operator decision found only in a plan or assessment (a pilot plan's rulings, an accepted deviation) is recorded as a register row before a step can cite it: the V3 condition-9 backfill recorded 33 such decisions as rows R-FI…R-GO (124a §B21/§B22), and each exception entry they govern cites its row. A citation on a converted descriptor's `deviations[]` entry is appended on the bundled RE-FREEZE night, because the edit moves the capture fingerprint. That night is split (R-II): night 1 carries the citations, and the refresh_snapshot producer-read waits for its own RE-FREEZE at permits ③.
+  *Why:* Condition (9) needs a resolvable id on every exception, and a decision that lives only in a plan file is invisible to the gate.
+  Rules: `R-FI` `R-FJ` `R-FK` `R-FL` `R-FM` `R-FN` `R-FO` `R-FP` `R-FQ` `R-FR` `R-FS` `R-FT` `R-FU` `R-FV` `R-FW` `R-FX` `R-FY` `R-FZ` `R-GA` `R-GB` `R-GC` `R-GD` `R-GE` `R-GG` `R-GH` `R-GI` `R-GJ` `R-GK` `R-GL` `R-GM` `R-GN` `R-GO` `R-II` `R-KG` `R-KH` `R-KV` `R-KX` `R-LE` `R-LS` `R-LT` `R-LU` `R-LV` `R-LW` `R-LX` `R-LY` `R-LZ` `R-MA` `R-MB` `R-MC` · history: `R-GF`
+
+- **x-v3.3** An exception entry with no operator decision found (the condition-9 census class c) goes to the operator as a family ruling, recorded by decision log and register row like any other: the 2026-10-20 rulings are R-HN…R-HZ (V3 Exception Rulings page and chat CHAT-22) and the CoA cutover rulings R-IA…R-IF (R-IB and R-IC also cover enrich_permits' twin deviations, operator CHAT-24). A conversion retires a legacy audit row, `records_meta` key, constant row or log-only query only when the entry cites a consumer grep with zero readers or shows the counted mechanism is gone (R-HR, a named exception to Spec 123 §3.1); a legacy defect corrected inline is ratified per entry, never as a general rule (R-HQ). Citations on a fingerprint-locked descriptor ride the bundled RE-FREEZE night.
+  *Why:* Condition (9) needs every exception to cite a ruling, and a family ruling with its evidence condition stated once is cheaper to check than one ruling per entry.
+  Rules: `R-HN` `R-HO` `R-HP` `R-HQ` `R-HR` `R-HS` `R-HT` `R-HU` `R-HV` `R-HW` `R-HX` `R-HY` `R-HZ` `R-IA` `R-IB` `R-IC` `R-ID` `R-IE` `R-IF` `R-JE` `R-JK` `R-JL` `R-JM` `R-JU` `R-KE`
+
+### Rulings protocol and the resolution ladder
+
+What to do when the standard does not answer your question.
+
+- **x-rulings.1** When no rung answers, use the protocol: one pass discovers and proposes (closed Intent Ledger vocabulary); a different party adjudicates, named and dated; the ruling gets a dated register row in Spec 124 §5 (or a 124a LIVE REGISTER section) that answers the seven admission questions and names a lock; the same commit adds the both-directions test and amends the spec; a pilot-local defect becomes a ruling only if it will recur in another archetype; a document move is tool-performed and verified by a line-set diff. Cited ids must resolve.
+  *Why:* A rule without a lock is not a rule, and the person who found a problem does not get to rule on it.
+  Rules: `R-I` `R-J` `R-AA` `R-AM` `R-DF` `P4-1` `P4-2` `P4-3` `P4-4` `P4-5` `P4-6` `P4-7` `R-KO`
+
+- **x-rulings.2** Resolution ladder: ground the problem (query, grep, read; cite the owner spec from the system map); classify it CONTRACT / INCIDENTAL / DEFECT; resolve at the first fitting rung (descriptor, declared check, logic variable, library change, shape rule, new schema field); if none fits or two conflict, go to the protocol; add a both-directions test and re-run the golden capture; record a Defect Ledger id and a §R Reflection entry when it may recur. Route each learning to the most enforced artifact that can hold it.
+  *Why:* The cheapest enforced answer wins, and lessons are kept where a machine reads them.
+  Rules: `L7-0` `L7-1` `L7-2` `L7-3` `L7-4` `L7-5` · history: `M9` (SPEC121-M9) `M10` (SPEC121-M10)
+
+- **x-rulings.3** Where the standard is written: Spec 122 is the standard (the live schema and behaviour) and the Spec 124 register is the policy; on policy the register governs, on the schema and behaviour Spec 122 does. Spec 123 is the standard for the conversion procedure and its G0–G9 gates. This handbook is Spec 132, generated from both through the rule map; cite a line as `Spec 132 §<line id> (R-xx)`. Every spec opens with one role banner (authority register, standard, design, historical, generated handbook); a historical spec adds no rule id, so a new rule goes to the register.
+  *Why:* Each question has one home, and a reader knows from the first lines what a spec may decide.
+  Rules: `R-GU` `R-GV` `R-GW` `R-GX` `R-HH` `R-HI` `R-HJ` `R-IY`
+
+- **x-rulings.4** Operator decisions are transferred by generator, never by hand: each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`; `node scripts/analysis/decision-log.mjs --write` emits a register-row skeleton per approved decision, and every approved decision becomes a register row (Spec 124, Spec 69a or Spec 131 by subject) that cites `<log stem>#<decision id>`; `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one. Each log is re-derived at `--check` from its raw record under `docs/reports/decisions/raw/`, so a hand-edited log fails. Rulings recorded this way for a step not yet built (resolve_bylaws, Spec 134) govern its plan; a report surface has one declaration (R-RS).
+  *Why:* A ruling transferred by hand is a ruling that can be forgotten; the log is the operator's own words and the check proves each one landed.
+  Rules: `R-GY` `R-HB` `R-HC` `R-HD` `R-HE` `R-HF` `R-HG` `R-HK` `R-HL` `R-HM` `R-IL` `R-IM` `R-IN` `R-IO` `R-IP` `R-IQ` `R-IR` `R-IS` `R-IT` `R-IU` `R-IV` `R-IW` `R-IX` `R-IZ` `R-JA` `R-JI` `R-JJ` `R-JN` `R-JO` `R-JR`
+
+### Verification before integration and acceptance
+
+What must be independently checked before work lands.
+
+- **x-verify.1** Before an integrate-N branch is built, a fresh lane that did not write the work verifies every landing lane's claims read-only (cited ids and quotes, red-first tests red on the parent, counts and exit codes reproduced). The report lives at `docs/reports/verification/<branch>.md` and every integrate commit cites it (`.husky/commit-msg`).
+  *Why:* Self-reported results are not evidence; an independent re-check is.
+  Rules: `R-EZ` · history: `M14` (SPEC121-M14)
+
+- **x-verify.2** Cloud acceptance runs are pinned to a commit sha, use partial `--only` / `--from` runs, and form one end-of-sources acceptance set; ceilings are never raised (resize instead); EP-PIN-D17 blocks every post-sources legacy slug. A chain is complete only when converted, with no ledger rows, LDG-10 complete, cloud accepted and tooling integrated.
+  *Why:* Acceptance grades the code that will ship, once, with nothing waved through.
+  Rules: `R-AB` `R-AL` `R-AQ` `R-AQ.1` `R-BC` `R-ED`
+
+### Tooling, hooks and commit form
+
+How the repo machinery runs.
+
+- **x-tooling.1** Pre-commit is file-only, staged-scoped and inside a pinned time budget (#52), and runs every generator `--check`. The full suite runs at pre-push (8 forks; pre-commit 4; never above 10). Tests needing Postgres are `*.db.test.ts` and run only under `npm run test:db`. Lanes serialise DB writers, full suites and landings on the host (R-CQ, a process rule; nothing enforces it). `migrate.js --only` applies chosen migrations in order, failing closed on dependencies.
+  *Why:* Commits stay fast and safe on the shared host; slow and DB work runs where it belongs.
+  Rules: `R-GQ` `R-AG` `R-CQ` `R-DH` `R-DJ` `R-DS` `R-EC` `R-EU` `R-KI` `R-KL` `R-KP` `R-KY` `R-LB` `R-LF` `R-LG` `R-LH` `R-LI` `R-LJ` `R-LK` `R-LL` `R-LM` `R-LN` `R-LO` `R-LP` `R-LQ` · history: `R-BV`
+
+- **x-tooling.2** Commit form: after two full-form conversions of an archetype, later ones may land compressed (three commits), and compressed is then the default; full form needs a stated reason in the assessment.
+  *Why:* Ceremony is spent where an archetype is still new.
+  Rules: `R-PACE-1` `R-AH`
+
+- **x-tooling.3** Programme promises are declared data in `programme-items.json`, generated and gated; a programme-gate precondition is locked both directions, never a printed count. A proposal to add a box states its measured read/write cost at production scale. Stop and redesign if a per-step override is needed.
+  *Why:* Promises that live only in prose get forgotten.
+  Rules: `R-T` `R-Z` `P3` `K2` `R-KK` `R-KQ` `R-KU` `R-LR` `R-KW` `R-KZ` `R-LD`
+
+- **x-tooling.4** This handbook's own success test: a new engineer can build, read and diagnose a step from it alone.
+  *Why:* Spec 120's test, kept from Spec 121 M2.
+  Rules: history: `M2` (SPEC121-M2)
+
+## 6. Rules with no or partial machine check (80 in force)
+
+"A step-standard item that no machine checks is not part of the standard" (R-BA). These in-force rules are not fully machine-checked yet. The list only shrinks: `src/tests/handbook-rule-map.logic.test.ts` caps it, and `step-validate --all` prints the count. 50 have no check and 30 are partial; 20 more entries are retired ids kept so the seed count reconciles.
+
+Enforcement across all 444 mapped ids: 296 lock, 1 lock-db, 37 check, 0 hook, 30 partial (any kind, listed below or retired), 80 none (see the glossary).
+
+| Rule | Class | Line | Reason |
+|---|---|---|---|
+| R-H | partial | core.6 | partial: skip-row WARN locked (skipRecordsMeta); the INFO-vs-WARN choice itself is unchecked (GAP G-5, 124:137) |
+| R-J | none | x-rulings.1 | no machine check: document governance |
+| R-N | none | link.3 | no lock named (commit e01cad11) |
+| R-O | none | matcher.1 | no machine check: assessment-report narrative only |
+| R-AB | partial | x-verify.2 | partial: chain-sources-workflow.infra warns that an unpinned run is "NOT valid as an R-AB acceptance run"; acceptance-set completeness unchecked |
+| R-BT | none | core.17 | no lock: "no lock yet — PLANNED with the step" (124a:237) |
+| R-BY | partial | ingestor.3 | partial: ingest-prereq-pdf-acquire.logic (not named in row) |
+| R-CJ | partial | enricher.2 | partial: purity-s3-exec-seam.logic (scope_retire_lock_held; not named in row) |
+| R-CT | partial | core.12 | partial: per-step locks only (steps/coa/violations D3 and the classify_coa_* violations assert their targets declare rls_bypass_or_policy); write.js assertWritePrivileges checks declared tables at runtime; fleet gate owed (V3 lane C1) |
+| R-CU | partial | core.12 | partial: generator-locked execution.batch (INGESTOR); library split owed (V3 lane C2) |
+| R-DF | partial | x-rulings.1 | partial: spec124-register-locks.logic now reads every register row (widened 2026-10-20, observe-1), but 101 unlabelled and 15 lockless pre-R-CX rows sit on its shrink-only grandfather lists |
+| R-EL | partial | x-captures.4 | partial: c6-rulings.infra; live-call FAIL owed (PIN C6-6-RECORDED) |
+| R-EW | partial | core.10 | partial: src/tests/steps/coa/dispatch.logic.test.ts locks (i) for coa only; (ii) every other converted step's compute lock built through the real dispatch is not asserted (older hand-built locks on the closed list PIN R-EW-LOCKS) |
+| R-EX | partial | ingestor.5 | partial: src/tests/capture-rerun-proof.logic.test.ts locks the seen_drift proof (rewritten == touched, row delta 0, projected hash) and the zero_writes FAIL; no static check that every seen-column target declares declared_drift (caught only when the POST proof runs) |
+| Rule-11 | partial | ingestor.1 | partial: checkOrderGuaranteesCited (declared half only; GAP G-3 open) |
+| Rule-10-addendum-R-H | none | core.6 | no machine check for INFO-vs-WARN (GAP G-5) |
+| P4-1 | none | x-rulings.1 | no machine check: procedural |
+| P4-2 | none | x-rulings.1 | no machine check except R-EZ commit-msg citation for integrate branches |
+| P4-4 | partial | x-rulings.1 | partial: spec124-register-locks.logic names-a-lock arm covers every row, with 15 lockless pre-R-CX rows grandfathered (shrink-only) |
+| P4-6 | none | x-rulings.1 | no machine check: G9 checks the Reflection section exists |
+| L7-0 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| L7-3 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| K2 | none | x-tooling.3 | no machine check: programme stop criterion; UNCERTAIN who checks |
+| GAP-G-3 | none | ingestor.1 | no machine check: completeness half open |
+| GAP-G-5 | none | core.6 | no machine check: author judgment |
+| R-FD | none | core.6 | no machine check: assert-coa-freshness.infra locks the two bounds' externalization, not the inclusive form or the retired fail>warn refusal (moved from W4A-R2, whose register row R-FD is) |
+| Q-B1 | none | link.4 | no machine check: an open operator question; its interim constraint (averaging not_evaluated) is prose in the 124a R-CR row |
+| Rule-1 | partial | core.1 | partial: step-conformance.infra — compute-shape rules fire on the known-bad fixture (the compute slice of Rule 1 only) |
+| Rule-5 | partial | core.2 | partial: step-schema.logic — checks may never be "none" (checks:[] minItems not fixture-tested) |
+| V6 | partial | core.3 | partial: s4-empty-source-guard-real-descriptors.logic — typed empty_source string and array forms halt end-to-end (illegal form rejection untested) |
+| R-AW | partial | core.8 | partial: logic-var-parity.logic — seed/code literal parity for the founding instance only; no fleet check |
+| R-FC | partial | core.8 | partial: r-de-vocabulary.logic — <slug>_<name> end-state naming; migration with values carried not asserted (moved from W4A-R1, whose register row R-FC is) |
+| R-CF | partial | core.9 | partial: refresh-snapshot-query-consolidation.logic — one step declares execution.read_gucs and sets no GUC in compute; runner issuing the GUC not asserted |
+| Rule-8 | partial | core.12 | partial: step-schema.logic — per-target guard_why if/then fires; step-level discipline refusal untested |
+| R-FF | none | core.14 | no machine check: classify-coa-scope.infra asserts the legacy script contract, not the by:"pin" watermark form; only the reader side is locked (R-DO/R-ER) (moved from W4A-R4, whose register row R-FF is) |
+| R-AY | partial | core.17 | partial: steps/compute_parcel_cost_estimates/violations — founding step's population bound only; not required fleet-wide |
+| R-EV | partial | ingestor.6 | partial: steps/coa/compute.logic — TZ-independent data_hash; admission conditions (a)-(d) not asserted |
+| R-CR | partial | link.3 | partial: migration-255-parcel-abutments.infra — trigger installed; guards.requires declaration not asserted |
+| R-CI | partial | enricher.2 | partial: purity-s3-exec-seam.logic — undeclared writesRef refused; library-owned hygiene DELETEs not asserted |
+| R-AI | partial | x-captures.1 | partial: step-conformance.infra — indirect: step-validate self-test (expectedCaptureChains fixtures) passes |
+| R-CP | partial | x-captures.5 | partial: gate-score-floor.infra — notLookedReasons locked both ways; not that every live test calls it |
+| Rule-13 | partial | x-validate.1 | partial: step-conformance.infra — scorecard block staleness only |
+| Rule-13-addendum-R-T | partial | x-validate.1 | partial: step-library.logic — invariants/plausibility EVERY_RUN executor rows; DATA-vs-PROCESS split not asserted |
+| P4-3 | partial | x-rulings.1 | partial: spec124-register-locks.logic — register rows parse with unique ids; statement/amends columns unchecked |
+| L7-2 | none | x-rulings.2 | no machine check: rung ordering is a judgement call; no test (verify-12 N1 re-audit) |
+| R-AQ | partial | x-verify.2 | partial: run-chain-selection.logic — --only/--from partial-run mechanism; "one acceptance set" not asserted |
+| R-AH | partial | x-tooling.2 | partial: step-conformance.infra — indirect: step-validate self-test (checkCompressedFormDefault fixtures) passes |
+| R-KF | none | core.9 | OWED MB-31: step-closure.logic.test.ts (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KI | none | x-tooling.1 | OWED MB-68: hook arms; hooks-composition.infra (MB-68) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KJ | none | core.9 | OWED MB-31: the R4-09 input-allowlist test (step-closure.logic.test.ts) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KK | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs (MB-67) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KQ | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts (MB-73) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KS | none | core.11 | OWED MB-31: trace test in catalogue lock (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KT | none | core.9 | OWED MB-31: step-closure.logic.test.ts input allowlist (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KU | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts red fixtures (MB-73) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-LR | none | x-tooling.3 | OWED MB-67: gate arm (MB-67) refuses any McBylaws script or night whose database target is not 127.0.0.1:54322, red fixture a remote target (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KW | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs on temp repos Q1..Q5 (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KX | none | x-v3.2 | OWED MB-67: hold.mjs H1..H7 per-commit parent-tree check (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LB | none | x-tooling.1 | OWED MB-67: precommit-budget.mjs --measure with a re-pinned evidence file (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LG | none | x-tooling.1 | OWED MB-68: loop-gate record schema tests (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LH | none | x-tooling.1 | OWED MB-68: loop-gate regression-ratchet and oracle-first red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LI | none | x-tooling.1 | OWED MB-68: loop-gate oracle-first red fixtures, split-commit and glob-miss cases (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LJ | none | x-tooling.1 | OWED MB-68: loop-gate one-increment fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LK | none | x-tooling.1 | OWED MB-68: loop-gate floor_fell fixture on an OWED line (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LL | none | x-tooling.1 | OWED MB-68: loop-gate --mode ci prints "external groups: not run in CI" (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LM | none | x-tooling.1 | OWED MB-68: loop-gate canary fixture (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LN | none | x-tooling.1 | OWED MB-68: hooks-composition.infra: the loop arm is wired by MB-67 only (MB-67, MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LO | none | x-tooling.1 | OWED MB-68: loop-gate verify --json prints rounds_since_thresholds (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LP | none | x-tooling.1 | OWED MB-68: loop-gate fast-set and full-set runs (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LQ | none | x-tooling.1 | OWED MB-68: loop-gate reason-length red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LS | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LT | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LU | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LV | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LW | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LX | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LY | none | x-v3.2 | OWED MB-67: the gate tests do not yet name R-LY (recorded 2026-10-31-batch-an) |
+| R-LZ | none | x-v3.2 | OWED MB-79: no test names R-LZ yet (recorded 2026-10-31-batch-an) |
+| R-MB | none | x-v3.2 | OWED MB-84: the lock is the gate exceptions test and the MB-84 push-gate run (recorded 2026-11-03-batch-av) |
+| R-MC | none | x-v3.2 | OWED MB-79 (f): no test names R-MC yet (recorded 2026-11-03-batch-aw) |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Gate: this card launches only after the operator has seen task-501's measured number (docs/reports/lanes/2026-12-04/mcapp501/measure.out). RR-0749's reading says so (MD:3889).
+
+What it brings:
+- The engine's core runs in a separate node process, so another person's search, sign-in or report read no longer waits behind someone else's report (RR-0686).
+- No user gets any benefit until the web live switch is on (MAXBLD_WEB_LIVE is false, src/lib/surfaces/maxbld-web.ts:22).
+- The person's own report read still waits for their report, as it does today. The phone's loading animation (task-499) covers that wait.
+
+type: build
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0749, operator: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc." (MD:3887; as put: Part B is decided with the real figure from task-501's measure.)
+- RR-0696, operator: "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y" (item 12 as put: measure first, then move the slow part to a child process on the existing pattern; MD:3589-3590).
+- RR-0686, operator: "Task 481- This is an issue - the requests need to be worked on in parellel" (MD:3539).
+
+Split from task-501 under RR-0749. It depends on task-501.
+
+Plan: ~/Buildo-scratch/lanes-20261204/planners/PLAN-505-v1.md. The plan covers the child module and child script, the time-limit setting, the guards, the tests and the Spec 100 note for the child. It has five open questions for the operator after the measure (plan section 9).
+
+Not in scope:
+- The measure and the phone send time (task-501).
+- The animation (task-499).
+- Any change to what the engine computes.
+- A job queue or polling (plan OQ-1, default).
+- worker_threads.
+- A ceiling on concurrent children and a kill on phone disconnect (plan OQ-5, default). This gap is carried as a line on task-287 before the switch goes on.
+- An in-process fallback (plan OQ-3, default).
+- Turning on the web live switch.
+- Any database step.
+
+Conflicts:
+- task-501: report-compute.ts, the gate test and Spec 100. This card is built after task-501 folds.
+- task-495: customer-report-compute.logic.test.ts, on different lines (this card :245-248, task-495 :293).
+- task-489: scripts/steps/_schema/src-sql-ledger.json. This card adds one file entry, and the second card to fold reruns the generator.
+- Any card adding a seed row: logic_variables.json and its two generated outputs. The second card to fold regenerates them.
+
+Depends on: task-501.
+
+Size: GUESS about 43,000 characters, summed from the size of each file each commit touches (plan section 6). That is one review part (docs/specs/00-architecture/137_mcqueue.md:209).
+
+Files: backlog/tasks/task-505 - Compute-worker-part-B-the-engine-core-runs-in-a-child-process-built-after-the-task-501-measure-split-from-task-501.md, src/lib/parcels/report-compute.ts, src/lib/parcels/report-compute-child.ts, scripts/lib/compute/one-lot-child.js, scripts/seeds/logic_variables.json, src/features/admin-controls/generated/logic-variable-groups.json, docs/reference/logic-variables-registry.md, scripts/steps/_schema/src-sql-ledger.json, src/tests/report-compute-child.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/control-panel.logic.test.ts, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+PLAN-505-v1. task-505, compute worker part B: the engine core runs in a child process. Split from task-501 under RR-0749. The text is moved from PLAN-501-v2, which was reviewed in task-501 plan review round 1 (docs/reports/reviews/task-501/GROUNDER-PLAN.md). Cites were read at board HEAD fad8576a5. They are re-read after task-501 folds, since that card edits report-compute.ts and the gate test.
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+0. GATE
+This card launches only after the operator has seen task-501's measured number in docs/reports/lanes/2026-12-04/mcapp501/measure.out (RR-0749, reading at MD:3889). His answers to the open questions in section 9 come after that measure. Each question has a default, which the lane builds if he says nothing different.
+
+1. THE RULE IT RESTS ON (quoted)
+- RR-0749. Operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc." (MD:3887).
+- RR-0696 item 12. Operator, verbatim: "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y" (MD:3589). The reading at :3590: "12 yes = compute worker: measure first, then move the slow part to a child process on the existing pattern."
+- RR-0686, operator, verbatim, part: "Task 481- This is an issue - the requests need to be worked on in parellel" (MD:3539).
+- No ruling gives the 1,000 ms line. It is the planner's proposed threshold, unruled, first written in the task-501 plan before the split (RR-0749); this card now holds it, in section 3 Decision. It is OQ-2 (section 9).
+
+2. WHAT IS TRUE AT HEAD (read, not assumed)
+- The input is task-501's measure.out: the maximum in-process core time over the 25 golden lots, the cost of one child round trip, the stdin and stdout bytes and the child's peak memory per lot.
+- task-82's figures come from synthetic pools (docs/reports/lanes/2026-12-03/mcengine82/measure.out:1). One garden-suite type takes 624 ms at the golden pool (:57) and 1,002 ms at the 1,271 pool (:61). A lot runs three. The planner derives about 2 s per lot at the golden pool and about 3.3 s at the 1,271 pool; nobody measured these totals. On these figures Part B is the expected outcome.
+- The existing off-process pattern is the spawn in src/app/api/admin/control-panel/resync/route.ts:25 and :84-117. The route detaches the child and unrefs it (:117). It passes env: process.env with stdio ignore, ignore, pipe (:88-90). It cuts stderr at 2,000 characters (:107) and logs with the context key event (:111). It never awaits the child, never pipes stdin and never kills on a timer. Part B reuses only the spawn call, the existsSync check and the logError handling.
+- The phone's give-up is REPORT_GIVE_UP_MS = SEMI_CONTINUE_WAIT_MS (mobile/src/hooks/useParcelLookup.ts:132, used at :142 and :213). That is the registered setting maxbld_page_continue_wait_ms, default 60,000 (scripts/seeds/logic_variables.json:10957-10958). Only the phone reads it (:10962). The server's own request limit: none known (no maxDuration in next.config, package.json or src/app/api/parcels).
+- Lookup route order: rate limit (route.ts:111), flow (:117), meter (:132), record write (:140), log (:145-167), catch to the generic 500 (:176-178).
+- The host is one machine with 12 CPUs (CLAUDE.md, the R-CQ note).
+
+3. WHAT IS BUILT
+- Decision. The card is built if task-501's golden maximum or the derived 1,271-pool figure is above the OQ-2 line, default 1,000 ms. 1,000 ms means one request holding the single Node event loop for a second, during which no other request is served. A no from the 25 golden lots alone never closes the card. The derived 1,271-pool figure alone passes 1,000 ms.
+- B1. A new src/lib/parcels/report-compute-child.ts exports readChildLimitMs(db) and runCoreInChild({ row, config, lookups }, { timeoutMs, script }). script is a test seam. Its default is scripts/lib/compute/one-lot-child.js resolved from process.cwd(), as resync resolves its script (:84).
+- Input check: before the spawn, the input must equal its own JSON round trip (util.isDeepStrictEqual). A Date, bigint, NaN or undefined member throws, so the child never computes on a different row.
+- Spawn: spawn('node', [script]) with stdio pipe, pipe, pipe and a minimal env holding only PATH and NODE_OPTIONS, so the child holds no database credentials. It is not detached and not unref'd. The input is written to stdin and stdin is closed.
+- Guards:
+  - A stdin error (EPIPE from a child that died early) is handled.
+  - stdout and stderr are kept only up to byte caps. The caps are module constants that bound memory; they are not business values. The precedent is resync's 2,000-character stderr cut (:107).
+  - Going past the stdout cap kills the child.
+  - The time limit kills the child with SIGKILL.
+  - A process exit listener kills the child if the server exits. The listener is removed when the call settles.
+  - The call settles exactly once.
+- Output check: stdout must parse as JSON with rows.e1 an array and core_ms a whole number of at least 0 (00_engineering_standards.md:46).
+- Every failure calls logError(TAG, err, { stage: 'compute_child', exit_code }) and then throws. The failures are: the input check, a missing script by existsSync, a spawn error, a stdin error, a non-zero exit, the time limit, a cap, the parse and the shape. The context key is stage, as report-record.ts uses stage: 'record_write'. The log carries no ref, no address and no stderr text. The thrown Error carries only the first stderr line, cut to a bounded length, so the 500 log still names a missing setting (C4, customer-report-compute.logic.test.ts:211-218).
+- Every catch on the child path lives in report-compute-child.ts and rethrows. report-compute.ts stays catch-free (:219-223), so a child failure rejects computeLot itself.
+- What a failure means: the throw keeps today's C4 meaning (report-compute.ts:14-15). The result is HTTP 500 with the generic body, no meter (:132 is not reached), no record (:140 is not reached), and no lookup log line, so no compute_phases. The rate-limit slot (:111) is already spent. The phone retries (LOOKUP_RETRY_MAX, useParcelLookup.ts:62), then shows the failed-compute error screen with Try again, not counted (RR-0319 C2, MD:1399-1400; Spec 100:129). Try again re-runs the compute; a failure that repeats fails again. There is no in-process fallback: OQ-3 (section 9).
+- B2. A new scripts/lib/compute/one-lot-child.js reads stdin and loads the step's own core with require (the module report-compute.ts:87 imports). It times materializeRows and writes { rows, core_ms } to stdout. On a throw it writes the error's message to stderr and sets process.exitCode = 1. It requires only modules the core already pulls in, and holds no formula, no SQL literal, no database access and no network access. Its header carries a dated note: it is a per-request spawn with no database and no run summary, so the Pipeline SDK rule (00_engineering_standards.md:188) does not bind it, and it holds no console.error. Section 10.2 boundary, checked: this card is not a frontend WF, so 00_engineering_standards.md:224 is not breached. The file lives under scripts/ because the image copies the scripts tree (Dockerfile:33). The compute-purity gates G1-G4 have no site in it (scripts/analysis/gates/compute-purity.mjs:5-12).
+- B3. report-compute.ts imports the child module lazily after the gate. It reads the limit with readChildLimitMs(pool) and calls runCoreInChild in place of materializeRows at :105. core_ms becomes the child's own time, and child_ms becomes the round trip (task-501's A1 keys). The SQL and the other lazy imports stay byte-for-byte the same (src-sql-ledger.json:2699-2721). The C7 tests (customer-report-compute.logic.test.ts:282-289) stay green. task-501's constraint line for report-compute.ts applies: no catch, two MAXBLD_ tokens, no column-0 let, no C7 word.
+- B4. The child time limit is a registered setting, never a typed number (126_maxbld_surface_standard.md:189; 132_step_standard_handbook.md:154). Default build (OQ-4): a new seed row report_compute_child_timeout_ms, default 45,000, bounds 1,000 to 600,000, on_invalid fail, admin group Parcel Lookup. readChildLimitMs reads it per request with the statement report-record.ts already uses (report-record.ts:42) and fails closed, following the readRecordTimeoutMs pattern (:156-164). The seed loader inserts the key at npm run migrate (scripts/seeds/apply-logic-variables.js:5-9), so no migration is needed. 45,000 is the planner's pick, unruled. It is below the phone's 60,000 give-up, leaving time for the reads and the network. Named place for OQ-4: the constant CHILD_LIMIT_SETTING in report-compute-child.ts and the seed row's default.
+- What the person gets on the slowest lot. When a lot's core takes longer than the limit, its first attempt is killed and answers 500. The retry is still running at the screen's 60 s give-up (useParcelLookup.ts:213). So the one ending for a compute that reaches the limit is the screen's give-up (RR-0491 and RR-0493, useParcelLookup.ts:128). It is the same at 45,000 and at 60,000. Nothing is stored for that lot, so it fails on every visit, where today the attempt in flight can still land (useParcelLookup.ts:133).
+- Concurrency. There is no ceiling on live children and no kill on phone disconnect: OQ-5, default no. Reason, recorded: RR-0686 gives the intent that requests run in parallel, not the lack of a cap. The host has 12 CPUs. The worst case is the number of live children times the peak memory in task-501's measure.out. The rate limit counts requests per user, not live children (route.ts:107-112). This gap is carried as a line on task-287, the switch card, before the web live switch is turned on.
+
+4. TESTS (written first, proven red, then green)
+- Commands. One web suite: npx vitest run <path>. New mock rows use the typed factories of src/tests/factories.ts where one exists.
+- src/tests/customer-report-compute.logic.test.ts:
+- The C6 lazy-import list (:245-248) gains '@/lib/parcels/report-compute-child' (dated note). STATIC_OK (:239) is unchanged, because the child module is imported lazily.
+- A vi.mock of the child module runs the core in-process, so C1-C9 stay as they are.
+- src/tests/control-panel.logic.test.ts: EXPECTED_LOGIC_VAR_KEYS (:859-865) gains report_compute_child_timeout_ms.
+- src/tests/parcel-lookup-gate.infra.test.ts: L1-i. readOrComputeLot rejects with a child error. The test asserts HTTP 500, no error text in the body, logError called (:86), zero meter calls, zero inserts and no consumer parcel lookup log line (00_engineering_standards.md:38).
+- New src/tests/report-compute-child.logic.test.ts:
+- CH1, parity on all 25 golden lots (goldenBatch, src/tests/steps/compute_maxbld_scenarios/golden25-harness.ts:123). For each lot, computeLot runs with the real child and with the child module mocked in-process. The real child gives rows (the toStoredRow output, report-compute.ts:108) deep-equal to the mocked run. Each case's time limit comes from task-501's measure.out.
+- CH2, input check: a Date, a bigint, NaN or an undefined member throws before any spawn, and logs.
+- CH3, a planted non-zero exit throws an Error carrying only its first stderr line, bounded. It logs with stage and exit_code but no ref and no stderr. Bad stdout JSON or a missing rows.e1 throws and logs.
+- CH4, a missing script throws and logs.
+- CH5, time limit: a slow child is killed with SIGKILL, and the call throws and logs.
+- CH6, a child failure rejects computeLot itself.
+- CH7, guards: EPIPE handled with one rejection; the stdout cap kills; the stderr cap holds; DATABASE_URL is unset in the child; the call settles once; the source holds no unref(.
+- CH8, the parent exit listener is removed after the call settles.
+- CH9, requests in parallel: while a planted child runs for 2 s, a second async task completes before the child call returns.
+- CH10, the child script holds no db client, no fetch, no write verb and no console.error. Also, only src/lib/parcels/report-compute.ts names the child module outside the tests.
+- These stay green and are not edited: src/tests/customer-report-read.logic.test.ts (T6, :337-345, fences report-compute.ts only).
+- When they run. Commit 2 stages scripts/lib/compute/, so pre-commit also runs the whole src/tests/steps/ suite (gate J2, .husky/pre-commit:57-66), step-validate --staged (:49), step-churn-complexity (:20) and the mcbylaws gate (:19). If one refuses the file, the work stops and the refusal is reported.
+
+5. COMMITS
+0. Task file to RUNNING, alone.
+1. Red: CH1-CH10, L1-i, the C6 lazy-list line and the control-panel key line.
+2. Green. This commit holds:
+- report-compute-child.ts, one-lot-child.js and report-compute.ts (B3);
+- the seed row;
+- the regenerated logic-variable-groups.json (npm run logic-var-groups) and logic-variables-registry.md (npm run logic-vars-docs);
+- src-sql-ledger.json (node scripts/analysis/src-sql-ledger.mjs --write);
+- the Spec 100 section 2 item 8 dated note for the child and its departure from resync: it awaits, pipes stdin and kills on a timer, and reuses only the spawn call, existsSync and the logError handling. It quotes RR-0696 item 12 and RR-0749.
+Staging the spec meets the spec-diff rule (scripts/hooks/check-spec-diff.mjs:38-42, :78). The system map does not move (Spec 100 :203 is not edited).
+3. Review and close, at BUILT.
+Push review: one push holds commits 0 to 2. It runs .husky/pre-push-checks.sh:7-14 in order. Trailers: Task: task-505; Operator-Ruling: RR-0696 and RR-0749 on commit 2. The lane does not push; the orchestrator pushes through the push station in --ci mode. Operator tty step: none.
+
+6. SIZE (GUESS: summed from the size of each file each commit touches)
+About 43,000 characters: child module 9,000; child script 3,000; child test 18,000; report-compute 700; C6 line 600; control-panel line 200; seed row 1,500; logic-variable-groups.json 300; logic-variables-registry.md 1,500; src-sql-ledger.json 600; Spec 100 note 2,000; L1-i 2,000; task file 3,000. That is one review part (137_mcqueue.md:209).
+
+7. CONFLICTS AND ORDER
+- This card is built after task-501 folds.
+- task-495 shares customer-report-compute.logic.test.ts, on different lines.
+- task-489 shares src-sql-ledger.json. The second card to fold reruns --write.
+- Any card adding a seed row: the second card to fold regenerates the two outputs.
+
+8. NOT BUILT
+- worker_threads.
+- A job queue (OQ-1, default).
+- A ceiling and a kill on disconnect (OQ-5, default).
+- An in-process fallback (OQ-3, default).
+- Turning on MAXBLD_WEB_LIVE.
+- Any database step.
+
+9. OPEN QUESTIONS (each OPEN; these are the operator's after task-501's measure)
+Search of the record (plan-protocol.md:31). The file searched is ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Searches and hits:
+- 'in-process fallback': 0.
+- 'fallback' and 'fall back': 11, none on the compute.
+- 'child limit' and 'child time': 0.
+- '1,000 ms' and 'one second': 0.
+- 'concurrency' and 'cap on concurrent': 0.
+- 'disconnect': 0.
+- 'job queue' and 'polling': 0.
+- 'parallel': only RR-0686 on this compute.
+Rulings read: RR-0696, RR-0686, RR-0685, RR-0668, RR-0319, RR-0456 and RR-0749. None answers these.
+- OQ-1 (OPEN). Should the route keep holding the person's own report request open until the report is ready, with no job queue and no polling? Default: yes.
+- OQ-2 (OPEN). Is this card built when the core holds the server more than 1,000 ms (task-501's golden maximum or the derived 1,271-pool figure)? Default: yes, at 1,000 ms. Named place: the decision line of section 3.
+- OQ-3 (OPEN). May a child that cannot start, fails or is killed fall back to computing in the server process? Default: no, it answers 500. Named place: the failure branch of runCoreInChild (B1).
+- OQ-4 (OPEN). Should the child time limit be the existing setting maxbld_page_continue_wait_ms at 60,000? Default: no, the new setting report_compute_child_timeout_ms at 45,000. Named place: CHILD_LIMIT_SETTING and the seed default (B4).
+- OQ-5 (OPEN). Should this card add a ceiling on concurrent children and a kill on phone disconnect? Default: no. Named place: runCoreInChild (B1). A yes also passes the request's abort signal down to it.
+
+10. Findings carried from the task-501 plan review
+- plan-compliance-inc-1#2: section 9, OQ-4.
+- plan-compliance-inc-1#3: commit 2, the Spec 100 note on the departure from resync.
+- plan-compliance-mobile-90#1 (CONFLICT): section 9, OQ-2.
+- plan-compliance-mobile-90#2: section 9, OQ-3 and OQ-4.
+- plan-compliance-mobile-98#1 (CONFLICT): section 9, OQ-3.
+- plan-compliance-mobile-98#2 (CONFLICT): section 9, OQ-4.
+- plan-compliance-mobile-98#4: section 3, Decision (RR-0686 is delivered here).
+- plan-compliance-mobile-99-p1#1: B4, a registered setting.
+- plan-compliance-mobile-99-p1#2: section 9, OQ-3.
+- plan-compliance-mobile-99-p1#3: section 1, the 1,000 ms line, the planner's proposal held on this card.
+- plan-compliance-mobile-99-p2#1: section 9, the record search.
+- plan-compliance-mobile-99-p2#2: CH1, the golden25-harness path.
+- plan-compliance-mobile-99-p2#4: B3, core_ms and child_ms.
+- plan-compliance-ms-1#2: section 3, Decision.
+- plan-compliance-ms-1#3: section 1, the 1,000 ms line.
+- plan-compliance-ms-1#4: B3, core_ms and child_ms.
+- plan-compliance-ms-1#5: CH1, all 25 golden lots.
+- plan-compliance-ms-1#6: CH1, the harness path.
+- plan-compliance-plan-protocol#1: section 9, the record search.
+- plan-compliance-plan-protocol#3: section 4, Commands.
+- plan-compliance-plan-protocol#4: section 5, Push review.
+- plan-compliance-plan-protocol#5: section 6, GUESS.
+- plan-compliance-step-132#1: section 9.
+- plan-compliance-step-132#4: B4.
+- plan-compliance-step-132#5: CH9.
+- plan-compliance-step-132#6: B1, Input check.
+- plan-compliance-surface-136#1: B4.
+- plan-compliance-surface-136#2: section 0, GATE (task-501's committed measure.out).
+- plan-compliance-surface-136#3: B1, What a failure means.
+- plan-engineering-eng-all#1: L1-i.
+- plan-engineering-eng-all#2: B2, Section 10.2 boundary.
+- plan-engineering-eng-all#3: B1, Output check.
+- plan-engineering-eng-all#4: B2, the dated note.
+- plan-engineering-eng-all#5: section 4, typed factories.
+- plan-error-paths#1 (CONFLICT): section 9, OQ-5.
+- plan-error-paths#2: B1, Input check; CH2.
+- plan-error-paths#3: B1, Guards, stdin error.
+- plan-error-paths#4: B4, 45,000 below 60,000.
+- plan-error-paths#5: B1, Guards, byte caps.
+- plan-security#1: section 3, Concurrency, the line on task-287.
+- plan-security#2: B1, the first stderr line.
+- plan-ux#1: B4, What the person gets on the slowest lot.
+- plan-ux#2: B1, Try again.
+- plan-ux#3: B4, the one ending.
+- integration#5: commit 2, the spec-diff rule.
+- integration#6: section 4, gate J2.
+- integration#7: B3, task-501's constraint line.
+- integration#8: B3, C7 at :282-289; C6 at :245-248.
+- integration#9: section 4, T6 stays green.
+- integration#12: B1, Spawn, stdin closed.
+- integration#13: B1, Spawn, minimal env, not unref'd; the stage key.
+- integration#14: section 2, useParcelLookup.ts:132.
+- integration#15: commit 2, the system map does not move.
+- integration#17: B2, modules the core already pulls in.
+- reality-check#2: section 3, Decision, what 1,000 ms means.
+- reality-check#3: section 2, Part B is the expected outcome.
+- reality-check#4: section 3, A no from the golden lots alone never closes the card.
+- reality-check#7: section 2, the server's request limit.
+- reality-check#8: section 3, Concurrency reason.
+- reality-check#12: section 2, the pattern reuse.
+- regression#1: CH6 and B1.
+- regression#2: CH1.
+- regression#3: section 4, C6 lazy list.
+- regression#4: CH3.
+- regression#6: B1, What a failure means.
+- regression#9: B4.
+- regression#10: B1, Guards; CH7, CH8.
+- regression#11: section 3, Concurrency.
+- regression#12: CH10.
+
+Known traps:
+1: not applicable, each count or list pin (C6 lazy list, control-panel key list) moves once, in commit 1
+2: applies, commit 2: logic-variable-groups.json, logic-variables-registry.md and src-sql-ledger.json are regenerated by their named commands and are on the Files line
+3: applies, section 5: no M-, LC-, R-XX, INV- or BOOT- token
+4: applies, header: cites are re-read after task-501 folds, because that card edits report-compute.ts and the gate test
+5: not applicable, no page-table key changes; the change is the compute's process boundary and one setting
+6: not applicable, no file under a chk3 glob; child_process is built into Node
+7: applies, section 4: C6 lazy list (:245-248) and control-panel.logic.test.ts:859-865, each re-pinned with a dated note
+8: applies, B4: the limit is read from its logic_variables row per request and holds a value once the seed loader has run
+9: not applicable, CH1 reads goldenBatch as it is and writes no fixture
+10: applies, the Files line is in the Description only
+11: not applicable, no loop round or prereg record is written by this card
+12: not applicable, no screen changes on this card
+13: not applicable, no new copy; the person sees the existing failed-compute and give-up screens (B1, B4)
+14: applies, section 10 carries every confirmed task-501 finding whose change lives here
+

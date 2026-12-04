@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:52:35.629Z file_sha256=e99c38fa5217d5d9fb596da0cbbe4bbebf657fe4659d2362725127f129c22224 prompt_sha256=e1e2d28d9e263473e75c65f308f454ad8d050c0fceb2429f9a757b71ff0244c2
+🔍 Lens review of docs/reports/reviews/task-498/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0690 decision 5 "the ceiling is two review parts" — plan §3 "If the figure after C4 is over 145,000, it stops and reports before C5. That number is derived: 160,000 minus the C5 and C6 estimates." — the stop leaves 15,000 for C5 and C6, whose own upper estimates are 17,000 and 6,000, so a measured 145,000 after C4 can reach 168,000, which cannot fit the plan's own two parts of 80,000 (137 7.1 "two parts at most"), so the guard does not enforce the ruling it was written for — set the stop at 160,000 minus the C5 and C6 upper estimates (137,000), or put the raise to the operator in Q1 before C5 runs.
+
+BUG severity=HIGH — pasted note (task-366, COMPLY.2) "runs the compliance lens once per list with the list pasted whole ahead of the plan or diff" and "one compliance lens output per attached list" — plan §6 "The review diff via `--review-diff task-498`, and the code-review lens in two parts." — the lane's order of work runs no compliance lens at all, per list or joined, and never names `rule-lists.mjs lens-input` ("the tool and never by hand"), so the close the plan describes would be refused for a missing compliance output per attached list — add the per-list runs made by `scripts/analysis/rule-lists.mjs lens-input` (or the joined form under RR-0363), one output set per stage, to section 6 before the grounder step.
+
+DEFER severity=MED — RR-0752 dated note "one more item joins this card: task-414, re-run only the review chunks that changed" — plan "Not on this card (the proposed cut, Q1; to a successor card): Task-414's narrowed round 2" — a ruling-joined build is moved off the card and only Q1 and Q11 ask, so the joined clause is unmet until the operator answers — record the re-ruling of RR-0752 on the card when Q1 is yes, or keep item 5's build here and cut elsewhere.
+
+DEFER severity=MED — pasted note (task-366) "refuses a task with no Files line ... or an unmatched path with the path named" — plan §10 "That `rule-lists.mjs resolve` accepts the Files line (not run)." — the Files line adds scripts/analysis/backlog-fold.mjs and src/tests/backlog/backlog-fold.logic.test.ts and the plan never confirms the rule-list table resolves them, so the launch brief can be refused with the path named — run `node scripts/analysis/rule-lists.mjs resolve` against the Files line at plan time and paste the result.
+
+DEFER severity=MED — card "Close check (scripts/hooks/check-lane-close.mjs:525) 'The narrowed round 2 (piece 2) is not built: task-414 holds it'" and card "Task-414 (joined, labelled dead)" — plan C4 "Touches: backlog-fold.mjs and its test, board-commit.zsh, board-jobs.logic.test.ts." with no step naming :525 in C1, C3, C4 or C5 — the card lands with the code's message still naming task-414, a card this card itself calls dead and joined, so the message is false whichever way Q11 goes — repoint the :525 message to the card that now holds the work (task-498 or the successor) in the same commit that touches the file, and re-pin its test.
+
+DEFER severity=MED — 137 7.5 "No push while a lane is between its review inputs and its close (RR-0688 item 2 ...)" — plan Q7 "The push check refuses on any live lane with an unfolded build commit ... rather than only the review-to-close window" and C6 "7.5 names `--push-check`." — a yes to Q7 makes the code refuse wider than the 7.5 sentence C6 leaves standing, a spec-code drift created by this card — have C6 rewrite 7.5's window sentence to match Q7's answer, or have Q7 keep the 7.5 review-to-close window.
+
+REJECT — pasted note 2026-12-02 (RR-0683) "one file over the room is never cut inside" — accused of cutting the new backlog-fold.mjs inside the room — the plan makes the whole new script one chunk and its largest figure, C4 at 62,000 to 79,000, is for the whole commit of several files, so no single file is estimated over the room.
+
+MET — RR-0716 "yes to all" (item 4, "Move the fold command off the tooling card?") — plan C4 "Command: `node scripts/analysis/backlog-fold.mjs --lane <name>`" — the fold command is built on this card.
+MET — RR-0727 "This moved A6 here" — plan C3 "A6 (task-493 D4 with F5's D4 part; pending Q5)" — A6 is built here under Q5.
+MET — RR-0725 "Perhaps add it to another tool change task that already exists" — plan C4 "It has a `--push-check` mode for the push station (RR-0725)" — the push check rides an existing tooling card.
+MET — RR-0744 "add the new tooling task to the current tooling card" — plan C2 "Command: `node scripts/analysis/rule-lists.mjs save-report ...`" — the seat and grounder save command is on this card.
+MET — 137 7.4 "These rules are policy only until task-498's fold command lands; no tool checks them." — plan C6 "7.4's by-hand text is replaced by the command's text." — the policy-only text is retired by the card that lands the command.
+MET — pasted note (task-483 item 1, RR-0680) "printed by `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>`" — plan §6 "The review diff via `--review-diff task-498`" — the reviewed set comes from the one function the close also demands.
+MET — 5.3 "Rejected findings are written to the plan with reasons" — plan §7 table "| leave | test hygiene only; to the successor (size) |" — every left finding carries a reason.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 6
+Rules met: none
+
+---
+⏱  124643ms (124.6s)
+📊 Tokens — total: 42595, input: 20445, output: 22150, reasoning: 20670

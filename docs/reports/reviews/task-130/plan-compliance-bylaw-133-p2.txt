@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.871Z file_sha256=5ffa49b97e1f3e63fb3cdf7496a4cbdeaf27f3485258376cad542521dc0e4b2e prompt_sha256=e9f5172aa1980adbc8ea8712b94be32ba2db99185e6b3198b7a06e8f4e4b86a5
+🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — m.480 "the Layer 3 grammar gains three forms, refuse(<reason>), flag(<word>; <expr>) and best_of(<rows>; ceiling: <expr>)" — plan §2.1 "if(min(units_max; best_of(units_flat; units_pitched_a; units_pitched_b)) < lv(compute_maxbld_scenarios_houseplex_min_units); 0 units; min(units_max; best_of(units_flat; units_pitched_a; units_pitched_b)))" — best_of is written with no ceiling argument, a form the ratified grammar does not declare, so the expression as planned is not a legal Layer 3 formula — pass units_max as the ceiling (ceiling: units_max) or cite the ruling that admits an unceilinged best_of before lock.
+
+BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (08_agents.md:144) — NONE — no plan step declares write_scope or the brief front-matter for this card, while commit D rewrites the declaration group and 100+ report goldens — add the brief front-matter with write_scope set from the Files line at O1, before commit A.
+
+BUG severity=HIGH — task ruling "The floor of 2 units is already ruled: Spec 78:852; migration 286 (EVE.P3-Q8)" — plan §2.1 "Side effect: with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — the plan ships a second status word that no pasted ruling names and states the yes is outstanding — hold §2.1 until Q2 is answered, or scope the envelope change so the switch-off case keeps today's status.
+
+BUG severity=MED — m.62 "G-EVAL formula arm (red test: a branch with no vector fails)" — plan §5 "Hand check: A0175 pitched, using PLAN-495-v1 §4 figures that are UNVERIFIED until task-495 folds. F = 98.77, G = 384.294, so 0.85 × min(98.77; 0.45 × 483.064 = 217.379) = 83.955. The basement binds." — no vector is written for the 45 percent cap arm of the min, so one branch of suite_interior_sqm has no vector — add one lot where l2(suite_interior_share_pct) × host binds below the footprint and assert it in S1.
+
+BUG severity=MED — m.64 "Only permitted scenarios are shown; every other scenario is recorded, counted and never displayed." — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook (see report). If counting needs engine code, the lane STOPS and asks." — the recorded and counted arm has no mechanism, and the card's own scope bars engine code, so the plan can only halt — name the existing counter and the test that reads it, or take a ruling moving the count to a named card before lock.
+
+DEFER severity=MED — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" (08_agents.md:465) — plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — S1's 25 lot values are absent from the plan, so the failing test is not reviewable at plan altitude and Q3 is unanswered — paste the oracle lines into §5 or record Q3's answer before plan-lock.
+
+DEFER severity=MED — acceptance #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — plan §7 "A: MF prereg and panel record, with the task file." — the MF prereg is not committed alone, it shares commit A with the panel record and the task file, while commit B does honour the alone form — split A into the MF prereg alone, then the panel record.
+
+DEFER severity=LOW — m.451 "LV-7 and LV-8 are kept, tagged for increment 5 (garden suite)." — plan §2.2 "clauses ["150.10.40.40(1)"], rules M-199 and M-451" — M-451 governs two golden-case examples moved to the options increment, it does not bind the suite-size rows, so the prereg rules[] would carry a rule that does not support them — cite M-199 and the increment-5 card ruling only, or state why M-451 applies.
+
+MET — m.1 — plan §6 "docs/reference/bylaw-layer2-input.json | generate-bylaw-layer2-input.mjs --write" — every generated JSON is written by its generator and re-checked, not hand-edited.
+MET — m.68 — plan §2.2 "lv(compute_maxbld_scenarios_suite_interior_gfa_share)" — the 0.85 share is an admin logic variable and the 0.45 comes from l2(suite_interior_share_pct), no inline literal in any new formula.
+MET — m.41 — plan §4 "unit_count reads stored Layer 2 cells and the setting through the run." — the new data dependency (migration 286 setting, fitted rows after the dev re-run) is named, not assumed.
+MET — m.371 — plan §2.2 "clauses ["150.10.40.40(1)"]" — the only zoning number in the suite rows is traced to a keyed clause.
+MET — m.0 — plan §10 "Carried from task-77, and what is dropped (each with its line)" — each joined item says what it replaces and where the dropped piece goes.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 8
+Rules met: m.0, m.1, m.41, m.68, m.371
+
+---
+⏱  81280ms (81.3s)
+📊 Tokens — total: 51968, input: 37051, output: 14917, reasoning: 13542
