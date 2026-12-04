@@ -60,7 +60,7 @@ reality-check#15 folded:"The zone line shows the by-law name alone, with no lot 
 reality-check#17 folded:"Size: one size figure, about 154,000, content included"
 reality-check#18 folded:"part 1 about 80,000, part 2 about 74,000"
 reality-check#19 ruling:RR-0769
-reality-check#24 folded:"the orchestrator corrects DoD #2 and #3"
+reality-check#24 folded:"The orchestrator corrects DoD #2 and #3 through the CLI"
 reality-check#26 folded:"MORNING-DECISIONS.md:786"
 reality-check#27 folded:"the white card rises at about 35.68 s"
 reality-check#30 folded:"listWin rows 6, rowH 28 (mock ROW_H, DEMO:791), height 186"
@@ -87,3 +87,5 @@ reread#7 folded:"BC8 holds the ten rows and their counts as literals typed in th
 reread#8 folded:"Content stays in the two-part review. No exempt route is built"
 reread#9 folded:"The host passes stage = plays, not story"
 reread#10 folded:"F, about 48,500: buildScene.ts (marks and rollerAt), buildScene.logic.test.ts (S2, S5, S7)"
+reread2#1 folded:"The 1 percent stop line of plan section 8 is measured against all parcels"
+reread2#2 folded:"The review range stop is lowered to 150,000 characters"

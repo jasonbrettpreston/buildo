@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:59:00Z'
+updated_date: '2026-12-04T19:03:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -545,6 +545,53 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - SW-ENDING: section 4 W.
 
 STATUS: ready
+
+Plan review round 1: 75 folded, 0 task, 16 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-499/GROUNDER-PLAN.md; triage docs/reports/reviews/task-499/TRIAGE-PLAN.md
+plan-compliance-inc-1#5 MED folded The conditional lot-
+plan-compliance-inc-1#6 MED ruling RR-0769
+plan-compliance-mobile-90#1 HIGH ruling RR-0771
+plan-compliance-mobile-98#3 MED folded M makes no built-wit
+plan-compliance-mobile-99-p1#3 MED ruling RR-0772
+plan-compliance-ms-1#5 MED ruling RR-0769
+plan-compliance-plan-protocol#3 MED ruling RR-0769
+plan-compliance-plan-protocol#6 MED folded The conditional lot-
+plan-compliance-step-132#4 MED ruling RR-0769
+plan-compliance-surface-136#1 MED folded recorded as a dated
+plan-engineering-eng-all#2 HIGH ruling RR-0771
+plan-engineering-eng-all#4 MED folded one fast-check prope
+plan-error-paths#1 MED folded The server story mem
+plan-error-paths#2 MED folded A failed drawing goe
+plan-error-paths#3 HIGH folded Endings: the stage u
+plan-error-paths#6 MED folded The zone line shows
+plan-ux#2 MED folded Under Reduce Motion
+plan-ux#3 MED ruling RR-0770
+plan-ux#4 MED folded The zone line shows
+integration#1 HIGH folded The zone read, its l
+integration#2 HIGH folded The zone read, its l
+integration#3 HIGH folded The five props golde
+integration#5 HIGH folded Each generated page
+integration#7 HIGH folded ErrorBoundary does n
+integration#8 MED folded the lookup contract
+integration#15 MED folded task-499 leaves ever
+reality-check#12 MED folded The short-list rule
+reality-check#15 MED folded The zone line shows
+reality-check#18 MED folded part 1 about 80,000,
+reality-check#19 MED ruling RR-0769
+regression#1 HIGH folded ready needs storyDon
+regression#2 HIGH ruling RR-0769
+regression#3 HIGH folded BA7 is re-pinned to
+regression#4 HIGH folded re-pins the entitlem
+regression#5 MED folded C1 to C13 keep their
+regression#6 HIGH folded Endings: the stage u
+regression#7 MED folded A failed drawing goe
+regression#8 MED ruling RR-0771
+regression#9 MED ruling RR-0771
+regression#10 MED folded D leaves marks() and
+regression#11 MED folded green at red, proven
+reread#2 CRITICAL ruling RR-0773
+reread#3 CRITICAL ruling RR-0773
+reread#4 MED folded the lane records in
+reread#7 MED folded BC8 holds the ten ro
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -561,4 +608,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0772 · task-499 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0770 · task-499 · Backlog; operator, verbatim: "The checklist on the animation no longer pulls")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0773 · task-499 · Backlog; operator, verbatim: "1. recommendation 2. recommendation")
+
+Dated note 2026-12-04 (orchestrator, from the grounder's second re-read at 9290a9417; Board-Rule-K7; binding on the lane): (1) The 1 percent stop line of plan section 8 is measured against all parcels: the figure is the number of parcels for which readLotForm returns null over the number of all parcels. The lane runs no database read; the orchestrator takes the count read-only on the test stack before step M and gives it to the lane, and the lane quotes it in fps.out. Over 1 percent the lane stops and the operator decides. (2) The review range stop is lowered to 150,000 characters: between 150,000 and 160,000 the lane stops before making review inputs and reports the measured size, it does not start a third part.
 <!-- SECTION:NOTES:END -->
