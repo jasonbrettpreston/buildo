@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T15:53:00Z'
+updated_date: '2026-12-04T16:14:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -55,3 +56,9 @@ Files: scripts/lib/compute/compute-maxbld-scenarios.js, scripts/lib/compute/maxb
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-507 · Backlog; operator, verbatim: "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes")
+<!-- SECTION:NOTES:END -->

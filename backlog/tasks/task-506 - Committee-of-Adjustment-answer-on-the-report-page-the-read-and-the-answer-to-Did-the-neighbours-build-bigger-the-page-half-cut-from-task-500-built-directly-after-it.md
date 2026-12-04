@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T14:53:00Z'
+updated_date: '2026-12-04T16:14:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -22,58 +22,70 @@ ordinal: 911
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-What it brings: the report page answers "Did the neighbours build bigger?" for Options 1 to 5 and 7, on web and on the phone. The answer counts the decided Committee of Adjustment applications nearby of the option's family: how many were approved, how many were refused, and how far it looked. The values come from the stored applications and the reach settings, and the server writes the sentence. Options 6 and 8, and any lot whose settings or read are missing, show Not yet available. This is commit 4 of task-500's first plan. It was cut from task-500 by RR-0748 and made its own card by RR-0755.
+What it brings: the report page answers "Did the neighbours build bigger?" for Options 1 to 5 and 7, on web and on the phone. The answer counts the decided Committee of Adjustment applications near the lot that belong to the option's family: how many were approved, how many were refused, and how far the search reached. The values come from the stored applications and the reach settings, and the server writes the sentence. Options 6 and 8 show Not yet available, and so does any lot whose settings or read are missing. This was commit 4 of task-500's first plan. RR-0748 cut it from task-500 and RR-0755 made it its own card. RR-0762 D1 lets this card run to three review parts, so commits 0 to 2 are all built here.
 
-What a person sees, option by option (the reach is printed in both units by the one length rule, src/lib/report-projection/format.ts:60-62; the sample sentences use the starting reaches of migrations/338_nearby_coa_reach_settings.sql:20-26):
-- Option 1 and Option 2 (detached house): "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+What a person sees, option by option. The reach is printed in both units by the one length rule (src/lib/report-projection/format.ts:60-62; Spec 126 items 14 to 18, task-500). The sample sentences use the starting reaches of migrations/338_nearby_coa_reach_settings.sql:20-26:
+- Options 1 and 2 (detached house): "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
 - Option 3 (houseplex, 1,000 m): the same sentence for the houseplex family, "within 3,280.8 ft (1,000.00 m)". The question and the answer are new on this card.
-- Option 4 (secondary suite, 400 m), Option 5 (garden suite, 750 m, "2,460.6 ft (750.00 m)") and Option 7 (renovation that expands the envelope, 400 m): the same answer for their families. These cards newly show the "By-law variances" heading, "Can you build bigger?" (not yet estimated, as on Options 1 to 3) and the neighbours question.
+- Option 4 (secondary suite, 400 m), Option 5 (garden suite, 750 m, "2,460.6 ft (750.00 m)") and Option 7 (renovation that expands the envelope, 400 m): the same answer for their families. These cards newly show the "By-law variances" heading, "Can you build bigger?" and the neighbours question. On Options 4 to 8, "Can you build bigger?" reads "Not yet available" (RR-0762 D2). Options 1 to 3 keep "not yet estimated".
 - Options 6 and 8: the same block, with "Not yet available" for the neighbours answer. These options have no family.
 - No approved application but some refused: "No nearby applications to build bigger were approved within {reach}. {refused} were refused."
 - No decided application at all: "We found no decided {family} applications within {reach} in the City records we could classify."
-- When a since date is set, the sentence also prints " since {date}".
-- Until migration 338 runs on dev (task-143), and on any lot with no centroid or a failed read, every answer reads "Not yet available". The report still loads.
-- An admin sees the same page in the live preview. The lineage also gives the reason (the bad setting keys, a missing centroid, or a failed read).
-- The landing sample shows an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger.".
+- When a since date is set (not 0), each sentence also prints " since {date}" right after the reach.
+- Until migration 338 runs on dev (task-143), and on any lot with no centroid, a failed or timed-out read, or a bad contract pattern, the answer reads "Not yet available". The report still loads.
+- An admin sees the same page in the live preview. The lineage also gives the reason: the bad setting keys, a missing centroid, or a failed read.
+- The landing sample shows a ruled sentence with the numbers of one named stored sample, on all eight options, in place of "Yes. 2 nearby approvals built bigger.".
 - On the phone and on web at 375 px, the sentence wraps inside the existing question box. Tablet and wide use the same one column. No renderer code changes.
 
 type: build
 
-Lane: mcreport506, the report lane (LANE-REPORT). Priority high. It is sorted directly after task-500. It launches as soon as task-500 folds (RR-0755).
+Lane: mcreport506, the report lane (LANE-REPORT). Priority high. It is sorted directly after task-500 and launches as soon as task-500 folds (RR-0755). The orchestrator sets the optimization label only after this plan review records PASS (RR-0695).
 
 Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0762 (:3968, words :3969, ruled :3971): "D1 yes, D2 yes ...". task-506 D1 yes: three review parts. This is the card's one size ruling (S137:209). D2 yes: Not yet available on Options 4 to 8 in place of not yet estimated (the pending.available text, RR-0661).
 - RR-0755 (:3923): "yes. create the successor card ensure all the details from the task 500 are present - also specificy the lane - optimization etc. and priority to ensure we dont build one and forget the other - they need to be built together one after the other". Reading (:3926): same lane (report), high priority, sorted directly after task-500, depends on task-500, launches as soon as task-500 folds. The optimization label is set only after its plan review passes (RR-0695).
-- RR-0748 (:3881): "can you load up the mock 8 for me. task 495 y task 500 sure.  Task 501 - I have no idea about this! Child process for what? what are we talking about? does it meet the five principles?" Reading (:3884): task-500 is cut after commit 3. Commit 4 is this card.
+- RR-0748 (:3881): "can you load up the mock 8 for me. task 495 y task 500 sure.  Task 501 - I have no idea about this! Child process for what? what are we talking about? does it meet the five principles?" Reading (:3884): task-500 is cut after commit 3, and commit 4 is this card.
 - RR-0751 (:3899): "yes to both ...". Item 1 (:3900): the full station suite runs before the output review.
 - RR-0667 (:3418): "ASK 1 approved. ... DEFAULTS APPROVED". ASK 1 is the coa_neighbours source. DEFAULTS covers PLAN-487-v1 Q3 (the none-approved sentence), Q4, Q6 (Options 6 and 8 show Not yet available) and Q7 (read at open) (~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v1.md:534, :535, :540, :541).
-- RR-0706 (:3639): "They all get the same treatment even the About the Lot". The reach in both units rests on this ruling by reading only (seat-reality-check-1 #13).
-- RR-0661 (:3376): "A1 yes A2 yes ...". A2 is the text "Not yet available" for a value with no stored value.
+- RR-0706 (:3639): "They all get the same treatment even the About the Lot". By reading, the reach in both units rests on this ruling and on task-500's Spec 126 note (items 14 to 18), which rests on FE-44 and the queue note at .cursor/MCFRONTEND-QUEUE.md:799.
+- RR-0661 (:3376): "A1 yes A2 yes ...". A2 is the text "Not yet available" for a value that has no stored value.
 - RR-0668 (:3423): "... the landing page the numbers just need to match asample report".
 - RR-0646 (:3300): "... the report should be a schema and match to the existing database fields ...".
 - RR-0655 (:3348): "1 decided only 2. Add it? if we have it ...".
 - RR-0656 (:3352): "... 3. yes - here were are referring to expanding the envelope for the renovation scenario - still need the same COA approach as the other options ...".
-- RR-0685 (:3533), RR-0686 (:3539), RR-0690 (:3559), RR-0691 (:3564): the five families and the patterns. task-500 builds them.
+- RR-0685 (:3533), RR-0686 (:3539), RR-0690 (:3559), RR-0691 (:3564): the five families and the patterns. task-500 built them (coa-neighbours-contract.json).
 - RR-0634 (:3243): the frozen round 4 mock (Daylight B).
 - RR-0693 (:3574): "1 yes 2 yes". RR-0731 (:3786): "... all tasks should have lane labels ...". RR-0732 (:3792): "yes yes (RR-0693)".
 
-Replaces (RR-0693): commit 4 of PLAN-500-v1, which is section 12 of PLAN-500-v2.
+Replaces (RR-0693): commit 4 of PLAN-500-v1. That is section 12 of PLAN-500-v3, "Carried to task-506".
 
-Plan: PLAN-506-v1.
-- Queue row MF-110, stage 2. Pre-registration prereg-MF-110-3, round 241. No new register id: the source row is task-500's.
-- Size (GUESS): about 100,000 characters raw (two parts) and about 166,000 calibrated, which is over the two-part ceiling. The plan has a size stop after commit 1 and asks question 1.
+Plan: PLAN-506-v2 (the plan review round 1 is folded in; RR-0762 settles the five conflict ids).
+- Queue row MF-110, stage 2. Pre-registration prereg-MF-110-3, round 241. No new register id: the source row FE-65 is task-500's.
+- Size (GUESS): about 118,000 characters raw. Calibrated, that is about 150,000 by task-500's measured ratio and about 195,000 by the older one, so two to three review parts. RR-0762 D1 allows three. The hard stop is 240,000 measured.
+
+Acceptance:
+1. Options 1 to 5 and 7 show the ruled answer on web and on the phone, with the reach in both units, and with " since {date}" only when the since date is not 0 (T6, T8, the props tests).
+2. Options 6 and 8 show Not yet available for the neighbours answer. So does any option whose settings, centroid or read are missing, bad or timed out, and the report still serves (T6, T8).
+3. "Can you build bigger?" reads Not yet available on Options 4 to 8 (RR-0762 D2) and "not yet estimated" on Options 1 to 3 (T8).
+4. Exactly one nbr.answer part shows per option, and a response with no nbr flag shows no answer line (T8, buildPage).
+5. The sentence wraps inside the question box at 375 px (T8, report-page.ui.test.tsx).
+6. The three sentences and the property case hold: the reach is always printed and exactly one of three sentences is used (T6, T7, report-neighbours.property).
+7. The landing sample carries one named sample's numbers on all eight options and passes the web-landing scan.
+8. The McFront proof canaries a to f (fe.15) are green, and each planted defect in a temp copy exits non-zero.
+9. The kept-green list of plan section 4 is green at C2, and the full station suite passes before the output review.
 
 Not in scope:
-- The neighbours family, the Spec 126 note, the coa_neighbours source, its contract file and its register row. These are task-500's.
-- The project cards strip, Most recent and Swipe, Option 2's pointer, the How? steps and the McTest row. These are a later card (questions 2 to 4).
-- The "Can you build bigger?" answer (task-188).
+- task-500's work: the neighbours family, the Spec 126 note, the coa_neighbours source, its contract file and its register row.
+- The project cards strip, Most recent and Swipe, Option 2's pointer, the How? steps and the McTest row. These go to a later card (questions 2 to 4).
+- The "Can you build bigger?" answer itself (task-188). This card changes only its pending text on Options 4 to 8.
 - Migration 338 on dev and the database jobs (task-143). The pilot read on lot 173273.
 - Q-A's by-law rows (question 5).
 - The live web mount (task-287).
 - Production.
 
-Depends on: task-500, which must be folded. This card reads its contract file, its binding source and its widened family. Real values on dev only after migration 338 runs (task-143). Shared paths: task-495 (running) holds the decl, the reference schema docs, the landing sample, the page goldens and the customer-report-compute test. task-501 (running) holds src/lib/parcels/report-compute.ts. Whichever card folds second re-runs the generators and the captures.
+Depends on: task-500, which must be folded. This card reads task-500's contract file, its binding source and its widened family. Real values appear on dev only after migration 338 runs (task-143). task-495 and task-501 are folded on the board (508dbef03, 9efccddf6). Shared paths: task-130 (LATER, card B's successor on the engine lane) also holds the decl, the reference schema docs, the landing sample, the page and report goldens and the customer-report-compute test. Whichever card folds second takes the board's side of the landing sample and the goldens, then re-runs plan section 6 steps 2, 3, 8 and 9 and the phone tests.
 
-Files: backlog/tasks/task-506 - Committee-of-Adjustment-answer-on-the-report-page-the-read-and-the-answer-to-Did-the-neighbours-build-bigger-the-page-half-cut-from-task-500-built-directly-after-it.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json, docs/reports/panels/MF-110.json, src/lib/report-projection/read-stored.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/parcels/report-page.ts, src/lib/parcels/report-compute.ts, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, docs/specs/00-architecture/00_system_map.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/factories.ts, src/tests/db/coa-neighbours.db.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts
+Files: backlog/tasks/task-506 - Committee-of-Adjustment-answer-on-the-report-page-the-read-and-the-answer-to-Did-the-neighbours-build-bigger-the-page-half-cut-from-task-500-built-directly-after-it.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json, docs/reports/panels/MF-110.json, src/lib/report-projection/read-stored.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/parcels/report-page.ts, src/lib/parcels/report-compute.ts, src/lib/parcels/report-record.ts, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, docs/specs/00-architecture/00_system_map.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/factories.ts, src/tests/db/coa-neighbours.db.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-compute-phases.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/property/report-neighbours.property.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -93,13 +105,13 @@ Files: backlog/tasks/task-506 - Committee-of-Adjustment-answer-on-the-report-pag
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-506-v1: task-506, the stored neighbours read and the answer to "Did the neighbours build bigger?" on the report page (commit 4 of PLAN-500-v1)
+# PLAN-506-v2: task-506, the stored neighbours read and the answer to "Did the neighbours build bigger?" on the report page (commit 4 of PLAN-500-v1; section 12 of PLAN-500-v3)
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
-**Launch gate.** This card launches only when task-500 is folded. Its plan review may run before that. Every cite marked "re-read after task-500 folds" points into a file task-500 creates or changes. The lane re-reads those cites at launch and corrects them by dated note.
+**Launch gate.** This card launches only when task-500 is folded. Its cites into task-500's files were read on wf2/mcreport500 at f4c4bda6f (BUILT, closing, not folded). Read-only, I read what task-500 actually landed, not what its plan promised. Every cite marked "re-read after task-500 folds" points into a file task-500 creates or changes. The lane re-reads those cites at launch and corrects any that moved by dated note.
 
-Head: ee9de0d7bbdf31045e4075dc01aac2901e8424d3 (wf2/board). I re-read every other cite at this head. No code path changed between 1f0f963fc (PLAN-500-v2) and ee9de0d7b; only three docs commits landed. This was a read-only plan: nothing was written, run or tested.
+Head: 2f67d14bdc23007858010fc401f6a46d1d479606 (wf2/board). task-495 (508dbef03) and task-501 (9efccddf6) are folded. I re-read every board cite at this head. Since v1's head ee9de0d7b, the only cited code that moved is src/lib/parcels/report-compute.ts (task-501): computeLot is now :95 and its projectStoredPage call is :128. This was a read-only plan: nothing was written, run or tested.
 - Lane: mcreport506. Type: build. Domain: Cross-Domain (the stored read, the projection, the page table, the page texts and generated files; no renderer code).
 - Queue row: MF-110, stage 2 (section 13).
 
@@ -111,41 +123,93 @@ Short names:
 - S137 = docs/specs/00-architecture/137_mcqueue.md
 - RP = scripts/surfaces/_schema/report-page.json
 - PT = scripts/surfaces/_schema/report-v2-seed/page-text.json
-- CT = scripts/surfaces/_schema/coa-neighbours-contract.json (task-500's new file; re-read after task-500 folds)
+- CT = scripts/surfaces/_schema/coa-neighbours-contract.json (landed by task-500 in 99c440350)
 - NYA = the ruled text "Not yet available" (PT:103 pending.available; RR-0661 A2)
+- V3 = ~/Buildo-scratch/lanes-20261204/planners/PLAN-500-v3.md (the plan on task-500's card)
 
 ## 0. Order, shared files and what task-500 leaves for this card
 
-Built on task-500's landed files (re-read after task-500 folds):
-- CT: the members (answer), the five families, the option-to-family map, the approved and refused patterns, the template keys (nbr.answer.some, nbr.answer.none_approved, nbr.answer.zero, nbr.since, nbr.family.<id>) and the setting key names (PLAN-500-v2:95, :186).
-- scripts/surfaces/_schema/binding-sources.json: the source coa_neighbours, resolver contract_id, register row FE-65 (PLAN-500-v2:181-185).
-- scripts/analysis/report-schema.mjs: RS-1 checks a coa_neighbours member against CT. This needs the loadInputs reader that seat-regression-1 #1 asks for.
-- src/lib/report-projection/neighbours.ts: NeighbourPermit gains work, which may be optional (seat-regression-1 #2), and NeighbourFilterField gains permit_work. Cites at this head: selectNeighbours :142, cardsOk :153, NEIGHBOUR_SETTING_KEYS :189, neighbourSettings :249. All are re-read after task-500 folds.
-- src/tests/surfaces/report-neighbours-source.logic.test.ts (task-500's T3). This card adds the projection pairing case to it.
+Cite re-point (round 1): every PLAN-500-v2 cite is re-pointed to PLAN-500-v3 and to what task-500 landed. v3 has no commit 4; its section 12 (PLAN-500-v3:331-362) lists what this card carries. Each item is mapped in section 14.
 
-Running holders (no line is cited in their files; trap 4):
-- task-495 (RUNNING, MF-115) holds report-v2.decl.json, catalogue-fields.json, the reference schema docs, web_landing.sample.json, the page goldens and src/tests/customer-report-compute.logic.test.ts. Whichever card folds second re-runs section 6. Nothing is hand-merged (S137:218).
-- task-501 (RUNNING, MF-116) holds src/lib/parcels/report-compute.ts. This card changes one call there (the projectStoredPage call in computeLot) and cites no line in it. If task-501 is not folded at launch, the fold merge resolves the two edits (question 6).
+What task-500 landed (wf2/mcreport500 at f4c4bda6f; re-read after task-500 folds):
+- CT (99c440350):
+- members ["answer"] (:4);
+- rules neighbours_answer → coa_neighbours (:5-7);
+- the five families as an array of entries, each with id, include, includeAny, exclude, reach_key and text (:8-62);
+- options o1 to o5 and o7 (:63-70);
+- patterns (:71-74);
+- template keys (:75-81);
+- the seven setting names (:82-90).
+The page field source is coa_neighbours:answer.
+- scripts/surfaces/_schema/binding-sources.json: the source coa_neighbours, register FE-65, resolver contract_id, file CT. The source count is nine.
+- scripts/analysis/report-schema.mjs: readNeighboursContract (:62-66), its loadInputs entry (:86) and the RS-1 member check (:170). This answers v1's "needs the loadInputs reader".
+- src/lib/report-projection/neighbours.ts:
+- NeighbourRow :20-35 (variances and permits required);
+- NeighbourVariance :38-48;
+- NeighbourPermit :51, with work optional;
+- NeighbourFilterField :55, with permit_work;
+- selectNeighbours :153;
+- NEIGHBOUR_SETTING_KEYS :211 and NEIGHBOUR_REACH_KEYS :222;
+- neighbourSettings :271, which reports centroid:missing at :294;
+- the reach test at :183 keeps a row whose distance_m is at most the reach.
+Deviation recorded on task-500's card: a pattern that does not compile now returns bad, naming approved or refused, for every family. This card reads that as NYA on every family option, with the lineage naming the pattern.
+- S126 dated note at :1211, items 14 to 18: the five families, the fifth reach key, since as YYYYMMDD with 0 for all years, cards_max, the widened refused pattern, the reach in both units, and the none-approved sentence. The both-units queue note it cites is .cursor/MCFRONTEND-QUEUE.md:799.
+- S135: the FE-65 row (:87, RULED, lock src/tests/surfaces/report-neighbours-source.logic.test.ts). Next free id is FE-66 (:17).
+- src/tests/surfaces/report-neighbours-source.logic.test.ts (T3). This card adds the projection pairing case to it.
+- The second deviation recorded on task-500's card: report-v2.decl.json's provenance line moved (seed-report-v2.mjs:567 hashes binding-sources.json), so each golden moved two fingerprint lines. A fold that moves binding-sources.json or the decl therefore runs seed-report-v2.mjs --write before the captures.
+
+Holders of shared generated files (no line is cited in their files; trap 4):
+- task-495 and task-501 are folded. Question 6 of v1 falls away: report-compute.ts is on the board and :128 is cited.
+- task-130 (LATER, MF-116 on its card) is a third holder of report-v2.decl.json, catalogue-fields.json, the reference schema docs, web_landing.sample.json, the page and report goldens and src/tests/customer-report-compute.logic.test.ts (its card's Files line and its table at :235, :258, :260).
+- Whichever card folds second re-runs section 6 steps 2, 3, 8 and 9 and the phone tests. Nothing is hand-merged (S137:218).
+- task-130's own MF-116 id clash is for its card to fix.
+- Fold note (from today's second fold of task-495): on a second fold, the landing sample and the goldens start from the board's side, before any capture runs. Then seed-report-v2.mjs --write and the captures run. The two fold-time checks are report-page-capture --check and generate-surface-registry --check.
 
 Cites at this head that this card changes:
-- src/lib/report-projection/read-stored.ts: PARCEL_SQL :33, readLotFacts :144, readStoredPage :157, readStoredRecord :180.
-- src/lib/report-projection/project.ts: Source :90, the kind check :130-131, the data_date pairing :133, the known rules :136, the footer template :194-196, BOUND_FIELDS and RECORD_SHAPE_SHA :205-212 (catalogue only, so the shape sha does not move), the value loop :297-335, the flags :346.
-- src/lib/report-projection/format.ts: DATA_DATE_RULE :87, int :58-59, len_ft_m_paren :60-62.
+- src/lib/report-projection/read-stored.ts:
+- PARCEL_SQL :33;
+- the MB-93 guards :45-48;
+- readLotFacts :144;
+- "A thrown query propagates" :155;
+- readStoredPage :157;
+- readStoredRecord :180.
+- src/lib/report-projection/project.ts:
+- ProjectInput :86;
+- Source :90;
+- the MB-93 kind check :130-131;
+- the data_date pairing :133;
+- the known rules :136;
+- the footer template :194-196;
+- BOUND_FIELDS and RECORD_SHAPE_SHA :205-212 (catalogue only, so the shape sha does not move);
+- the value loop :297-335;
+- the flags :346.
+- src/lib/report-projection/format.ts: int :58-59, len_ft_m_paren :60-62, DATA_DATE_RULE :87; formatDateDmyFixed is passed by project.ts (:28, :310).
 - src/lib/parcels/report-page.ts: readCustomerRecord :61-65.
+- src/lib/parcels/report-compute.ts: computeLot :95, the projectStoredPage call :128, phases :131-134.
+- src/lib/parcels/report-record.ts:
+- RECORD_TIMEOUT_SETTING :40;
+- TIMEOUT_SET_SQL :43;
+- readRecordTimeoutMs :161, not exported today.
 - src/lib/admin/report-preview-live/stored-page.ts:70 is the only caller of readStoredPage. src/lib/parcels/tracked.ts:186 calls readStoredRecord with no neighbours and stays unchanged.
 
 No database step on this card. T10 is run by the orchestrator only, on a throw-away container.
 
 ## 1. Rulings (verbatim in the Description; MD lines)
 
+- RR-0762 (:3968, words :3969, ruled :3971), today:
+- D1 yes: three review parts. This is the card's one size ruling (S137:209), so C0 to C2 are all built here and the size stop and the successor-card step fall away (section 8).
+- D2 yes: "Can you build bigger?" on Options 4 to 8 reads NYA (pending.available, RR-0661), not "not yet estimated".
 - RR-0755 (:3923, reading :3926): this card, its lane and its order.
 - RR-0748 (:3881, reading :3884): the cut of task-500 after commit 3.
 - RR-0751 (:3899, item 1 :3900): the station suite runs before the output review.
-- RR-0667 (:3418): ASK 1 (the source); DEFAULTS covers PLAN-487-v1 Q3 (:534, the none-approved sentence; seat-reality-check-1 #14 found it is new text, not S126 item 13), Q4 (:535), Q6 (:540) and Q7 (:541, read at open, never stored in the record).
-- RR-0706 (:3639): the reach in both units, by reading only (seat-reality-check-1 #13; question 7).
+- RR-0667 (:3418): ASK 1 (the source). DEFAULTS covers PLAN-487-v1:
+- Q3 (:534): the none-approved sentence. It is new text, not S126 item 13; task-500 quotes it in S126 item 18.
+- Q4 (:535).
+- Q6 (:540).
+- Q7 (:541): read at open, never stored in the record.
+- RR-0706 (:3639): the reach in both units, by reading, now written in task-500's S126 note (items 14 to 18, resting on FE-44 and MCFRONTEND-QUEUE.md:799).
 - RR-0661 (:3376) A2: NYA. RR-0668 (:3423): the landing numbers match a sample report.
 - RR-0646 (:3300), RR-0655 (:3348), RR-0656 (:3352), RR-0634 (:3243).
-- Size: S137:209, "A review range stays within about 80,000 characters of diff per part, two parts at most". Raise precedents: RR-0722 (:3721) and RR-0740 (:3836). Counter-ruling: RR-0721 (:3716).
 - RR-0693 (:3574), RR-0695 (:3583), RR-0731 (:3786), RR-0732 (:3792).
 
 ## 2. Rules quoted first
@@ -153,20 +217,23 @@ No database step on this card. T10 is run by the orchestrator only, on a throw-a
 HB:
 - fe.05 (:46) "no maths in the UI".
 - fe.06 (:49) "Honest display".
+- fe.15 (:76) the McFront proof canaries a to f "are in the plan's acceptance criteria".
 - fe.18 (:85) "every displayed field binds to a source in the closed set".
 - fe.31 (:124) the reuse rule.
+- fe.33 (:130) "One render smoke per archetype per platform".
 - fe.34 (:133) one page-tree contract.
 - fe.44 (:163) "store METRIC only. The page producer sends each number pre-formatted in both units".
 - fe.54 (:193) "An unhandled state is a FAIL".
 
-Correction to v1: HB :169 is fe.46 "Libraries". It is not a binding rule. The new binding's ruling is RR-0667 ASK 1 under fe.18.
+HB :169 is fe.46 "Libraries". It is not a binding rule. The new binding's ruling is RR-0667 ASK 1 under fe.18 (FE-65).
 
 S126:
 - item 12 (:1197-1203): "The reach, and any date window, is always printed. "Decided" is keyed on the classified decision text only".
 - item 13 (:1205-1207): the some sentence and the zero sentence.
+- items 14 to 18 (task-500's note, :1211 on its branch; re-read after task-500 folds).
 
 S135 status:
-- RULED: FE-05 :27, FE-06 :28, FE-18 :40, FE-31 :53, FE-34 :56, FE-54 :76. FE-65 is RULED once task-500 folds (re-read after task-500 folds).
+- RULED: FE-05 :27, FE-06 :28, FE-18 :40, FE-31 :53, FE-34 :56, FE-54 :76, and FE-65 (:87 on task-500's branch, RULED once folded).
 - OWED, never named in a message: FE-39 :61, FE-44 :66, FE-46 :68.
 
 ## 3. What the page shows (field table; every shown number is bound to a stored field)
@@ -174,22 +241,23 @@ S135 status:
 | Shown | Source | When it holds a value |
 |---|---|---|
 | "Did the neighbours build bigger?" | content q.neighbours (PT:36) | always |
-| Answer sentence (o1, o2, o3, o4, o5, o7) | new decl field nbr_answer, source coa_neighbours:answer, rule neighbours_answer. A server-filled page template, in the footer form (project.ts:194-196; pairing in the :133 form) | the seven logic_variables settings pass neighbourSettings (neighbours.ts:249), the lot has a centroid (parcels centroid_lat and centroid_lng, migrations/016_parcel_centroids.sql), and the read did not throw |
-| {approved} / {refused} | the family's decided coa_applications rows in reach, one per application_number (selectNeighbours, neighbours.ts:142), rule int (format.ts:58-59) | stored coa rows, counted by the server |
-| {reach} | logic_variables nearby_coa_reach_m_<family>, rule len_ft_m_paren (format.ts:60-62): "1,312.3 ft (400.00 m)" | after migration 338 runs on dev (task-143 GO) |
-| {since} | nearby_coa_since_date. 0 means all years and nothing is printed; otherwise " since {date}" in the footer date form | same |
-| {family} (zero sentence only) | content nbr.family.<id>, digit-free: detached house, houseplex, secondary suite, garden suite, addition | always |
-| NYA in place of the answer | pending available; the why names the reach settings (migration 338, task-143) and the read | when any condition above fails |
-| o6, o8 answer | pending available; why: no family (PLAN-487-v1 Q6, RR-0667) | always |
-| "Can you build bigger?" answer | unchanged pending "estimated" on o1 to o3. o4 to o8 get the same (question 8). task-188 owns it | not on this card |
-| Most recent, Swipe, project cards (o1); pointer (o2) | unchanged pending parts | a later card (questions 2 to 4) |
+| Answer sentence (o1, o2, o3, o4, o5, o7) | New decl field nbr_answer, source coa_neighbours:answer, rule neighbours_answer. A server-filled page template in the footer form (project.ts:194-196); pairing in the :133 form. | The seven logic_variables settings pass neighbourSettings (neighbours.ts:271); the lot has a centroid (parcels centroid_lat and centroid_lng, migrations/016_parcel_centroids.sql); the family result is not bad; the read did not throw or time out. |
+| {approved} / {refused} | The family's decided coa_applications rows in reach, one per application_number (selectNeighbours, neighbours.ts:153). Rule int (format.ts:58-59). | Stored coa rows, counted by the server. |
+| {reach} | logic_variables nearby_coa_reach_m_<family key from CT>: the reach_key of the family entry in CT, so the garden suite reads nearby_coa_reach_m_rear_suite. Rule len_ft_m_paren (format.ts:60-62): "1,312.3 ft (400.00 m)". | After migration 338 runs on dev (task-143 GO). |
+| {since} | nearby_coa_since_date. The slot is filled from nbr.since only when nearby_coa_since_date is not 0, in the footer date form (formatDateDmyFixed, project.ts:310). 0 means all years and the slot is empty. | Same. |
+| {family} (zero sentence only) | content nbr.family.<id>, digit-free: detached house, houseplex, secondary suite, garden suite, addition. | Always. |
+| NYA in place of the answer | pending available. The why names the owner task task-143 (migration 338 settings) and the read. | When any condition above fails. |
+| o6, o8 answer | pending available. The why names the owner task task-487 (no family; PLAN-487-v1 Q6, RR-0667). | Always. |
+| "Can you build bigger?" answer | o1 to o3: unchanged pending estimated. o4 to o8: pending available, NYA (RR-0762 D2), with the why naming the owner task task-188. | Not on this card. |
+| Most recent, Swipe, project cards (o1); pointer (o2) | Unchanged pending parts. | A later card (questions 2 to 4). |
 
-Templates in PT, all digit-free (the B2 lock, admin-report-preview-live.logic.test.ts:208-262):
-- nbr.answer.some: S126 item 13 with "{reach}" in place of "{reach} m".
-- nbr.answer.none_approved: "No nearby applications to build bigger were approved within {reach}. {refused} were refused."
-- nbr.answer.zero: S126 item 13 with "{reach}".
+Templates in PT, all digit-free (the B2 audit, admin-report-preview-live.logic.test.ts:208-262). Each carries a {since} slot in nbr.answer.some, nbr.answer.none_approved and nbr.answer.zero, right after {reach}:
+- nbr.answer.some: S126 item 13 with "{reach}{since}" in place of "{reach} m".
+- nbr.answer.none_approved: "No nearby applications to build bigger were approved within {reach}{since}. {refused} were refused."
+- nbr.answer.zero: S126 item 13 with "{reach}{since}".
 - nbr.since: " since {date}".
 - The five family words.
+- T6 pins the with-date and without-date sentences.
 
 Which template is used:
 - approved ≥ 1: some.
@@ -197,18 +265,24 @@ Which template is used:
 - no decided rows: zero.
 - The reach is printed in every case.
 
-**Showing the answer or NYA.** The answer and its NYA twin are two parts of role nbr.answer. Each has a `when` on a new closed flag pair, nbr_read_<o> and nbr_unread_<o>. That is 12 flags in RP "flags" (RP:9-21), for o1, o2, o3, o4, o5 and o7.
-- This is the existing flag mechanism (core.ts:477-481) with the part-level precedent RP:508 (tag when most_space_o1).
-- core.ts:511 and :545 drop parts that are not shown, so each renderer sees one nbr.answer part.
-- The projection sends exactly one flag of each pair true. A test pins this.
-- A field part with no value would show the dash (core.ts:531). The pair makes the answer read NYA instead.
+**Showing the answer or NYA.** The answer and its NYA twin are two parts of role nbr.answer. Each has a `when` on a new closed flag pair, nbr_read_<o> and nbr_unread_<o>. That is 12 flags in RP "flags" (RP:9-21).
+- The flag pairs are built from a list of the six family options (o1 to o5 and o7), not ALL_OPTION_IDS. That list is the keys of CT options.
+- This is the existing flag mechanism (core.ts:477-481). The part-level precedent is RP:508 (tag when most_space_o1).
+- Each pair is a total function of one result. nbr_read_<o> is true exactly when that option's family result is present and not bad. nbr_unread_<o> is its negation, so no third state exists. An undefined neighbours result gives read false and unread true (T6 case).
+- core.ts:511 and :545 drop parts that are not shown, so one visible part renders. Core has no role-uniqueness rule (core.ts:509-545 checks duplicate value keys only), so the pair stands. If it were ever refused, the fallback is one value part whose projected value is the NYA text (pending.available), never the dash that core.ts:531 prints for an empty value. It is pinned in T8 before lock: the pair shows exactly one part.
+- o1 and o2 nbr.answer change from pending classified to the pair. pending.classified stays in use by the other nbr parts (nbr.recent, the swipe, the cards).
+- Every new NYA twin carries an owner task in why, as report-shell-fields.logic.test.ts:51 asks. A one-line check is in T8.
 
 **Layout (trap 12): no renderer change.**
 - Web: ReportPage.tsx :243 turns the variances block on with var_label. The neighbours QA box is at :259-270.
 - Phone: ReportBinding.tsx :297 turns the variances block on. The neighbours QA box is at :268-277.
-- RP: o3 (:1772) gains nbr.q and the nbr.answer pair. o4 (:2233), o5 (:2300) and o7 (:2400) gain var_label, bigger.q, bigger.answer, nbr.q and the nbr.answer pair. o6 (:2350) and o8 (:2450) gain the same with one nbr.answer pending available. o1 (:1066) and o2 (:1750) replace their single pending nbr.answer with the pair.
+- RP:
+- o3 (:1772) gains nbr.q and the nbr.answer pair.
+- o4 (:2233), o5 (:2300) and o7 (:2400) gain var_label, bigger.q, bigger.answer (pending available), nbr.q and the nbr.answer pair.
+- o6 (:2350) and o8 (:2450) gain the same, with bigger.answer pending available and one nbr.answer pending available.
+- o1 (:1066) and o2 (:1750) replace their single pending classified nbr.answer with the pair.
 - Briefs reused: B11, B12, B14.
-- At 375 px the sentence wraps inside the QA tile. Tablet and wide use the same one column (RR-0661, as v1).
+- At 375 px the sentence wraps inside the QA tile. This is asserted in T8. Tablet and wide use the same one column (RR-0661, as v1).
 - Daylight B tokens are unchanged.
 - The mock's "Yes, 12 did (within 400 m). 3 refused." is replaced by the ruled copy (RR-0667 DEFAULTS).
 - RP's $comment (RP:2) is one line of 5,358 characters, and PT's $comment is one line of 2,992 (MEASURED). Neither is rewritten. The dated note sits in the commit and the prereg.
@@ -217,47 +291,67 @@ Which template is used:
 
 C1 (the read):
 - **T10** src/tests/db/coa-neighbours.db.test.ts (new):
-  - 399 m is in and 401 m is out.
-  - The bounding box never drops an in-reach row.
-  - The lot's own application is out.
-  - A duplicate application_number gives one card.
-  - The statement is static and parameterised.
-  - Written by the lane, run only by the orchestrator on a throw-away container (npm run test:db). Red: the file does not typecheck at the parent, because readCoaNeighbours is not exported.
+- 399 m is in, exactly 400.000 m is in (neighbours.ts:183 keeps distance_m at most the reach), and 401 m is out.
+- East-west edge rows: 399 m due east and due west are in, which proves the widened longitude span.
+- The bounding box never drops an in-reach row.
+- The lot's own application is out.
+- A duplicate application_number gives one card.
+- The statement is static and parameterised.
+- A statement that passes the timeout gives the logError and NYA path.
+- Written by the lane and run only by the orchestrator on a throw-away container (npm run test:db). Red: the file does not typecheck at the parent, because readCoaNeighbours is not exported.
 
 C2 (the projection and the page):
 - **T6** src/tests/customer-report-read.logic.test.ts:
-  - The flags pins at :167 and :180 gain the 12 flags.
-  - A planted read gives the some, none_approved and zero sentences, with the reach in both units.
-  - Bad settings give nbr_unread true and no value.
-  - A throwing neighbours read still serves the report (logError, nbr_unread).
-  - A hidden option has no parts.
-  - The fence at :343-365 stays green: '@/lib/logger' passes BAD_IMPORT (:345), and no SQL text holds a write verb (:352).
+- The flags pins at :167 and :180 gain the 12 flags.
+- The query-sequence pin customer-report-read.logic.test.ts:302-307 (expect(calls).toHaveLength(4)) is re-pinned once. It names the neighbours calls (REACH_SQL, NEIGHBOURS_SQL and the timeout statements) after the record read, with a dated comment and the prior pin kept. The no-neighbours reads (tracked, readStoredRecord without the option) keep the 4-call shape.
+- The scripted pool gains REACH_SQL and NEIGHBOURS_SQL matchers placed before :128. :128 answers any logic_variables text with one keyless row. The new matchers give seven keyed rows and planted coa rows. A script without them stays for the tracked and no-neighbours cases.
+- A planted read gives the some, none_approved and zero sentences, with the reach in both units, each with and without a since date.
+- Bad settings give nbr_unread true and no value.
+- An undefined neighbours result gives nbr_read false and nbr_unread true.
+- A throwing or timed-out neighbours read still serves the report (logError, nbr_unread).
+- A hidden option has no parts.
+- The fence at :343-365 stays green. '@/lib/logger' passes BAD_IMPORT (:345). No file text holds a write verb (:352), comments included. So SQL comments and dated notes in read-stored.ts, project.ts and format.ts must avoid the capitalised INSERT, UPDATE, DELETE and TRUNCATE.
+- src/tests/report-most-space.logic.test.ts: report-most-space.logic.test.ts:47 is re-pinned to the most_space_ keys only (filter by prefix), once, with a dated comment and the prior pin kept. src/tests/property/report-most-space.property.test.ts reads no flags (its one flags hit is the comment at :1), so it stays unchanged.
 - **T7** src/tests/admin-report-preview-live.logic.test.ts:
-  - The :134 rule set gains NEIGHBOURS_RULE (once).
-  - The B2 audit (:247-262) stays green: no digit in a new text, and the scanned count stays ≥ 90.
-  - The lineage names the neighbours reason.
+- The :134 rule set gains NEIGHBOURS_RULE (once).
+- The B2 audit (:247-262) stays green: no digit in a new text, and the scanned count stays ≥ 90.
+- The lineage names the neighbours reason.
 - **T8** src/tests/surfaces/report-page.logic.test.ts and report-page.ui.test.tsx:
-  - The o3 to o8 parts.
-  - The pair shows exactly one part.
-  - o6 and o8 read NYA.
-  - Unchanged: BRIEF_IDS (:35, used :54); the fe05 count `flagged.size toBe(15)` (:64); the panels count 6 (ui :51); the 37 files (:709).
+- The o3 to o8 parts.
+- Pinned before lock: the pair shows exactly one part.
+- A buildPage test: a response with no nbr flag shows no answer line (fail closed). It sits beside the T6 test that the projection always sends the pair.
+- o6 and o8 read NYA for the neighbours answer. o4 to o8 read NYA for "Can you build bigger?" (RR-0762 D2). o1 to o3 keep "not yet estimated".
+- Every new NYA twin carries an owner task in why.
+- A 375 px wrap assertion in report-page.ui.test.tsx (precedent search-web-binding.ui.test.tsx): the answer text stays inside the QA box.
+- Unchanged: BRIEF_IDS (:35, used :54); the fe05 count `flagged.size toBe(15)` (:64); the panels count 6 (ui :51); the 37 files (:709).
 - **T9** src/tests/customer-report-compute.logic.test.ts:
-  - The computed path carries the answer.
-  - The scripted fake pool answers REACH_SQL and NEIGHBOURS_SQL on both sides of the C2 parity check.
-- **T3 addition** src/tests/surfaces/report-neighbours-source.logic.test.ts (re-read after task-500 folds): the projection refuses neighbours_answer on any other source, and coa_neighbours with any other rule (the project.ts:133 form). This moved here from task-500 (PLAN-500-v2:112).
-- **STORED_SOURCE** src/tests/surfaces/report-shell-fields.logic.test.ts:25. PLAN-500-v2:316 says it must admit coa_neighbours. At this head the check skips option roles outside FRAME_ROLES (:21, :37), and nbr.answer is not a frame role. So it is expected to stay green unchanged (question 9). If it turns red, it gets the one re-pin in the 8bfca734b form (dated comment, prior pin kept).
+- The computed path carries the answer.
+- The scripted fake pool answers REACH_SQL and NEIGHBOURS_SQL on both sides of the C2 parity check.
+- src/tests/report-compute-phases.logic.test.ts (task-501): its scripted pool `use` (:72-83) throws on an unexpected query (:81). It gains the same two matchers before :81, once, with a dated comment. The seven phase keys (:87) do not move: the neighbours read time falls inside project_ms.
+- **T3 addition** src/tests/surfaces/report-neighbours-source.logic.test.ts: the projection refuses neighbours_answer on any other source, and refuses coa_neighbours with any other rule (the project.ts:133 form). This moved here from task-500 (PLAN-500-v3:122).
+- **Property** src/tests/property/report-neighbours.property.test.ts: one case. For any approved and refused counts, reach and since date, the reach is always printed and exactly one of the three sentences is used. len_ft_m_paren already has report-length.property.test.ts.
+- **STORED_SOURCE** src/tests/surfaces/report-shell-fields.logic.test.ts:25. PLAN-500-v3:352 says it "must admit coa_neighbours". At this head the check skips option roles outside FRAME_ROLES. Re-read at launch: nbr.answer is not a frame role (report-shell-fields.logic.test.ts:21, :37), so it is expected to stay green unchanged. If it turns red, it gets the one re-pin in the 8bfca734b form (dated comment, prior pin kept).
 
-Kept green, not edited (v1 section 4 plus the seat reports):
+Kept green, not edited, run at the C2 gate:
 - report-record.logic (RECORD_SHAPE_SHA).
 - surface-conformance (no markup change).
 - report-mobile SV-SBIND.
 - report-no-maths.
-- report-honest and report-honest-k2 (:28-37 reads only options with a size panel).
+- report-honest, report-honest-k2 (:28-37 reads only options with a size panel) and report-honest-k2b.
 - report-footer-date.
-- the tracked tests (tracked.ts reads no neighbours).
+- The tracked tests (tracked.ts reads no neighbours).
 - report-neighbours.logic, including F16 (no import line in neighbours.ts) and the F15 superset test.
 - migration-338-nearby-coa-reach.infra.test.ts.
 - report-binding (nine sources after task-500; no tenth).
+- Golden parity (round 1): parity.golden.test.ts and report-golden-parity.logic.test.ts, run at C2. The page goldens already carry every renderer, so no new T8 case is needed.
+- render-smoke.logic.test.ts and the phone jest-expo run (fe.33).
+- web-landing.logic.test.ts: the new landing sentence passes its banned-word scan.
+- src-sql-ledger.logic.test.ts and gate-consumer-registry.infra.test.ts (C1 and C2).
+- report-lot-size-rule, parcel-lot-form, placements-contract and parcels-tracked.infra tests (they read RP or the projection).
+- engine-inputs-bind.logic.test.ts.
+- report-length.property.test.ts, run at C2.
+- report-fields.infra.test.ts (the field inventory).
+- mcfront-proof.infra.test.ts (canaries a to d; section 12).
 
 Red attempts: each code commit's tests are staged alone first. The refusal is saved as red.out, written once, last (trap 11).
 
@@ -266,112 +360,148 @@ Red attempts: each code commit's tests are staged alone first. The refusal is sa
 Trailers on every commit:
 - `Task: task-506`.
 - `McFrontend-Task: MF-110` on frontend paths.
-- `Operator-Ruling:` the section 1 lines the commit rests on.
+- `Operator-Ruling:` the section 1 lines the commit rests on (C2 carries RR-0762).
 - C1 and C2 also carry `Spec-diff: N-A ...` (scripts/steps paths are staged; the task-489 precedent).
 
 Message rules:
 - Name only prereg FE ids. Never FE-39, FE-44 or FE-46.
 - No M-n, LC-n, R-XX, INV-n, BOOT-1, MB-94 or MF-71 token.
 - Check each message with `node scripts/analysis/mcbylaws/gate.mjs --commit-msg <file>`.
+- Comments and dated notes in every edited source file avoid the capitalised INSERT, UPDATE, DELETE and TRUNCATE (customer-report-read :352 matches comments too).
 
 Before launch (orchestrator, board):
 - Confirm task-500 is folded.
 - Claim round-241 (section 13).
-- Add the MF-110 stage 2 dated note.
+- Write the MF-110 stage 2 row (section 13).
 - Put this plan and the Files line on the card.
+- Set the optimization label (orchestrator, after PASS; RR-0695 reading under RR-0755). In words: the orchestrator sets the optimization label only after this plan review records PASS.
 
-**C0** (alone with the card file; scripts/analysis/mcbylaws-loop/loop-prereg.mjs:99): prereg-MF-110-3.json, in the form of prereg-MF-106-2.json.
-- Rules: FE-05, FE-06, FE-18, FE-31, FE-34, FE-54, and FE-65 if it is RULED at launch (question 10).
+Step 0 at launch (lane, before C0 is staged): run npm run target-files once on the board before C1, against the C1 change. Every spec block it moves besides Spec 55 joins the Files line by dated note before C1 is staged (scripts/hooks/check-task-files.mjs:70-71 refuses an unlisted path).
+
+**C0** (alone with the card file; scripts/analysis/mcbylaws-loop/loop-prereg.mjs:99): prereg-MF-110-3.json, in the form of prereg-MF-110-2.json (task-500's, round 240).
+- Rules: FE-05, FE-06, FE-18, FE-31, FE-34, FE-54 and FE-65. FE-65 is RULED once task-500 folds, so it is listed by the prereg rule "rules[] holds RULED Spec 135 rows only".
+- A dated note: the card is Cross-Domain, and the scripts/surfaces edits are generator-owned inputs re-run in section 6 (the 8bfca734b precedent).
 - Expected moves:
-  - decl +1 field;
-  - presentation and PT + digit-free texts;
-  - RP +12 flags and the o1 to o8 parts;
-  - the report goldens, page goldens, props page views and the landing;
-  - src-sql-ledger, consumer-registry, Spec 55, the system map.
+- decl +1 field (and its provenance line);
+- presentation and PT + digit-free texts;
+- RP +12 flags and the o1 to o8 parts;
+- the report goldens, page goldens, props page views and the landing;
+- src-sql-ledger, consumer-registry, Spec 55, the system map.
 - Expected unchanged:
-  - RECORD_SHAPE_SHA, settings_sha and the field inventory;
-  - report-page.schema.json and bindings.json;
-  - binding-sources.json and CT;
-  - SurfaceRenderer.tsx and both renderers;
-  - report-v2.rulings.json and catalogue-fields.json.
+- RECORD_SHAPE_SHA, settings_sha and the field inventory;
+- report-page.schema.json and bindings.json;
+- binding-sources.json and CT;
+- SurfaceRenderer.tsx and both renderers;
+- report-v2.rulings.json and catalogue-fields.json.
 
 **C1 (the read; red first: T10):**
 - read-stored.ts gains two static statements and one function:
-  - REACH_SQL: the seven keys of logic_variables (NEIGHBOUR_SETTING_KEYS, neighbours.ts:189), plus CURRENT_DATE as today.
-  - NEIGHBOURS_SQL:
-    - $1 is the parcel pk, $2 the largest family reach, $3 and $4 the patterns (a decided pre-filter only).
-    - The subject centroid comes from parcels. A lat/lng box first, then ST_MakePoint(...)::geography distance (the src/features/leads/lib/get-lead-feed.ts:179 form) over coa_applications latitude and longitude (migrations/133_extend_coa_applications_lead_id.sql:29).
-    - LATERAL json_agg of coa_notice_variances (retired_at IS NULL) and of permits (permit_num, residential_sqm, work) through linked_permit_num (migrations/009_coa_applications.sql:18), newest revision first.
-    - No counting or capping in SQL.
-  - readCoaNeighbours(db, lot) runs neighbourSettings (:249) and then selectNeighbours (:142), with the families, map and patterns read from CT.
+- REACH_SQL: the seven keys of logic_variables (NEIGHBOUR_SETTING_KEYS, neighbours.ts:211), plus CURRENT_DATE as today.
+- NEIGHBOURS_SQL:
+  - $1 is the parcel pk, $2 the largest family reach, and $3 and $4 the patterns (a decided pre-filter only).
+  - The subject centroid comes from parcels.
+  - First a lat/lng box: the latitude half-span is $2/111,320 degrees, and the longitude half-span is widened by 1/cos(lat) of the subject centroid.
+  - Then ST_MakePoint(...)::geography distance (the src/features/leads/lib/get-lead-feed.ts:179 form) over coa_applications latitude and longitude (migrations/133_extend_coa_applications_lead_id.sql:29) gives distance_m. The reach test stays in selectNeighbours.
+  - A LATERAL json_agg of coa_notice_variances (retired_at IS NULL). The coa_notice_variances columns: target, target_status, parse_status, decision, required_value, required_unit, proposed_value, proposed_unit, retired_at (the NeighbourVariance fields, neighbours.ts:38-48).
+  - A LATERAL json_agg of permits (permit_num, residential_sqm, work) through linked_permit_num (migrations/009_coa_applications.sql:18), newest revision first.
+  - No counting or capping in SQL.
+  - Dated bound line (round 1). No LIMIT: the counts must cover every decided row in reach, and a LIMIT would falsify them. The read is bounded by the reach box (largest reach 1,000 m, migration 338:23) and the decided pre-filter. cards_max caps only the cards (neighbours.ts).
+- readCoaNeighbours(db, lot):
+  - It runs neighbourSettings (:271) and then selectNeighbours (:153), with the families (including each reach_key), the option map and the patterns read from CT.
+  - It is bounded with the existing statement-timeout form (report-record.ts:43, setting parcel_tool_meter_statement_timeout_ms, read as readRecordTimeoutMs does at :161, which C1 exports; no new setting).
+  - A timeout throws like any failed read. C2 routes it through the same logError and NYA path.
+- report-record.ts: export readRecordTimeoutMs (one word; no behaviour change).
 - factories.ts: planted coa, variance and permit rows (beside makeCoaNoticeVariance :781).
-- Generators: section 6 steps 5, 6, 7 and 12.
-- **SIZE STOP**: run `node scripts/hooks/check-lane-close.mjs --review-diff task-506 | wc -c`. Go on to C2 only if the measure plus 115,000 (C2 calibrated) is at most 160,000, or the operator has answered question 1 yes. Otherwise the lane closes on C0 and C1 (the read, with no page change), and C2 becomes the next card in the RR-0713 form.
+- Generators: section 6 steps 5, 6, 7 and 12. C1 stages the regenerated ledger with read-stored.ts.
+- Size measure (report only, not a stop): `node scripts/hooks/check-lane-close.mjs --review-diff task-506 | wc -c`, recorded in the notes.
 
-**C2 (projection and page; red first: T6 to T9 and the T3 addition):**
+**C2 (projection and page; red first: T6 to T9, the T3 addition and the property case):**
 - project.ts:
-  - Source (:90, :130-131) gains coa_neighbours.
-  - ProjectInput (:86) gains the neighbours result.
-  - The rule neighbours_answer pairs with this source only (the :133 form). Its constant NEIGHBOURS_RULE goes in format.ts beside DATA_DATE_RULE (:87) and joins the known rules (:136).
-  - The values `<o>.nbr.answer` are filled from the PT templates with formatPageRule int and len_ft_m_paren (M_TO_FT, as :332).
-  - The flag pairs join the flags at :346.
-  - A lineage reason: settings bad (the key list), centroid missing, or unavailable.
+- C2 widens Source and the :130 kind check together (Source :90 and :130-131 gain coa_neighbours). The read-stored MB-93 guards (:45-48) look only at parcels columns and ignore other kinds.
+- ProjectInput (:86) gains the neighbours result.
+- The rule neighbours_answer pairs with this source only (the :133 form). Its constant NEIGHBOURS_RULE goes in format.ts beside DATA_DATE_RULE (:87) and joins the known rules (:136).
+- The values `<o>.nbr.answer` are filled from the PT templates with formatPageRule int and len_ft_m_paren (M_TO_FT, as :332). The {since} slot is filled from nbr.since with formatDateDmyFixed only when the since date is not 0.
+- The flag pairs join the flags at :346. They are built from the six family options only, each pair a total function of one result (section 3).
+- A lineage reason: settings bad (the key list), centroid missing, pattern bad, or unavailable (thrown or timed out).
+- By reading, C2 confirms that the new field is outside the tranche-1 check (report-checks.mjs:45).
 - read-stored.ts:
-  - readStoredPage (:157) always reads the neighbours (admin preview, stored-page.ts:70).
-  - readStoredRecord (:180) reads them only with `{ neighbours: true }`. report-page.ts readCustomerRecord (:64) passes it. tracked.ts:186 is unchanged and reads none.
-  - A throw goes to logError('report-neighbours', err, {parcelId}). The result is then unavailable and the report still serves (fe.54).
-- report-compute.ts: computeLot passes the neighbours to its projectStoredPage call (held by task-501; no line cited).
-- PT: the templates and family words. seed-report-v2.mjs: the decl field nbr_answer.
+- readStoredPage (:157) always reads the neighbours (admin preview, stored-page.ts:70).
+- readStoredRecord (:180) reads them only with `{ neighbours: true }`. report-page.ts readCustomerRecord (:64) passes it. tracked.ts:186 is unchanged and reads none.
+- Only the neighbours read is caught, with logError('report-neighbours', err, {parcelId}). The result is then unavailable and the report still serves (fe.54). The parcels, stamp and rows reads still propagate, as read-stored.ts:155 says.
+- report-compute.ts: computeLot (:95) runs the neighbours read, caught the same way, and passes it to its projectStoredPage call (:128). Its time falls inside project_ms, so the phases keep their seven keys.
+- PT: the templates with the {since} slot, the family words, and the o4 to o8 bigger pending available. seed-report-v2.mjs: the decl field nbr_answer.
 - RP: section 3.
-- The T3 addition. STORED_SOURCE only if red.
-- Generators: section 6 steps 2 to 4 and 8 to 12.
+- The T3 addition, the property case, and the report-most-space and report-compute-phases edits. STORED_SOURCE only if red.
+- Generators: section 6 steps 2 to 4 and 8 to 12, in that order (step 2, the seed, before the captures).
+- Size measure after C2: the hard stop (section 8).
 
-**After C2 (or after C1 if cut), the lane's order of work:**
+**After C2, the lane's order of work:**
+0. Step 0, the self-checklist (docs/specs/00_engineering_standards.md:288): 5 to 10 items, each PASS or FAIL, written in the notes before the station suite:
+ - the pair shows one part on every option;
+ - the six family options only carry flags;
+ - since 0 prints nothing;
+ - only the neighbours read is caught;
+ - no capitalised write verb in a comment;
+ - the landing carries the named sample on all eight options;
+ - every re-pin was made once, with its prior pin kept;
+ - the target-files blocks are on the Files line;
+ - Options 4 to 8 read NYA for bigger.
 1. The full station suite on a clean, quiet worktree: no other full suite or dev-DB writer running (CLAUDE.md R-CQ). It runs BEFORE the output review inputs are made (RR-0751 item 1). It is not run from a session (S137:215, B6).
-2. `--review-diff task-506`, then the output review in parts at --max 80000.
+2. `--review-diff task-506`, then the output review in parts at --max 80000 (up to three parts, RR-0762 D1).
 3. The grounder. Its brief carries the current form from the close check (RR-0751 item 2).
-4. The review records and the panel record docs/reports/panels/MF-110.json (task-500 creates it; this card updates it, as task-489 did for MF-106 in 120790a34), written once, last.
+4. The review records and the panel record docs/reports/panels/MF-110.json (task-500 created it; this card updates it, as task-489 did for MF-106 in 120790a34), written once, last.
 5. The two-commit close.
-6. The fold as a merge commit with the board as first parent (S137:218).
+6. The fold, as a merge commit with the board as first parent (S137:218), with the fold note of section 0.
 
-## 6. Generated outputs, each with its generator (v1 steps 2 to 11, plus the system map)
+## 6. Generated outputs, each with its generator
 
-2. `node scripts/surfaces/_schema/seed-report-v2.mjs --write` (C2): writes the decl and the presentation. report-v2.rulings.json and catalogue-fields.json are expected unchanged. If either moves, it joins the Files line by dated note. catalogue-fields.json is task-495's.
+Order: step 2 (seed) runs before steps 8 and 9 (captures), because the decl and its provenance are fingerprint inputs (report-checks.mjs:22-28).
+
+2. `node scripts/surfaces/_schema/seed-report-v2.mjs --write` (C2): writes the decl (field and provenance line) and the presentation. report-v2.rulings.json and catalogue-fields.json are expected unchanged. If either moves, it joins the Files line by dated note.
 3. `node scripts/analysis/report-schema.mjs --write` (C2): schema.md and sample.json. Also .schema.json and .types.ts, which are listed and may not move.
-4. `node scripts/analysis/report-fields.mjs --check` only. It is expected unchanged.
-5. `node scripts/analysis/src-sql-ledger.mjs --write` (C1): the two new statements (read-stored entry, src-sql-ledger.json:3154).
+4. `node scripts/analysis/report-fields.mjs --check` only. It is expected unchanged. If it drifts, docs/reference/maxbld-report-field-inventory.md and .json join the Files line by dated note, as for the rulings and catalogue-fields.
+5. `node scripts/analysis/src-sql-ledger.mjs --write` (C1): the two new statements (read-stored entry, src-sql-ledger.json:3154). Staged with read-stored.ts.
 6. `node scripts/analysis/gates/consumer-registry.mjs --write` (C1): rows for coa_applications, coa_notice_variances, permits, logic_variables and the parcels centroid.
-7. `npm run target-files` (C1): the Spec 55 block (55_source_parcels.md:99-113). Any other spec block it moves joins by dated note quoting the check's text. UNVERIFIED which.
-8. `npx tsx scripts/surfaces/report-capture.ts` (C2): 72 report goldens carry the fingerprint (73 files; states.json has none, seat-reality-check-1 #1). The decl and presentation are FP inputs (report-checks.mjs:22-28).
-9. `npx tsx scripts/surfaces/report-page-capture.ts` (C2): the 32 page goldens, the props page views and the landing tree and fingerprint. Hand-set first (trap 5; the capture never changes fixtures, report-page-capture.ts:5):
-   - Every response fixture gains the 12 flags. That is the 32 page goldens and the 5 props page_ files (report-page.logic.test.ts:709 counts 37). v21 gets nbr_read true with filled sentences. The others get nbr_unread true.
-   - The landing fills gain the flags and an illustrative ruled sentence in place of "Yes. 2 nearby approvals built bigger." (RR-0668).
+7. `npm run target-files` (C1): the Spec 55 block (55_source_parcels.md:99-113). Every other block it moves was listed before C1 (section 5, step 0).
+8. `npx tsx scripts/surfaces/report-capture.ts` (C2): the 72 report goldens carry the fingerprint (73 files; states.json has none).
+9. `npx tsx scripts/surfaces/report-page-capture.ts` (C2): the 32 page goldens, the props page views, and the landing tree and fingerprint. Hand-set first (trap 5; the capture never changes fixtures, report-page-capture.ts:5):
+ - Every response fixture gains the 12 flags: the 32 page goldens and the 5 props page_ files (report-page.logic.test.ts:709 counts 37). v21 gets nbr_read true with filled sentences. The others get nbr_unread true.
+ - The landing (round 1): the landing sentence carries the numbers of one named stored sample, the v21 sample with 3 approved, 1 refused and 400 m. Its fixture sets nbr_read true and nbr_unread false for the six family options. o6 and o8 on the landing are clones of o1 and o3 (web_landing.sample.json:213-214, :275-276). So nbr_read is true for all eight options as the landing shows them, each pair shows exactly one part, and no Not yet text shows (RR-0667 reply 6, RR-0668).
+ - Every repeat of "Yes. 2 nearby approvals built bigger." (:69 and the text lines after it) is replaced.
+ - The capture's two throws must stay silent: the cloned-value throw (:77) and the left-pending throw (:138). The unused-key throw (:136) also holds.
+ - Then the capture compares the landing sample byte for byte (report-page-capture.ts:209), and web-landing.logic.test.ts runs.
 10. The props `props` member has no writer. It is set by the task-489 / task-497 scratch run, once, last. Then run `npm --prefix mobile run test:ci -- --coverage=false --silent`.
 11. Checks:
-    - report-page-capture --check.
-    - `node scripts/violations/generate-surface-registry.mjs --check`.
-    - A diff review of every golden: only the new parts, the flags, the answer and the fingerprint lines may move.
-12. `npm run system-map` (C1): the new db test carries a SPEC LINK, and the map lists test files under their spec (as coa-notice-variances.db.test.ts). This step was not in v1.
+  - report-page-capture --check.
+  - `node scripts/violations/generate-surface-registry.mjs --check`.
+  - rule-map.mjs --check and rule-lists.mjs page --check (scripts/analysis/gates/rule-map.mjs, scripts/analysis/rule-lists.mjs), check-only. scripts/surfaces/_schema/surface-rule-map.json and docs/reports/generated/rule-lists-by-kind.md join the Files line only if they drift.
+  - emit-mobile-surfaces --check runs at C2 and is expected unchanged (it reads only the lifecycle texts, scripts/surfaces/emit-mobile-surfaces.mjs:21).
+  - A diff review of every golden: only the new parts, the flags, the answer and the fingerprint lines may move.
+12. `npm run system-map` (C1): the new db test carries a SPEC LINK, and the map lists test files under their spec (as coa-notice-variances.db.test.ts).
 
 ## 7. Pins that move (each once)
 
 - C2:
-  - customer-report-read flags :167 and :180;
-  - admin-report-preview-live :134;
-  - the report and page golden fingerprints and the landing.
+- customer-report-read flags :167 and :180;
+- customer-report-read query sequence :302-307 (dated comment, prior pin kept);
+- report-most-space :47 (dated comment, prior pin kept);
+- report-compute-phases scripted pool (two matchers; no count moves);
+- admin-report-preview-live :134;
+- the report and page golden fingerprints and the landing (report-golden-parity.logic.test.ts reads them).
 - Unchanged:
-  - BRIEF_IDS :35 and the fe05 count :64;
-  - the ui panels :51 and the 37 files :709;
-  - RECORD_SHAPE_SHA;
-  - surface-conformance;
-  - the B2 list;
-  - the field inventory;
-  - report-footer-date;
-  - report-binding (task-500 moves it once, 8 to 9);
-  - STORED_SOURCE (question 9).
+- BRIEF_IDS :35 and the fe05 count :64;
+- the ui panels :51 and the 37 files :709;
+- RECORD_SHAPE_SHA;
+- surface-conformance;
+- the B2 list;
+- the field inventory;
+- report-footer-date;
+- report-binding (task-500 moved it once, 8 to 9);
+- STORED_SOURCE (if red, once);
+- the phases keys :87.
 - No count moves in two commits.
 
-## 8. Size (GUESS; basis: PLAN-500-v1 section 8 and per-file diffs of 8bfca734b MEASURED at ee9de0d7b)
+## 8. Size (GUESS; basis: per-file diffs of 8bfca734b MEASURED at ee9de0d7b, and task-500 measured 113,363 against its 89,000 raw and 147,000 calibrated guess)
 
 Measured in 8bfca734b:
 - project.ts 5,789;
@@ -387,44 +517,55 @@ Exempt from the review diff (scripts/analysis/rule-lists.json:255): the goldens,
 
 | Commit | Characters |
 |---|---|
-| C0 (prereg and card) | 9,000 |
-| C1 (read 7,000; T10 5,000; ledger and registry 5,000; Spec 55 and system map 2,000; factories 2,000; context 1,500) | 22,500 |
-| C2 (project 7,000; format 1,000; RP 12,000; PT, decl, presentation and reference 14,000; T6 to T9 20,000; T3 addition 1,500; landing 6,000; report-page and report-compute 1,500; panel 3,000; context 3,500) | 69,500 |
-| **Total raw** | **about 101,000** (v1's whole first plan was about 156,000; this half is about 65 percent of it) |
+| C0 (prereg with the dated note, and card) | 9,000 |
+| C1 (read with the widened box, timeout and bound line 9,000; report-record export 500; T10 with the edge rows 6,500; ledger and registry 5,000; Spec 55, other target-files blocks and the system map 2,500; factories 2,000; context 2,000) | 27,500 |
+| C2 (project 7,500; format 1,000; RP 12,500; PT, decl, presentation and reference 14,000; T6 with the :302 and :128 re-pins 14,000; report-most-space 1,000; T7 3,000; T8 with the pair, no-flag and 375 px cases 7,000; T9 and the phases matchers 4,000; T3 addition 1,500; property case 2,000; landing 6,000; report-page and report-compute 1,500; panel 3,000; context 3,500) | 81,500 |
+| **Total raw** | **about 118,000** |
 
-Calibrated (tasks 491 and 497 ran about 65 percent over): about 166,000. That is over two review parts of about 80,000 (S137:209).
+Calibrated (GUESS):
+- About 150,000 by task-500's ratio: 113,363 measured against 89,000 raw, about 27 percent over.
+- About 195,000 by the older ratio (tasks 491 and 497, about 65 percent over).
+- That is two to three review parts of about 80,000.
 
-The cut is named: after C1 (about 31,500 raw, about 52,000 calibrated, one part). The SIZE STOP in C1 decides, unless question 1 is answered first.
+Size ruling: RR-0762 D1 (MD:3969, :3971) lets this card run to three review parts. RR-0722 and RR-0740 were rulings on other cards. S137:209 makes one size ruling per card, so D1 is this card's one ruling. C0 to C2 are all built here, and the C1 size stop and the successor-card step fall away.
+
+Hard stop: 240,000 measured characters (three parts of 80,000), measured after C2 by `node scripts/hooks/check-lane-close.mjs --review-diff task-506 | wc -c`.
+- Above it, the lane stops before the station suite, folds nothing, and reports the measure to the orchestrator for the operator. The card's one size ruling is spent.
+- If the operator then rules a cut, any successor card is created with LANE-REPORT, McFrontend, priority high and an ordinal directly after task-506 (RR-0731, RR-0755).
 
 ## 9. Open questions (yes/no; the lane builds the default)
 
-1. Raise this card's limit to three review parts (about 170,000), so the answer reaches the page on this card? Default: no raise. The C1 size stop decides. Recommended yes, because RR-0755 says the two are built together (MD:3923; precedents RR-0722 :3721 and RR-0740 :3836; S137:209 "a size ruling is made once per card").
-2. (v1 Q2) Make the project cards strip (cards, Most recent/Swipe, o2's pointer, the How? sheet) its own later card? Default yes (S137:209; RR-0691 MD:3564; RR-0693 MD:3574). It does not block this card.
+Settled by RR-0762: v1 Q1 (size, D1) and Q8 (bigger on Options 4 to 8, D2).
+
+Settled by the record since v1:
+- Q6: task-501 is folded.
+- Q7: the reach in both units is in task-500's S126 note.
+- Q9: STORED_SOURCE is a plan statement in section 4.
+- Q10: FE-65 is RULED once task-500 folds, so the prereg rule lists it.
+
+Carried for the strip card. They do not block this card, and nothing here depends on them:
+2. (v1 Q2) Make the project cards strip (cards, Most recent/Swipe, o2's pointer, the How? sheet) its own later card? Default yes (S137:209; RR-0691 MD:3564; RR-0693 MD:3574).
 3. (v1 Q3, Q-D) Count the phone's horizontal ScrollView as an existing component for that strip? Default yes (RR-0667 ASK 2, MD:3418). Strip card only.
 4. (v1 Q4, Q-E) Make the landing's neighbours words follow the mock (o2's pointer goes; one sample card)? Default yes (RR-0668 MD:3423, RR-0634 MD:3243). Strip card only. This card changes only the landing's nbr.answer fill.
 5. (v1 Q5, Q-A) Keep the by-law results rows (Sides, step-back, 29 rows) off this card? Default yes (PLAN-500-v1:355).
-6. Launch before task-501 folds, with report-compute.ts resolved at the fold merge? Default yes (S137:218; task-501 holds the file, PLAN section 0).
-7. Print the reach in both units, "within 1,312.3 ft (400.00 m)" by format.ts:60-62, rather than S126 item 13's "{reach} m"? Default yes (RR-0706 MD:3639 by reading; HB fe.44 :163, OWED at S135:66). v1's example "1,312 ft (400 m)" is not what the rule prints.
-8. Give o4 to o8's "Can you build bigger?" the same "not yet estimated" as o1 to o3 (v1 section 3), not NYA (PLAN-487-v1 Q4 default, :535)? Default yes, as v1 (RR-0667 DEFAULTS, MD:3418). It is a UNVERIFIED reading which default governs.
-9. Leave STORED_SOURCE (report-shell-fields.logic.test.ts:25) unchanged, because the check skips nbr.answer (:21, :37)? Default yes. It is re-pinned only if it turns red (PLAN-500-v2:316 said "must admit").
-10. Put FE-65 in the prereg rules once task-500 makes it RULED? Default yes (prereg-MF-106-2.json $comment: "rules[] holds RULED Spec 135 rows only"). Re-read after task-500 folds.
 
 ## 10. Failure paths
 
 - Before migration 338 runs on dev: every answer reads NYA, and the admin lineage names the settings.
-- No centroid: NYA (neighbours.ts:272).
-- The read throws: logError and NYA; the report still serves (fe.54).
+- No centroid: NYA (neighbours.ts:294, centroid:missing).
+- The read throws or passes the statement timeout: logError and NYA. The report still serves (fe.54). Only the neighbours read is caught.
+- A bad pattern in CT: bad for every family, never a throw (task-500's recorded deviation). All six family options read NYA, and the lineage names the pattern.
+- A non-integer cards_max: bad (neighbours.ts, cardsMax bounds).
 - No decided rows: the zero sentence, with the reach printed.
-- A bad pattern in CT: bad, never a throw (task-500's T1).
-- A non-integer cards_max: bad (neighbours.ts:153).
-- Query time: measured at the test-stack rehearsal (UNVERIFIED that the stack holds coa rows). If it is over the S126 §11a.8 budget (:885), stop and ask; an index is a new migration.
-- The ruled copy can print "1 were refused". The words stay as ruled and the sentence is flagged at the walk.
+- No neighbours flag in a response: no answer line (fail closed, core.ts:480).
+- Query time: measured at the test-stack rehearsal (UNVERIFIED that the stack holds coa rows). The statement timeout bounds it. If it is over the S126 §11a.8 budget (:885), stop and ask; an index is a new migration.
+- The ruled copy can print "1 were refused". The some sentence can print 0 were refused (approved ≥ 1, refused 0). Both words stay as ruled (item 13, RR-0667 DEFAULTS), and the sentences are flagged as walk notes, not an operator copy question.
 
 ## 11. Not built here
 
 - task-500's work (section 0).
 - The strip, Swipe/Scroll, o2's pointer, the How? steps and the McTest row (task-487 follow-up item 4: acceptance #1's cards and #2's variance and floor-area lines).
-- The build-bigger answer (task-188).
+- The build-bigger answer itself (task-188). This card sets only its pending text on o4 to o8 (RR-0762 D2).
 - task-143 and the pilot read.
 - Q-A's by-law rows.
 - The live web mount (task-287).
@@ -434,69 +575,98 @@ task-487 follow-up item 1 is built here (C1, C2).
 ## 12. Acceptance
 
 1. The answer on web and phone for o1 to o5 and o7 (T6, T8, the props tests).
-2. NYA for o6 and o8, and for missing settings, centroid or read (T6, T8).
-3. The 375 px wrap in the QA box (ReportPage.tsx:259-270; ReportBinding.tsx:268-277).
-4. The three sentences with the reach in both units (T6, T7).
+2. NYA for o6 and o8, and for missing settings, centroid, pattern, read or timeout (T6, T8).
+3. "Can you build bigger?" reads NYA on o4 to o8 and "not yet estimated" on o1 to o3 (T8; RR-0762 D2).
+4. The pair shows exactly one part, and a response with no nbr flag shows no answer line (T8).
+5. The 375 px wrap in the QA box, asserted in report-page.ui.test.tsx (T8).
+6. The three sentences with the reach in both units and the {since} slot (T6, T7), and the property case.
+7. The landing carries the named sample on all eight options (web-landing.logic, report-page-capture --check).
+8. Canaries a to f (fe.15, HB:76), each executable: a planted defect in a temp copy exits non-zero and a clean copy exits zero.
+ - Canaries a to d: src/tests/surfaces/mcfront-proof.infra.test.ts (:129-202).
+ - Canary e (FE-25, MF-22) and canary f (the error count) at their owners, named at :10.
+ - task-500 excused itself because no page changed. This card changes page parts, so they apply.
+9. The kept-green list of section 4 at C2, and the station suite before the output review.
 
 ## 13. Queue row
 
 Ids:
 - MF-110 is claimed (~/Buildo-scratch/ids/MF-110, owner task-487). task-500 uses it for stage 1, and this card is stage 2. No new MF id is claimed. Next free id stays MF-117 (.cursor/MCFRONTEND-QUEUE.md:5).
-- The ids folder holds up to round-239. task-500 claims round-240, so the orchestrator claims round-241 before launch, after checking it with ls.
-- No FE id is claimed. S135:17 says FE-65, which is task-500's.
+- The ids folder holds up to round-240 (task-500). round-241 stays free, and the orchestrator claims it before launch after checking it with ls.
+- No FE id is claimed. FE-65 is task-500's, and FE-66 is the next free id (S135:17 on task-500's branch).
+
+The row, its dated note and its status line are written by the orchestrator on the board in a board commit. A lane commit may stage only the task file, the review folder and lanes (scripts/hooks/check-task-files.mjs:70). The current stage 1 heading is .cursor/MCFRONTEND-QUEUE.md:464.
 
 Heading at launch: **MF-110 Report: the neighbours family, the source, then the answer on the page (tasks 500 and 506; RR-0748, RR-0755) — RUNNING** (E)
 
-Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue · task-506 · lane mcreport506 · stage 2; RR-0755, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:3923, operator, verbatim: "yes. create the successor card ensure all the details from the task 500 are present - also specificy the lane - optimization etc. and priority to ensure we dont build one and forget the other - they need to be built together one after the other"; RR-0751 (:3899), operator, verbatim: "yes to both"): row written by the orchestrator on the board; launches when task-500 folds; round-241 claimed in ~/Buildo-scratch/ids before launch; commits 0 to 2: the pre-registration, the stored neighbours read, and the answer to "Did the neighbours build bigger?" on web and phone for Options 1 to 5 and 7, with Not yet available for Options 6 and 8 and where settings or the read are missing; the full station suite runs before the output review; size stop after commit 1 (S137:209).
+Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue · task-506 · lane mcreport506 · stage 2; RR-0755, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:3923, operator, verbatim: "yes. create the successor card ensure all the details from the task 500 are present - also specificy the lane - optimization etc. and priority to ensure we dont build one and forget the other - they need to be built together one after the other"; RR-0751 (:3899), operator, verbatim: "yes to both"; RR-0762 (:3968), operator, verbatim: "D1 yes, D2 yes"): row written by the orchestrator on the board in a board commit; launches when task-500 folds; round-241 claimed in ~/Buildo-scratch/ids before launch; commits 0 to 2: the pre-registration, the stored neighbours read, and the answer to "Did the neighbours build bigger?" on web and phone for Options 1 to 5 and 7, with Not yet available for Options 6 and 8 and where settings or the read are missing, and Not yet available for "Can you build bigger?" on Options 4 to 8; the full station suite runs before the output review; up to three review parts (RR-0762 D1, S137:209), hard stop 240,000.
 
-## 14. Carried from task-500 (PLAN-500-v2 section 12 and PLAN-500-v1 commit 4)
+## 14. Carried from task-500 (PLAN-500-v3 section 12, :331-362, and PLAN-500-v1 commit 4)
 
-- read-stored REACH_SQL, NEIGHBOURS_SQL, readCoaNeighbours (v2:300) → C1.
-- report-page.ts and report-compute.ts (v2:301) → C2.
-- project.ts source, pairing, values, flag pairs, lineage (v2:302) → C2.
-- format.ts rule constant (v2:303) → C2.
-- PT templates and family words (v2:304) → section 3, C2.
-- seed, decl, presentation, RP 12 flags and o3 to o8 parts (v2:305) → section 3, C2, section 6 step 2.
-- reference docs, src-sql-ledger, consumer-registry, Spec 55 (v2:306) → section 6 steps 3, 5, 6, 7.
-- factories.ts (v2:307) → C1.
-- response fixtures, landing fills, props member (v2:308) → section 6 steps 9, 10.
-- T6 (v2:311) → section 4. T7 (v2:312) → section 4. T8 (v2:313) → section 4. T9 (v2:314) → section 4. T10 (v2:315) → section 4, C1.
-- STORED_SOURCE (v2:316) → section 4, question 9.
-- Acceptance lines (v2:318-322) → section 12.
-- Field table, layout, failure paths, generator steps 2 to 11 (v2:324) → sections 3, 10, 6.
-- v1 Q2 to Q5 (v2:326) → questions 2 to 5.
-- v1 UNVERIFIED: `when` pairs, logger fence, RS-2 whitelist, query time (v2:326) → UNVERIFIED below.
-- Projection pairing test (v2:112) → T3 addition.
-- fe.05, fe.06, fe.34, fe.44 (v2:73) → section 2.
-- Page failure paths (v2:277) → section 10.
-- task-487 follow-up item 1 (v2:289) → section 11.
+- read-stored REACH_SQL, NEIGHBOURS_SQL, readCoaNeighbours (v3:336) → C1.
+- report-page.ts and report-compute.ts (v3:337) → C2.
+- project.ts source, pairing, values, flag pairs, lineage (v3:338) → C2.
+- format.ts rule constant (v3:339) → C2.
+- PT templates and family words, q.neighbours :36, NYA :103 (v3:340) → section 3, C2.
+- seed, decl, presentation, RP 12 flags and o3 to o8 parts (v3:341) → section 3, C2, section 6 step 2.
+- Reference docs, src-sql-ledger, consumer-registry, Spec 55 (v3:342) → section 6 steps 3, 5, 6, 7.
+- factories.ts (v3:343) → C1.
+- Response fixtures, landing fills, props member (v3:344) → section 6 steps 9, 10.
+- T6 (v3:347), T7 (v3:348), T8 (v3:349), T9 (v3:350), T10 (v3:351) → section 4.
+- STORED_SOURCE (v3:352) → section 4.
+- Acceptance lines (v3:354-358) → section 12. The ReportPage.tsx QA box was re-read at :259-270.
+- Field table, layout, failure paths, generator steps 2 to 11 (v3:360) → sections 3, 10, 6.
+- v1 Q2 to Q5 and the UNVERIFIED items on `when` pairs, the logger fence, RS-2 and query time (v3:362) → section 9 and UNVERIFIED (the `when` pair is settled; section 3).
+- Projection pairing test (v3:122) → T3 addition.
+- Template keys (v3:102; CT :75-81) → section 3.
+- fe.05, fe.06, fe.34, fe.44 → section 2.
+- task-487 follow-up item 1 → section 11.
 - v1 C4 Spec-diff trailer, the logError path, `{ neighbours: true }`, tracked.ts unchanged, kept-green list, the C4 pins, the after-C4 steps (PLAN-500-v1:255-283, :199, :315-318) → sections 4, 5, 7.
-- v1 Q6 (reach units) → question 7.
+- v1 Q6 (reach units) → task-500's S126 note; section 9.
+
+## 15. Plan review round 1 (folded; GROUNDER-PLAN.md: 57 confirmed, 48 rejected, 5 conflict settled by RR-0762)
+
+- Cites re-pointed to V3 and to task-500's landed files.
+- The role pair is settled, the dash fallback is deleted, and one part is pinned in T8.
+- The {since} slot is in the three templates.
+- The three red pins (:302, :128, report-most-space :47) are re-pinned once, with the prior pin kept.
+- Kept-green and Files additions; task-130 as the third holder; the fold note and the fold-time checks.
+- The queue row is written by the orchestrator in a board commit. Target-files blocks are listed before C1.
+- The landing sample is named, with the capture's throws.
+- Canaries a to f, the 375 px assertion, the property case, the step-0 self-checklist and the C0 dated note.
+- Read correctness: the widened longitude span, the statement timeout, the flag pair as a total function, the bound line, the variance columns.
+- Smaller edits: the six-option flag list, the neighbours-only catch, the write-verb fence on comments, the no-flag buildPage test, the NYA owner why, the reach key by family key, the 0 were refused walk note, round-240, the optimization label.
 
 ## Known traps
-1: applies, section 7 (the customer-report-read flags and admin :134 move once, in C2; report-binding is task-500's; no count moves in two commits).
-2: applies, section 6 (every generated output with its generator and on the Description Files line, the system map included; rulings, catalogue-fields and any further target-files block join by dated note only if they drift).
+1: applies, section 7 (customer-report-read flags :167/:180 and sequence :302, report-most-space :47, admin :134 and the phases pool move once, in C2, each with a dated comment and the prior pin kept; report-binding is task-500's; no count moves in two commits).
+2: applies, section 6 (every generated output with its generator and on the Description Files line, the system map included; the seed runs before the captures; rulings, catalogue-fields, the field inventory, the rule map and rule-lists join by dated note only if they drift; every other target-files block is listed before C1).
 3: applies, section 5 (only prereg FE ids; no FE-39, FE-44, FE-46, M-n, LC-n, R-XX, INV-n, BOOT-1, MB-94 or MF-71; gate.mjs --commit-msg).
-4: applies, section 0 (cites re-read at ee9de0d7b; task-500's files marked for re-read after its fold; no line cited in task-495's or task-501's held files).
-5: applies, section 6 step 9 (12 flags and the new parts: 32 page goldens, 5 props page_ fixtures and the landing fills hand-set before the capture).
+4: applies, section 0 (cites re-read at 2f67d14bd and on task-500's branch at f4c4bda6f; task-500's files marked for re-read after its fold; task-130 named as the third holder, with no line cited in its held files; the fold note starts the landing and goldens from the board's side).
+5: applies, section 6 step 9 (12 flags and the new parts: 32 page goldens, 5 props page_ fixtures and the landing fills hand-set before the capture; the landing names its sample and keeps the capture's throws silent).
 6: not applicable, no new file under the chk3 component globs; the new files are a db test and fixture content, and no renderer component is added.
-7: applies, sections 4 and 7 (grep found customer-report-read :167/:180, admin :134, report-page.logic :35/:54/:64/:709, ui :51 and report-shell-fields :25; kept-green list stated).
-8: applies, section 3 (the flags read logic_variables, which hold values only after migration 338 runs on dev by task-143's GO, plus parcels centroid and coa_applications rows; NYA otherwise).
+7: applies, sections 4 and 7 (grep found customer-report-read :128/:167/:180/:302/:352, report-most-space :47, admin :134, report-compute-phases :81/:87, report-page.logic :35/:54/:64/:709, ui :51 and report-shell-fields :21/:25/:37/:51; kept-green list stated).
+8: applies, section 3 (the flags read logic_variables, which hold values only after migration 338 runs on dev by task-143's GO, plus the parcels centroid and coa_applications rows; NYA otherwise).
 9: applies, section 6 step 10 (the props member has no writer; set once, last, then the phone tests).
 10: applies, the Files list is in the card Description only; this plan refers to it.
-11: applies, sections 4 and 5 (red.out, the review records and the panel record written once, last; round-241 claimed once by the orchestrator).
-12: applies, section 3 Layout (no renderer change; 375 px wraps in the QA tile; tablet and wide one column).
-13: applies, section 3 (NYA from PT:103, RR-0661 A2, with a why naming migration 338 and task-143; o6 and o8 NYA per PLAN-487-v1 Q6 under RR-0667; the none-approved sentence named as RR-0667 DEFAULTS text, not S126 item 13).
-14: applies, section 14 (every PLAN-500-v2 section 12 line and every v1 commit 4 item is mapped; the strip, How? and McTest are on the not-built list).
+11: applies, sections 4 and 5 (red.out, the review records and the panel record written once, last; round-241 claimed once by the orchestrator; the queue row written once, in a board commit).
+12: applies, section 3 Layout (no renderer change; 375 px wraps in the QA tile, asserted in T8; tablet and wide one column).
+13: applies, section 3 (NYA from PT:103, RR-0661 A2, with a why naming task-143; o6 and o8 NYA per PLAN-487-v1 Q6 under RR-0667, why naming task-487; bigger on o4 to o8 NYA per RR-0762 D2, why naming task-188; the none-approved sentence named as RR-0667 DEFAULTS text, S126 item 18).
+14: applies, section 14 (every PLAN-500-v3 section 12 line and every v1 commit 4 item is mapped; the strip, How? and McTest are on the not-built list).
 
 ## UNVERIFIED
 
-- `when` pairs: core.ts:511 and :545 drop parts that are not shown, and no role-uniqueness rule was found by grep. Whether report-page.logic or assertPage refuses two parts of one role is still UNVERIFIED. Fallback: one field part showing the ruled dash, put to the grounder.
+- Moved out of UNVERIFIED (round 1): the `when` pair. No role-uniqueness rule was found (core.ts:509-545 checks duplicate value keys only), and one visible part renders. It is pinned in T8.
 - Logger fence: '@/lib/logger' passes BAD_IMPORT (customer-report-read.logic.test.ts:345). VERIFIED by reading; no run.
 - RS-2: it judges parcels-kind fields only (report-schema.mjs:193), so it does not ask a coa_neighbours field for an S-001 path. VERIFIED by reading.
+- The statement-timeout form needs one client and one transaction (set_config local, report-record.ts:43). Whether the db handed to readStoredPage (stored-page.ts:70) and to computeLot's pool can open one is re-read at C1. If not, readCoaNeighbours takes a client from the pool in the report-record.ts form.
 - Query time, and whether the test stack holds coa rows.
-- Which spec blocks target-files moves besides Spec 55.
+- Which spec blocks target-files moves besides Spec 55 (settled at step 0, before C1).
 - That round-241 stays unclaimed until the orchestrator claims it.
-- task-500's landed shapes: the CT keys, the permit work field and the RS-1 reader. Re-read after task-500 folds.
+- That task-500's landed shapes (CT keys, neighbours.ts lines, the RS-1 reader) survive its fold unchanged. Re-read after task-500 folds.
 - That the measured size matches the GUESS.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-506 · Backlog; operator, verbatim: "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes")
+<!-- SECTION:NOTES:END -->

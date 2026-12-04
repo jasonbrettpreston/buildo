@@ -10,9 +10,9 @@ Ruled: plan-compliance-surface-136.txt sha256:f08f6b449c80 findings:7
 Ruled: plan-engineering-eng-all.txt sha256:a788c855946d findings:7
 Ruled: plan-error-paths.txt sha256:ce9ad5d3f005 findings:7
 Ruled: plan-ux.txt sha256:675df4638f37 findings:6
-Seat: integration docs/reports/reviews/task-506/seat-integration-1.md sha256:93548e26291a
-Seat: reality-check docs/reports/reviews/task-506/seat-reality-check-1.md sha256:ef1d3038cf3b
-Seat: regression docs/reports/reviews/task-506/seat-regression-1.md sha256:fb904091688c
+Seat: integration docs/reports/reviews/task-506/seat-integration-1.md sha256:a4eadce0b4db
+Seat: reality-check docs/reports/reviews/task-506/seat-reality-check-1.md sha256:71a94cb119c4
+Seat: regression docs/reports/reviews/task-506/seat-regression-1.md sha256:7773b2b28801
 
 plan-compliance-inc-1#1 CONFLICT docs/specs/00-architecture/137_mcqueue.md:209 "A review range stays within about 80,000 characters of diff per part" No rule or ruling settles whether C2 (the page answer) lands on this card: S137:209 allows two parts and one size ruling per card, RR-0755 asks that the two cards be built together one after the other, and the default of question 1 (no raise) can close this card on C1 with no page change. Do you rule that this card may run to three review parts (about 170,000) so that C2 lands here? yes/no
 plan-compliance-inc-1#2 CONFIRMED docs/specs/00-architecture/137_mcqueue.md:218 "a merge commit with no fast-forward and the board as first parent" MED: same change as plan-500-v3 re-point in reality-check#1 (point every PLAN-500-v2 cite at PLAN-500-v3, re-read the lines, and map each v3 commit-4 carry item so no numbered line is skipped).
