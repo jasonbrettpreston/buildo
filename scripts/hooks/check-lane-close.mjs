@@ -51,8 +51,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { asList, parseFM } from '../analysis/backlog-lib.mjs';
-import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
+import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
 import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
@@ -888,6 +888,31 @@ export function foldCheckErrors(fc, { form = FOLD_CHECK_FORM, line, laneName, as
   return errors;
 }
 const entriesOf = (taskText) => filesEntries(taskText) ?? [];
+/**
+ * task-498 C5 (RR-0754; lifted from backlog-lane.mjs's launch gate block, behaviour preserving): the launch gate of `taskId` read at the HEAD of the checkout `board` (git runs in that directory
+ * with gitFreeEnv, the flat-folder rule of the evidence folder kept), for the lane `lane`. `table` is the rule-list table (default: the repo table). Returns planGateErrors' result; a card that
+ * cannot be read is an error line (fail closed). backlog-lane.mjs (the launch) and backlog-next.mjs --lanes (next card ready) call this one function.
+ */
+export function planGateAt({ board, taskId, lane, table = null }) {
+  const g = (...a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
+  const t = readItems(board).find((x) => x.id === taskId);
+  if (!t) return { errors: [`${taskId}: no card under ${path.join(board, 'backlog/tasks')}`], lists: 0, findings: 0, line: '' };
+  let ruleTable = table;
+  try { ruleTable ??= readTable(); } catch (e) { return { errors: [`${taskId}: cannot read the rule-list table: ${String(e.message).split('\n')[0]}`], lists: 0, findings: 0, line: '' }; }
+  const ev = `docs/reports/reviews/${taskId}`;
+  const showHead = (pth) => { const r = g('show', `HEAD:${pth}`); return r.status === 0 ? r.stdout : null; };
+  const names = g('ls-tree', '-r', '--name-only', 'HEAD', '--', `${ev}/`).stdout.split('\n').filter((x) => x && path.posix.dirname(x) === ev); // flat: a file in a subfolder is never read
+  const headTasks = g('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);
+  return planGateErrors({
+    id: taskId, taskText: fs.readFileSync(t.file, 'utf8'), type: String(t.fm.type ?? '').toLowerCase(), table: ruleTable, root: board, letter: milestoneLetter(board, t.fm.milestone), laneName: lane, assignees: asList(t.fm.assignee).map(String),
+    folder: names.map((x) => ({ name: path.posix.basename(x), text: showHead(x) ?? '' })), readRepo: showHead,
+    tracked: (e) => g('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
+    facts: {
+      taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
+      decisionExists: (ref) => g('ls-tree', '--name-only', 'HEAD', 'backlog/decisions/').stdout.split('\n').some((x) => path.posix.basename(x).toLowerCase().startsWith(`${ref.toLowerCase()} -`) || path.posix.basename(x).includes(ref)),
+    },
+  });
+}
 /** task-498 C3 (lifted from the launch gate): the Lane header of a GROUNDER-PLAN.md that is not the lane being launched (null when it is, or when there is no header: grounderErrors names that). */
 export function planLaneError(g, laneName) {
   const lh = /^\s*Lane:\s*(.+?)\s*$/m.exec(String(g).split('\n').slice(0, 25).join('\n'))?.[1];

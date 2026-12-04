@@ -1574,3 +1574,32 @@ describe('task-498 C3b: post --new-round and the Superseded lines', () => {
     expect(ok.errors).toEqual([]);
   });
 });
+
+// ---- task-498 C5 (RR-0754): the launch gate is one function, planGateAt (check-lane-close.mjs), read by the launch and by backlog-next.mjs --lanes ----
+describe('task-498 C5: planGateAt, the launch bytes and next card ready', () => {
+  it('NX2: a next card whose plan evidence passes the gate prints "plan reviewed" with its Plan hash', () => {
+    const f = prepFixture({ evidence: true });
+    backlog(f.board, ['task', 'edit', f.task, '-l', 'LANE-X']);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'label');
+    const r = run('node', [path.join(ROOT, 'scripts/analysis/backlog-next.mjs'), '--root', f.board, '--lanes'], { env: ID });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.trim()).toMatch(new RegExp(`^LANE-X: no running card; next ${f.task}: plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`));
+    expect(lane(f, ['--dry-run']).status).toBe(0); // the launch gate agrees
+  });
+  it('LG1: the launch dry run prints the exact "plan gate ok" line; a refusal is stderr lines "backlog-lane: refused: plan gate: ..." and exit 3', async () => {
+    const f = fixture();
+    const r = lane(f, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planGateAt: (a: { board: string; taskId: string; lane: string }) => { errors: string[]; lists: number; findings: number; line: string } };
+    const gate = m.planGateAt({ board: f.board, taskId: f.task, lane: 'BL-T1' });
+    expect(gate.errors).toEqual([]);
+    expect(r.stdout.split('\n')).toContain(`plan gate ok: ${gate.lists} lists, ${gate.findings} findings, ${gate.line.replace(/^Plan: \S+ /, 'Plan ')}`);
+    const n = fixture({ noEvidence: true });
+    const x = lane(n, ['--dry-run']);
+    expect(x.status, x.stdout + x.stderr).toBe(3);
+    const lines = x.stderr.trim().split('\n');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const l of lines) expect(l).toMatch(/^backlog-lane: refused: plan gate: /);
+    expect(lines).toEqual(m.planGateAt({ board: n.board, taskId: n.task, lane: 'BL-T1' }).errors.map((e) => `backlog-lane: refused: plan gate: ${e}`));
+  });
+});

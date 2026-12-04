@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T17:26:00Z'
+updated_date: '2026-12-04T17:33:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -788,4 +788,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 C3 landed at acdad7109; review range 118,105 after C3. Deviation: the outcomeErrors filter that leaves Superseded lines out of the summary reading (plan C3b) landed with C3 at acdad7109, so SR3 is green on the C3b parent; NR9d, SR1 and SR2 carry the C3b red. C3b: plan-prep post --new-round keeps the earlier round as Superseded lines (RR-0762 D4 a).
 
 2026-12-04 C3b landed at 75cbfc607; review range 127,379 after C3b. C4: scripts/analysis/backlog-fold.mjs (the fold with R1 to R9, prereg-first steps, the generated set with the report family, the abort of its own merge, --dry-run, --push-check, liveLanes) and the board job's skip while a merge is in progress (D12). F12 is built with the conclusion made by a stub in the writer step (the board job's window between the merge and the commit), not by a pre-commit stub.
+
+2026-12-04 C4 landed at b81b25c84; review range 204,506 after C4. C5: planGateAt in the close check (lifted from the launch gate block of backlog-lane.mjs, its output bytes kept) and backlog-next.mjs --lanes (next card ready, RR-0754). NX4 pins the default output equal with and without live lanes on the same fixture (the parent script cannot run beside the new one in a test).
 <!-- SECTION:NOTES:END -->

@@ -6,6 +6,9 @@
 // tasks are listed in their own sections. Usage: node scripts/analysis/backlog-next.mjs [--root <dir>] [--today YYYY-MM-DD]
 // OPERATOR section (advisory, exit code unchanged): tasks in status OPERATOR with their milestone, marked `ok` or `MISSING Grounded:` / `MISSING Recommendation:`
 // (a line counts only at the start of a description line; Spec 137 rule 13 dated note 2026-11-19, RR-0232, RR-0233).
+// --lanes (task-498 C5, RR-0754 "can we add something to Task 498 to help with this"): one line per LANE-* label: the running card and its stage (liveLanes of backlog-fold.mjs) and whether the
+// next card of the label (its LATER or WAITS card with the lowest ordinal) has a plan that passes the launch gate (planGateAt, with the lane of its GROUNDER-PLAN.md Lane header), read at call time
+// from the card files, the live worktrees and the plan evidence at HEAD. The default output is built first and is unchanged; --lanes prints only the lane lines.
 // Rules: Spec 137 section 4 rule 7 (137_mcqueue.md:98) and rule 12 (:115); RR-0205, RR-0212.
 import path from 'node:path';
 import { args, asList, descriptionOf, planLabels, readItems, REPO, today } from './backlog-lib.mjs';
@@ -48,4 +51,28 @@ const operator = items.filter((t) => !t.draft && status(t) === 'OPERATOR').sort(
 const lacks = (t) => ['Grounded:', 'Recommendation:'].filter((w) => !new RegExp(`^${w}`, 'm').test((descriptionOf(t) || t.body).replace(/\r\n/g, '\n'))).map((w) => `MISSING ${w}`);
 const opLine = (t) => `  ${t.id}  ${String(t.fm.title)}  [${t.fm.milestone ?? 'no milestone'}]  ${lacks(t).join(' ') || 'ok'}`;
 out.push(`OPERATOR (waiting on the operator): ${operator.length}`, ...operator.map(opLine));
-process.stdout.write(`${out.join('\n')}\n`);
+if (a.lanes === true) process.stdout.write(`${(await laneLines()).join('\n')}\n`);
+else process.stdout.write(`${out.join('\n')}\n`);
+
+async function laneLines() {
+  const { liveLanes } = await import('./backlog-fold.mjs');
+  const { planGateAt } = await import('../hooks/check-lane-close.mjs');
+  const { spawnSync } = await import('node:child_process');
+  const cards = items.filter((t) => !t.draft);
+  const labels = [...new Set(cards.flatMap((t) => asList(t.fm.labels).map(String)).filter((l) => /^LANE-/.test(l)))].sort();
+  const live = liveLanes(root);
+  const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
+  const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout : null; };
+  return labels.map((label) => {
+    const running = live.lanes.filter((l) => l.label === label);
+    const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';
+    const next = cards.filter((t) => asList(t.fm.labels).map(String).includes(label) && ['LATER', 'WAITS'].includes(status(t))).sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];
+    if (!next) return `${label}: ${head}; no next card of this label`;
+    const gp = headOf(`docs/reports/reviews/${next.id}/GROUNDER-PLAN.md`);
+    const lane = gp === null ? null : /^\s*Lane:\s*(.+?)\s*$/m.exec(gp.split('\n').slice(0, 25).join('\n'))?.[1];
+    const gate = lane ? planGateAt({ board: root, taskId: next.id, lane }) : null;
+    return gate && gate.errors.length === 0
+      ? `${label}: ${head}; next ${next.id}: plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})`
+      : `${label}: ${head}; next ${next.id}: NO reviewed plan; start its plan review now (RR-0754)`;
+  });
+}
