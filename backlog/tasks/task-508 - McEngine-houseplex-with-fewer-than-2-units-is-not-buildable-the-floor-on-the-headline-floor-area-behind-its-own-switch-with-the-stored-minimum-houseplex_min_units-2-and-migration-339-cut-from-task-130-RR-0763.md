@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:22:00Z'
+updated_date: '2026-12-04T18:23:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -25,6 +25,12 @@ labels:
 milestone: m-4
 dependencies:
   - TASK-495
+references:
+  - docs/reports/reviews/task-508/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-508/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-508/seat-integration-1.md
+  - docs/reports/reviews/task-508/seat-reality-check-1.md
+  - docs/reports/reviews/task-508/seat-regression-1.md
 priority: high
 type: build
 ordinal: 2006
@@ -499,6 +505,41 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 12: not applicable, the card changes no page, screen or other user interface.
 13: applies, §2.1: no new copy; report-presentation.json:18, :78.
 14: applies, §10: every moved finding listed with how it closes; the count is task-507's.
+
+Plan review round 1: 43 folded, 0 task, 8 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-508/GROUNDER-PLAN.md; triage docs/reports/reviews/task-508/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0769
+plan-compliance-agents-s5-1to3#6 MED folded The bt_units list, e
+plan-compliance-agents-s7-s11#1 MED folded through a parse test
+plan-compliance-agents-s7-s11#2 MED folded only a finding grade
+plan-compliance-agents-s7-s11#5 MED folded The value assertions
+plan-compliance-bylaw-133-p1#2 HIGH folded A unit count that is
+plan-compliance-bylaw-133-p1#4 MED ruling RR-0769
+plan-compliance-bylaw-133-p2#1 MED folded The rollback switch
+plan-compliance-bylaw-133-p2#4 MED folded The bt_units list, e
+plan-compliance-bylaw-133-p3#2 HIGH ruling RR-0769
+plan-compliance-bylaw-133-p3#3 MED folded Each file's edit: ex
+plan-compliance-inc-3#1 MED folded A house-type zero-va
+plan-compliance-inc-3#4 MED ruling RR-0769
+plan-compliance-plan-protocol#2 HIGH ruling RR-0769
+plan-compliance-plan-protocol#3 MED folded option-runs (:324) a
+plan-compliance-step-132#1 HIGH folded The key joins the co
+plan-error-paths#1 MED folded restores today's row
+plan-error-paths#2 MED folded increment_2 off no l
+plan-error-paths#4 MED ruling RR-0769
+integration#1 CRITICAL folded The report declarati
+integration#2 HIGH folded the catalogue sha (:
+integration#3 HIGH folded The key joins the co
+integration#4 HIGH folded before this code rea
+integration#5 MED folded every step's dispatc
+integration#6 MED folded src/tests/migration-
+integration#7 MED folded Spec 133 is 139,896
+integration#8 MED folded a sha cannot be merg
+integration#9 MED folded the eight engine tes
+integration#10 MED folded A hand-built input w
+reality-check#1 HIGH ruling RR-0769
+regression#1 HIGH folded logic_variables.json
+regression#5 MED ruling RR-0769
+regression#12 MED folded The baseline of (g)
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
