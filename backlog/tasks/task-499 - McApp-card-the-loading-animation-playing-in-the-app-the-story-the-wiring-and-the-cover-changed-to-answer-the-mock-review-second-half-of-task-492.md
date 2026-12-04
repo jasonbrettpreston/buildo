@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:08:00Z'
+updated_date: '2026-12-04T19:10:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -624,4 +624,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0773 · task-499 · Backlog; o
 Dated note 2026-12-04 (orchestrator, from the grounder's second re-read at 9290a9417; Board-Rule-K7; binding on the lane): (1) The 1 percent stop line of plan section 8 is measured against all parcels: the figure is the number of parcels for which readLotForm returns null over the number of all parcels. The lane runs no database read; the orchestrator takes the count read-only on the test stack before step M and gives it to the lane, and the lane quotes it in fps.out. Over 1 percent the lane stops and the operator decides. (2) The review range stop is lowered to 150,000 characters: between 150,000 and 160,000 the lane stops before making review inputs and reports the measured size, it does not start a third part.
 
 2026-12-04 taken on the board at lane launch (lane mcapp499, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp499, branch wf2/mcapp499), RR-0240
+
+2026-12-04 session 1 (lane mcapp499): commit 0, prereg-MF-114-1.json (round 246, claimed in ~/Buildo-scratch/ids/round-246) alone with this card; then D, F in plan order.
 <!-- SECTION:NOTES:END -->
