@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T13:38:00Z'
+updated_date: '2026-12-04T13:53:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcreport489/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
 type: fix
 ordinal: 900
 ---
@@ -535,4 +538,16 @@ Dated note 2026-12-04 (Files line): the commit 2 attempt was refused by check-ta
 2026-12-04 station on cbe7eb2f0 FAILED (fail/cbe7eb2f0...fail): report-binding.logic.test.ts MF-10 done-condition (the retired-source word scan of the seed-side files) found the word in the commit 2 seed comment, and mcfront-proof canary b control runs that lock. Fix commit: the seed comment says through a CASE on their enrichment column instead (comment only; seed --check current, no generated file moves). The review round 1 files were not yet ruled (grounder owed), so the lane re-makes them on the whole range after this fix under the same names.
 
 2026-12-04 records: GROUNDER.md (grounder Linden-Rule-K6, committed unedited) and TRIAGE.md (p2#6 LOW and p2#8 NIT wontfix; outcomes check: checked 2 ids). context-r4.md was written by backlog-brief before the grounder file arrived (for a re-made round that the grounder's ruling makes moot); committed as written. Station 2 on 9149b5635: every step rc 0 (mobile-tests rc 0) but FAIL, the worktree changed during the run (these record files); station 3 refused an unclean worktree, so the records are committed first.
+
+2026-12-04 the closing commit was refused by check-lane-close (the round-1 review binds at 750cf1389; fix 9149b5635 touched scripts/surfaces/_schema/seed-report-v2.mjs after it, so the whole-range round 2 at HEAD is owed; and the round line wording is 0 fixed). Status set back to RUNNING; output review round 2 at HEAD under the same names, grounder owed.
+
+2026-12-04 output review round 2 at HEAD 709b8cfb4 (whole range from check-lane-close --review-diff, 83,122 characters, two parts at --max 80,000; context-r5.md): out-code-review-p1.txt (4 findings) and out-code-review-p2.txt (3 findings) re-made under the round-1 names with their inputs; FINDINGS.md lists the 7 ids. The lane does not rule them: grounder owed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcreport489 (no push, no fold): f217a2032 commit 0 prereg-MF-106-2 (round 239); 120790a34 commit 1 the heart clear (favouriteBodyFromForm, ReportHeart comment, report-favourite b2 and e; red red1.out typecheck TS2305, green 21 files 511 tests); 750cf1389 commit 2 the eight About this lot rows with every generator (red 16 tests failed, green 34 files 1814 tests); cbe7eb2f0 review records; 9149b5635 seed comment fix after the station's MF-10 word scan; 709b8cfb4 grounder file and triage. Hooks: every commit through the real hooks, none bypassed. Station: 9149b5635 every step rc 0 (suite and mobile-tests rc 0) but FAIL worktree changed during the run; 709b8cfb4 suite 0 failed tests with 3 test-runner worker RPC timeout errors (backlog-lane.logic.test.ts), FAIL; a clean station pass is owed before push.
+
+Review round 1: 0 folded, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

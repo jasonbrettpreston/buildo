@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ed3e4cbb31a5b91e2e3f0752a0d9b55062174bfe7a545e9d7f11625739a7c2ce part 1 of 1 chunk 1 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:5a19fcb9cb26d9facb2e892e5202b844e0ec338faf4b15711147b4cdfca211a4 part 1 of 1 chunk 1 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/panels/MF-106.json","docs/specs/01-pipeline/55_source_parcels.md","docs/specs/01-pipeline/62_source_centreline.md","docs/specs/01-pipeline/65_enrich_parcels.md","docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md","docs/specs/01-pipeline/78_optimal_lot_configuration.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json","scripts/steps/_schema/consumer-registry.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/app/api/parcels/tracked/types.ts","src/components/report/ReportPage.tsx","src/lib/report-projection/read-stored.ts","src/tests/customer-report-read.logic.test.ts","src/tests/factories.ts"]
 
 
@@ -675,7 +675,7 @@ index 64118e1c9c81921b57d23bacd83d981105a7856a..de1ded2c5c4eb9761a2995aa23fa527f
        "cards": [],
        "renovations": [],
 diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
-index e3bb291d2640bf9b1b42fb89effa8b37043d7f82..98b4660e9077981d503c02770d80ff27253022a7 100644
+index e3bb291d2640bf9b1b42fb89effa8b37043d7f82..a4221cc5ebb2566ca703940dbcb9e73f4d6be17a 100644
 --- a/scripts/surfaces/_schema/seed-report-v2.mjs
 +++ b/scripts/surfaces/_schema/seed-report-v2.mjs
 @@ -487,6 +487,20 @@ idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at
@@ -683,7 +683,7 @@ index e3bb291d2640bf9b1b42fb89effa8b37043d7f82..98b4660e9077981d503c02770d80ff27
    lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
  }
 +// MF-106 (task-489; RR-0738 "yes to both", RR-0742 item 1 "1 y"; RR-0746 "1 yes 2. reco approved"): task-128's About this lot rows bind their parcels
-+// columns as read by the page producer (read-stored.ts PARCEL_SQL): through lot, irregular and zoning ambiguous through a lineage CASE (a column written
++// columns as read by the page producer (read-stored.ts PARCEL_SQL): through lot, irregular and zoning ambiguous through a CASE on their enrichment column (a column written
 +// false with no data reads null), the exception number cast to text (plain digits), the others bare. Each path is on the S-001 field_whitelist (RS-2).
 +for (const [name, label, type, note] of [
 +  ['is_through_lot', 'Through lot', 'boolean', 'null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash'],
