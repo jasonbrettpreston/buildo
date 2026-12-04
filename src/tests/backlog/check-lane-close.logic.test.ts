@@ -89,6 +89,27 @@ type Opts = {
   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
 };
 type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
+// speed fix after the station FAIL (task-498, RR-0751): the lens inputs are made by the exported functions the rule-lists.mjs lens-input command runs (readTable, joinLists,
+// extractSections, buildLensInputs), called in this process with the same arguments and the same file names and stdout, instead of one node process per list
+const RLX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { readTable: (f: string) => Record<string, unknown>; joinLists: (t: Record<string, unknown>, ids: string[]) => Record<string, unknown>; buildLensInputs: (a: Record<string, unknown>) => { suffix: string; text: string }[] };
+const RTX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { extractSections: (m: string, w: string[]) => string; CONTEXT_SECTIONS: string[] };
+function lensInput(argv: string[]): { status: number; stdout: string; stderr: string } {
+  const arg = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
+  try {
+    let table = RLX.readTable(arg('table') as string);
+    const id = arg('list') ?? '';
+    if (id === 'rules') table = RLX.joinLists(table, String(arg('lists') ?? '').split(',').map((x) => x.trim()).filter(Boolean));
+    const list = id ? (table.lists as Record<string, unknown>)[id] : null;
+    if (id && !list) return { status: 1, stdout: '', stderr: `no list ${id}` };
+    const context = RTX.extractSections(fs.readFileSync(arg('context') as string, 'utf8'), RTX.CONTEXT_SECTIONS);
+    const material = fs.readFileSync(arg('material') as string, 'utf8');
+    const files = RLX.buildLensInputs({ id, list, root: arg('root'), material, context, templateFile: path.resolve(arg('template') ?? path.join(ROOT, '.claude/review-templates/lens-compliance.md')), ...(arg('max') ? { max: Number(arg('max')) } : {}) });
+    const out = arg('out') as string; const dir = path.dirname(path.resolve(out)); const base = path.basename(out);
+    fs.mkdirSync(dir, { recursive: true });
+    const written = files.map((x) => { const p = path.join(dir, `${base}${x.suffix}.txt`); fs.writeFileSync(p, x.text); return p; });
+    return { status: 0, stdout: written.map((p) => `${p}\n`).join(''), stderr: '' };
+  } catch (e) { return { status: 1, stdout: '', stderr: String((e as Error).message) }; }
+}
 function scenario(o: Opts = {}) {
   HASH_CTX = o.hashCtx ?? CTX_FILE;
   const d = tmp('lc');
@@ -144,7 +165,7 @@ function scenario(o: Opts = {}) {
   for (const [id, seat, joinedLists] of jobs) {
     const tplName = seat === 'compliance' ? 'lens-compliance.md' : (o.engTpl ?? `lens-${seat}.md`);
     const out = path.join(d, LD, `in-out-${seat}-${id}`);
-    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs], { cwd: d });
+    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs]);
     if (r.status !== 0 && o.table !== 'never' && o.table !== 'delete') throw new Error(`lens-input ${id}: ${r.stderr}`);
     for (const p of r.stdout.split('\n').filter(Boolean)) {
       const nm = path.basename(p);
@@ -157,7 +178,7 @@ function scenario(o: Opts = {}) {
   lane['out-code-review.txt'] = hdr('lens-code-review.md', material) + body(o.crFinding === true);
   if (o.split?.lens) {
     // the non-compliance lenses split by the same tool: no --list, a lens template; the outputs are out-<lens>-pN.txt, each with its committed input
-    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs], { cwd: d });
+    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs]);
     if (r.status !== 0) throw new Error(`lens-input (no list): ${r.stderr}`);
     lane['out-code-review.txt'] = null;
     for (const p of r.stdout.split('\n').filter(Boolean)) { const nm = path.basename(p); const inText = fs.readFileSync(p, 'utf8'); lane[nm] = inText; lane[nm.replace(/^in-/, '')] = hdr('lens-code-review.md', inText) + body(false); }

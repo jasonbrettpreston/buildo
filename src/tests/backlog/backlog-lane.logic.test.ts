@@ -28,21 +28,38 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
 }
 
 type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
+// speed fix after the station FAIL (task-498, RR-0751): the board of each option set is built ONCE (git init, backlog init, the card, the plan evidence) and copied per case
+// (fs.cpSync); every case still gets its own board, base, worktree path and panel-tools folder, so no case sees another one's writes
+const FIXTURE_BOARDS = new Map<string, { dir: string; task: string }>();
+function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string; task: string } {
+  const { hook: _hook, ...key } = opts; void _hook;
+  const k = JSON.stringify(key);
+  let t = FIXTURE_BOARDS.get(k);
+  if (!t) {
+    const board = makeProject();
+    const type = opts.type ?? 'build'; // task-493 F4 (pending open item 9): the default card is a build card; type '' asks for the typeless case
+    fs.mkdirSync(path.join(board, 'backlog/milestones'), { recursive: true });
+    fs.writeFileSync(path.join(board, 'backlog/milestones/m-0 - foundations.md'), `---\nid: m-0\ntitle: "Increment 1·A Foundations [${opts.letter ?? 'F'}]"\n---\n\n## Description\n\nx\n`);
+    fs.writeFileSync(path.join(board, '.gitignore'), '.board/\n.cursor/active_task*\n');
+    fs.mkdirSync(path.join(board, '.cursor'), { recursive: true });
+    fs.writeFileSync(path.join(board, '.cursor/active_task.md'), '# Active Task: the plan\n');
+    fs.mkdirSync(path.join(board, 'mcbylaws'), { recursive: true }); // the table reuses this path map (globs_from)
+    fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
+    fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
+    fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
+    const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+    git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
+    if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+    t = { dir: board, task };
+    FIXTURE_BOARDS.set(k, t);
+  }
+  const board = path.join(tmp('lane-board'), 'board');
+  fs.cpSync(t.dir, board, { recursive: true, verbatimSymlinks: true });
+  return { board, task: t.task };
+}
 function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
-  const board = makeProject(), base = tmp('lane');
-  const type = opts.type ?? 'build'; // task-493 F4 (pending open item 9): the default card is a build card; type '' asks for the typeless case
-  fs.mkdirSync(path.join(board, 'backlog/milestones'), { recursive: true });
-  fs.writeFileSync(path.join(board, 'backlog/milestones/m-0 - foundations.md'), `---\nid: m-0\ntitle: "Increment 1·A Foundations [${opts.letter ?? 'F'}]"\n---\n\n## Description\n\nx\n`);
-  fs.writeFileSync(path.join(board, '.gitignore'), '.board/\n.cursor/active_task*\n');
-  fs.mkdirSync(path.join(board, '.cursor'), { recursive: true });
-  fs.writeFileSync(path.join(board, '.cursor/active_task.md'), '# Active Task: the plan\n');
-  fs.mkdirSync(path.join(board, 'mcbylaws'), { recursive: true }); // the table reuses this path map (globs_from)
-  fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
-  fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
-  fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
-  const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
-  git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
-  if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+  const base = tmp('lane');
+  const { board, task } = fixtureBoard(opts);
   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
   const main = path.join(base, 'main');
   fs.mkdirSync(path.join(main, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(main, 'mobile/node_modules'), { recursive: true });
@@ -638,8 +655,13 @@ const S137 = 'docs/specs/00-architecture/137_mcqueue.md';
 const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analysis/rule-lists.mjs').then((m)=>console.log(JSON.stringify(m.knownTraps('.'))))"], { cwd: ROOT }); return JSON.parse(r.stdout) as { line: string; items: string[] } | null; } catch { return null; } })();
 const ktBlock = (o: { drop?: number; extra?: string; short?: number } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : [])].join('\n');
 const withSpec137 = (board: string) => { fs.mkdirSync(path.join(board, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(board, S137)); };
+const PREP_BOARDS = new Map<string, string>();
 function prepFixture(opts: { type?: string; files?: string | null; status?: string; plan?: string | null; evidence?: boolean } = {}): PF {
   const f = fixture({ type: opts.type ?? 'build', ...(opts.files !== undefined ? { files: opts.files } : {}), noEvidence: !opts.evidence });
+  // speed fix after the station FAIL (task-498, RR-0751): the prepared board of each option set is made once and copied into the case's own board path
+  const k = JSON.stringify(opts);
+  const t = PREP_BOARDS.get(k);
+  if (t) { fs.rmSync(f.board, { recursive: true, force: true }); fs.cpSync(t, f.board, { recursive: true, verbatimSymlinks: true }); return { ...f, rev: path.join(f.base, 'rev') }; }
   git(f.board, 'config', 'user.name', 't'); git(f.board, 'config', 'user.email', 't@t'); // plan-prep runs git with a GIT_*-free environment: the identity comes from the repository
   if (!opts.evidence) {
     const rs = run('node', [RL, 'resolve', '--root', f.board, '--files', opts.files ?? 'scripts/analysis/thing.mjs', '--type', opts.type ?? 'build', '--letter', 'F']);
@@ -649,6 +671,9 @@ function prepFixture(opts: { type?: string; files?: string | null; status?: stri
     if (opts.plan !== null) backlog(f.board, ['task', 'edit', f.task, '--plan', `${opts.plan ?? 'step 1: do the thing; step 2: test it'}\n${ktBlock()}`]); // task-493 F7 (c): every plan it writes, overrides included
   }
   if (opts.status) backlog(f.board, ['task', 'edit', f.task, '-s', opts.status]);
+  const tpl = path.join(tmp('prep-template'), 'board');
+  fs.cpSync(f.board, tpl, { recursive: true, verbatimSymlinks: true });
+  PREP_BOARDS.set(k, tpl);
   return { ...f, rev: path.join(f.base, 'rev') };
 }
 const prep = (f: Fx, phase: string, extra: string[] = [], env: Record<string, string> = {}) => run('node', [RL, 'plan-prep', phase, '--task', f.task, '--lane', 'BL-T1', '--board', f.board, '--backlog-bin', backlogBin(), '--launch-args', JSON.stringify(f.args.slice(6)), ...extra], { env: { ...ID, DEEPSEEK_API_KEY: 'dummy', DOTENV_CONFIG_PATH: DUMMY_ENV, ...env } });

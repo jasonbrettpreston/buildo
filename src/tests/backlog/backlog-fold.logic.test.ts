@@ -14,12 +14,15 @@ const G = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=fal
 const write = (root: string, rel: string, text: string) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
 const GEN = "import fs from 'node:fs';\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
 // the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, or on a policy path) or sleep
-const PRE = (flags: string) => `#!/bin/sh\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
-const MSG = (flags: string) => `#!/bin/sh\necho msg >> "${flags}/calls"\nexit 0\n`;
+const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
+const MSG = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho msg >> "${flags}/calls"\nexit 0\n`;
 
 type B = { board: string; base: string; flags: string; task: string; env: Record<string, string> };
-function makeBoard(o: { report?: boolean } = {}): B {
-  const board = makeProject(); const base = tmp('fold'); const flags = path.join(base, 'flags'); fs.mkdirSync(flags);
+// speed fix after the station FAIL (task-498, RR-0751): the board is built ONCE per variant and copied per case (fs.cpSync, links kept), not re-made by git init, backlog init and commits;
+// the hooks find their flag folder in the repository's own git dir, so a copy needs no rewrite
+const BOARDS = new Map<string, { dir: string; task: string }>();
+function buildBoard(o: { report?: boolean }) {
+  const board = makeProject();
   G(board, 'symbolic-ref', 'HEAD', 'refs/heads/wf2/board');
   G(board, 'config', 'user.name', 't'); G(board, 'config', 'user.email', 't@t');
   write(board, '.gitignore', 'node_modules\n');
@@ -29,9 +32,19 @@ function makeBoard(o: { report?: boolean } = {}): B {
   write(board, 'src/x.ts', 'export const x = 1;\n');
   if (o.report) plantReport(board);
   const task = mk(board, 'Fold me', ['-d', 'Files: src/x.ts', '--type', 'build', '-l', 'LANE-RECORDS']);
-  for (const [n, t] of [['pre-commit', PRE(flags)], ['commit-msg', MSG(flags)]] as [string, string][]) { const h = path.join(board, '.git/hooks', n); fs.writeFileSync(h, t); fs.chmodSync(h, 0o755); }
+  fs.mkdirSync(path.join(board, '.git/fixture-flags'));
+  for (const [n, t] of [['pre-commit', PRE('$F')], ['commit-msg', MSG('$F')]] as [string, string][]) { const h = path.join(board, '.git/hooks', n); fs.writeFileSync(h, t); fs.chmodSync(h, 0o755); }
   G(board, 'add', '-A'); G(board, 'commit', '-q', '-m', 'fixture');
-  return { board, base, flags, task, env: { ...ID, HOME: base, FLAGS: flags, STUB_LOG: path.join(base, 'writers.log') } };
+  return { dir: board, task };
+}
+function makeBoard(o: { report?: boolean } = {}): B {
+  const key = o.report ? 'report' : 'plain';
+  let t = BOARDS.get(key);
+  if (!t) { t = buildBoard(o); BOARDS.set(key, t); }
+  const base = tmp('fold'); const board = path.join(base, 'board');
+  fs.cpSync(t.dir, board, { recursive: true, verbatimSymlinks: true });
+  const flags = path.join(board, '.git/fixture-flags');
+  return { board, base, flags, task: t.task, env: { ...ID, HOME: base, FLAGS: flags, STUB_LOG: path.join(base, 'writers.log') } };
 }
 const take = (b: B, task: string, name: string) => {
   const wt = path.join(b.base, `wt-${name.toLowerCase()}`); const branch = `wf2/${name.toLowerCase().replace(/^bl-/, '')}`;
