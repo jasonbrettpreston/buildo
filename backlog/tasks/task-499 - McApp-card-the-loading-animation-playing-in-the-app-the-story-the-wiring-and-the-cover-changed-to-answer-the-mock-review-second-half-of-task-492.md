@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:44:00Z'
+updated_date: '2026-12-04T18:45:00Z'
 labels:
   - McApp
   - LANE-PHONE
 milestone: m-3
 dependencies:
   - TASK-492
+references:
+  - docs/reports/reviews/task-499/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-499/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-499/seat-integration-1.md
+  - docs/reports/reviews/task-499/seat-reality-check-1.md
+  - docs/reports/reviews/task-499/seat-regression-1.md
 priority: high
 type: build
 ordinal: 3000
@@ -539,6 +545,49 @@ My reading, a recommendation and not a decision: RR-0770 speaks of "the checklis
 - SW-NAMES: section 2. The report's names are built, with Option 6 reading Laneway Suite. Other arm: the report's own titles change on a report-lane card the operator names, and the lock carries the new words to the animation. RR-0769 (7) answered yes on the premise that the report already says Laneway + Detached House; it does not.
 
 STATUS: ready
+
+Plan review round 1: 65 folded, 0 task, 14 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-499/GROUNDER-PLAN.md; triage docs/reports/reviews/task-499/TRIAGE-PLAN.md
+plan-compliance-inc-1#5 MED folded The conditional lot-
+plan-compliance-inc-1#6 MED ruling RR-0769
+plan-compliance-mobile-90#1 HIGH ruling RR-0771
+plan-compliance-mobile-98#3 MED folded M makes no built-wit
+plan-compliance-mobile-99-p1#3 MED ruling RR-0772
+plan-compliance-ms-1#5 MED ruling RR-0769
+plan-compliance-plan-protocol#3 MED ruling RR-0769
+plan-compliance-plan-protocol#6 MED folded The conditional lot-
+plan-compliance-step-132#4 MED ruling RR-0769
+plan-compliance-surface-136#1 MED folded recorded as a dated
+plan-engineering-eng-all#2 HIGH ruling RR-0771
+plan-engineering-eng-all#4 MED folded one fast-check prope
+plan-error-paths#1 MED folded The server story mem
+plan-error-paths#2 MED folded A failed drawing goe
+plan-error-paths#3 HIGH folded Endings: the stage u
+plan-error-paths#6 MED folded The zone line shows
+plan-ux#2 MED folded Under Reduce Motion
+plan-ux#3 MED ruling RR-0770
+plan-ux#4 MED folded The zone line shows
+integration#1 HIGH folded The zone read, its l
+integration#2 HIGH folded The zone read, its l
+integration#3 HIGH folded The five props golde
+integration#5 HIGH folded Each generated page
+integration#7 HIGH folded ErrorBoundary does n
+integration#8 MED folded the lookup contract
+integration#15 MED folded task-499 leaves ever
+reality-check#12 MED folded The short-list rule
+reality-check#15 MED folded The zone line shows
+reality-check#18 MED folded Part 2 is W and N (a
+reality-check#19 MED ruling RR-0769
+regression#1 HIGH folded running also require
+regression#2 HIGH ruling RR-0769
+regression#3 HIGH folded BA7 is re-pinned to
+regression#4 HIGH folded re-pins the entitlem
+regression#5 MED folded C1 to C13 keep their
+regression#6 HIGH folded Endings: the stage u
+regression#7 MED folded A failed drawing goe
+regression#8 MED ruling RR-0771
+regression#9 MED ruling RR-0771
+regression#10 MED folded D leaves marks() and
+regression#11 MED folded green at red, proven
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
