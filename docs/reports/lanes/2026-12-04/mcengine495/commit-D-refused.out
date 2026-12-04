@@ -1,0 +1,12 @@
+exit 1
+54b808eac docs(69a_mcbylaw_register): MB-116 prereg 1, committed alone with the task file (task-495)
+GATE OK
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+153:7  Warning: 'WARN_FAIL_CHECK_IDS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+ Test Files  11 passed (11)
+      Tests  160 passed (160)
+FAIL:C:owed:M-520
+GATE FAIL
+
+[exited with code 0]

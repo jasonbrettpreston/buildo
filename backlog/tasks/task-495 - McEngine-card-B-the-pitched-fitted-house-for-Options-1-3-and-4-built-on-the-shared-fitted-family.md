@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine495'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-04T14:26:00Z'
+updated_date: '2026-12-04T14:32:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -871,4 +871,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-495 · Backlog; o
 2026-12-04 commit C (red attempt): the new pitched test, its answer key fitted-pitched.json and the extended family test staged with the task file only, the build files held at the parent; expected refused at P1 and F4 (docs/reports/lanes/2026-12-04/mcengine495/red.out). Deviation from plan section 7 (refusal plants): raising lv(s2_first_floor_above_grade_m) cannot fire fitted_height_above_max, because the pitched roof allowance subtracts the same setting and the peak does not move; the plant uses the M-415 seam card A used (an injected height_max_m of 5 m, increment5-fitted.logic.test.ts:109-114). The no_cited_rafter_span case is A0094 as detached_houseplex.
 
 2026-12-04 commit D (build): catalogue, switchboard, labels, the Spec 78 and 69a dated notes, the named re-pins, the work-guard text refresh, the generators (Layer 2 input and amendment index table_version f2b03e756621; expected-172, expected-4d and MB-27L2-G-STOR re-bound; +10 declaration fields; schema files; 72 report goldens and 33 page goldens with the landing sample; Spec 133), the MB-116 panel record, loop record round-89 last. Every generator --check exit 0.
+
+2026-12-04 build commit 2230db3cb landed green through the real hooks (12 related test files, 173 tests, GATE OK, docs/reports/lanes/2026-12-04/mcengine495/green.out). The first build attempt was refused by the cite arm (FAIL:C:owed:M-520: the message named the register row id; message reworded, nothing else changed; commit-D-refused.out). Station before the review inputs per RR-0751.
 <!-- SECTION:NOTES:END -->
