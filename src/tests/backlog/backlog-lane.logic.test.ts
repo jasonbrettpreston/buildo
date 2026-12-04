@@ -1452,3 +1452,65 @@ console.log('VERDICT: PASS on stub');
     expect(names(f, /^(in-)?plan-.*\.txt$/)).toEqual([]);
   });
 });
+
+// ---- task-498 C3: check-lane-close.mjs --outcomes on a plan folder (--task, --lane): the triage outcome form is checked when the triage is written ----
+describe('task-498 C3: --outcomes on a plan folder', () => {
+  const CLC = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
+  const outcomes = (f: Fx, extra: string[] = ['--task', f.task, '--lane', 'BL-T1']) => run('node', [CLC, '--outcomes', `docs/reports/reviews/${f.task}`, ...extra], { cwd: f.board, env: ID });
+  const commitAll = (f: Fx) => { git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'triage'); };
+  const planBoard = (sev = 'HIGH', triage = '') => { const f = prepFixture({ evidence: true }); stripRound(f); confirmSeat(f, 'integration', sev); fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), triage); commitAll(f); return f; };
+  it('TT1, TT4: a HIGH BUG with task:task-9 is refused "is not allowed for a HIGH BUG finding", the same line plan-prep post prints', () => {
+    const f = planBoard('HIGH', 'int#1 task:task-9\n');
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    const lines = r.stdout.trim().split('\n').slice(1);
+    const hit = lines.find((l) => l.includes('is not allowed for a HIGH BUG finding'));
+    expect(hit, r.stdout).toBeDefined();
+    const p = prep(f, 'post');
+    expect(p.status, p.stdout + p.stderr).toBe(1);
+    expect(p.stderr.split('\n')).toContain(hit);
+  });
+  it('TT2: a MED CONFLICT with pile is refused "a CONFLICT takes ruling or folded only"', () => {
+    const f = prepFixture({ evidence: true }); stripRound(f); confirmSeat(f, 'integration', 'MED');
+    const gp = path.join(dirOf(f), 'GROUNDER-PLAN.md');
+    fs.writeFileSync(gp, fs.readFileSync(gp, 'utf8').replace(/^int#1 CONFIRMED (.*) MED real$/m, 'int#1 CONFLICT $1 MED the operator rules whether the gate reads the board ref'));
+    fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), 'int#1 pile:"a reason that is long enough to pass the length rule"\n');
+    commitAll(f);
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stdout).toContain('a CONFLICT takes ruling or folded only, not pile');
+  });
+  it('TT3: a folded quote not yet on the card passes --outcomes and is refused by post until it is on the card', () => {
+    const f = planBoard('HIGH', 'int#1 folded:"words the fold will put on the card later"\n');
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.trim()).toBe('checked 1 ids');
+    const p = prep(f, 'post');
+    expect(p.status, p.stdout + p.stderr).toBe(1);
+    expect(p.stderr).toMatch(/is not in the task text/);
+    backlog(f.board, ['task', 'edit', f.task, '--append-plan', 'words the fold will put on the card later']);
+    const ok = prep(f, 'post');
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+  it('TT4: a Grounder named as an assignee of the card is refused with the gate text; an unread card is refused (fail closed)', () => {
+    const f = planBoard('HIGH', 'int#1 folded:"the plan text of the fixture task"\n');
+    backlog(f.board, ['task', 'edit', f.task, '-a', '@grounder-fixture']);
+    commitAll(f);
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stdout).toContain(`GROUNDER-PLAN.md: Grounder "grounder-fixture" is, contains or is contained in an assignee of ${f.task} (@grounder-fixture); a separate agent must ground`);
+    const u = outcomes(f, ['--task', 'task-999', '--lane', 'BL-T1']);
+    expect(u.status, u.stdout + u.stderr).toBe(1);
+    expect(u.stdout).toContain('task-999: the card cannot be read at HEAD, so its assignee list and text cannot be checked (fail closed)');
+  });
+  it('TT5: a plan folder without --task (or --lane) is refused naming both', () => {
+    const f = planBoard('HIGH', 'int#1 folded:"the plan text of the fixture task"\n');
+    for (const extra of [[], ['--lane', 'BL-T1'], ['--task', f.task]]) {
+      const r = outcomes(f, extra);
+      expect(r.status, r.stdout + r.stderr).toBe(1);
+      expect(r.stdout).toMatch(/needs --task task-N and --lane <name>/);
+    }
+    const ok = outcomes(f);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+});
