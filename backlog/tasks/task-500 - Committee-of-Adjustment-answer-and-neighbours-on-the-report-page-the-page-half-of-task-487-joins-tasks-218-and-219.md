@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport500'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:34:00Z'
+updated_date: '2026-12-04T15:49:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -562,4 +562,6 @@ regression#5 MED folded A secondary_suite fa
 2026-12-04 session 1 (lane mcreport500), deviation in commit 3: the C3 pre-commit refused the first attempt with GEN-STALE scripts/surfaces/_schema/report-v2.decl.json (report-schema.logic.test.ts, the seed-report-v2 --check case): the decl's provenance.inputs_sha256_16 hashes binding-sources.json among its inputs (scripts/surfaces/_schema/seed-report-v2.mjs:567, fs.readFileSync(bindPath)). The remedy the hook names is the regeneration, so seed-report-v2.mjs --write moved that one line of the decl (no field, card or text moves). The decl is a fingerprint input (report-checks.mjs:27), so every report golden, page golden and the landing sample now moves two fingerprint lines (binding-sources.json and report-v2.decl.json), not one; checked by git diff: 105 files, 2 lines each, no other line. Per plan section 6 step 6 (a path that moves joins the Files line by dated note) and the close check's remedy (declare it on the task), the Files line gains scripts/surfaces/_schema/report-v2.decl.json, appended through backlog task edit --description (whole Description, only that path appended). The acceptance lines 'the decl ... untouched' and 'moves the binding-sources fingerprint line only' read against this note: the decl content is untouched, its provenance hash moves. task-495 also holds the decl, so the second fold re-runs seed-report-v2.mjs --write before section 6 step 8.
 
 2026-12-04 session 1 (lane mcreport500): size stop after commit 3 (99c440350): check-lane-close --review-diff task-500 measures 113,363 characters (MEASURED; under the 160,000 stop, two review parts at 80,000). Word check of the added lines (usage, entitlement, @/lib/admin, @/lib/auth, the capitalised write verbs): no hit. The launch context file docs/reports/reviews/task-500/context-r2.md is committed with the work, before the station suite.
+
+2026-12-04 session 1 (lane mcreport500): station suite PASS on 5ddf16d56 before the output review (RR-0751 item 1; ~/Buildo-scratch/push-station/pass/5ddf16d5634c9f140a9eea4305b4353ce8dc76ab.pass). Output review round 1: code-review lens on the whole diff (113,363 characters) in two parts (inputs d6e52f588); p1 0 findings, p2 4 findings (1 MED, 3 LOW), both VERDICT PASS on code correctness; FINDINGS.md lists them untriaged. Grounder owed: the task stays RUNNING.
 <!-- SECTION:NOTES:END -->

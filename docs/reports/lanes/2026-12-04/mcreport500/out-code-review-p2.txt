@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T15:47:49.608Z file_sha256=0b87ed83efa655deb5597276c859863a8b19a3e851033ba34316055461796936 prompt_sha256=1ba6991725ad76468bf5bde4f726c9c39aca9838c7589993aeef0f1f410a5181
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport500/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/report-neighbours-source.logic.test.ts "if (JSON.stringify(c.settings) !== JSON.stringify(NEIGHBOUR_SETTING_KEYS)) out.push('settings are not NEIGHBOUR_SETTING_KEYS');" — the lock compares settings by insertion-order stringify, while the sibling assertion uses order-insensitive toEqual, so a harmless reorder of NEIGHBOUR_SETTING_KEYS turns the lock red with a misleading message — compare sorted entries or key-by-key.
+DEFER severity=LOW — src/tests/surfaces/report-neighbours-source.logic.test.ts "return { approved: a[1], refused: r[1].replace(/\\\\/g, '\\') };" — only the refused pattern is backslash-unescaped, so a future escape in APPROVED would compare wrong against the JSON value — apply the same unescape to both captures.
+DEFER severity=MED — src/tests/surfaces/report-neighbours-source.logic.test.ts "expect(seed.nearby_coa_reach_m_secondary_suite?.description).toContain(SEED_TEXT);" — this reads scripts/seeds/logic_variables.json, which is not in this chunk (cannot see it) and not on the Files line; if the seed description was not updated to name 2 Unit - Semi-detached and Second Suite (New), the lock is red — confirm the seed edit lands (chunk 1 or here).
+DEFER severity=LOW — src/lib/report-projection/neighbours.ts "return Array.isArray(row.permits) ? row.permits : [];" — the runtime guard defends against a value the declared NeighbourRow type may say cannot occur (tests need "as unknown as NeighbourRow" to plant it); the type and the guard disagree — cannot see NeighbourRow, so either make permits optional/nullable or confirm the guard is required by real data.
+REJECT — src/lib/report-projection/neighbours.ts "try { return { re: new RegExp(src, 'i') }; } catch { return { bad: name }; }" — looks like a swallowed, unlogged error — it is correct: the module is fenced to write nothing, and the failing pattern name is returned as bad for every family, so the caller still sees it.
+REJECT — src/tests/property/report-neighbours.property.test.ts "fc.constantFrom(null, undefined)) as fc.Arbitrary<NeighbourPermit[]>" — looks like an unchecked cast hiding a null permits value — it is deliberate: the test plants the missing/null permits array the type forbids in order to exercise the permitsOf guard.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  114898ms (114.9s)
+📊 Tokens — total: 48398, input: 20764, output: 27634, reasoning: 27046
