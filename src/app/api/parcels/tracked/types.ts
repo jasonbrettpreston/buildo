@@ -49,3 +49,5 @@ export type TrackedListResponse = z.infer<typeof TrackedListResponseSchema>;
 
 export const TrackedWriteResponseSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
 export type TrackedWriteResponse = z.infer<typeof TrackedWriteResponseSchema>;
+/** task-489 (fe.63 "or null to clear"; task-484 review round 2 out-code-review-p6#1): the heart form's favourite to the PATCH body; only '' clears (null), a missing or non-string value is refused. */
+export const favouriteBodyFromForm = (parcelId: string, value: unknown) => TrackedFavouriteBodySchema.safeParse({ parcel_id: parcelId, favourite: value === '' ? null : (value ?? undefined) });

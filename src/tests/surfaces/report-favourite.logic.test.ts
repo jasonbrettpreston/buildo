@@ -20,6 +20,7 @@ import { ReportPage } from '../../components/report/ReportPage';
 import { pickFooterText } from '../../components/surfaces/web/footerNode';
 import { SEARCH_CONTENT as FOOTER_SOURCE } from '../../lib/surfaces/maxbld-web';
 import { PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+import { favouriteBodyFromForm, TrackedFavouriteBodySchema } from '../../app/api/parcels/tracked/types';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
 const ROOT = process.cwd();
@@ -85,5 +86,41 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
     expect(/offline|mutationQueue|persistMutation/i.test(hook.slice(hook.indexOf('export function useHeart')))).toBe(false);
     const screen = read('mobile/app/(app)/parcel-tool/[parcelId].tsx');
     expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);
+  });
+});
+
+// task-489 (MF-106; task-484 review round 2, out-code-review-p6#1; RR-0738 Q-C "yes to both"; Spec 136 fe.63 "or null to clear") · the web press
+// that clears a favourite. The hearted option's form posts an empty favourite (b2); the mount's server action maps it through favouriteBodyFromForm,
+// which turns only the empty string into null (a clear) before PATCH /api/parcels/tracked; a missing or non-string value is refused (e).
+const formValues = (html: string): Array<[string, string]> =>
+  [...html.matchAll(/name="favourite" value="([^"]*)"\/><button type="submit" data-heart="([a-z0-9_]+)"/g)].map((m) => [m[2] as string, m[1] as string]);
+const heartHtml = (favourite: string | null): string => renderToStaticMarkup(createElement(ReportPage, {
+  view: view('web'), footer: FOOTER,
+  heart: { favourite, action: () => undefined, mark: CONTENT['heart.mark'] as string, marked: CONTENT['heart.marked'] as string },
+}));
+
+describe('MF-106 the heart clear (task-489 commit 1)', () => {
+  it('(b2) web form values: the hearted option posts an empty favourite, every other option posts its own id', () => {
+    const ids = optionIds(view('web'));
+    const forms = formValues(heartHtml('o2'));
+    expect(forms.map(([id]) => id)).toEqual(ids);
+    for (const [id, value] of forms) expect([id, value]).toEqual([id, id === 'o2' ? '' : id]);
+    for (const [id, value] of formValues(heartHtml(null))) expect([id, value]).toEqual([id, id]);
+  });
+
+  it('(e) favouriteBodyFromForm: only the empty string clears (null); an option id passes; a missing or non-string value is refused', () => {
+    const ok = (v: unknown) => favouriteBodyFromForm('p1', v);
+    expect(ok('').success && ok('').data).toEqual({ parcel_id: 'p1', favourite: null });
+    expect(ok('o3').success && ok('o3').data).toEqual({ parcel_id: 'p1', favourite: 'o3' });
+    expect(ok(null).success).toBe(false);
+    expect(ok(undefined).success).toBe(false);
+    expect(ok(new FormData().get('favourite')).success).toBe(false);
+    expect(ok(5).success).toBe(false);
+    expect(ok(new Blob(['o3'])).success).toBe(false);
+    expect(TrackedFavouriteBodySchema.safeParse({ parcel_id: 'p1', favourite: '' }).success).toBe(false);
+    const forms = new Map(formValues(heartHtml('o2')));
+    expect(forms.get('o2')).toBe('');
+    expect(ok(forms.get('o2')).success && ok(forms.get('o2')).data).toEqual({ parcel_id: 'p1', favourite: null });
+    expect(ok(forms.get('o3')).success && ok(forms.get('o3')).data).toEqual({ parcel_id: 'p1', favourite: 'o3' });
   });
 });

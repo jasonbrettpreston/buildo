@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:56:00Z'
+updated_date: '2026-12-04T13:00:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -517,4 +517,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-489 · Backlog; o
 2026-12-04 taken on the board at lane launch (lane mcreport489, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport489, branch wf2/mcreport489), RR-0240
 
 2026-12-04 session 1 (lane mcreport489): commit 0, prereg-MF-106-2.json (round 239, claimed in ~/Buildo-scratch/ids/round-239) alone with this card file; no by-law path moves, so the CoA totals are copied from prereg-MF-106-1.json; prereg-MF-106-1.json is not edited.
+
+2026-12-04 commit 1 red: report-favourite.logic.test.ts (b2) and (e) staged alone with this card; the import of favouriteBodyFromForm does not resolve at the parent.
+
+2026-12-04 commit 1 (the heart): the ReportHeart comment (ReportPage.tsx:10-13, rewritten in place as 4 lines), favouriteBodyFromForm appended to src/app/api/parcels/tracked/types.ts, report-favourite.logic.test.ts (b2) and (e), the MF-106 panel note. Red: the attempt with the test and card alone was refused by the pre-commit typecheck (TS2305: favouriteBodyFromForm is not exported), lane red1.out.
 <!-- SECTION:NOTES:END -->
