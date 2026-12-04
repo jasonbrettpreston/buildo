@@ -26,6 +26,9 @@
 //   Dated 2026-12-02 (task-481 A1, MF-109; RR-0667 item 1, MD:3418 "Why would the animation have a 10 second delay?"; RR-0668 Q1, MD:3423 "Q1. approved"):
 //   L1-a to L1-c pin the lookup log's two new time fields: pre_ms (the time inside the handler before t0, a whole number of ms, never below 0) and
 //   started_at (the handler's first stamp as an ISO time); the line still carries no q, address or email.
+//   Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0696 item 12, MD:3589 "12 y"; RR-0749, MD:3887): L1-d to L1-h pin
+//   client_sent_at (the phone's x-client-sent-at header, kept only in the strict ISO form, else null, never its raw text) and that tArrive stays the first
+//   statement; L1-i pins compute_phases (the flow's phases, never in the body). The readOrComputeLot mock's returns carry phases null.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
@@ -70,12 +73,13 @@ vi.mock('@/lib/parcels/report-record', async (orig) => {
     ...a,
     writeLotRecord: vi.fn(async () => 'written'),
     readOrComputeLot: vi.fn(async (ref: string, opts: { compute: boolean }) => {
-      const none = { response: null, source: 'none', computeMs: null, pending: null };
+      // task-501 A1 (PLAN-501-v3 section 4, dated 2026-12-04): every return carries phases null (LotOutcome.phases is required); L1-i sets its own.
+      const none = { response: null, source: 'none', computeMs: null, pending: null, phases: null };
       const stored = (await producers.stored(ref)) as Record<string, unknown> | null;
-      if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null };
+      if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null, phases: null };
       if (!opts.compute) return none;
       const computed = (await producers.computed(ref)) as Record<string, unknown> | null;
-      return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { parcel_pk: 45, computed_at: '2026-11-29T12:00:00.000Z', options: [] } };
+      return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { parcel_pk: 45, computed_at: '2026-11-29T12:00:00.000Z', options: [] }, phases: null };
     }),
   };
 });
@@ -93,7 +97,7 @@ import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
 import { assembleConsumerPayload } from '@/lib/parcels/consumer-lookup';
 import { resolveLotMap } from '@/lib/parcels/lot-map';
 import { readLotForm } from '@/lib/parcels/lot-form';
-import { writeLotRecord } from '@/lib/parcels/report-record';
+import { readOrComputeLot, writeLotRecord } from '@/lib/parcels/report-record';
 import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -984,5 +988,67 @@ describe('task-481 A1 L1: the lookup log carries the handler stamps (RR-0667 ite
     expect(text).not.toContain(RAW_Q);
     expect(text).not.toContain('5 elm st');
     expect(text).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
+  });
+});
+
+describe('task-501 A1/A2 L1: the lookup log carries the phone send time and the compute phases (RR-0685 Q2; RR-0696 item 12; RR-0749)', () => {
+  beforeEach(() => { ctx(null); parcelTool('active'); });
+  const lookupLog = (): Record<string, unknown> | undefined =>
+    logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Record<string, unknown> | undefined;
+  /** The request stub with one header set (every other header reads null, as req() does). */
+  const callWith = async (sent: string | null, qs = 'parcelId=P-45'): Promise<number> => {
+    const r = { url: `https://x.test/api/parcels/lookup?${qs}`, nextUrl: { pathname: '/api/parcels/lookup' }, headers: { get: (k: string) => (k.toLowerCase() === 'x-client-sent-at' ? sent : null) } } as unknown as NextRequest;
+    return (await GET(r)).status;
+  };
+  it('L1-d an ISO header logs client_sent_at in the one ISO form', async () => {
+    expect(await callWith('2026-12-04T14:00:00.250Z')).toBe(200);
+    expect(lookupLog()?.client_sent_at).toBe('2026-12-04T14:00:00.250Z');
+    logInfo.mockClear();
+    await callWith('2026-12-04T14:00:00Z');
+    expect(lookupLog()?.client_sent_at).toBe('2026-12-04T14:00:00.000Z');
+  });
+  it('L1-e no header (an older phone build) logs client_sent_at null', async () => {
+    expect(await callWith(null)).toBe(200);
+    const log = lookupLog();
+    expect(log).toHaveProperty('client_sent_at');
+    expect(log?.client_sent_at).toBeNull();
+  });
+  it('L1-f a malformed header and an over-long header log null', async () => {
+    await callWith('yesterday at noon');
+    expect(lookupLog()?.client_sent_at).toBeNull();
+    logInfo.mockClear();
+    await callWith(`2026-12-04T14:00:00.000Z${'9'.repeat(4096)}`);
+    expect(lookupLog()?.client_sent_at).toBeNull();
+    expect(JSON.stringify(logInfo.mock.calls)).not.toContain('9'.repeat(64));
+  });
+  it('L1-g a header holding an email or the raw q logs null, and its text is absent from the log (the L1-c pattern)', async () => {
+    await callWith('someone@example.com');
+    await callWith(RAW_Q, `q=${encodeURIComponent(RAW_Q)}`);
+    const text = JSON.stringify(logInfo.mock.calls).toLowerCase();
+    expect(text).not.toContain(RAW_Q);
+    expect(text).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
+    for (const c of logInfo.mock.calls.filter((x) => x[1] === 'consumer parcel lookup')) expect((c[2] as Record<string, unknown>).client_sent_at).toBeNull();
+  });
+  it('L1-h tArrive stays the first statement of the handler and the header is read after it (481 F20)', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '..', 'app/api/parcels/lookup/route.ts'), 'utf8');
+    const body = src.slice(src.indexOf('export const GET'));
+    expect(body).toMatch(/^export const GET = withApiEnvelope\(async function GET\(request: NextRequest\) \{\s*(\/\/[^\n]*\n\s*)*const tArrive = Date\.now\(\);/);
+    expect(body.indexOf("'x-client-sent-at'")).toBeGreaterThan(body.indexOf('const tArrive = Date.now();'));
+  });
+  it('L1-i the log carries compute_phases from the flow (a computed open), null on a stored page, and never in the body', async () => {
+    const phases = { read_ms: 3, config_ms: 40, lookups_ms: 5, batch_sql_ms: 7, core_ms: 1900, child_ms: null, project_ms: 12 };
+    producers.stored.mockResolvedValue(null);
+    producers.computed.mockResolvedValue(GOLDEN.response_fixture);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: GOLDEN.response_fixture, source: 'computed', computeMs: 1967, pending: null, phases });
+    const res = await GET(req('parcelId=P-45'));
+    expect(res.status).toBe(200);
+    expect(lookupLog()?.compute_phases).toEqual(phases);
+    expect(JSON.stringify(await res.json())).not.toContain('core_ms');
+    logInfo.mockClear();
+    producers.stored.mockResolvedValue(GOLDEN.response_fixture);
+    await call();
+    const log = lookupLog();
+    expect(log).toHaveProperty('compute_phases');
+    expect(log?.compute_phases).toBeNull();
   });
 });

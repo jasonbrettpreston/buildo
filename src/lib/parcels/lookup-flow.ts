@@ -35,6 +35,24 @@ import { reportCtx } from '@/lib/surfaces/report/data';
 import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
 
 const MOBILE_TARGET = 'mobile';
+/** task-501 A1: the compute phases as readOrComputeLot answers them (the type through the record writer, so report-compute.ts keeps its one importer and
+ *  the import lines stay as pinned: customer-report-compute C6, parcels-lookup-page T-B3). */
+type ComputePhasesOrNull = Awaited<ReturnType<typeof readOrComputeLot>>['phases'];
+
+/** task-501 A2: the one form of the phone's send time the log keeps (an ISO UTC time, whole seconds or milliseconds). */
+const CLIENT_SENT_AT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+
+/**
+ * task-501 A2 (PLAN-501-v3 section 3 A2; RR-0685 Q2, MORNING-DECISIONS.md:3533 "Q2 y", read at :3534 as: the worker card also logs the phone's send
+ * time): the x-client-sent-at request header as the lookup log keeps it. Only the strict ISO form that Date.parse reads is kept, in the one ISO form;
+ * anything else (no header, another form, an impossible date, an email, a raw q) is null, so the log never holds the header's own text. The phone and
+ * server clocks differ: the value serves same-device ordering and a coarse clock check only, never a wait or a queueing delay.
+ */
+export function readClientSentAt(raw: string | null): string | null {
+  if (raw === null || !CLIENT_SENT_AT_FORM.test(raw)) return null;
+  const at = Date.parse(raw);
+  return Number.isNaN(at) ? null : new Date(at).toISOString();
+}
 
 /**
  * task-267 LOAD.2 (PLAN-267-v2 step 2; X-4 a): the What we checked view of one lot for the fast read. readWhatWeChecked (MF-62) gives the paced lines or null;
@@ -64,6 +82,8 @@ export interface LookupFlowResult {
   pageSource: 'stored' | 'computed' | 'none';
   /** LOAD.1: the compute entry's time when it ran (a compute that ends in a miss is timed too), null when W served the page or the lot was held. */
   computeMs: number | null;
+  /** task-501 A1: where the compute's time went (logged as compute_phases, never sent); null unless the page was computed. */
+  computePhases: ComputePhasesOrNull;
   /** task-267: the fast read's checked-view problem (an error name, never content), for the route's log; null when none. */
   checkedProblem: string | null;
   /** ST.P1: the computed lot's record, written by the route only after the meter answers counted, already_counted or unmetered; null when nothing was computed. */
@@ -107,6 +127,7 @@ export async function runLookupFlow(input: {
   let parcelRef: string | null = null;
   let pageSource: 'stored' | 'computed' | 'none' = 'none';
   let computeMs: number | null = null;
+  let computePhases: ComputePhasesOrNull = null;
   let checkedProblem: string | null = null;
   let pendingRecord: PendingRecord | null = null;
   if (resolved.match) {
@@ -134,6 +155,7 @@ export async function runLookupFlow(input: {
         const lot = await readOrComputeLot(parcelRef, { compute: fast === undefined });
         pageSource = lot.source;
         computeMs = lot.computeMs;
+        computePhases = lot.phases;
         pendingRecord = lot.pending;
         pageResponse = lot.response;
       }
@@ -159,5 +181,5 @@ export async function runLookupFlow(input: {
   // Boundary validation of OUR OWN assembled shape — the .strict() parse rejects any Tier-3 leak. It runs BEFORE the meter (the route's), so a response
   // that fails it charges nothing (MF-45 fold 3).
   const body = ConsumerParcelLookupResponseSchema.parse(response);
-  return { response, body, parcelRef, pageSource, computeMs, checkedProblem, pendingRecord };
+  return { response, body, parcelRef, pageSource, computeMs, computePhases, checkedProblem, pendingRecord };
 }

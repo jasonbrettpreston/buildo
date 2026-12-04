@@ -62,7 +62,7 @@ import {
 import { openReport } from '@/lib/entitlements';
 import { logInfo, logWarn } from '@/lib/logger';
 import { hasEvaluatedOption } from '@/lib/parcels/consumer-lookup';
-import { readSearchSettings, runLookupFlow } from '@/lib/parcels/lookup-flow';
+import { readClientSentAt, readSearchSettings, runLookupFlow } from '@/lib/parcels/lookup-flow';
 import { writeLotRecord, type RecordWrite } from '@/lib/parcels/report-record';
 import { parcelToolAccess } from '@/lib/parcels/tool-gate';
 import { ConsumerParcelLookupQuerySchema } from './types';
@@ -114,7 +114,7 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
   const t0 = Date.now();
   try {
     // The flow (resolve, map, lot row, page, response, boundary parse) lives in src/lib/parcels/lookup-flow.ts (Standard 10.3); the meter and the log stay here (RR-0331).
-    const { response, body, parcelRef, pageSource, computeMs, checkedProblem, pendingRecord } = await runLookupFlow({ q, parcelId, semi, candidateCap: settings.candidate_cap, fast: fast === '1' ? { db: pool } : undefined });
+    const { response, body, parcelRef, pageSource, computeMs, computePhases, checkedProblem, pendingRecord } = await runLookupFlow({ q, parcelId, semi, candidateCap: settings.candidate_cap, fast: fast === '1' ? { db: pool } : undefined });
 
     // Meter (MF-45; RR-0278 2026-11-19): only a hit whose report is produced (`page` sent) on the parcel_tool path counts. Candidates, a miss, a
     // map or a dangling id show no report and count nothing; nor does an unsure lot before its semi question (SEMI-B, the app asks it before the
@@ -164,6 +164,10 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
       checked: response.whatWeChecked !== null, // task-267: whether the checked view was sent (never its content)
       pre_ms: Math.max(0, t0 - tArrive), // task-481 A1: auth, access, the query parse, the settings read and the rate limit, in ms (a time only)
       started_at: new Date(tArrive).toISOString(), // task-481 A1: the handler's first stamp, to line up with another lot's compute line (a time only)
+      compute_phases: computePhases, // task-501 A1 (RR-0696 item 12; RR-0749): where the compute's time went, whole ms; null unless computed (times only)
+      // task-501 A2 (RR-0685 Q2): the phone's x-client-sent-at, read after tArrive, kept only in the strict ISO form, else null (never the header text).
+      // The two clocks differ: same-device ordering and a coarse clock check only, never a wait.
+      client_sent_at: readClientSentAt(request.headers.get('x-client-sent-at')),
     });
     // task-267: a checked view the fast read could not build is logged here (the flow imports no logger); the lookup still answers, with no lines.
     if (checkedProblem !== null) logWarn(TAG, 'fast read: checked view unusable; no lines', { parcelId: parcelRef, error: checkedProblem });

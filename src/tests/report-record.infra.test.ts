@@ -307,7 +307,8 @@ describe('O the switch off', () => {
   it('readOrComputeLot answers nothing with no query of any kind; ensureLotRecord answers none', async () => {
     live.on = false;
     world.records = CURRENT();
-    expect(await readOrComputeLot(REF, { compute: true })).toEqual({ response: null, source: 'none', computeMs: null, pending: null });
+    // Dated 2026-12-04 (task-501 A1, PLAN-501-v3 section 4; RR-0696 item 12; RR-0749): NOTHING gains phases null. Prior pin: no phases key.
+    expect(await readOrComputeLot(REF, { compute: true })).toEqual({ response: null, source: 'none', computeMs: null, pending: null, phases: null });
     expect(await ensureLotRecord(REF, 'track')).toBe('none');
     expect(poolQuery).not.toHaveBeenCalled();
     expect(vi.mocked(computeLot)).not.toHaveBeenCalled();

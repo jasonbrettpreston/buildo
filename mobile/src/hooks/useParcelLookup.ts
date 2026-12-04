@@ -49,7 +49,9 @@ export async function fetchParcelLookup(
   const qs = 'q' in params
     ? `q=${encodeURIComponent(params.q)}`
     : `parcelId=${encodeURIComponent(params.parcelId)}${params.semi ? `&semi=${params.semi}` : ''}${params.fast ? `&fast=${params.fast}` : ''}`;
-  const raw = await fetchWithAuth<{ data: unknown }>(`/api/parcels/lookup?${qs}`);
+  // task-501 A2 (PLAN-501-v3 section 3 A2; RR-0685 Q2): the phone's send time, built here on every call (a query retry sends its own time; a 401 retry
+  // inside fetchWithAuth re-sends this first attempt's time). The server logs it as client_sent_at for ordering and a coarse clock check only.
+  const raw = await fetchWithAuth<{ data: unknown }>(`/api/parcels/lookup?${qs}`, { headers: { 'x-client-sent-at': new Date().toISOString() } });
   const parsed = ConsumerParcelLookupResultSchema.safeParse(raw.data);
   if (!parsed.success) {
     Sentry.captureException(parsed.error, { extra: { context: 'useParcelLookup Zod parse' } });

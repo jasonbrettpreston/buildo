@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:27:00Z'
+updated_date: '2026-12-04T14:35:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -305,4 +305,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; o
 2026-12-04 taken on the board at lane launch (lane mcapp501, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp501, branch wf2/mcapp501), RR-0240
 
 2026-12-04 lane mcapp501 session 1: building PLAN-501-v3 commits 0 to 3 (Part A, the measure, RR-0749); commit 0 is the launch take (f5ea14080) plus this note and the launch context context-r2.md. No child process is built here (task-505).
+
+2026-12-04 lane mcapp501 commit 1 (red): P1 to P6 (src/tests/report-compute-phases.logic.test.ts), L1-d to L1-i (gate test), the report-record P4 case and SEND1 with the eight phone re-pins, staged with this card and refused by the hooks (red.out); the phone set is red under jest (8 failed of 29), as the pre-commit has no phone step. Deviation, recorded: the route-log cases of plan P5/P6 sit in the gate test (L1-d to L1-i, where the route harness lives); P5/P6 of the phases file pin the header reader readClientSentAt (lookup-flow.ts).
+
+2026-12-04 lane mcapp501 commit 2 (green): A1 phases (report-compute.ts, report-record.ts, lookup-flow.ts, route.ts compute_phases) and A2 (useParcelLookup.ts sends x-client-sent-at; lookup-flow.ts readClientSentAt; route.ts client_sent_at), the re-pins (report-record.infra.test.ts, parcels-lookup-page.logic.test.ts); the gate mock's phases null and the eight phone re-pins landed with the red set in the same files. Phone set green under jest: 93 of 93 over useParcelLookup, useAnswerParcelLookup, reportChecked, semiQuestionPage, apiClient; phone typecheck clean.
 <!-- SECTION:NOTES:END -->
