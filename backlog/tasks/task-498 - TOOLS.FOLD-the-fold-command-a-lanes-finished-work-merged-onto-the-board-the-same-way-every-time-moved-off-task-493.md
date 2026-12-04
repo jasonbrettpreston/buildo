@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:09:00Z'
+updated_date: '2026-12-04T19:10:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -808,3 +808,9 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 
 2026-12-04 close check run dry on a staged BUILT card at b13b4a2a8 (not committed): it refuses because the round 1 outputs bind at da7b13118 and seven covered paths changed after it in non-test code, so the whole-range round 2 is owed (every output re-made under the same names, a new GROUNDER.md and TRIAGE.md); the round 1 cites moved by the fixes are refused too. The card stays RUNNING; refusal text kept at ~/Buildo-scratch/lanes-20261204/mctool498/close-dry-r1.out.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 10 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mctool498/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mctool498/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
