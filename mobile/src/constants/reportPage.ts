@@ -212,7 +212,7 @@ export const REPORT_PAGE_LAYOUT = {
  *  (DEMO:125); the Max Build alert (label 15/20/600, number 24/30/700, unit and small Achieved 15/20/600, late Achieved 24/30/400, no-number
  *  Achieved 22/28/400; the tick 18 pt, 20 pt beside a headline Achieved; RR-0739, RR-0750 (1), RR-0756 (3)); the by-law card's header; the list
  *  window (186 pt, rows of 28 pt, the indented row 26 pt more) and the still list in flow for Reduce Motion; the stage's growth; the cover's
- *  house icon (I2). No shadow-report-card and no second amber key. */
+ *  house icon (I2). No card shadow class and no second amber key. */
 export const BUILD_STAGE_LAYOUT = {
   stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
   layer: 'absolute inset-0',

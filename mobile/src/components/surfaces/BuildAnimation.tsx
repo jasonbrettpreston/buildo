@@ -73,17 +73,17 @@ function tickOf(cls: string, opacity: number, scale: number): React.ReactNode {
 function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.ReactNode {
   if (view === null) return null;
   let line: React.ReactNode;
-  if (view.kind === 'rolling') line = <><T className={L.alertNumber}>{view.digits}</T><T className={L.alertSmall}>{texts.unit}</T></>;
+  if (view.kind === 'rolling') line = <V className={L.alertLine}><T className={L.alertNumber}>{view.digits}</T><T className={L.alertSmall}>{texts.unit}</T></V>;
   else if (view.form === 'number') {
-    line = <><T className={L.alertNumber}>{view.text}</T><T className={L.alertSmall}>{view.unit ?? texts.unit}</T>
-      {tickOf(L.alertTick, view.tick.opacity, view.tick.scale)}<T className={L.alertSmall} style={{ opacity: view.word }}>{texts.achieved}</T></>;
+    line = <V className={L.alertLine}><T className={L.alertNumber}>{view.text}</T><T className={L.alertSmall}>{view.unit ?? texts.unit}</T>
+      {tickOf(L.alertTick, view.tick.opacity, view.tick.scale)}<T className={L.alertSmall} style={{ opacity: view.word }}>{texts.achieved}</T></V>;
   } else {
-    line = <>{tickOf(L.alertTickHd, view.tick.opacity, view.tick.scale)}<T className={view.form === 'late' ? L.alertLate : L.alertNone} style={{ opacity: view.word }}>{texts.achieved}</T></>;
+    line = <V className={L.alertLine}>{tickOf(L.alertTickHd, view.tick.opacity, view.tick.scale)}<T className={view.form === 'late' ? L.alertLate : L.alertNone} style={{ opacity: view.word }}>{texts.achieved}</T></V>;
   }
   return (
     <V testID="build-alert" className={L.alert} style={{ opacity: view.opacity, transform: [{ translateY: view.y }] }}>
       <T className={L.alertLabel}>{texts.max}</T>
-      <V className={L.alertLine}>{line}</V>
+      {line}
     </V>
   );
 }
