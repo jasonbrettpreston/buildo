@@ -49,3 +49,4 @@ plan-compliance-plan-protocol#2 ruling:RR-0769
 plan-error-paths#4 ruling:RR-0769
 reality-check#1 ruling:RR-0769
 regression#5 ruling:RR-0769
+plan-compliance-surface-136#3 folded:"A stored headline stamped under the old formula stops being served after this card"

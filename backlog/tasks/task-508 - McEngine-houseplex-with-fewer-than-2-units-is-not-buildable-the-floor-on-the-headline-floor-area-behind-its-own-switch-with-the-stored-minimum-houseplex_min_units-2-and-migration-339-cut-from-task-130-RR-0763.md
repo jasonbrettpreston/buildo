@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:27:00Z'
+updated_date: '2026-12-04T18:35:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -506,7 +506,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 13: applies, §2.1: no new copy; report-presentation.json:18, :78.
 14: applies, §10: every moved finding listed with how it closes; the count is task-507's.
 
-Plan review round 1: 43 folded, 0 task, 8 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-508/GROUNDER-PLAN.md; triage docs/reports/reviews/task-508/TRIAGE-PLAN.md
+Plan review round 1: 44 folded, 0 task, 8 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-508/GROUNDER-PLAN.md; triage docs/reports/reviews/task-508/TRIAGE-PLAN.md
 plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0769
 plan-compliance-agents-s5-1to3#6 MED folded The bt_units list, e
 plan-compliance-agents-s7-s11#1 MED folded through a parse test
@@ -552,4 +552,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0768 · task-508 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0769 · task-508 · Backlog; operator, verbatim: "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it")
 
 Dated note 2026-12-04 (orchestrator, from the grounder's re-read of plan v4 at 6ba91d2a1; Board-Rule-B3; binding on the lane): (1) The operator answered the houseplex garden-suite question: RR-0769 section 2, yes (decision-349). Every place in the Description and the plan that reads RR-0765 as open is settled by it: the yes arm is the plan; section 2.5 (the no arm) is history and is not built. (2) Case (h) gains one assertion for the houseplex garden-suite type: the gain row (lc.33) for that type is stated and asserted at the planted below-2 fixture, or the test states with its cite that the gain comparison reads the base type's rows and is unaffected. (3) At commit C, before the revision exists, add a red-first test that parses the exact floor expression text with the Layer 3 parser and runs the row unit check against the real seed-derived units, asserting zero errors, and validates an in-memory catalogue copy that carries the revision; so cases (f) and (k) are red at C on behaviour and green at D. The grounder read the parser and unit check and expects them to pass (best_of passes over a not-evaluated candidate, evaluate-l3.mjs:175-184); it did not run them. If the parser or the unit check refuses the expression, the lane stops and reports; no function is invented.
+
+Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end handbook lens at 6b36eec46; Board-Rule-B3; binding on the lane): (4) A stored headline stamped under the old formula stops being served after this card: stored rows carry the catalogue, switchboard and settings hashes, all three move here, so a stored record's stamp differs and it is recomputed (handbook fe.39). The report-record tests already on the kept-green list are the lock for this; no new test is needed. Say so in the section 2.2 text of the lane report. (5) The MF-118 queue row already exists in the McFrontend queue and its id is claimed in the id ledger; the Description and section 7 wording that calls MF-118 the next free id is out of date and is read as: the row exists, the claims are made.
 <!-- SECTION:NOTES:END -->
