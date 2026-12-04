@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:37:00Z'
+updated_date: '2026-12-04T15:06:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -14,6 +14,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-487
+references:
+  - docs/reports/reviews/task-500/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-500/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-500/seat-integration-1.md
+  - docs/reports/reviews/task-500/seat-reality-check-1.md
+  - docs/reports/reviews/task-500/seat-regression-1.md
 priority: high
 type: build
 ordinal: 910
@@ -22,14 +28,14 @@ ordinal: 910
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Nothing on the report page changes with this card, on web or on the phone. The answer to "Did the neighbours build bigger?" reaches the page only on the successor card (commit 4 of the first plan, not yet created).
+Nothing on the report page changes with this card, on web or on the phone. The answer to "Did the neighbours build bigger?" reaches the page only on the successor card task-506 (commit 4 of the first plan; created 2026-12-04 under RR-0755, LATER, depends on this card).
 
 What it brings, after the cut at commit 3 (RR-0748):
-- The written rule. Spec 126 gets the dated note that task-487 left owed: the five neighbour families, the wider refused pattern, the reach printed in both units and the none-approved sentence.
-- The selection code. The secondary-suite neighbours now also take in 2 Unit - Semi-detached and any linked permit whose work type is Second Suite (New). Converted House stays out (src/lib/report-projection/neighbours.ts).
+- The written rule. Spec 126 gets the dated note that task-487 left owed: the five neighbour families, the fifth reach key and cards_max, the wider refused pattern, the reach printed in both units and the none-approved sentence.
+- The selection code. The secondary-suite neighbours now also take in 2 Unit - Semi-detached and any linked permit whose work type is Second Suite (New). Converted House stays out (src/lib/report-projection/neighbours.ts). A row with no permits array, or a permit with no work, matches nothing and never throws.
 - The source. One new binding source, coa_neighbours, joins the closed set. It comes with its contract file, its register row in Spec 135 and a lock test. No report field binds to it yet.
 
-What a person sees: nothing. An admin sees no change either. A developer sees the new source in binding-sources.json and the regenerated handbook, rule map and system map. Every report golden, page golden and the landing sample changes one fingerprint line only.
+What a person sees: nothing. An admin sees no change either. A developer sees the new source in binding-sources.json and the regenerated handbook, rule map and system map. Each of the 72 report goldens (73 files; states.json, the manifest, carries no fingerprint), the 32 page goldens and the landing sample changes one fingerprint line only.
 
 type: build
 
@@ -38,21 +44,33 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - RR-0751 (:3899): "yes to both - how do we resolve the sixth issue  A comment word tripped a lock after review, The biggest: a whole Running that scan before the review, in forcing a full round 2 on task-489". Item 1 as put: the lane runs the full station suite before its output review.
 - RR-0690 (:3559): "Approved My suggestion (UNVERIFIED recommendation): the permit's \"Second Suite (New)\" work type is the strongest signal ... just validate that these will work".
 - RR-0691 (:3564): "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours."
-- RR-0685 (:3533) and RR-0686 (:3539): the families, the patterns and cards_max.
-- RR-0667 (:3418): "ASK 1 approved. ... DEFAULTS APPROVED".
-- RR-0706 (:3639): "They all get the same treatment even the About the Lot".
+- RR-0685 (:3533): "Q1 y ... Q3 Option 3 - Houseplex is 3 or 4 Units ... teh two 2 unit detached should be classified as a detached house iwth a secondary suite. ... Q4. This is a big problem if it exists - disapproved and refused are the same thing different from approved. ... Q5 - can we should all of them to a maximum of 10."
+- RR-0686 (:3539): "Q2. yes Q3 yes neighbors only ... Q4 approved Q5 approved". Reading (:3540): the since date is a number with 0 for all years; Not Approved and Disapproved count as refused; up to 10 cards.
+- RR-0667 (:3418): "ASK 1 approved.  ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy ASK 3 Approved. DEFAULTS APPROVED". ASK 1 is the coa_neighbours source and ASK 3 the seven reach settings (:3419). DEFAULTS includes the none-approved sentence of PLAN-487-v1 Q3 (~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v1.md:534).
+- RR-0706 (:3639): "They all get the same treatment even the About the Lot". It was asked about the About this lot lengths (:3640) and reaches the neighbours reach by reading only. The reach in both units rests on Spec 135 FE-44 (:66) and the queue note at .cursor/MCFRONTEND-QUEUE.md:794.
 - RR-0696 (:3589): "6y". Task-142 corrected migration 338's description; it is folded (e579854ed).
 - RR-0732 (:3792), operator, verbatim: "yes yes (RR-0693)" to creating this card.
 - RR-0731 (:3786), operator, verbatim: "all tasks should have lane labels".
+- RR-0755 (:3923), operator, verbatim: "yes. create the successor card ensure all the details from the task 500 are present - also specificy the lane - optimization etc. and priority to ensure we dont build one and forget the other - they need to be built together one after the other". That card is task-506.
 
-Replaces (RR-0693): the page half of task-487, commits 0 to 3 only. Tasks 218 and 219 (dead) join here. Task-124's neighbours words are named beside it.
+Replaces (RR-0693): the page half of task-487, commits 0 to 3 only. Tasks 218 and 219 (dead) join here. Task-124's neighbours words are named beside it. Where each goes is plan section 11.
 
-Plan: PLAN-500-v2.
+Plan: PLAN-500-v3.
 - Queue row MF-110. Pre-registration prereg-MF-110-2, round 240. Register id FE-65.
-- Size (GUESS from measured analogs): about 82,000 characters raw and about 136,000 calibrated. That is two review parts at about 80,000 (Spec 137:209).
+- Size (GUESS from measured analogs, with the three report-schema.mjs edits): about 89,000 characters raw and about 147,000 calibrated. That is two review parts at about 80,000 (Spec 137:209).
+
+Acceptance (C0 to C3; the Done-condition):
+- C0: prereg-MF-110-2.json lands alone with this card file, and gate.mjs --commit-msg passes each commit message.
+- C1: the Spec 126 note sits beside items 9, 12 and 13 with the prior text kept, and carries every item that plan section 5 C1 lists.
+- C2: T1 and T2 are red at the parent and green at C2. A row with no permits array or a null work matches nothing and never throws.
+- C3: T3, T4 and T5 are red at the parent and green at C3, and T3's red evidence is saved.
+- No page change: report-page.json, page-text, presentation, the decl, the reference schema docs, read-stored.ts, project.ts and both renderers are untouched. STORED_SOURCE (src/tests/surfaces/report-shell-fields.logic.test.ts:25) is untouched because no field binds coa_neighbours.
+- Each report golden, page golden and the landing sample moves the binding-sources fingerprint line only.
+- fe.15 (Spec 136:76): no McFront proof canary a to f applies, because no page, part or renderer changes. The planted-defect proofs on this card are T3 and T5: a planted member, family or duplicate is refused, and the live files pass.
+- The full station suite passes before the output review (RR-0751 item 1).
 
 Not in scope:
-- C4, the read and the answer on the page. This is the successor card, "not yet created; the orchestrator creates it on the operator's word (RR-0693)". It covers the stored read, the projection, the page table flags and parts, the page texts, the goldens' content, the landing fills and their tests.
+- C4, the read and the answer on the page. This is task-506 (LATER, depends on this card; RR-0755). It covers the stored read, the projection, the page table flags and parts, the page texts, the goldens' content, the landing fills and their tests.
 - The project cards strip, Most recent/Swipe, Option 2's pointer, the How? steps and the McTest row. These go to a later successor; Q-D and Q-E go with them.
 - The build-bigger answer (task-188).
 - The migration 338 database steps (task-143).
@@ -61,7 +79,7 @@ Not in scope:
 - The live web mount (task-287).
 - Production.
 
-Depends on: task-487 (BUILT). Tasks 489 and 142 are folded (af56aba22, e579854ed). Task-495 is running and also regenerates the goldens and the landing sample, so whichever card folds second re-runs the captures.
+Depends on: task-487 (BUILT). Tasks 489 and 142 are folded (af56aba22, e579854ed). Task-495 is running and also regenerates the goldens and the landing sample and holds the decl, a fingerprint input, so whichever card folds second re-runs the list of plan section 6 step 8.
 
 Files: backlog/tasks/task-500 - Committee-of-Adjustment-answer-and-neighbours-on-the-report-page-the-page-half-of-task-487-joins-tasks-218-and-219.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-2.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/lib/report-projection/neighbours.ts, src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts, scripts/surfaces/_schema/binding-sources.json, scripts/surfaces/_schema/coa-neighbours-contract.json, scripts/analysis/report-schema.mjs, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, docs/specs/00-architecture/00_system_map.md, docs/reports/panels/MF-110.json, docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt, docs/reports/policy/policy-ledger.json, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/fixtures/surfaces/report/, src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
 <!-- SECTION:DESCRIPTION:END -->
@@ -83,13 +101,15 @@ Files: backlog/tasks/task-500 - Committee-of-Adjustment-answer-and-neighbours-on
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-500-v2: task-500, cut after commit 3 (C0 to C3): the neighbours family, the Spec 126 note and the coa_neighbours source. No page change.
+# PLAN-500-v3: task-500, cut after commit 3 (C0 to C3): the neighbours family, the Spec 126 note and the coa_neighbours source. No page change.
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
-Head: 1f0f963fcce3c39dea93257411de0ddc871d86f2 (wf2/board). Every cite below was re-read at this head. This was a read-only plan: nothing was written, run or tested.
+Head: d81329b28d8e9acfa170174055a1a15d5fbf72ad (wf2/board). Every cite below was re-read at this head. Since 1f0f963fc only four backlog cards changed, so no v2 cite moved. This was a read-only plan: nothing was written, run or tested.
 - Lane: mcreport500. Type: build. Domain: Cross-Domain (selection code, binding set, register and generated files; no page, read or renderer code).
-- Change from v1: C4 is removed by RR-0748 (MD:3881, reading :3884). Section 12 lists what moved.
+- Change from v1: C4 is removed by RR-0748 (MD:3881, reading :3884). Section 12 lists what moved to task-506.
+- Change from v2: the plan review round 1 is folded in place (section 14).
+- Done-condition: the Acceptance lines (C0 to C3) of the card Description.
 
 Short names:
 - MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
@@ -104,12 +124,13 @@ Tasks 489 and 142 are folded (af56aba22, e579854ed), so the "launch after task-4
 
 Effect of the folds on C0 to C3 cites:
 - report-schema.logic.test.ts: task-489 changed only :190-210 (Q-7 scope). The RS-1 block is still at :56-74.
-- migration 338 (:21) and scripts/seeds/logic_variables.json (the nearby_coa_reach_m_secondary_suite entry, :10551) now describe the widened family in words: "2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included". C2's family and C3's contract must match these words. The grounder checks that they do.
-- Unchanged since v1 (no commit in 818fb013c..1f0f963fc): neighbours.ts, binding-sources.json, report-schema.mjs, S126, S135, HB, report-binding.logic.test.ts, rule-lists.json, policy files, the loop scripts.
+- migration 338 (:21) and scripts/seeds/logic_variables.json (the nearby_coa_reach_m_secondary_suite entry, :10551; its description :10556) now describe the widened family in words: "2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included". C2's family and C3's contract must match these words. T3 locks it (section 4).
+- Unchanged since v1 (no commit in 818fb013c..d81329b28): neighbours.ts, binding-sources.json, report-schema.mjs, S126, S135, HB, report-binding.logic.test.ts, rule-lists.json, policy files, the loop scripts.
 - The field inventory changed in task-142. This card does not touch it.
 
 Corrected cites:
 - coa-scope-classifier.js: the 2 Unit line is :277, not :276 (scripts/lib/coa-scope-classifier.js:277).
+- scope.ts: the Second Suite work line is src/lib/classification/scope.ts:401.
 - report-schema.mjs: the contract_id lines are :161-162 (confirmed).
 - report-binding.logic.test.ts: :50-53 (confirmed).
 - S135 Next free id: :17, still FE-65.
@@ -117,10 +138,10 @@ Corrected cites:
 New fact (not in v1):
 - binding-sources.json is a fingerprint input of every golden: FP_FILES (scripts/surfaces/report-checks.mjs:22-28) and PAGE_FP_FILES (scripts/surfaces/report-page-capture.ts:26).
 - The landing sample carries the same hash (web_landing.sample.json:5775, written at report-page-capture.ts:150).
-- So C3 moves one fingerprint line in each of the 73 report goldens, the 32 page goldens and the landing sample. The props files carry no such hash and do not move.
+- So C3 moves one fingerprint line in each of the 72 report goldens (73 files in the folder; states.json, the manifest, carries none), the 32 page goldens and the landing sample. The props files carry no such hash and do not move.
 
 Other holders:
-- task-495 (RUNNING, MF-115) has the goldens and web_landing.sample.json on its Files line. Whichever card folds second re-runs the captures of section 6. Nothing is hand-merged (S137:218).
+- task-495 (RUNNING, MF-115) has report-v2.decl.json (also a fingerprint input, report-checks.mjs:27), the reference schema docs, the goldens and web_landing.sample.json on its Files line. Whichever card folds second re-runs the list of section 6 step 8. Nothing is hand-merged (S137:218).
 - task-501 (RUNNING) holds no C0 to C3 path.
 
 No database step on this card.
@@ -134,16 +155,20 @@ Size and the cut:
 Order of work:
 - RR-0751 (:3899): "yes to both ...". Item 1 as put: the full station suite runs before the output review.
 
-The secondary-suite neighbours family:
-- RR-0690 (:3559), RR-0691 (:3564), RR-0685 (:3533), RR-0686 (:3539), as quoted in v1 section 1.
+The secondary-suite neighbours family (the words carried from PLAN-500-v1 section 1):
+- RR-0690 (:3559): "Approved My suggestion (UNVERIFIED recommendation): the permit's \"Second Suite (New)\" work type is the strongest signal ... Decisions 1. yes ... 10. yes  - just validate that these will work".
+- RR-0691 (:3564): "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours."
+- RR-0685 (:3533): "Q1 y ... Q3 Option 3 - Houseplex is 3 or 4 Units ... teh two 2 unit detached should be classified as a detached house iwth a secondary suite. ... Q4. This is a big problem if it exists - disapproved and refused are the same thing different from approved. ... Q5 - can we should all of them to a maximum of 10."
+- RR-0686 (:3539): "Q2. yes Q3 yes neighbors only ... Q4 approved Q5 approved". Reading (:3540, not a ruling): Q2, the since date is stored as a number, 0 = all years, and the card count is bounded in admin; Q4, Not Approved and Disapproved count as refused and the rule text changes; Q5, up to 10 cards, and the summary keeps the full count.
 
 How the report is built:
-- RR-0667 (:3418): "ASK 1 approved. ... DEFAULTS APPROVED". ASK 1 is the coa_neighbours source. DEFAULTS is the none-approved sentence.
-- RR-0706 (:3639): "They all get the same treatment even the About the Lot". This is the reach in both units (question 6).
-- RR-0646 (:3300), RR-0655 (:3348), RR-0656 (:3352): as v1.
+- RR-0667 (:3418): "ASK 1 approved.  ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy ASK 3 Approved. DEFAULTS APPROVED". Put to him (:3419): ask 1 the new source coa_neighbours, ask 3 the seven reach settings, and the plan's other defaults. DEFAULTS covers the PLAN-487-v1 Q3 default, the none-approved sentence (~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v1.md:534), and the Q6 default, no family for o6 and o8 (:540).
+- RR-0706 (:3639): "They all get the same treatment even the About the Lot". Asked (:3640) about the About this lot lengths only. It extends the both-units rule to every length by reading, not as a ruling on the reach. The reach in both units rests on FE-44 and the queue note (section 5 C1).
+- RR-0646 (:3300): "the report should be a schema and match to the existing database fields". RR-0655 (:3348): "1 decided only 2. Add it? if we have it". RR-0656 (:3352): "3. yes - here were are referring to expanding the envelope for the renovation scenario - still need the same COA approach as the other options".
 
 Card records:
-- RR-0693 (:3574), RR-0731 (:3786), RR-0732 (:3792): as v1.
+- RR-0693 (:3574): "1 yes 2 yes". RR-0731 (:3786): "all tasks should have lane labels". RR-0732 (:3792): "yes yes (RR-0693)".
+- RR-0755 (:3923): the successor card, task-506 (its Description quotes the words).
 
 Migration 338's description:
 - RR-0696 (:3589) "6y". Done by task-142 (e579854ed).
@@ -155,19 +180,19 @@ Unchanged from v1 (S135 and HB unchanged since 818fb013c):
 - S126 item 12 (:1197-1203), item 13 (:1205-1207).
 - RULED: FE-18 S135:40, FE-31 :53.
 - OWED, never named in a message: FE-39 :61, FE-44 :66, FE-46 :68.
-- fe.05, fe.06, fe.34, fe.44 bind the page answer. They move to the successor card.
+- fe.05, fe.06, fe.34, fe.44 bind the page answer. They move to task-506.
 
 ## 3. What the page shows
 
 Nothing changes on the page on this card. No page-table key, flag, part, text or renderer line moves.
 
-The families are data in the new contract file. neighbours.ts holds no literals.
+The families are data in the new contract file. neighbours.ts holds no literals. The contract copies the classifier spelling exactly: 2 Unit - Semi-detached joins, and SFD - Semi-Detached (scripts/lib/coa-scope-classifier.js:285, a single semi) does not. The permit_work anyOf is exactly Second Suite (New) (src/lib/classification/scope.ts:401 matches it with ===).
 
 | Option | Family | Rule |
 |---|---|---|
 | o1, o2 | detached | structure_type SFD - Detached; exclude scope_tags secondary-suite |
 | o3 | houseplex | structure_type 3+ Unit - Detached; exclude secondary-suite (RR-0685 Q3) |
-| o4 | secondary_suite | includeAny: scope_tags secondary-suite, OR structure_type 2 Unit - Detached or 2 Unit - Semi-detached (coa-scope-classifier.js:277), OR a linked permit's work "Second Suite (New)" (scope.ts:401; permits.work, 001_permits.sql:11). Converted House is out (RR-0690, RR-0691; migration 338:21) |
+| o4 | secondary_suite | includeAny: scope_tags secondary-suite, OR structure_type 2 Unit - Detached or 2 Unit - Semi-detached (scripts/lib/coa-scope-classifier.js:277), OR a linked permit's work Second Suite (New) (src/lib/classification/scope.ts:401; permits.work, migrations/001_permits.sql:11). Converted House is not a way in (RR-0690, RR-0691; migration 338:21). No hard exclude is ruled, so a Converted House row tagged secondary-suite joins by the tag, as today |
 | o5 | rear_suite | structure_type Laneway / Rear Yard Suite |
 | o7 | renovation_expand | scope_tags addition with coa_type_class residential (RR-0685 Q1) |
 
@@ -177,25 +202,30 @@ Patterns (data, contract file):
 - approved: approv|conditional|condition|modified.
 - refused: refus|disapprov|not\s+approv (RR-0686 Q4). Refused is tested first.
 
-The contract also names the template keys (nbr.answer.some, nbr.answer.none_approved, nbr.answer.zero, nbr.since, nbr.family.<id>) and the setting key names. The texts themselves go into page-text.json on the successor card.
+The contract also names the template keys (nbr.answer.some, nbr.answer.none_approved, nbr.answer.zero, nbr.since, nbr.family.<id>) and the setting key names. The texts themselves go into page-text.json on task-506.
 
 ## 4. Tests first (red at the parent, then green)
 
-T1 report-neighbours.logic.test.ts (C2):
+T1 src/tests/report-neighbours.logic.test.ts (C2):
+- The FAM secondary_suite entry (:29) is edited: its includeAny gains structure_type 2 Unit - Semi-detached and a permit_work condition anyOf Second Suite (New). Its comment (:26-28) is updated by dated note.
 - A permit_work condition matches the work of any linked permit.
 - A 2 Unit - Semi-detached row and a Second Suite (New) permit row count under secondary_suite only.
-- A Converted House row counts nowhere.
+- A Converted House row with no secondary-suite tag and no Second Suite (New) permit counts nowhere.
+- A row with no permits array, and a permit whose work is null, match no permit_work condition and do not throw.
 - A malformed pattern returns bad and never throws.
 - A non-integer cardsMax gives bad (neighbours.ts:153).
 - Red: NeighbourFilterField (neighbours.ts:51) lacks permit_work, and NeighbourPermit (:48) lacks work.
 
-T2 report-neighbours.property.test.ts: the invariants are unchanged, with permit rows added to the generator.
+T2 src/tests/property/report-neighbours.property.test.ts (C2): the invariants are unchanged. The structure_type generator gains 2 Unit - Semi-detached and Converted House, and a permit-work generator gives permits with work Second Suite (New), another work, null, or no work. A secondary_suite family with the C2 includeAny joins the run, with an oracle line for it.
 
 T3 new lock src/tests/surfaces/report-neighbours-source.logic.test.ts (C3):
 - A coa_neighbours member not in the contract fails RS-1.
 - A family or option not in the contract fails.
-- The rule neighbours_answer is named in the contract with coa_neighbours only. The projection pairing moves to the successor card.
-- The contract's key names equal NEIGHBOUR_SETTING_KEYS (neighbours.ts:189).
+- A contract that lists a family or a member twice is refused (an includes check alone accepts duplicates).
+- The rule neighbours_answer is named in the contract with coa_neighbours only. The projection pairing is task-506's.
+- The contract's key names equal NEIGHBOUR_SETTING_KEYS (neighbours.ts:189), and its family ids equal the keys of NEIGHBOUR_REACH_KEYS (neighbours.ts:200).
+- The contract's patterns equal the APPROVED and REFUSED constants of report-neighbours.logic.test.ts (:21, :23).
+- The contract's secondary_suite family text holds the seed text of scripts/seeds/logic_variables.json:10556, "2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New)". src/tests/migration-338-nearby-coa-reach.infra.test.ts (SECONDARY_SUITE_FAMILY, :83) is a second guard of the same words; it is kept green, not edited.
 - The F15 superset test is kept (report-neighbours.logic.test.ts:256).
 - Red evidence: docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt. The rule-lists row loop-and-red-evidence-records allows it (rule-lists.json:219-220).
 
@@ -203,13 +233,24 @@ T4 report-binding.logic.test.ts:50-53: eight sources become nine. One re-pin wit
 
 T5 report-schema.logic.test.ts (RS-1 block :56-74): RS-1 accepts coa_neighbours:answer and refuses two planted members.
 
+Invocation and fixtures: each new or edited test is run by path with the run-specific-tests command of CLAUDE.md (Allowed Commands); db tests are excluded, and this card has none. T3's fixture is the live contract file plus planted copies: loadInputs returns plain JSON (report-schema.mjs:62), so a case changes a copy in memory, as report-schema.logic.test.ts does.
+
 Kept green, not edited:
 - report-golden-parity (fingerprints refreshed by the captures).
 - surface-validate.
-- policy-checks-chk3.
+- policy-checks-chk3 and policy-checks-chk5.
 - contract-binding.
 - user-input-provenance.
-- report-footer-date (each reads only its own source entry; checked by grep).
+- report-footer-date.
+- ad-slot.golden and ad-targeting-keys (each of these reads only its own source entry or the key set; checked by grep).
+- src/tests/surfaces/handbook-rule-map.logic.test.ts (:52-54: Next free id equals the FE row count plus one).
+- src/tests/backlog/rule-lists-table.logic.test.ts.
+- the register readers src/tests/mcbylaws-queue-fe.logic.test.ts, src/tests/mcbylaws-frontend.logic.test.ts and src/tests/spec-notes-1b.logic.test.ts.
+- src/tests/migration-338-nearby-coa-reach.infra.test.ts.
+- src/tests/customer-report-read.logic.test.ts (the report-projection fence).
+- src/tests/surfaces/surface-conformance.logic.test.ts.
+- src/tests/hooks-composition.infra.test.ts.
+- the generator --check forms: generate-surface-handbook.mjs, rule-lists.mjs page, report-schema.mjs, report-page-capture and generate-surface-registry.
 
 Red attempts: each code commit's tests are staged alone first. The refusal is saved as red.out, written once, last (trap 11).
 
@@ -218,7 +259,7 @@ Red attempts: each code commit's tests are staged alone first. The refusal is sa
 Trailers on every commit:
 - `Task: task-500`.
 - `McFrontend-Task: MF-110` on frontend paths.
-- `Operator-Ruling:` the section 1 lines the commit rests on.
+- `Operator-Ruling:` the section 1 lines the commit rests on. C3's trailer also carries the literal MD:2026-12-01:3418, the ruling id of its new ledger row (trailerCheck, scripts/analysis/policy-checks/lib.mjs:90-93), as 8bfca734b carried MD:2026-12-01:3400.
 
 Message rules:
 - Name only prereg FE ids.
@@ -248,17 +289,19 @@ C0 (alone with the card file; loop-prereg.mjs:99 soleOrWithOwnTaskFile): prereg-
   - bindings.json, both renderers and the props files.
 
 C1 (spec note): an S126 dated note beside items 9, 12 and 13, with the prior text kept. It carries:
-- the fifth reach key;
-- cards_max 1 to 10, default 10;
-- since in the form YYYYMMDD, with 0 meaning all years (RR-0686 Q2, Q5);
-- the widened refused pattern (Q4);
-- the five families (RR-0685, RR-0686, RR-0690, RR-0691);
-- the reach in both units (RR-0706; question 6);
-- the none-approved sentence (RR-0667 DEFAULTS).
+- the fifth reach key, nearby_coa_reach_m_renovation_expand, 400 (RR-0667 ASK 3, the seven settings, MD:3418-3419; migration 338:24). Item 12 lists only four reaches and the since date;
+- cards_max 1 to 10, default 10 (RR-0686 Q5, "Q5 approved"; RR-0685 Q5; migration 338:26);
+- since in the form YYYYMMDD, with 0 meaning all years (RR-0686 Q2; migration 338:25);
+- the widened refused pattern (RR-0686 Q4);
+- the five families (RR-0685, RR-0686, RR-0690, RR-0691), in the classifier spelling of section 3;
+- the reach in both units, feet first with metres in brackets, resting on FE-44 (S135:66, "Units across the whole report: store METRIC only", default imperial) and the queue note (.cursor/MCFRONTEND-QUEUE.md:794, "Lengths in Options 1 and 2 show both units, feet first with metres in brackets"). RR-0706 (MD:3639) extends it to every length by reading. So item 13's "{reach} m" reads "{reach}" in the note;
+- the none-approved sentence, quoted verbatim from the PLAN-487-v1 Q3 default (~/Buildo-scratch/lanes-20261201/mcreport487/PLAN-487-v1.md:534), approved by RR-0667 DEFAULTS: "No nearby applications to build bigger were approved within {reach} m. {refused} were refused." It is new text: item 13 (:1205-1207) holds only the some and zero sentences. In the note it reads "within {reach}", the reach in both units, as item 13's two sentences do.
 This is task-487 follow-up item 5. It is owed before task-143's typed GO.
 
 C2 (family, red first):
-- neighbours.ts: NeighbourPermit (:48) gains work. NeighbourFilterField (:51) gains permit_work, read in fieldValues (:88) from row.permits[].work.
+- neighbours.ts: NeighbourPermit (:48) gains an optional work (work?: string | null), so the permit literals at report-neighbours.logic.test.ts:98 and :101 still typecheck in the pre-commit. NeighbourFilterField (:51) gains permit_work. fieldValues (:88) reads it from row.permits ?? [], one value per permit work, and a null or missing work is no value.
+- The header comment line :11 (the family is the tag OR 2 Unit - Detached, RR-0685 and RR-0686 Q3) is updated by dated note, the prior words kept: the family is also 2 Unit - Semi-detached or a linked permit's work Second Suite (New) (RR-0690, RR-0691).
+- Word fence (F16, src/tests/report-neighbours.logic.test.ts:266-270, which matches comments too; RR-0751's sixth issue): the comments and dated notes in every file C1 to C3 edit, the contract file, the binding-sources $comment and the ledger quote avoid the words usage and entitlement, the paths @/lib/admin and @/lib/auth, and the capitalised INSERT, UPDATE, DELETE and TRUNCATE.
 - T1 and T2.
 - No frontend path.
 
@@ -268,13 +311,13 @@ C3 (source and register):
   - resolver contract_id;
   - file scripts/surfaces/_schema/coa-neighbours-contract.json;
   - a $comment dated note quoting RR-0667 "ASK 1 approved.".
-- The contract file holds the members, the families, the option map, the patterns, the template keys and the setting key names.
-- report-schema.mjs: one contract_id line for RS-1 beside :161-162.
+- The contract file holds the members, the families (in the classifier spelling, section 3), the option map, the patterns, the template keys and the setting key names.
+- report-schema.mjs: three edits for RS-1: (1) a reader of the contract file named by sources.coa_neighbours.file, beside readInputContract (:57-60); (2) its loadInputs entry, beside inputContract (:79); (3) its own member check beside :161-162, so a coa_neighbours member not in the contract's members fails. Without the reader, a contract_id member of a new kind passes unchecked.
 - S135:
-  - the FE-65 row, RULED, with lock T3 and its red evidence;
-  - Next free id moves to FE-66 by dated note.
+  - the FE-65 row, RULED, with lock T3 named in the form the gate reader parses (parseRegisterRows) and its red evidence, in the same commit as Next free id moves to FE-66;
+  - line 17 keeps the exact Next free id form at its head, now FE-66, by dated note (handbook-rule-map.logic.test.ts:52-54 reads it and asks rows plus one).
   - Line 17 is one line of 7,350 characters (MEASURED). Any change rewrites it whole, about 14,700 diff characters. The note is kept short.
-- policy-ledger.json: one chk3-binding-source row, item binding-sources.json, ruling MD:2026-12-01:3418, quote "ASK 1 approved." This is the form 8bfca734b used for its source (policy-ledger.json:46-51). The check alone would also pass on the existing row (lib.mjs:76-85; UNVERIFIED whether a second row for the same item is refused). If it is refused, drop the row and say so in the commit.
+- policy-ledger.json: one new chk3-binding-source row, item binding-sources.json, ruling MD:2026-12-01:3418, quote "ASK 1 approved." This is the form 8bfca734b used for its source (policy-ledger.json:46-51). It is added beside the task-484 row, not in its place. A second row with the same rule and item is accepted and redundant: validateLedger has no duplicate check (lib.mjs:56-68) and matchLedger keys rows by rule plus item (scripts/analysis/gates/ledger.mjs:191), so the existing row already clears the finding. It is added so that the RR-0667 quote is on record.
 - docs/reports/panels/MF-110.json, the panel record.
 - The generators of section 6.
 - T3, T4, T5.
@@ -283,19 +326,20 @@ C3 (source and register):
   - The next cut would close on C0 to C2 and carry C3 to the successor card.
 
 After C3 (the lane's order of work):
-1. The full station suite on a clean, quiet worktree: no other full suite or dev-DB writer running (CLAUDE.md, R-CQ). This runs BEFORE the output review inputs are made (RR-0751 item 1, "yes to both"). It is not run from a session (S137:215, B6).
-2. `--review-diff task-500`, then the output review in parts at --max 80000.
-3. The grounder. Its brief carries the current form from the close check (RR-0751 item 2).
-4. The review records, written once, last.
-5. The two-commit close.
-6. The fold as a merge commit with the board as first parent (S137:218).
+1. The word check: grep the C1 to C3 diff (comments, notes, the contract, the $comment, the ledger quote) for the fenced words of C2. Any hit is fixed before step 2.
+2. The full station suite on a clean, quiet worktree: no other full suite or dev-DB writer running (CLAUDE.md, R-CQ). This runs BEFORE the output review inputs are made (RR-0751 item 1, "yes to both"). It is not run from a session (S137:215, B6).
+3. `--review-diff task-500`, then the output review in parts at --max 80000.
+4. The grounder. Its brief carries the current form from the close check (RR-0751 item 2).
+5. The review records, written once, last.
+6. The two-commit close.
+7. The fold as a merge commit with the board as first parent (S137:218).
 
 ## 6. Generated outputs (C3 only), each with its generator
 
 1. `node scripts/surfaces/generate-surface-handbook.mjs --write`: HB and surface-rule-map.json (its $comment names this generator).
 2. `node scripts/analysis/rule-lists.mjs page --write`: rule-lists-by-kind.md (header line 1).
 3. `npm run system-map`: 00_system_map.md.
-4. `npx tsx scripts/surfaces/report-capture.ts`: the 73 report goldens. Only the binding-sources fingerprint line moves (report-capture.ts:21).
+4. `npx tsx scripts/surfaces/report-capture.ts`: the 72 report goldens (73 files; states.json carries no fingerprint). Only the binding-sources fingerprint line moves (report-capture.ts:21).
 5. `npx tsx scripts/surfaces/report-page-capture.ts`: the 32 page goldens and the landing sample fingerprint (:42, :150).
    - The capture carries response_fixture over unchanged (:5).
    - The props files carry no binding-sources hash and are not rewritten.
@@ -305,13 +349,19 @@ After C3 (the lane's order of work):
    - generate-surface-registry --check.
    - `npm run target-files`. 8bfca734b's new source moved no spec block.
    - Any of these that does move joins the Files line by dated note.
-7. A diff review of every golden: only the binding-sources.json fingerprint line moves.
+7. A diff review of every golden: only the binding-sources.json fingerprint line moves. After a second fold it is compared against the board tip (step 8).
+8. The second fold. task-495 holds report-v2.decl.json, a fingerprint input (report-checks.mjs:27), and the reference schema docs. If task-495 folds first, this card re-runs on the merged tree, in this order:
+   1. `node scripts/analysis/report-schema.mjs --write` first, so the schema doc diff is judged against task-495's;
+   2. `npx tsx scripts/surfaces/report-capture.ts`;
+   3. `npx tsx scripts/surfaces/report-page-capture.ts`, which also rewrites the landing sample;
+   4. the --check forms: report-schema.mjs, generate-surface-handbook.mjs, rule-lists.mjs page and generate-surface-registry.
+   Step 7 then compares only the binding-sources.json fingerprint line against the board tip. If this card folds first, task-495 re-runs them.
 
 ## 7. Pins that move (each once)
 
 - C3: report-binding :50-53 (8 to 9). RS-1 cases are added in report-schema.logic (:56-74).
 - Unchanged:
-  - BRIEF_IDS and the fe05 count (report-page.logic.test.ts:64; it was :61 in v1);
+  - BRIEF_IDS (src/tests/surfaces/report-page.logic.test.ts:35, used at :54) and the fe05 count (:64);
   - RECORD_SHAPE_SHA;
   - surface-conformance;
   - the B2 list;
@@ -320,14 +370,14 @@ After C3 (the lane's order of work):
   - report-shell-fields STORED_SOURCE.
 - No count moves in two commits.
 
-## 8. Size (GUESS; basis: per-file diffs of 8bfca734b MEASURED today at 1f0f963fc)
+## 8. Size (GUESS; basis: per-file diffs of 8bfca734b MEASURED at 1f0f963fc)
 
 Measured in 8bfca734b:
 - S135 22,360;
 - system map 11,019;
 - HB 4,568;
 - binding-sources 3,473;
-- report-schema.mjs 2,946;
+- report-schema.mjs 2,946 (its loadInputs grew by 9 lines);
 - surface-rule-map 853.
 
 Out of the review diff (exempt, rule-lists.json:255):
@@ -339,27 +389,29 @@ Out of the review diff (exempt, rule-lists.json:255):
 | Commit | Characters |
 |---|---|
 | C0 (prereg and card note) | 9,000 |
-| C1 | 6,000 |
-| C2 | 9,000 |
-| C3 (S135 18,000 with the line-17 rewrite; system map 11,000; HB 4,600; rule map 900; binding-sources 3,500; report-schema 3,000; contract 4,000; T3 7,000; T4/T5 2,500; panel 1,500; red evidence 1,000; ledger 500; landing line 800) | 58,000 |
-| **Total raw** | **about 82,000** |
+| C1 (the note, with the verbatim sentence and the ruling cites) | 6,500 |
+| C2 (neighbours.ts and its header note; T1 with the FAM edit and the new cases; T2 with the secondary family and the permit-work generator) | 12,500 |
+| C3 (S135 18,000 with the line-17 rewrite; system map 11,000; HB 4,600; rule map 900; binding-sources 3,500; report-schema 3,500 for the three edits; contract 4,000; T3 9,000; T4/T5 2,500; panel 1,500; red evidence 1,000; ledger 500; landing line 800) | 61,000 |
+| **Total raw** | **about 89,000** |
 
-Calibrated (tasks 491 and 497 ran about 65 percent over): about 136,000. That is two review parts at about 80,000 (S137:209), within the ceiling with about 24,000 to spare. The C3 size stop (section 5) measures it.
+Calibrated (tasks 491 and 497 ran about 65 percent over): about 147,000. That is still two review parts at about 80,000 (S137:209), within the ceiling with about 13,000 to spare. The C3 size stop (section 5) measures it.
 
 ## 9. Questions for the operator
 
 Q1 is answered by RR-0748 (MD:3881): the cut.
 
-Q2 to Q5 belong only to the successor or later cards (section 12).
+Q2 to Q5 belong only to task-506 (its questions 2 to 5).
 
-Q6. Should the Spec 126 note say the reach is printed in both units ("within 1,312 ft (400 m)") instead of item 13's "{reach} m"? Yes or no. The lane builds yes by default. It rests on RR-0706 (MD:3639) against S126:1205-1207.
+Q6 is settled, not an operator question: FE-44 (S135:66) rules both units across the whole report, default imperial; the queue note (.cursor/MCFRONTEND-QUEUE.md:794) sets feet first with metres in brackets; RR-0706 (MD:3639) extends it to every length by reading. The C1 note writes the reach in both units.
 
 ## 10. Failure paths
 
 - A bad pattern or a bad family in the contract: selectNeighbours returns bad and never throws (T1). RS-1 and T3 refuse it.
+- A row with no permits array, or a permit with a null work: no value and no match, never a throw (T1).
+- A contract that lists a family or member twice: T3 refuses it.
 - A non-integer cardsMax: bad (neighbours.ts:153).
-- A contract that differs from migration 338's words: the grounder refuses it (section 0).
-- The page failure paths (no settings, no centroid, a read that throws) move to the successor card.
+- A contract that differs from migration 338's words: T3 refuses it against the seed text, and the migration 338 test guards the seed (section 4).
+- The page failure paths (no settings, no centroid, a read that throws) move to task-506.
 
 ## 11. Not built here
 
@@ -371,15 +423,17 @@ Q6. Should the Spec 126 note say the reach is printed in both units ("within 1,3
 - The live web mount (task-287).
 
 Task-487 follow-up items:
-- 1 → successor.
+- 1 → task-506.
 - 2 → C2 and T3.
 - 3 → C2 and the contract. The migration and seed text is done (e579854ed).
 - 4 → the strip card.
 - 5 → C1.
 
-## 12. Carried to the successor card
+Joined tasks (dated 2026-12-04): task-218 (the neighbours answer wording) goes to the C1 note and to the page sentence on task-506; task-219 (the MF-71 link, server counts per family) goes to the C2 selection and the join note on MF-71, with its answer on task-506; task-124's neighbours words (the CoA display words in the text registry) go to the template keys named in the C3 contract, with the texts in page-text.json on task-506.
 
-Not yet created; the orchestrator creates it on the operator's word (RR-0693).
+## 12. Carried to task-506
+
+task-506 exists (created 2026-12-04 under RR-0755, MD:3923; LATER; depends on task-500). Its plan PLAN-506-v1 carries every item below, the PLAN-500-v1 commit 4 text included (its section 14), so nothing here rests on the scratch copy of v1.
 
 The work:
 - read-stored.ts REACH_SQL, NEIGHBOURS_SQL and readCoaNeighbours. PARCEL_SQL is now :33, readStoredPage :157 and readStoredRecord :180.
@@ -416,28 +470,68 @@ Ids: MF-110 is already claimed (~/Buildo-scratch/ids/MF-110, owner task-487, 202
 
 Heading: **MF-110 Report: the neighbours family, the Spec 126 note and the coa_neighbours source, no page change (task-500; RR-0748) — RUNNING** (E)
 
-Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue · task-500 · lane mcreport500 · stage 1; RR-0748, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:3881, operator, verbatim: "task 500 sure" (read as yes to the cut after commit 3); RR-0751 (:3899), operator, verbatim: "yes to both"): row written by the orchestrator on the board (RR-0690 decision 4); id claimed in ~/Buildo-scratch/ids (MF-110, first claimed for task-487 on 2026-12-01; round-240 and FE-65 claimed before launch); commits 0 to 3 only: the pre-registration, the Spec 126 note, the widened secondary-suite family in the selection code, and the coa_neighbours binding source with its register row and lock; the full station suite runs before the output review; no user sees a change; the answer on the page is the successor card (not yet created; RR-0693).
+Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue · task-500 · lane mcreport500 · stage 1; RR-0748, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:3881, operator, verbatim: "task 500 sure" (read as yes to the cut after commit 3); RR-0751 (:3899), operator, verbatim: "yes to both"): row written by the orchestrator on the board (RR-0690 decision 4); id claimed in ~/Buildo-scratch/ids (MF-110, first claimed for task-487 on 2026-12-01; round-240 and FE-65 claimed before launch); commits 0 to 3 only: the pre-registration, the Spec 126 note, the widened secondary-suite family in the selection code, and the coa_neighbours binding source with its register row and lock; the full station suite runs before the output review; no user sees a change; the answer on the page is task-506 (RR-0755).
+
+## 14. Plan review round 1
+
+- Acceptance lines for C0 to C3 in the card Description, with the fe.15 canary line; Done-condition in the header.
+- Section 4 names the invocation mode and the T3 fixture.
+- C3 states three report-schema.mjs edits; the size line counts them.
+- C2: work is optional, fieldValues reads row.permits ?? [], a null work is no value; T1 cases for both.
+- Section 3 and T1: Converted House is not a way in; no hard exclude, none is ruled.
+- C2 holds the word fence and the dated header note; the word check runs first after C3.
+- T1 edits FAM; T2 adds the secondary family, the two structure types and a permit-work generator with an oracle line.
+- T3 adds the pattern, seed-text, reach-key and duplicate cases; the migration 338 test is the second guard; the contract copies the classifier spelling.
+- Ledger: the second row is accepted and redundant and kept for the quote; the UNVERIFIED line and the fallback are dropped; C3's trailer carries MD:2026-12-01:3418.
+- task-506 is named in the Description and sections 11, 12 and 13.
+- Section 1 carries the v1 ruling words and the RR-0686 readings.
+- Section 11 holds one line for task-218, task-219 and task-124's neighbours words.
+- The both-units reach rests on FE-44 and the queue note; RR-0706 by reading; Q6 settled.
+- C1 quotes the none-approved sentence with RR-0667 DEFAULTS and names the fifth reach key and cards_max with their rulings.
+- Section 6 step 8 holds the second fold's re-run list.
+- 72 report goldens (73 files); full paths for scope.ts and report-page.logic.test.ts.
+- C3 keeps the Next free id form at FE-66 with the FE-65 row in the same commit; the kept-green list is extended.
 
 ## Known traps
 1: applies, section 7 (report-binding :50-53 moves once, in C3; no count moves in two commits; the C4 pins moved to section 12).
-2: applies, section 6 (binding-sources.json is a fingerprint input, report-checks.mjs:22-28 and report-page-capture.ts:26, so C3 moves every report golden, page golden and the landing sample, each with its generator and on the Files line; schema docs and target-files checked unchanged).
+2: applies, section 6 (binding-sources.json is a fingerprint input, report-checks.mjs:22-28 and report-page-capture.ts:26, so C3 moves the 72 report goldens (73 files, states.json excluded), the 32 page goldens and the landing sample, each with its generator and on the Files line; schema docs and target-files checked unchanged; the second fold's re-run list is step 8).
 3: applies, section 5 (only prereg FE ids; FE-65 described in words; no FE-39, FE-44, FE-46, M-n, LC-n, R-XX, INV-n, BOOT-1, MB-94 or MF-71; gate.mjs --commit-msg).
-4: applies, section 0 (every cite re-read at 1f0f963fc; the folds' moved cites corrected; task-495 holds the goldens and landing sample, with no line cited in them and the second fold re-runs the captures).
-5: not applicable, C0 to C3 add no page-table key, flag or part; report-page.json is untouched and the 12 flags moved to the successor card.
+4: applies, section 0 (every cite re-read at d81329b28; the folds' moved cites corrected; task-495 holds the goldens, the decl and the landing sample, with no line cited in them, and the second fold re-runs section 6 step 8).
+5: not applicable, C0 to C3 add no page-table key, flag or part; report-page.json is untouched and the 12 flags moved to task-506.
 6: not applicable, the contract file and tests are outside the chk3 component globs (policy-config.json:3-8); the binding-sources finding gets its ledger row in C3.
-7: applies, sections 4 and 7 (grep found the only exact source-list pin at report-binding :53; the other binding-sources readers read single entries; kept-green list stated).
-8: not applicable, no flag is added on this card; the nbr_read/nbr_unread pair and its data source moved to the successor card.
+7: applies, sections 4 and 7 (grep found the only exact source-list pin at report-binding :53; the other binding-sources readers read single entries; the extended kept-green list is stated).
+8: not applicable, no flag is added on this card; the nbr_read/nbr_unread pair and its data source moved to task-506.
 9: applies, section 6 step 5 (the capture carries response_fixture over unchanged, report-page-capture.ts:5; only the fingerprint moves; the props files are not rewritten, so no member needs a writer).
 10: applies, the Files list is in the card Description only; this plan refers to it.
 11: applies, sections 4 and 5 (red.out and review records written once, last; round-240 and FE-65 claimed once, by the orchestrator before launch).
-12: not applicable, no UI change on this card; the 375 px and tablet layout moved to the successor card with the answer.
-13: applies, section 5 C1 (the note's sentence copy comes from S126 item 13 and RR-0667 DEFAULTS; no placeholder is shown on this card).
-14: applies, sections 11 and 12 (task-487 follow-up items 1 to 5, the F15 superset test and every C4 item are mapped; the strip, How? and McTest are on the not-built list).
+12: not applicable, no UI change on this card; the 375 px and tablet layout moved to task-506 with the answer.
+13: applies, section 5 C1 (the note's sentence copy comes from S126 item 13 and the PLAN-487-v1 Q3 default under RR-0667 DEFAULTS, quoted verbatim; no placeholder is shown on this card).
+14: applies, sections 11 and 12 (task-487 follow-up items 1 to 5, the joined tasks 218, 219 and 124's words, the F15 superset test and every C4 item are mapped; the strip, How? and McTest are on the not-built list).
 
 ## UNVERIFIED
 
-- Whether a second chk3-binding-source ledger row for the same item is refused (fallback in C3).
 - That report-schema --write, generate-surface-registry and target-files move nothing in C3.
 - That round-240 and FE-65 stay unclaimed until the orchestrator claims them.
 - That the measured size matches the GUESS.
+
+Plan review round 1: 48 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-500/GROUNDER-PLAN.md; triage docs/reports/reviews/task-500/TRIAGE-PLAN.md
+plan-compliance-agents-s7-s11#3 MED folded C3: T3, T4 and T5 ar
+plan-compliance-inc-1#1 MED folded feet first with metr
+plan-compliance-inc-1#3 MED folded the binding-sources
+plan-compliance-ms-1#4 MED folded The word check: grep
+plan-engineering-eng-all#3 MED folded A row with no permit
+plan-error-paths#2 MED folded fieldValues (:88) re
+plan-ux#2 MED folded reaches the page onl
+integration#1 MED folded C3's trailer also ca
+integration#3 MED folded the answer on the pa
+integration#4 MED folded Its plan PLAN-506-v1
+integration#5 MED folded report-schema.mjs: t
+integration#6 MED folded If task-495 folds fi
+integration#17 MED folded so the permit litera
+reality-check#13 MED folded It extends the both-
+regression#1 HIGH folded (1) a reader of the
+regression#2 HIGH folded NeighbourPermit (:48
+regression#3 HIGH folded is updated by dated
+regression#4 MED folded The FAM secondary_su
+regression#5 MED folded A secondary_suite fa
 <!-- SECTION:PLAN:END -->
