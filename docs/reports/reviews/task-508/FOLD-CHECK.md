@@ -1,23 +1,24 @@
 # Fold check: task-508 plan review, round 1
 Checked by: Board-Check-A1 (a separate Claude Sonnet session; not the planner, not the grounder)
 Verdict: PASS
-Read at board head a1cbad2e0. The one dirty file in the tree is an unrelated card (task-492 mock review), so the task-508 files read are the committed ones.
-1. Count PASS. The grounder file has 51 CONFIRMED or CONFLICT ids (43 CONFIRMED, 8 CONFLICT). TRIAGE-PLAN.md has 51 lines. A sorted diff of the two id lists is empty, there are no doubled ids, and no REJECTED id is triaged.
-2. Form PASS. The triage has 43 "folded" and 8 "ruling:RR-0769", with no "task". Every CRITICAL, HIGH and MED id closes as folded or ruling. The card trailer ("43 folded, 0 task, 8 ruling") matches. The 33 trailer lines are the 25 MED-or-higher folded ids plus the 8 rulings.
-3. Quotes PASS. All 43 folded quotes were grep-matched with a fixed-string search, and each stands verbatim in the card (integration#4, inc-3#1, eng-all#3 and reality-check#20 stand twice). I read the place of every CRITICAL, HIGH and MED fold against the grounder's smallest change.
-   - integration#1 (CRITICAL): the decl, the 104 fixtures and the landing sample are in the Files line, section 6 and section 0, and the "--check only" claim is gone.
-   - integration#2, integration#3, step-132#1, regression#1 (HIGH): the two sha re-pins, the grandfather entry with its reason, the closed-bounds Files entry, the vocabulary case, and "logic_variables.json is not pinned there" are all carried.
-   - p1#2 (HIGH): the floor is taken as not holding, with case (f) rewritten.
-   - integration#4 (HIGH): the web report compute, the task-143 hand-off and "339 before this code" are carried.
-   - MED ids: all carried. These cover the 11-file bt_units list (s5#6, p2#4, p3#3, pp#3, integration#9, integration#10), the parse test and the closing form, green-both for (g) and (i) and the baseline of (g), the rollback switch and case (k), the house-type clause case, the report-file definition and fold order, the migration text test, the size and cap raise, and the dispatch line.
-   - LOW and NIT checked and carried (about 16): s7#4, s7#6, p1#3, p2#3, p3#5, inc-3#2, ms-3#4, eng-all#3, ep#6, regression#11, integration#11, rc#2, rc#7, rc#10, rc#11, rc#14, rc#16, rc#20.
-   - Only partly carried, advisory: integration#7. The grounder also wanted the Spec 131 note counted against the Spec 133 headroom. The card gives the expected few-byte move and a reviewed cap raise (140000 to 150000), but does not say the Spec 131 note adds to the headroom. The cap raise covers it, so this is not a failure.
-4. Rulings PASS. All 8 ruling ids name RR-0769. MORNING-DECISIONS.md:4019-4023 gives section 2 "yes" ("the houseplex garden-suite type is hidden too (settles RR-0765)"), and decision-349 records the same. This matches the card's yes arm. The binding note of 2026-12-04 states that RR-0769 settles every RR-0765 reading, that the no arm (section 2.5) is history and not built, and that case (h) gains the gain-row (lc.33) assertion for plan-compliance-bylaw-133-p1#4. It also adds the red-first parser test at commit C.
-   - Advisory: stale RR-0765 "open" wording remains at Description line 65, plan lines 134, 166 and 486, and section 2.5. The binding note overrides all of them. Tidying is optional.
-5. Files line and order PASS.
-   - The Files line holds the decl, 32 report-page and 72 surfaces fixture entries, web_landing.sample.json, closed-bounds.mjs, r-de-vocabulary.logic.test.ts, layer3-catalogue.logic.test.ts, the migration 339 infra test, Spec 131, 122_split_manifest.json, all 11 bt_units files, and the generated outputs and table_version files.
-   - report-page has 33 entries because it also holds a non-json "props" entry.
-   - Sections 7 commits A, B, C, D put the prereg and panels first, then the red tests, then the build with the migration and its text test before the seed. The generators run with --check inside D, and the loop record is written last. This can pass the hooks as written.
-   - Labels (3, plan:3.1, evidence:planned, unverified, comp:PAN/FIVE/SC/STAT/BLD/HS/DN, R05, LANE-ENGINE), milestone m-4, dependency TASK-495, and the build order 508, 130, 507 are intact. task-130 lists TASK-508 as a dependency.
-6. Rulings PASS. Nothing in the card contradicts RR-0758 (stored setting; the count is dropped), RR-0763 (own card; one GO may cover 338 and 339), RR-0764 (Option 5 is a garden suite with a detached house, detached_house_garden_suite, bt_units 1, does not move) or RR-0769 (the yes arm is built).
-Plan: task-508 sha256:b8b5ae30c59c
+Re-read at board head 7337f3e10. The card diff since a1cbad2e0 is only the updated_date, the review block count (43 to 44 folded), and one new dated note. The Files line and plan v4 text are unchanged.
+1. Count PASS. The grounder file has 116 verdicts (44 CONFIRMED, 64 REJECTED, 8 CONFLICT) and 12 Ruled lines. TRIAGE-PLAN.md has 52 lines. A sorted diff of the 52 CONFIRMED or CONFLICT ids against the 52 triage ids is empty. There are no doubled ids, none missing, and no REJECTED id is triaged.
+2. Form PASS. The triage has 44 folded and 8 ruling:RR-0769, with no task line. The new id plan-compliance-surface-136#3 is LOW and folded, which is allowed.
+3. New fold PASS, with a note. The quote "A stored headline stamped under the old formula stops being served after this card" stands once, verbatim, in the card's new binding note of 2026-12-04 (item 4). The note carries the grounder's change: all three hashes move, so a stored record's stamp differs and it is recomputed (fe.39). It also names the report-record tests already on the kept-green list (plan line 376) as the lock, and says no new test is needed. Note: the grounder asked for one sentence "to section 2.2". The note instead says "say so in the section 2.2 text of the lane report". It is binding on the lane and so is part of the card, but plan section 2.2 itself is untouched. This is advisory, not a failure. Item (5) of the note also settles that the MF-118 row exists and the claims are made.
+4. Review block PASS. The block now reads "44 folded, 0 task, 8 ruling, 0 wontfix, 0 pile", which matches the triage. The trailer lists 8 ruling lines and 25 folded lines for the CRITICAL, HIGH and MED ids. The LOW and NIT folds are in the triage only, as before.
+5. No regression PASS. All 43 earlier folded quotes were matched verbatim in my first check, and the plan text is unchanged since. I spot-checked these HIGH folds and found each still in place.
+   - integration#2: the two sha re-pins at section 5.
+   - integration#3 and step-132#1: the closed-bounds grandfather entry with its reason, and the vocabulary case.
+   - p1#2: the floor taken as not holding, with case (f).
+   - integration#4: 339 applied before this code reaches any report-serving database.
+   - The CRITICAL integration#1 is also intact: the decl, the 104 fixtures and the landing sample are in the Files line.
+   - The Files line, labels, the TASK-495 dependency, commits A to D, and the build order 508, 130, 507 are intact. The 8 RR-0769 rulings, decision-349 and the yes arm are as before.
+   - The two earlier advisories still stand. The integration#7 Spec 131 headroom is only partly carried, and stale "RR-0765 open" wording remains in the Description, plan lines 134, 166 and 486, and section 2.5. The binding notes override both.
+6. The five REJECTED handbook findings (surface-136 #1, #2, #4, #5, #6) hold against the v4 text.
+   - #1: it only restates the lens output format and makes no claim about the card.
+   - #2: Description line 70 and section 1 ("The count is task-507's") say the count is task-507's, and the card's scope authority is RR-0763, not RR-0758 B.
+   - #4: MF-118 is claimed in Description line 90, in the Files line (prereg-MF-118-1.json and panels/MF-118.json), in section 7 commit A, and by the section 6 generators. Note (5) now clears the "next free id" wording too.
+   - #5: the MB-118 prereg is a JSON record, not the decisions spec. The Lock is the Spec 131 dated note in section 2.2.
+   - #6: section 3 adds no row, section 6 line 389 says catalogue-fields.json stays byte-equal, and report-generator-fields is not in the card, with 0 hits.
+7. Rulings RR-0758, RR-0763, RR-0764 (Option 5 is detached_house_garden_suite) and RR-0769 are unchanged and not contradicted.
+Plan: task-508 sha256:e7a5744e048f
