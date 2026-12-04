@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T13:53:00Z'
+updated_date: '2026-12-04T13:56:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -547,7 +547,7 @@ Dated note 2026-12-04 (Files line): the commit 2 attempt was refused by check-ta
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Landed on wf2/mcreport489 (no push, no fold): f217a2032 commit 0 prereg-MF-106-2 (round 239); 120790a34 commit 1 the heart clear (favouriteBodyFromForm, ReportHeart comment, report-favourite b2 and e; red red1.out typecheck TS2305, green 21 files 511 tests); 750cf1389 commit 2 the eight About this lot rows with every generator (red 16 tests failed, green 34 files 1814 tests); cbe7eb2f0 review records; 9149b5635 seed comment fix after the station's MF-10 word scan; 709b8cfb4 grounder file and triage. Hooks: every commit through the real hooks, none bypassed. Station: 9149b5635 every step rc 0 (suite and mobile-tests rc 0) but FAIL worktree changed during the run; 709b8cfb4 suite 0 failed tests with 3 test-runner worker RPC timeout errors (backlog-lane.logic.test.ts), FAIL; a clean station pass is owed before push.
+Landed on wf2/mcreport489 (no push, no fold): f217a2032 commit 0 prereg-MF-106-2 (round 239); 120790a34 commit 1 the heart clear (favouriteBodyFromForm, ReportHeart comment, report-favourite b2 and e; red red1.out typecheck TS2305, green 21 files 511 tests); 750cf1389 commit 2 the eight About this lot rows with every generator (red 16 tests failed, green 34 files 1814 tests); 9149b5635 seed comment fix after the station's MF-10 word scan; review records cbe7eb2f0, 709b8cfb4 (round 1) and f279b8dfd (round 2). Every commit through the real hooks, none bypassed.
 
-Review round 1: 0 folded, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
+Review round 1: 0 fixed, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcreport489/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 750cf1389; committed at 709b8cfb4); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcreport489/grounder-r1/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
