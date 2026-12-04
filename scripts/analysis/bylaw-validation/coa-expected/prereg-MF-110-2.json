@@ -1,0 +1,111 @@
+{
+ "$comment": "Pre-registration, task MF-110 (task-500, the page half of task-487 cut after its commit 3 (RR-0748): the Spec 126 note, the widened secondary-suite neighbours family in the selection code, and the coa_neighbours binding source with its register row and lock; no page change; lane mcreport500), prereg 2, round 240 (claimed in ~/Buildo-scratch/ids/round-240), committed alone with the card's own task file (commit 0, MCBYLAWS-QUEUE.md:109; loop-prereg.mjs soleOrWithOwnTaskFile) before any surface path of task-500 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-110-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-110-1.json (round 229, task-487) is not edited. Pre-registered by-law moves: none. No by-law, cost or engine path is touched, so every CoA total below is copied from prereg-MF-106-2.json (round 239, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-18 (every displayed field binds to a source in the closed set; the set gains one source), FE-31 (every MaxBLD page is descriptor, content and standard components; no page moves here), FE-54 (a visible state for every failure; the selection returns bad and never throws). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 240,
+ "task": "MF-110",
+ "increment": "1",
+ "rules": [
+  "FE-18",
+  "FE-31",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-0748 (MD:3881, \"task 500 sure\"): read (MD:3884) as yes to the cut after commit 3; commits 0 to 3 only",
+  "RR-0751 (MD:3899, \"yes to both\"): item 1 as put, the full station suite runs before the output review",
+  "RR-0690 (MD:3559, \"Approved My suggestion (UNVERIFIED recommendation): the permit's \\\"Second Suite (New)\\\" work type is the strongest signal ... just validate that these will work\")",
+  "RR-0691 (MD:3564, \"Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours.\")",
+  "RR-0685 (MD:3533, \"Q3 Option 3 - Houseplex is 3 or 4 Units ... Q4. ... disapproved and refused are the same thing different from approved. ... Q5 - can we should all of them to a maximum of 10.\")",
+  "RR-0686 (MD:3539, \"Q2. yes Q3 yes neighbors only ... Q4 approved Q5 approved\"); the readings at MD:3540 are named as readings",
+  "RR-0667 (MD:3418, \"ASK 1 approved. ... ASK 3 Approved. DEFAULTS APPROVED\"): ASK 1 the coa_neighbours source, ASK 3 the seven reach settings, DEFAULTS the none-approved sentence (PLAN-487-v1 Q3)",
+  "RR-0706 (MD:3639, \"They all get the same treatment even the About the Lot\"): the both-units reach by reading only; it rests on FE-44 and the queue note at .cursor/MCFRONTEND-QUEUE.md:794"
+ ],
+ "plan_ref": "backlog task-500 Implementation Plan (PLAN-500-v3 with the folds of plan review round 1); docs/reports/reviews/task-500/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit 2: src/tests/report-neighbours.logic.test.ts: the secondary_suite family also takes 2 Unit - Semi-detached and a linked permit whose work is Second Suite (New); a Converted House row with no tag and no such permit counts nowhere; a row with no permits array or a permit with a null work matches nothing and never throws; red first (FE-54)",
+  "commit 2: src/tests/property/report-neighbours.property.test.ts: the invariants hold with the widened family, the two new structure types and a permit-work generator; red first",
+  "commit 3: src/tests/surfaces/report-neighbours-source.logic.test.ts (new lock): a member, family or option not in the coa_neighbours contract fails, a duplicate is refused, the key names, patterns and seed text match; red first, red evidence saved (FE-18)",
+  "commit 3: src/tests/surfaces/report-binding.logic.test.ts eight sources become nine; src/tests/report-schema.logic.test.ts RS-1 accepts coa_neighbours:answer and refuses two planted members; red first (FE-18)"
+ ],
+ "expected_other_moves": [
+  "binding-sources.json gains one source, coa_neighbours (nine), with a new contract file scripts/surfaces/_schema/coa-neighbours-contract.json",
+  "Spec 135 gains one row and its Next free id moves by one; the Spec 136 handbook, the surface rule map and the system map are regenerated",
+  "the policy ledger gains one row for the binding-sources finding",
+  "in every report golden, page golden and the landing sample, the binding-sources fingerprint line only moves",
+  "Spec 126 gains one dated note beside items 9, 12 and 13, prior text kept"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file outside the report and page goldens; report-page.json, page-text, presentation, the decl and the reference schema docs; read-stored.ts and project.ts; RECORD_SHAPE_SHA, settings_sha and the field inventory; bindings.json, both renderers and the props files"
+}
