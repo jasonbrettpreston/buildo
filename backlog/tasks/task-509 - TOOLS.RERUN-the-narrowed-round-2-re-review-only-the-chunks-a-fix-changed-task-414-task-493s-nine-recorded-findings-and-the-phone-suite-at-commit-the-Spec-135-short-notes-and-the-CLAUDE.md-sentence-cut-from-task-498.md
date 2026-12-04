@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T22:15:00Z'
+updated_date: '2026-12-04T23:04:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -110,4 +110,6 @@ Line A, a rule in Spec 136 (the McFrontend handbook), "where a report value come
 Line B, the approved report design is named in ONE place in Spec 136: the report draft v3 of 2026-11-30, ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html (RR-0794). Spec 135 line 86 (FE-64), which names pub/B.html as "the approved report, RR-0634 frozen", is corrected to point there. Later rulings still override the draft where they differ.
 
 Line C, a tool check: the plan review tool refuses a report plan (a card whose Files line resolves to the report surface rows) that cites a report design file other than the one Line B names. Cause: on 2026-12-04 task-132's planner, three seats and a grounder all judged against the stale pub/B.html because the orchestrator's note named it and nothing checked; five cards cite it (task-132, 374, 481, 491, 503). Planted proof both ways (a plan citing pub/B.html is refused; one citing the named file passes).
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0799 · task-509 · Backlog; operator, verbatim: "yes add now")
 <!-- SECTION:NOTES:END -->

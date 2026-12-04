@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T22:18:00Z'
+updated_date: '2026-12-04T23:04:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -453,4 +453,6 @@ Dated note 2026-12-04 (grounder Ledger-Rule-M4, RE-READ 2: PASS on the plan as a
 4. Both units on the face rest on RR-0705 and RR-0706; the units switch stays with card 75.
 5. Front yard (estimated), Buildable width and the draft's single-total storeys form are draft v3 differences left to the design sweep; do not bind them in this card.
 6. Main wall height in the side view also changes Option 2's built face; N4 asserts it for o1 and o2 on every target (report-page.ui.test.tsx:315).
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0794 · task-503 · Backlog; operator, verbatim: "obviously the current one")
 <!-- SECTION:NOTES:END -->
