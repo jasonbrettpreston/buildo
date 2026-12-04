@@ -1,21 +1,25 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T18:28:43.894Z file_sha256=e727d8f7dde3919283b7fc36df9a18f13e3f7977e7963a85ac71637ef15285ea prompt_sha256=c7ce363ca9b72b221f686706ba435f316728528e20488dc2d60e1af5d2f35a30
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T19:14:15.458Z file_sha256=00bce7f9d167eac73c53ce2ac85cd48076794d8bce395bf04da59839646b80e7 prompt_sha256=ca557a5661fd77d4f8dc51d3b8ee4c9f71a81b2f34ffe31f0230602b046d1f98
 🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — scripts/analysis/backlog-fold.mjs "  if (stop()) return stop();" — `stop()` is called twice: the first call runs `fail()` (git merge --abort, removing recorded untracked files) and returns an object that is discarded, the second call re-enters `fail()` which now sees no MERGE_HEAD and returns only the generic "FAILED ... interrupted" line, so a successful abort and any "path(s) could not be removed" or "merge --abort failed, recover by hand" warning is lost — Replace with `const s = stop(); if (s) return s;` (and the same at every `record(); if (stop()) return stop();` site).
-BUG severity=HIGH — scripts/analysis/backlog-brief.mjs:40 "if (a.grounder !== undefined) process.exit(await grounderBrief());" — `grounderBrief` ends with `console.log(lines.join('\n'))` and returning 0, then `process.exit` is called immediately; when stdout is a pipe (captured or piped), Node's write is async and `process.exit` discards it, so the tail of the brief (outcome forms, the `Plan:` line) can be truncated — Return the code and let the module end (set `process.exitCode = await grounderBrief(); return;`), as the file's own final `process.stdout.write(out)` already does.
-DEFER severity=MED — scripts/analysis/backlog-next.mjs "const gate = lane ? planGateAt({ board: root, taskId: next.id, lane }) : null;" — the neighbour call passes `table: ruleTable` (`planGateAt({ board, taskId, lane, table: ruleTable })` in backlog-lane.mjs); if `planGateAt` has no default table, `--lanes` either throws or wrongly reports "plan reviewed" — cannot see the signature, so pass the default explicitly (`table: DEFAULT_TABLE`) unless planGateAt defaults it.
-DEFER severity=MED — scripts/analysis/backlog-next.mjs "const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout : null; };" — every other git spawn in this change uses `env: gitFreeEnv()` (backlog-brief.mjs, backlog-fold.mjs `gitIn`/`run`); this one inherits GIT_* env and breaks the pattern — add `env: gitFreeEnv()`.
-DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "if (a['push-check'] !== true || Object.keys(a).some((k) => !['push-check', 'board'].includes(k))) return usage('--push-check takes only --board');" — if `args()` always returns a `_` key (the guard `a._?.length` above suggests it may), this always refuses `--push-check`; cannot see `args()` in backlog-lib.mjs — exclude `_` from the key check (`.filter((k) => k !== '_')`).
-DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "The generated set G of a tree read with `show(path)` (null when absent): [{group, outputs, run, check}]" — the function now returns `{ set, family, landing }`, not the array the JSDoc names — update the comment to the object shape.
-DEFER severity=LOW — scripts/analysis/backlog-brief.mjs "let dir = a.dir && a.dir !== true ? path.resolve(String(a.dir)) : null;" — a valueless `--dir` (`a.dir === true`) is silently ignored and the default folder is used instead of a usage refusal; every other valueless flag here dies — `if (a.dir === true) die('--dir needs a folder')`.
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "const mergeHead = () => { const p = path.resolve(board, g('rev-parse', '--git-path', 'MERGE_HEAD').stdout.trim()); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim() : null; };" — on a failed rev-parse stdout is empty, so p resolves to the board directory and readFileSync throws EISDIR from inside fail(), the very path that must return its lines instead of throwing — check the git status, or return null on empty stdout, before the read.
 
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- `if (stop()) return stop();` invokes `fail()` twice, discarding the abort/cleanup report and hiding a failed `git merge --abort`
-- `process.exit(await grounderBrief())` can truncate the printed grounder brief on a pipe
-- `planGateAt` called without a table and `headOf` dropping `gitFreeEnv()`, against the neighbours' pattern
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "const ids2 = pre.map((p) => (PREREG_FORM_RE.exec(p) ?? MF_PREREG_FORM_RE.exec(p))[1]);" — test() then exec() on the same imported regex object is only safe if that regex carries no /g flag (cannot see scripts/analysis/mcbylaws/prereg-name.mjs), and if both exec calls return null the [1] throws a TypeError in the prereg step loop — use a non-global copy or guard the match before reading group 1.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "up to ${last}" — last is assigned only after an r.code 0 step, so when a step lands and foldStep returns code 1 (state.signal set after the commit), main reports a fold that stopped one step earlier than it did and exits 1 — set last = r.sha ?? last before that return and name the landed step in the same line.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "if (g('merge-base', '--is-ancestor', T, head).status === 0) return refuse(" — a merge-base error (status > 1) is treated as not-an-ancestor and the fold proceeds, so a broken tip relationship is only caught later by R6 with a misleading "edited on the board" refusal — refuse on status > 1 here instead of falling through.
+
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "return { head, status: st.stdout, task, branch, T, C, merges, gs, window: live.lanes.filter(inWindow), queue, conflicts, mb, paths };" — mb is computed and returned but no caller reads it (main uses head, status, task, branch, T, C, merges, gs, window, queue, conflicts, paths), dead value the diff introduces — drop mb from the return.
+
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "const log = [];" — every writer argv and the landing-sample line are pushed here and returned as log, but main consumes only r.lines and r.sha, so the run log is collected and thrown away — either print it on success and in fail() or remove it.
+
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "const state = { signal: null, child: null };" — state.child is assigned in run() and never read anywhere in the file, dead field that suggests a child-tracking behaviour the code does not have — drop the field or use it.
+
+DEFER severity=LOW — scripts/analysis/backlog-lane.mjs "import { args, asList, descriptionOf, home, parseFM, readItems, REPO, sha256, today } from './backlog-lib.mjs';" — the same diff removes the only visible parseFM call ("return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x };"), so this import may now be unused; cannot see the rest of the file to confirm — verify and drop parseFM if nothing else in backlog-lane.mjs reads it directly.
+
+VERDICT: PASS on code correctness
 
 ---
-⏱  121573ms (121.6s)
-📊 Tokens — total: 66232, input: 35443, output: 30789, reasoning: 29824
+⏱  134841ms (134.8s)
+📊 Tokens — total: 68465, input: 35040, output: 33425, reasoning: 32589
