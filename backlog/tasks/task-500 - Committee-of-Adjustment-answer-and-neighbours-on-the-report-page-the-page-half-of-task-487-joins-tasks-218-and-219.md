@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport500'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:19:00Z'
+updated_date: '2026-12-04T15:21:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -554,4 +554,6 @@ regression#5 MED folded A secondary_suite fa
 2026-12-04 session 1 (lane mcreport500): commit 0, prereg-MF-110-2.json (round 240, claimed in ~/Buildo-scratch/ids/round-240) alone with this card file; no by-law path moves, so the CoA totals are copied from prereg-MF-106-2.json (round 239, the newest prereg on this tip); prereg-MF-110-1.json is not edited.
 
 2026-12-04 session 1 (lane mcreport500): commit 1, the Spec 126 dated note beside items 9, 12 and 13 (items 14 to 18: the five families in the classifier spelling, the fifth reach key, since as YYYYMMDD with 0 for all years, cards_max 1 to 10 default 10, the widened refused pattern, the reach in both units, the none-approved sentence verbatim); prior text kept. Deviation: the queue note on both units is now at .cursor/MCFRONTEND-QUEUE.md:799 (the plan cited :794; the board edits moved it), so the note cites :799.
+
+2026-12-04 session 1 (lane mcreport500): commit 2, the widened secondary_suite family (2 Unit - Semi-detached; a linked permit whose work is Second Suite (New)) in neighbours.ts, T1 and T2 red at the parent (the attempt with the tests and this file staged alone is refused), green at the commit. Deviation in words: T1's malformed-pattern case needs selectNeighbours to catch a pattern that does not compile (it threw before); it now returns bad naming approved or refused for every family (plan section 10, 'A bad pattern ... returns bad and never throws'). floorArea also reads permits ?? [] so a row with no permits array never throws.
 <!-- SECTION:NOTES:END -->
