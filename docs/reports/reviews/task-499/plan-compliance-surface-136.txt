@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T17:12:15.003Z file_sha256=5308f944f8b291e7b1f6677706264f101fd7fff32900e7aad288a24a2f569fc0 prompt_sha256=2ac3960b5d14e3794827b5857c497ab1949032e40eac64207ac7a0ec0a9bae9d
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.44 "the conversion factor is content/settings, never code; ... the client only switches which is shown, with no maths" — plan S3 (R2) "per stack of blocks on one footprint, area x round(wall height / 3.0 m), summed, x 10.7639; motion only, never at rest" (BUILD_ROLLER sampleSqftPerM2 10.7639) — the m2-to-sqft factor is hard-coded in buildAnimation.ts and the sample area is computed client-side, and the animation always shows sq ft with no link to the per-user area/length toggle fe.44 requires — move the factor into content/settings (ui.format.area_unit) and show the server-formatted value, or record an operator deviation.
+
+BUG severity=HIGH — fe.27 "parcels is a source in the closed binding set: a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails." — plan S4 "what-we-checked.ts LotRow (:65-91) reads parcels.zoning_zn_string (Q2)" alongside S9 "fe.26-fe.27: do not bind" — the zone is a displayed value bound to a parcels column, so fe.27 binds, yet the plan declares it non-binding and leaves the migration/whitelist check UNVERIFIED (S11) — verify zoning_zn_string is a migration column on the Spec 100 §3.2 whitelist (or bind via the closed parcels source kind) before commit S and correct the fe.27 line.
+
+DEFER severity=MED — fe.35 "decisions are decided CoA applications in the lot's neighbourhood" — plan S2 "The four lines use form B: a tick and the label, no figure (RR-0757 (1))." — the CoA decisions line draws a bare tick with no figure while fe.35 states decisions are decided CoA applications, and the plan records no conflict or deviation — record that RR-0757 (1) (operator, later) overrides fe.35 for these four lines, or cite it in the fe.35 compliance line.
+
+DEFER severity=LOW — fe.33 "every displayed string, library default strings and form error messages included, comes from content" — plan S2 "The header comes from data (build-card.ts), not content, so content keeps no digit." — the displayed by-law card header is sourced from data, not content, which fe.33 (and fe.18's label rule) would flag — route the header through a declared closed-set source (or content) and note the digit exception, do not leave it as raw data.
+
+REJECT — fe.07 — the story member is added mobile-only and accused of breaking same-everywhere parity — web loading mode is task-287 and out of scope; the checked declaration is unchanged and CS4 keeps the tree identical, so no parity break is shown.
+
+MET — fe.56 — plan S6 "How red is shown" — every named lock is turned red first (S2, S3, S4, F4, BA12, etc.), satisfying the planted-defect-first clause.
+
+MET — fe.48 — plan S1 "The mock is a reference and is never copied. Every value below is typed into the landed data file, with its row id from REPORT.md section 4." — values are transcribed as data rows, the Mock 10 HTML is not copied.
+
+MET — fe.36 — plan S9 fe.36 "View report stays the route push; no local view swap" — navigation remains by route.
+
+MET — fe.58 — plan S9 fe.58 "No server component on mobile" — the story is a fetched projection, no SSR on mobile.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 32   Unmet: 2
+Rules met: fe.05, fe.06, fe.07, fe.31, fe.32, fe.36, fe.45, fe.48, fe.53, fe.54, fe.56, fe.58, fe.62
+
+---
+⏱  107368ms (107.4s)
+📊 Tokens — total: 59027, input: 33439, output: 25588, reasoning: 24675

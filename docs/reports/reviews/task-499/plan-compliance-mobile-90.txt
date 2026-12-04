@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T17:12:15.011Z file_sha256=4e9e92836b46f967275b14637c8512ba6e8cf22d6c67a5b42f12351adf288483 prompt_sha256=d0b4d7944b191256d33ba9d87d44e1dbd94f155188679f0e39e0ebd4f7042845
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 90 §3 "3. Rendering the UI at 60fps." — plan section 8 "M, before W: a Release build on a phone, a never-opened detached lot, at least 30 fps, no gap over 100 ms." — the plan's device gate passes the story at half the mandated frame rate, and section 11 names "the 30 fps target with filters on" as the thing left to verify rather than 60 fps — set step M's bar to 60 fps on the target phone, and state that a 30 fps result stops the lane and asks for a recorded 60 fps exception rather than passing.
+
+DEFER severity=MED — Spec 90 §4 amendment "the two Zod declarations disagree in strictness (… `src/app/api/parcels/lookup/types.ts` uses `.strict()` six times; `mobile/src/lib/schemas.ts` uses `.passthrough()`/`z.record` five times — the client is looser than the server it mirrors)" — plan section 4 S "types.ts CheckedViewSchema gains a strict story. mobile/src/lib/schemas.ts:435 gains it as optional." — the story member is hand-transcribed loose on the phone against a strict server, the exact drift the amendment calls "precisely the defect Spec 126 §5.2 closes" — say whether schemas.ts is generated from contract_parcels_lookup.descriptor.json and regenerate it, or add a dated note that the hand edit mirrors the strict server until §5.2 lands.
+
+DEFER severity=MED — Spec 90 §7 "Adding a new field, store, or bridge requires either matching an existing pattern in Spec 99 §3-§5 or a Spec 99 amendment." — plan section 4 W "reportScreenState gains storyDone as optional (absent reads as done)." — a new field and a new cross-layer signal (route, hook, binding, host) arrive with no Spec 99 §3-§5 pattern named, and commit N names only "the Spec 90 and Spec 99 notes" — name the pattern the `story` member and `storyDone` follow, or the Spec 99 amendment section written in N.
+
+DEFER severity=MED — Spec 90 §9 "Use the established design system tokens from Spec 74 (e.g., `bg-bg-feed`, `text-amber-hardhat`)." — plan section 3 row P6 "stroke #b9ae9b, width 1.6, round caps" and section 2 "'BLD' in #b45309, opacity 0.88" — new colours arrive as literal hex in data rows, and no Spec 74 token is named for the rim, the lot tint, the wordmark or the alert/list classes built in reportPage.ts — name the Spec 74 token behind each colour in BUILD_STAGE and BUILD_LI_MARK, or record the mock hex as the ruled value.
+
+DEFER severity=LOW — Spec 90 §10 "Offline Resilience Test: Maestro flows MUST include a step that executes `toggleAirplaneMode`" — plan section 6 "Phone tests: `npm --prefix mobile run test:ci -- --coverage=false <file>`" — every proof on this card is Jest, and no Maestro YAML flow or toggleAirplaneMode step is added for the first-open story and its 39,790 ms / 60,000 ms give-up gate — add the flow (first open of a detached lot, airplane mode) or record why an existing flow reaches these branches.
+
+DEFER severity=LOW — no pasted clause or ruling names a rim mark — plan section 3 row "P6 | buildScene.ts:405 | no rim mark | an arc at 18.5 m round the turntable centre through -30, -24, -18 degrees, stroke #b9ae9b, width 1.6, round caps" — this row cites no ruling, REPORT.md row or DEMO line where P4 cites "DEMO:279-280" and P5 cites "DEMO:831", so the rim's approval cannot be checked from the plan — add the REPORT.md section 4 row id or the ruling that shows the rim, as the neighbouring rows do.
+
+MET — Spec 90 §3 "Capturing device state … Fetching pre-calculated JSON from the backend. 3. Rendering the UI at 60fps." — plan §1 "All arithmetic stays in mobile/src/lib (buildScene.ts, buildFrame.ts)." and "The frame clock never gates; the hook's wall clock does." — no server-state mutation or gating is added on the mobile side.
+MET — Spec 90 §5 "NO Web Libraries: Never import `shadcn/ui` … NO DOM APIs" — plan §4 "the list window (a View with the existing Text rows and the tick SvgXml; the window's label is "checks.label")" — existing RN primitives and SvgXml only, no DOM element, no web library, no base Image.
+MET — Spec 90 §7 "The Next.js `src/app/api/*` routes are the absolute source of truth." — plan §4 S "core.ts viewOf adds `story`, for the mobile target only" — the story is produced in the route layer and carried through the strict checked wire.
+MET — RR-0757 (1) "B:these four lines as plain check marks" — plan §2 "The four lines use form B: a tick and the label, no figure (RR-0757 (1))." and "A B line shows only when the server sent that line" — plain ticks, no figure, no tick for a check that did not run.
+MET — RR-0757 (2) "Remove the icon + Lot Intelligence - we don't want either - just leave blank." — plan §2 "Nothing is drawn at the bottom right (RR-0757 (2))." with RR-0728 "the icon on the final screen needs to be updated to the lot intelligence icon" keeping the inline cover icon — the removal is applied to the bottom-right mark only, and the cover icon rests on the earlier ruling.
+MET — RR-0750 (2) "List ends at 35s" and RR-0756 (2) "Section One ends when Option 1 show (7.24s)" — plan F3 "the list's last tick at 35,000 ms" and F17 "Section one's end is 7240" — both times pinned by tests.
+MET — RR-0756 (3) "No number: Achieved 22pt" — plan §3 "A1/A2 | no landed row | | C2 with a number; N3 (24/30, weight 400) for number late; 22/28, weight 400 for no number" — the 22 pt no-number form is written and pinned by BA13.
+MET — Spec 90 §2 Theme Constraint as amended 2026-11-30 "the MaxBLD phone app is Daylight only" — plan §9 fe.61 "Daylight report-* classes only" — no dark: twin is required for the new surfaces.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 41   Unmet: 1
+Rules met: none
+
+---
+⏱  82565ms (82.6s)
+📊 Tokens — total: 48698, input: 28324, output: 20374, reasoning: 18804

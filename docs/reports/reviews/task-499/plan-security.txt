@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-04T17:12:14.984Z file_sha256=e62400dd605b0a29d5cf42f4e590b85cf741ea01b00f263014e50ea8aa1cdec3 prompt_sha256=852a64c543a56ec0e68c99e3f11a3d51aea2d9b00352095bda6745456c3f56dd
+🔍 Lens review of docs/reports/reviews/task-499/context-r2.md (model: deepseek-reasoner)
+
+NOT APPLICABLE: the change is a phone loading animation, its data rows and frame engine, a mobile-only "story" member added to the existing checked view, and content/binding wiring. It touches no money, auth, entitlement, PII or admin surface.
+
+REJECT — plan section 4 S "zone: the lot's stored zoning_zn_string, or null (Q2)" — a stored column newly carried on the checked wire could look like a cross-tenant/IDOR read — the read is added inside the existing per-lot checks producer (what-we-checked.ts LotRow :65-91) on the already-authorized lookup path, it is a by-law zoning string rather than personal data, and the plan states "the tree and report-tree.schema.json are unchanged (CS4)" so no new client-chosen id reaches it.
+
+REJECT — plan section 4 W "plays = checked !== null && checked.story !== undefined && playsStory(checking.data?.lotForm, remembered)" — a client-supplied "remembered" flag altering what the server sent could look like a replay of a cached answer — "remembered" only decides whether the phone plays a local animation over the same server response, it gates no fetch, no record and no charge, and the give-up path stays at "REPORT_GIVE_UP_MS stays 60,000".
+
+VERDICT: NOT APPLICABLE on exploitability
+Surfaces touched: none
+
+---
+⏱  7095ms (7.1s)
+📊 Tokens — total: 41505, input: 40457, output: 1048, reasoning: 744

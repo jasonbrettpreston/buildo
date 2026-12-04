@@ -1,0 +1,968 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:32cfe3e3a62cbfe7c10d18e13a2aa5e6270139ba144e4d597ad063ba65741c8f part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: the phone's loading animation plays in the app for a detached lot opened for the first time. It is built to the approved Mock 10 (RR-0757, "Mock Approved"), on the frame library and stage component task-492 landed (commits 8785ec645 C1, 7457f9328 C2). It adds:
+- the data and engine changes of the mock's table;
+- the number states, the check list and the hold;
+- the server's story member;
+- the wiring into the report screen;
+- the cover.
+This is the second half of task-492 (its parts S, D, W and N), cut at that card's size stop (RR-0716).
+
+type: build
+
+What a person sees, in outline. Times are wall clock from the pick; they come from the mock's measured numbers.
+- 0 to 4.3 s: the city approach. The camera comes down from the city to the street to a typical lot. An amber outline glows round the block (0.45 to 2.75 s) and the lot tint comes in (1.9 s).
+- 3.9 to 5.05 s: the city sinks and fades. The lot lifts onto its plinth on the turntable, with a soft, light shadow.
+- 4.9 to 6.98 s: the by-law card ("Zoning By-law 569-2013 · Toronto") comes in, rolls 14 rules, ticks 4 and leaves.
+- 0 to 6.94 s, below the drawing: the check list's section one. The report's own check lines load and tick. The lot area, Committee of Adjustment, ravine and heritage lines show as a plain tick and their label, with no figure.
+- 7.24 s: Option 1's name comes in with its first new block.
+- Each option makes one smooth move of 3.05 s, turn and zoom together, to the operator's angle and scale, then holds for 0.4 s. The plate's centre stays still on the screen. The angles are 116, 130, 90, 70, 40, 10, 0, 100. The scales are 6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7.
+- Blocks build piece by piece. The "Max Build:" counter rolls up, slowing at the end, and lands with the last block. A tick and "Achieved" pop and pulse (2 or 3 calm pulses):
+- with this lot's number: the number at 24 pt, then a small "Achieved";
+- number not yet in: "Achieved" at 24 pt in the number's place;
+- no number for this option: "Achieved" at 22 pt.
+- Options start at 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88 and 31.39 s. The list follows each one: "k of 8 · name", and one check row under it that ticks the zone by-law, then Height, Setbacks, Lot coverage, Building depth, Best build fit, 3D concepts and Blueprints ("n of 7").
+- 34.28 s: the build's last frame holds still while the list finishes. The last tick is at 35.00 s.
+- 35.30 to 35.90 s: the list window closes and the stage grows over it.
+- From 35.62 s, the fold: the white card rises, the live model shrinks into its cell and the seven others are dealt. The cover shows:
+- MaxBLD;
+- the Lot Intelligence icon and "The Building Possibilities Report™";
+- the address;
+- eight cells, each with this lot's value, "Loading…" while the report is out, or "Not yet evaluated".
+- 36.87 s: the ready line (the report name, branded, then the rest of the sentence).
+- 39.79 s: View report, or later when the report arrives later.
+- Only the MAXBLD mark sits at the bottom left of the stage. The bottom right stays blank.
+- Reduce Motion: the still cover, the whole ticked list (19 rows) and View report when the report is in.
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0757 (:3939): "Mock 10 (1) B:these four lines as plain check marks (2) Remove the icon + Lot Intelligence - we don't want either - just leave blank. Mock Approved"
+- RR-0756 (:3929): "Mock 9 - (1) P3: count line, one check row under it (2) Section One ends when Option 1 show (7.24s) (3) No number: Achieved 22pt (4) My only concerns - will the Lot area in the checks - be available so this is accuracte in the animation, as well as teh COa decisions and the ravine lot and heritage checks. We could just have checkmarks for these - we need to validate this (5) The report icon and the branding - can we add this like the logo which sits in the bottom let hand side of the window - can we add the icon + branding report branding to the bottom right - show be small and top aligned with the MAXBLD logo on the left that's it - looking great!" (Item 5 is reversed by RR-0757 (2).)
+- RR-0750 (:3893): "Mock 8 (1) N3 Achieved at the number's zie, regular weight -approved for Number early, but for No Number just reduce the font size slighly but not small (2) List ends at 35s (3) New plan - Original List runs 10 seconds - For each Option the list - the checklist is working on that option - like our animation in the window before option 1 - state the zone bylaw and the check marks Height, setbacks, lot coverage, building depth, best build fit, 3D concepts, blueprints. It needs to show this is the option it is working one. The timing has to be right. Let's do three options. The first section is the orginal and then we follow the build in the animation." ("10 seconds" is changed by RR-0756 (2).)
+- RR-0747 (:3875): "MOCK 7 (1) I like C2: two lines, Achieved Small - the only change here is that with no number the Achieved should remain small or without the bold the issue - add a few possibilities here (2) L1:Icon in the first line (3) The bottom bubble check list (a) refers to only 5 house types - need to update this to 8 (b) Teh list finishes in 10 seconds - can we slow it down alittle bit (c) can we add to the checks - we want this to run for 39 seconds - can we add the zone, run through some relevant by-laws for the build, 3D Concepts for each build types, Blue prints for each build types, different maps, lot type, neighborhood check, abutting major street map, ravine map, heritage map, mass map, weve go the lot area - also add some other lot figures, build side views, building top views etc. Come up with three new checklists. Looks great!" ((3) is changed by RR-0750 and RR-0756.)
+- RR-0739 (:3830): "Mock review (1) the logo on the report is way too large and takes up more than half the report - it needs to be hald the size and the smae size as the title (2) Empasis C\" Headline number works great - the issue is that achieve drops down a line below it - which doesn tlook good and then when achieve replaces the headline number it is smaller - it needs to be the same size. Provide three options to make this work. Also provide three optins for the logo. We want Option 3: four storey bloacks 6.7 m (3) teh bloacks transitios in the garden suiote and laneway suite need to be improved glitchy. Looking good !"
+- RR-0732 (:3792): "yes yes (RR-0693). 4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House. 3. Hold for .4 seconds 2. No fade 1. Accept Other Notes - The Building Possibilites Report now has spacing between the line s- it should not and the icon is too small - it should span the title not just the middle line Possibilities. Loading works best. O4 - there is a glitch with the building blocks (2) The Max BUILD: 234 sq ft Achieved line needs to be more promient - can you create three options for emphasis. Almost there"
+- RR-0730 (:3762): "Move over the built - just a brief hold. yes to all. If I push now - are we going to make a folding error like last time"
+- RR-0729 (:3756): "1. yes 2. please explain 3. I selected the Plate Held: from the options selector and teh Option 8 at 100 degrees option and Move over the whole option (no hold) - what is the different between the Move over the build and move over the whole option (no hold) ? Max Build with a capital B is fine"
+- RR-0728 (:3751): "Nice progress! (1) Commitee of Adjustment decisions nearby (2) Alert: label style (3) Option 8 at 100 (4) Rating scale O1 6.5, O2 9, O3 7, O4 5.5, O5 4.7, O6 6.6, O7 8, O8 6.7. (4) Counter: counter Numbers need to be realistic ie larger espcially for those without a report (b) slower near the end (c) Lands with the last block. Small Issues with the Rendering per option: O1 building block (2 and 3 ) hidden behond right house (user) O2 blocks 3 &4 hidden behond right house (user) O3 - lower block hits left house and a rendering issue - not smooth some inner blacks have an issue (b) four unit houselpex but shows six blocks the same as the six plex - should be slightly smaller as well be still larger than neighboring houses. O5 - Title - This is actually a Garden Suite + House (b) The house needs to be slightly larger than the neighbors (c) all houses should be aligned - check this - (d) the house itslef needs to be oranage (part of the build) (e) hieght of the garden suite needs to be lower than the main house O6 - exact same issues as O5 except title is laneway suite + house 07- as the blocks come out of the house for the renovation there is a small glitch 08 - fine. the icon on the final screen needs to be updated to the lot intelligence icon - and the title - should match the title blaock for height - aligned. It also doesn't include numbers - it just says finding the max build - if the report still hasnt arrived - they should say "calculating" or something. Move over the whole option (no hold) approved" ("no hold" is replaced by RR-0730. The O3 scale is replaced by RR-0739.)
+- RR-0726 (:3741): "Mock 3 Review: Teh ideal turntable angles for the animation are - OPT 1 - 116, OPT 2 - 130, OPT 3- 90, OPT 4 - 70, OPT 5 - 40, OPT 6 - 10, OPT 7 - 0, OPT 8 -100. Scale - between 5.5 and 7 depending on the option. Teh big issues is the rotating plate should stay centered on teh vertical axis - it looks strange if the plate moves from the user viewpoint. Does this make sense? Also the transitions need to be smooth. Zoom should be slow and work with the option. Other points: teh checklist now says 212 nearby decisions. We need to reference these as COA of Committee of adjustments decisions. For the Max Build counter - the counter speed - its too fast and it should slow down as it gets closer to the actual number or Achieved number. Teh achieved checkmark looks the best. We need to integrate the" Max Build:" - should be the same colour and size of the achieved. Also if should say "Acheived" with capital and lower case - teh Max Build and Achieved should flash together - so should the number sq ft. when and if it arrives. They function like an alert - not just the achieved but together.. net net the plate should not appear to move for the user but the zoom , scale and rotation can take place smoothly..." (The scale range is changed by RR-0728 (4).)
+- RR-0720 (:3711): "Mock 2: (1) Rotation - this looks terrible it is swaying back and forth it looks imprecise. Teh movement needs to be intentional and the rotation needs to be paired with a zoom change (2) Secondary suite option looks good (3) Did we figure out the 0 for commitee of adjustments in the check - this should be linked to the nieghborhood - the number. (4) The late and no Number - the existing test Max Build: Need to stay - the same as Number Early - Max Build: ACHEIVED (Blinkng) - for the number early - we should also add this ACHIEVED (Blinking) beside the actually sq footage number ie Max Build: 12234 sq footage ACHIEVED (Blinking) There could be a better word - we want to convey that we figured out the max build - achieved Optimization Completed - perhaps with a check mark. Overall: Positive direction we just need to make it more exciting - while engaging the user in the options."
+- RR-0714 (:3680): "The animation (1) Overall Impression : Boring - lost its dynamic feel (2) Up to 10 seconds - its looks great - but then very slow and boring - doesn't look like the options are being built. (3) Rotation - we need more rotation of the plate both forward and backwards to make it more dynamic but it needs to be smooth. (4) The first option starts with white blaocks but then builds from scratch block by block (that is exciting) however, when we move to option 2 hich only replaces the roof only the roof - it needs to be showing more of this build bloacks (b) there is a glitch in Option 4 build in the center of the build (5) We also have pauses - with nothing happening on each opotion for a number of seconds (this is with the Number early) - this could be substitued for more dynamic movement (6) Number late and No number options looks terrible - I think we need to rool the number up and then if we dont have the final number we a check mark - Max BUILD Determined - it should look like a success and be dynamic (7) Why does the line check says 0 commitee of adjustemtns applications nearby? (8) Also if you look at the original - the shadow under the plate is too intense in this version - needs to be diluted significantly - you can hardly see it. Ensure the shading is appropriate. Review complete" (Point 3 replaces RR-0667 item 4, "the turntable never reverses". Point 6 replaces RR-0669's "does not land and hands off": after the landing comes the tick and "Achieved", the word ruled by RR-0726.)
+- RR-0716 (:3690): "yes to all" (item 2 as put: "Split task-492 at its size stop?").
+
+Still in force:
+- RR-0704 (:3631) "1 y 2. y 3. y 4,. y 5. y 6. y": item 1, names from the report; item 2, the counter reads the real number only to roll and rests on the report's text.
+- RR-0668 (:3423) Q7: the still cover under Reduce Motion; the phone uses real numbers.
+- RR-0575 item 3 (:2971); RR-0578 (:2987), the full length; RR-0579 (:2992), the by-law card's rule ids.
+- RR-0708 (:3649): SvgXml, on the orchestrator's reading.
+- RR-0533 (:2752): the earlier mock is the design, never a cut-down version.
+- RR-0545 (:2819): Daylight.
+- RR-0601 to RR-0603 (:3094, :3098, :3102): the samples are illustrative. They apply here only to the counter's rolling motion, which never rests on a sample.
+
+Gate: the operator's look at the revised mock is met. Mock 10 was approved with RR-0757's two changes (~/Buildo-scratch/lanes-20261204/mock-animation-v10/REPORT.md and loading-animation-mock-v10.html, a reference that is never copied into the repo, fe.48).
+
+Not in scope:
+- the report page and its option titles (the RR-0732 title words go to the report card; Q4);
+- the opened report's pending word (task-491);
+- the web landing animation and the web loading mode (task-287);
+- the compute worker (task-505, held, RR-0761);
+- any database job or migration;
+- any visual idea beyond Mock 10;
+- the bottom-right report mark (removed, RR-0757 (2)).
+
+Depends on: task-492 (BUILT, folded).
+
+Lane: the phone lane, label LANE-PHONE, McFrontend queue, row MF-114 (claimed, ~/Buildo-scratch/ids/MF-114/owner). Lane mcapp499.
+
+Size: the plan guesses about 165,000 review characters, which is over two parts. One size ruling is asked (plan section 12, Q1). The stop is named in plan section 8.
+
+Files: backlog/tasks/task-499 - McApp-card-the-loading-animation-playing-in-the-app-the-story-the-wiring-and-the-cover-changed-to-answer-the-mock-review-second-half-of-task-492.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-114-1.json, docs/reports/panels/MF-114.json, mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, src/tests/property/buildFrame.property.test.ts, src/lib/surfaces/report/core.ts, src/app/api/parcels/lookup/types.ts, mobile/src/lib/schemas.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, src/lib/parcels/build-card.ts, src/tests/build-card.logic.test.ts, src/lib/parcels/what-we-checked.ts, src/tests/report-checked-producer.logic.test.ts, src/tests/surfaces/report-checked.logic.test.ts, src/tests/fix-tune.logic.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/components/ErrorBoundary.tsx, mobile/__tests__/ErrorBoundary.behaviour.test.tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/surfaces/_schema/bindings.json, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useParcelLookup.test.ts, src/tests/fixtures/report-page/props/checking.mobile.json, src/tests/fixtures/report-page/props/holding.mobile.json, src/tests/fixtures/report-page/props/ready.mobile.json, src/tests/fixtures/report-page/props/error_lines.mobile.json, src/tests/fixtures/report-page/props/miss_lines.mobile.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md
+
+Commit 0 stages exactly two paths: the card file (the first path above) and scripts/analysis/bylaw-validation/coa-expected/prereg-MF-114-1.json.
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+Plan id: PLAN-499-v1 for task-499 (MF-114), lane mcapp499. The planner is read-only. I wrote no file and ran no test, hook, generator, checkout, node, Python or database command. I opened no env file. I used Read, grep, sed, wc, shasum and git reads.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+(UNVERIFIED: I computed this with a whitespace squash in the shell, not with backlog-brief.mjs --planner. The orchestrator replaces it with the printed line if they differ.)
+
+#### 0. Read head
+- Board wf2/board 9f6f1ecac. Every cite below was re-read at this head.
+- The data and engine files are byte-equal to what Mock 10 was built on:
+- buildAnimation.ts sha256 e59117340930 (196 lines);
+- buildScene.ts b6b7c47d70ea (446 lines);
+- build-card.ts eb335640d428;
+- report-presentation.json f2fc1da60f0a;
+- report-page.json b007711417af.
+These match REPORT.md section 4.
+- Landed by task-492:
+- mobile/src/lib/buildFrame.ts (206 lines): elapsedAt :30, counterAt :54, coverCellsOf :68, frameOf :147, STILL_FRAME :138, THUMB_ASPECT :202;
+- mobile/src/components/surfaces/BuildAnimation.tsx (181 lines): COMPONENTS :28, the frame loop :81-102, counterOf :57;
+- BUILD_STAGE (buildAnimation.ts:190-196);
+- BUILD_STAGE_LAYOUT (mobile/src/constants/reportPage.ts:211-243; wordmark top-left at :214);
+- tests: buildScene.logic S1-S10, buildFrame.logic F1-F15, buildAnimation.behaviour BA1-BA9 (and BA1b and BA2b), the property test.
+- Carried from task-492:
+- plan sections S, D, W and N with folds F1, F2, F4, F10, F11, F13, F16, F19, F20, F21, F22 whole, and F3, F5, F7, F14, F15 in part (cut note in the task-492 card notes, :750);
+- the seven review findings piled on task-499 (docs/reports/lanes/2026-12-03/mcapp492/TRIAGE.md:4-10, out-code-review-p1#1 and #3-#8);
+- step M (the device frame-rate measure);
+- plan section 13 items 1 and 2, now settled or asked here (section 12).
+- Running cards that share paths. This plan cites no line in their files (trap 4):
+- task-390 (RUNNING) edits src/tests/surfaces/surface-conformance.logic.test.ts;
+- task-506 (RUNNING, LANE-REPORT) edits scripts/surfaces/_schema/report-presentation.json. This plan does NOT edit that file. It is in report-checks.mjs FP_FILES (:22-28), so an edit would restamp every report golden's fingerprint;
+- task-317 (LATER, dead) names ReportBinding.tsx, useParcelLookup.ts, ReportPageHost.tsx and the content file.
+- Whichever of task-499 and task-390 folds second merges the board, re-pins and regenerates.
+
+#### 1. Rules quoted first
+- Spec 126 §0b item 4 (126:75): "Existing components only. ... a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built." This plan adds no component kind and no library. BuildAnimation (RR-0532 W8 A) and SvgXml (RR-0708) are landed. The host list gains BuildAnimation and ErrorBoundary under the RR-0708 reading (task-492 F5).
+- Spec 126 §0b item 5 (126:76): the server formats every value and the UI does no maths. All arithmetic stays in mobile/src/lib (buildScene.ts, buildFrame.ts). These are not binding modules, so report-no-maths does not scan them; it does scan BuildAnimation.tsx.
+- Spec 126 §0b item 8 (126:79), fe.48: the mock is a reference and is never copied. Every value below is typed into the landed data file, with its row id from REPORT.md section 4.
+- fe.35 (136:136): "each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value"; "never 'checked'" on a lot with no result.
+- fe.05 (136:46): "every number from McBylaws; no maths in the UI".
+- Spec 137 §7.1 (137:209): "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; ... a size ruling is made once per card". §7.6 is the traps.
+- Spec 08 :500, "Every lock is proven in BOTH directions"; :528, "Red tests first, then the code, through the real hooks."
+- Spec 99:101: "Layer 5 ... NEVER drives routing, gating, or business logic." The frame clock never gates; the hook's wall clock does.
+- Principles served:
+- accurate: lot figures are server text only, and a figure line shows only when the server sent it;
+- standardized: one engine, one data file, names from the report;
+- observable: the frame errors are logged;
+- scalable: no route, no database, no new library;
+- understandable: every tunable is a named data row.
+
+#### 2. What the approved mock settles (and so is not asked)
+- The four lines use form B: a tick and the label, no figure (RR-0757 (1)).
+- The labels are "Lot area", "Committee of Adjustment decisions", "Ravine protection area" and "Heritage" (REPORT.md F7).
+- A B line shows only when the server sent that line (the producer's own conditions, what-we-checked.ts:118-131), so a tick is never drawn for a check that did not run (fe.35). Settled by fe.35; not asked.
+- Nothing is drawn at the bottom right (RR-0757 (2)). The MAXBLD mark moves to the bottom left, as the mock draws it (16 pt in, 14 pt up, 13 px, weight 800, "BLD" in #b45309, opacity 0.88; DEMO:125). The landed top-left wordmark (reportPage.ts:214) departs from the mock and is corrected.
+- The by-law card header "Zoning By-law 569-2013 · Toronto" is shown, as the approved mock draws it. This settles task-492 plan section 13 item 2. The header comes from data (build-card.ts), not content, so content keeps no digit.
+- Task-492's three simplifications are reversed by the approved design (RR-0757 "Mock Approved", RR-0533 no cut-down):
+- the block glow is drawn (BUILD_TIMING.blockGlow);
+- the live model flips into its cover cell;
+- the stage grows over the list at the fold.
+- The waiting word on the cover is "Loading…" (RR-0732 "Loading works best"; REPORT W1). "Finding the max build…" is no longer drawn anywhere.
+- The label is "Max Build:" in the animation only (RR-0729, "Max Build with a capital B is fine"; REPORT T1). The report's summary.max is unchanged.
+- The cover icon is the Lot Intelligence house mark, inline at 1em before "The", 18 by 18 (RR-0728, RR-0747 (2) L1).
+- Its repo source is src/components/surfaces/web/staticIcons.tsx:18 (house: box 0 0 28 28, rect, d M7 20V12l7-5 7 5v8).
+- The phone copy is a data row pinned equal to it (BC4).
+- BUILD_BPR_MARK (buildAnimation.ts:171-185) is retired with its one use (I1).
+
+#### 3. The data changes, one by one (REPORT.md section 4 table)
+Final values are written into the rows; no scale factor is kept in code. "x2" means each piece's arrival delay in.d is doubled (mock 2's pace). An out.d is never doubled. Options 1 to 8 are the BUILD_SEQUENCES indices 1 to 8.
+
+| # | Landed file:line | Old | New (written into the row) |
+|---|---|---|---|
+| P1 | buildAnimation.ts:130-166 every in.d; :37 retimeDrop | as landed; retimeDrop d 120, step 190 | every in.d x2 (the values below); retimeDrop d 240, step 380, u 520 |
+| P2 | buildAnimation.ts:134-136 (Option 2) | f4 grow + roofF2 only | f1 kept; f2 drop 6 d 600 u 520; f3 drop 6 d 960 u 520; f4 grow [.. 8.4, 8.5] d 1360 u 600; roofF2 drop 5 d 1800 u 440; out roofP lift 6 d 0 u 340, f3 lift 7 d 60 u 340, f2 lift 7 d 120 u 340 |
+| P3 | :58-59 | swing | withdrawn; nothing |
+| P4 | buildScene.ts:403, :434 | no blur | disc shadow filter "softer" (feGaussianBlur stdDeviation 2.2); piece shadow group filter "soft" (0.45), not on the iso thumbs (DEMO:279-280); the filter defs go into the model svg root (buildFrame wrap) |
+| P5 | buildScene.ts:414 | lot tint 0.24 | tint x fill; fill = 1 to 0.22 by eInOut over 900 ms from options.start - 200 (DEMO:831) |
+| P6 | buildScene.ts:405 | no rim mark | an arc at 18.5 m round the turntable centre through -30, -24, -18 degrees, stroke #b9ae9b, width 1.6, round caps |
+| P7 | no landed row | | "Max Build:" + number + tick + "Achieved", one alert unit |
+| C1 | buildAnimation.ts:59 BUILD_STOPS | [118, 108, 100, 92, 80, 68, 56, 44] | [116, 130, 90, 70, 40, 10, 0, 100] |
+| C4 | buildScene.ts:352-376 camAt | target = the lot frame's centre | from the options blend (the landed O.start - reframeLead over reframeDur) the target is the plate centre (0, -dz) |
+| C5 | buildAnimation.ts:69 opts.s; buildScene.ts:343-346 fitScale | one cap 7.5 | resting scales [6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]; Option 1 starts from lot.s 4.6 |
+| C6 | buildAnimation.ts:72 fy | 0.5 / 0.3 / 0.54 | plate held at 0.672 of a 424 pt stage height |
+| C7 | buildAnimation.ts:23; buildScene.ts:309-321 thetaAt | eased turn plus drift | one move per option: angle and log-scale together by smootherstep, over the slot less 400 ms, then a 400 ms hold; no drift |
+| L1 | buildAnimation.ts:191 label.swapAt | 180 ms | max(180, the option's first new block's d): 240, 600, 400, 500, 560, 520, 180, 240 |
+| R1 | buildScene.ts:384-393 rollerAt | free rise, then eInOut | from swapAt + 120 to landAt(k), quartic ease-out to the target |
+| R2 | no landed row | | the target with no figure is the sample from the blocks: per stack of blocks on one footprint, area x round(wall height / 3.0 m), summed, x 10.7639; motion only, never at rest |
+| A1/A2 | no landed row | | C2 with a number; N3 (24/30, weight 400) for number late; 22/28, weight 400 for no number |
+| T1 | report-presentation summary.max | "Max build:" | "Max Build:" as a phone content key, animation only |
+| K1 | report-presentation lot decisions | | not used: form B replaces the line |
+| K2 | mock CSS | rows 14 px | 13 px under 380 pt wide |
+| Z1 | buildScene.ts:431-433 sort | footprint/height, else the centre point | separating-plane order with a topological pass (mock v5-parts.mjs V5_SORT, its E 0.05 as data) |
+| N1 | :424 | | withdrawn (RR-0732); unchanged |
+| D1 | buildAnimation.ts:115 EXIST; :121 n2 | front walls at 7.0 | e1 [0.9,6.7,6,17,0,3], e2 [..,3,6], eroof [..,6,8.4]; n2 [8.5,14.3,6,19,0,6.8], n2r [8.5,14.3,6,19,6.8,9.0] |
+| D2+G3 | :138-142 (Option 3) | six boxes | f1 [0.9,6.7,6,14.6,0,3.1] from f1 d 400 u 640; f2 [..,3.1,6.2] from f2 d 400 u 640; b1 [0.9,6.7,15,24,0,3.1] grow [0.9,6.7,14.6,14.65,0,3.1] d 1280 u 620; b2 [..,3.1,6.2] grow [..,14.6,14.65,3.1,6.2] d 1280 u 620; roofF [0.7,6.9,5.8,24.2,6.2,6.7] drop 5 d 2160 u 440; out roofF2 lift 6 d 0 u 340, f4 lift 6 d 40 u 340, f3 lift 6 d 80 u 340 |
+| G1 | :144-147 (Option 4) | b2 into d 40 | f2 from f1 d 500 u 600; f3 from f2 d 500 u 600; su slide [0,-14] d 1100 u 640; roofP drop 5 d 2000 u 460; out roofF lift 6 d 0 u 340, b1 into [0.9,6.7,14.6,14.65,0,3.1] d 0 u 460, b2 into [..,3.1,6.2] d 0 u 460 |
+| D3+G2+G5 | :149-153 (Option 5) | existing house; suite to 7.3 | h1 [0.9,6.7,6,20,0,3.5] neu from su d 560 u 620; h2 [..,3.5,7.0] from f2 d 560 u 620; hroof gable y [..,7.0,9.4] from roofP d 560 u 620; g1 [1.2,6.4,26,32.5,0,2.7] grow [..,0,0.05] d 800 u 560; g2 [..,2.7,4.9] grow [..,2.7,2.75] d 1360 u 400; groof gable x [..,4.9,6.1] grow [..,4.9,4.95] d 1760 u 400; out f3 into [0.9,6.7,6,20,7.0,7.0] d 560 u 620 |
+| D4+G6 | :155-157 (Option 6) | EXIST + lane suite | h1, h2, hroof kept (no arrival); l1 [0.9,6.7,27.6,36.4,0,3] from g1 d 520 u 760; l2 [..,3,5.9] from g2 d 520 u 760; lroof [0.8,6.8,27.5,36.5,5.9,6.3] grow [..,5.9,5.95] d 2000 u 420; out groof lift 5 d 0 u 340 |
+| D5 | :159-161 (Option 7) | addition grows inside the wall | e1 [0.9,6.7,6,17,0,3] ctx from h1 d 0 u 600; e2 [..,3,6] from h2; eroof [..,6,8.4] from hroof; a1 [1.2,6.4,17,23,0,3] add grow [..,17,17.05,0,3] d 600 u 700; a2 [..,3,5.7] grow d 840 u 700; aroof [1.1,6.5,17,23.1,5.7,6.1] drop 4 d 1800 u 420; out as landed |
+| (P1) | :130-132 (Option 1) | d 120 / 420 / 610 / 820 | f1 slide d 240; f2 drop d 840; f3 drop d 1220; roofP drop d 1640 |
+| (P1) | :163-167 (Option 8) | d 160..1080 | f1 d 320, f2 d 440, f3 d 560, b1 d 1280, b2 d 1420, b3 d 1560, roofF d 2160 (f1, f2 and f3 are re-timed as drops at 240 / 620 / 1000, the engine's rule) |
+| T2/T3 | report-presentation option titles | | not on this card (Q4): the animation reads the report's own names |
+| W1 | no landed row | | "Loading…" in a cover cell until the page is in |
+| I1 | buildAnimation.ts:171 BUILD_BPR_MARK | the report mark | BUILD_LI_MARK (the web house mark as data) |
+| I2 | mock layout | | L1: icon inline 1em, gap .3em, the title one block with no gap between lines (RR-0732) |
+| F1 | report-presentation limits | "5 house types" | not on this card: the line is the server's real count (types_evaluated) |
+| F2+F4+F5 | buildAnimation.ts:19 facts | | P3 sections: per option the count line "{k} of {n} · {title}", ticked as "{label} · {title}", and one indented row (26 pt) cycling the zone line, then "{check}… {j} of 7" / "{check} · {j} of 7" for the seven checks |
+| F3 | BUILD_TIMING (marks derived) | | the list's last tick at 35,000 ms; a beat of 300 ms; the build's last frame held from 34,280 to 35,300 ms (1,020 ms, derived); the story ends at 39,790 ms |
+| F6 | facts | | section one = the landed facts x f, with f = (Option 1 title time - beat) / the facts' last end = 6,940 / 9,100, derived and never typed; last tick 6,940 ms |
+| F7 | four lot lines | | form B (section 2) |
+| B1 | | | removed (RR-0757 (2)) |
+
+New data rows. They are all in mobile/src/constants/buildAnimation.ts, so the engine types none of them (S9/F10):
+- BUILD_CAMERA: stops (C1 moves here as BUILD_STOPS), restScales, pinY 0.672, stageH 424, holdMs 400.
+- BUILD_TIMING: list { end 35000, beat 300 }; lotTint { fadeTo 0.22, fadeLead 200, fadeDur 900 }.
+- BUILD_STAGE: alert { pop 240 (= bylaw.checkDur, referenced), period 400, low 0.35, pulsesRoom 3 }; roll { lead 120 }; rim { r 18.5, angles [-30,-24,-18], width 1.6, colour }; blur { soft 0.45, softer 2.2 }; sort { eps 0.05 }; listWin { rows 6, rowH (mock ROW_H), height 186, subIndent 26 }; stageGrow { dur 600 }.
+- BUILD_ROLLER: sampleStoreyM 3.0, sampleSqftPerM2 10.7639 (motion only; fe.44 note).
+- BUILD_LI_MARK.
+- In build-card.ts: BUILD_CARD_HEADER { name "Zoning By-law 569-2013", place "Toronto" }.
+
+#### 4. The wiring (what each file does)
+- buildScene.ts:
+- thetaAt and camAt rewritten as C4-C7.
+- The sort replaced (Z1).
+- P4-P6 in modelSVG.
+- sampleOf(k) added (R2).
+- landAt and firstInAt(k) exported.
+- marks() becomes { T_FOLD 34600, T_READY 35850, HOLD_AT 34280, HOLD_MS 1020, STORY_MS 39790 }:
+  - HOLD_AT = T_FOLD - fold.clear;
+  - HOLD_MS = list.end + list.beat - HOLD_AT;
+  - STORY_MS = T_READY + readyMove + hold + HOLD_MS (wall time).
+- sceneAt(wall) = wall below HOLD_AT; HOLD_AT during the hold; wall - HOLD_MS after it.
+- buildFrame.ts:
+- frameOf(t) reads scene time sceneAt(t).
+- The label swap uses firstInAt (L1). The counter follows R1.
+- The alert unit, alertOf(t, k, row, arrivedAt), returns one of:
+  - { kind: 'rolling', digits };
+  - { kind: 'achieved', form: 'number' | 'late' | 'none', text?, unit?, tick, opacity };
+  - 'number' when the figure arrived by the landing; 'none' when the page is in and the option is pending; 'late' when the page is out at the landing. The form never changes later in the turn (RR-0669 as amended by RR-0714 (6)).
+- listAt(t, lines, options) returns the rows of the list window with state hide / on / done, opacity, shift, scroll offset and the still list.
+- blockGlowOf(t), flipOf(t, cellRect) and stageGrowOf(t) are added.
+- Section one rows take their text from the server's checked lines, in the server's order (Q5). The B keys (area, ravine_in/out, heritage_in/out, decisions) take the plain label.
+- Removed: STORY_OPTIONS (p1#3), bar and StageFrame.t (p1#4), thumbXmlOf (p1#5; F11 calls thumbSVG).
+- THUMB_ASPECT is computed from an ISO_VB export of buildScene.ts (p1#6).
+- The rest form carries its own unit, so there is one source (p1#7).
+- BuildAnimation.tsx draws, through its COMPONENTS table only:
+- the alert unit;
+- the list window (a View with the existing Text rows and the tick SvgXml; the window's label is "checks.label");
+- the block glow (in the model xml);
+- the flip (a transform on the model layer);
+- stage growth (onLayout height in, a buildFrame height out);
+- the bottom-left MAXBLD mark;
+- the cover with BUILD_LI_MARK.
+The start() effect reads AppState.currentState before asking for a frame (p1#1). It computes nothing.
+- reportPage.ts BUILD_STAGE_LAYOUT gains these classes:
+- alert: line 1 15/20 weight 600; number 24/30 weight 700; "Achieved" small 15/20 weight 600; N3 24/30 weight 400; none 22/28 weight 400; tick 18 / 20;
+- list rows, with 13 px under 380 pt (K2);
+- the indented row;
+- the bottom-left mark;
+- the cover title L1.
+Line 2 is one Text with numberOfLines 1 and adjustsFontSizeToFit, minimumFontScale 12/15 (in place of the mock's fit1/fit2; UNVERIFIED equal).
+- S (server):
+- core.ts viewOf adds `story`, for the mobile target only (F21):
+  - options: eight {label, title} from the page texts option.o1..o8 (RR-0704 item 1);
+  - bylaws: { header, roll, settled } from build-card.ts;
+  - ready: { name, rest }, cut from checked.ready.text (unchanged);
+  - zone: the lot's stored zoning_zn_string, or null (Q2).
+- types.ts CheckedViewSchema gains a strict story. mobile/src/lib/schemas.ts:435 gains it as optional.
+- The contract whitelist and census gain the new member names. The why count and fix-tune.logic.test.ts:81 go from 95 to the new count (by reading, 95 + 10: story, options, title, bylaws, header, roll, settled, name, rest, zone; the lane confirms the number at S).
+- what-we-checked.ts LotRow (:65-91) reads parcels.zoning_zn_string (Q2) and passes it through the checked wire. core.ts CHECKED_KEYS (:113) gains zone; buildChecked does not put it in the tree.
+- W (wiring), task-492 W with its folds; changes in brackets:
+- useParcelLookup.ts useReportScreen (:177-239):
+  - plays = checked !== null && checked.story !== undefined && playsStory(checking.data?.lotForm, remembered);
+  - story = plays && reduceMotionRead && !reduceMotion;
+  - storyDone = !story || linesFull || an ending || elapsed >= marks().STORY_MS (now 39,790);
+  - ready also needs storyDone;
+  - REPORT_GIVE_UP_MS stays 60,000 (mobile_parcel_semi_question.json:5), above 39,790.
+- ReportBinding.tsx:
+  - reportScreenState gains storyDone as optional (absent reads as done).
+  - checkedProps (:500) draws [for a story lot, only the end area: the list is the stage's] the ready line as name plus rest.
+  - SCREEN_CONTENT_KEYS (:575) gains the new keys.
+  - The stale comment at :485-486 is corrected.
+- ReportPageHost.tsx (:31, :83): COMPONENTS gains BuildAnimation and ErrorBoundary. When plays, it draws the stage inside <ErrorBoundary fallback={null} key={attempt mark}> above the SurfaceRenderer tree.
+- [parcelId].tsx passes remembered, lotForm and the story signals.
+- ErrorBoundary.tsx gains an optional fallback prop; with no prop it is unchanged.
+- bindings.json REPORT_HOST gains BuildAnimation and ErrorBoundary.
+- The content keys (section 5) and the slice.
+- The five loading props goldens.
+- Not built:
+- the web loading mode (task-287);
+- sampleScene.ts, the web port (it drifts; said in the Spec 126 note);
+- the heart and footer date on the stage;
+- Replay, Skip and the calm box;
+- the bottom-right mark;
+- the report titles (Q4);
+- the opened report's pending word (task-491);
+- the ten-second search wait (task-481 F16 item, in the Spec 100 note, F13).
+
+#### 5. Content keys
+These go in scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json. The slice is regenerated. None holds a digit except the ruled word "3D concepts" (RR-0750 verbatim).
+- build.max "Max Build:"
+- build.achieved "Achieved"
+- build.unit "sq ft"
+- build.loading "Loading…"
+- build.not_evaluated "Not yet evaluated"
+- build.wordmark "MaxBLD"
+- build.tm "™"
+- build.count "{k} of {n} · {title}"
+- build.option_done "{label} · {title}"
+- build.check_on "{check}… {j} of {n}"
+- build.check_done "{check} · {j} of {n}"
+- build.zone "{bylaw}: {zone}"
+- seven check names: Height, Setbacks, Lot coverage, Building depth, Best build fit, 3D concepts, Blueprints
+- four plain labels: Lot area, Committee of Adjustment decisions, Ravine protection area, Heritage
+- build.a11y (Q3)
+
+The {k}, {n} and {j} slots are filled in buildFrame (option order and check index, not lot figures).
+
+#### 6. Tests first: red, then green
+How red is shown (task-492 form):
+- Phone tests: `npm --prefix mobile run test:ci -- --coverage=false <file>` on the parent, saved to docs/reports/lanes/<date>/mcapp499/<step>-red.out.
+- Root tests: a refused commit with the test file and the task file staged.
+- If red cannot be shown for a case, the lane STOPS.
+
+Expected values come from REPORT.md sections 2 and 3, recomputed from the rows in section 3.
+
+D (buildScene.logic.test.ts; re-pins named):
+- S2: marks() equals { T_FOLD 34600, T_READY 35850, HOLD_AT 34280, HOLD_MS 1020, STORY_MS 39790 }. Red: the old 38,770.
+- S3: re-pinned to the new rule. thetaAt reaches each stop: 116, 130, 90, 70, 40, 10, 0, 100 at turnStart(k) + 3050, and it is constant through the 400 ms hold. The turn goes back at least once (2 to 3 falls, 1 to 2 rises). Proof the other way: the landed falling stops fail the "rises once" check. The RR-0667 item 4 pin is retired, with a dated note citing RR-0714 (3).
+- S4: in each turn the scale moves one way and rests on restScales[k-1] at turnStart(k) + 3050. Option 6 rises from 4.7 to 6.6, so the "never zooms in" case is replaced by the RR-0728 scales. The other-way case is kept.
+- S4b: the plate centre is held. For t from options.start + reframeDur to the fold every 16 ms, camAt(t).ts equals (0, -dz) and fy * 424 equals 0.672 * 424. Red on the landed camAt.
+- S6/S7: re-timed to the new landAt: 2120, 2240, 2600, 2460, 2160, 2420, 2220, 2600.
+- S9: re-pinned by an explicit list of the file's own literals (p1#8 form). A planted 0.22 or 18.5 goes red.
+- S10: equals [116, 130, 90, 70, 40, 10, 0, 100]. Red: the old row.
+- S11 (new):
+- firstInAt = [240, 600, 400, 500, 560, 520, 0, 240];
+- title times turnStart + max(180, firstInAt) = [7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390].
+- S12 (new): no two pieces of one option overlap by more than 0.5 m³ at any 16 ms frame of options 2 to 7, which are the G1/G2/G5/G6/D5 glitch fixes. Red on the landed rows.
+- S13 (new): the Z1 sort gives a draw order with no cycle at every frame of options 1 to 8 (__CYC 0, the mock's own counter).
+- S14 (new): sampleOf(k) > 0 for every k, and every sample has 3 or more digits.
+
+F (buildFrame.logic and buildAnimation.behaviour):
+- F1/F15: STORY_MS is 39790, below 60000.
+- F3: the swap at firstInAt.
+- F4/F6/F8/F14: re-pinned to RR-0714 (6). With no figure, the counter rolls to the sample and then shows the achieved form; it never rests on a number. Proof the other way: a planted rest on the sample goes red.
+- F16, hold: frameOf(34280) equals frameOf(35000) and frameOf(35299), and frameOf(35300 + x) equals the scene at 34280 + x.
+- F17, section one: the starts are [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63] and the ticks are [648.24, 1220.22, 1792.20, 2364.18, 2936.15, 4308.90, 4728.35, 5147.80, 6062.97, 6940.00] (±0.01). Section one's end is 7240.
+- F18, sections: start(k) is [7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]; end(k) is the next start, and 35300 for Option 8. The last tick per option is end - 300: [10750, 14000, 17550, 21060, 24470, 27580, 31090, 35000]. The list's last tick is 35000.
+- F19, drift: for each option, |list section start - title time| ≤ 200 ms (the model gives 0; the mock measured 0.05-0.06 s from the fade).
+- F20, the alert forms:
+- early '2,670' gives form number, at rest '2,670' with unit 'sq ft';
+- pending gives form none;
+- page out at landing gives form late, and it stays late when the page arrives 100 ms later;
+- pulses: 3 when labEnd - landAt - 240 ≥ 1200, else 2; opacity never below 0.35.
+- F21: the still list has 19 rows (10 + 8 count lines + Option 8's check row), all ticked.
+- F22: the four B keys give the plain label, and a missing server line gives no row.
+- F23: the block glow opacity is 0 before 450 ms and after 2750 ms. The flip transform runs from scene 34720 to 35360. The stage grows from 35300 to 35900 wall, and the list window is 0 at 35900.
+- F11: re-pinned. The model xml carries the two filters and the rim path.
+- BA4: re-pinned (the rest unit is the row's own).
+- BA6: re-pinned (pending gives "Achieved" in the 22 pt class; the cover cell gives Not yet evaluated).
+- BA10: nothing is drawn at the stage's bottom right. The only bottom element is the wordmark, with the bottom-left classes.
+- BA11: the cover draws BUILD_LI_MARK, and no BUILD_BPR_MARK path.
+- BA12: AppState background at mount means no frame is asked for (p1#1). Red on the landed start().
+- BA13: the classes of the three forms equal the measured sizes (24/30/700 number; 15/20/600 small; 24/30/400 late; 22/28/400 none).
+- Guards: report-no-maths at zero on BuildAnimation.tsx; F10 by explicit list (p1#8).
+
+S:
+- report-checked.logic.test.ts:
+- CS1: story.options equals the 16 page texts, o1..o8.
+- CS2: story.bylaws equals BUILD_CARD_HEADER, ROLL and SETTLED.
+- CS3: `${name} ${rest}` equals ready.text, which is unchanged.
+- CS4: story is on the mobile view only; web, admin, pdf and landing carry none; the tree and report-tree.schema.json are unchanged.
+- CS5: a story the strict schema refuses gives checked null, named.
+- CS6: zone is the lot's string, or null (Q2).
+- report-checked-producer: the zone read.
+- build-card.logic: the header pinned.
+- useParcelLookup SP1: the phone schema keeps story.
+- Guards: parcel-lookup-gate.infra (the strict parse), consumer-parcel-lookup.infra :152-153 (count from the descriptor), fix-tune :81 re-pin.
+
+W (task-492 W1-W11 with folds, re-timed to 39,790):
+- W1-W11 in reportChecked.behaviour (W1: View report at 39,790 and not before).
+- The 3 mount cases.
+- gateStability (2 cases plus the isFetching mount case).
+- useParcelLookup (the story gate; resume from the kept mark; Reduce Motion skips the gate; the unsettled first read).
+- ErrorBoundary.behaviour EB1: the fallback prop draws null and logs; with no prop it is unchanged.
+- reportScreens.golden: T1, :132 and :161 pins.
+- build-animation-content.logic:
+- BC1: no digit but "3D concepts";
+- BC2: SCREEN_CONTENT_KEYS and the slice;
+- BC3: "Not yet evaluated" exact;
+- BC4: BUILD_LI_MARK equals staticIcons house;
+- BC5: the ravine and heritage plain labels equal report-presentation page lot.ravine and lot.heritage.
+- surface-conformance: MOBILE_HOSTS and REPORT_HOST, C-8m on the host.
+
+Stays green, unedited: reportPage.behaviour, semiQuestionPage.behaviour, report-failure.logic, report-mobile.logic, non-null-assertion-comment.logic, lotForm.test, report-page.logic, web-daylight.logic, handbook-rule-map.logic, nav-by-route.logic, mcfront-proof.infra, report-no-maths.logic.
+
+#### 7. Commits in order (size GUESS, non-exempt diff characters)
+- O. Orchestrator, on the board:
+- the card edit (DESC above, labels kept);
+- the MF-114 row.
+Then the plan review and the launch gate.
+- 0. P (about 9,000), `docs(135_mcfrontend_decisions_register): MF-114 prereg 1, committed alone with the task file (task-499)`.
+- Two paths: the card file and prereg-MF-114-1.json.
+- Round = the next free (round-244 is the newest taken).
+- rules ["FE-05","FE-06","FE-18","FE-31","FE-32","FE-33","FE-35","FE-36","FE-41","FE-54"], all RULED.
+- Totals copied from the newest prereg.
+- D (about 28,000), `feat(90_mobile_engineering_protocol): ...`: buildAnimation.ts, buildScene.ts, buildScene.logic, buildFrame.logic (the forced re-pins only). Phone only, not frontend. Red first.
+- F (about 36,000), `feat(126_maxbld_surface_standard): ...`: buildFrame.ts, BuildAnimation.tsx, reportPage.ts, their tests, the property test, panels/MF-114.json (the first frontend commit), and build-card.ts header plus its test. `McFrontend-Task: MF-114`. Station after.
+- HARD STOP (section 8).
+- S (about 22,000), `feat(126_maxbld_surface_standard): ...`: core.ts, types.ts, schemas.ts, the contract plus census (`Spec-diff:` or the Spec 126 §11a.7 note staged), what-we-checked.ts, its tests, fix-tune. Station after.
+- M (no commit): the device Release measure (section 8).
+- W (about 60,000), `feat(100_mobile_parcel_cost_tool): ...`: the hook, binding, host, route, ErrorBoundary, bindings.json, content plus slice, the five props goldens (written by a one-off script saved under the lane folder, proven by T1; F10), the tests, the Spec 100 §4 note, fps.out. Station after.
+- N (about 9,000), `docs(135_mcfrontend_decisions_register): ...`: the Spec 135 FE-05 note, the Spec 90 and Spec 99 notes, and the regenerated Spec 136 plus rule map, rule-lists page, 127 pages and system map.
+- Review: in parts of at most 80,000 characters at --max 80000, then a separate grounder and TRIAGE.md.
+- Close: records only.
+- Total GUESS about 164,000. Part 1 = P + D + F (about 73,000); Part 2 = S (about 22,000) plus the start of W; Part 3 = the rest of W and N (about 69,000). That is three parts and needs Q1.
+
+#### 8. Size stop and device step
+- HARD STOP after F: the lane measures `check-lane-close.mjs --review-diff task-499 | wc -c` and saves it as PART1-SIZE.txt.
+- If Q1 is yes: the stop is 240,000 (the measure plus S+W+N, guessed at 91,000).
+- If Q1 is no: the stop is 160,000. Over it, the lane STOPS before S and the C|S split goes to the operator. No phase, no third part.
+- M, before W: a Release build on a phone, a never-opened detached lot, at least 30 fps, no gap over 100 ms. The numbers go to fps.out.
+- The two blur filters and the rim mark are checked by eye (SvgXml filter support is UNVERIFIED).
+- If either fails, the lane STOPS and asks. It does not substitute.
+
+#### 9. Spec 136 rules, fe.01 to fe.65: how the plan meets each one that binds
+- fe.01, fe.02: met. The build phase is open; the stage is a declared binding module, and S, W and N stay declarations (descriptor, content, slice).
+- fe.03: met. Goldens are re-captured and the locks proven both ways (section 6).
+- fe.04: does not bind. It is a payload budget, and the story member is about 2 KB of server text; the measured size is recorded at S.
+- fe.05: met. Server figures are rested on verbatim; the samples are motion only; maths stays in mobile/src/lib; report-no-maths stays at zero.
+- fe.06: met. "Not yet evaluated" shows on pending cover cells; B lines only for checks that ran.
+- fe.07: met by scope. The story is mobile only (F21, CS4); web parity is task-287.
+- fe.08-fe.10: met. The Spec 126, 135 and 136 notes are in N; the generator is run.
+- fe.11-fe.14: do not bind. Phase and admin scope; the report converts first; no admin work.
+- fe.15: met. mcfront-proof.infra is green at F, S and W.
+- fe.16: does not bind. A docs-location rule; no new spec file is made.
+- fe.17: does not bind. Option cards are not drawn by this card.
+- fe.18: met. Every shown string is content, the server's checked text or the story member.
+- fe.19-fe.23: do not bind. No user input, ad, embed or conflict rule.
+- fe.24: does not bind. No catalogue row is added.
+- fe.25: does not bind. A database golden-lot run; none here.
+- fe.26-fe.27: do not bind. Admin error budget; no parcels binding added (the zone is read in the producer and carried through the contract, fe.32).
+- fe.28-fe.29: met. The tree is unchanged; report-tree.schema.json is not edited (CS4).
+- fe.30: does not bind. No catalogue field.
+- fe.31: met. COMPONENTS keys equal the mapping; the host list widened under RR-0708; C-8m green.
+- fe.32: met. The story members are on the contract whitelist with the census equal.
+- fe.33: met. SR1 and the props goldens per state.
+- fe.34: does not bind. The page table is not changed.
+- fe.35: met. One root checked object; templates have no digits; B lines only when sent; the zone is server-formatted.
+- fe.36: met. View report stays the route push; no local view swap.
+- fe.37: does not bind. Static web pages only.
+- fe.38-fe.40: do not bind. Legacy, engine inputs, McTest (no case row added).
+- fe.41: met. Names come from the page texts (CS1); no copied value.
+- fe.42: does not bind. Not the lot-view drawing part.
+- fe.43: does not bind. Sheets untouched.
+- fe.44: met in part. The cover shows the server's unit text. The motion-only sample factor 10.7639 sits in the data file with a dated note; it is never shown.
+- fe.45: met. Animation is one of the five client-side things.
+- fe.46: met. No library; react-native-svg 15.16.0 is present.
+- fe.47: met. Every tunable is a data row (section 3).
+- fe.48: met. The mock is cited, never copied; the bottom-right mark is left out.
+- fe.49-fe.52: do not bind. Scope fence, auth, tabs, ids are untouched.
+- fe.53: met. The Spec 126 §11b.3 row is read before W (the lane cites it).
+- fe.54: met. ErrorBoundary fallback null keeps the lines and end area; the error and Try again stay (W5, W10).
+- fe.55: does not bind. No admin page.
+- fe.56: met. Every lock is red first (section 6).
+- fe.57: met. No press under 44 px; Reduce Motion gives the still cover; one stage label (Q3); the list window is labelled.
+- fe.58: met. No server component on mobile.
+- fe.59-fe.60: do not bind. Web plans and account pages.
+- fe.61: met for the phone by intent. Daylight report-* classes only; the rule's lock is web.
+- fe.62: met. No raw svg from props (BA7); the house mark is data pinned to the web icon.
+- fe.63-fe.65: do not bind. Heart, footer date, CoA answer.
+
+#### 10. Known traps
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+- 1: applies, section 6 S (fix-tune :81 count) and section 4 S (the contract why count): both re-pinned in S, with the number confirmed at S.
+- 2: applies, Files line in the Description. The slice, props goldens, Spec 136, rule map, rule-lists page, 127 pages and system map are listed with their generators in section 7 W and N.
+- 3: applies, section 7. The messages name FE rows only from the prereg rules; other rows are named in words.
+- 4: applies, section 0. Cites re-read at 9f6f1ecac; no line cited in surface-conformance (task-390) or report-presentation.json (task-506).
+- 5: not applicable, this card adds no page-table key and does not edit report-presentation.json or report-page.json.
+- 6: not applicable, no new file is created under a chk3 component glob; BuildAnimation.tsx has its row already.
+- 7: applies, section 6. Every turned-red pin is named (S2, S3, S4, S9, S10, F1, F3, F4, F6, F8, F11, F14, F15, BA4, BA6, fix-tune :81, golden :132 and :161, MOBILE_HOSTS, REPORT_HOST).
+- 8: applies, section 4 W. plays and story read the fast read (checking.data), never report.data; story is present only from a new server.
+- 9: applies, section 7 W. The five props members are written by a one-off script saved under the lane folder, and proven by T1.
+- 10: applies, Description Files line. Written once; the plan refers to it.
+- 11: not applicable, this card writes no loop round record or other tool-written numbered record.
+- 12: applies, section 4. The 360, 390 and 560 measures of the mock; the tablet stage centred at the phone width (task-492 F20 h); the 13 px rows under 380 pt.
+- 13: applies, sections 2 and 5. "Loading…" (RR-0732), "Not yet evaluated" (RR-0669 A, RR-0575 item 3), "Achieved" (RR-0726), "Max Build:" (RR-0729), each with its source.
+- 14: applies, section 0 and section 4. F13 (the Spec 100 note), F19 (CS5), the piled p1 findings and items 13.1 and 13.2 are each placed.
+
+#### 11. UNVERIFIED
+- The review sizes in section 7 are guesses. Task-492's guesses ran 10 to 15 percent low.
+- SvgXml in react-native-svg 15.16.0 drawing feGaussianBlur filters, and the 30 fps target with filters on.
+- adjustsFontSizeToFit giving the mock's no-wrap result at 360, 390 and 560.
+- The new whitelist count (95 + 10) and that no other test compares a whole checked view.
+- That parcels.zoning_zn_string is filled for detached lots at load time, and its form matches "R (f7.5; d0.6) (x604)".
+- That core.ts strayKeys accepts zone once CHECKED_KEYS gains it, with no other reader of the wire refusing it.
+- The Z1 sort port (the mock's __sbox and __before) giving 0 cycles on the phone engine (S13 proves it at D).
+- The known-traps line hash (computed by a shell squash, not by the tool).
+- The sample sizes (3 or more digits) being "realistic" in the operator's sense of RR-0728 (4); the mock's samples were shown and approved.
+
+#### 12. Open questions for the operator (yes/no; only where no ruling or rule settles it)
+- Q1 (blocks the launch, because it sets the stop): may task-499 run to three review parts, its one size ruling? Recommendation: yes. Precedents RR-0762 D1 (task-506, three parts) and RR-0748 (task-495, three parts); Spec 137 §7.1, "a size ruling is made once per card". A no cuts S, W and N to a fourth card, and the phone would still not play.
+- Q2 (blocks commit S and the zone part of the list): show the lot's own stored zone after "Zoning By-law 569-2013:" (one added read of parcels.zoning_zn_string in the checks producer), and the by-law name alone when none is stored? Recommendation: yes. RR-0668 (the phone shows real numbers), fe.35 (server-formatted values), REPORT.md Q7 (the zone line is the mock's sample).
+- Q3 (blocks commit W): the stage's screen-reader label reads "Building your report"? Recommendation: yes. Task-492 plan 13.1; fe.48 (the mock's label says "It is not this lot", which is wrong for the phone).
+- Q4 (can wait; S reads the report's names either way): the animation plays the report's own option names (RR-0704 item 1), and the RR-0732 titles ("Garden Suite + Detached House", "Laneway Suite + Detached House") become a line on the report card? Recommendation: yes. RR-0704 item 1 (one source); RR-0694 (a gap is a line on an existing card); REPORT.md Q9.
+- Q5 (can wait; built as recommended): section one plays the report's check lines in the report's own order, not the demo's? Recommendation: yes. Their text and order come from the report (fe.35 producer); the demo order is illustrative.
+- Q6 (can wait; built as recommended and changeable as data): accept the one-second hold of the last frame (34.28 to 35.30 s), with View report at 39.79 s? Recommendation: yes. RR-0757 approved Mock 10 as shown; MD:785 "may change later".
+- Q7 (can wait; built as recommended): Reduce Motion shows the still cover with the whole ticked list (19 rows) under View report? Recommendation: yes. DEMO:238; RR-0668 Q7.
+- Q8 (can wait; already built in task-492): confirm that SvgXml is covered by RR-0708 "yes to all"? Recommendation: yes. The planner recommendation put in the same reply (MD:3650-3652).
+
+STATUS: ready
+

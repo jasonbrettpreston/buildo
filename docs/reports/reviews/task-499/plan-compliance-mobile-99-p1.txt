@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T17:12:14.963Z file_sha256=5a2d744f6dc387fc13aa91cba484f16338026887409bae2939532c32e57150ac prompt_sha256=91d8cdd84f6c76c7f133265bdca7d6f957460e62475a884747e98872f4acc694
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — approved description, by-law card "4.9 to 6.98 s: the by-law card ("Zoning By-law 569-2013 · Toronto") comes in, rolls 14 rules, ticks 4 and leaves." — PLAN-499 "BuildAnimation.tsx draws, through its COMPONENTS table only: the alert unit; the list window (...) ... the cover with BUILD_LI_MARK" — the card is in no draw step and its 4,900/6,980 window with the 14 rolled and 4 ticked rules is in no lock (CS2 pins only header, roll and settled data) — name the component that draws the card and pin 4,900 and 6,980 against ROLL (14) and SETTLED (4).
+DEFER severity=MED — RR-0728 (4)(a) "counter Numbers need to be realistic ie larger espcially for those without a report" — PLAN-499 S14 "sampleOf(k) > 0 for every k, and every sample has 3 or more digits" — a three-digit floor does not prove the counter is "larger" or realistic, and plan section 11 lists the point UNVERIFIED — pin a per-option sample floor from the report's own build sizes, or record Mock 10's approved samples as the ruled values.
+DEFER severity=MED — RR-0732 item 4 "4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House" — PLAN-499 "T2/T3 ... not on this card (Q4): the animation reads the report's own names" and CS1 "story.options equals the 16 page texts, o1..o8" — no step and no lock in this plan carries the ruled titles, and the receiving card is only asked for in Q4 — name the card that owns the two title strings, or add the two strings to the report content here.
+DEFER severity=MED — RR-0732 "3. Hold for .4 seconds" — PLAN-499 C7 "over the slot less 400 ms, then a 400 ms hold" with S3 "at turnStart(k) + 3050" — turnStart is never defined; read as the option start (F18 "start(k) is [7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]"), Option 6's 3,110 ms slot cannot hold a 3,050 ms move plus the 400 ms hold, and only the S11 implied offset (start minus swapAt) gives 3,450 ms everywhere — define turnStart(k) = start(k) minus swapAt(k) in the data and pin the 3,450 ms slot.
+DEFER severity=LOW — RR-0750 (1) "N3 Achieved at the number's zie, regular weight -approved for Number early" — PLAN-499 "A1/A2 ... C2 with a number; N3 (24/30, weight 400) for number late; 22/28, weight 400 for no number" — N3 is applied to the late form, not to Number early, with no supersession line — add a dated line saying the Mock 10 description ("then a small "Achieved"") supersedes RR-0750 (1) for Number early, or move the 24/30/400 class to that form.
+DEFER severity=LOW — Spec 99 §3 "Adding a field to the mobile app requires adding a row here." — PLAN-499 W "useParcelLookup (the story gate; resume from the kept mark; Reduce Motion skips the gate; the unsettled first read)" — the owner layer and persistence of "remembered" and the kept mark are never stated, so no §3 row and no §B5 reset can be checked — state that both are process local, or add the row and the clearLocalSessionState reset.
+MET — Spec 99 §2.1 "Layer 5 ... NEVER drives routing, gating, or business logic." — PLAN-499 §1 "The frame clock never gates; the hook's wall clock does." — the story and ready gates read the hook's wall clock, not a SharedValue.
+MET — Spec 99 §4 B1 "Validation: every response MUST be parsed through a Zod schema before TanStack stores it" — PLAN-499 S "types.ts CheckedViewSchema gains a strict story" with CS5 "a story the strict schema refuses gives checked null, named".
+MET — Spec 99 §5.1 "Other layouts ... MUST NOT have routing useEffect s." — PLAN-499 W "[parcelId].tsx passes remembered, lotForm and the story signals" — no routing effect is added; the stage gate is a render gate inside useReportScreen.
+MET — Spec 99 §3.4c, row and reset duty — PLAN-499 "BuildAnimation.tsx draws, through its COMPONENTS table only" — no new Zustand store and no new MMKV blob is added, so no matrix row and no §B5 reset is owed.
+MET — RR-0757 (2) "Remove the icon + Lot Intelligence - we don't want either - just leave blank." — PLAN-499 BA10 "nothing is drawn at the stage's bottom right. The only bottom element is the wordmark, with the bottom-left classes."
+MET — RR-0757 (1) "B:these four lines as plain check marks" — PLAN-499 F22 "the four B keys give the plain label, and a missing server line gives no row".
+MET — RR-0756 (3) "No number: Achieved 22pt" — PLAN-499 A1/A2 "22/28, weight 400 for no number".
+MET — RR-0750 (2) "List ends at 35s" — PLAN-499 F18 "The last tick per option is end - 300: [10750, 14000, 17550, 21060, 24470, 27580, 31090, 35000]. The list's last tick is 35000."
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 0
+Rules met: none
+
+---
+⏱  193774ms (193.8s)
+📊 Tokens — total: 85127, input: 39108, output: 46019, reasoning: 44668

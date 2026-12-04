@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T17:12:15.025Z file_sha256=8723d1ca283d8204d6ea902c8f3c7142255d6ae4b6e978df09be86f1d48ca3fc prompt_sha256=86ee17de1ca34034756d39f602939c18bb3499ad52161bf67580737d6c58fabd
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Increment-1 built state "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served" — plan §3 F2/F4/F5 "cycling the zone line, then "{check}… {j} of 7" / "{check} · {j} of 7" for the seven checks" plus F21 "the still list has 19 rows ... all ticked" — the per-option row ticks Height, Setbacks, Lot coverage and Building depth, which the same pasted spec marks NOT-BOUND (row B9.12 "Lot coverage (detached) | details | NOT-BOUND", B9.15 "Rear setback (detached) | details | NOT-BOUND"), so a check that never ran is drawn as passed — gate each of the seven ticks on the server's checked line for that field, or a ruled pending wording, and re-pin F21.
+
+BUG severity=HIGH — Increment-1 built state "The customer producer returns null for every lot until MB-44, so everything renders on goldens and the admin preview only." — plan §4 W "plays = checked !== null && checked.story !== undefined && playsStory(checking.data?.lotForm, remembered)" — the story can only reach the phone from a served page, so the card's claim that the animation "plays in the app for a detached lot opened for the first time" holds on no live lot and the plan records no MB-44 dependency — add MB-44 to Depends and state the reach (goldens and admin preview only) in W, or ask.
+
+BUG severity=MED — RR-0728 (1) "Commitee of Adjustment decisions nearby" — plan §2 "The labels are "Lot area", "Committee of Adjustment decisions", "Ravine protection area" and "Heritage" (REPORT.md F7)" — the ruled label drops the word "nearby" that the operator names twice (RR-0714 (7) "Why does the line check says 0 commitee of adjustemtns applications nearby?") — set the plain label row to "Committee of Adjustment decisions nearby" and pin it in F22 and BC5.
+
+BUG severity=MED — task card "Not in scope: ... any visual idea beyond Mock 10" — plan §3 K2 "mock CSS | rows 14 px | 13 px under 380 pt wide" — the plan changes a value measured from the approved mock (14 px rows) to 13 px below 380 pt, a visual change no pasted ruling names — keep the mock's 14 px rows, or put the small-width override to the operator as a question.
+
+BUG severity=MED — RR-0756 (4) "will the Lot area in the checks - be available so this is accuracte in the animation, as well as teh COa decisions and the ravine lot and heritage checks. We could just have checkmarks for these - we need to validate this" — plan §2 "Settled by fe.35; not asked." — the plan answers only the no-false-tick half and validates nothing about the four keys being sent for a detached lot, and §11 UNVERIFIED does not list it — add a step proving what-we-checked sends area, decisions, ravine and heritage for a detached lot, or an UNVERIFIED line carrying the question.
+
+DEFER severity=MED — RR-0757 (2) "Remove the icon + Lot Intelligence - we don't want either - just leave blank." — plan §2 "The cover icon is the Lot Intelligence house mark, inline at 1em before "The", 18 by 18 (RR-0728, RR-0747 (2) L1)" — the plan reads the removal as the stage's bottom right only and never reconciles the cover's Lot Intelligence icon with the ruling's words — state that scope in one line or put it to the operator, so the cover is not what fails review.
+
+BUG severity=MED — Increment-1 "F-DAYLIGHT Daylight B tokens: named report-* keys on web (globals.css) and mobile (tailwind.config.js) + contrast test" — plan §3 P6 "an arc ... stroke #b9ae9b, width 1.6" and §2 "13 px, weight 800, "BLD" in #b45309, opacity 0.88" — two new visible colours are typed as raw hex in buildAnimation.ts, outside the named report-* token set, so the contrast lock does not cover the wordmark text — add them as named report-* keys or as data rows with a Daylight note, and extend the contrast lock.
+
+MET — RR-0757 (1) — plan §2 "The four lines use form B: a tick and the label, no figure" — four plain check marks, row only when the server sent the line (F22).
+MET — RR-0756 (2) — plan §6 F17 "Section one's end is 7240" — section one ends when Option 1 shows at 7.24 s.
+MET — RR-0750 (2) — plan §3 F3 "the list's last tick at 35,000 ms" — the list ends at 35 s.
+MET — RR-0732 (3) — plan §3 "BUILD_CAMERA ... holdMs 400" — the 0.4 s hold after each move.
+MET — RR-0726 — plan §6 S4b "camAt(t).ts equals (0, -dz) and fy * 424 equals 0.672 * 424" — the plate stays centred for the user.
+MET — RR-0728 (4) — plan §3 C5 "resting scales [6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]" with O3 6.7 per RR-0739.
+MET — RR-0601 to RR-0603 — plan §3 R2 "motion only, never at rest" and §6 F4 "a planted rest on the sample goes red".
+MET — RR-0533 — plan §2 "Task-492's three simplifications are reversed by the approved design" — no cut-down of the mock.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: F-REPORT-CORE, F-REPORT-WEB, F-SUMMARY, F-DETAILS-SHEET, F-PREVIEW, F-LOTSIZE
+
+---
+⏱  94216ms (94.2s)
+📊 Tokens — total: 50393, input: 28179, output: 22214, reasoning: 20784

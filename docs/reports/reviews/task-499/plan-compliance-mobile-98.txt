@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T17:12:14.991Z file_sha256=9028de2cbc67af58e49f9b71f58eeb3b40bec56cd8c234bcb1e6b5b588b47d0b prompt_sha256=d5013b70d82fa37b2464eeef9a1591b47b0c2492787b6fe9086e057fc9363b91
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0714 (3) "Rotation - we need more rotation of the plate both forward and backwards to make it more dynamic but it needs to be smooth" plus C1/S10 stops — plan §6 S3 "The turn goes back at least once (2 to 3 falls, 1 to 2 rises)." against plan §3 C1 "[116, 130, 90, 70, 40, 10, 0, 100]" — the pinned fall/rise counts are arithmetically impossible for the required stop list, which gives 5 falls and 2 rises (or one falling run and two rising runs), so the lock cannot go green as written — fix: derive the counts from the stop list and pin 5 falls and 2 rises explicitly.
+
+BUG severity=HIGH — Task description "Each option makes one smooth move of 3.05 s, turn and zoom together, to the operator's angle and scale, then holds for 0.4 s" with "Options start at 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88 and 31.39 s" — plan §6 S3 "at turnStart(k) + 3050, and it is constant through the 400 ms hold" — a 3.05 s move plus a 0.4 s hold (3.45 s) does not fit the slots of 3.25 s (Option 2), 3.41 s (Option 5) and 3.11 s (Option 6), and contradicts plan §3 C7 "over the slot less 400 ms" — fix: pin the move as slot minus 400 ms in S3/S4, or restate the option start times, before the turn length is locked.
+
+BUG severity=HIGH — Spec 98 §5 dated note 2026-11-29 "a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios: right after `npx expo prebuild --platform ios --clean`, SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest and no file under mobile/ios carries a LOCAL TEST PATCH mark" — plan §8 "M, before W: a Release build on a phone, a never-opened detached lot, at least 30 fps, no gap over 100 ms. The numbers go to fps.out." — the device step claims a phone build with none of the fresh-worktree, prebuild, SceneDelegate, Info.plist, LOCAL TEST PATCH or ios sha256-list proof the note requires, and states no Node 22 line — fix: add the fresh-worktree proof commands and their outputs to the M step before the fps run.
+
+DEFER severity=MED — Spec 98 §4 "**Location:** `mobile/__tests__/`" — "src/tests/property/buildFrame.property.test.ts" in the plan Files line and §7 F "the property test" — a test of a mobile lib (mobile/src/lib/buildFrame.ts) is kept and extended outside the mandated mobile test location — fix: move the property test under mobile/__tests__ or record why the root runner must own it.
+
+DEFER severity=MED — RR-0732 "3. Hold for .4 seconds 2. No fade" — plan §3 C7 "over the slot less 400 ms, then a 400 ms hold; no drift" — the hold is pinned but no plan step or test pins the operator's "No fade", so opacity cross-fades between options are unconstrained — fix: add a pin showing the option change carries no opacity fade.
+
+DEFER severity=MED — Spec 98 §3.2 "The following YAML flows must pass cleanly before any production release" and the dated note "No Maestro flow covers parcel-tool today." — plan §4 W and §6 add no Maestro flow for the newly shipped parcel-tool loading journey — fix: add the parcel-tool story flow to the required suites or record it as a release-gate gap for this card.
+
+DEFER severity=LOW — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan §6 W "reportScreens.golden: T1, :132 and :161 pins" — a screen golden is re-pinned without stating it locks data and classes rather than rendered output — fix: name what the golden asserts and confirm it is not a rendered snapshot.
+
+MET — RR-0757 (1) — plan §3 F7 and §6 F22 "the four B keys give the plain label, and a missing server line gives no row" — four lines drawn as tick plus label only.
+MET — RR-0757 (2) — plan §3 B1 "removed (RR-0757 (2))" and §6 BA10 — bottom right blank, only the MAXBLD mark at bottom left.
+MET — RR-0704 item 2 — plan §3 R2 "motion only, never at rest" and §6 F4/F6 — the counter rests on the report's own text.
+MET — RR-0668 Q7 — plan §4 W "story = plays && reduceMotionRead && !reduceMotion" with §12 Q7 — still cover under Reduce Motion.
+MET — RR-0578 — plan §4 "STORY_MS 39790" with §6 F1 — full length kept, below the 60 s give-up.
+MET — Spec 98 §4.1 §8.3 "no `isFetching` in render gates per §6.5" — plan §6 W "gateStability (2 cases plus the isFetching mount case)" — gate stability covered for the new storyDone gate.
+MET — Spec 98 §5 dated note 2026-11-24 (task-462) "no coverage written" — plan §6 "npm --prefix mobile run test:ci -- --coverage=false" — phone tests run with coverage off.
+MET — RR-0756 (2) "Section One ends when Option 1 show (7.24s)" — plan §6 F17 "Section one's end is 7240" — section one stops at the first option.
+
+REJECT — RR-0757 (2) — the change is accused of keeping a Lot Intelligence icon the ruling says is not wanted — RR-0756 (5) asked for that icon plus branding at the bottom right and RR-0757 (2) reverses that placement, while RR-0728 "the icon on the final screen needs to be updated to the lot intelligence icon" and RR-0747 (2) "L1:Icon in the first line" name the cover icon, so the plan's reading leaves no clause unmet.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 3
+Rules met: §8.3
+
+---
+⏱  63877ms (63.9s)
+📊 Tokens — total: 43704, input: 27306, output: 16398, reasoning: 14909

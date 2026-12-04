@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T17:12:15.018Z file_sha256=1726f27adb279581a42cc3d8287a1e73399fe9dc99968f03eff811366a3a4a78 prompt_sha256=afe12f0216f32cf3e9bc202108b1bc8b2021c240fb70c7c799a58868bc92dd79
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — plan section 4 W "bindings.json REPORT_HOST gains BuildAnimation and ErrorBoundary." (also Files line "scripts/surfaces/_schema/bindings.json, ... scripts/surfaces/_schema/census/contracts.json ... scripts/surfaces/_schema/surface-rule-map.json") — a LANE-PHONE frontend card plans writes into five files under `scripts/`, which the boundary rule forbids outright — move the surface-declaration edits (bindings, census, content, rule map, prereg) to the owning surface-tooling card, or record an explicit operator exception to §10.2 in section 7 W before the commit is staged.
+
+BUG severity=HIGH — §13.5 "Any new user-facing feature MUST be wrapped in a feature flag check at the route level." — plan section 4 W "plays = checked !== null && checked.story !== undefined && playsStory(checking.data?.lotForm, remembered);" — the only gate on the new in-app animation is a lot/story predicate, no PostHog flag is read anywhere in the plan, and a store-shipped phone build cannot be rolled back without redeploy — read a named flag (e.g. `feature_build_story_v1`, default off) in the report host before `plays` and list it in the W commit.
+
+BUG severity=MED — §11 "Unhappy-path test cases listed: 400, 404, 500 (§2.1)" / §2.1 "When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**" — plan section 6 S "CS5: a story the strict schema refuses gives checked null, named." — the only refusal case is a `.logic.test.ts` case, while the modified lookup route gets only re-pins ("consumer-parcel-lookup.infra :152-153 (count from the descriptor)"), so no 400/404/500 or deepest-layer failure assertion lands in an `.infra.test.ts` — add 400 (bad parcel id), 404 (unknown parcel) and a producer-throw 500-without-`err.message` case to `src/tests/consumer-parcel-lookup.infra.test.ts`.
+
+BUG severity=MED — §12.12 "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — Files "src/tests/property/buildFrame.property.test.ts", yet plan section 6 F names no property case for `sampleOf`, `rollerAt`, `thetaAt` or `camAt` — the property file is carried as a path only, which is a test name, not an asserted invariant — name one `forAll` per new arithmetic function (e.g. `rollerAt` non-decreasing and never above target, `sampleOf(k) > 0` and monotone in storey cap) in section 6 F.
+
+DEFER severity=MED — §10.3 "New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route." — plan section 4 S "types.ts CheckedViewSchema gains a strict story. mobile/src/lib/schemas.ts:435 gains it as optional." — the new contract member is declared in the route-folder types file plus a phone schema, not in `src/lib/[feature]/types.ts` as §11 requires for a modified route — declare the `Story` interface in `src/lib/parcels/types.ts` and have the route types and the phone schema reference that shape — bounded blast radius, one member on one existing route.
+
+DEFER severity=MED — §14 "**Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*" — plan section 0 "the seven review findings piled on task-499 (docs/reports/lanes/2026-12-03/mcapp492/TRIAGE.md:4-10, out-code-review-p1#1 and #3-#8)" — the plan closes p1#1 and p1#3-#8 instance by instance (trap 7) but names no standing rule or gate for the class — add one line per finding naming the rule or gate that prevents its class, or why no deterministic gate exists.
+
+DEFER severity=LOW — §11 "generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests" — plan section 6 opens at "How red is shown (task-492 form)" with no PASS/FAIL self-check step and no WF3 sibling-bug list — the always-applies pre-review item is absent from the commit order in section 7 — insert the checklist step between commit F and the station in section 7, listing the items and their PASS/FAIL against the actual diff.
+
+MET — §5.3 — plan section 6 "S2: marks() equals { T_FOLD 34600, ... }. Red: the old 38,770." plus "If red cannot be shown for a case, the lane STOPS." — every touched pin is turned red first and the lane stops when red cannot be shown.
+
+MET — §2.3 — plan section 4 W "plays = checked !== null && checked.story !== undefined" and section 6 "Stays green, unedited: ... non-null-assertion-comment.logic" — null checks are guards, no undocumented `!`.
+
+MET — §10.1 — plan section 5 "build.zone "{bylaw}: {zone}"" with the value produced server-side in `what-we-checked.ts` — data flows pipeline to API to phone, the stage writes nothing and does no maths in the UI.
+
+MET — §12.6 — plan section 4 "listWin { rows 6, rowH (mock ROW_H), height 186..." and section 6 "F21: the still list has 19 rows" — no list this change renders exceeds 50 items, so virtualization is not triggered.
+
+MET — §3.2 — plan "Not in scope: ... any database job or migration" and no `migrations/` path in Files — the UP/DOWN and backfill items do not apply.
+
+REJECT — §12.2 — accused: `BuildAnimation.tsx` start effect is a `useEffect` doing data work — the plan says "The start() effect reads AppState.currentState before asking for a frame (p1#1). It computes nothing."; it fetches no data, so the TanStack Query rule is untouched.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 30   Unmet: 6
+
+---
+⏱  45387ms (45.4s)
+📊 Tokens — total: 47060, input: 35766, output: 11294, reasoning: 9805

@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T17:12:15.030Z file_sha256=b4ae32af7f5230a36b0a142bcc2adfaaf9a642f1c27ff91f2c53f34a73191854 prompt_sha256=958402cda544976bf88047663a4287c3a985c7fd172773e23127e3fe5265cc16
+🔍 Lens review of docs/reports/reviews/task-499/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0726 "OPT 1 - 116, OPT 2 - 130, OPT 3- 90, OPT 4 - 70, OPT 5 - 40, OPT 6 - 10, OPT 7 - 0, OPT 8 -100" with RR-0714 "(3) Rotation - we need more rotation of the plate both forward and backwards" — plan section 6 S3 "The turn goes back at least once (2 to 3 falls, 1 to 2 rises)" — the pinned stops the same test asserts give 5 falling moves (130, 90, 70, 40, 10, 0) and 2 rising moves (116 to 130, 0 to 100), so the '2 to 3 falls' bound is unsatisfiable and the red-first S3 lock can never go green — restate S3's bound as 5 falls and 2 rises, or drop the counted bound and assert only that the turn reverses at least once each way.
+
+BUG severity=HIGH — RR-0714 "(8) the shadow under the plate is too intense in this version - needs to be diluted significantly - you can hardly see it. Ensure the shading is appropriate" — plan section 3 P4 "disc shadow filter 'softer' (feGaussianBlur stdDeviation 2.2); piece shadow group filter 'soft' (0.45), not on the iso thumbs (DEMO:279-280)" — a blur filter changes edge softness, not intensity: no opacity, fill or colour change to the plinth shadow is declared in section 3 and none is asserted in F23 or F11, so the dilution the ruling asks for is unmet — declare the plinth shadow's opacity or fill reduction as a BUILD_TIMING row and assert the measured delta in a frame test.
+
+BUG severity=MED — card "Not in scope: ... any visual idea beyond Mock 10" — plan section 3 P6 "an arc at 18.5 m round the turntable centre through -30, -24, -18 degrees, stroke #b9ae9b, width 1.6, round caps" — the rim arc is a new visual element that no pasted ruling names, and unlike the other mock-sourced rows it cites no mock line (P4 cites DEMO:279-280, P5 cites DEMO:831, P2 cites rows), so it is an addition the card's scope fence does not name — cite the loading-animation-mock-v10 line that draws the arc, or drop P6.
+
+DEFER severity=MED — RR-0757 "(2) Remove the icon + Lot Intelligence - we don't want either - just leave blank. Mock Approved" — plan section 2 "The cover icon is the Lot Intelligence house mark, inline at 1em before 'The', 18 by 18 (RR-0728, RR-0747 (2) L1)" — the plan narrows 'we don't want either' to the bottom-right mark only and keeps the same Lot Intelligence mark inside the cover title, and that reading is neither recorded as an adjudication nor put to the operator (Q3 asks only the screen-reader label) — add the reading with its RR-0728 basis to section 2, or add it as an operator question asked before commit W.
+
+DEFER severity=LOW — RR-0728 "(4) Counter: counter Numbers need to be realistic ie larger espcially for those without a report" — plan section 3 R2 "the target with no figure is the sample from the blocks: per stack of blocks on one footprint, area x round(wall height / 3.0 m), summed, x 10.7639" and section 11 "The sample sizes (3 or more digits) being 'realistic' in the operator's sense of RR-0728 (4)" — the magnitude the ruling asks for is asserted only by a digit count (S14) and is self-declared UNVERIFIED, so a smaller-than-real sample would pass green — pin the sample against the values the approved mock actually showed, not only a digit count.
+
+DEFER severity=LOW — RR-0728 "(1) Commitee of Adjustment decisions nearby" — plan section 2 "The labels are 'Lot area', 'Committee of Adjustment decisions', 'Ravine protection area' and 'Heritage' (REPORT.md F7)" — the word 'nearby' that the operator added is dropped from the checked-line label, which is the one surface RR-0720 (3) wanted tied to the neighbourhood — restore 'nearby' in the content row, or record in section 3 why it is dropped.
+
+MET — RR-0726 "the rotating plate should stay centered on teh vertical axis" — plan section 6 S4b — camAt target is the plate centre (0, -dz) and fy x 424 equals 0.672 x 424 at every 16 ms sample, red on the landed camAt.
+MET — RR-0750 "(2) List ends at 35s" — plan section 3 F3 and section 6 F18 — the list's last tick is pinned at 35,000 ms and Option 8's section ends at 35,300 ms.
+MET — RR-0756 "(2) Section One ends when Option 1 show (7.24s)" — plan section 3 F6 and section 6 F17 — section one's last tick is 6,940 ms and its end 7,240 ms, both locked to plus/minus 0.01.
+MET — RR-0757 "(1) B:these four lines as plain check marks" — plan section 3 F7 and section 6 F22 — form B rows carry the plain label only, and a line the server did not send draws no row.
+
+REJECT — core.8 (and core.1 to core.18, runner.1) — "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero" is accused of being broken by the camera, timing and blur numbers in mobile/src/constants/buildAnimation.ts — a mobile component is none of a step, gate, admin surface or tool, no scripts/steps descriptor, compute module or shell is added or edited, so no step-standard clause binds this card.
+REJECT — x-captures.1 — "every capture has a recapture.json entry" is accused of being broken by the five props goldens written by a one-off lane script — those are surface props fixtures under src/tests/fixtures/report-page/props, not PRE/POST captures of a chained slug, and no slug is converted here.
+REJECT — RR-0739 "We want Option 3: four storey bloacks 6.7 m" read as a camera scale at C5 — the plan satisfies both readings, with Option 3's roofF topping the block at 6.2 to 6.7 m (D2+G3) and 6.7 also its rest scale, matching the card's own note that RR-0739 replaces the O3 scale.
+REJECT — x-verify.1 — "a fresh lane that did not write the work verifies every landing lane's claims read-only" is accused of being skipped — plan section 7 declares a separate grounder and TRIAGE.md after the review, so the independent re-check is scheduled, not omitted.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 100   Unmet: 3
+Rules met: none
+
+---
+⏱  95924ms (95.9s)
+📊 Tokens — total: 61063, input: 38301, output: 22762, reasoning: 21145
