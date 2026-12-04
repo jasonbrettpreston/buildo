@@ -3,11 +3,11 @@ id: TASK-390
 title: >-
   PAGE.TABLE Page table extended for interactive pages; pilot: the semi question
   page drawn from table rows
-status: RUNNING
+status: WAITS
 assignee:
   - '@lane-BL-PAGETABLE'
 created_date: '2026-11-20T15:24:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-04T20:08:00Z'
 labels:
   - dead
 milestone: m-1
@@ -74,4 +74,6 @@ Operator 2026-11-20, verbatim: "Let the grounder resolve them all as long as the
 2026-11-20 round 3 red: tests for the arm hardening and the platforms rename; builder cases B1-B6 moved to mobile/__tests__/pageTable.logic.test.ts (red/green from Mobile CI).
 
 2026-11-23 RR-0435: after the fold, the surface-validate test pins carry the fourth arm S-page; path added to the Files line.
+
+2026-12-04 RR-0782 item 2 (operator: yes, check it, it concerns user inputs). Finding of the records pass: the pilot is built and folded (seven commits on the board, fold cf3f0bf5a; branch wf1/inc1b-pagetable holds nothing unmerged); the page table now draws four phone screens. Not built: the three follow-on page conversions, tasks 391 (lot map), 392 (phone search) and 393 (web search), the pages with a typed search box; input handling was left in code by design. Status moved from RUNNING to WAITS: no live lane; the remainder is those three cards.
 <!-- SECTION:NOTES:END -->
