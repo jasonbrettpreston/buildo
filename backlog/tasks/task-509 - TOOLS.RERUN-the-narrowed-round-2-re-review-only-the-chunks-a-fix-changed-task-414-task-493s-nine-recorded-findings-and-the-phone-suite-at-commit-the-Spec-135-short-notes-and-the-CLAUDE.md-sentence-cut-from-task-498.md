@@ -1,0 +1,91 @@
+---
+id: TASK-509
+title: >-
+  TOOLS.RERUN: the narrowed round 2 (re-review only the chunks a fix changed,
+  task-414), task-493's nine recorded findings, and the phone suite at commit,
+  the Spec 135 short notes and the CLAUDE.md sentence, cut from task-498
+status: LATER
+assignee: []
+created_date: '2026-12-04T16:25:00Z'
+labels:
+  - LANE-RECORDS
+  - tooling
+milestone: m-3
+dependencies:
+  - TASK-498
+priority: high
+type: build
+ordinal: 891
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+What it brings: a fix round re-reviews only the chunks the fix changed, not the whole range. It also clears the test-hygiene findings left from task-493 and lands the three tooling items of 2026-12-03. These items were cut from task-498 by RR-0762 D1. RR-0763 then let task-498 run to four review parts, and ruled that this card carries the right labels, all the context and its dependency and runs directly after task-498.
+
+Source:
+- RR-0762 D1 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3969-3972).
+- Operator, verbatim: "Task 498 D1 yes".
+- As put (:3970): "D1 take the cut (task-414 narrowed round 2 and nine findings to a successor card; reverses the RR-0752 join)".
+- Reading (:3972): "The successor card of task-498 (task-414 narrowed round 2 and the nine findings) is created by the planner fold under this D1 (RR-0693)".
+- task-498 plan v2, section 8, and the task-498 Description list "Moved to the successor card".
+- Spec 137 7.1 (docs/specs/00-architecture/137_mcqueue.md:209): "a new card replaces part of a running card or is asked for (RR-0694)".
+- RR-0763 (MD:3975, decision-346), operator, verbatim: "yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures ... yess to all". Ruled (:3977) and Reading (:3978): the task-498 successor card directly follows task-498.
+
+Scope:
+1. Task-414's narrowed round 2. The joins and rulings that move here:
+ - task-414 (backlog/tasks/task-414, labelled dead; RR-0336 item 7; RR-0371);
+ - RR-0752 (MD:3905), "Agreed update this task with the current tooling card", now reversed by RR-0762 D1 for task-498;
+ - RR-0544 (MD:2809), "we also creating larger cards/tasks".
+ - The source design (task-498 plan v2 section 8):
+   - ROUND2 gains `narrowed: true` (scripts/hooks/check-lane-close.mjs:527).
+   - `--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R.
+   - roundSkip (:565) stands round-1 outputs bound at R when out-<lens>-r2[-pN].txt with its in- input covers exactly those paths at HEAD.
+   - The round 2 GROUNDER.md re-issues the round-1 verdicts.
+   - The :688 message, scripts/analysis/backlog-lane.mjs:200 and Spec 08 (docs/specs/00-architecture/08_agents.md:364, :366, "task-414 narrows") name the new form.
+   - Why: on task-489 a one-line comment fix after round 1 forced a whole-range round 2 (RR-0751, RR-0752).
+2. Task-493's nine recorded findings (docs/reports/lanes/2026-12-03/mctool493/FINDINGS.md and TRIAGE.md):
+ - round 1 p2#1 and round 2 p2#1 (the KT loader throws);
+ - round 1 p2#3 (rename R2b);
+ - round 1 p2#4 (T10 title);
+ - round 1 p2#6 (NR4e non-empty assert);
+ - round 2 p1#4 (Task: draft-N trailer);
+ - round 2 p1#6 (KT2 assert);
+ - round 2 p2#3 (lensBrief signature);
+ - round 2 p2#4 (W1 guard).
+3. The 2026-12-03 note of task-498 (RR-0704, MD:3632, operator verbatim "4,. y 5. y 6. y"; source ~/Buildo-scratch/lanes-20261202/OPT-LANE-PHONE-RECORDS.md RECORDS 5, from line 612):
+ - the whole phone suite at commit (item 5);
+ - the Spec 135 short notes form and its test (item 4);
+ - one dated CLAUDE.md sentence that pre-commit also runs the phone tests (item 6).
+4. Task-493 §16 item 10: a scripts/CLAUDE.md row for the lane tools.
+5. The lens-count refusal at the end of an output lens run (orchestrator item 41, MD:3935, not a ruling: "a lens output with leaked notes should be caught when the lens run ends, not at close").
+ - task-498 catches it at `backlog-brief.mjs --grounder` and at plan-prep review.
+ - This card adds it to scripts/deepseek-review.js, through the close check's exported lensCountErrors (task-498 C1).
+
+Files: set at the plan stage (scripts/analysis/rule-lists.mjs, scripts/hooks/check-lane-close.mjs and their tests at least; the phone-suite, Spec 135, CLAUDE.md and scripts/deepseek-review.js paths join at plan).
+
+Size: GUESS about 67,000 to 79,000 characters of review range:
+- task-414 20,000 to 30,000;
+- the findings 8,000 to 10,000;
+- the 2026-12-03 items about 37,000 (task-493 §10);
+- deepseek-review about 2,000.
+That is one review part.
+
+Rulings, verbatim: RR-0762 (:3969) as above; RR-0763 (:3975) as above; RR-0752 (:3905); RR-0704 (:3631) "1 y 2. y 3. y 4,. y 5. y 6. y"; RR-0544 (:2809); RR-0672 (:3441) "1 yes as long as these dont circumvent the interntion of the rules".
+
+Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts). Nothing else joins this card from task-498.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+<!-- DOD:END -->

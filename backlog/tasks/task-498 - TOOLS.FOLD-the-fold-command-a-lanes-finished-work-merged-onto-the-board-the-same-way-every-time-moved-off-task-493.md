@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:22:00Z'
+updated_date: '2026-12-04T16:26:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -756,4 +756,6 @@ DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0754, ~/Buildo-scrat
 Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-498 · Backlog; operator, verbatim: "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0763 · task-498 · Backlog; operator, verbatim: "yess to all")
+
+Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-read at 6c097be0f, Rowan-Rule-T7): no cite moved; plan v2 carries every confirmed verdict; the four outcomes by RR-0763 are settled by it. Two points for the lane to build in and report: (1) git merge --abort leaves untracked files, so a writer that creates a new path before the fold adds it would leave that path behind and the next run would be refused; the fold either adds before aborting or removes only the paths it recorded, and tests F20b and F22 check the full status. (2) The close call site keeps its plan-evidence filter (scripts/hooks/check-lane-close.mjs:696): the exported count function takes the already filtered files.
 <!-- SECTION:NOTES:END -->
