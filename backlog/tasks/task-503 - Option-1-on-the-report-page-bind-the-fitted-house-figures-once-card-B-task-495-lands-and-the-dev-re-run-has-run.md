@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T20:57:00Z'
+updated_date: '2026-12-04T20:58:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -16,6 +16,12 @@ dependencies:
   - TASK-495
   - TASK-496
   - TASK-499
+references:
+  - docs/reports/reviews/task-503/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-503/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-503/seat-integration-1.md
+  - docs/reports/reviews/task-503/seat-reality-check-1.md
+  - docs/reports/reviews/task-503/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1005
@@ -388,6 +394,18 @@ Acceptance:
 - Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero.
 - The station suite runs before the output review.
 - The fold only after the dev read of section 4.
+
+Plan review round 1: 15 folded, 0 task, 1 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-503/GROUNDER-PLAN.md; triage docs/reports/reviews/task-503/TRIAGE-PLAN.md
+plan-compliance-inc-1#3 MED folded The check that relea
+plan-compliance-mobile-99-p2#1 MED folded ONE pending set (pla
+plan-compliance-plan-protocol#1 MED folded T3: replaces :547-55
+plan-compliance-surface-136#5 MED folded exactly five are pen
+plan-error-paths#2 MED folded New case (plan-error
+plan-error-paths#4 MED folded asserts more than ze
+integration#5 MED folded .cursor/MCFRONTEND-Q
+reality-check#1 HIGH ruling RR-0786
+reality-check#2 HIGH folded task-508 (mcengine50
+regression#5 MED folded asserts more than ze
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
