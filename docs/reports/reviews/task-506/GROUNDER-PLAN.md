@@ -6,7 +6,7 @@ Ruled: plan-compliance-inc-1.txt sha256:4556dc5df324 findings:7
 Ruled: plan-compliance-ms-1.txt sha256:6c524ffee44a findings:6
 Ruled: plan-compliance-plan-protocol.txt sha256:f2f6aa34d949 findings:7
 Ruled: plan-compliance-step-132.txt sha256:df9e6dc2c037 findings:6
-Ruled: plan-compliance-surface-136.txt sha256:f08f6b449c80 findings:7
+Ruled: plan-compliance-surface-136.txt sha256:a2d13e63fd6a findings:8
 Ruled: plan-engineering-eng-all.txt sha256:a788c855946d findings:7
 Ruled: plan-error-paths.txt sha256:ce9ad5d3f005 findings:7
 Ruled: plan-ux.txt sha256:675df4638f37 findings:6
