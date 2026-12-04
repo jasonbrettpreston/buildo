@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T17:51:00Z'
+updated_date: '2026-12-04T18:11:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -519,3 +519,9 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 STATUS: ready
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0768 · task-499 · Backlog; operator, verbatim: "yes. I believe the animation card for semi")
+<!-- SECTION:NOTES:END -->
