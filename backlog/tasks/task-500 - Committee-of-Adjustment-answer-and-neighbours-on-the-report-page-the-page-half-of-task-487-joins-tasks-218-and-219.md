@@ -3,11 +3,11 @@ id: TASK-500
 title: >-
   Committee of Adjustment answer and neighbours on the report page (the page
   half of task-487; joins tasks 218 and 219)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport500'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:49:00Z'
+updated_date: '2026-12-04T15:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcreport500/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcreport500/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcreport500/TRIAGE.md
 priority: high
 type: build
 ordinal: 910
@@ -565,3 +568,11 @@ regression#5 MED folded A secondary_suite fa
 
 2026-12-04 session 1 (lane mcreport500): station suite PASS on 5ddf16d56 before the output review (RR-0751 item 1; ~/Buildo-scratch/push-station/pass/5ddf16d5634c9f140a9eea4305b4353ce8dc76ab.pass). Output review round 1: code-review lens on the whole diff (113,363 characters) in two parts (inputs d6e52f588); p1 0 findings, p2 4 findings (1 MED, 3 LOW), both VERDICT PASS on code correctness; FINDINGS.md lists them untriaged. Grounder owed: the task stays RUNNING.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed (commits 0 to 3, the cut after commit 3, RR-0748): 1c4827147 prereg-MF-110-2 (round 240); 89e571f96 the Spec 126 note, items 14 to 18; 75ea6b114 the secondary-suite family widened to 2 Unit - Semi-detached and a linked permit whose work is Second Suite (New), never throwing on a missing permits array, a null work or a bad pattern (T1, T2 red then green); 99c440350 the coa_neighbours binding source, its contract file, the RS-1 member check, the Spec 135 source row with its lock, the ledger row, the panel record and the regenerated files (T3, T4, T5 red then green; red evidence docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt). Every commit through the real hooks. Station PASS on 5ddf16d56 before the output review (RR-0751). Deviation acknowledged by the grounder: each golden and the landing sample moved two fingerprint lines (binding-sources.json and the decl), the decl's provenance line the only decl change; the Files line gained the decl. No page change. Carried to task-506: NITs out-code-review-p2#1 and p2#2, and the second fold re-runs seed-report-v2 --write, report-schema --write and both captures.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-04/mcreport500/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport500/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
