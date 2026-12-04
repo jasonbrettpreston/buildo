@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-04T12:36:00Z'
+updated_date: '2026-12-04T12:44:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -519,3 +519,9 @@ For task-504 if one run is ruled for tasks 486, 494 and 495 (its open question);
 
 The step end to end; the dev database; timing; the real refuse word; the spec-note diff sizes and all §10 figures; that the 104 goldens move; that the handbook generator moves only Spec 133.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-495 · Backlog; operator, verbatim: "1 yes 2. reco approved")
+<!-- SECTION:NOTES:END -->
