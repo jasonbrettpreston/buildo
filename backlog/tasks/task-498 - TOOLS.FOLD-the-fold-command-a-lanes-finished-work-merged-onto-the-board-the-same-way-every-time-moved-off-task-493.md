@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:56:00Z'
+updated_date: '2026-12-04T19:09:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mctool498/REPORT.md
+  - docs/reports/lanes/2026-12-04/mctool498/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mctool498/TRIAGE.md
 priority: high
 type: build
 ordinal: 890
@@ -802,4 +805,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 fix 1 landed at 28cc0b58a. Fix 2: save-report --root required for a lane GROUNDER.md (p2#1), a refusal with no lens output in the folder (p2#2), an own-property name lookup (p2#3), a refusal per absent seat file (p2#6); backlog-brief --grounder flushes before its exit (p1#2, and the same pattern of the --planner path at line 59, in this card's Files scope) and refuses a valueless --dir (p1#7); backlog-next --lanes reads HEAD with gitFreeEnv (p1#4).
 
 2026-12-04 fix 2 landed at fbed4bac8. Round 1 records: GROUNDER.md copied unchanged from the grounder's file and TRIAGE.md with ten fixed lines; --outcomes passes every outcome line. The close check's form refuses the p1#1 cite (the cited line occurred more than 3 times in backlog-fold.mjs) and, after the fixes, the cites of eight ids whose lines the fixes moved; the fixes touch non-test code, so the whole-range round 2 is owed. Review range 257,130 after the fixes.
+
+2026-12-04 close check run dry on a staged BUILT card at b13b4a2a8 (not committed): it refuses because the round 1 outputs bind at da7b13118 and seven covered paths changed after it in non-test code, so the whole-range round 2 is owed (every output re-made under the same names, a new GROUNDER.md and TRIAGE.md); the round 1 cites moved by the fixes are refused too. The card stays RUNNING; refusal text kept at ~/Buildo-scratch/lanes-20261204/mctool498/close-dry-r1.out.
 <!-- SECTION:NOTES:END -->
