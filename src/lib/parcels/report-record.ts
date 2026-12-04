@@ -23,7 +23,7 @@
 // Every statement is static text. No meter, entitlement, usage or auth import; no user id in the record.
 import { withTransaction } from '@/lib/db/client';
 import { logError } from '@/lib/logger';
-import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
+import { computeLot, type ComputedLot, type ComputePhases } from '@/lib/parcels/report-compute';
 import { pageForVerdict, readCustomerRecord } from '@/lib/parcels/report-page';
 import { RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES } from '@/lib/report-projection/project';
 import type { Queryable, RecordEntry } from '@/lib/report-projection/read-stored';
@@ -80,9 +80,13 @@ export type RecordWrite = 'written' | 'unchanged' | 'failed';
 export type RecordOutcome = RecordWrite | 'current' | 'none';
 export type RecordTrigger = 'track' | 'owner_input';
 
-/** One lot through the store: the page response (null = no page), where it came from, the compute's time and the pending record (null = nothing to write). */
-export interface LotOutcome { response: Json | null; source: 'stored' | 'computed' | 'none'; computeMs: number | null; pending: PendingRecord | null }
-const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null }) as LotOutcome;
+/**
+ * One lot through the store: the page response (null = no page), where it came from, the compute's time, the pending record (null = nothing to write)
+ * and (task-501 A1, PLAN-501-v3; RR-0696 item 12, RR-0749) the compute's phases: non-null exactly when source is computed, null for NOTHING, a stored
+ * page and a compute that ends in a miss (no compute ran to a page).
+ */
+export interface LotOutcome { response: Json | null; source: 'stored' | 'computed' | 'none'; computeMs: number | null; pending: PendingRecord | null; phases: ComputePhases | null }
+const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null, phases: null }) as LotOutcome;
 
 /**
  * The record of a computed lot (pure): per stored type in page order, its stored entries in field order, the stamp the core put on its rows plus the lot's
@@ -143,14 +147,14 @@ export async function readOrComputeLot(parcelRef: string, opts: { compute: boole
   const stored = await readCustomerRecord(parcelRef);
   if (stored === null) return NOTHING;
   const served = pageForVerdict(stored);
-  if (served !== null) return { response: served, source: 'stored', computeMs: null, pending: null };
+  if (served !== null) return { response: served, source: 'stored', computeMs: null, pending: null, phases: null };
   const { verdict, not_stored_reason } = stored.lineage.freshness;
   if (!opts.compute || (verdict === 'not_stored' && not_stored_reason === 'no_layer2_stamp')) return NOTHING;
   const c0 = Date.now();
   const computed = await computeLot(parcelRef);
   const computeMs = Date.now() - c0; // the time of a compute that ends in a miss is logged too
   if (computed === null || computed.response === null) return { ...NOTHING, computeMs };
-  return { response: computed.response, source: 'computed', computeMs, pending: buildPendingRecord(computed) };
+  return { response: computed.response, source: 'computed', computeMs, pending: buildPendingRecord(computed), phases: computed.phases ?? null };
 }
 
 /** The record transaction's time limit in ms: the existing setting, fail closed (missing, not an integer, outside the seed bounds). */

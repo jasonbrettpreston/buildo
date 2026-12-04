@@ -8,9 +8,22 @@
 //   P2 builder  the pending record stores only the two drawn types and, per type, permitted plus the bound fields; the core's own status word; no trace;
 //               a null stamp part stores nothing; the content sha is the same for the same rows and moves when a row moves
 //   P3 shape    the stored field set is the page table's own (RECORD_TYPES, RECORD_FIELDS), and its sha is stable
-import { describe, it, expect } from 'vitest';
-import { buildPendingRecord } from '@/lib/parcels/report-record';
-import type { ComputedLot } from '@/lib/parcels/report-compute';
+//   P4 phases   task-501 A1: readOrComputeLot passes computeLot's phases on for a computed page and gives phases null for NOTHING, a stored page and a miss
+// Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0696 item 12, MD:3589 "12 y"; RR-0749, MD:3887): P4 needs the switch, the record read and
+// the one-lot compute mocked, so this file now mocks those three modules (P1 to P3 call no mocked function). Prior text: "No database, no mocks."
+import { describe, it, expect, vi } from 'vitest';
+
+const live = vi.hoisted(() => ({ on: true }));
+vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
+  ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
+  get MAXBLD_WEB_LIVE(): boolean { return live.on; },
+}));
+vi.mock('@/lib/parcels/report-compute', () => ({ computeLot: vi.fn(async () => null) }));
+vi.mock('@/lib/parcels/report-page', async (orig) => ({ ...(await orig<typeof import('@/lib/parcels/report-page')>()), readCustomerRecord: vi.fn(async () => null) }));
+
+import { buildPendingRecord, readOrComputeLot } from '@/lib/parcels/report-record';
+import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
+import { readCustomerRecord } from '@/lib/parcels/report-page';
 import { projectStoredPage, recordMoved, RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES, type RecordCheck, type StoredRow } from '@/lib/report-projection/project';
 import { recordStampsOf, recordStoredRows, type RecordRow } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
@@ -121,5 +134,39 @@ describe('P3 the stored set is the page table\'s own', () => {
     for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m', 'front_rear_wall_width_m']) expect(RECORD_FIELDS).toContain(f);
     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
     expect(RECORD_SHAPE_SHA).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('P4 task-501 A1: readOrComputeLot passes the compute phases on, and only for a computed page', () => {
+  const PHASES = { read_ms: 4, config_ms: 30, lookups_ms: 6, batch_sql_ms: 9, core_ms: 2100, child_ms: null, project_ms: 15 };
+  const record = (current: RecordCheck['current']) => ({
+    ...projectStoredPage({ lot: LOT, stamp: STAMP, rows: recordStoredRows([currentRecord()]), current: CURRENT_SEED_SHAS, record: { stamps: recordStampsOf([currentRecord()]), current } }),
+    parcel_pk: 7,
+  });
+  const computed: ComputedLot = {
+    response: { page: 'v21' }, parcel_pk: 7, stamp: STAMP, rows: [makeStoredScenarioRow()], inputs: { read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }, phases: PHASES,
+  };
+  it('a computed page: source computed and phases are computeLot\'s own', async () => {
+    live.on = true;
+    vi.mocked(readCustomerRecord).mockResolvedValueOnce(record({ ...CUR, settings_sha: 'S-NEW' }) as never); // stale: never served, recomputed
+    vi.mocked(computeLot).mockResolvedValueOnce(computed);
+    const o = await readOrComputeLot('P-7', { compute: true });
+    expect(o.source).toBe('computed');
+    expect(o.phases).toEqual(PHASES);
+  });
+  it('NOTHING (the switch off), a stored page and a compute that ends in a miss: phases null', async () => {
+    live.on = false;
+    expect((await readOrComputeLot('P-7', { compute: true })).phases).toBeNull();
+    live.on = true;
+    vi.mocked(readCustomerRecord).mockResolvedValueOnce(record(CUR) as never);
+    const stored = await readOrComputeLot('P-7', { compute: true });
+    expect(stored.source).toBe('stored');
+    expect(stored.phases).toBeNull();
+    vi.mocked(readCustomerRecord).mockResolvedValueOnce(record({ ...CUR, settings_sha: 'S-NEW' }) as never);
+    vi.mocked(computeLot).mockResolvedValueOnce(null);
+    const miss = await readOrComputeLot('P-7', { compute: true });
+    expect(miss.source).toBe('none');
+    expect(miss.computeMs).not.toBeNull();
+    expect(miss.phases).toBeNull();
   });
 });

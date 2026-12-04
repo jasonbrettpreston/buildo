@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T15:36:22.350Z file_sha256=b5e836564572a42afd6b0610be5b1fc18d4fc246418564c7a3b3e9ede8ae0b04 prompt_sha256=a3872ee9143ab966f2f4bbf69dc012a544e3c867ffa25add101df7a85a7e7460
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcapp501/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13305 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25976 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 39272 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 52676 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 65776 chars, answer 0 chars, 75s
+DEFER severity=LOW — src/lib/parcels/report-compute.ts "export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs; phases?: ComputePhases }" — phases is optional although computeLot always sets it on the success path, and the consumer's fallback "phases: computed.phases ?? null" can then only ever fire for a producer that forgot it, silently logging null for a computed page and breaking the documented "non-null exactly when source is computed" rule — make the field required (phases: ComputePhases) and update the doubles that omit it, so the compiler enforces the invariant instead of a coalesce.
+DEFER severity=LOW — src/tests/report-record.logic.test.ts "live.on = false; expect((await readOrComputeLot('P-7', { compute: true })).phases).toBeNull();" — this case does not exercise the switch at all: readOrComputeLot has no MAXBLD_WEB_LIVE read and computeLot is mocked to "async () => null", while the default readCustomerRecord mock returns null, so the call returns NOTHING from the null-record path and would pass with the switch on too — drop the case (P2 of report-compute-phases.logic.test.ts covers it with the real computeLot) or make the mocked computeLot consult live.
+DEFER severity=NIT — src/tests/parcel-lookup-gate.infra.test.ts "return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { ... }, phases: null };" — the default computed outcome returns phases null, contradicting the invariant the new L1-i comment states, so only the mockResolvedValueOnce override proves compute_phases reaches the log; give the default computed return a phases object so an accidental null-to-log regression in the route is visible.
+DEFER severity=NIT — src/tests/report-compute-phases.logic.test.ts "expect(JSON.stringify({ out })).not.toContain(raw.slice(0, 12) || 'never-empty');" — for the 'empty' row raw.slice(0, 12) is '' so the needle becomes 'never-empty' and the assertion is vacuous, meaning the empty case only tests the toBeNull above it; assert on the non-empty rows only or use a per-row needle that is never empty.
+REJECT — src/lib/parcels/report-compute.ts "if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss" — looks like a compute that burned seconds returns no phases and the phase data is thrown away — correct by the stated rule: phases are returned only when a page is computed, readOrComputeLot turns this into "{ ...NOTHING, computeMs }" so the miss is still timed under compute_ms while compute_phases stays null.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  87034ms (87.0s)
+📊 Tokens — total: 40679, input: 20576, output: 20103, reasoning: 19421

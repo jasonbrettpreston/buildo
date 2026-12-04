@@ -1,0 +1,42 @@
+measure.out: task-501 step M (PLAN-501-v3 section 3 M). The core (materializeRows, the step's own export) on the 25 golden lots, in process and through
+one child round trip (measure-child.cjs), with NO database. Golden-pool figures, informative for task-505: not the ONE-4 a pass mark (first-open p95 on
+100 real lots, task-82 O3). Wall ms, median of 3 repetitions (min, max in brackets). in = stdin bytes, out = stdout bytes, rss = the child's peak memory.
+machine: Apple M6 x12, 24 GB, node v24.22.0, darwin; run 2026-12-04T14:52:20.035Z; load average at start (1, 5, 15 min) 5.7, 9.3, 13.4
+
+lot      core_ms med (min,max)   trip_ms med (min,max)   child_core_ms   trip-core ms   rows   in_bytes   out_bytes   rss_MB
+6640     1202 (1195,1506)        1553 (1544,1584)        1483            70             385    123998     554697      178
+30065    1252 (1248,1277)        1677 (1619,1793)        1604            72             385    124194     555118      178
+30554    1744 (1583,1777)        2011 (1983,2016)        1943            68             385    124085     539788      173
+33830    1122 (1076,1156)        1418 (1416,1453)        1349            70             385    124192     555657      177
+119522   84 (81,98)              201 (199,205)           135             65             385    125010     511647      132
+120669   1568 (1559,1598)        1965 (1962,2021)        1898            67             385    124372     558928      195
+122034   1086 (1064,1091)        1398 (1396,1502)        1330            68             385    124683     555091      176
+153191   2169 (2129,2191)        2629 (2582,2817)        2551            87             385    124587     565145      261
+159079   1685 (1671,1707)        2302 (2204,2446)        2231            71             385    125252     556650      187
+169742   1512 (1341,1560)        1697 (1684,1737)        1628            70             385    124427     538898      173
+170105   1664 (1593,1681)        2023 (1990,2100)        1953            69             385    124649     539224      173
+173273   2100 (2089,2104)        2601 (2556,2642)        2531            70             385    124380     572548      168
+205238   1514 (1500,1527)        1941 (1921,1955)        1866            71             385    124911     562670      184
+216666   1523 (1481,1529)        1911 (1858,1929)        1841            70             385    124431     538957      173
+258388   2468 (2387,2475)        3146 (3108,3277)        3063            82             385    124713     575561      269
+274216   1867 (1837,1914)        2411 (2366,2420)        2331            79             385    125091     571087      258
+283723   1553 (1499,1555)        1928 (1928,2061)        1861            69             385    124724     555793      176
+304365   1819 (1801,1878)        2325 (2262,2399)        2249            76             385    124740     572022      259
+313999   1122 (1117,1167)        1484 (1461,1500)        1412            71             385    124606     555894      176
+403569   2048 (2044,2238)        2610 (2558,2632)        2531            80             385    124969     569899      260
+410720   1051 (1046,1209)        1376 (1349,1377)        1312            65             385    126536     515974      166
+427312   1244 (1220,1253)        1569 (1546,1587)        1504            65             385    124300     550365      163
+428050   570 (560,584)           807 (796,840)           744             64             385    124769     579035      169
+442123   1267 (1253,1299)        1612 (1609,1663)        1546            64             385    123910     542856      166
+461807   1863 (1833,1981)        2333 (2292,2353)        2268            68             385    124400     578004      168
+
+SUMMARY (the lines a summary quotes)
+- max core time over the 25 golden lots (median of 3): 2468 ms, lot 258388; the slowest single repetition: 2475 ms.
+- median core time over the 25 lots: 1523 ms; sum over the 25 lots run one after another: 37095 ms.
+- one child round trip (node start + core load + core + JSON both ways): max 3146 ms (lot 258388); its cost over the core alone (trip minus the child's own core time), median over the lots 70 ms, max 87 ms.
+- the child's own core time against the warm in-process core (a fresh process has no warm JIT): median over the lots +309 ms, max +596 ms; so one round trip against the in-process core, median +375 ms, max +678 ms.
+- message sizes: stdin 123910 to 126536 bytes (one row + config + lookups); stdout 511647 to 579035 bytes (the core's rows).
+- child peak memory (maxRSS): 132 to 269 MB.
+- beside it, not measured here: the walk figure, compute_ms 21,879 ms, the whole compute of one request before task-82 (~/Buildo-scratch/lanes-20261126/PHONE-WALK-SORT-20261126.txt:79-83).
+- beside it, DERIVED (not measured): the 1,271-entry pool figure, 3 x 1,002 ms + 250 ms = 3,256 ms (three garden-suite types at task-82's 1,271-pool maximum, docs/reports/lanes/2026-12-03/mcengine82/measure.out:61, plus about 0.25 s of the other rows, its line 1).
+- load average at the end (1, 5, 15 min): 3.9, 6.7, 11.2 on 12 cores (wall times stretch on a busy machine: compare the start line).

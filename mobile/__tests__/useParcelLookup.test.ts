@@ -39,6 +39,12 @@ import {
 } from '@/hooks/useParcelLookup';
 
 const mockFetch = fetchWithAuth as jest.MockedFunction<typeof fetchWithAuth>;
+// Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0749, MD:3887): fetchParcelLookup now passes a second argument,
+// the x-client-sent-at request header (the phone's send time, an ISO string built on every call), so each exact-argument pin of the lookup fetch below is
+// re-pinned with SENT (expect.objectContaining on that header). Prior pins: the URL alone, e.g. toHaveBeenLastCalledWith('/api/parcels/lookup?q=26%20Hurlingham').
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+/** task-501 A2: the second argument of every lookup fetch: the phone's send time header, an ISO time. */
+const SENT = expect.objectContaining({ headers: expect.objectContaining({ 'x-client-sent-at': expect.stringMatching(ISO_RE) }) });
 
 // A server-shaped whitelist payload (mirrors src/app/api/parcels/lookup/types.ts).
 const parcelPayload = {
@@ -108,22 +114,22 @@ describe('fetchParcelLookup — Zod boundary', () => {
   it('builds the q vs parcelId query string correctly', async () => {
     mockFetch.mockResolvedValue({ data: hitResponse });
     await fetchParcelLookup({ q: '26 Hurlingham' });
-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?q=26%20Hurlingham');
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?q=26%20Hurlingham', SENT);
     await fetchParcelLookup({ parcelId: 'PIN-777' });
-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777');
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777', SENT);
   });
 
   it('SRCH.SEMI (task-319): the optional semi flag is appended to the parcelId form only', async () => {
     mockFetch.mockResolvedValue({ data: hitResponse });
     await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered' });
-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered');
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered', SENT);
   });
 
   // task-480 commit 2 (item 14; RR-0532 W6 B): the fast read may carry the semi answer, so the semi page's tap plays the check lines before the report.
   it('task-480: the fast flag and the semi flag go together on the parcelId form (semi first, then fast)', async () => {
     mockFetch.mockResolvedValue({ data: hitResponse });
     await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered', fast: '1' });
-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1');
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', SENT);
   });
 
   // task-267 LOAD.2 (PLAN-267-v2 step 4): the fast read is the parcelId form with fast=1; its checked view parses (href null) and an older server's
@@ -132,7 +138,7 @@ describe('fetchParcelLookup — Zod boundary', () => {
     const checked = { summary: 's', groups: [{ key: 'lot', lines: [{ key: 'area', text: 'Lot: 1', verb: 'v', delay_ms: 0, done_ms: 10 }] }], skip: { text: 'Skip', after_ms: 0 }, ready: { text: 'r', at_ms: 20 }, open: { text: 'View report' }, min_ms: 30, paced: true, href: null };
     mockFetch.mockResolvedValue({ data: { ...hitResponse, page: null, whatWeChecked: checked } });
     const r = await fetchParcelLookup({ parcelId: 'PIN-777', fast: '1' });
-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&fast=1');
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&fast=1', SENT);
     expect(r.whatWeChecked).toEqual(checked);
     mockFetch.mockResolvedValue({ data: { ...hitResponse, whatWeChecked: null } });
     expect((await fetchParcelLookup({ parcelId: 'PIN-777' })).whatWeChecked).toBeNull();
@@ -200,7 +206,7 @@ describe('CROSS-CONTRACT LOCK — search-emitted parcelId pipes into lookup (Spe
     // 2. That server-emitted id drives the LOOKUP path — no id transformation between the two.
     mockFetch.mockResolvedValueOnce({ data: { ...hitResponse, match: { ...hitResponse.match, parcelId: emittedId } } });
     const detail = await fetchParcelLookup({ parcelId: emittedId });
-    expect(mockFetch).toHaveBeenLastCalledWith(`/api/parcels/lookup?parcelId=${encodeURIComponent(emittedId)}`);
+    expect(mockFetch).toHaveBeenLastCalledWith(`/api/parcels/lookup?parcelId=${encodeURIComponent(emittedId)}`, SENT);
     expect(detail.match?.parcelId).toBe(emittedId);
     expect(detail.parcel).not.toBeNull();
   });
@@ -246,7 +252,7 @@ describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup
   it('sends the fast answered lookup (semi=answered and fast=1) and returns the parsed result', async () => {
     mockFetch.mockResolvedValueOnce({ data: hitResponse });
     const out = await answeredParcelLookup('PIN-777');
-    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']]);
+    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', SENT]]);
     expect(out).toEqual(ConsumerParcelLookupResultSchema.parse(hitResponse));
   });
 
@@ -320,5 +326,28 @@ describe('task-480 storeAnsweredLookup', () => {
     expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
     expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBe(r);
     expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('yes');
+  });
+});
+
+// task-501 A2 (PLAN-501-v3 section 3 A2; RR-0685 Q2, MD:3533 "Q2 y", read at :3534 as: the worker card also logs the phone's send time): the lookup fetch
+// carries x-client-sent-at, the phone's own clock at the send, built inside fetchParcelLookup on every call (so a query retry sends its own time). The server
+// keeps it only in the strict ISO form; it is for same-device ordering and a coarse clock check only, never a wait (the two clocks differ).
+describe('task-501 SEND1 the phone send time header', () => {
+  beforeEach(() => mockFetch.mockReset());
+  it('fetchParcelLookup sends x-client-sent-at as an ISO time on the q and the parcelId forms, built on each call', async () => {
+    mockFetch.mockResolvedValue({ data: hitResponse });
+    const before = Date.now();
+    await fetchParcelLookup({ q: '26 Hurlingham' });
+    await fetchParcelLookup({ parcelId: 'PIN-777', fast: '1' });
+    const after = Date.now();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    for (const call of mockFetch.mock.calls) {
+      const sent = (call[1] as { headers: Record<string, string> } | undefined)?.headers?.['x-client-sent-at'];
+      expect(sent).toMatch(ISO_RE);
+      expect(new Date(sent as string).toISOString()).toBe(sent);
+      expect(Date.parse(sent as string)).toBeGreaterThanOrEqual(before);
+      expect(Date.parse(sent as string)).toBeLessThanOrEqual(after);
+    }
+    expect(mockFetch.mock.calls[0]![1]).not.toBe(mockFetch.mock.calls[1]![1]); // a fresh options object per call, never one shared stamp
   });
 });

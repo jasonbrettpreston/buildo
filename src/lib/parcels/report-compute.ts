@@ -20,6 +20,9 @@
 // and writes it after the meter (the route). This file still writes nothing. Before the compute it reads the DB clock and the lot's active owner entry
 // stamp (readRecordInputs): the clock is the record's computed_at (the compute's start), the stamp the owner input the numbers are stamped with.
 // Prior text: the entry was computeCustomerPageResponse and answered the page response only.
+// task-501 Part A (PLAN-501-v3 section 3 A1; RR-0696 item 12, MORNING-DECISIONS.md:3589 "12 y", read at :3590 as "measure first"; RR-0749, MD:3887): the
+// entry also returns where its time went (phases, whole ms; the lookup route logs them as compute_phases). The clocks start after the gate. Times only:
+// no ref, q or address. core_ms is the core call alone; child_ms is null here (task-505, the child process, fills it). A miss returns null, as before.
 import { pool } from '@/lib/db/client';
 import { pageForVerdict } from '@/lib/parcels/report-page';
 import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
@@ -72,8 +75,18 @@ function toStoredRow(r: Json): StoredRow {
   };
 }
 
-/** One lot computed: the page response (null when the miss rule refuses it), the lot's integer id, its Layer 2 stamp, the core's rows and the inputs read before the compute. */
-export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs }
+/**
+ * task-501 A1: where one compute's time went, in whole ms. read_ms the lot facts and the record inputs; config_ms the step modules' import (their cost is
+ * on the first call), the config read and the batch statement build; lookups_ms the two lookup reads; batch_sql_ms the batch statement; core_ms the core
+ * call alone; child_ms the spawn and JSON round trip of a child process (null: no child yet, task-505); project_ms the projection and the miss rule.
+ */
+export interface ComputePhases { read_ms: number; config_ms: number; lookups_ms: number; batch_sql_ms: number; core_ms: number; child_ms: number | null; project_ms: number }
+
+/** One lot computed: the page response (null when the miss rule refuses it), the lot's integer id, its Layer 2 stamp, the core's rows, the inputs read before the compute and (task-501) its phases. */
+export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs; phases?: ComputePhases }
+
+/** The whole ms from one clock read to the next (never below 0: a wall clock may step back). */
+const spanMs = (from: number, to: number): number => Math.max(0, Math.round(to - from));
 
 /**
  * The customer page for a lot the stored read missed, computed now, with the rows it was built from. `parcelRef` is parcels.parcel_id. Null = a miss (see
@@ -81,9 +94,11 @@ export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: 
  */
 export async function computeLot(parcelRef: string): Promise<ComputedLot | null> {
   if (!MAXBLD_WEB_LIVE) return null;
+  const tRead = Date.now();
   const lot = await readLotFacts(pool, parcelRef);
   if (lot === null) return null;
   const inputs = await readRecordInputs(pool, lot.id);
+  const tConfig = Date.now();
   const core = await import('../../../scripts/lib/compute/compute-maxbld-scenarios.js');
   const configReader = await import('../../../scripts/lib/step/config.js');
   const descriptorModule = await import('../../../scripts/compute-maxbld-scenarios.descriptor.json');
@@ -95,17 +110,27 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
 
   const plan = buildSourceSql(descriptor, { ...config, [POPULATION_SETTING]: [String(lot.id)] }, {});
   if (plan.batch_binds.join() !== 'last_key,batch_size') throw new Error('report-compute: the core batch statement no longer binds last_key and batch_size');
+  const tLookups = Date.now();
   const lookups = {
     bylaw_resolution_units: (await pool.query<Json>(UNITS_SQL)).rows,
     bylaw_resolution_texts: (await pool.query<Json>(TEXTS_SQL)).rows,
   };
+  const tBatch = Date.now();
   const row = (await pool.query<Json>(plan.batch_sql, [lot.id - 1, 1])).rows[0];
   if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss
 
+  const tCore = Date.now();
   const out = materializeRows([row], { config, lookups });
+  const tProject = Date.now();
   const raw = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
   const stamp: LotStamp = { lot_gate: raw.lot_gate ?? null, table_version: raw.table_version ?? null, evaluator_version: raw.evaluator_version ?? null };
   const rows = out.rows.e1.map(toStoredRow);
   const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS });
-  return { response: pageForVerdict(stored), parcel_pk: lot.id, stamp, rows, inputs };
+  const response = pageForVerdict(stored);
+  const tEnd = Date.now();
+  const phases: ComputePhases = {
+    read_ms: spanMs(tRead, tConfig), config_ms: spanMs(tConfig, tLookups), lookups_ms: spanMs(tLookups, tBatch), batch_sql_ms: spanMs(tBatch, tCore),
+    core_ms: spanMs(tCore, tProject), child_ms: null, project_ms: spanMs(tProject, tEnd),
+  };
+  return { response, parcel_pk: lot.id, stamp, rows, inputs, phases };
 }

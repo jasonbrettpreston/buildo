@@ -1,11 +1,11 @@
 ---
 id: TASK-501
 title: 'Compute worker part A: measure the slow part of the report request'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:26:00Z'
+updated_date: '2026-12-04T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -29,6 +29,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcapp501/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcapp501/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcapp501/TRIAGE.md
 priority: high
 type: build
 ordinal: 3010
@@ -303,4 +306,26 @@ regression#10 HIGH ruling RR-0749
 Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc.")
 
 2026-12-04 taken on the board at lane launch (lane mcapp501, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp501, branch wf2/mcapp501), RR-0240
+
+2026-12-04 lane mcapp501 session 1: building PLAN-501-v3 commits 0 to 3 (Part A, the measure, RR-0749); commit 0 is the launch take (f5ea14080) plus this note and the launch context context-r2.md. No child process is built here (task-505).
+
+2026-12-04 lane mcapp501 commit 1 (red): P1 to P6 (src/tests/report-compute-phases.logic.test.ts), L1-d to L1-i (gate test), the report-record P4 case and SEND1 with the eight phone re-pins, staged with this card and refused by the hooks (red.out); the phone set is red under jest (8 failed of 29), as the pre-commit has no phone step. Deviation, recorded: the route-log cases of plan P5/P6 sit in the gate test (L1-d to L1-i, where the route harness lives); P5/P6 of the phases file pin the header reader readClientSentAt (lookup-flow.ts).
+
+2026-12-04 lane mcapp501 commit 2 (green): A1 phases (report-compute.ts, report-record.ts, lookup-flow.ts, route.ts compute_phases) and A2 (useParcelLookup.ts sends x-client-sent-at; lookup-flow.ts readClientSentAt; route.ts client_sent_at), the re-pins (report-record.infra.test.ts, parcels-lookup-page.logic.test.ts); the gate mock's phases null and the eight phone re-pins landed with the red set in the same files. Phone set green under jest: 93 of 93 over useParcelLookup, useAnswerParcelLookup, reportChecked, semiQuestionPage, apiClient; phone typecheck clean.
+
+2026-12-04 lane mcapp501 commit 3 (M): measure-core.mts, measure-child.cjs and measure.out under docs/reports/lanes/2026-12-04/mcapp501/, no database. measure.out (run 3, load average 5.7 at start): max core time over the 25 golden lots 2,468 ms (lot 258388, median of 3); median 1,523 ms; one child round trip max 3,146 ms, its cost over the child's own core 70 ms median (87 max), and against the warm in-process core +375 ms median (+678 max: a fresh process has no warm JIT); stdin about 124 KB, stdout about 0.51 to 0.58 MB; child peak memory 132 to 269 MB. Beside it: the walk figure 21,879 ms (whole compute, before task-82) and the derived 1,271-pool figure 3,256 ms. Run-to-run spread, recorded: run 1 under a 15-minute load average of about 13.5 gave a max of 4,535 ms (lot 153191); runs 2 and 3 gave 2,321 and 2,468 ms. The Spec 100 section 2 item 8 dated note names compute_phases, client_sent_at and x-client-sent-at.
+
+2026-12-04 lane mcapp501 station 1 on 44405a720 FAIL (before any review input): fix-tune.logic.test.ts D15 and search-reports-left.logic.test.ts A.6 (e) read the line of useParcelEntitlement in mobile/src/hooks/useParcelLookup.ts against the entitlement contract's call-site cite (:321); the two comment lines of commit 2 moved it to :323. Fix: the A2 comment rides on the fetch line itself, so the hook keeps its line count and no descriptor or census file is touched.
+
+2026-12-04 lane mcapp501 output review round 1: station PASS on d0c5ee4e0 (~/Buildo-scratch/push-station/pass/d0c5ee4e074ffa1dc0ed1f9b1cf70c6dff599a5c.pass) before any review input; context-r3.md written by backlog-brief.mjs; one part (review diff 54,773 chars); lens code-review out-code-review-p1.txt, 5 findings (3 LOW, 2 NIT, 0 MED or above), listed in FINDINGS.md. Grounder owed (a separate seat); the lane rules no finding.
+
+2026-12-04 lane mcapp501 output review round 1 rerun: the first lens run lacked --context and the five --section flags, so its prompt hash did not bind the committed context (the close check refused it, check-lane-close.mjs:91); re-run with context-r3.md and the sections: 4 findings (2 LOW, 2 NIT).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-501 Part A built (PLAN-501-v3 commits 0 to 3; RR-0696 item 12, RR-0749). ca461c027: computeLot returns seven whole-ms phases (child_ms null), LotOutcome.phases non-null exactly when computed, the lookup log carries compute_phases and client_sent_at (x-client-sent-at, strict ISO else null). 44405a720: measure.out (25 golden lots, no database): max core 2,468 ms (lot 258388), median 1,523 ms; one child round trip max 3,146 ms; the child's real extra cost +309 to +375 ms median (fresh process), 70 ms of it spawn and JSON; Spec 100 section 2 item 8 dated note. d0c5ee4e0: hook line count kept after station 1 failed on the entitlement call-site cite. Red: red.out (typecheck refusal; phone 8 of 29). Green: related run 544 passed, phone 93 of 93. Station PASS d0c5ee4e0 (STATION.pass). Carried to task-505: no test ties a phase value to a real span.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/lanes/2026-12-04/mcapp501/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcapp501/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

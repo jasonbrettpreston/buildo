@@ -49,7 +49,7 @@ export async function fetchParcelLookup(
   const qs = 'q' in params
     ? `q=${encodeURIComponent(params.q)}`
     : `parcelId=${encodeURIComponent(params.parcelId)}${params.semi ? `&semi=${params.semi}` : ''}${params.fast ? `&fast=${params.fast}` : ''}`;
-  const raw = await fetchWithAuth<{ data: unknown }>(`/api/parcels/lookup?${qs}`);
+  const raw = await fetchWithAuth<{ data: unknown }>(`/api/parcels/lookup?${qs}`, { headers: { 'x-client-sent-at': new Date().toISOString() } }); // task-501 A2 (RR-0685 Q2): the send time, built on every call (a 401 retry re-sends it); logged as client_sent_at, ordering and a coarse clock check only. One line: the census and descriptor line cites below stay put.
   const parsed = ConsumerParcelLookupResultSchema.safeParse(raw.data);
   if (!parsed.success) {
     Sentry.captureException(parsed.error, { extra: { context: 'useParcelLookup Zod parse' } });

@@ -1,0 +1,3 @@
+out-code-review-p1#2 pile:"test-only vacuous switch-off pair in report-record.logic P4; the switch-off case is already pinned by report-compute-phases P2 with the real computeLot; filed for later, no fix needed to close (grounder Spruce-Rule-D8)"
+out-code-review-p1#3 pile:"test-only: give the gate mock's default computed return a phases object so a null-to-log regression shows outside L1-i; filed for later, no fix needed to close (grounder Spruce-Rule-D8)"
+out-code-review-p1#4 pile:"test-only vacuous not.toContain line on the P6 empty row (toBeNull above already proves null); filed for later, no fix needed to close (grounder Spruce-Rule-D8)"

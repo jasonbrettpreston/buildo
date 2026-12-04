@@ -54,7 +54,8 @@ import { GET } from '@/app/api/parcels/lookup/route';
 
 type Json = Record<string, unknown>;
 /** readOrComputeLot's answer for a stored page (nothing to write). */
-const served = (response: Json): LotOutcome => ({ response, source: 'stored', computeMs: null, pending: null });
+// Dated 2026-12-04 (task-501 A1, PLAN-501-v3 section 4; RR-0696 item 12; RR-0749): LotOutcome gains phases (null for a stored page). Prior: no phases key.
+const served = (response: Json): LotOutcome => ({ response, source: 'stored', computeMs: null, pending: null, phases: null });
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const GOLDEN = JSON.parse(read('src/tests/fixtures/report-page/props/page_v21.mobile.json')) as { response_fixture: Json; view: Json };

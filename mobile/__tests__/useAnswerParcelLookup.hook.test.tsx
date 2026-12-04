@@ -33,7 +33,9 @@ describe('useAnswerParcelLookup under a real QueryClient', () => {
     expect(runs[0]!.options.networkMode).toBe('always');
     expect(runs[0]!.options.mutationFn).toBe(answeredParcelLookup);
     // task-480 (item 14; RR-0532 W6 B): the answered lookup is the fast answered read (prior pin: ...&semi=answered, no fast=1).
-    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']]);
+    // Dated 2026-12-04 (task-501 A2, PLAN-501-v3 section 4; RR-0685 Q2; RR-0749): the fetch also carries the x-client-sent-at header (an ISO time), so the
+    // pin gains its second argument. Prior pin: [['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']].
+    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', expect.objectContaining({ headers: expect.objectContaining({ 'x-client-sent-at': expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/) }) })]]);
   });
 });
 
