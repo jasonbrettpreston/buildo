@@ -147,9 +147,10 @@ describe('task-493 KT1: Spec 137 7.6 is capped', () => {
 
 describe('task-493 SP1, SP2: Spec 137 7.4 states the fold rule for a fold made by hand', () => {
   const sec = () => sectionOf(fs.readFileSync(path.join(ROOT, S137), 'utf8'), '### 7.4 Fold') ?? '';
-  it('SP1: 7.4 holds BUILT or DONE and policy only', () => {
+  it('SP1: 7.4 holds BUILT or DONE and names the fold command; it is no longer policy only (task-498 C6)', () => {
     expect(sec()).toContain('BUILT or DONE');
-    expect(sec()).toContain('policy only');
+    expect(sec()).toContain('backlog-fold.mjs');
+    expect(sec()).not.toContain('policy only');
   });
   it('SP2: 7.4 says a merge concluded by git commit runs the whole pre-commit and only a merge made by git merge itself skips it', () => {
     expect(sec()).toContain('whole .husky/pre-commit');
@@ -280,5 +281,21 @@ describe('task-498 KB1: backlog-brief --planner reads the board', () => {
     expect(r.stdout).toContain(m.knownTraps(b)!.line);
     expect(r.stdout).not.toContain(m.knownTraps(d)!.line);
     expect(r.stdout).toContain(`(${b})`);
+  });
+});
+
+// task-498 C6: Spec 137 7.2, 7.5 and the 2026-12-02 practices note name the tools this card builds (RR-0751, RR-0762 D2 wide)
+describe('task-498 SP3: Spec 137 7.2, 7.5 and practice 4', () => {
+  const text = () => fs.readFileSync(path.join(ROOT, S137), 'utf8');
+  it('SP3: 7.2 holds the station before the review inputs, save-report and --grounder; 7.5 holds --push-check and any live lane, not the by-hand reading; the 2026-12-02 note holds practice 4', () => {
+    const s72 = sectionOf(text(), '### 7.2 What a close contains') ?? '';
+    expect(s72).toContain('before the review inputs');
+    expect(s72).toContain('save-report');
+    expect(s72).toContain('--grounder');
+    const s75 = sectionOf(text(), '### 7.5 Push') ?? '';
+    expect(s75).toContain('--push-check');
+    expect(s75).toContain('any live lane');
+    expect(s75).not.toContain('by hand until');
+    expect(text().split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a'))).toContain('(4) the orchestrator runs the station suite');
   });
 });
