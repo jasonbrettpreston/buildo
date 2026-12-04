@@ -79,4 +79,11 @@ describe('migration 338: the seven neighbours settings (data, not code)', () => 
   it('RED: an uncommented DOWN line', () => {
     expect(migrationProblems(`${read(MIGRATION)}\nDELETE FROM logic_variables WHERE variable_key = 'nearby_coa_cards_max';\n`).length).toBeGreaterThan(0);
   });
+  // task-142: the secondary-suite neighbours family as approved (RR-0734 the sentence; RR-0691 2 Unit - Semi-detached in, Converted House out).
+  const SECONDARY_SUITE_FAMILY = '(scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included; RR-0685, RR-0686 Q3 and RR-0691, for the neighbours only)';
+  it('the secondary-suite description carries the family approved by RR-0734 (RR-0691), in the seed and the migration', () => {
+    expect(SEED.nearby_coa_reach_m_secondary_suite?.description).toContain(SECONDARY_SUITE_FAMILY);
+    expect(read(MIGRATION)).toContain(sql(SECONDARY_SUITE_FAMILY));
+    expect(read(MIGRATION)).not.toContain('2 Unit - Detached, a duplex;');
+  });
 });
