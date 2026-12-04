@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-04T20:57:00Z'
+updated_date: '2026-12-04T21:00:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -23,50 +23,66 @@ ordinal: 199210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-What it brings: when someone opens the MaxBLD app, the launch screen shows the MaxBLD lockup on the paper colour instead of plain white. While the first plan read runs, the Opening page draws the larger MaxBLD close to "Lot Intelligence", centred, as the approved splash frame does. Every other Opening state draws the same small lockup as Log in. The home screen shows the new simple house icon with the MaxBLD brand beneath it inside the image, with no border, and the app name still sits under the icon. This is the later half of task-479 (RR-0782 item 4).
+What it brings:
+- **Launch screen.** When someone opens the MaxBLD app, the launch screen shows the two-tone MaxBLD lockup on the paper colour instead of plain white. "Max" is ink, "BLD" is #b45309, and "Lot Intelligence" sits beneath.
+- **Opening page, while the first plan read runs.** The Opening page draws the same two-tone lockup at the mock's large size (44/50), centred, 12 above "Lot Intelligence", so there is no jump from the launch screen.
+- **Opening page, every other state.** The page draws the small two-tone lockup at Log in's size.
+- **Home screen.** The new simple house icon carries the two-tone MaxBLD beneath it inside the image, with no border; the app name still sits under the icon. This is the approved preview (RR-0786).
 
-Type: build (the card's front matter has no type yet; see the blocker in PLAN section 0).
+This is the later half of task-479 (RR-0782 item 4).
+
+Type: build (front matter: type build, priority high, milestone m-9).
 
 Scope:
-1. Opening page, built from Small Pages v8 opening.html.
- - Splash state (the built loading state): the larger lockup, centred, 44/50 800 with "Lot Intelligence" at 14/20 600, 0.16em, capitals, 12 apart (opening.html:87, :264, :64). Connecting… sits 16 below (opening.html:65, :273).
- - Offline, error, no plan and deleted: the small left lockup, 24/28 and 12/16 with 4 apart (opening.html:84-86, :299; no-plan.html:263; delete-account.html:310). These are the same classes as Log in (AUTH_PAGE.wordmark and AUTH_PAGE.tagline, mobile/src/constants/authPage.ts:54-58; RR-0583).
- - The change goes only through the binding's class table and two optional style fields of the shared page-table builder. Rows and content are unchanged. Goldens are regenerated and listed.
-2. App icon: the landing-v11 house (src.html:417, path only, with no rect) above the two-tone MaxBLD (src.html:89-90, --wm #b45309 at :67), on full-bleed paper #f4f1eb, no border.
- - icon.png: 1024, opaque.
- - adaptive-icon.png: 1024, transparent, content inside the 626 px safe circle (Spec 117:194).
- - The files come from a repo script (SVG to PNG with the sharp that next already carries, as task-313 did).
- - The operator approves one still before any asset is replaced.
-3. Splash image: an expo-splash-screen entry with image ./assets/splash-lockup.png and imageWidth 200. The lockup picture matches the Opening's splash state (opening.html:305 "Platform splash (expo-splash-screen) holds the same picture so there is no jump"). It has a test lock.
-4. The stale account-linking sheet descriptor: the why texts and the sign-in.tsx evidence pointers that moved to useProviderSignIn.ts. Its census row is fixed and the two 127 registry pages are regenerated (task-479 note, card line 309).
-5. A measured list of phone files still dark, each with an owner (PLAN section 2). No MaxBLD page is dark at e30faaca3, so nothing is built for this item.
+1. **Opening page**, drawn to Small Pages v8 opening.html.
+ - Splash state (the built loading state): wordmark 44/50 800 at -0.03em; "Lot Intelligence" 14/20 600 at 0.16em in capitals, 12 below; centred (opening.html:64, :87, :264); Connecting… 16 below (opening.html:65, :273).
+ - Offline, error, no plan and deleted: the small lockup, 24/28 and 12/16, 4 apart (opening.html:84-86, :299).
+ - The wordmark is two-tone in every state (RR-0785 item 1).
+ - How it is built: Opening-only class keys; two optional style fields of the shared page-table builder; one optional brand-tail prop that the shared renderer reads. No other screen's tree moves. Rows and content are unchanged.
+ - The descriptor line that calls the wordmark plain text is corrected, with its census copy and the 127 pages.
+ - Goldens are regenerated and listed.
+2. **App icon**, the approved preview geometry (~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html:27-32).
+ - Content: the landing-v11 house path (src.html:417; path only, no rect), transform translate(92,-18) scale(30) with stroke 2 units, above "Max" #1d1b18 and "BLD" #b45309 at 170 px weight 800 and letter-spacing -5.1, centred at x 512 with the baseline at 822.
+ - icon.png: 1024, opaque, full-bleed paper #f4f1eb.
+ - adaptive-icon.png: 1024, transparent, the stack scaled 0.71 about the centre, inside the 626 px circle. That is 66/108 × 1024; 66/108 is Android's adaptive-icon safe zone (guideline outside the repo).
+ - The files come from a repo script under scripts/surfaces (RR-0785 item 4).
+ - The script's own still is shown to the operator once before any asset is replaced.
+3. **Splash image.** The expo-splash-screen entry gains image ./assets/splash-lockup.png and imageWidth 200. The picture is the two-tone lockup at the Opening's splash size, 3 px per pt. A test lock checks it.
+4. **The stale account-linking sheet descriptor.** Its why texts and its sign-in.tsx evidence pointers moved to useProviderSignIn.ts. The fix covers the census row and the two regenerated 127 registry pages (task-479 note "owed to the later half").
+5. **A measured list of dark phone files, each with an owner.** No MaxBLD page is dark at 5e2893e1a, so nothing is built for this item.
+ - The three ownerless phone pages (update-app, ask-for-a-link, set-password) are one line owed to task-510 (RR-0785 item 3). Not built here.
+ - The dead dark tables in parcelSearch.ts are a second line proposed for task-510; the orchestrator writes it (RR-0694).
 
 Not in scope:
 - The landing details and the red Delete account link (task-474, RR-0581).
-- The update-app, ask-for-a-link and set-password phone pages (no owner; a gap for the operator).
+- The three ownerless phone pages (task-510 line).
 - Web parts. The loading animation (task-499). Log in and Create account (task-479).
-- favicon.png (Expo web is not used).
+- favicon.png (Expo web is unused; RR-0509 stands for it).
 - Android monochrome and iOS dark or tinted icons.
-- A two-tone wordmark on the Opening (QUESTIONS 1).
-- The other 38 rows of the task-479 integration#7 census family and its three other descriptors.
-- The dark tables left in parcelSearch.ts, which have no reader.
+- The other 38 rows of the task-479 integration#7 census family and its three other descriptors (owed, named).
+- The parcelSearch.ts dead tables (task-510 line).
 
-Dependencies: task-479 (BUILT; it supplied expo-splash-screen 58.0.15, the paper colour and the auth lockup classes). task-499 (the running phone lane; this card launches from the board after task-499 folds). No file of task-499's diff is on this Files line.
+Dependencies:
+- task-479 (BUILT): supplied expo-splash-screen 58.0.15, the paper colour and the auth lockup classes.
+- task-499: the running phone lane. This card launches from the board after task-499 folds. No file of task-499's diff is on this Files line.
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-103-2.json, docs/reports/panels/MF-103.json, backlog/tasks/task-512 - McApp-card-10b-the-Opening-page-with-a-larger-MaxBLD-the-house-app-icon-with-the-MaxBLD-brand-beneath-it-and-the-splash-image-in-Daylight-the-later-half-of-task-479.md, docs/specs/00-architecture/117_maxbld_brand.md, mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/OpeningBinding.tsx, mobile/src/constants/authPage.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/openingScreens.golden.test.ts, src/tests/fixtures/surfaces/mobile_parcel_opening/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/offline.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/empty.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/miss.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/unauthorized.mobile.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_opening.goldens.json, scripts/surfaces/brand-images.ts, src/tests/surfaces/brand-images.logic.test.ts, mobile/assets/icon.png, mobile/assets/adaptive-icon.png, mobile/assets/splash-lockup.png, mobile/app.json, mobile/__tests__/appIcon.test.ts, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/platform_shared/F10/surfaces/overlay_account_linking_sheet.descriptor.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-103-2.json, docs/reports/panels/MF-103.json, backlog/tasks/task-512 - McApp-card-10b-the-Opening-page-with-a-larger-MaxBLD-the-house-app-icon-with-the-MaxBLD-brand-beneath-it-and-the-splash-image-in-Daylight-the-later-half-of-task-479.md, docs/specs/00-architecture/117_maxbld_brand.md, mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/OpeningBinding.tsx, mobile/src/constants/authPage.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/openingScreens.golden.test.ts, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json, src/tests/fixtures/surfaces/mobile_parcel_opening/loading.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/offline.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/error.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/empty.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/miss.mobile.json, src/tests/fixtures/surfaces/mobile_parcel_opening/unauthorized.mobile.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_opening.goldens.json, scripts/surfaces/brand-images.ts, src/tests/surfaces/brand-images.logic.test.ts, mobile/assets/icon.png, mobile/assets/adaptive-icon.png, mobile/assets/splash-lockup.png, mobile/app.json, mobile/__tests__/appIcon.test.ts, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/platform_shared/F10/surfaces/overlay_account_linking_sheet.descriptor.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md
 
 Rulings, verbatim (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
-- RR-0782 (MD:4098): "4. 479 as a new card or this card - this is important and needs the next phone slot (you said they were all finished the phone tasks) either close and open a new one or complete this one - use the right labels on this one - high priority optimized since its lamost finished.  It's next in line ont he phone front - correct?"
+- RR-0785 (MD:4117): "All of these are approved - let's see the new icon". Applied to task-512's four questions as recommended (MD:4118-4119): 1 the Opening wordmark is two-tone; 2 the mock's large size; 3 the three ownerless phone pages are one line on task-510; 4 the card may add a script under scripts/surfaces.
+- Item 4 is the ruling for the one scripts/ file against Spec 00 section 10.2 ("Frontend WFs must NOT modify files in `scripts/`", 00_engineering_standards.md:224).
+- RR-0786 (MD:4123): "MaxBLD app icon approved. This is approved as well." (the preview ~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html).
+- RR-0782 (MD:4098): "4. 479 as a new card or this card - this is important and needs the next phone slot ... use the right labels on this one - high priority optimized since its lamost finished.  It's next in line ont he phone front - correct?"
 - RR-0783 (MD:4104): "The MaxBLD logo goes beneath it - this is the apple icon - the brand MAxBld will appear beneath the icon as part of it. As well as the name beneath the app itself."
 - RR-0575 (MD:2971): "(1) APP SLpash page in Daylight on MaxBLD Small Pages with one addition make the MaxBLD bigger and tighten the spacing with LOT Intelligence ... (c) For the app logo for the app screen - I want to use a new icon - the one located beside Lot Intelligence on MaxBLD Lot Inteeligence artifact and landing page with the "MaxBLD" logo beneath the 2 dimensional house - we needed a simplier icon here."
-- RR-0503 (MD:2618): "1 a ... 3. a". Item 3 A accepted "Connecting on the first failed try, plain-text name, no Help and Support link" (MD:2619).
+- RR-0508 (MD:2642), cited for the BLD colour only: "Also \" BLD\" of MaxBLD - should not be black but our agreed colour."
 - RR-0509 (MD:2646): "Let's go back to just the icon with out the name." Superseded on the name by RR-0783 (MD:4106).
-- RR-0508 (MD:2642): "Also \" BLD\" of MaxBLD - should not be black but our agreed colour."
+- RR-0503 (MD:2618): "1 a ... 3. a". Item 3 A's "plain-text name" (MD:2619) is superseded for the Opening by RR-0785 item 1.
 - RR-0545 (MD:2819): "ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page"
 - RR-0546 (MD:2824): "All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"
-- RR-0499 (MD:2598): "1a" (the lead-app screens stay in the code, unreachable).
-- RR-0533 (MD:2752): "McApp - What happened to the old arifact with the saved lots - this new version is missing most of the key items" (build from the approved artifact).
-- RR-0605 item 4 (MD:3109): "4. keep system font"
+- RR-0499 (MD:2598): "1a" (the lead-app screens stay unreachable).
+- RR-0605 item 4 (MD:3110; heading :3109): "4. keep system font"
+- RR-0694 (MD:3578): a gap becomes a line on an existing card.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -86,202 +102,372 @@ Rulings, verbatim (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-512-v1
+PLAN-512-v2
 
-Board HEAD read: e30faaca30952abd643917bf6891851dcbc0fc9b (wf2/board). Every cite below was read at this head this session, except cites into ~/Buildo-scratch, which are outside the repo.
-
-## 0. Blocker and the traps line
-The planner brief refused, exact text: "backlog-brief: task-512 has no type: set it first with backlog task edit task-512 --type build (or fix); a card with no type gets no plan review and no launch gate".
-- The card says "type: build" in its body (card:25) but not in its front matter (card:1-18). The brief checks the front matter (scripts/analysis/backlog-brief.mjs:42-43).
-- I could not set the type (read-only). The orchestrator runs that edit, then re-runs the brief to confirm the line below.
-- I computed the line with the brief's own function, knownTraps in scripts/analysis/rule-lists.mjs:73-86, at e30faaca3. It reports 14 traps.
+Head: 5e2893e1a1eb33936af5fd0bb75266380132a535 (wf2/board).
+- Between e30faaca3 and this head, only backlog/ and docs/reports/reviews/task-512/ changed (`git diff --name-only`). Every repo cite below was re-read and holds at this head.
+- Brief re-run at this head: it prints the line below and 14 traps.
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
-1: not applicable, no count pin moves: no binding module or mount is added (surface-conformance.logic.test.ts:430), and no state or golden is added (surface-validate.logic.test.ts:111)
-2: applies, section 4 (Regenerations): every generated output is on the Files line with its generator
+1: not applicable, no count pin moves: no binding module or mount is added (surface-conformance.logic.test.ts:430), no state or golden is added (surface-validate.logic.test.ts:111), and no test count is pinned for surfaceRenderer.smoke
+2: applies, section 4: every generated output is on the Files line with its generator (goldens, descriptors, 127 pages, PNGs)
 3: applies, section 3: commit messages name rows in words; MF-103 only in its own trailer
-4: applies, the HEAD above; no line cite into task-499's diff (section 6)
-5: not applicable, no page-table key is added or removed: static-page.json and the Opening content file are unchanged; only class tables move
-6: not applicable, no new file under a chk3 glob (docs/reports/policy/policy-config.json:3-8); the new files are under scripts/surfaces, src/tests and mobile/assets
-7: applies, section 5 (Readers and pins)
-8: applies, section 1 C1: the loading flag comes from decideMaxbldGate through MaxbldAppGate.tsx:125
-9: applies, section 4: the goldens' writer is opening-golden-capture.ts, and emit-mobile-surfaces.mjs writes the mobile copy
-10: applies, the DESC Files line; this plan does not repeat it
-11: applies, section 3 C0 and the close: prereg-MF-103-2 and every saved report are written once by their tools (rule-lists.mjs save-report)
-12: applies, section 1 C1 and C3: 375 px and tablet are stated
-13: not applicable, no no-value or placeholder copy is added: the images carry the ruled name MaxBLD and the content file's Lot Intelligence only
-14: applies, section 2: the task-479 carried items (stale descriptor, interim splash note, D1 font) are built or listed
+4: applies, the head above; no line cite into task-499's diff (section 7)
+5: not applicable, no page-table key is added or removed: static-page.json and the Opening content file are unchanged; the two-tone split reads the existing "MaxBLD" string
+6: not applicable, no new file under a chk3 glob (docs/reports/policy/policy-config.json:3-8); SurfaceRenderer.tsx and OpeningBinding.tsx are edits, not additions
+7: applies, section 6 (Readers and pins)
+8: applies, C1: the loading flag comes from decideMaxbldGate through MaxbldAppGate.tsx:125, read as s.kind in openingProps
+9: applies, section 4: the goldens' writer is opening-golden-capture.ts and the mobile copy is written by emit-mobile-surfaces.mjs; the fingerprint member moves with the descriptor
+10: applies, the DESC Files line; not repeated here
+11: applies, C0 and the close: prereg-MF-103-2 and each saved report are written once by their tools
+12: applies, C1 (375 px, tablet) and C3 (iPad icon and splash)
+13: not applicable, no no-value or placeholder copy is added: the images carry the ruled MaxBLD and the content file's Lot Intelligence only
+14: applies, section 2: task-479's carried items (stale descriptor, interim splash note 117:326, D1 font) are built or listed
 
-Rule lists, from `node scripts/analysis/rule-lists.mjs resolve --type build --letter 1-2` on the Files line, run at this head: eng-all, mobile-90, mobile-98, mobile-99, surface-136, step-132, plan-protocol, inc-1-2, ms-1-2. Exempt: none. Unmatched: none. I did not read these lists whole (UNVERIFIED); the lane reads them whole before C1.
+Rule lists (resolve at this head): eng-all, mobile-90, mobile-98, mobile-99, surface-136, step-132, plan-protocol, inc-1-2, ms-1-2. The lane reads them whole before C1.
 
 ## 1. Premises (file:line)
-- **Opening is drawn by the shared page-table builder.** OpeningBinding.tsx:41-54 passes one class table. Wordmark and tagline are both `text` rows with role header (static-page.json:4200-4211). Both are drawn with `styles.heading` (PageTableBinding.tsx:109-110), which is L.semiHeading, "mt-6 w-full text-lg font-bold leading-6 text-report-ink" (lotMap.ts:50): 18/24 bold, left aligned, in a column with gap-6 (parcelSearch.ts:93). So the two lines sit about 48 apart today.
-- **The mock:** the splash state is .wm.big (opening.html:87), centred (opening.html:64, :263-264). The other states use the small lockup (opening.html:84-86, :281, :299).
-- **The page-table builder accepts optional style fields** (barTitle at PageTableBinding.tsx:38-39; notice title and small at :41-42). The ScrollView's contentContainerStyle is fixed at :159.
-- **The loading flag:** openingProps(s) sets loading when s.kind === 'loading' (OpeningBinding.tsx:61-64). MaxbldAppGate.tsx:125 calls openingProps({ kind: gate }).
-- **Icon rules today:**
-- appIcon.test.ts:32 pins icon.png at 1024 with colour type 2 (opaque); :34 pins the adaptive foreground at 1024; :51-57 pins the splash entry as exactly backgroundColor plus resizeMode; :74-78 plants splash-icon.png.
-- app.json: icon :8, adaptiveIcon :21-23 (background #f4f1eb), favicon :36, splash entry :42-45, supportsTablet :11, name MaxBLD :3.
-- **Expo SDK 58 plugin code** (mobile/node_modules):
-- iOS icons: one 1024 image, removeTransparency with a white fill (@expo/prebuild-config/build/plugins/icons/withIosIcons.js:202, :217-222). So the source must be opaque paper, or the corners turn white.
-- Android: the adaptive layer baseline is 108 (withAndroidIcons.js:109). Spec 117:194 records the safe circle as 66 of 108, which is 626 px of 1024.
-- Splash: imageWidth defaults to 100 (getIosSplashConfig.js:24, getAndroidSplashConfig.js:24). iOS draws the image at imageWidth by imageWidth, scaled to fit (InterfaceBuilder.js:166-167; withIosSplashScreenStoryboardImage.js:36-45). The colour applies on iOS only with an image (task-479 card:303). Android draws imageWidth times the density multiplier on a 288 canvas (withAndroidSplashImages.js:163-164).
-- **Render route:** root node_modules/sharp 0.34.5 is an optional dependency of next (package-lock.json:18802, :21144-21150), not declared. task-313 M9 used it the same way (task-313 card:152; RR-0392 "no new dependency").
-- **Clear space:** padding at least the height of the "M" (Spec 117:202). No border (task-479 card:246, "There should be no border").
-- **The stale descriptor** (overlay_account_linking_sheet.descriptor.json):
-- The why texts at :75, :149, :181 and the evidence at :20, :26, :78, :104, :176, :183-185 point into sign-in.tsx.
-- That code is now in useProviderSignIn.ts (linkingExpectedEmail :68; the link path :99-140). sign-in.tsx calls the hook at :116 and mounts the sheet at :587.
-- The census copy must equal the descriptor (surface-registry.infra.test.ts:277-282 via generate-surface-registry --check).
+**The Opening page today**
+- Wordmark and tagline are `text` header rows (static-page.json:4200-4211). Both are drawn with styles.heading (PageTableBinding.tsx:109-110), which is L.semiHeading "mt-6 w-full text-lg font-bold leading-6 text-report-ink" (lotMap.ts:50). The column has gap-6 (parcelSearch.ts:93), so the two lines sit about 48 apart.
+- The builder's existing optional fields are barTitle (:38-39) and notice title and small (:41-42). contentContainerStyle is fixed at :159. The heading class is set at :110.
+- The status uses L.semiLoadingText (OpeningBinding.tsx:44; lotMap.ts:71), which four bindings read.
+- openingProps (OpeningBinding.tsx:58-65): the loading flag is s.kind === 'loading'. MaxbldAppGate.tsx:125 calls openingProps({ kind: gate }).
 
-## 2. The measured dark list (scope 5)
-Measured at e30faaca3 with task-479's scan (task-479 card:256) over mobile/app and mobile/src.
-- **No MaxBLD page is dark.** The hits in authPage.ts, lotMap.ts, reportPage.ts, shelf.ts and OtpInputField.tsx are the Daylight ink #1d1b18 and ok #1a7340 caught by the #1 pattern.
-- **Owners of what is still dark:**
-- mobile/app/_layout.tsx :285-326 (reactivation modal, profile retry): lead app only (RR-0499; decideAuthGateRoute.ts:77-79 skips those arms for parcel_tool).
-- SubscriptionLoadingGuard.tsx:15 and OfflineBanner.tsx:71: mounted only in the lead app's (app) layout and screens. (app)/_layout.tsx:303 sends MaxBLD to MaxbldAppGate.
-- The lead screens (app)/[lead], [flight-job], flight-board, index, map, settings, all of (onboarding), and src/components/feed, paywall and settings: lead app (RR-0499).
+**Rendering**
+- SurfaceRenderer.renderNode passes props through (SurfaceRenderer.tsx:199-219) and turns string children into strings (:215). DATA_PROPS at :197 are skipped.
+- The web split for the trailing capitals is StaticBinding.tsx:984-999 (BRAND_EDGE :988, BRAND_WORD :989).
+- The colour key report-wordmark #b45309 is in mobile/tailwind.config.js:60.
+- Log in draws BLD with AUTH_PAGE.wordmarkBld 'font-black' (authPage.ts:56-57).
+- RNTL finds a nested two-tone lockup by its whole text: signIn.behaviour.test.tsx:201 getByText('MaxBLD') passes on sign-in's nested lockup (sign-in.tsx:289-291).
+
+**The mock**
+- Large lockup .wm.big (opening.html:87), centred (:64, :263-264), Connecting… 16 below (:65).
+- Small lockup (:84-86; frames :281, :299; no-plan.html:263; delete-account.html:310).
+
+**Spec 126**
+- Neither §11b.3 (126:969) nor §11b.7 (126:1052; phone table 126:1069-1078) has a row for mobile_parcel_opening. The nearest row is A1 (126:1073, MF-49).
+- No ruling there constrains the lockup. Spec 136:190's pointers (126:963, :1032) have drifted; this plan reads 126:969 and 126:1052.
+
+**The descriptor line on the wordmark**
+- mobile_parcel_opening.descriptor.json:302: "the wordmark is plain text; no Help & Support (RR-0503 3 A)."
+- Its measured line :303: "no accent role".
+- Census copy at mobile-product.json:16120.
+- Goldens fingerprint the descriptor's hash (opening-golden-capture.ts:32-40).
+
+**Icon and splash**
+- Icon pins: appIcon.test.ts:32 (1024, colour type 2), :34 (adaptive 1024), :48-57 (the comment says no image; the exact splash entry at :56; root splash undefined :54; adaptive background :53), :74-78 (the plant reads splash-icon.png).
+- app.json: :8 icon, :11 supportsTablet, :21-23 adaptiveIcon, :36 favicon, :42-45 splash entry.
+- iOS icons: removeTransparency on a white fill (withIosIcons.js:202, :217-222).
+- Android adaptive baseline 108 (withAndroidIcons.js:109). 66/108 is Android's guideline, outside the repo. Spec 117:194 records only the 443 px tile.
+- Splash:
+- imageWidth defaults to 100 (getIosSplashConfig.js:24).
+- iOS draws the image at imageWidth square, scaled to fit (InterfaceBuilder.js:166-167).
+- Android draws imageWidth × density on a 288 canvas (withAndroidSplashImages.js:163-164).
+- sharp 0.34.5 is an optional dependency of next (package-lock.json:18802, :21144-21150); task-313 M9 used it the same way.
+- Clear space is the M height (Spec 117:202).
+
+**Stale account-linking sheet descriptor**
+- Why texts :75, :149, :181; evidence :20, :26, :78, :104, :176, :183-185. All point into sign-in.tsx.
+- That code is now in useProviderSignIn.ts (:68, :99-140). sign-in.tsx :116 calls the hook and :587 mounts the sheet.
+- The census and descriptor equality is checked at surface-registry.infra.test.ts:277-282.
+
+**Building on a phone**
+- Spec 98's fresh-build proof is at 98_mobile_testing_protocol.md:128.
+- mobile/eas.json has a development profile (:7-8) but 23 REPLACE_WITH placeholders.
+
+## 2. Measured dark list (scope 5)
+Scan as in task-479; run at e30faaca3. No code changed between that head and 5e2893e1a.
+- **No MaxBLD page is dark.** The hits in authPage.ts, lotMap.ts, reportPage.ts, shelf.ts and OtpInputField.tsx are the Daylight ink #1d1b18 and ok #1a7340.
+- **Lead app only (RR-0499):**
+- mobile/app/_layout.tsx :285-326 (decideAuthGateRoute.ts:77-79 skips those arms for parcel_tool).
+- mobile/src/components/paywall/SubscriptionLoadingGuard.tsx:15 and mobile/src/components/shared/OfflineBanner.tsx:71: mounted only on the lead path; (app)/_layout.tsx:303 sends MaxBLD to mobile/src/components/parcel/MaxbldAppGate.tsx.
+- The lead screens of (app) and (onboarding), and src/components/feed, paywall and settings.
+- **Owned elsewhere:**
 - NotificationToast.tsx: task-270.
-- parcelSearch.ts PARCEL_SEARCH_TOKENS (:37-63) and PARCEL_SHELF_HEX (:217-226): no reader. The only mentions are comments at SearchBinding.tsx:52, daylightSearchPages.golden.test.ts:8 and daylightApp.test.ts:8, plus the not-read lock at daylightApp.test.ts:41-42. Owner: a dead-code line for an existing card (RR-0694); not built here.
+- mobile/src/constants/parcelSearch.ts PARCEL_SEARCH_TOKENS (:37-64) and PARCEL_SHELF_HEX (:217-226): no reader. A dead-tables line on task-510 (proposed; the orchestrator writes it, RR-0694).
 - buildFrame.ts: task-499's file, named only.
-- **Gaps with no owner** (no phone frame built): update-app, ask-for-a-link, set-password.
-- task-479 items carried: D1 system font stands (RR-0605 item 4). The interim bare-paper splash note (Spec 117:326) is closed by C3. The stale descriptor is built in C4.
+- **Ownerless phone pages:** update-app, ask-for-a-link, set-password. One line owed to task-510 (RR-0785 item 3).
+- **task-479 items carried:** D1 system font stands (RR-0605 item 4). The interim splash line 117:326 is closed by C3. The stale descriptor is built in C4.
 
 ## 3. Commits in order (tests red first, real hooks; trailer Task: task-512)
-Phone tests are not run by pre-commit; its related run reads src/ and scripts/ only (.husky/pre-commit:56). So mobile red and green are captured with `npm run test:ci -- --coverage=false <files>` in mobile and saved under docs/reports/lanes/<date>/mcapp512/, as in task-479 (card:275). Root tests are proven by the hook's own related run.
+How evidence is captured:
+- Phone tests are not run by pre-commit (its related run reads src/ and scripts/, .husky/pre-commit:56). So mobile red and green are captured with `npm run test:ci -- --coverage=false <files>` in mobile and saved under docs/reports/lanes/<date>/mcapp512/.
+- One coverage-on run of the touched mobile test files is saved beside them. No threshold is configured, so the printed table is the evidence for Spec 90:94.
+- Root tests are proven by the hook's related run.
 
 **C0. Records.**
-- prereg-MF-103-2.json on the pattern of prereg-MF-103-1.json, and docs/reports/panels/MF-103.json gains the -2 entry.
-- A dated card note: the rulings verbatim, the section 2 list, and this plan's switch points.
-- Committed alone with the card. 137:218 folds such a leading commit first.
-- The queue row is the orchestrator's on the board (137:209), so it is not on this Files line.
+- prereg-MF-103-2.json (the -1 already names the Opening page, icon and splash as MF-103-2) and the MF-103 panel record, committed alone with the card (137:218).
+- The card note: the rulings verbatim and the section 2 list.
+- The Green Light checklist, written now: a 5-10 item PASS or FAIL self-check drawn from Spec 117 section 6, walked at Green Light.
 
-**C1. Opening.**
-- Red, in mobile:
-- pageTable.logic.test.ts: two cases for the new optional fields.
-  - `headings` (by section id): a text row takes `headings[id]` and falls back to `heading`.
-  - `centre`: contentContainerStyle gains flexGrow 1 and justifyContent center only when set. When the fields are absent, an existing golden tree is unchanged.
-- openingScreens.golden.test.ts: loading draws the wordmark at the big classes and is centred. Offline, error, no_plan, none and deleted draw AUTH_PAGE.wordmark and AUTH_PAGE.tagline, with no semiHeading on those two lines. The heads order pins at :113-114 and :155-157 stay as they are.
-- Then:
-- PageTableBinding.tsx: two optional fields (about 10 lines).
-- authPage.ts: wordmarkBig 'text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink text-center' and taglineBig 'text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted text-center'. The gap is a negative top margin on the tagline: -mt-3 (24 to 12) for loading and -mt-5 (24 to 4) for the small lockup. The status takes -mt-2 (24 to 16, opening.html:65).
-- OpeningBinding.tsx: loading takes the centred styles; every other state takes the small lockup.
-- Spec 117 section 6 dated note: RR-0575 (a) and RR-0583, quoting opening.html:64, :84-87.
-- 375 px: "MaxBLD" at 44 is about 150 pt wide inside the 16 px side padding. Tablet: the same column, capped at SEARCH_MAX_WIDTH and centred.
-- Regenerations: section 4.
+**C1. Opening, two-tone.**
+
+Red, in mobile:
+- pageTable.logic.test.ts:
+- (a) With headings, centre and accentTail absent, JSON.stringify of the account, wall and semi-question trees equals the same trees built today. The fields are a conditional spread on the :159 literal and are read only in the text case.
+- (b) A text row takes headings[id] and falls back to heading; its key, testID and role are identical with and without headings.
+- (c) accentTail[id] adds the prop accentTail only to that row's Text.
+- surfaceRenderer.smoke.test.tsx:
+- A Text with accentTail 'x' and the child "MaxBLD" renders an outer Text with "Max" and a nested Text of class x holding "BLD". getByText('MaxBLD') finds it.
+- Without the prop the tree is unchanged.
+- A string with no such word is drawn as it is.
+- openingScreens.golden.test.ts:
+- A new case loops all six situations and checks classes per state:
+  - loading (golden loading): the big wordmark and tagline;
+  - offline (offline) and error (error): the small lockup;
+  - no_plan (empty), none (miss), deleted (unauthorized): the small lockup.
+  - keeping is an overlay with no golden.
+- The wordmark has no mt-6 and no semiHeading. The tagline carries only its negative margin.
+- The wordmark row carries accentTail in every state.
+- The third header of no_plan, none and deleted still carries L.semiHeading.
+- The loading status node has the Opening status class.
+- The :110 case title "the plain wordmark and the tagline" is renamed to "the two-tone wordmark and the tagline". Its key and order assertions (:113-114) stay as they are.
+- AUTH_PAGE.lockup, .wordmark and .tagline stay byte-identical (authPage.ts:54-58).
+- L.semiLoadingText and L.semiHeading are pinned unchanged.
+
+Then:
+- **PageTableBinding.tsx:** three optional fields. `headings?: Record<string, string>`, `accentTail?: Record<string, string>` and `centre?: boolean`. centre spreads `{ flexGrow: 1, justifyContent: 'center' }` onto the literal only when it is set.
+- **SurfaceRenderer.tsx:**
+- accentTail is consumed as a data prop and is not passed to the component.
+- For a node carrying it, each string child is split with the web's BRAND_EDGE and BRAND_WORD regexes (StaticBinding.tsx:988-989, copied unexported).
+- The tail is drawn by renderNode of a synthetic Text node `{ className: accentTail }`. That reuses the mapped Text, adds no JSX element and no import, and leaves C-8m unchanged.
+- A node without the prop renders exactly as today, so no other screen's tree or render moves.
+- **authPage.ts:** a new export OPENING_LOCKUP:
+- wordmark: `w-full ${AUTH_PAGE.wordmark}`
+- tagline: `w-full -mt-5 ${AUTH_PAGE.tagline}` (24 to 4)
+- wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink'
+- taglineBig: 'w-full text-center -mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted' (24 to 12)
+- status: '-mt-2 text-base font-normal text-report-muted' (24 to 16)
+- tail: 'font-black text-report-wordmark'
+- columnCentre: 'w-full gap-6 px-4 pt-6 items-center' (pinned equal to `${LOT_MAP_LAYOUT.column} items-center`)
+- **OpeningBinding.tsx:** openingProps chooses between two PageStyles tables by s.kind.
+- SMALL spreads STYLES and adds headings {wordmark, tagline} and accentTail {wordmark: tail}.
+- LOADING spreads SMALL with the big headings, status, columnCentre and centre: true.
+- centre is absent from the small table. headings is present in both, because the non-loading states need the small lockup. Unnamed rows (the no-plan title) fall back to L.semiHeading.
+- **Census row of mobile_parcel_opening :16120**, then the registry generator writes descriptor :302: "Connecting… shows for the whole loading state, not after 2 s; the wordmark is two-tone, BLD in report-wordmark (RR-0785 item 1); no Help & Support (RR-0503 3 A)". Its measured line names "the accentTail of the wordmark row (OpeningBinding.tsx)".
+- **Spec 117 section 6 dated note** (prior text kept):
+- RR-0575 (1) for the large loading lockup; RR-0785 items 1-2 for two-tone and 44/50.
+- RR-0583 (MD:3009, about web pages) applied by reading, as authPage.ts:3 does.
+- Cites opening.html:64-65, :84-87.
+
+Layout: at 375 px, "MaxBLD" at 44 is about 150 pt inside 16 px side padding. On a tablet, the same column, capped at SEARCH_MAX_WIDTH and centred.
 
 **C2. Image script.**
-- Red, root test src/tests/surfaces/brand-images.logic.test.ts (SPEC LINK Spec 117 section 5), refused by the hook's related run until the module exists. It imports pure builders from scripts/surfaces/brand-images.ts: iconSvg(), adaptiveSvg(), splashSvg() and GEOMETRY. It asserts:
-- the house path is exactly "M7 20V12l7-5 7 5v8" with stroke #b45309 and round joins, and no `rect` (no border);
-- the ground is #f4f1eb, full bleed, in the icon; the adaptive and splash images are transparent;
-- Max is #1d1b18 and BLD is #b45309, weight 800;
-- the icon content box keeps at least the clear space of the M height (Spec 117:202);
-- the adaptive content's bounding diagonal is 626 or less;
-- the splash canvas is square at 600 px (3 times imageWidth 200).
-- Then the module:
-- pure builders, plus a main that runs only when executed (`node_modules/.bin/tsx scripts/surfaces/brand-images.ts --preview <dir> | --write`, the opening-golden-capture.ts form).
-- sharp is imported dynamically inside main only, so the test never loads it.
-- It flattens icon.png to RGB on #f4f1eb and prints each file's sha256.
-- Geometry proposed for the still: house scale 30 (420 wide, stroke 60); wordmark 170 px; total stack about 595 by 640 in the icon; the adaptive stack scaled by 0.71 into the 626 circle.
 
-**STOP S1 (operator still).**
-- The lane runs --preview into ~/Buildo-scratch/lanes-<date>/mcapp512/still/. That writes:
-- the three images;
-- the icon at 180, 120 and 87 px (60, 40 and 29 pt at 3x) under a rounded-square mask, and the adaptive image under a 72/108 circle;
-- the splash lockup on paper beside the Opening loading frame.
-- The lane stops. Assets are replaced only after the operator's yes, which is recorded verbatim on the card.
-- If the rendered face is a fallback (serif, or no 800 weight), the lane stops and reports (switch point P2).
+Red, root src/tests/surfaces/brand-images.logic.test.ts (SPEC LINK Spec 117 section 5). It is refused by the hook's related run until the module exists. It imports the pure builders iconSvg, adaptiveSvg, splashSvg and GEOMETRY from scripts/surfaces/brand-images.ts.
+
+GEOMETRY holds the approved preview's numbers:
+- house translate(92,-18) scale(30), stroke 2 units, round joins, butt caps;
+- text x 512, baseline 822, 170 px, weight 800, letter-spacing -5.1;
+- adaptive scale 0.71 about 512;
+- splash: wordmark 44, Lot Intelligence 14, gap 12, 3 px per pt, canvas 600 = 3 × imageWidth 200.
+
+Asserted:
+- House path exactly "M7 20V12l7-5 7 5v8", stroke #b45309, no `rect` other than the icon's full paper ground.
+- iconSvg ground #f4f1eb full bleed; adaptiveSvg and splashSvg transparent.
+- Per builder: icon, adaptive and splash are each two-tone, Max #1d1b18 and BLD #b45309 in separate tspans.
+- Splash: the tagline text is "Lot Intelligence" in capitals at 0.16em in #4d4841 (the Opening's text-report-muted). Wordmark 132 px, tagline 42 px, gap 36 px (12 pt at 3 px per pt), matching OPENING_LOCKUP's big sizes.
+- Each declared anchor point of the scaled adaptive stack is inside radius 313 (the 626 circle).
+- Each line of the splash lockup has its half-width and vertical offset inside the 192 dp circle (radius 96 pt = 288 px).
+
+Planted defects, each asserted to be found:
+- a rect border added;
+- BLD in #1d1b18;
+- the adaptive stack at scale 0.9 (past the circle);
+- the splash tagline missing.
+
+Then the module: pure builders, and a main that runs only when executed (`node_modules/.bin/tsx scripts/surfaces/brand-images.ts --preview <dir> | --write`).
+- sharp is loaded with a computed specifier inside main, so neither tsc nor the test resolves it. The root typecheck result (pre-commit `npm run typecheck`) is recorded in the card note.
+- icon.png is flattened to RGB on #f4f1eb.
+- The script prints each file's sha256.
+- --preview also renders "MaxBLD" at weights 700 and 800 and in a serif. It stops with a message if the 800 width equals the 700 width or the serif width (a fallback face), and prints sharp.versions.
+
+**STOP S1 (the script's own still, shown once).**
+The lane runs --preview into ~/Buildo-scratch/lanes-<date>/mcapp512/still/:
+1. icon.png at 1024, and at 180, 120, 87 and 60 px (60, 40, 29 and 20 pt at 3x) under a rounded-square mask;
+2. the adaptive image under the 72/108 circle at 160 and 48 px;
+3. the splash image on its 288 canvas under the 192 circle;
+4. the splash lockup laid over the Opening loading frame at 390 pt, stating the measured Connecting offset.
+
+The lane stops until the operator's yes, recorded verbatim on the card with the three sha256 as the approved pixels and sharp 0.34.5 named. The test never pins those hashes, because the bytes depend on the sharp and librsvg versions.
 
 **C3. Assets and splash.**
-- Red, in mobile: appIcon.test.ts :51-57 is re-pinned to backgroundColor, resizeMode, image './assets/splash-lockup.png' and imageWidth 200; a case that splash-lockup.png exists, is a PNG and is 600 square.
-- Red, root: brand-images.logic.test.ts gains the committed-file checks, decoded with node:zlib (no sharp):
-- icon.png corner pixels equal #f4f1eb (no border);
-- adaptive alpha is 0 outside the 626 circle;
-- the icon sha256 differs from the task-313 file.
-- Then `brand-images.ts --write` (the approved pixels), app.json, and a Spec 117 section 5 dated note (RR-0575 (c), RR-0783, RR-0508). The note closes the interim line at 117:326. It names the test in plain text, not in backticks, so the system map does not move (scripts/generate-system-map.mjs:102).
 
-**C4. Descriptor.**
-- Edit the census row of overlay_account_linking_sheet: the why texts and evidence point at useProviderSignIn.ts and sign-in.tsx :116 and :587, re-read at the lane head.
-- Run scripts/violations/generate-surface-registry.mjs (write mode) for the descriptor and the two 127 pages. Red: the descriptor and census check (surface-registry.infra.test.ts:277) fails with only the census edit staged.
-- C1 to C4 each update the card note. Then the station suite on the last work commit, the review inputs and the close (137:212).
+Red, in mobile:
+- appIcon.test.ts:56 is re-pinned to the exact entry `['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain', image: './assets/splash-lockup.png', imageWidth: 200 }]`.
+- :53 (adaptive background) and :54 (root splash undefined) are kept.
+- The :48 comment and the :51 title that say "no image" are rewritten.
+- A case: splash-lockup.png exists, is a PNG, is 600 square, has an alpha channel, and is not in the template set.
+- :74-78 stays unedited; splash-icon.png is kept, since the planted case reads it.
+
+Red, root: brand-images.logic.test.ts gains pixel facts decoded with node:zlib, never the files' own hashes:
+- icon.png corner pixels equal #f4f1eb (no border), and every non-paper pixel lies within [123, 901], the M-height clear space (Spec 117:202);
+- adaptive alpha is 0 outside the 626 circle;
+- splash alpha is 0 outside radius 288 px of the canvas centre;
+- the icon sha256 differs from the task-313 file.
+
+Then `brand-images.ts --write` (the approved pixels), app.json, and a Spec 117 section 5 dated note:
+- RR-0575 (c) and RR-0783 govern placement.
+- RR-0508 is cited for the BLD colour only, from landing-v11 --wm #b45309 (src.html:67).
+- The chain: RR-0509 replaced RR-0508 and is superseded on the name by RR-0783.
+- The note supersedes RR-0509 for the icon and the 117:326 interim line (prior text kept).
+- It records 626 = 66/108 × 1024 (Android guideline).
+- It names the test in plain text, so the system map does not move (scripts/generate-system-map.mjs:102).
+
+**C4. Account-linking sheet descriptor.**
+- First, `generate-surface-registry.mjs --check` on the unedited tree, recorded clean.
+- Red: edit only the census row, run the check, and record the refusal.
+- Then the writer, producing the descriptor and both 127 pages. The why texts and evidence point at useProviderSignIn.ts and sign-in.tsx :116 and :587, re-read at the lane head.
+- The card notes are updated in C1 to C4. Then the station suite on the last work commit, the review inputs and the close (137:212).
 
 ## 4. Regenerations per commit
 - C1:
-- `node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/opening-golden-capture.ts --write` writes the 6 src goldens (writer at :45-55).
-- Then `node scripts/surfaces/emit-mobile-surfaces.mjs --write` writes the mobile copy (opening-golden-capture.ts:10).
-- Both are re-run with --check. The slice mobile/src/generated/surfaces/mobile_parcel_opening.json does not move: its inputs (rows, content, config) are unchanged (emit-mobile-surfaces.mjs:110-111 stamps by those inputs; task-479 card:105).
-- C3: brand-images.ts --write writes the three PNGs.
-- C4: generate-surface-registry.mjs writes the descriptor and both 127 pages, then --check (also in pre-commit, .husky/pre-commit:38).
-- Spec 117 is not a rule-list source (rule-lists.json has no 117 row), so rule-lists-by-kind.md does not move.
+1. Census edit, then scripts/violations/generate-surface-registry.mjs (write mode), producing the descriptor and the two 127 pages; then --check.
+2. `node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/opening-golden-capture.ts --write`, producing the 6 src goldens with the new descriptor fingerprint.
+3. `node scripts/surfaces/emit-mobile-surfaces.mjs --write`, producing the mobile goldens copy. The slice does not move; its --check is the proof.
+- Order matters: the descriptor comes before the capture.
+- C3: brand-images.ts --write produces the three PNGs.
+- C4: the generator again (descriptor and 127 pages), then --check (also at .husky/pre-commit:38).
+- Spec 117 is not a rule-list source, so rule-lists-by-kind.md does not move.
 
-## 5. Readers and pins (trap 7)
-- **Changed by this card:** appIcon.test.ts :51-57; openingScreens.golden.test.ts (new cases; :113-114 and :155-157 are kept); pageTable.logic.test.ts; the 7 golden files.
+## 5. Acceptance criteria (red, then green, per commit)
+- **C0.** Red: none, records only. Green: plan-prep and the pre-commit checks pass on the records commit.
+- **C1.**
+- Red: the new pageTable, smoke and openingScreens cases fail on the head's code (mobile capture red-1.out), and generate-surface-registry --check refuses the census edit alone.
+- Green: the same files pass (green-1.out); the coverage-on run is saved; opening-golden-capture --check, emit-mobile-surfaces --check and generate-surface-registry --check are clean; maxbldAppGate.behaviour passes unedited.
+- **C2.** Red: the hook's related run refuses brand-images.logic.test.ts with the module missing. Green: the hook's related run passes, including the four planted cases; root typecheck is clean.
+- **S1.** The operator's verbatim yes on the card, with the three sha256.
+- **C3.** Red: the appIcon re-pin and the root pixel cases fail on the old assets. Green: both pass after --write; daylightApp and nativeProjectConfig pass unedited.
+- **C4.** Red: --check refuses the census-only edit. Green: --check is clean and surface-registry.infra passes.
+- **Close.** The station suite passes on the last work commit (STATION.pass).
+
+## 6. Readers and pins (trap 7)
+- **Changed by this card:** pageTable.logic.test.ts; surfaceRenderer.smoke.test.tsx; openingScreens.golden.test.ts (the :110 title and the new cases); appIcon.test.ts :48-57; the 7 golden files; the mobile_parcel_opening descriptor :302-303 and census :16120.
 - **Must stay green unedited:**
-- daylightApp.test.ts:75-79 (reads the splash backgroundColor only) and its dark scan of authPage.ts (the new keys hold no dark token);
-- nativeProjectConfig.test.ts:20-24;
-- surface-conformance.logic.test.ts:430 (no module) and :870-874;
-- page-arm.logic.test.ts:125; static-page.logic.test.ts:110-111, :140;
-- surface-validate.logic.test.ts:111;
-- accountScreens, wallScreens and semi-question goldens (the optional fields are absent there);
+- maxbldAppGate.behaviour.test.tsx:78-81 (getByText('MaxBLD'), as signIn.behaviour.test.tsx:201 shows for a nested lockup);
+- appIcon.test.ts:74-78; daylightApp.test.ts:75-79 and its dark scan of authPage.ts; nativeProjectConfig.test.ts:20-24;
+- surface-conformance.logic.test.ts:430 and :874 (no module), C-2b over SurfaceRenderer (no display text added) and C-8m (no new component);
+- page-arm.logic.test.ts:125; static-page.logic.test.ts:110-111, :140; surface-validate.logic.test.ts:111;
+- account, wall, semi-question, tracked, report and search goldens (their trees carry no new field);
+- confirmScreen.behaviour, signIn.behaviour and signUp.behaviour (Log in's classes untouched);
 - system-map.infra.test.ts (pre-commit :47).
 
-## 6. Shared with task-499 (folds first)
-task-499's diff at 88b8b03d4, against base ca223b15d: BuildAnimation.tsx, buildAnimation.ts, reportPage.ts, buildFrame.ts, buildScene.ts, three mobile tests, buildFrame.property test, prereg-MF-114-1, panel MF-114, lane reports and its card.
-- Overlap with this Files line: none. No generated registry, census, surface-conformance pin or spec is touched by either side.
-- task-499's fold regenerates the board's generated set (137:218). The lane is cut after that, so it starts from that tree.
+## 7. Shared with task-499 (folds first)
+task-499's diff at 88b8b03d4: BuildAnimation.tsx, buildAnimation.ts, reportPage.ts, buildFrame.ts, buildScene.ts, its tests, prereg-MF-114-1, panel MF-114 and lane records.
+- Overlap with this Files line: none.
+- SurfaceRenderer.tsx is not in task-499's diff.
+- The lane is cut after task-499's fold regenerates the board.
 
-## 7. Switch points (built arm named)
-- **P1, Opening wordmark:** plain (RR-0503 3 A), with the splash image also plain so there is no colour jump at hand-off. This is BUILT unless QUESTIONS 1 is answered B before launch.
-- **P2, render face:**
-- Arm A, BUILT: the system face through sharp's librsvg.
-- Arm B: the operator supplies the PNGs and they replace the files, nothing else changing (task-313 card:152).
-- **P3, conformance:** if a check refuses OpeningBinding importing authPage.ts, the four keys go in lotMap.ts, which is already imported (OpeningBinding.tsx:13). Arm A, BUILT: authPage.ts.
-- **P4, wordmark size:** the mock's 44/50 is BUILT unless QUESTIONS 2 rules bigger.
+## 8. Switch points (built arm named)
+- **P2, render face.** BUILT: arm A, the system face through sharp's librsvg, passing the --preview weight checks. Arm B: if the checks stop the script, the operator supplies the PNGs and they replace the files, nothing else changing (task-313 M9).
+- **P5, Android splash circle.** BUILT: arm A, one image for both platforms, the per-line circle assertion green. Arm B: if the assertion fails at the approved sizes, an android.image at 0.9 scale is set in the same entry (getAndroidSplashConfig merges android props). The splash-circle test then checks the Android file, and that file joins the Files line before lock.
+- P1, P3 and P4 of v1 are settled: two-tone (RR-0785 item 1), Opening keys in authPage.ts (integration#4: no import rule exists), 44/50 (RR-0785 item 2).
 
-## 8. What a phone shows, and what tests prove
-- **Proven by tests alone:**
-- the Opening props trees (classes, centring, order);
-- the icon files' size, opacity, paper corners and absence of a border;
-- adaptive content inside the safe circle;
-- the splash entry and its file;
-- the SVG geometry and colours.
-- **Not proven by tests:** how iOS and Android mask and draw the icon, legibility, and the splash-to-Opening hand-off.
-- **What the operator must do on a phone:** the Opening change shows in a running dev client after a reload (JavaScript only). The icon and splash are native: mobile/ios and mobile/android are gitignored (mobile/.gitignore:45-46) and are made by prebuild. So he needs a new native build:
-1. `cd mobile && npx expo prebuild --platform ios --clean`
-2. `npx expo run:ios --device`, or an EAS build (eas.json exists; profile UNVERIFIED).
-3. Delete the old app first, since iOS caches the icon and the launch screen (UNVERIFIED in repo docs).
-- Android needs google-services.json, which is not in a worktree (task-479 card:303).
+## 9. What a phone shows, and what tests prove
+- **Proven by tests:** the Opening trees and their classes; the two-tone split; icon opacity, paper corners, clear space; adaptive and splash content inside their circles; the splash entry; the SVG geometry.
+- **Shown, not proven:** device masking, legibility, the splash-to-Opening hand-off.
+- **The Opening change** shows after a dev-client reload (JavaScript only).
+- **The icon and splash** need a native build, done as Spec 98's fresh-build proof (98:128):
+1. A fresh worktree that never held mobile/ios. The board tree holds a stale prebuild.
+2. `cd mobile && npx expo prebuild --platform ios --clean`.
+3. Check that SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest, and no LOCAL TEST PATCH mark is present.
+4. The sha256 lists of mobile/ios before and after pod install, saved under docs/reports/lanes/<date>/mcapp512/.
+5. `npx expo run:ios --device`, with the old app deleted first (iOS caches the icon and launch screen; UNVERIFIED).
+- The eas.json development profile (:7-8) still holds 23 REPLACE_WITH placeholders, so EAS is not a working route today.
+- Android needs google-services.json, which a worktree does not have.
 
-## 9. Size (one part)
-GUESS, from the measured file sizes:
-- goldens about 8k (loading.mobile.json is 2716 chars, 96 lines);
-- brand-images.ts about 8k and its test about 7k;
-- PageTableBinding, OpeningBinding and authPage about 5k;
-- mobile tests about 9k;
-- descriptor, census and the two pages about 8k;
-- prereg about 4.7k (the -1 is 4678), panel about 1k;
-- Spec 117 notes about 4k; card notes about 10k;
-- the PNGs show as one binary line each.
+## 10. Size
+Re-measured estimate (GUESS from measured file sizes):
+- goldens with the accentTail prop and fingerprints: about 13k
+- SurfaceRenderer and its smoke test: about 4.5k
+- PageTableBinding, OpeningBinding and authPage: about 7k
+- pageTable and openingScreens tests: about 9k
+- brand-images.ts: about 10k; its test: about 10k
+- appIcon test: about 3k
+- descriptors, census and 127 pages (two rows): about 7k
+- Spec 117 notes: about 5k
+- prereg: about 4.7k; panel: about 1k
+- card notes: about 12k
+- PNGs: one line each
 
-Total about 60 to 70k, one part. Left out to stay in one part: two-tone on the Opening, the 38 other census rows and three descriptors, favicon, monochrome and dark icons, and the dead dark tables.
+Total about 85-95k: one review part under the 120,000 bound. If the measured diff exceeds 120,000, the part line falls after C2 (part 1: C0-C2; part 2: S1 record, C3, C4).
 
-## 10. Risks
-- **Text legibility in the icon** (computed from the C2 geometry, not measured):
-- The M of the wordmark is about 122 px tall in 1024. That is about 7 pt at the 60 pt iPhone home-screen size, legible and close to the label beneath.
-- About 5 pt at Spotlight (40 pt), about 3.5 pt in Settings (29 pt) and about 2.4 pt at 20 pt notifications: not readable there; the house carries those sizes.
-- Android's adaptive copy is about 0.71 of that.
-- This is a risk for the operator to judge on the still (QUESTIONS 3).
-- **The face sharp's librsvg finds on the Mac is UNVERIFIED.** S1 shows it.
-- **Android 12+ masks the splash image to a circle** (UNVERIFIED, platform docs, not in repo). The 600 px lockup on its 288 canvas is checked on the still.
-- **The hand-off** from the native splash (screen-centred) to the Opening (centred in the ScrollView below the safe area) may shift a few points. It is checked on the device.
-- **sharp is undeclared** (optional dependency of next). The script fails loudly if it is absent; the test never loads it.
+## 11. Risks
+- **Icon text at small sizes.** Approved preview geometry: M about 123 px of 1024. That is about 7 pt at 60 pt (legible), about 5 pt at 40, about 3.5 pt at 29 and about 2.4 pt at 20, where only the house reads. Android is about 0.71 of that. Approved by the operator on the preview (RR-0786) and shown again at 20 pt on S1.
+- **The rendered face** may differ from the preview's browser face. The --preview checks and S1 cover it.
+- **Android 12+ splash circle** (guideline outside the repo): P5.
+- **Hand-off offset** between the screen-centred splash and the ScrollView-centred Opening: shown on the S1 overlay and checked on the device.
+- **sharp is undeclared.** The script fails loudly if it is absent; the test never loads it.
+- **The SurfaceRenderer edit** is shared; the absent-prop equality cases and the unedited goldens of every other surface are the guard.
 
-## 11. UNVERIFIED
-- The rule lists were not read whole.
-- The write-mode invocation of generate-surface-registry.mjs (no-argument write, as used in task-479 card:319).
-- Root tsc resolving sharp's types from scripts/surfaces.
-- The exact McFrontend trailer form.
-- That no conformance rule restricts binding imports (P3).
-- iOS icon and launch caching.
+## 12. Folds of round 1 (GROUNDER-PLAN.md, Slate-Rule-P5; each CONFIRMED id with the plan words that carry it)
+- plan-compliance-inc-7#1: "GEOMETRY holds the approved preview's numbers"
+- plan-compliance-inc-7#2: "a new export OPENING_LOCKUP"
+- plan-compliance-inc-7#3: "Per builder: icon, adaptive and splash are each two-tone"
+- plan-compliance-inc-7#4: "re-pinned to the exact entry"
+- plan-compliance-inc-7#5: "A dead-tables line on task-510 (proposed; the orchestrator writes it, RR-0694)"
+- plan-compliance-mobile-90#2: "One coverage-on run of the touched mobile test files is saved beside them"
+- plan-compliance-mobile-90#6: "keeping is an overlay with no golden"
+- plan-compliance-mobile-90#7: "A dead-tables line on task-510 (proposed; the orchestrator writes it, RR-0694)"
+- plan-compliance-mobile-98#1: "done as Spec 98's fresh-build proof (98:128)"
+- plan-compliance-mobile-98#3: "sharp is loaded with a computed specifier inside main"
+- plan-compliance-mobile-99-p1#2: "Per builder: icon, adaptive and splash are each two-tone"
+- plan-compliance-mobile-99-p1#3: "GEOMETRY holds the approved preview's numbers"
+- plan-compliance-mobile-99-p2#1: "AUTH_PAGE.lockup, .wordmark and .tagline stay byte-identical"
+- plan-compliance-ms-7#3: "The loading status node has the Opening status class"
+- plan-compliance-plan-protocol#3: "Wordmark 132 px, tagline 42 px, gap 36 px"
+- plan-compliance-plan-protocol#4: "tagline: `w-full -mt-5 ${AUTH_PAGE.tagline}` (24 to 4)"
+- plan-compliance-step-132#3: "Wordmark 132 px, tagline 42 px, gap 36 px"
+- plan-compliance-step-132#5: "none (miss)"
+- plan-compliance-surface-136#1: "Neither §11b.3 (126:969) nor §11b.7 (126:1052"
+- plan-compliance-surface-136#2: "Planted defects, each asserted to be found"
+- plan-compliance-surface-136#3: "The wordmark has no mt-6 and no semiHeading"
+- plan-compliance-surface-136#4: "## 5. Acceptance criteria (red, then green, per commit)"
+- plan-compliance-surface-136#5: "RR-0508 is cited for the BLD colour only"
+- plan-engineering-eng-all#3: "a 5-10 item PASS or FAIL self-check drawn from Spec 117 section 6"
+- plan-error-paths#2: "with the three sha256 as the approved pixels"
+- plan-error-paths#3: "splash-icon.png is kept, since the planted case reads it"
+- plan-error-paths#5: "the splash image on its 288 canvas under the 192 circle"
+- plan-ux#1: "the splash lockup laid over the Opening loading frame at 390 pt"
+- plan-ux#2: "A new case loops all six situations"
+- plan-ux#3: "the splash image on its 288 canvas under the 192 circle"
+- plan-ux#4: "60, 40, 29 and 20 pt at 3x"
+- integration#1: "The loading status node has the Opening status class"
+- integration#2: "openingProps chooses between two PageStyles tables by s.kind". Deviation, stated in C1: headings sits in both tables, because the non-loading states draw the small lockup.
+- integration#3: "maxbldAppGate.behaviour.test.tsx:78-81"
+- integration#4: "Opening keys in authPage.ts (integration#4: no import rule exists)"
+- integration#6: "never the files' own hashes"
+- reality-check#1: "626 = 66/108 × 1024"
+- reality-check#2: "also renders \"MaxBLD\" at weights 700 and 800 and in a serif"
+- reality-check#3: "inside the 192 dp circle"
+- reality-check#5: "RR-0575 (c) and RR-0783 govern placement"
+- reality-check#6: "RR-0583 (MD:3009, about web pages) applied by reading"
+- reality-check#7: "still holds 23 REPLACE_WITH placeholders"
+- reality-check#8: "PARCEL_SEARCH_TOKENS (:37-64)" and "RR-0605 item 4 (MD:3110; heading :3109)"
+- reality-check#9: "mobile/src/components/paywall/SubscriptionLoadingGuard.tsx:15"
+- regression#1: "a conditional spread on the :159 literal"
+- regression#2: "L.semiLoadingText and L.semiHeading are pinned unchanged"
+- regression#3: "Unnamed rows (the no-plan title) fall back to L.semiHeading"
+- regression#4: "The third header of no_plan, none and deleted still carries L.semiHeading"
+- regression#5: ":53 (adaptive background) and :54 (root splash undefined) are kept"
+- regression#6: "splash-icon.png is kept, since the planted case reads it"
+- regression#8: "its key, testID and role are identical with and without headings"
+- regression#10: "--check` on the unedited tree, recorded clean"
+- regression#11: "supersedes RR-0509 for the icon and the 117:326 interim line"
+- regression#12: "The :48 comment and the :51 title that say \"no image\" are rewritten"
+
+CONFLICT verdicts settled by RR-0785 (MD:4117):
+- mobile-90#3, plan-protocol#1 and reality-check#4: two-tone (C1 and C2).
+- plan-protocol#5: 44/50.
+- mobile-99-p2#3: the task-510 line.
+- eng-all#1: item 4, against 00_engineering_standards.md:224.
+- integration#10 (REJECTED under plain) is now built: descriptor :302 in C1.
+
+## 13. UNVERIFIED
+- The write-mode invocation of generate-surface-registry.mjs (task-479 used it with rc 0).
+- That C-2b treats the copied regex literals as non-display (the pre-commit related run decides).
+- iOS icon and launch-screen caching.
+- Android's 66/108 and 192 dp figures (platform guidelines outside the repo).
 - No test was run.
 <!-- SECTION:PLAN:END -->
 
@@ -291,4 +477,6 @@ Total about 60 to 70k, one part. Left out to stay in one part: two-tone on the O
 2026-12-04 RR-0785 and RR-0786 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4116, :4122): the operator approved the icon preview (~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html: house above the two-tone MaxBLD on paper, no border) and the four plan questions as recommended: 1 the Opening wordmark and the launch picture are TWO-TONE (BLD in the brand colour), so the shared renderer change and the mobile_parcel_opening descriptor line are in scope; 2 the mock's large size 44/50; 3 the three ownerless phone pages (update-app, ask-for-a-link, set-password) go as one line on task-510; 4 the image script under scripts/surfaces is allowed on this card. These settle the six CONFLICT verdicts of GROUNDER-PLAN.md round 1. Plan v2 owed: fold the 54 kept findings and these answers. The card's own still of the rendered image files is still shown to the operator once before assets are replaced (my reading).
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-512 · Backlog; operator, verbatim: "This is approved as well.")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0785 · task-512 · Backlog; operator, verbatim: "All of these are approved")
 <!-- SECTION:NOTES:END -->
