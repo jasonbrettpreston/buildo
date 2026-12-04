@@ -236,6 +236,11 @@ export const BUILD_STAGE = {
   blur: { soft: 0.45, softer: 2.2, box: [-0.3, 1.6] as const },
   /* task-499 P6: the turntable's rim mark, an arc at r metres from the plate centre through the angles (degrees), stroke and width in points */
   rim: { r: 18.5, angles: [-30, -24, -18] as const, stroke: '#b9ae9b', width: 1.6 },
+  /* task-499 lines (RR-0787, RR-0789; Mock 10 loading-animation-mock-v10.html:116, vector-effect non-scaling-stroke on every stage path): the
+     screen widths in points the paths keep whatever the camera scale (the mock's own widths): block edges, the lot outline (lotIso on the cover
+     pictures), the block outline during the approach, the tree trunks and the city lines; the rim's width is rim.width. The disc edge and the
+     tree crowns are not paths in the mock and keep their model-unit widths (they scale). */
+  lines: { edge: 0.7, lot: 1.5, lotIso: 1.3, glow: 1.5, trunk: 1.2, city: 0.5 },
   /* task-499 Z1: the depth sort's footprint tolerance in metres */
   sort: { eps: 0.05 },
   /* task-499 A1/A2 (RR-0726, RR-0750 (1), RR-0756 (3)): the Achieved alert pulses every period ms down to low, roomPulses times when the label stays
@@ -252,5 +257,8 @@ export const BUILD_STAGE = {
   cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300,
     /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's cell, at share x, y of the stage, to scale; its
        picture shows from showFrom of the flip; its caption comes in over caption ms after the flip */
-    live: { x: 0.75, y: 0.8, scale: 0.4, showFrom: 0.88, caption: 160 } },
+    live: { x: 0.75, y: 0.8, scale: 0.4, showFrom: 0.88, caption: 160 },
+    /* task-499 lines: a cover picture's drawn width in points is (stage width - pad) x share - inset, read from the cover classes (reportPage.ts
+       BUILD_STAGE_LAYOUT cover px-[14px] both sides, cell w-[48.5%], cell p-[6px] and a 1 pt border both sides), for its line widths */
+    thumb: { pad: 28, share: 0.485, inset: 14 } },
 } as const;

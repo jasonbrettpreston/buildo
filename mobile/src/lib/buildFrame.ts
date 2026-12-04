@@ -33,6 +33,7 @@ const eInOut = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2
 const eBack = (x: number, s: number): number => { const c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
 const eCount = (x: number): number => 1 - Math.pow(1 - x, 3);
 const r2 = (n: number): number => Math.round(n * 100) / 100 + 0; // + 0 turns -0 into 0
+const r4 = (n: number): number => Math.round(n * 1e4) / 1e4; // task-499 lines: stroke widths and scales, finer than the 2-place positions
 
 /** The story's end: the hook's own mark (read from the table, never typed). */
 export const STORY_END_MS = STORY_MS;
@@ -174,9 +175,15 @@ const wrap = (body: string): string => `<svg viewBox="0 0 ${PHONE_VIEW.W} ${PHON
 let cityXml: string | null = null;
 /** The city in its own svg root, built once (the string never changes, so SvgXml parses it once; the camera moves through the view box prop). */
 export const cityXmlOf = (): string => (cityXml ??= wrap(cityLayer()));
-let thumbs: string[] | null = null;
-/** The eight cover pictures in option order (index 0 is option 1), built once. */
-export const thumbXmls = (): readonly string[] => (thumbs ??= BUILD_OPTION_KEYS.map((_, i) => thumbSVG(i + 1)));
+let thumbs: { scale: number; xmls: string[] } | null = null;
+/** The eight cover pictures in option order (index 0 is option 1), built once per drawn scale (task-499 lines: `scale` the points per unit of a
+ *  cell's picture, frame.cover.thumbScale; the scale changes only when the stage is laid out again). */
+export const thumbXmls = (scale = 1): readonly string[] => {
+  if (thumbs === null || thumbs.scale !== scale) thumbs = { scale, xmls: BUILD_OPTION_KEYS.map((_, i) => thumbSVG(i + 1, scale)) };
+  return thumbs.xmls;
+};
+/** task-499 lines: the points per unit of a cover picture at stage width w (BUILD_STAGE.cover.thumb, the cover classes; ISO_VB's width). */
+const thumbScaleOf = (w: number): number => { const C = ST.cover.thumb; return r4(((w - C.pad) * C.share - C.inset) / (ISO_VB[2] ?? 1)); };
 let markXml: string | null = null;
 /** The cover's house icon (BUILD_LI_MARK, I1) as one svg string, built once. */
 export function markXmlOf(): string {
@@ -197,13 +204,15 @@ export type Grow = { share: number; listH: number; listOpacity: number; stageExt
 export type StageFrame = {
   /** The camera as a view box (translate, scale, translate of the demo's cam group, DEMO:798, folded into one box). */
   viewBox: string;
-  city: { opacity: number; viewBox: string };
+  /** task-499 lines: stroke, the city lines' width in model units this frame (the svg root prop; BUILD_STAGE.lines.city points at any scale). */
+  city: { opacity: number; viewBox: string; stroke: number };
   model: { xml: string; opacity: number; flip: Flip };
   wordmark: number;
   bylaw: Move & { rollY: number; barWidth: string; ticks: Move[] };
   /** The option label: which option (0-based index), its layer move and its text move during the swap; null before option 1 and after the fold. */
   label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
-  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }> };
+  /** task-499 lines: thumbScale, the points per unit a cover picture is drawn at (thumbXmls). */
+  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number };
   grow: Grow;
 };
 
@@ -212,7 +221,7 @@ const boxOf = (cx: number, cy: number, fy: number, s: number, dy = 0): string =>
   `${r2(cx - PHONE_VIEW.W / (2 * s))} ${r2(cy - (PHONE_VIEW.H * fy) / s - dy)} ${r2(PHONE_VIEW.W / s)} ${r2(PHONE_VIEW.H / s)}`;
 const LIVE = NOPT - 1;
 
-function coverOf(s: number, calm: boolean): StageFrame['cover'] {
+function coverOf(s: number, calm: boolean): Omit<StageFrame['cover'], 'thumbScale'> {
   const C = ST.cover;
   if (!calm && s < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })) };
   const bp = calm ? 1 : eOut(prog(s, T_FOLD + FD.card, FD.cardDur));
@@ -265,8 +274,8 @@ export function wordmarkParts(word: string): { lead: string; tail: string } {
 export const STILL_FRAME: StageFrame = (() => {
   const c = camAt(sceneAt(STORY_MS));
   const vb = boxOf(c.ts[0], c.ts[1], c.fy, c.s);
-  return { viewBox: vb, city: { opacity: 0, viewBox: vb }, model: { xml: wrap(''), opacity: 0, flip: { x: 0, y: 0, scale: 1 } }, wordmark: 0,
-    bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] }, label: null, cover: coverOf(T_FOLD, true), grow: { share: 1, listH: 0, listOpacity: 0, stageExtra: 0 } };
+  return { viewBox: vb, city: { opacity: 0, viewBox: vb, stroke: r4(ST.lines.city / c.s) }, model: { xml: wrap(''), opacity: 0, flip: { x: 0, y: 0, scale: 1 } }, wordmark: 0,
+    bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] }, label: null, cover: { ...coverOf(T_FOLD, true), thumbScale: thumbScaleOf(PHONE_VIEW.W) }, grow: { share: 1, listH: 0, listOpacity: 0, stageExtra: 0 } };
 })();
 
 /** The frame at wall time t (0..STORY_MS); the drawing is read at sceneAt(t). Pure: the same t gives the same frame. \`card\` holds the by-law card's
@@ -286,7 +295,8 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
   const appear = eOut(prog(s, L.start, ST.model.appear));
   const st = { dz: Math.max(0, lift - 0.6), g: 0.35 + lift, disc: appear * (1 - eInOut(prog(s, T_FOLD + FD.discOut, FD.discDur))), plinth: appear,
     lot: eOut(prog(s, TM.lotTint.in, TM.lotTint.fade)), ctx: r2(1 - cl((fdq - 0.7) / 0.3)), fill: r2(lotFillAt(s)), glow: blockGlowOf(s) };
-  const xml = modelOp > 0.003 ? wrap(modelSVG(th, st, piecesAt(s))) : wrap('');
+  const ppu = (c.s * size.w) / PHONE_VIEW.W; // task-499 lines: the points one model unit is drawn at this frame (the view box is PHONE_VIEW.W / c.s wide)
+  const xml = modelOp > 0.003 ? wrap(modelSVG(th, st, piecesAt(s), false, ppu)) : wrap('');
   // the by-law card: in, roll the fourteen, settle the four with ticks, out (DEMO:841-853)
   const bin = eOut(prog(s, B.in, B.inDur)), bout = prog(s, B.out, B.outDur);
   const rp = prog(s, B.roll, B.rollDur), re = 1 - Math.pow(1 - rp, ST.bylaw.rollPow);
@@ -311,13 +321,13 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
   }
   return {
     viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s),
-    city: { opacity: cityOp, viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s, sink) },
+    city: { opacity: cityOp, viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s, sink), stroke: r4(ST.lines.city / ppu) },
     model: { xml, opacity: modelOp, flip: flipOf(s, size.w, size.h, c.fy) },
     wordmark: r2(ST.cover.wordmark * (1 - prog(s, T_FOLD, ST.cover.wordmarkOut)) * (1 - bylawOp)),
     bylaw: { opacity: bylawOp, y: r2((1 - bin) * ST.bylaw.enterShift + eIn(bout) * ST.bylaw.exitShift), scale: r2(ST.bylaw.scaleFrom + (1 - ST.bylaw.scaleFrom) * bin),
       rollY: r2(-card.roll * ST.bylaw.rowH * re), barWidth: pctOf(re), ticks },
     label,
-    cover: coverOf(s, false),
+    cover: { ...coverOf(s, false), thumbScale: thumbScaleOf(size.w) },
     grow: stageGrowOf(s),
   };
 }

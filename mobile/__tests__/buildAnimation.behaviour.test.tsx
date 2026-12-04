@@ -148,7 +148,7 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
 
   it('BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../src/components/surfaces/BuildAnimation.tsx'), 'utf8');
-    const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML|thumbXmls\(\)\[i\] \?\? '')$/;
+    const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML|thumbXmls\(f\.cover\.thumbScale\)\[i\] \?\? '')$/; // task-499 lines re-pin: the pictures at the drawn scale (prior: thumbXmls())
     const bad = (s: string): string[] => [...s.matchAll(/xml=\{([^}]*)\}/g)].map((m) => m[1] ?? '').filter((e) => !allowed.test(e));
     expect([...src.matchAll(/xml=\{/g)]).toHaveLength(5);
     expect(bad(src)).toEqual([]);

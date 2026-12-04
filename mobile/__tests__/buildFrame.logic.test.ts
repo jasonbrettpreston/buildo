@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
+import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
   alertOf, blockGlowOf, cityXmlOf, coverCellsOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, stageGrowOf, STILL_FRAME,
@@ -131,9 +131,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
     // equal to a table value by chance, not timing: the easing midpoint 0.5 (eInOut, buildScene.ts) and the flip's stage centre share 0.5 (both equal
     // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
-    // not table values. Pinned by count, so one more fails.
-    expect(typedIn(src)).toEqual([0.5, 0.5, 0.35]);
-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.5, 0.35, 3450, 0.97]);
+    // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
+    // equal a table value by chance (prior pin [0.5, 0.5, 0.35]).
+    expect(typedIn(src)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7]);
+    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7, 3450, 0.97]);
   });
 
   it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
@@ -279,5 +280,63 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
       .toEqual({ name: 'The Building Possibilities Report™', rest: ' for 306 Cranbrooke Ave is ready.' });
     expect(readyParts('Your report is ready.', 'The Building Possibilities Report™')).toEqual({ name: '', rest: 'Your report is ready.' });
     expect(wordmarkParts('MaxBLD')).toEqual({ lead: 'Max', tail: 'BLD' });
+  });
+});
+
+// task-499 lines (RR-0787 "every image has really thick permiter lines"; RR-0789: Mock 10 is the final animation): the mock keeps every stage path at a
+// constant screen width (~/Buildo-scratch/lanes-20261204/mock-animation-v10/loading-animation-mock-v10.html:116, `.stage svg path { vector-effect:
+// non-scaling-stroke }`; the cover cells are inside the stage, so their paths too); circles and ellipses scale (the disc edge, the tree crowns).
+// The phone draws the same widths in points: each path's width is the mock's width over the frame's points per model unit. F26-F28 check the
+// drawn width (attribute x points per unit) at the lot scale and at the largest option rest scale, at two stage sizes, within 1 percent.
+describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28)', () => {
+  const LN = BUILD_STAGE.lines;
+  const width = (xml: string, re: RegExp): number => { const m = re.exec(xml); if (!m) throw new Error(`no match ${re}`); return Number(m[1]); };
+  const EDGE = /<g stroke="rgba\(104,86,58,\.26\)" stroke-width="([\d.]+)"/;
+  const LOT = /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/;
+  const GLOW = /fill="none" stroke="#e08a00"[^>]*stroke-width="([\d.]+)"/;
+  const RIM = new RegExp(`stroke="${BUILD_STAGE.rim.stroke}" stroke-width="([\\d.]+)"`);
+  const TRUNK = /stroke="#c9bfad" stroke-width="([\d.]+)"/;
+  const DISC = /fill="#efede8" stroke="rgba\(110,92,64,\.18\)" stroke-width="([\d.]+)"/;
+  const CROWN = /<circle [^>]*stroke-width="([\d.]+)"/;
+  const near = (got: number, want: number): void => expect(Math.abs(got - want) / want).toBeLessThan(0.01);
+  const lotT = BUILD_TIMING.reframe.start + BUILD_TIMING.reframe.dur + 200; // the camera framed on the lot, before the options
+  const bigT = turnStart(2) + 3200;                                          // Option 2 held at its rest scale 9, the largest
+  const glowT = BUILD_TIMING.blockGlow.in + 600;                               // the block outline on, during the approach
+  const sizes = [{ w: 358, h: 440 }, { w: 320, h: 320 * 440 / 358 }];
+  it('F26 the model paths: edges, lot outline, rim and tree trunks at the lot scale and the largest rest scale; the disc edge and tree crowns scale', () => {
+    const scales: number[] = [];
+    for (const size of sizes) for (const t of [lotT, bigT]) {
+      const s = camAt(sceneAt(t)).s, ppu = (s * size.w) / 358;
+      scales.push(s);
+      const xml = frameOf(t, CARD, size).model.xml;
+      near(width(xml, EDGE) * ppu, LN.edge);
+      near(width(xml, LOT) * ppu, LN.lot);
+      near(width(xml, RIM) * ppu, BUILD_STAGE.rim.width);
+      near(width(xml, TRUNK) * ppu, LN.trunk);
+      expect([width(xml, DISC), width(xml, CROWN)]).toEqual([0.6, 0.5]); // in model units: they grow with the camera, as the mock's do
+    }
+    expect(Math.min(...scales)).toBeLessThan(5);
+    expect(Math.max(...scales)).toBeCloseTo(9, 6);
+  });
+  it('F27 the block outline during the approach and the city lines keep their screen width', () => {
+    for (const size of sizes) {
+      const s = camAt(sceneAt(glowT)).s, ppu = (s * size.w) / 358;
+      const f = frameOf(glowT, CARD, size);
+      near(width(f.model.xml, GLOW) * ppu, LN.glow);
+      near(f.city.stroke * ppu, LN.city);
+    }
+    expect(cityXmlOf()).not.toMatch(/stroke-width="\.5" stroke-linejoin/); // the city's width is the root prop, not a fixed attribute
+  });
+  it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
+    for (const size of sizes) {
+      const f = frameOf(marks().STORY_MS - 100, CARD, size);
+      const C = BUILD_STAGE.cover.thumb;
+      const ppu = ((size.w - C.pad) * C.share - C.inset) / ISO_VB[2];
+      near(f.cover.thumbScale, ppu);
+      const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
+      near(width(xml, EDGE) * ppu, LN.edge);
+      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
+      near(width(xml, TRUNK) * ppu, LN.trunk);
+    }
   });
 });

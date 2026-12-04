@@ -152,7 +152,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
       <V className={L.stage} style={{ aspectRatio: STAGE_ASPECT }} onLayout={onLayout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {f ? (
           <V className={L.layer}>
-            {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
+            {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} strokeWidth={f.city.stroke} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
             {f.model.opacity > 0 ? (
               <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%"
                 style={{ position: 'absolute', transform: [{ translateX: f.model.flip.x }, { translateY: f.model.flip.y }, { scale: f.model.flip.scale }] }} />
@@ -202,7 +202,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
                     const c = cells[i];
                     return (
                       <V key={`cell-${o.label}`} testID="build-cell" className={L.cell} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
-                        <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls()[i] ?? ''} width="100%" height="100%" /></V>
+                        <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls(f.cover.thumbScale)[i] ?? ''} width="100%" height="100%" /></V>
                         <V style={{ opacity: m?.caption ?? 1 }}>
                           <T className={L.cellOption}>{o.label}</T>
                           <T className={L.cellTitle}>{o.title}</T>

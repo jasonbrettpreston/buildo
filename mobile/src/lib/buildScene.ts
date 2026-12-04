@@ -249,7 +249,9 @@ export function cityLayer(): string {
     parts.push(treeParts(gs.southTrees), solidParts(gs.south), solidParts(gs.southG), solidParts(gs.northG), solidParts(gs.north.filter((x) => !('tree' in x))), treeParts(gs.north.filter((x) => 'tree' in x)), treeParts(gs.northTrees));
   }
   parts[shadowAt] = `<path d="${shadows.join('')}" fill="rgb(96,78,50)" fill-opacity=".1"/>`;
-  cityCache = `<g stroke="rgba(110,92,64,.12)" stroke-width=".5" stroke-linejoin="round">${parts.join('')}</g>`;
+  // task-499 lines: no stroke width here; the stage gives the city its width as the svg root prop each frame (frame.city.stroke), so the string
+  // stays one and SvgXml parses it once
+  cityCache = `<g stroke="rgba(110,92,64,.12)" stroke-linejoin="round">${parts.join('')}</g>`;
   return cityCache;
 }
 
@@ -468,22 +470,26 @@ function depthSort<T extends SortItem>(list: T[]): void {
 
 /* ---------- the model layer ---------- */
 type ModelState = { dz: number; g: number; disc: number; plinth: number; lot: number; ctx?: number; fill?: number; glow?: number };
-/** The model on its plinth at angle theta: turntable, plinth, lot tint, neighbours, trees and the pieces, painter-sorted (sampleScene.ts modelSVG). */
-export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt[], iso = false): string {
+/** The model on its plinth at angle theta: turntable, plinth, lot tint, neighbours, trees and the pieces, painter-sorted (sampleScene.ts modelSVG).
+ *  task-499 lines (RR-0787, RR-0789; Mock 10 loading-animation-mock-v10.html:116): `ppu` is the points one model unit is drawn at; every path's width is
+ *  its screen width (BUILD_STAGE.lines, rim.width) over ppu, so it keeps the mock's width at any camera scale. The disc edge and the tree crowns keep
+ *  their model-unit widths, as in the mock. One division per class per frame. */
+export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt[], iso = false, ppu = 1): string {
   setTheta(theta);
+  const LN = BUILD_STAGE.lines, w = (pt: number): number => Math.round((pt / ppu) * 1e4) / 1e4;
   const g = st.g, out: string[] = [], M = iso ? ISO_MAT : MAT;
   const BL = BUILD_STAGE.blur, RM = BUILD_STAGE.rim;
   // P4: the two blurs, in the model's own svg (the cover pictures draw no blur)
   const fbox = `x="${BL.box[0] * 100}%" y="${BL.box[0] * 100}%" width="${BL.box[1] * 100}%" height="${BL.box[1] * 100}%"`;
   // the block's amber outline as the camera comes down (DEMO:641; BUILD_TIMING.blockGlow), on the city's block 0 at the lot's level
-  if ((st.glow ?? 0) > 0.001) out.push(`<path d="${flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${f1(st.glow ?? 0)}" stroke-width="1.5"/>`);
+  if ((st.glow ?? 0) > 0.001) out.push(`<path d="${flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${f1(st.glow ?? 0)}" stroke-width="${w(LN.glow)}"/>`);
   if (!iso) out.push(`<defs><filter id="soft" ${fbox}><feGaussianBlur stdDeviation="${BL.soft}"/></filter><filter id="softer" ${fbox}><feGaussianBlur stdDeviation="${BL.softer}"/></filter></defs>`);
   if (st.disc > 0.001) {
     const Rr = BUILD_CAMERA.turntableRadius, c0 = S(0, 0, Math.max(0, st.dz - 0.9)), c1 = S(0, 0, st.dz), cs0 = S(st.dz * SV[0], st.dz * SV[1], 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5;
     out.push(`<g opacity="${f1(st.disc)}"><ellipse cx="${f1(cs0[0] + 3)}" cy="${f1(cs0[1] + 2)}" rx="${f1(rx * 1.04)}" ry="${f1(ry * 1.06)}" fill="rgb(96,78,50)" fill-opacity="${f1(0.17 - st.dz * 0.012)}"${iso ? '' : ' filter="url(#softer)"'}/>`
       + `<path d="M${f1(c0[0] - rx)} ${f1(c1[1])}V${f1(c0[1])}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(c0[0] + rx)} ${f1(c0[1])}V${f1(c1[1])}Z" fill="#dcd8d0"/>`
       + `<ellipse cx="${f1(c1[0])}" cy="${f1(c1[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#efede8" stroke="rgba(110,92,64,.18)" stroke-width=".6"/>`
-      + `<path d="M${RM.angles.map((a) => pt(R(PIV[0] + RM.r * Math.cos(a * D2R), PIV[1] + RM.r * Math.sin(a * D2R), st.dz))).join('L')}" fill="none" stroke="${RM.stroke}" stroke-width="${RM.width}" stroke-linecap="round"/></g>`);
+      + `<path d="M${RM.angles.map((a) => pt(R(PIV[0] + RM.r * Math.cos(a * D2R), PIV[1] + RM.r * Math.sin(a * D2R), st.dz))).join('L')}" fill="none" stroke="${RM.stroke}" stroke-width="${w(RM.width)}" stroke-linecap="round"/></g>`);
   }
   if (st.plinth > 0.001) {
     const [p0, p1, p2, p3] = BUILD_PLINTH;
@@ -492,7 +498,7 @@ export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt
     out.push(`<g opacity="${f1(st.plinth)}">${pf.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('')}`
       + `<path d="${flatD(p0, p1, LD, LD + LANE, g)}" fill="${strip}"/><path d="${flatD(p0, p1, -6, -2.2, g)}" fill="${strip}"/></g>`);
   }
-  if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" fill="#f59e0b" fill-opacity="${f1((iso ? 0.2 : 0.24) * st.lot * (st.fill ?? 1))}" stroke="${iso ? '#d98a00' : '#e08a00'}" stroke-opacity="${f1(st.lot)}" stroke-width="${iso ? 1.3 : 1.5}"/>`);
+  if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" fill="#f59e0b" fill-opacity="${f1((iso ? 0.2 : 0.24) * st.lot * (st.fill ?? 1))}" stroke="${iso ? '#d98a00' : '#e08a00'}" stroke-opacity="${f1(st.lot)}" stroke-width="${w(iso ? LN.lotIso : LN.lot)}"/>`);
   type Drawn = SortItem & { svg: string };
   const drawn: Drawn[] = [];
   let sh = '';
@@ -507,19 +513,19 @@ export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt
   for (const [x, y, r] of BUILD_TREES) {
     const cz = g + 1.1 + r, c = R(x, y, cz), s = S(c[0], c[1], c[2]), b0 = S(c[0], c[1], g);
     sh += sphereShadow(x, y, cz, r, g);
-    drawn.push({ key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], sb: [s[0] - r, s[0] + r, s[1] - r, b0[1]], zt: cz + r, svg: `<g><path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="${iso ? '#dfe3d2' : '#e6e3d6'}" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` });
+    drawn.push({ key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], sb: [s[0] - r, s[0] + r, s[1] - r, b0[1]], zt: cz + r, svg: `<g><path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="${w(LN.trunk)}"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="${iso ? '#dfe3d2' : '#e6e3d6'}" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` });
   }
   depthSort(drawn);
   out.push(`<g fill="rgb(96,78,50)"${iso ? '' : ' filter="url(#soft)"'}><path d="${sh}" fill-opacity=".15"/></g>`);
-  out.push(`<g stroke="rgba(104,86,58,.26)" stroke-width=".7" stroke-linejoin="round">${drawn.map((d) => d.svg).join('')}</g>`);
+  out.push(`<g stroke="rgba(104,86,58,.26)" stroke-width="${w(LN.edge)}" stroke-linejoin="round">${drawn.map((d) => d.svg).join('')}</g>`);
   return out.join('');
 }
 
 /** The shared frame of the option pictures (sampleScene.ts ISO_VB; exported so the cover's aspect is read, never typed). */
 export const ISO_VB = [-32.91, -20.86, 74.36, 45.36] as const;
-/** Option n's cover picture (1-based): an svg string in the shared frame, at the option's picture angle. */
-export function thumbSVG(n: number): string {
+/** Option n's cover picture (1-based): an svg string in the shared frame, at the option's picture angle; `ppu` the points per unit it is drawn at. */
+export function thumbSVG(n: number, ppu = 1): string {
   const pcs: PieceAt[] = specAt(n).pieces.map((p) => withAx(p, [...p.b] as B6, ISO_MAT[p.m], 1));
-  const body = modelSVG(ix(BUILD_THUMB_ANGLES, n - 1, BUILD_THETA_CITY), { g: 0.6, dz: 0, disc: 0, plinth: 1, lot: 1, ctx: 0.72 }, pcs, true);
+  const body = modelSVG(ix(BUILD_THUMB_ANGLES, n - 1, BUILD_THETA_CITY), { g: 0.6, dz: 0, disc: 0, plinth: 1, lot: 1, ctx: 0.72 }, pcs, true, ppu);
   return `<svg viewBox="${ISO_VB.join(' ')}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
 }
