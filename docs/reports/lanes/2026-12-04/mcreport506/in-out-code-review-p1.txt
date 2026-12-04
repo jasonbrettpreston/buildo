@@ -1,0 +1,1577 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:062ed9554170fe780fd6f4d60d18bead858c5e1ec371d05f9ec3355cb5a106d3 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/specs/01-pipeline/43_chain_sources.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json","scripts/steps/_schema/consumer-registry.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/parcels/report-compute.ts","src/lib/parcels/report-page.ts","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/tests/admin-report-preview-live.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 408b95d1c50550dddf6da676a83d1ec6e5ec7473..9957e9e1c7d33ecdc21357d68c04aaec80ea19f5 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -8,13 +8,14 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ ## Totals
+ 
+-234 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
++235 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+ 
+ | Source | Fields |
+ |---|---|
+ | `ad_slot` | 4 |
+ | `bylaw_resolution_lots` | 1 |
+ | `catalogue` | 150 |
++| `coa_neighbours` | 1 |
+ | `content` | 35 |
+ | `parcels` | 42 |
+ | `user_input` | 2 |
+@@ -262,6 +263,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ | Label | Path | Type | Unit | Status | Render | Source | Note |
+ |---|---|---|---|---|---|---|---|
++| Did the neighbours build bigger | `scenarios.cards[].coa.nbr_answer` | text |  | live | rendered | `coa_neighbours:answer` | MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available |
+ 
+ ## Disclosures, gates and trust (text, not only codes) (`disclosures`)
+ 
+diff --git a/docs/reference/maxbld-report-v2.schema.json b/docs/reference/maxbld-report-v2.schema.json
+index a7540e8dee709b7340653c77a992802a11a8be62..9ae4764c06aae85f60cbf675e1e8528f2b51f4fc 100644
+--- a/docs/reference/maxbld-report-v2.schema.json
++++ b/docs/reference/maxbld-report-v2.schema.json
+@@ -125,6 +125,7 @@
+               "buildable_depth_m",
+               "buildable_width_m",
+               "card_image",
++              "coa",
+               "depth_fit_m",
+               "depth_fit_pitched_m",
+               "depth_room_m",
+@@ -1058,6 +1059,25 @@
+                   "type": "object"
+                 }
+               },
++              "coa": {
++                "type": "object",
++                "additionalProperties": false,
++                "required": [
++                  "nbr_answer"
++                ],
++                "properties": {
++                  "nbr_answer": {
++                    "description": "Did the neighbours build bigger",
++                    "x-source": "coa_neighbours:answer",
++                    "x-status": "live",
++                    "x-render": "rendered",
++                    "type": [
++                      "string",
++                      "null"
++                    ]
++                  }
++                }
++              },
+               "depth_fit_m": {
+                 "description": "depth_fit_m",
+                 "x-source": "catalogue:depth_fit_m",
+diff --git a/docs/reference/maxbld-report-v2.types.ts b/docs/reference/maxbld-report-v2.types.ts
+index ec251905444c7bb6c929826549a898540710e9f4..aa1978b19170caa9e3e45209ea227d33ccb4428d 100644
+--- a/docs/reference/maxbld-report-v2.types.ts
++++ b/docs/reference/maxbld-report-v2.types.ts
+@@ -238,6 +238,10 @@ export type ReportV2Scenarios = {
+     buildable_width_m: number | null;
+     /** Illustration — content:illustrations */
+     card_image: Array<Record<string, unknown>> | null;
++    coa: {
++      /** Did the neighbours build bigger — coa_neighbours:answer */
++      nbr_answer: string | null;
++    };
+     /** depth_fit_m — catalogue:depth_fit_m (m) */
+     depth_fit_m: number | null;
+     /** Building depth (fitted, pitched) — catalogue:depth_fit_pitched_m (m) */
+diff --git a/docs/specs/01-pipeline/43_chain_sources.md b/docs/specs/01-pipeline/43_chain_sources.md
+index 8e923a0f5ba27c6055f73a934421d2cbbf4491a1..2435cdfc7c4d297c5927716eb53835e3bfeffb11 100644
+--- a/docs/specs/01-pipeline/43_chain_sources.md
++++ b/docs/specs/01-pipeline/43_chain_sources.md
+@@ -287,7 +287,7 @@ empty) passes no flag at all.
+   - data (descriptor): `parcels` reads+writes (migrations/011_parcels.sql)
+   - upstream: parcels
+   - downstream: assert_global_coverage · link_massing
+-  - consumers: src/lib/leads/lead-inspect-query.ts (table parcels: 2 columns) · src/lib/parcels/lot-map.ts (table parcels: 2 columns)
++  - consumers: src/lib/leads/lead-inspect-query.ts (table parcels: 2 columns) · src/lib/parcels/lot-map.ts (table parcels: 2 columns) · src/lib/report-projection/read-stored.ts (table parcels: 2 columns)
+ - `assert_parcel_sanity` — ASSERT · converted · owner specs: 43
+   - `scripts/quality/assert-parcel-sanity.js`
+   - `scripts/quality/assert-parcel-sanity.descriptor.json`
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1cf8d0d963ddb58931a7912ef3de6ae07e8a9d00
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-3.json
+@@ -0,0 +1,118 @@
++{
++ "$comment": "Pre-registration, task MF-110 stage 2 (task-506, the page half carried from task-500 commit 4 (RR-0748, RR-0755): the stored neighbours read and the answer to \"Did the neighbours build bigger?\" on the report page for Options 1 to 5 and 7, Not yet available on Options 6 and 8 and where the settings, centroid or read are missing, and Not yet available for \"Can you build bigger?\" on Options 4 to 8 (RR-0762 D2); lane mcreport506), prereg 3, round 241 (claimed in ~/Buildo-scratch/ids/round-241), committed alone with the card's own task file (commit 0, MCBYLAWS-QUEUE.md:109; loop-prereg.mjs soleOrWithOwnTaskFile) before any surface path of task-506 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-110-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-110-1.json (round 229) and prereg-MF-110-2.json (round 240) are not edited. Pre-registered by-law moves: none. No by-law, cost or engine path is touched, so every CoA total below is copied from prereg-MF-110-2.json (round 240, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI; the server writes the sentence), FE-06 (honest display; Not yet available where no value is stored), FE-18 (every displayed field binds to a source in the closed set; the answer binds to coa_neighbours:answer), FE-31 (descriptor, content and standard components; no renderer change), FE-34 (one page-tree contract; report-page.json gains parts and flags only), FE-54 (a visible state for every failure; a failed or timed-out read gives Not yet available and the report still serves), FE-65 (the neighbours answer binds through coa_neighbours, RULED with the task-500 fold ad3a173bd). Dated note 2026-12-04 (task-506 commit 0): the card is Cross-Domain (the stored read, the projection, the page table, the page texts and generated files; no renderer code); its scripts/surfaces edits are generator-owned inputs re-run by their generators (seed-report-v2.mjs, report-schema.mjs, the two captures; the 8bfca734b precedent). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 241,
++ "task": "MF-110",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-31",
++  "FE-34",
++  "FE-54",
++  "FE-65"
++ ],
++ "rulings": [
++  "RR-0762 (MD:3968, \"D1 yes, D2 yes\"): D1 three review parts for task-506; D2 Not yet available on Options 4 to 8 for \"Can you build bigger?\" in place of not yet estimated",
++  "RR-0755 (MD:3923, \"yes. create the successor card ensure all the details from the task 500 are present\"): this card, its lane and its order, directly after task-500",
++  "RR-0748 (MD:3881, \"task 500 sure\"): read (MD:3884) as the cut of task-500 after commit 3; its commit 4 is this card",
++  "RR-0751 (MD:3899, \"yes to both\"): item 1 as put, the full station suite runs before the output review",
++  "RR-0667 (MD:3418, \"ASK 1 approved. ... DEFAULTS APPROVED\"): ASK 1 the coa_neighbours source; DEFAULTS the none-approved sentence (PLAN-487-v1 Q3), Options 6 and 8 show Not yet available (Q6), read at open (Q7)",
++  "RR-0661 (MD:3376, \"A1 yes A2 yes\"): A2 the text Not yet available for a value with no stored value",
++  "RR-0668 (MD:3423, \"the landing page the numbers just need to match asample report\"): the landing sentence carries the numbers of one named sample",
++  "RR-0706 (MD:3639, \"They all get the same treatment even the About the Lot\"): the both-units reach by reading only; it rests on FE-65 and the Spec 126 note items 14 to 18"
++ ],
++ "plan_ref": "backlog task-506 Implementation Plan (PLAN-506-v2 with the folds of plan review round 1); docs/reports/reviews/task-506/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: src/tests/db/coa-neighbours.db.test.ts (new): the reach edge (399 m in, 400 m in, 401 m out, east and west edge rows), the box never drops an in-reach row, the lot own application out, a duplicate application number gives one card, a timed-out statement gives the failed-read path; run on a throw-away container by the orchestrator only (FE-54)",
++  "commit 2: src/tests/customer-report-read.logic.test.ts: the some, none-approved and zero sentences with the reach in both units, with and without a since date; bad settings, an undefined result and a thrown read give the not-read flag and the report still serves (FE-05, FE-06, FE-54)",
++  "commit 2: src/tests/surfaces/report-page.logic.test.ts and report-page.ui.test.tsx: the o3 to o8 parts, the flag pair shows exactly one part, a response with no neighbours flag shows no answer line, the 375 px wrap (FE-34, FE-31)",
++  "commit 2: src/tests/surfaces/report-neighbours-source.logic.test.ts: the projection pairs neighbours_answer with coa_neighbours only (FE-65, FE-18)",
++  "commit 2: src/tests/property/report-neighbours.property.test.ts: the reach is always printed and exactly one of the three sentences is used",
++  "commit 2: src/tests/admin-report-preview-live.logic.test.ts and src/tests/customer-report-compute.logic.test.ts: the rule set gains the neighbours rule; the computed path carries the answer"
++ ],
++ "expected_other_moves": [
++  "report-v2.decl.json gains one field, nbr_answer (coa_neighbours:answer), and its provenance line",
++  "page-text.json gains the three answer templates, the since slot and the five family words, and the Options 4 to 8 bigger pending text; report-presentation.json follows",
++  "report-page.json gains 12 flags (nbr_read_<o>, nbr_unread_<o> for o1 to o5 and o7) and the o1 to o8 neighbours parts and the o4 to o8 variances block",
++  "every report golden, page golden, props page view and the landing sample: the flags, the new parts, the answer and the fingerprint lines only",
++  "src-sql-ledger.json gains the two read statements; consumer-registry.json gains the read rows; Spec 55 and the system map are regenerated",
++  "the reference schema docs (schema.md, sample.json) follow the decl"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file outside the report and page goldens; RECORD_SHAPE_SHA, settings_sha and the field inventory; report-page.schema.json and bindings.json; binding-sources.json and coa-neighbours-contract.json; SurfaceRenderer.tsx and both renderers; report-v2.rulings.json and catalogue-fields.json"
++}
+diff --git a/scripts/steps/_schema/consumer-registry.json b/scripts/steps/_schema/consumer-registry.json
+index ae41903ffc1e6de35fcb1567ef64cbfe79ef55af..364613efab79ff6f3459155ce9f8632f6174bac5 100644
+--- a/scripts/steps/_schema/consumer-registry.json
++++ b/scripts/steps/_schema/consumer-registry.json
+@@ -6443,6 +6443,102 @@
+       "value": "any",
+       "source": "emits"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "classify_coa_scope",
++      "kind": "table",
++      "key": "coa_applications.coa_type_class",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "classify_coa_scope",
++      "kind": "table",
++      "key": "coa_applications.project_type",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "classify_coa_scope",
++      "kind": "table",
++      "key": "coa_applications.scope_tags",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "classify_coa_scope",
++      "kind": "table",
++      "key": "coa_applications.structure_type",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.address",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.application_number",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.decision",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.decision_date",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.description",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.hearing_date",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "compute_centroids",
++      "kind": "table",
++      "key": "parcels.centroid_lat",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "compute_centroids",
++      "kind": "table",
++      "key": "parcels.centroid_lng",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "enrich_centreline",
+@@ -6467,6 +6563,14 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "enrich_coa_zoning",
++      "kind": "table",
++      "key": "coa_applications.zoning_dominant_parcel_id",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "enrich_heritage",
+@@ -6555,6 +6659,46 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "link_coa",
++      "kind": "table",
++      "key": "coa_applications.latitude",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "link_coa",
++      "kind": "table",
++      "key": "coa_applications.linked_permit_num",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "link_coa",
++      "kind": "table",
++      "key": "coa_applications.longitude",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "link_coa_to_parcels",
++      "kind": "table",
++      "key": "coa_applications.latitude",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "link_coa_to_parcels",
++      "kind": "table",
++      "key": "coa_applications.longitude",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/report-projection/read-stored.ts",
+       "producer": "parcels",
+@@ -6643,6 +6787,38 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "permits",
++      "kind": "table",
++      "key": "permits.permit_num",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "permits",
++      "kind": "table",
++      "key": "permits.residential_sqm",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "permits",
++      "kind": "table",
++      "key": "permits.revision_num",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/report-projection/read-stored.ts",
++      "producer": "permits",
++      "kind": "table",
++      "key": "permits.work",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/sync/process.ts",
+       "producer": "backfill_realtor_permit_trades",
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 0a97283285b422cc1d229a85213b6ba0f86a623d..0693b22130df2bfdbe31f54c43f8b96928503b49 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -3153,18 +3153,25 @@
+     },
+     "src/lib/report-projection/read-stored.ts": {
+       "class": "static",
+-      "statements": 7,
++      "statements": 14,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
+         "0f97e5ecb408958d",
++        "1f9c5f4419e1db4f",
++        "39b91759afd4bb88",
+         "468788336305f8a3",
+         "69f9cf13615dc89b",
++        "7bbcde9cfab6c79c",
+         "83cc21ad31fee961",
+         "955d2c35ddfe479e",
+-        "b1b705ee13f829a0"
++        "a46081a556fda027",
++        "b16b431979fc3e05",
++        "b1b705ee13f829a0",
++        "dce09c98d406bb8b",
++        "f5730dce47400ed9"
+       ],
+       "reads": {
+         "bylaw_resolution_lot_stamps": [
+@@ -3177,6 +3184,35 @@
+           "parcel_id",
+           "resolved_at"
+         ],
++        "coa_applications": [
++          "address",
++          "application_number",
++          "coa_type_class",
++          "decision",
++          "decision_date",
++          "description",
++          "hearing_date",
++          "latitude",
++          "linked_permit_num",
++          "longitude",
++          "project_type",
++          "scope_tags",
++          "structure_type",
++          "zoning_dominant_parcel_id"
++        ],
++        "coa_notice_variances": [
++          "application_number",
++          "decision",
++          "item_ordinal",
++          "parse_status",
++          "proposed_unit",
++          "proposed_value",
++          "required_unit",
++          "required_value",
++          "retired_at",
++          "target",
++          "target_status"
++        ],
+         "parcel_maxbld_scenarios": [
+           "building_type",
+           "catalogue_sha",
+@@ -3217,6 +3253,8 @@
+         "parcels": [
+           "address_number",
+           "centreline_dataset_version_when_enriched",
++          "centroid_lat",
++          "centroid_lng",
+           "depth_m",
+           "exception_number",
+           "frontage_m",
+@@ -3237,6 +3275,12 @@
+           "zoning_holding",
+           "zoning_is_ambiguous",
+           "zoning_zn_string"
++        ],
++        "permits": [
++          "permit_num",
++          "residential_sqm",
++          "revision_num",
++          "work"
+         ]
+       },
+       "writes": {}
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index e81ba5a77629d7c913649f6191534a6a8efaf9d8..c3850b1a6837694ad343498bcfe8b62a125122ad 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -17,7 +17,19 @@
+     "most_space_o5",
+     "most_space_o6",
+     "most_space_o7",
+-    "most_space_o8"
++    "most_space_o8",
++    "nbr_read_o1",
++    "nbr_unread_o1",
++    "nbr_read_o2",
++    "nbr_unread_o2",
++    "nbr_read_o3",
++    "nbr_unread_o3",
++    "nbr_read_o4",
++    "nbr_unread_o4",
++    "nbr_read_o5",
++    "nbr_unread_o5",
++    "nbr_read_o7",
++    "nbr_unread_o7"
+   ],
+   "drawing": {
+     "frame": 1000,
+@@ -1065,8 +1077,17 @@
+         {
+           "role": "nbr.answer",
+           "brief": "B14",
+-          "pending": "classified",
+-          "why": "nbhd_coa counts: no report field declared (brief: undeclared); open item 11; nbhd_coa_* count the whole neighbourhood, a same-filter count of the shown projects is an owed server rule (brief v4 review)"
++          "field": "nbr_answer",
++          "rule": "neighbours_answer",
++          "key": "o1.nbr.answer",
++          "when": "nbr_read_o1"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "when": "nbr_unread_o1",
++          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         },
+         {
+           "role": "nbr.recent",
+@@ -1749,8 +1770,17 @@
+         {
+           "role": "nbr.answer",
+           "brief": "B14",
+-          "pending": "classified",
+-          "why": "nbhd_coa counts: no report field declared (brief: undeclared); open item 11; nbhd_coa_* count the whole neighbourhood, a same-filter count of the shown projects is an owed server rule (brief v4 review)"
++          "field": "nbr_answer",
++          "rule": "neighbours_answer",
++          "key": "o2.nbr.answer",
++          "when": "nbr_read_o2"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "when": "nbr_unread_o2",
++          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         },
+         {
+           "role": "nbr.pointer",
+@@ -2225,6 +2255,26 @@
+           "brief": "B12",
+           "pending": "estimated",
+           "why": "CoA fields: no report field declared (brief: undeclared); open item 15"
++        },
++        {
++          "role": "nbr.q",
++          "brief": "B14",
++          "content": "q.neighbours"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "field": "nbr_answer",
++          "rule": "neighbours_answer",
++          "key": "o3.nbr.answer",
++          "when": "nbr_read_o3"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "when": "nbr_unread_o3",
++          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         }
+       ]
+     },
+@@ -2292,6 +2342,42 @@
+           "brief": "B7",
+           "pending": "available",
+           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        },
++        {
++          "role": "var_label",
++          "brief": "B11",
++          "content": "var.label"
++        },
++        {
++          "role": "bigger.q",
++          "brief": "B12",
++          "content": "q.bigger"
++        },
++        {
++          "role": "bigger.answer",
++          "brief": "B12",
++          "pending": "available",
++          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
++        },
++        {
++          "role": "nbr.q",
++          "brief": "B14",
++          "content": "q.neighbours"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "field": "nbr_answer",
++          "rule": "neighbours_answer",
++          "key": "o4.nbr.answer",
++          "when": "nbr_read_o4"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "when": "nbr_unread_o4",
++          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         }
+       ]
+     },
+@@ -2342,6 +2428,42 @@
+           "brief": "B7",
+           "pending": "available",
+           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        },
++        {
++          "role": "var_label",
++          "brief": "B11",
++          "content": "var.label"
++        },
++        {
++          "role": "bigger.q",
++          "brief": "B12",
++          "content": "q.bigger"
++        },
++        {
++          "role": "bigger.answer",
++          "brief": "B12",
++          "pending": "available",
++          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
++        },
++        {
++          "role": "nbr.q",
++          "brief": "B14",
++          "content": "q.neighbours"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "field": "nbr_answer",
++          "rule": "neighbours_answer",
++          "key": "o5.nbr.answer",
++          "when": "nbr_read_o5"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "when": "nbr_unread_o5",
++          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         }
+       ]
+     },
+@@ -2392,6 +2514,33 @@
+           "brief": "B7",
+           "pending": "available",
+           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        },
++        {
++          "role": "var_label",
++          "brief": "B11",
++          "content": "var.label"
++        },
++        {
++          "role": "bigger.q",
++          "brief": "B12",
++          "content": "q.bigger"
++        },
++        {
++          "role": "bigger.answer",
++          "brief": "B12",
++          "pending": "available",
++          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
++        },
++        {
++          "role": "nbr.q",
++          "brief": "B14",
++          "content": "q.neighbours"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
+         }
+       ]
+     },
+@@ -2442,6 +2591,42 @@
+           "brief": "B7",
+           "pending": "available",
+           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        },
++        {
++          "role": "var_label",
++          "brief": "B11",
++          "content": "var.label"
++        },
++        {
++          "role": "bigger.q",
++          "brief": "B12",
++          "content": "q.bigger"
++        },
++        {
++          "role": "bigger.answer",
++          "brief": "B12",
++          "pending": "available",
++          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
++        },
++        {
++          "role": "nbr.q",
++          "brief": "B14",
++          "content": "q.neighbours"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "field": "nbr_answer",
++          "rule": "neighbours_answer",
++          "key": "o7.nbr.answer",
++          "when": "nbr_read_o7"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "when": "nbr_unread_o7",
++          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         }
+       ]
+     },
+@@ -2492,6 +2677,33 @@
+           "brief": "B7",
+           "pending": "available",
+           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
++        },
++        {
++          "role": "var_label",
++          "brief": "B11",
++          "content": "var.label"
++        },
++        {
++          "role": "bigger.q",
++          "brief": "B12",
++          "content": "q.bigger"
++        },
++        {
++          "role": "bigger.answer",
++          "brief": "B12",
++          "pending": "available",
++          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
++        },
++        {
++          "role": "nbr.q",
++          "brief": "B14",
++          "content": "q.neighbours"
++        },
++        {
++          "role": "nbr.answer",
++          "brief": "B14",
++          "pending": "available",
++          "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 02e8df0e4f2d9a7c3555a9fc4f050dfb9a4ed848..f8359d332b2f05fbe86aebc2a7e3a105d6757a91 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -314,6 +314,15 @@
+     "q.bigger": "Can you build bigger?",
+     "btn.how": "How?",
+     "q.neighbours": "Did the neighbours build bigger?",
++    "nbr.answer.some": "At least {approved} nearby applications to build bigger were approved within {reach}{since}, some with conditions. {refused} were refused.",
++    "nbr.answer.none_approved": "No nearby applications to build bigger were approved within {reach}{since}. {refused} were refused.",
++    "nbr.answer.zero": "We found no decided {family} applications within {reach}{since} in the City records we could classify.",
++    "nbr.since": " since {date}",
++    "nbr.family.detached": "detached house",
++    "nbr.family.houseplex": "houseplex",
++    "nbr.family.secondary_suite": "secondary suite",
++    "nbr.family.rear_suite": "garden suite",
++    "nbr.family.renovation_expand": "addition",
+     "row.most_recent": "Most recent",
+     "ls.title": "Know your exact lot size?",
+     "ls.body": "Survey data is more accurate than our estimate. Add lot size and every option is recalculated.",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 6d3820207b76b5c34cc423174156bfdf22bd214e..29cddead46a575e37594f2796bb4fa54db41d892 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -34,6 +34,15 @@
+     "q.bigger": "Can you build bigger?",
+     "btn.how": "How?",
+     "q.neighbours": "Did the neighbours build bigger?",
++    "nbr.answer.some": "At least {approved} nearby applications to build bigger were approved within {reach}{since}, some with conditions. {refused} were refused.",
++    "nbr.answer.none_approved": "No nearby applications to build bigger were approved within {reach}{since}. {refused} were refused.",
++    "nbr.answer.zero": "We found no decided {family} applications within {reach}{since} in the City records we could classify.",
++    "nbr.since": " since {date}",
++    "nbr.family.detached": "detached house",
++    "nbr.family.houseplex": "houseplex",
++    "nbr.family.secondary_suite": "secondary suite",
++    "nbr.family.rear_suite": "garden suite",
++    "nbr.family.renovation_expand": "addition",
+     "row.most_recent": "Most recent",
+     "ls.title": "Know your exact lot size?",
+     "ls.body": "Survey data is more accurate than our estimate. Add lot size and every option is recalculated.",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 924c67f7853c1cbd6c2e24f3e0be8119461cfb8f..b780ee431875ea8193e15f7d6c64f6778e9fad50 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "db3a95952bb07371"
++    "inputs_sha256_16": "e301fccd9b23ecdf"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -1808,7 +1808,18 @@
+       "id": "coa",
+       "title": "CoA version (on every new-build card)",
+       "proposal_path": "scenarios.cards[i].coa.*",
+-      "fields": []
++      "fields": [
++        {
++          "path": "scenarios.cards[].coa.nbr_answer",
++          "name": "nbr_answer",
++          "label": "Did the neighbours build bigger",
++          "type": "text",
++          "status": "live",
++          "source": "coa_neighbours:answer",
++          "render": "rendered",
++          "note": "MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available"
++        }
++      ]
+     },
+     {
+       "id": "disclosures",
+diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
+index a4221cc5ebb2566ca703940dbcb9e73f4d6be17a..298cdd3345a08fdf819e6531fc4a4fc1ef3c9324 100644
+--- a/scripts/surfaces/_schema/seed-report-v2.mjs
++++ b/scripts/surfaces/_schema/seed-report-v2.mjs
+@@ -484,6 +484,10 @@ for (const [name, label] of [['address_number', 'Street number'], ['linear_name_
+ // MF-106 (task-484, the footer date commit; RR-0661 Q2, RR-0664; register row FE-64): the footer's Data as of date binds the lot's by-law results row
+ // (bylaw_resolution_lots.resolved_at, the date the loading screen shows as By-law results dated), the one source of its kind in binding-sources.json.
+ idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at', label: 'Data as of', type: 'text', status: 'live', source: 'bylaw_resolution_lots:resolved_at', render: 'rendered', note: 'MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value' });
++// MF-110 (task-506 commit 2; RR-0667 ASK 1, "ASK 1 approved."; register row FE-65): the answer to "Did the neighbours build bigger?" binds the
++// coa_neighbours source (binding-sources.json; scripts/surfaces/_schema/coa-neighbours-contract.json member answer). The producer writes the sentence from
++// the stored neighbours read (src/lib/report-projection/read-stored.ts readCoaNeighbours) with the page rule neighbours_answer; never stored in the record.
++out.find((x) => x.id === 'coa').fields.push({ path: 'scenarios.cards[].coa.nbr_answer', name: 'nbr_answer', label: 'Did the neighbours build bigger', type: 'text', status: 'live', source: 'coa_neighbours:answer', render: 'rendered', note: 'MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available' });
+ for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number', 'm', 'frontage_m'], ['depth_m', 'Depth', 'number', 'm', 'depth_m'], ['zone_label', 'Zone', 'text', null, 'zoning_zn_string']]) {
+   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 4e129dfcbbdfcd89686442839354363e2271d4bc..3d29a62ddc3f1f173aae15ce8ea88351ebfab8df 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -66,7 +66,7 @@
+       "cost.panel.note": "Construction cost only, at typical Toronto rates.",
+       "cost.panel.ver": "Rates as of November 2026.",
+       "bigger.how.steps": "Apply to the Committee of Adjustment for a minor variance.",
+-      "nbr.answer": "Yes. 2 nearby approvals built bigger.",
++      "nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+       "nbr.swipe": "Swipe ›",
+       "nbr.projects": "12 Sample Ave: approved, 2025",
+       "nbr.pointer": "See the nearby approvals"
+@@ -347,13 +347,31 @@
+       "o3.row.units_flat": "6",
+       "lot.size": "3,057 sq ft · 284 m²",
+       "sheet.record": "3,057 sq ft · 284 m²",
+-      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
++      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed",
++      "o1.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
++      "o2.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
++      "o3.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
++      "o4.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
++      "o5.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
++      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+     },
+     "not_evaluated": [
+       "o1"
+     ],
+     "flags": {
+-      "most_space_o2": true
++      "most_space_o2": true,
++      "nbr_read_o1": true,
++      "nbr_unread_o1": false,
++      "nbr_read_o2": true,
++      "nbr_unread_o2": false,
++      "nbr_read_o3": true,
++      "nbr_unread_o3": false,
++      "nbr_read_o4": true,
++      "nbr_unread_o4": false,
++      "nbr_read_o5": true,
++      "nbr_unread_o5": false,
++      "nbr_read_o7": true,
++      "nbr_unread_o7": false
+     }
+   },
+   "rendered_tree": {
+@@ -1349,7 +1367,7 @@
+             "role": "nbr.answer",
+             "brief": "B14",
+             "kind": "content",
+-            "text": "Yes. 2 nearby approvals built bigger."
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           },
+           {
+             "role": "nbr.recent",
+@@ -2021,7 +2039,7 @@
+             "role": "nbr.answer",
+             "brief": "B14",
+             "kind": "content",
+-            "text": "Yes. 2 nearby approvals built bigger."
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           },
+           {
+             "role": "nbr.pointer",
+@@ -2501,6 +2519,19 @@
+             "brief": "B12",
+             "kind": "content",
+             "text": "Up to 4,560 sq ft with a minor variance."
++          },
++          {
++            "role": "nbr.q",
++            "brief": "B14",
++            "kind": "content",
++            "content": "q.neighbours",
++            "text": "Did the neighbours build bigger?"
++          },
++          {
++            "role": "nbr.answer",
++            "brief": "B14",
++            "kind": "content",
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           }
+         ]
+       },
+@@ -3117,7 +3148,7 @@
+             "role": "nbr.answer",
+             "brief": "B14",
+             "kind": "content",
+-            "text": "Yes. 2 nearby approvals built bigger."
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           },
+           {
+             "role": "nbr.recent",
+@@ -3753,7 +3784,7 @@
+             "role": "nbr.answer",
+             "brief": "B14",
+             "kind": "content",
+-            "text": "Yes. 2 nearby approvals built bigger."
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           },
+           {
+             "role": "nbr.recent",
+@@ -4389,7 +4420,7 @@
+             "role": "nbr.answer",
+             "brief": "B14",
+             "kind": "content",
+-            "text": "Yes. 2 nearby approvals built bigger."
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           },
+           {
+             "role": "nbr.recent",
+@@ -5025,7 +5056,7 @@
+             "role": "nbr.answer",
+             "brief": "B14",
+             "kind": "content",
+-            "text": "Yes. 2 nearby approvals built bigger."
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           },
+           {
+             "role": "nbr.recent",
+@@ -5503,6 +5534,19 @@
+             "brief": "B12",
+             "kind": "content",
+             "text": "Up to 5,900 sq ft with a minor variance."
++          },
++          {
++            "role": "nbr.q",
++            "brief": "B14",
++            "kind": "content",
++            "content": "q.neighbours",
++            "text": "Did the neighbours build bigger?"
++          },
++          {
++            "role": "nbr.answer",
++            "brief": "B14",
++            "kind": "content",
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+           }
+         ]
+       },
+@@ -5769,14 +5813,14 @@
+     ]
+   },
+   "fingerprint": {
+-    "response_fixture": "9ea552cb6ddf4098",
++    "response_fixture": "5627fa50e65c58aa",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
+-      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
++      "scripts/surfaces/_schema/report-presentation.json": "f862e40608790c08",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "b582cb8aeb7b4745",
+-      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
++      "scripts/surfaces/_schema/report-v2.decl.json": "78ece80ecd64a3d3",
++      "scripts/surfaces/_schema/report-page.json": "7bbbb033b798e22a",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+   }
+diff --git a/src/lib/parcels/report-compute.ts b/src/lib/parcels/report-compute.ts
+index 7a660a112c7f4665bd28691f96ba019b469388f9..400d37424edb4b75a03e8d1e85128415c1a5b4a1 100644
+--- a/src/lib/parcels/report-compute.ts
++++ b/src/lib/parcels/report-compute.ts
+@@ -26,7 +26,7 @@
+ import { pool } from '@/lib/db/client';
+ import { pageForVerdict } from '@/lib/parcels/report-page';
+ import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
+-import { readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
++import { neighboursOrUnavailable, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+ 
+@@ -125,7 +125,10 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
+   const raw = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
+   const stamp: LotStamp = { lot_gate: raw.lot_gate ?? null, table_version: raw.table_version ?? null, evaluator_version: raw.evaluator_version ?? null };
+   const rows = out.rows.e1.map(toStoredRow);
+-  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS });
++  // task-506 (MF-110 stage 2): the neighbours answer, read at open as the stored read takes it (its own client, the statement time limit; only it is
++  // caught, so a failed read shows Not yet available and the page still serves). Its time falls inside project_ms; the phase keys do not move.
++  const neighbours = await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id);
++  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours });
+   const response = pageForVerdict(stored);
+   const tEnd = Date.now();
+   const phases: ComputePhases = {
+diff --git a/src/lib/parcels/report-page.ts b/src/lib/parcels/report-page.ts
+index d62fc2f2647510d868b0fb011b58ae61aa750d06..6c8a41af73c7783c64c1fd71516de83d18ad0a29 100644
+--- a/src/lib/parcels/report-page.ts
++++ b/src/lib/parcels/report-page.ts
+@@ -61,7 +61,8 @@ export function pageForVerdict(stored: StoredPage): Json | null {
+ export async function readCustomerRecord(parcelRef: string): Promise<StoredRecordPage | null> {
+   if (!MAXBLD_WEB_LIVE) return null;
+   const settingsSha = await readCurrentSettingsSha(pool);
+-  return readStoredRecord(pool, parcelRef, settingsSha);
++  // task-506 (MF-110 stage 2; RR-0667 DEFAULTS Q7, read at open): the customer read takes the neighbours answer, bounded and caught inside the read.
++  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true });
+ }
+ 
+ /** One producer response to the mobile page view, through MF-57's core (it throws a ReportRenderError on any problem), parsed by the strict view
+diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
+index cc3c14ce45d6c9b5f6c283a243e7187886fc3a7d..6c04a96855bcae6301a9e5be6b3e5fea8e495073 100644
+--- a/src/lib/report-projection/format.ts
++++ b/src/lib/report-projection/format.ts
+@@ -85,6 +85,10 @@ export function formatTextRule(rule: string, v: unknown): string | null {
+ /** task-484 (MF-106, the footer date commit; RR-0661 Q2): the page rule of the footer's Data as of date. It binds the bylaw_resolution_lots source only
+  *  (project.ts pageBindings), and the producer fills the page text footer.data_as_of with the date (the words are a page text, never formatted on screen). */
+ export const DATA_DATE_RULE = 'data_date';
++/** task-506 (MF-110 stage 2, FE-65; the coa_neighbours contract rules neighbours_answer -> coa_neighbours): the page rule of the answer to "Did the
++ *  neighbours build bigger?". It binds the coa_neighbours source only (project.ts pageBindings), and the producer fills the page texts nbr.answer.* with the
++ *  counts (int) and the reach (len_ft_m_paren): the sentence is a page text, never written on screen. */
++export const NEIGHBOURS_RULE = 'neighbours_answer';
+ /** The day a stored timestamp falls on in Toronto, in the report's D Mon YYYY form ("30 Nov 2026"), as the approved report B.html line 962 draws the
+  *  footer ("Data as of 11 Nov 2026"); task-484 round 1 fix (grounder G8-2, dated 2026-12-01): the day form is PASSED IN (this file imports nothing, as the
+  *  factor is), and project.ts passes formatDateDmyFixed (src/lib/parcels/lot-size-entry.ts: the Toronto calendar day, a fixed month table), replacing the
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 93bce77751708ffaa3df7b4e67d2fd35c031fbd8..b35bb6a4bace585d5dae42cacdeeeda2c218ff16 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -24,7 +24,9 @@
+ import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
+ import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
+ import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
+-import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
++import { CONFIDENCE_ORDER, DATA_DATE_RULE, NEIGHBOURS_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
++import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
++import type { NeighbourResult } from './neighbours';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ // task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
+ import { M_TO_FT } from '@/lib/parcels/geometry';
+@@ -75,6 +77,8 @@ export interface Lineage {
+   unbound_types: string[];
+   /** D-46: the page fields with a user_input source, projected as not evaluated (never a value). */
+   user_inputs_not_evaluated: string[];
++  /** task-506: why the neighbours answer shows or not: `not_read` (no read on this path), `read`, `bad` (the keys named), `unavailable` (thrown or timed out). */
++  neighbours: { status: 'not_read' | 'read' | 'bad' | 'unavailable'; bad: string[] };
+   fields: LineageField[];
+ }
+ /** ST.P1: one stored record row's own stamp parts (parcel_report_records), beyond the per-row shas the long form also carries. */
+@@ -83,11 +87,20 @@ export interface RecordStamp { layer2_evaluator_version: string | null; settings
+ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
+ /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
+ export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
+-export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
++/** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
++ *  each family's reach in metres (by family id) and the since date (ISO, or null for all years); `bad`: the setting, centroid or pattern keys that are
++ *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
++export type CoaNeighboursRead =
++  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null }
++  | { status: 'bad'; bad: string[] }
++  | { status: 'unavailable' };
++/** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available. */
++export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck; neighbours?: CoaNeighboursRead }
+ 
+ type Json = Record<string, unknown>;
+ // task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
+-type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string };
++// task-506 (MF-110 stage 2, FE-65; RR-0667 ASK 1): + coa_neighbours, the neighbours answer, filled by the producer from the stored neighbours read.
++type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string } | { kind: 'coa_neighbours'; member: string };
+ export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
+ 
+ /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
+@@ -102,6 +115,13 @@ const LOT_SIZE_COLUMN = 'lot_size_sqm';
+  *  implausible lot (frontage and depth); the zone string and the address stay shown. */
+ const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', 'depth_m'];
+ 
++/** task-506 (MF-110 stage 2): the coa_neighbours contract (scripts/surfaces/_schema/coa-neighbours-contract.json): its members and the family each option
++ *  answers (o1 to o5 and o7; Options 6 and 8 have none, PLAN-487-v1 Q6 under RR-0667 DEFAULTS). */
++const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[]; options: Record<string, string> };
++const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
++/** task-506: the family options, the keys of the contract's option map, in its order: each gets the flag pair nbr_read_<o> / nbr_unread_<o>. */
++export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NEIGHBOUR_CONTRACT.options));
++
+ const declFields = (): Json[] => {
+   const out: Json[] = [];
+   const walk = (o: unknown): void => {
+@@ -127,13 +147,16 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       const src = String(hits[0]?.source ?? '');
+       if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
+       const [kind, name] = src.split(':');
+-      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
++      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input' && kind !== 'coa_neighbours')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
+       const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' ? { kind, column: name } : { kind, member: name };
++      // task-506 (MF-110 stage 2, FE-65): the neighbours_answer rule and the coa_neighbours source go together, each only with the other (the data_date form).
++      if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only, and that source only that rule (${p.field})`);
++      if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
+       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
+       if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
+       if (kind !== 'user_input') {
+         const rule = String(p.rule);
+-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE;
++        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === NEIGHBOURS_RULE;
+         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
+         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
+       }
+@@ -194,6 +217,56 @@ const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, st
+ /** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
+ const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
+ if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
++/** task-506 (MF-110 stage 2; Spec 126 items 13, 17 and 18; RR-0667 DEFAULTS): the three answer sentences, the since slot and the family words, page
++ *  texts the producer fills (FE-05: the server writes the sentence). Each sentence prints {reach} with {since} right after it (item 12: the reach and any
++ *  date window are always printed). */
++const PAGE_TEXT = (presentation as unknown as { page: Record<string, string> }).page;
++const NBR_TEXT = {
++  some: String(PAGE_TEXT['nbr.answer.some'] ?? ''),
++  none_approved: String(PAGE_TEXT['nbr.answer.none_approved'] ?? ''),
++  zero: String(PAGE_TEXT['nbr.answer.zero'] ?? ''),
++  since: String(PAGE_TEXT['nbr.since'] ?? ''),
++};
++for (const k of ['some', 'none_approved', 'zero'] as const) if (!NBR_TEXT[k].includes('{reach}{since}')) throw new Error(`MF-110: the page text nbr.answer.${k} has no {reach}{since}`);
++if (!NBR_TEXT.since.includes('{date}')) throw new Error('MF-110: the page text nbr.since has no {date}');
++const fillText = (t: string, vars: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (m, v: string) => vars[v] ?? m);
++
++/**
++ * task-506 (pure): the answer to "Did the neighbours build bigger?" for one family result, or null when it cannot be written (a count that is not a
++ * whole number, a reach the length rule refuses, no family word, an unreadable since date). The sentence: some (approved 1 or more), none_approved
++ * (approved 0, refused 1 or more), else zero; the reach is printed in every case, in both units (len_ft_m_paren); " since {date}" follows the reach
++ * only when a since date is set (the D Mon YYYY form of the footer date).
++ */
++export function neighboursSentence(r: { approved: number; refused: number }, family: string, reachM: number, since: string | null): string | null {
++  const approved = formatPageRule('int', r.approved, SQFT_PER_M2)?.value;
++  const refused = formatPageRule('int', r.refused, SQFT_PER_M2)?.value;
++  const reach = formatPageRule('len_ft_m_paren', reachM, SQFT_PER_M2, M_TO_FT)?.value;
++  const familyWord = PAGE_TEXT[`nbr.family.${family}`];
++  if (approved === undefined || refused === undefined || reach === undefined || typeof familyWord !== 'string' || familyWord === '') return null;
++  let sinceText = '';
++  if (since !== null) {
++    const date = formatDataDate(`${since}T12:00:00Z`, formatDateDmyFixed); // midday UTC: the same calendar day in Toronto
++    if (date === null) return null;
++    sinceText = fillText(NBR_TEXT.since, { date });
++  }
++  const t = r.approved >= 1 ? NBR_TEXT.some : r.refused >= 1 ? NBR_TEXT.none_approved : NBR_TEXT.zero;
++  return fillText(t, { approved, refused, reach, since: sinceText, family: familyWord });
++}
++
++/** task-506: the answer per family option from one neighbours read; an option whose family result is missing or bad, or whose sentence is refused, has none. */
++function neighbourAnswers(n: CoaNeighboursRead | undefined): Record<string, string> {
++  const out: Record<string, string> = {};
++  if (n?.status !== 'read') return out;
++  for (const o of NEIGHBOUR_OPTIONS) {
++    const family = NEIGHBOUR_CONTRACT.options[o] as string;
++    const fr = n.result[family];
++    const reach = n.reach_m[family];
++    if (!fr || 'bad' in fr || typeof reach !== 'number') continue;
++    const s = neighboursSentence(fr, family, reach, n.since);
++    if (s !== null) out[o] = s;
++  }
++  return out;
++}
+ const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
+ /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
+ const weakestConfidence = (r: StoredRow): string | null => {
+@@ -294,7 +367,14 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   }
+ 
+   const values: Record<string, string> = {};
++  const answers = neighbourAnswers(input.neighbours);
+   for (const b of BINDINGS) {
++    if (b.source.kind === 'coa_neighbours') {
++      // task-506: the server-written answer of a family option; no answer sends no value, and the flag pair shows Not yet available instead.
++      const a = answers[b.section];
++      if (a !== undefined) values[b.key] = a;
++      continue;
++    }
+     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
+     if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
+     if (b.rule === 'reason_text') {
+@@ -344,6 +424,11 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   });
+   const most = mostSpaceOption(sized);
+   const flags: Record<string, boolean> = Object.fromEntries(ALL_OPTION_IDS.map((id) => [`most_space_${id}`, id === most]));
++  // task-506: the neighbours flag pair of each family option, a total function of one answer: read when the answer is written, unread otherwise.
++  for (const o of NEIGHBOUR_OPTIONS) {
++    flags[`nbr_read_${o}`] = answers[o] !== undefined;
++    flags[`nbr_unread_${o}`] = answers[o] === undefined;
++  }
+ 
+   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
+   const lineage: Lineage = {
+@@ -365,6 +450,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     options,
+     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),
+     user_inputs_not_evaluated: distinct(BINDINGS.map((b) => (b.source.kind === 'user_input' ? b.field : null))),
++    neighbours: input.neighbours === undefined ? { status: 'not_read', bad: [] } : input.neighbours.status === 'bad' ? { status: 'bad', bad: [...input.neighbours.bad] } : { status: input.neighbours.status, bad: [] },
+     fields: stored
+       .filter((r) => r.field_id === PERMITTED_FIELD || BOUND_FIELDS.has(r.field_id))
+       .map((r) => ({
+diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
+index 67cd92bcbd2176aef7989a3a5d481025adf4dbbf..15a78b4a54500d09d225426f6c8c459ed230f0c5 100644
+--- a/src/lib/report-projection/read-stored.ts
++++ b/src/lib/report-projection/read-stored.ts
+@@ -11,9 +11,20 @@
+ // (parcel_report_records, one row per (parcel, option)) through readStoredRecord: one static statement that names every stamp column (CHK.5 reader rule),
+ // the rows expanded into the same StoredRow shape and projected by the same function with the record's own stamp check (recordStampsOf). The admin
+ // preview and the cohort keep the long form (readStoredPage, unchanged): one projection, two named reads, never one read function with a table switch.
++// Dated note 2026-12-04 (MF-110 · task-506 commit 1; RR-0667 ASK 1 and DEFAULTS Q7, read at open, never stored in the record): the stored neighbours
++// read of "Did the neighbours build bigger?". REACH_SQL reads the seven neighbour settings, the DB date and the lot's centroid in one row;
++// NEIGHBOURS_SQL reads the decided coa_applications rows in a lat/lng box around the centroid, each with its geography distance, its live notice
++// variances and its linked permits. No count and no cap in SQL: selectNeighbours (neighbours.ts) applies the reach, the subject-lot, since and
++// one-per-application rules and counts. No LIMIT: the counts cover every decided row in reach, so a LIMIT would falsify them; the read is bounded by
++// the box (the largest family reach) and the decided pre-filter, and by the statement time limit of readCoaNeighbours.
+ import type { QueryResult, QueryResultRow } from 'pg';
++import { pool } from '@/lib/db/client';
++import { logError } from '@/lib/logger';
++import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
++import logicSeed from '../../../scripts/seeds/logic_variables.json';
++import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
+ import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
+-import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
++import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+ import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
+ 
+ /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
+@@ -62,6 +73,41 @@ const RECORD_INPUT_SQL = `SELECT now() AS read_at,
+          WHERE u.parcel_id = $1 AND u.input_key = 'lot_area' AND u.status = 'active'
+          ORDER BY u.entered_at DESC LIMIT 1) AS input_stamp`;
+ 
++/** task-506: the seven neighbour settings ($2), the DB date (ISO) and the centroid of the lot whose parcels.id is $1 (null when none): always one row. */
++const REACH_SQL = `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS today,
++       (SELECT p.centroid_lat::float8 FROM parcels p WHERE p.id = $1) AS centroid_lat,
++       (SELECT p.centroid_lng::float8 FROM parcels p WHERE p.id = $1) AS centroid_lng,
++       COALESCE((SELECT json_agg(json_build_object('variable_key', v.variable_key, 'variable_value', v.variable_value) ORDER BY v.variable_key)
++                   FROM logic_variables v WHERE v.variable_key = ANY($2::text[])), '[]'::json) AS settings`;
++/** task-506: the decided coa_applications rows in the box around the lot's centroid ($1 the parcels.id, $2 the largest family reach in metres,
++ *  $3 and $4 the approved and refused patterns, a decided pre-filter only). The box half-spans use 110,000 m per degree, below the shortest degree
++ *  of latitude (about 110,574 m) and, divided by cos(latitude), below the degree of longitude at every latitude, so the box always holds the reach
++ *  circle; the exact reach test is selectNeighbours'. The distance is the geography distance (the get-lead-feed.ts form). */
++const NEIGHBOURS_SQL = `WITH s AS (SELECT centroid_lat::float8 AS lat, centroid_lng::float8 AS lng FROM parcels WHERE id = $1 AND centroid_lat IS NOT NULL AND centroid_lng IS NOT NULL)
++SELECT c.application_number, c.address, c.description, c.decision, to_char(c.decision_date, 'YYYY-MM-DD') AS decision_date,
++       to_char(c.hearing_date, 'YYYY-MM-DD') AS hearing_date, c.structure_type, c.scope_tags, c.project_type, c.coa_type_class, c.zoning_dominant_parcel_id,
++       ST_Distance(ST_MakePoint(c.longitude::float8, c.latitude::float8)::geography, ST_MakePoint(s.lng, s.lat)::geography)::float8 AS distance_m,
++       COALESCE(nv.items, '[]'::json) AS variances, COALESCE(pm.items, '[]'::json) AS permits
++  FROM s
++  JOIN coa_applications c
++    ON c.latitude BETWEEN s.lat - $2::float8 / 110000 AND s.lat + $2::float8 / 110000
++   AND c.longitude BETWEEN s.lng - $2::float8 / (110000 * cos(radians(s.lat))) AND s.lng + $2::float8 / (110000 * cos(radians(s.lat)))
++  LEFT JOIN LATERAL (
++       SELECT json_agg(json_build_object('target', n.target, 'target_status', n.target_status, 'parse_status', n.parse_status, 'decision', n.decision,
++              'required_value', n.required_value, 'required_unit', n.required_unit, 'proposed_value', n.proposed_value, 'proposed_unit', n.proposed_unit,
++              'retired_at', n.retired_at) ORDER BY n.item_ordinal) AS items
++         FROM coa_notice_variances n WHERE n.application_number = c.application_number AND n.retired_at IS NULL) nv ON true
++  LEFT JOIN LATERAL (
++       SELECT json_agg(json_build_object('permit_num', p.permit_num, 'residential_sqm', p.residential_sqm, 'work', p.work) ORDER BY p.revision_num DESC) AS items
++         FROM permits p WHERE p.permit_num = c.linked_permit_num) pm ON true
++ WHERE c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND (c.decision ~* $3 OR c.decision ~* $4)`;
++/** task-506: the existing setting that bounds the record and meter transactions (migration 322); the neighbours read takes the same bound (no new
++ *  setting). The statements are the text report-record.ts uses (its readRecordTimeoutMs); read-stored.ts cannot import report-record.ts, which
++ *  imports report-page.ts and report-compute.ts, both importers of this file. */
++const NEIGHBOURS_TIMEOUT_SETTING = 'parcel_tool_meter_statement_timeout_ms';
++const NEIGHBOURS_TIMEOUT_READ_SQL = 'SELECT variable_value FROM logic_variables WHERE variable_key = $1';
++const NEIGHBOURS_TIMEOUT_SET_SQL = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)";
++
+ /** ST.P1: one stored field of one option inside a record's `fields` (metric numbers and codes only, doc-16 P7). */
+ export interface RecordEntry {
+   id: string;
+@@ -161,11 +207,15 @@ export async function readStoredPage(db: Queryable, parcelId: string, current: S
+   const stamp = (await db.query<LotStamp>(STAMP_SQL, [id])).rows[0] ?? null;
+   const present = Boolean((await db.query<{ present: boolean }>(TABLE_SQL)).rows[0]?.present);
+   const rows = present ? (await db.query<StoredRow>(ROWS_SQL, [id])).rows : null;
++  // task-506: the admin preview reads the neighbours on the Queryable it is given, with no statement time limit of its own (it cannot open a
++  // transaction on it); the read stays bounded by the box of the largest reach and the decided pre-filter. Only this read is caught.
++  const neighbours = await neighboursOrUnavailable(() => queryCoaNeighbours(db, lot), lot.parcel_id);
+   return projectStoredPage({
+     lot,
+     stamp,
+     rows,
+     current,
++    neighbours,
+   });
+ }
+ 
+@@ -177,18 +227,125 @@ export interface StoredRecordPage extends StoredPage { parcel_pk: number }
+  * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
+  * A thrown query propagates: the caller decides (it is never read as a miss here).
+  */
+-export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS): Promise<StoredRecordPage | null> {
++export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean } = {}): Promise<StoredRecordPage | null> {
+   const lot = await readLotFacts(db, parcelId);
+   if (lot === null) return null;
+   const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
+   const inputs = await readRecordInputs(db, lot.id);
+   const rows = (await db.query<RecordRow>(RECORD_SQL, [lot.id])).rows;
++  // task-506 (RR-0667 DEFAULTS Q7, read at open): only the customer read asks for the neighbours ({ neighbours: true }, report-page.ts); the Tracked
++  // Lots list reads none. The read runs on its own client under the statement time limit (readCoaNeighbours); only it is caught.
++  const neighbours = opts.neighbours === true ? await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id) : undefined;
+   const stored = projectStoredPage({
+     lot,
+     stamp,
+     rows: recordStoredRows(rows),
+     current,
+     record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
++    ...(neighbours !== undefined ? { neighbours } : {}),
+   });
+   return { ...stored, parcel_pk: lot.id };
+ }
++
++/** task-506: one lot's neighbours read, the type the projection takes (project.ts). */
++export type { CoaNeighboursRead };
++
++/** Runs `fn` on one client inside one transaction (the shape of withTransaction, src/lib/db/client.ts). */
++export type InTransaction = <T>(fn: (client: Queryable) => Promise<T>) => Promise<T>;
++
++interface ContractFamily { id: string; include: NeighbourCondition[]; includeAny?: NeighbourCondition[]; exclude: NeighbourCondition[]; reach_key: string }
++const CONTRACT = neighboursContract as unknown as { families: ContractFamily[]; patterns: { approved: string; refused: string } };
++/** The seven setting keys the bounds check reads (neighbours.ts NEIGHBOUR_SETTING_KEYS). */
++const SETTING_KEYS: string[] = Object.values(NEIGHBOUR_SETTING_KEYS);
++
++interface ReachRow { today: string | null; centroid_lat: number | null; centroid_lng: number | null; settings: NeighbourSettingRow[] | null }
++
++/**
++ * task-506: the neighbours read on the client it is given, with no time limit of its own: the settings and centroid (REACH_SQL), the bounds check
++ * (neighbourSettings), then the decided rows in the box (NEIGHBOURS_SQL) and the selection (selectNeighbours) with the families, reach keys and
++ * patterns of the coa_neighbours contract. A bad setting, centroid or pattern is `bad` (no rows read); a thrown query propagates.
++ */
++export async function queryCoaNeighbours(db: Queryable, lot: LotFacts): Promise<CoaNeighboursRead> {
++  const r = (await db.query<ReachRow>(REACH_SQL, [lot.id, SETTING_KEYS])).rows[0];
++  const settings = neighbourSettings(Array.isArray(r?.settings) ? r.settings : [], {
++    today: r?.today ?? '',
++    centroid: r ? { lat: r.centroid_lat, lng: r.centroid_lng } : null,
++  });
++  if ('bad' in settings) return { status: 'bad', bad: settings.bad };
++  const reachByKey = new Map(Object.entries(NEIGHBOUR_REACH_KEYS).map(([id, key]) => [key, settings.reach[id]]));
++  const families: NeighbourFamily[] = CONTRACT.families.map((f) => ({ id: f.id, include: f.include, ...(f.includeAny ? { includeAny: f.includeAny } : {}), exclude: f.exclude, reach_m: reachByKey.get(f.reach_key) }));
++  const reach_m: Record<string, number> = {};
++  for (const f of families) if (typeof f.reach_m === 'number' && Number.isFinite(f.reach_m)) reach_m[f.id] = f.reach_m;
++  const { approved, refused } = CONTRACT.patterns;
++  const base = { families, approved, refused, since: settings.since, cardsMax: settings.cardsMax, subjectId: lot.id };
++  const compiles = (src: string): boolean => { try { new RegExp(src, 'i'); return true; } catch { return false; } };
++  // A pattern that does not compile is named back by selectNeighbours as bad for every family; the database is not asked.
++  if (!compiles(approved) || !compiles(refused)) return { status: 'bad', bad: badOf(selectNeighbours({ ...base, rows: [] })) };
++  const largest = Math.max(...Object.values(reach_m));
++  const rows = (await db.query<NeighbourRow>(NEIGHBOURS_SQL, [lot.id, largest, approved, refused])).rows;
++  const result = selectNeighbours({ ...base, rows });
++  const bad = badOf(result);
++  return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since };
++}
++
++/** Every bad key a selection names, once each. */
++function badOf(result: NeighbourResult): string[] {
++  return [...new Set(Object.values(result).flatMap((v) => ('bad' in v ? v.bad : [])))];
++}
++
++/** task-506: the statement time limit in ms from the existing setting, fail closed (missing, not an integer, outside the seed bounds). */
++async function readNeighboursTimeoutMs(db: Queryable): Promise<number> {
++  const b = (logicSeed as Record<string, { min?: number; max?: number }>)[NEIGHBOURS_TIMEOUT_SETTING];
++  if (!b || typeof b.min !== 'number' || typeof b.max !== 'number') throw new Error(`read-stored: the logic_variables seed has no bounds for ${NEIGHBOURS_TIMEOUT_SETTING}`);
++  const raw = (await db.query<{ variable_value: string | number | null }>(NEIGHBOURS_TIMEOUT_READ_SQL, [NEIGHBOURS_TIMEOUT_SETTING])).rows[0]?.variable_value;
++  const v = raw === undefined || raw === null ? Number.NaN : Number(raw);
++  if (!Number.isInteger(v) || v < b.min || v > b.max) throw new Error(`read-stored: ${NEIGHBOURS_TIMEOUT_SETTING} is missing or outside its bounds`);
++  return v;
++}
++
++/**
++ * task-506: one client of the shared pool in one transaction (BEGIN, then COMMIT, or ROLLBACK on a failure; the client always released), the form of
++ * withTransaction (src/lib/db/client.ts) and of the record write (report-record.ts writeLotRecord). The neighbours read takes its own client so its
++ * transaction-local time limits bound only its own statements and never share a transaction with the record write.
++ */
++export const ownClientTransaction: InTransaction = async (fn) => {
++  const client = await pool.connect();
++  try {
++    await client.query('BEGIN');
++    const out = await fn(client);
++    await client.query('COMMIT');
++    return out;
++  } catch (err) {
++    try { await client.query('ROLLBACK'); } catch (rollbackErr) { logError('report-neighbours', rollbackErr, { phase: 'rollback_failed' }); }
++    throw err;
++  } finally {
++    client.release();
++  }
++};
++
++/**
++ * task-506: the neighbours read on its own client, in one transaction, under the transaction-local lock and statement time limits of the existing
++ * setting (the report-record.ts writeLotRecord form). A statement past the limit throws like any failed read: the caller logs it and shows Not yet
++ * available. `inTx` defaults to ownClientTransaction on the shared pool (the pool the customer read and the one-lot compute use).
++ */
++export async function readCoaNeighbours(lot: LotFacts, inTx: InTransaction = ownClientTransaction): Promise<CoaNeighboursRead> {
++  return inTx(async (client) => {
++    const ms = await readNeighboursTimeoutMs(client);
++    await client.query(NEIGHBOURS_TIMEOUT_SET_SQL, [`${ms}ms`]);
++    return queryCoaNeighbours(client, lot);
++  });
++}
++
++/**
++ * task-506 (FE-54, "An unhandled state is a FAIL"): the neighbours read, with only its own failure caught. A thrown or timed-out read is logged
++ * (logError, the lot's parcel_id only) and is `unavailable`, so the report still serves and the answer reads Not yet available. Every other read of
++ * the page still propagates (readStoredPage, readStoredRecord).
++ */
++export async function neighboursOrUnavailable(read: () => Promise<CoaNeighboursRead>, parcelId: string): Promise<CoaNeighboursRead> {
++  try {
++    return await read();
++  } catch (err) {
++    logError('report-neighbours', err, { parcelId });
++    return { status: 'unavailable' };
++  }
++}
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index 124f0a9cd3f5b7f67b0badb32557ae3b57474b0f..e4b9ad001744f7756e83230cb12f66882067d8d1 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
+ 
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
+ 
+-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE } from '@/lib/report-projection/format';
++import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE } from '@/lib/report-projection/format';
+ import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
+@@ -131,7 +131,9 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
+     // D-46 (dated 2026-11-11): a user_input field is never formatted by the preview (never a value), so its rule (date_dmy on entered.date) is not a preview rule.
+     const bound = new Set(pageBindings().filter((b) => b.source.kind !== 'user_input').map((b) => b.rule));
+     // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + data_date, the footer's Data as of rule (format.ts DATA_DATE_RULE); prior pin without it.
+-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
++    // task-506 (MF-110 stage 2; dated 2026-12-04): + neighbours_answer, the rule of the neighbours answer (format.ts NEIGHBOURS_RULE, the coa_neighbours source
++    // only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].
++    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
+   });
+   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
+@@ -548,10 +550,17 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
+       () => [{ id: P0.id, parcel_id: P0.parcel_id, zoning_zn_string: P0.zoning_zn_string, address: '1 Test St', lot_size_sqm: String(P0.lot_size_sqm) }],
+       () => [{ lot_gate: null, table_version: 'v', evaluator_version: 'e' }],
+       () => [{ present: false }],
++      () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings: [] }],
+     ]);
+     const out = await storedPageResponse(db, ` ${P0.parcel_id} `, { uid: 'u1' });
+     expect(out.outcome).toBe('ok');
+-    expect(calls).toHaveLength(4);
++    // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4). The preview then reads the neighbours on the same handle
++    // (REACH_SQL by the integer id; no settings stored, so no NEIGHBOURS_SQL) and the lineage names why the answer is Not yet available.
++    expect(calls).toHaveLength(5);
++    expect(calls[4]?.sql).toMatch(/AS centroid_lat/);
++    expect(calls[4]?.values?.[0]).toEqual(Number(P0.id));
++    if (out.outcome === 'ok') expect(out.lineage.neighbours.status).toBe('bad');
++    if (out.outcome === 'ok') expect(out.lineage.neighbours.bad).toContain('nearby_coa_reach_m_detached:missing');
+     expect(calls[1]?.values).toEqual([String(P0.parcel_id)]);
+     expect(calls[1]?.sql).toMatch(/FROM parcels WHERE parcel_id = \$1/);
+     expect(calls[2]?.values).toEqual([Number(P0.id)]);
+@@ -581,6 +590,37 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
+     expect(fit?.status).toBe('computed');
+     expect(out.response.values['o2.row.storeys']).toBe(fmt('int', Number(fit?.value)));
+   });
++  it('task-506: a thrown neighbours read is logged (report-neighbours, the parcel id only), the lineage says unavailable, and the preview still serves', async () => {
++    const { db } = fakeDb([
++      ON,
++      () => [{ id: P0.id, parcel_id: P0.parcel_id, zoning_zn_string: P0.zoning_zn_string, address: null, lot_size_sqm: String(P0.lot_size_sqm) }],
++      () => [STAMP],
++      () => [{ present: false }],
++      () => new Error('canceling statement due to statement timeout'),
++    ]);
++    const out = await storedPageResponse(db, String(P0.parcel_id));
++    expect(out.outcome).toBe('ok');
++    if (out.outcome !== 'ok') throw new Error('not ok');
++    expect(out.lineage.neighbours).toEqual({ status: 'unavailable', bad: [] });
++    expect(out.response.flags).toMatchObject({ nbr_read_o1: false, nbr_unread_o1: true, nbr_read_o7: false, nbr_unread_o7: true });
++    expect(vi.mocked(logError)).toHaveBeenCalledWith('report-neighbours', expect.any(Error), { parcelId: String(P0.parcel_id) });
++  });
++  it('task-506: a read with settings and rows: the lineage says read and the family options carry the answer', async () => {
++    const settings = Object.entries({ nearby_coa_reach_m_detached: 400, nearby_coa_reach_m_secondary_suite: 400, nearby_coa_reach_m_rear_suite: 750, nearby_coa_reach_m_houseplex: 1000, nearby_coa_reach_m_renovation_expand: 400, nearby_coa_since_date: 0, nearby_coa_cards_max: 10 }).map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
++    const coa = { application_number: 'A1', address: null, description: null, decision: 'Approved', decision_date: '2024-01-01', hearing_date: null, structure_type: 'SFD - Detached', scope_tags: [], project_type: null, coa_type_class: 'residential', zoning_dominant_parcel_id: null, distance_m: 50, variances: [], permits: [] };
++    const { db } = fakeDb([
++      ON,
++      () => [{ id: P0.id, parcel_id: P0.parcel_id, zoning_zn_string: P0.zoning_zn_string, address: null, lot_size_sqm: String(P0.lot_size_sqm) }],
++      () => [STAMP],
++      () => [{ present: false }],
++      () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings }],
++      () => [coa],
++    ]);
++    const out = await storedPageResponse(db, String(P0.parcel_id));
++    if (out.outcome !== 'ok') throw new Error('not ok');
++    expect(out.lineage.neighbours).toEqual({ status: 'read', bad: [] });
++    expect(out.response.values['o1.nbr.answer']).toBe('At least 1 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 0 were refused.');
++  });
+   it('an unknown parcel is not_found; a read error is logged and rethrown', async () => {
+     expect(await storedPageResponse(fakeDb([ON, () => []]).db, '999')).toEqual({ outcome: 'not_found', parcelId: '999' });
+     await expect(storedPageResponse(fakeDb([ON, () => new Error('boom')]).db, '999')).rejects.toThrow('boom');
+
