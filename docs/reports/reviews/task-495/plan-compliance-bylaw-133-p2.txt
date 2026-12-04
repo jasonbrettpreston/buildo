@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.543Z file_sha256=6354cc6bc1e5386e360979ed6b6f95e267ea64483d14343284c95892d8cf314a prompt_sha256=0901945659974ce891effe7ad2154edea52e7193e741104e3096487c5c682401
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0708 ruling 3 "on lots with no floor-area limit the maximum pitched shape is itself the fitted house" — PLAN-495-v1 §4 "6 refused (A0166 × 3 unlimited, 2 ridge b, 1 no_cited_rafter_span)" and §3.2 "47 of 47 uncapped cases equal the max shape" — three uncapped lots are refused with no refuse word named and no audit count, and the 47-of-47 excludes them, so ruling 3 has no step for those lots — name the A0166 refuse word and its audit row, or compute them under S-1 per m.419.
+
+BUG severity=HIGH — m.62 "G-EVAL formula arm (red test: a branch with no vector fails)" — PLAN-495-v1 §3.5 "pitched_fitted_attic_test_changes | asserted | 0" and §3.2 "The refuse word was tried under a stand-in" — three new refuse branches (attic recount, height, main wall) carry zero vectors, so the formula arm has nothing to fail on and the branches ship unexercised — add one fixture case per refuse word, or key the branch unreachable with a vector proving it.
+
+DEFER severity=MED — RR-0707 "we still need the report to be calculated within 40 seconds" — PLAN-495-v1 §6 "Timing not measured. The O3 100-lot timing is owed after this card" — the card adds 30 rows per lot (339 to 369) and no step measures the 40 second bound, the W3 guard being a row count and not a timing — add a timing step at commit D or a pre-registered 100-lot timing row carried into the panel.
+
+DEFER severity=MED — m.467 "When one roof form or arm is not evaluated, the headline is the evaluated one as 'at least X', flagged headline_lower_bound" — PLAN-495-v1 §4 "the set the headline word names has the headline's area in 46 of 46 computed; 4 not available" and §5 R5 "or refuses" — in the 4 Options 3 and 4 cases the flat arm is evaluated yet the answer falls to not available and no step sets headline_lower_bound — key the 4 as at least X with headline_lower_bound, or record per lot why no arm was evaluated.
+
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered" — PLAN-495-v1 §9 "seed-report-v2.mjs --write (+10 fields ...)" and §5 "attic_counted_fit_m2 | none today" — ten fields enter the registry and none is rendered today, with no declared pending state naming task-503, so totality has no step — declare each field's rendered line or a pending status with its binding card.
+
+DEFER severity=LOW — RR-0741 "lots whose ridge runs the other way read not available and are counted now" — PLAN-495-v1 §3.5 "| pitched_fitted_storeys_above_max | expected (ridge b leads) | 2 |" — the two ridge-b lots are counted under a storeys-above-max key rather than under the not-available reason that was ruled, so the recorded reason is not the one ruled — give the ridge-b absence its own refuse or not-evaluated word and its own audit count.
+
+MET — RR-0708 ruling 1 — PLAN-495-v1 §7 "P4: height − walls = roof_pitch_a × half_span_a, and roof_pitch_a is unchanged" — the kept stored slope with the lowered peak is locked by a test.
+MET — RR-0708 ruling 2 — PLAN-495-v1 §3.2 "attic_counted_fit_m2 = if(attic_counted_a_m2 > 0 m2 and attic_counted_a_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2) < l2(attic_qualifying_area_m2); refuse(fitted_attic_test_changes); ...)" with "storeys_fit_pitched ... wall_storeys_fit_pitched + if(attic_counted_fit_m2 > 0 m2; ...)" — the same attic rows and wall-plus-attic storeys are declared.
+MET — RR-0740 ruling 2 — PLAN-495-v1 §17 Q5 "Option 5's pitched copy stays off this card and goes to its own card with the split, suite and guard findings".
+MET — RR-0740 ruling 1 — PLAN-495-v1 §10 "Cut order: a size ruling for this card (RR-0722 form)".
+MET — RR-0730 — PLAN-495-v1 §5 "o1 shows Not yet available until task-503, RR-0730".
+MET — scope 7 (work-count guard) — PLAN-495-v1 §6 "W3b = 369 × 5 = 1,845 ≤ 1,870: green, no ruling."
+MET — m.384 — PLAN-495-v1 §3 "split.js, rows.js and catalogue.js are untouched (M-384, R-KM); J2 does not fire."
+MET — m.1 — PLAN-495-v1 §9 "Not moving: the rule map, golden-25 key, addon-key, split-six-parent, scorecards, field inventory. Any drift means STOP."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 31   Unmet: 3
+Rules met: m.0, m.1, m.25, m.378, m.384, m.385
+
+---
+⏱  95956ms (96.0s)
+📊 Tokens — total: 62014, input: 37804, output: 24210, reasoning: 22985

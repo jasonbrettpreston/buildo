@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.516Z file_sha256=d529995b842ce10867a66185e6885ea2347d87b9816ed67ef1dca939e0292f87 prompt_sha256=14f166c8df80761c26bf92937c7d07644ad01afd6055cfd53a9a1fcc56a86126
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §2 step D "red-first tests named, exact commands. | PASS lines" — PLAN-495-v1 §12 "Scope 1 §3.2-3.3; 2 §3.1; 3 §3.2, P4, P5; 4 P3; 5 §3.4, §3.6, fixture; 6 §3.7; 7 §5, §6, F4. The RR-0708 checks are §4 and §5." — the D gate has no PASS lines and no exact test commands in the plan, only test names (§7) and generator --write/--check (§9), so the gate cannot pass at plan-lock — add a PASS-line block naming each exact command (test runner per test file, each generator --check, check-lane-close) with its expected green line.
+
+BUG severity=HIGH — RR-0707 "I do approve it - but let's look forward we need a fitted house for all the options and we still need the report to be calculated within 40 seconds. ..." — PLAN-495-v1 §6 "Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134)." — the ruling's 40-second requirement is left unmeasured by the card that adds 30 rows per lot (339 to 369), with only the W3b row bound as evidence — measure the 100-lot report timing on a head holding this card before BUILT, or cite a pasted ruling that defers it.
+
+DEFER severity=MED — scope 7 "The family lock and the report-line locks of card A extended to the pitched members (R2 by roof_form; R5 same roof for Options 3 and 4)" — PLAN-495-v1 §3.3 "roof_select is added only on a yes to Q3; otherwise it is test constants." — a stored roof_select map ships in the catalogue though no pasted scope item names it (scope names the lock only) and its authorisation Q3 is unanswered — keep roof_select test-side until Q3 is ruled yes.
+
+DEFER severity=MED — scope 6 "Spec 78 and Spec 69a dated notes amending FD-2 (a) and C7, quoting the rulings verbatim (Spec 133 regenerated)" — PLAN-495-v1 §3.7 "It quotes RR-0707 and RR-0708 (MD:3643, :3648, :3650, :3651) verbatim" — RR-0741 "a now and c later", the ruling the shipped ridge-b behaviour rests on (2 lots read not available and are counted), is not quoted in either dated note — quote RR-0741 in the Spec 78 note and name the 2 counted cases.
+
+DEFER severity=MED — plan-protocol §5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-495-v1 §10 "Calibration: card A's folded estimate was 156-166k against 173,794 actual (+5 to +11%), so expect 163-173k." — the only estimate carried is the character size; task-495 has no labelled duration estimate and the unmeasured timing is unlabelled — add one estimate line for the lane marked MEASURED with source or GUESS.
+
+DEFER severity=LOW — scope 5 "labels; one refuse word (fitted_attic_test_changes) and the audit entries" — PLAN-495-v1 §3.2 "The refuse word was tried under a stand-in." — the delivered word is never fired by the real DSL (audit entry "pitched_fitted_attic_test_changes | asserted | 0"), so the paths that must refuse go untested — add one planted case that fires the real word, or record the zero coverage in the entry's evidence.
+
+DEFER severity=LOW — "Not in scope: the report page bindings (task-503 binds Option 1 after the dev re-run; tasks 132 and 133 hold Options 3 and 4)" with RR-0708 "these two are approved and do not ride n other Cards" — PLAN-495-v1 Q8 "task-77 joins. No; add a line to it to read footprint_fit_pitched_m2 when the headline word is pitched (STUDY.md:139)." — the plan places a report-line reading requirement on another card's task while bindings are declared out of scope and no pasted ruling names that line — record it as a source-cited follow-up on task-77 outside this card's delivery, or obtain a ruling.
+
+REJECT — RR-0730 "Option 1's two views read Not yet available in full until the next engine card" — accused of leaving Option 1's views unread after this engine card ships — the card Description itself states the replacement happens "once the page card binds them (task-503)", so the engine card supplies the rows and the page card flips the view.
+
+MET — RR-0708 ruling 1 "a smaller pitched house keeps its stored roof slope and lowers its peak" — PLAN-495-v1 §3.2 height_fit_pitched_m and P4 — peak = lowered walls plus unchanged roof_pitch_a times half_span, asserted.
+MET — RR-0708 ruling 2 "the attic is counted by the same By-law 569-2013 10.5.40.40(1) rows as today, and storeys show as wall storeys plus the attic when it counts" — PLAN-495-v1 §3.2 attic_counted_fit_m2, storeys_fit_pitched — refuse word guards the attic test, storeys add the attic level.
+MET — RR-0708 ruling 3 "on lots with no floor-area limit the maximum pitched shape is itself the fitted house" — PLAN-495-v1 §3.2 "Ruling 3 needs no extra row. (X) 47 of 47 uncapped cases equal the max shape." and P3.
+MET — RR-0708 "Reality check will be key but also a double check on which report line is reading it" — PLAN-495-v1 §4 worked-numbers table and §5 report-line table — both carried by the two review stages.
+MET — scope 7 "The work-count guard holds unchanged (369 × 5 = 1,845 ≤ 1,870)" — PLAN-495-v1 §6 same figure, green, no ruling.
+MET — scope 8 "The card A findings in test files this card edits (plan section 11)" — PLAN-495-v1 §11 four taken, the rest listed with the card they go to.
+MET — dated note 2026-11-20 "plus its separate grounder" — PLAN-495-v1 §8 after D "lens-input chunks); a separate grounder" — the grounder run is named for the lane.
+MET — RR-0544 "we also creating larger cards/tasks" — PLAN-495-v1 §10 size ruling carried as RR-0740 item 1.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 7
+Rules met: none
+
+---
+⏱  89013ms (89.0s)
+📊 Tokens — total: 44085, input: 21996, output: 22089, reasoning: 20530

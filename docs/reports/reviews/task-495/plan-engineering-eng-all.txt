@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T12:16:47.532Z file_sha256=88762bccf1e056225973d0b1d1fa3b2190e825f29e7384884e9a3ba260c888a3 prompt_sha256=e57e5b7c9692653f2f36873d206eeaca4587f6f29aa36d9fc5ffdb59b0d6f867
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — 11. Plan Compliance Checklist, Pre-Review Self-Checklist (always applies, every WF) "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests." — PLAN-495-v1 §12 "Scope 1 §3.2-3.3; 2 §3.1; 3 §3.2, P4, P5; 4 P3; 5 §3.4, §3.6, fixture; 6 §3.7; 7 §5, §6, F4." — no step in commits C or D produces the 5-10 item PASS/FAIL checklist or the WF3 3-5 sibling-bug list — add to commit D, before the test run, the checklist drawn from Spec 78 P5 and the new dated note, plus sibling bugs (flat family rows, garden_suite copies, ridge-b-led lots).
+BUG severity=HIGH — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — PLAN-495-v1 §4 "0 breaches of: n×F + attic = G; storeys ≤ smax; F ≤ Fmax; depth ≤ buildable_depth; peak ≤ height_max." — the fitted derivation's arithmetic invariants are asserted only over 25 golden lots and no `src/tests/property/*.property.test.ts` appears on the 137-path Files line or in §7 — add a fast-check property test over the pure core for n×F + attic = G, F ≤ Fmax and peak ≤ height_max, and put the file on the Files line.
+DEFER severity=MED — 5.5 Test-Layer Map "`*.regression.test.ts` ... Authored whenever the Regression Guardian finds an unguarded fence." — PLAN-495-v1 §0 "audit_counts :139-147 (addon_fitted_storeys_above_max is kind expected, \"until card B\")" — the plan settles a deferred card A fence and rewrites the family comment yet records no Regression Guardian pass on those fences or on the flat Option 2 binding — record the pass, or why none applies, in §11 before commit D.
+DEFER severity=LOW — 13.5 Feature Flags "Any new user-facing feature MUST be wrapped in a feature flag check at the route level." — PLAN-495-v1 §5 "o3 (:1772, detached_houseplex) and o4 (:2233, house_with_secondary_suite) have the headline gfa_max_m2" — the plan names no flag for the customer-facing figures these rows feed, on this card or the binding cards — state in §5 which binding card owns the flag gate, or that none is required while Option 1 reads Not yet available (RR-0730).
+MET — 5.3 Red-Green Test Cycle "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code." — PLAN-495-v1 §8 "C: the red attempt. Stage only the new test, fixture, family test and task file; hold the build files at the parent. It must be refused at P1 and F4." — a committed red state precedes the build commit D.
+MET — 5.2 Test File Pattern "`*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic" — PLAN-495-v1 §7 "New: increment5-fitted-pitched.logic.test.ts" — derivation logic lands in a logic test, not an infra or ui layer.
+MET — 5.5 Parity battery "generated doc ↔ its generator (the drift guard, regenerate to a buffer, diff the committed file)" — PLAN-495-v1 §8 "Before staging: generate-bylaw-handbook, decision-log and report-schema --check." — every generated artifact on the Files line is regenerated and checked inside the same commit.
+REJECT — 3.2 Migration Rollback Safety — a schema change landing without a DOWN block — the plan states "The change (data only; no engine code)" and "any migration" is listed Not in scope, with no migrations/ path on the Files line.
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 47   Unmet: 4
+```
+
+---
+⏱  60347ms (60.3s)
+📊 Tokens — total: 45918, input: 31567, output: 14351, reasoning: 13402

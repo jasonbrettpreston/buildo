@@ -1,0 +1,590 @@
+LIST agents-s7-s11 sha256:c5a97b84e651a3fc5b764926fb6e14c806e60f1fed560816f189b6f9ea294197 material sha256:e4a2583c609ddc0261e581ec6934cf1874a4c128d76d865c53fb837e0360f1eb part 1 of 1
+RULE LIST agents-s7-s11 (docs/specs/00-architecture/08_agents.md, sections 7. Rules & economics; 11. Grounded Verification Protocol), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 7. Rules & economics
+
+1. **Two altitudes, same roles — both mandatory per WF (§6.4).** *Plan review* points agents at `.cursor/active_task.md` + the live tree/DB (grounders query reality; CLIs read the plan text) — hunts completeness/consistency/factual-correctness BEFORE code. *Output review* points them at the diff + re-run values. The two are COMPLEMENTARY: the reality-grounders (RC/SF/GT/Integration) earn their keep at BOTH — RC caught the $105.24M gut-line and the $159.9M T3 tail at PLAN altitude (`review_followups.md` 25/2510). WF3 runs a LEAN plan roster (premise-verifiers only); it is no longer output-only.
+2. **Ground-truth gates Compliance** (§5.1/§5.2): validate the spec against reality before checking code against the spec.
+3. **Round-2 always** for money/pipeline-critical work (§5.3): panel → DeepSeek+Integration adjudicate the findings → fold survivors, file rejections with reasons.
+4. **Cost-tiering — DeepSeek as multi-pass breadth at BOTH altitudes.** DeepSeek is ~free and a distinct lineage. NEVER run one generic pass — run the LENS SET in parallel, each a narrow prompt: (1) `spec` = the Compliance (A10) substrate, (2) security, (3) idempotency/dedup, (4) error-paths/degrade-safety. Run the set at plan AND output for WF1/WF2; at output for WF3. Every DeepSeek finding is adjudicated by a tool-having grounder before folding (§9 CLI blind spots — the 25E cursor-leak HIGH was a false premise refuted by `streamQuery` try/finally). Reserve the pricier Claude Task agents for the tool-needing roles (Integration/Guardian/Reality-Check/Schema-Fidelity/Ground-truth — they read the tree, git, or the DB; a CLI can't).
+   Dated note 2026-11-19 (M-246, prior text kept; task-358 REVIEW.LENSES, lane BL-LENSES; operator, verbatim, 2026-11-19, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, entry 'Operator: the review protocol': "I believe deepseek does the compliance seat" and "Deepseek is respoonsible for many of these seats - too many tokens to run all claude ones"): the repo lens set is five narrow DeepSeek templates in `.claude/review-templates/`: `lens-compliance.md` (A10), `lens-code-review.md` (A3), `lens-ux.md` (A11), `lens-error-paths.md` (A2 lens 4), `lens-security.md` (A12, money/auth/PII only), plus `plan-review-deepseek.md` as the failure-modes lens; run with `scripts/deepseek-review.js review <file> --template <lens> --context <pasted context>`; the lane brief written by `backlog-lane.mjs` names the lenses by task type; one Claude grounder adjudicates every finding as round 2. Table: `.claude/review-templates/README.md`.
+   Dated note 2026-11-21 (M-246, prior text kept; task-423 PROTOCOL.SIMPLE, lane BL-SIMPLE423, Increment 1·B; operator, verbatim, 2026-11-21, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, RR-0363 at :1718: "We just need the rules for deepseek." and the objective at :1711: "the objective is an effective compliance review on the plan and the output.  It isn't 17"): the joined run is an accepted form of the compliance lens output set and is NOT the default: the resolved rule lists may be joined whole in table order and packed by size (`node scripts/analysis/rule-lists.mjs lens-input --list rules --lists <ids>`), one output set per stage, `out-compliance-rules[-pN].txt` (a round file `-rN` of it counts as joined), and the close check and the plan gate accept it; a stage that holds both forms is refused (`scripts/hooks/check-lane-close.mjs`). The default stays one compliance run per rule list, as the notes above say, because the join was measured and found 10 of 15 findings against 14 of 15 for the per-document form (RR-0374, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, operator, verbatim: "Apprvoe step 1 and step 2 - when it arrives"); a list is never trimmed in either form (the "never trimmed" sentence above stays true), and nothing orders the join. Plan findings are ruled once, at the plan: when GROUNDER-PLAN.md at the launch commit is non-empty and holds a `Plan: <task id> sha256:<12 hex>` line, the lane close requires no `plan-*.txt` in the lane folder and reads only the `out-*.txt` findings and their `Ruled:` lines; absent that file the older rule stands. Rule 6 is not changed here.
+   Dated note 2026-11-22 (M-246, prior text kept; task-438 FINAL.3, McFix Final; RR-0385 item 2, decision-170; operator, verbatim, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1909 "We want to seperate the compliance from the engineering standards seat. For both the plan and output." and "We need a new name for an agent called engineering."): a review seat named `engineering`, separate from compliance, at plan and at output. A rule list whose file is the engineering standards (`docs/specs/00_engineering_standards.md`, today `eng-all`; `seatOf` in `scripts/analysis/rule-lists.mjs`) is reviewed by `.claude/review-templates/lens-engineering.md`, and every other list by `lens-compliance.md`, which is not edited. The per-list rule of the section 5.3 note of 2026-11-21 and of this rule now reads `out-compliance-<id>` or `out-engineering-<id>` (and `plan-compliance-<id>` or `plan-engineering-<id>`), by the seat of the list; the joined form is per seat (`out-compliance-rules`, `out-engineering-rules`), chosen per seat and per stage. The launch gate requires the engineering name from the landing of task-438 and refuses the compliance name for an engineering list, with no alias. The close applies the split when the range base holds `lens-engineering.md`: a lane launched before the landing closes as before with `out-compliance-eng-all`, a deliberate exception for lanes already launched; their engineering list is still reviewed, under the compliance name.
+   Dated note 2026-11-22 (M-246, prior text kept; task-431 INPUTS.3, McFix Final; RR-0385 item 7, decision-170, and RR-0380 Q1, decision-165; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1913 "Task 431 - this now serves teh engineering seat with the right sections for the task - front-end vs backend" and :1865 "drop the full engineering when arts can be sent"): the engineering seat of the note above is sent the sections of the engineering standards that fit the task. Three section lists join `eng-all` in `scripts/analysis/rule-lists.json`: `eng-front` (section 1), `eng-back` (sections 3 and 9) and `eng-shared` (sections 2, 4 to 8 and 10 to 14: 8, 10 and 12 by RR-0380 Q2, 11 and 14 placed here by the plan review). The phone row gets `eng-front` and `eng-shared`; the pipeline-step and library rows and the API routes (ui-app no longer matches src/app/api) get `eng-back` and `eng-shared`; every other row that had `eng-all` keeps it. Each of them is an engineering list (`seatOf`), so "today `eng-all`" in the note above now reads "today `eng-all`, `eng-front`, `eng-back` and `eng-shared`", and the per-list rule asks for one `out-engineering-<id>` per resolved engineering list, or the joined `out-engineering-rules`. When a task resolves a whole list and a sections list of the same file, the whole list is kept and the sections list is dropped (`resolveTask`), so each rule is sent once and no rule that a matched row asked for is lost.
+   Dated note 2026-11-23 (M-246, prior text kept; task-439 FINAL.4, McFix Final; RR-0380 Q1, decision-165, and RR-0383, decision-168; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1853 "Just send the handbook rules for the task except for infastructure rules (spec 08 and the Mclane) and then the relevant sections of the engineering protocols.", :1865 "once the handbook has been updated iwth the critical items" and :1895 "1. what is your recommendation. I approve it"): the McFrontend handbook (Spec 136 section 2) now holds the 13 lines he approved for task-430 (RR-0384, decision-169), so the surfaces and mobile rows of `scripts/analysis/rule-lists.json` no longer attach `surface-126`, `surface-127`, `surface-128` and `surface-135`; they attach `surface-136` with their engineering lists, and the mobile row keeps its five mobile lists. A front-end review therefore no longer receives the text of those four specs and receives the handbook rule lines instead; a rule of those specs with no handbook line yet reaches no front-end review until a line is added (RR-0379, :1859: "we will add to the rules overtime"). The specs-web-admin row keeps all five surface lists, so a task that edits a spec under `docs/specs/02-web-admin/` is reviewed with that spec. Every other row is unchanged. The words "the surface specs 126, 127, 128 and the full Spec 135 rows go into the path table" in the task-366 note of section 5.3 above now hold for those rows only.
+   Dated note 2026-11-23 (M-246, prior text kept; task-448 FINAL.11, McFix Final; RR-0418, RR-0421, RR-0422, RR-0423, RR-0424, RR-0426 (decisions 203, 205, 207, 208, 209, 211); operator, verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, :2140 "TWe only want to run these tings off not rewrite a new feature. This is simple.", :2161 "1-4 recommendations approved", :2166 "Minimum and 1a. Let's add these small fixes to the cost review task.", :2171 "add teh first two.  Plan approved.  Move forward with the task", :2176 "add it", :2186 "1 and 2 as recommended"): rule lists are turned off in scripts/analysis/rule-lists.json. A front-end task is reviewed against Spec 136 section 2, its engineering lists, the four lenses and the four every-task lists; a back-end task the same with its own handbook. Off on every row: Specs 126, 127, 128 and 135 (RR-0421 item 1 a reverses RR-0383), Specs 100 and 96, the four Airtight lists, doc-16. Spec 08 sections 5.1 to 5.3, 7 and 11, Spec 137 and doc-17 stay on the lane-tools row only; the Spec 124 list is attached to no row. This supersedes "(a record-only task gets the queue lists)" (:229) and, in the task-439 note (:356), "the mobile row keeps its five mobile lists" and "The specs-web-admin row keeps all five surface lists" with the clause after it. The launch brief, the close check's refusal clause and one launch-script comment now say that a fix round re-makes every review file under the same names. Known loss: findings only the turned-off lists raised are no longer raised (tasks 367 and 442).
+   Dated note 2026-11-24 (M-246, prior text kept; task-453 SEARCHFIX.5; RR-0440, RR-0450, RR-0452; operator, verbatim, MORNING-DECISIONS.md:2265 "Let's plan to drop the planning and process lists", :2338 "five principles off"): five-words is off at both stages (out of every_task); plan-protocol is off for the output review of a build or fix task (rule-lists.json output_off) and kept at a build task's plan review; queue-137 and orchestrator-doc17 are off the lane-tools row. This supersedes, in the task-448 note above, "the four every-task lists" and that Spec 137 and doc-17 stay on the lane-tools row.
+   Dated note 2026-11-24 (M-246, prior text kept; task-460 PROC.OUTSHAPE; RR-0457, RR-0458, RR-0459; operator, verbatim, MORNING-DECISIONS.md:2372 "the output approach can stay for all front-end back end etc."): the output review of a build or fix task is the code-review lens on the diff, the commit hook's checks and one separate read-only grounder that also validates the diff against the plan and each acceptance line, each changed descriptor against its code and the milestone objectives against the diff; every rule list is off at output (rule-lists.json output_off). This supersedes, for those tasks, the output half of this rule, of the task-438 note and RR-0385 item 2 (engineering at output), of RR-0418 (ux, error-paths and security at output) and of the 6.4 OUTPUT column (Co, UX, Sec); a fix task never had rule lists at its plan stage, so it has none at either. Security is off at output and stays at the plan stage; the grounder reads the changed sensitive files for exploit paths (RR-0464, :2402, "C: grounder reads instead").
+   Dated note 2026-11-26 (M-246, prior text kept; task-470; RR-0511, MORNING-DECISIONS.md:2654 "turn off the generic plan and if its easy just run security on security based items"): plan-review-deepseek is off; rollback modes, data reality and sibling bugs rest on the reality-check and integration seats. Security fires on sign-in, money and personal-data words only (rule-lists.mjs SEC_WORDS); this supersedes the 5.7 task-445 api/lib note.
+5. **Panel sizing scales to stakes.** "quick check" → a couple of lenses, single-vote. "thoroughly audit / money code / pipeline data" → full domain roster + round-2 (manual: scale to what's asked).
+6. **Findings triage** (WF6): BUG → WF3 before Green Light; DEFER → `review_followups.md` with reasons.
+   Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTCOME; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1580`: "the findings that are deemed low priorities are filed in a review pile for later"; :1517 "don't makr the task complete until it actually works"): the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md (seat findings listed by a `Seat: <name> <repo path> sha256:<12 hex>` line included) has one outcome line in the lane's TRIAGE.md, the last line per id judged (`node scripts/hooks/check-lane-close.mjs --outcomes <lane dir>` runs it before the close). Forms: `fixed:<sha> <path>` (the commit is an ancestor of HEAD, in the range from the launch commit, touches the path, is not reverted), `task:task-N` (the task exists, is not DROPPED and names the finding id; only for a DEFER finding), `ruling:RR-NNNN` or `ruling:decision-N` (the decision record exists), `wontfix:"<reason>"` and `pile:"<reason>"` (30+ characters; LOW and NIT only). CRITICAL, HIGH and MED close by fixed or ruling (rule 6 above: a BUG is fixed before Green Light); LOW and NIT close by any form whatever the kind (his :1580 words override rule 6 for them). Until the review_followups.md table row exists, pile lines in TRIAGE.md are the pile. The task's Final Summary carries the round line and one line per CRITICAL, HIGH or MED finding. This is part of the same omission guard as the task-410 note (it proves presence, form and git facts, never that a fix fixes); forgery routes stay with tasks 401 and 402.
+   Dated note 2026-11-20 (M-246, prior text kept; task-399 fix round 1, grounder out-code-review#1 and g399#3; decisions RR-0333 and RR-0338): the note above is corrected in three places. (1) `task:task-N` passes only when the card's text holds the finding id as a whole token; the earlier alternative (the cited file path in the card's text) is removed because any card naming the file closed the deferral, and the closing task itself is refused as the card. (2) CRITICAL, HIGH and MED close by fixed or ruling, and by task only for a DEFER finding (rule 6: DEFER goes to review_followups.md with reasons); the sentence above left the DEFER exception out. (3) A fix round does not file `out-<lens>-rN.txt`: the close requires every in- input and out- output to equal the diff of the whole range at HEAD, so after any fix commit every input is re-made with `rule-lists.mjs lens-input` and every lens output re-run under the same names (re-running only the changed chunks is task-414). The Final Summary block is looked for in the Final Summary section of the task, not the whole file.
+   Dated note 2026-11-22 (M-246, prior text kept; task-437 FINAL.2, McFix Final; RR-0385 items 3 and 4, decision-170; operator, verbatim, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1910 "2b is round one is Med. High and Critical amd Round 2 High and Critical 2c. Round one stil fixes Critical, Hihg and Medium." and :1912 "Validate the plan and the output as you mentioned as per your criteria."): at the plan and at the output, round 1 resolves the CONFIRMED CRITICAL, HIGH and MED findings (RR-0359) and round 2, the second review round (not the grounder's 5.3 round-2 pass), resolves CRITICAL and HIGH only; two rounds at most. Two is the most: when a second round is run stays as RR-0363 and RR-0369 left it. This supersedes the third output round of RR-0371 (its two-round plan cap stands) and keeps RR-0369. LOW and NIT are recorded (pile or wontfix with a reason), not required to be fixed or folded (RR-0364, whose medium part RR-0369 replaced). A MED confirmed in round 2 is recorded with the outcome line `<id> ruling:RR-0385`, a form the close check and the launch gate already accept; pile stays LOW and NIT only. The grounder's verdict line for that id gives the reason and names the round (the round line on the card cannot), and the orchestrator lists it in MEDIUM-LATER-ROUNDS.md (his order, :1792). After round 2 the separate grounder validates the fold (plan: FOLD-CHECK.md, which the launch gate requires; output: GROUNDER.md, which the close reads; neither is a review round) and the work moves on without the operator. It comes to the operator only when (i) a CRITICAL or HIGH is still open after round 2, (ii) a decision needs his word (a product choice no spec settles, or an earlier answer of his that rests on a wrong fact or reads two ways), or (iii) a push is due. Not enforced: the cap and the round-2 MED rule are process; `scripts/hooks/check-lane-close.mjs` counts "Review round N" lines without a bound and accepts a recorded ruling id (RR-0385 included) for a finding of any severity, on any task, in any round, so it cannot tell a round-1 MED from a round-2 MED; plan-prep supports one round, and a second plan round line is entered by hand.
+   Dated note 2026-11-26 (M-246, prior text kept; task-470; RR-0511, RR-0513 A, RR-0514): the plan folds PLAN_FOLD (CRITICAL, HIGH, MED); others are TRIAGE-PLAN.md pile lines. ROUND2: a TEST_ROOT-only fix plus a later STATION.pass skips round 2 (form checked; push station gates; task-414 narrows; amends RR-0367 item 2, same-names clauses). Records commits check REVIEW form. Residuals: the lane times round 1; a fix deleting or weakening a test still matches TEST_ROOT.
+7. **The roster is a MENU, not a checklist.** Never run all ~12 roles on one change. Compose the **smallest DIVERSE panel that covers this change's actual risks** (typically 5–8 lenses) + round-2. Lens-diversity beats agent-count (manual §6.2): running the whole menu floods you with the ⅓-false-premise noise (§9) it takes longer to triage than the bugs are worth. Security fires only on money/auth/PII/admin; Op-Model Compliance only at WF6; Reality-Check/Schema-Fidelity/Ground-truth only when values/DB-fields/spec-claims are in play.
+8. **Spend on reality-touching agents; economize on file-readers.** Empirically (§7b), the agents that verify against reality — Reality-Check (runs code / queries the live DB), Integration, Schema-Fidelity, Ground-truth — catch the subtlest, highest-severity bugs and carry the lowest false-premise rate, because they don't guess. The file-only CLIs (Gemini/DeepSeek) are cheap breadth, not ground truth (§9 CLI blind spots). Budget accordingly: a FEW reality-touching Claude agents + a couple of cheap DeepSeek lens-passes beats a large panel of file-readers.
+9. **Substrate economics.** DeepSeek handles execution and static reviews at low cost; spend tool-bearing Claude only when live tree / DB / git tools are strictly required. The execution half is `PLANNED` (SUB-ENG-1) — until it ships, execution is Claude. Rule 8 ("spend on reality-touching agents") is unchanged and takes precedence: cheap breadth never substitutes for a grounder.
+   Dated note 2026-11-06 (MB-85, M-246, prior text kept; E2, revised form): the orchestrator does short mechanical steps itself; anything over about a minute runs in the background; a multi-step build goes to the owning lane, on Sonnet, which reports with a STATUS line (§11.9 TKT-2), so the operator conversation is not held behind a build or a suite. Operator, verbatim: "E2a".
+   Dated note 2026-11-22 (M-246, prior text kept; task-436 FINAL.1, McFix Final; RR-0385 item 1, decision-170; operator, verbatim, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1909 "Teh seat that writes the plan is opus and the seat that build is Opus", :1910 "Change this to Opus - approved by operator.", :1912 "keep the current split with opus and sonnet"): the seat that writes a task's plan and the lane that builds it run on Opus; the reality-check, integration and regression seats and every grounder run on Sonnet; the review lenses are DeepSeek. This supersedes "on Sonnet" in the note above for the building lane only, and the sentence "Opus only for hard design adjudication" at `.cursor/MCBYLAWS-QUEUE.md:247` for the plan seat and the building lane. `scripts/analysis/backlog-lane.mjs` prints `AGENT-MODEL: opus` on the line before its BRIEF-FILE line and writes the same split into the brief. Not enforced: the lane guard (outside the repo) allows "sonnet" or "opus" on every Agent call and cannot tell a planner or a builder from a seat or a grounder; the building lane's model is carried by that line and the brief, the plan seat's by this note alone.
+   Dated note 2026-11-26 (M-246, prior text kept; task-470; RR-0512, MORNING-DECISIONS.md:2660 "Let's add fable as the planner and opus stays as the writer"): the planner runs on Fable, the builder on Opus, seats and grounders on Sonnet; section B (solely the orchestrator session) now also covers the planner. The lane guard (~/.claude/hooks/lane-guard.mjs) is outside the repo and unchanged: that edit is the operator's own.
+10. **Claims and briefs are checked before they leave the orchestrator.** (a) No recommendation goes to the operator without its rule quoted with `file:line` (`card-cite-check.mjs`, to be built by MB-67). (b) A DeepSeek brief names only checks runnable through `bash_allow` (§C.4); otherwise provider `claude` with the reason logged (§B). Recorded as Spec 124a R-KO (`2026-10-30-batch-aj#CHAT-211.G10`).
+    Dated note 2026-11-06 (MB-85, M-246, prior text kept; C2 and C3): (C2) a rule is cited by its id and anchor first, with the line number as a hint dated by the commit sha (form: `R-KG (124a; :1015 at <sha>)`); the id governs and the verbatim-quote check of arm D is unchanged. This amends the cite form of M-381 by a dated note. (C3) every answered card ends with one four-line compliance block: (1) the rule quoted, with id and anchor; (2) compliant yes or no; (3) the five-principle test, one clause each; (4) the condition, or none. Operator, verbatim: "C1-C4" (source `~/Buildo-scratch/mcbylaws/MB-85/cite-review.md`, proposals 1-4; C5 not taken, infra frozen).
+    Dated note 2026-11-19 (M-246, prior text kept; RR-0232 (c), RR-0235; task-308 R8c · lane BL-R8c · stage 8; operator, verbatim, RR-0232 (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:925): "recommendation approved - however the open decisions need to provide whether it has been grounded (the issue) and the recommendation (verified)."; RR-0235 (:931): "We need them linked with all the relevant data - beyond just the data references"): the review records of rule 10 (a) stay in `docs/reports/reviews/<task>/`; lane reports join them in the repo. The lane close step copies the lane's `REPORT.md` (and its `TRIAGE.md` and the review output, when they exist) into `docs/reports/lanes/<date>/<lane>/` in the lane's last commit, and the task's references point at that repo copy, so a reference resolves from the board (measured at fa08e8f24: 162 task references pointed at lane `REPORT.md` files under `~/Buildo-scratch`, outside the repo). The 2026-11-19 reports of BL-R6, BL-R7a and BL-R7b are copied as the first set.
+
+## 11. Grounded Verification Protocol — execute claims, validate folds (ratified by operator 2026-08-13)
+
+> **Calibration scope:** this section is EVIDENCE-BASED FOR BACKEND/PIPELINE (DB/SQL/chain) work — the Phase A C1–C7 ledger below is its provenance. The general form that transfers to every domain: **execute what's executable; ground what's groundable; judge the rest.** See §11.5 for the frontend nuance (operator-ruled: this may not be the case for front-end work — do not port the roster mechanics there uncritically).
+
+### 11.1 No unexecuted executable claim
+A plan or fold may not contain a claim that COULD be executed but wasn't: a data claim carries its query **run** (host + `current_database()` printed — lessons `:83`); a SQL shape is **parse-tested** against a real DB before any reviewer approves it; a census grep runs at the **full scope its conclusion covers**; a line citation is **read**, not remembered. "Approved on paper" is not a verification state.
+*Incidents:* C2's "397 permits" premise — one missing column (`permit_type`) survived four review rounds (2026-08-12) · C7's `$16` CASE — THREE review passes approved SQL that Postgres rejects (`inconsistent types deduced`); Case C2's red caught it by executing (2026-08-13) · C7's Q1 census — the plan's recorded query could not reproduce the plan's own fourth-writer finding (fold-validation #1).
+
+### 11.2 Fold-validation is a STEP, not a courtesy
+After folding any review round, and BEFORE implementation: **one grounder re-executes every claim in the fold** + **one cross-read adversary checks the folded decisions PAIRWISE and walks every checklist line for staleness**. Folds are read as a SET — the worst defects are collisions between corrections adopted separately (`tasks/lessons.md:117`). Sub-rules with incident bodies: **a fold must be exercised in every execution mode the file has** (the C4 `!pool` guard redded plain-Husky mode — cross-reading could not catch it, only running could) · **an expanded edit set kills every restated scope claim** ("the three SET terms. Nothing else." survived one fold past its own falsification).
+*Yield:* C4 fold-validation — 2 blocking (four-chain watchdog scope; the dropped `PIPELINE_CHAIN` harness line). C7 fold-validation — 10 defects incl. an unwritten fourth SQL expression and a falsified census query. Orchestrator folds averaged ~5 defects each across the session; the validation pass caught every one at the cost of two agents.
+
+Dated note 2026-11-21 (M-246, prior text kept; task-419 LAUNCH.GAPS · Backlog · lane BL-GAPS419; RR-0351, RR-0352, RR-0354, RR-0360 (decision-145); operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1647 "Gap 3 we dont need the cross check.", :1651 "Let's resolve 1 and 2 now.", :1663 "change the spec's wording", :1692 "change the claude.md to remove the cross check.  The agent stays available on request is fine froma wording perspective"): the cross-read adversary pass of 11.2 and the Cross-read Adversary row of the roster (:449) is no longer required after a fold; the agent stays in the roster and may be asked for. The grounder's re-execution of every claim in the fold stays, and, for a plan launch, it now leaves a committed record, docs/reports/reviews/<task>/FOLD-CHECK.md, written by the grounder beside GROUNDER-PLAN.md (the launch check and the plan-prep commit require it: see the Spec 137 note of the same date; a fold checked at a later round leaves no required record). SCOPE: the operator's words name the cross check and the spec's wording; that the pass is no longer required anywhere, not only after a plan fold, is the orchestrator's reading (decision-139), not a ruling. The wording "the agent stays in the roster and may be asked for" is approved by RR-0360 (:1692). CLAUDE.md is edited by this task on RR-0360 (lines 139 and 143); the copies in .claude/workflows.md, the review template packs and Spec 119 are not edited by this task.
+
+Dated note 2026-11-23 (M-246, prior text kept; task-448 FINAL.11, McFix Final; RR-0423, decision-208; operator, verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2171 "add teh first two.  Plan approved.  Move forward with the task"): for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan; no separate fold-check agent is run. The scope of :486 (every claim in the fold) and the launch gate (check-lane-close.mjs:692-712) are unchanged.
+
+### 11.3 Red-first mechanics
+Every lock is proven in BOTH directions (fails on the old shape, passes on the new) before red is claimed — a lock that was never red against the defect it names is not a lock (the 2026-08-13 envelope regex matched nothing; its "red" was the not-found branch). Red must land at the DESIGNED assertion; red-for-the-wrong-reason is a test defect found NOW. Survive-the-fix locks (green-both) are stated as such per case.
+
+### 11.4 Tests live in the plan; the plan panel reviews them
+The failing tests — cases, fixtures, red/green expectations, invocation mode — are written INTO the plan and reviewed at PLAN altitude, collapsing the separate test-panel round. *Incident:* C7 Case B's hash-guard vacuity was caught by three blind reviewers BEFORE the test file existed; the authored test then enforced the corrected design.
+
+### 11.5 Roster consequences (Backend/Pipeline) + the frontend nuance
+* **Lean grounder-first PLAN panel (3–4 seats):** Integration (main tree, live DB — the session's highest hit-rate seat: refuted C2's premise, found the live fourth writer, ruled the `--file` harness) · **Idempotency lens** (agent charter — owns replay/transaction/collision classes: F18, the backup-atomicity race, the stuck-interim-accretion collision) · **Regression Guardian, ALWAYS provisioned with shell+git** (fence archaeology: `f238b814`, the `c6bf9f1d` founding-intent ruling, Spec 41's fiction-from-birth, the inverted runSync-history claim) · + Reality-Check when derived values change (subject-matter trigger, §10.3).
+* **Cross-read Adversary is a NAMED role** (spawn: *"Hunt collisions between the plan's separately-folded decisions — pairwise, mechanically, with zero deference; walk every checklist line for staleness against the fold; verify the tests still cohere as a suite."*).
+* **CLI models (Gemini/DeepSeek raw) are DEMOTED to whole-file audit generators.** Their yield files to `review_followups.md`, never folds into a diff review. Evidence 2026-08-13: two CLI diff reviews produced ZERO diff findings; one produced a critical-sounding verdict phrase that did not reproduce and matched no line finding; DeepSeek re-raised the C1-refuted `PG_HOST` claim verbatim. Their pre-existing-defect inventories remain genuinely valuable (the close-stale safety-guard bundle) — that is their job now. Always grounder-adjudicated (§9).
+* **Lean OUTPUT panel: Guardian + one grounded reviewer.** The C7 five-seat output round produced exactly two novel catches, both reachable by that pair.
+* **§11.5-FE (operator nuance, 2026-08-13):** for Admin/Expo/frontend work, §11.1 applies to the domain's executable surface — typecheck, UI-regression suites (`*.ui.test.tsx`), render tests, a running app — but visual/UX/interaction-quality claims are NOT executable; reviewer judgment, the non-pipeline 3-reviewer panel, and the Spec 33/99 conventions carry the weight there. Fold-validation is recommended-lean (one validator) for multi-round frontend folds and mandatory only where a fold asserts executable facts. Do not demand queries of a design decision.
+
+### 11.6 Why this is the EFFICIENT shape, not just the safe one
+Grounding first means the plan panel argues about a true map instead of discovering the territory mid-round; tests-in-plan merges two panel rounds into one; fold-validation replaces "another full round" (historically low-yield — eight reviewers missed what one cross-read caught) with two targeted agents (which caught everything). C7 ran ~11 agent passes plan-to-ship under the old shape; this protocol's shape is ~7 for the same defect coverage. Reviewer METHOD diversity beats reviewer count.
+
+### 11.7 Validation panels for calculation answer keys (McProof; operator 2026-10-31)
+McProof is the validation standard for every Phase 3 increment (MB-77; `~/Buildo-scratch/mcbylaws/MB-77/MCPROOF.md`). Its rows are in Spec 69a, M-436 to M-447 and the dated note on M-358 (batch `2026-10-31-batch-an`); the two seat rules below live here because this spec governs seats and panels (operator, `CARD-mcproof-1-7` item 7).
+1. (MCPROOF-3, M-438) Independence. The author of an example never reviews its own example. The blind check withholds the answer, the working and all evidence. The calculation recheck does its own sums before it sees the key. A different seat or model family runs stage 3 from stage 4.
+2. (MCPROOF-13, M-447) Gemini tie-break and parking. Gemini runs when the blind value differs from the key or stage 4 says change; its answer is recorded in the blind stage; agreeing with DeepSeek sends the example back to stage 4 once; a three-way split goes to the operator; after `max_fix_rounds` the example is parked with an operator card. Scope: disagreements about worked-example ANSWERS only; keying of law and formula rows stays under M-17 and M-62 (operator adjudicates every disagreement), see `conflicts.md`. Gemini runs when the blind answer (stage 3) differs from the key or the Claude check (stage 4) recommends a change (card decision 3); two fix rounds, then the example is parked and goes to the operator (card decision 5). MCPROOF-13 covers worked-example answers only. M-17 and M-62 disagreements stay with the operator. (The clause "its answer is recorded ... goes to the operator" was drafted by lane R and confirmed by the operator at O-27, CARD-o27-foot18: "0-27 confirm all if in compliance with handbook, foot 18 keet it as pending"; handbook compliance checked in ~/Buildo-scratch/mcbylaws/MB-78/verify.md.)
+Dated note 2026-11-06 (MB-85, M-246, prior text kept; operator, `CARD-ticket-status.md`): MCPROOF-3 and MCPROOF-13 gain the answer-first and empty-or-truncated rules of §11.9 (TKT-3, TKT-4). The text above stands.
+Dated note 2026-11-13 (M-246, prior text kept; operator Q4 b, verbatim: "Q4 b"; record `~/Buildo-scratch/review-20261113/HOLISTIC-RECOMMENDATION.md` Q4 and the ruling section, verbatim: "all recommendations accepted. proceed with the plan"; seat-4 finding F5, `~/Buildo-scratch/review-20261113/seat4-process.md`): item 2's Gemini tie-break is not run. McProof runs Claude and DeepSeek only, no Gemini (increments 5 and 6; Gemini was unavailable in increments 3 and 5). Every disagreement about a worked-example answer goes to the operator, so the three-way split of item 2 becomes a two-way split to the operator. The text above stands. Missing mandatory stages (MCPROOF stages 3-5, or the independent seat of item 1) are listed as named, accepted gaps in each increment's decision list D-0 (MCINC-3), never silently.
+
+### 11.8 The McIncrement recipe (MCINC; operator 2026-11-06)
+Every Phase 3 increment runs the same six steps, starting with increment 3 (card MCINC, `~/Buildo-scratch/mcbylaws/inc2/CARD-mcincrement-recipe.md`; operator "a) now, so increment 3 uses the recipe from day one, and (b) with DR-5 when the freeze lifts."). Its rows are in Spec 69a, M-488 to M-493 (batch `2026-11-06-batch-bb`); the dated note on the McBylaws queue increments table points every later increment here. Enforcement (a), now: the existing loop gate, prereg checker and door already refuse any move that no ruling names; the recipe moves those catches to step 2. Added check: none. The second-seat check on each increment's plan verifies the impact map exists and was measured on the tip. Enforcement (b) is OWED to card DR-5: the prereg names its impact-map file, and the prereg checker fails if a moved test, golden or version is missing from that file. It extends the checker that exists, with no new gate; it is infra work, so it waits for the freeze lift by name (operator rule, 2026-11-02).
+1. (MCINC-1, M-488) Scope and answer key (McProof first). The increment's targets and the 25-case answer key are hand-derived from the by-law text under McProof (§11.7, M-436..M-447). The operator walks the disputed items one at a time. Nothing is built before this.
+2. (MCINC-2, M-489) One impact map, measured on the current origin tip. Use a throwaway sandbox worktree with the work applied and the affected tests run. It lists every file, assertion, worked example, golden and oracle file that moves; every version and pin that moves; whether a Layer 2 night is needed; every disclosure the increment produces. Anything not measured is marked UNVERIFIED.
+Dated note 2026-11-13 (M-246, prior text kept; operator, verbatim: "all recommendations accepted. proceed with the plan"; record `~/Buildo-scratch/review-20261113/HOLISTIC-RECOMMENDATION.md` K5; seat-4 finding F7): the impact-map form gains a "Map defects" heading. Every stop the map missed (step 3) is listed under it, and the increment's close note counts them. Text only; the map's other contents are unchanged.
+3. (MCINC-3, M-490) One decision list. Every ruling the map needs goes to the operator at once. For each: the rule quoted, compliant options only, a recommendation. The answers are recorded verbatim. A stop during the build that the map missed is a map defect: it is recorded and added to the map template.
+4. (MCINC-4, M-491) Build on the tip. Red tests first, then the code, through the real hooks. The full suite runs on the current origin tip before "ready" (existing memory rule). Never port a stale draft: re-cut it on the tip.
+5. (MCINC-5, M-492) At most one Layer 2 night per increment, from the standard checklist. The night uses the night-checklist-axis.v2 form: dry run, prereg, go, C1-C6, the night record.
+6. (MCINC-6, M-493) Close. The increment is green in the loop: every case passes or is a named, accepted finding. Every owed item has a card and a lock, and the disclosure lock is green (L3-DISC). One push per landing set.
+
+Dated note 2026-11-12 (M-246, prior text kept; card MCINC, "Amendment 2026-11-12: MCINC-7 and MCINC-8"): the recipe gains steps 7 and 8. Operator, verbatim: "1 and 2" and "the rules need to be written into the recipe and followed - not just memory". Their rows are in Spec 69a, M-514 and M-515 (batch `2026-11-12-batch-bf`). They apply to every lane and every DB job, not only Phase 3 increments. Why: on 2026-11-12 one DB job (MB-35) needed five night attempts, each a stop found live (a shell path bug, row-level security text, a composite-key retract, a JSON type, 22 retired settings rows), then a witness hard stop at commit; separately three numbers collided across lanes (MF-77, FE-38, migration 313). Enforcement: two scratch tools named in each step (no repo tool or code; infra freeze, operator rule 2026-11-02).
+7. (MCINC-7, M-514) Rehearse every DB job before the go. The job runs end to end first on the local test stack (`~/Buildo-teststack`, project `buildo-mctest`, ports 55320-55329, env `~/Buildo-scratch/mctest/teststack.env`, whose values are never printed). The target is a setting of the job (`JOB_TARGET=teststack`), never an edited copy of its blocks. Then the real commit hooks run on the rehearsal captures: `node scripts/analysis/step-validate.mjs --staged` and `node scripts/analysis/mcbylaws/gate.mjs --ci --base <origin tip>`. OPERATOR-GO is asked only after both pass. Enforcement: the rehearsal gate `~/Buildo-scratch/rarms/night-tools/rehearsal-gate.zsh`, sourced in each job's first block, refuses the dev target (127.0.0.1:54322) unless the job's `REHEARSAL.pass` names the job's current BLOCKS.sha256 digest and records hooks rc=0 from a test-stack run.
+8. (MCINC-8, M-515) One ID ledger. Every MF, FE, MB, migration, prereg round, D and M number is claimed in `~/Buildo-scratch/ids` before it is used anywhere: `mkdir ~/Buildo-scratch/ids/<kind>-<n>` (atomic) with an `owner` file naming the lane and branch. If mkdir fails, the number is taken: take the next one. The orchestrator runs the ledger check `node ~/Buildo-scratch/ids/check.mjs <worktree>` before every push command; a failure means no push command.
+
+Dated note 2026-11-17 (M-246, prior text kept; MCINC-4 above; McBylaws queue · lane INC6-RECORDS; operator 2026-11-06, "P3" (memory note ready-means-hooks-and-suite-on-tip, "Amended 2026-11-06 (operator P3: "P3")"); panel record `~/Buildo-scratch/plan-gen/data/rule-conflicts.md`, row 1): MCINC-4 reads "the current origin tip"; under the operator's P3 the base is the current mb-rul tip once that tip is suite-green and push-ready, and need not be on origin. The suite runs locally on your commits stacked on the latest suite-green tip, in a clean worktree, and the push is made from a clean worktree at the pushed commit (the pre-push suite tests the working tree). GitHub is not a substitute. Applies the spec; no new decision.
+
+Dated note 2026-11-17 (M-246, prior text kept; MCINC-7 above; McBylaws queue lanes row D · lane INC6-RECORDS; operator, verbatim: "y to all" (2026-11-16, DBJ-FIX (b)); record `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:456): the test-stack guard checks the target database only; dev keeps the global match. (b) is the standing rule.
+
+### 11.9 Ticket header and closed reply status (TKT; operator 2026-11-06, MB-85)
+Operator, verbatim: "push complete - let's take the 1-4 as you suggested can will also apply any learnings ie status to the non deepseek part of our queue system as well." Items 1 and 2 apply to every seat and lane agent, Claude and DeepSeek (Sonnet seats, lane agents, panel seats, lane reports). Items 3 and 4 apply to McProof (§11.7). Added check: none; no tool or code change.
+1. (TKT-1) Ticket header. The first lines of every brief and prompt (after any front-matter block) are: `Ticket: MB-nn · lane X · stage N` (queue Process 11); `Rule:` the rule quoted with file:line; `Scope:` the files or targets; `Done-condition:`; `max_fix_rounds:` a number; when the header omits it the default is 2 (D6 B). Wider scope than the header is a new MB item, not a longer brief.
+   Dated note 2026-11-19 (M-246, prior text kept; task-1 BL.0 · McIncrement plan · lane BL-R4 · stage R4; operator, verbatim, RR-0205 (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:843-844): "yes of course"; RR-0212 (:864-867): "we needd the loader and the three gates"): for a lane working a plan task the header form is `Ticket: task-N (<MB-nn | MF-nn | plan id>) · lane X · stage N`; `Rule:`, `Scope:`, `Done-condition:` (the task's acceptance criteria) and `max_fix_rounds:` come from the task and are generated by `scripts/analysis/backlog-brief.mjs`. A lane cut before the import may still carry `Ticket: MB-nn · lane X · stage N`. The review context file for a task is written by the same tool to `docs/reports/reviews/<task>/context-<date>.md`, so the rule quoted with file:line (§7 rule 10 (a)) comes from the task's decisions and acceptance criteria, not from scratch. A code commit names its task by the trailer `Task: task-N` (Spec 137 §4 rule 3, gate G3). MCINC-4 (§11.8): a lane's base is the programme tip that carries the import (`backlog/`), so its `Task:` trailer and the task file are in the same commit.
+   Dated note 2026-11-21 (M-246, prior text kept; task-375 FIX.TOOLS, lane BL-GATE375, Increment 1·B; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1595 "1y 2 n - run a review on the output with the compliance and ground lens 3. yes we neeed reality check and integration and also potentially regression to run at your discrecition", :1615 "397 reality check and regression need to be claude sonnet . they need to be included in the protocol - grounding is different than reality check - whcih independantly runs the calculations and regression looks back over previous decisions", :1620 "Let's include them in the protocol as they are defined in the spec  - regression only required when code is changed and reality check is only required when a figure is changed or you can figure something else independently", :1625 "If it can't tell if a figure is changed than it just runs anyways for now and we can determine later if its not required", :1630 "these only run on the plan", :1605 "agreed"): two points. (1) The review context file of a task is docs/reports/reviews/<task>/context-rN.md, one per review round and never overwritten (N = the context-r*.md files already there + 1), written by `scripts/analysis/backlog-brief.mjs`; it replaces the earlier name context-<date>.md in every note above that uses it. Every lens command passes it with `--context` and one `--section` per entry of CONTEXT_SECTIONS (scripts/lib/review-template.js: Task, Description, Acceptance criteria, Decisions naming this task, Implementation Notes), `rule-lists.mjs lens-input` refuses without `--context`, and the close check recomputes each output's prompt hash with the committed context. (2) The tool-having seats (Integration and Reality-Check on every build or fix launch, Regression when the Files line names a path tracked at the board head) run on the PLAN only, as Claude Sonnet agents with tools, and the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md. This differs from rule 1 (:344, both altitudes mandatory), from rule 7 (:351, Reality-Check by subject matter) and from the section 6.4 table that also lists Integration and Regression on the output roster: no seat is required on the output, which keeps the DeepSeek lens set per rule list and the separate grounder, who also verifies each fix (his :1605). Reality-Check is required at every build or fix launch for now (his :1625); emptying that name is his later decision.
+2. (TKT-2) Closed reply status. Every reply ends with one line `STATUS: ready|blocked|failed|dropped` and carries at most one question. ready: the done-condition is met and the evidence is in the reply. blocked: a ruling, card or input is missing; the question names it. failed: the work did not complete, or the reply is empty or truncated (TKT-4). dropped: the ticket is withdrawn or superseded; the reason is one line. This is a reply-level word. It never writes a queue status cell: the queue's own words (DONE, RUNNING, WAITS, OPERATOR, HELD, LATER; stage 10 is set by the checker) stay as they are.
+3. (TKT-3) McProof answer-first. A McProof reply puts its answers first, in the answer table the code already requires (`scripts/analysis/mcproof/prompts.mjs:10`, one row per example id: a number with an optional unit, a closed status, or `cannot decide`); the working follows the table. Rows outside the table are not read.
+4. (TKT-4) Empty or truncated is failed. An empty or truncated reply is `failed`, never a verdict and never a pass. One concise rerun is allowed; a second empty or truncated reply parks the ticket with an operator card (MCPROOF-13). McProof stage runs keep the configured retry count (`scripts/analysis/mcproof/mcproof.config.json:69`, `max_retries_per_stage` = 2) until that value is moved by a ruling (OWED, infra, frozen): this rule changes no config and no code. Output-cap and stop-reason logging are infra and frozen.
+5. (TKT-5, E1) No agent teams; lane-to-lane facts go through the orchestrator. A fact one lane needs from another goes through the orchestrator as a note of at most 100 words that cites file:line and grants no authority. Claude Code agent teams are not enabled (a harness setting is infra, frozen until lifted by name). Source (verbatim, operator 2026-11-06): "E1 a" ("E1 a, E2 who will do the build? Another opus ? how many more tokens will this consume? E3 not sure this is important E4 a will this work with our queue update - board merge e5 a ( ineed you to evaluate them). In a ticket system - arent incompleted or cards not respondend to - wait on the list with a date for expiry").
+Operator source lines for this section (verbatim): "E2a, E4 as long as this isnt a big infa creation E7 E7 7 days. Does this get us to a better place? I also find me doing all the pushes slows us down and in some cases we slow the lanes to do the push. can we optimize this in anyway?" "P3 Mb-86 D1-D7. Teh final quesstion is the rules citation and compaince check - has this been optimized as well?" Rulings: D1 B, D2 A, D3 A, D4 A, D5 A, D6 B, D7 A (MB-85 DECISIONS.md); TKT-1 carries D6 (default `max_fix_rounds` 2) and D7 (header in the body); TKT-3 is D2 A; TKT-4 is D3 A; TKT-2 is D5 A.
+
+Dated note 2026-11-14 (M-246, prior text kept; McQueue · lane MQ; operator, verbatim: "a - let's do it but it needs to properly point to the tasks - it was too much work to bring them into a central location"): where every queue lives, the one-line status form and the queue rules (7-day expiry, DB lane, dated-note rulings, the weekly snapshot) are in Spec 137 (`docs/specs/00-architecture/137_mcqueue.md`). Nothing in §11.8 or §11.9 changes.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: a fitted house for the pitched roof. Option 1 (detached house, pitched roof) gets real From above and From the side figures to replace Not yet available once the page card binds them (task-503). Options 3 and 4 get fitted figures from the same roof as their headline size when the pitched form leads. Built as pitched members of the shared fitted family (card A, MB-115), so nothing is re-derived.
+
+type: build
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-115-1.json, docs/reports/panels/MF-115.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-116-1.json, docs/reports/panels/MB-116.json, scripts/seeds/bylaw/layer3-catalogue.json, scripts/seeds/bylaw/switchboard.json, scripts/surfaces/_schema/report-v2-seed/row-labels.json, docs/specs/01-pipeline/78_optimal_lot_configuration.md, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/133_bylaw_handbook.md, src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts, src/tests/fixtures/layer3/increment-5/fitted-pitched.json, src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/bylaw-switchboard-confidence.logic.test.ts, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, docs/reports/storage-gates/MB-27L2-G-STOR.json, scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json, scripts/surfaces/_schema/report-v2.decl.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reports/loop-records/1/round-89.json, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/tests/fixtures/surfaces/report/ad_slot_absent.admin.json, src/tests/fixtures/surfaces/report/ad_slot_absent.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_absent.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_absent.web.json, src/tests/fixtures/surfaces/report/ad_slot_present.admin.json, src/tests/fixtures/surfaces/report/ad_slot_present.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_present.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_present.web.json, src/tests/fixtures/surfaces/report/at_least.admin.json, src/tests/fixtures/surfaces/report/at_least.mobile.json, src/tests/fixtures/surfaces/report/at_least.pdf.json, src/tests/fixtures/surfaces/report/at_least.web.json, src/tests/fixtures/surfaces/report/error.admin.json, src/tests/fixtures/surfaces/report/error.mobile.json, src/tests/fixtures/surfaces/report/error.pdf.json, src/tests/fixtures/surfaces/report/error.web.json, src/tests/fixtures/surfaces/report/images_empty.admin.json, src/tests/fixtures/surfaces/report/images_empty.mobile.json, src/tests/fixtures/surfaces/report/images_empty.pdf.json, src/tests/fixtures/surfaces/report/images_empty.web.json, src/tests/fixtures/surfaces/report/images_present.admin.json, src/tests/fixtures/surfaces/report/images_present.mobile.json, src/tests/fixtures/surfaces/report/images_present.pdf.json, src/tests/fixtures/surfaces/report/images_present.web.json, src/tests/fixtures/surfaces/report/loading_checked_gated.admin.json, src/tests/fixtures/surfaces/report/loading_checked_gated.mobile.json, src/tests/fixtures/surfaces/report/loading_checked_gated.pdf.json, src/tests/fixtures/surfaces/report/loading_checked_gated.web.json, src/tests/fixtures/surfaces/report/loading_checked.admin.json, src/tests/fixtures/surfaces/report/loading_checked.mobile.json, src/tests/fixtures/surfaces/report/loading_checked.pdf.json, src/tests/fixtures/surfaces/report/loading_checked.web.json, src/tests/fixtures/surfaces/report/loading.admin.json, src/tests/fixtures/surfaces/report/loading.mobile.json, src/tests/fixtures/surfaces/report/loading.pdf.json, src/tests/fixtures/surfaces/report/loading.web.json, src/tests/fixtures/surfaces/report/miss.admin.json, src/tests/fixtures/surfaces/report/miss.mobile.json, src/tests/fixtures/surfaces/report/miss.pdf.json, src/tests/fixtures/surfaces/report/miss.web.json, src/tests/fixtures/surfaces/report/not_buildable.admin.json, src/tests/fixtures/surfaces/report/not_buildable.mobile.json, src/tests/fixtures/surfaces/report/not_buildable.pdf.json, src/tests/fixtures/surfaces/report/not_buildable.web.json, src/tests/fixtures/surfaces/report/not_evaluated.admin.json, src/tests/fixtures/surfaces/report/not_evaluated.mobile.json, src/tests/fixtures/surfaces/report/not_evaluated.pdf.json, src/tests/fixtures/surfaces/report/not_evaluated.web.json, src/tests/fixtures/surfaces/report/not_modelled.admin.json, src/tests/fixtures/surfaces/report/not_modelled.mobile.json, src/tests/fixtures/surfaces/report/not_modelled.pdf.json, src/tests/fixtures/surfaces/report/not_modelled.web.json, src/tests/fixtures/surfaces/report/not_permitted.admin.json, src/tests/fixtures/surfaces/report/not_permitted.mobile.json, src/tests/fixtures/surfaces/report/not_permitted.pdf.json, src/tests/fixtures/surfaces/report/not_permitted.web.json, src/tests/fixtures/surfaces/report/permitted.admin.json, src/tests/fixtures/surfaces/report/permitted.mobile.json, src/tests/fixtures/surfaces/report/permitted.pdf.json, src/tests/fixtures/surfaces/report/permitted.web.json, src/tests/fixtures/surfaces/report/variant_flat.admin.json, src/tests/fixtures/surfaces/report/variant_flat.mobile.json, src/tests/fixtures/surfaces/report/variant_flat.pdf.json, src/tests/fixtures/surfaces/report/variant_flat.web.json, src/tests/fixtures/surfaces/report/variant_pitched_a.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_a.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_a.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_a.web.json, src/tests/fixtures/surfaces/report/variant_pitched_b.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_b.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_b.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_b.web.json
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0707 (:3643) "I do approve it - but let's look forward we need a fitted house for all the options and we still need the report to be calculated within 40 seconds. ..."
+- RR-0708 (:3648) "yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority as well as TASK B - ensure the right high prioirty and the standard protocl for McLane is followed and the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error.  We are lmiting new Tasks but these two are approved and do not ride n other Cards - ensure to use the study as well with the plan".
+  - The three readings he ruled yes (:3650-3651): (1) a smaller pitched house keeps its stored roof slope and lowers its peak; (2) at the fitted footprint the attic is counted by the same By-law 569-2013 10.5.40.40(1) rows as today, and storeys show as wall storeys plus the attic when it counts; (3) on lots with no floor-area limit the maximum pitched shape is itself the fitted house.
+  - These amend FD-2 (a) and condition C7 of 2026-11-12 ("pitched keeps its shape, so there is no pitched fitted row"; Spec 78:1226, :1230).
+- RR-0730 (:3761) "yes to all" (Option 1's two views read Not yet available in full until the next engine card).
+
+Study and validation the plan uses: ~/Buildo-scratch/lanes-20261203/fitted-all/STUDY.md (sections A, B, C and E, card B) and ~/Buildo-scratch/lanes-20261203/pitched-fit/VALIDATION.md. Plan: ~/Buildo-scratch/lanes-20261203/plans/PLAN-495-v1.md.
+
+Scope:
+1. Pitched members of the fitted family on the three principal types, tagged for the pitched run, reading the pitched floor area, declared in fitted_family.pitched (five own closed forms under ruling 1, two copies).
+2. Two per-run input rows: the upper plate (flat: setback_plate_m2; pitched: attic_plate_m2, the attic floor) and the roof allowance (flat: the parapet; pitched: roof_allowance_pitched_m, the roof rise to the peak at the kept slope).
+3. The attic recounted at the fitted footprint (attic_counted_fit_m2), the total storeys with the attic, and the height to the peak.
+4. Uncapped lots: the maximum shape is the fitted house, under ruling (3); locked, no extra row.
+5. Two switchboard reading rows with confidence and evidence; McProof answer-key lines on the golden lots; labels; one refuse word (fitted_attic_test_changes) and the audit entries.
+6. Spec 78 and Spec 69a dated notes amending FD-2 (a) and C7, quoting the rulings verbatim (Spec 133 regenerated).
+7. The family lock and the report-line locks of card A extended to the pitched members (R2 by roof_form; R5 same roof for Options 3 and 4). The work-count guard holds unchanged (369 × 5 = 1,845 ≤ 1,870).
+8. The card A findings in test files this card edits (plan section 11).
+
+Two checks the operator named (RR-0708), carried by the plan and by both review stages:
+- Reality check: each pitched figure is a buildable pitched house on real golden lots (wall storeys times footprint plus counted attic equals the pitched floor area; the peak within the height limit; the main walls within their limit), compared with the Option 2 figures and the pitched run's own stored rows.
+- Report-line check: a table naming, for each new row, exactly which report option and line reads it, and for Options 3 and 4 that the headline and the fitted rows come from the same roof on every lot.
+
+Not in scope: the report page bindings (task-503 binds Option 1 after the dev re-run; tasks 132 and 133 hold Options 3 and 4); Option 5's pitched copy at the split's choice (an open question of the plan); the laneway suite, the six-unit houseplex, renovation; any engine code change; any migration; the dev re-run itself (rehearsal, then the operator's typed GO).
+
+Depends on: card A (task-494, BUILT, folded 0ec47667e).
+
+Queue row: MB-116 (claimed in ~/Buildo-scratch/ids; the orchestrator writes the row on the board before launch). McFrontend id: MF-115.
+
+Size: measured in the plan at about 155,000 characters raw and 163,000 to 173,000 after card A's calibration, against about 80,000 per review part and two parts at most. The lane stops at commit D if the measured review range is over 160,000 without a ruling. Where to cut: a size ruling for this card, else an exempt ruling for the generated reference files; never inside a file, no phases.
+
+Ruled on the plan questions, 2026-12-03 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0740, operator, verbatim: "1. raise the size 2. yes 3. i dont understand" (1 = this card's size limit is raised if its build measures over 160,000; 2 = Option 5's pitched copy is its own later card); RR-0741, operator, verbatim: "a now and c later" (lots whose ridge runs the other way read not available and are counted now; the second roof direction is worked out on a later card). Still open for the operator, the plan built on its recommendation meanwhile: Q1, Q3, Q4, Q7 to Q10 of the plan, section 17.
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+Planner: read-only planner (not the lane, not the grounder)
+Plan id: PLAN-495-v1
+
+#### Card B (task-495, MB-116): the pitched fitted house for Options 1, 3 and 4, built on the shared fitted family
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+What I ran: git reads, grep, `node scripts/analysis/rule-lists.mjs resolve` (read-only), and in-memory `node -e` runs of rows.js, split.js, catalogue.js, two-structure.js and the Layer 2 pure core over committed seeds and the golden-25 fixtures (the golden25-harness.ts form). Proposed rows were added to an in-memory copy of the catalogue only. No test runner, hook, generator, database, Python or env file.
+
+#### 0. Head, what card A landed, corrections to the raw draft
+
+Head: /Users/brettpreston_macmini/Buildo-wt-board, wf2/board.
+- Planned on 3f473fbe6. The board moved during the read to 7d3836d13.
+- `git diff --stat 3f473fbe6..7d3836d13` touches only the task-142 and task-143 card files, so every cite reads the same at both heads.
+- Card A is folded (merge 0ec47667e; build 04fd3c6e1).
+- No running lane changes a cited file: wf2/mcreport497, mcweb474, mcengine494 and mctool493 are all ancestors of HEAD, and none touches a Files-line path.
+
+What card A landed, read at this head:
+- fitted_family at layer3-catalogue.json:221: base, rows (7), outside, copies[garden_suite_main], totals.
+- Catalogue rows: 140. Flat family rows at :278-283 and :351-353; Option 5 copies at :354-362.
+- audit_counts :139-147 (addon_fitted_storeys_above_max is kind expected, "until card B"). refuse_reasons :136.
+- The family lock is increment5-fitted-family.logic.test.ts:
+  - F1 :131-136.
+  - familyViolations :23-68. Every copy maps all seven base rows (:32-33). Any undeclared `_fit` row goes red (:66).
+  - R1-R4 :80-120. R2 reads the first design_option value (:105).
+
+Counts at this head:
+- catalogue 140 (layer3-catalogue.logic.test.ts:119; index branches :122, :125)
+- switchboard 183 (switchboard.logic.test.ts:41)
+- stored rows 339 (determinism.logic.test.ts:76-77)
+- CORE_ROWS 385 (customer-report-compute.logic.test.ts:293); runner-plan 2×385 (:116, :143, :144); runtime-loader 25×385 (:122)
+- detached_house 55 (increment3-building-type.logic.test.ts:71, :75)
+- reading rows READINGS.length + 20 (bylaw-switchboard-confidence.logic.test.ts:109)
+- W3 bound 1,870, measured 1,695 (increment5-work-guard.logic.test.ts:17)
+- declared split outputs 14 (increment5-fitted-suite.logic.test.ts:165)
+
+Corrections to the raw draft (mcfitb/PLAN-495-v1.raw.md):
+1. Catalogue cites move by +5: storeys_fit :273→:278; attic_counted_floor_a_m2 :240→:245; half_span_a_m :234→:239; roof_pitch_a :235→:240; gfa_pitched_a_m2 :244→:249; roof_assembly_depth_b_m :251→:256; height_fit_m :277→:282.
+2. The switchboard is 183 at this head, not 182, so 183→195 here.
+3. The draft missed bylaw-switchboard-confidence.logic.test.ts:109 (+20→+22). It is an oracle path: card A's build was refused by the loop gate ("oracle_moved_with_code", "oracle_door_prereg_missing") until prereg 2 carried door entries (prereg-MB-115-2.json:129-147). Here they go in prereg 1.
+4. The draft missed that the 69a note moves docs/specs/01-pipeline/133_bylaw_handbook.md.
+   - Dated notes fold into their row (bylaw-register.mjs:5), and the handbook prints " · +N dated note" (generate-bylaw-handbook.mjs:128).
+   - m.520 at Spec 133:1653-1654 gains "+1 dated note".
+   - The rule map carries no note count (bylaw-rule-map.json:7640-7648), so it does not move.
+5. The prereg increment is "1" (the R-LZ revert round), not "5". This was card A's lane error; the gate words are checked at loop-increment.mjs:38-44.
+6. Card A §14 ("pure whole-token copies"; "one output set refuses on every lot") is wrong for a correct pitched house (§2).
+7. Option 5's pitched copy is not on this card (Q5): STUDY.md:130 card B covers o1 and o3/o4 only, and the Description does not name Option 5 (R-IZ 124a:992).
+8. "medium-low" is on the closed confidence list (bylaw-switchboard-confidence.logic.test.ts:25).
+
+#### 1. Rules quoted first
+
+MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+
+- RR-0707 (MD:3643): "I do approve it - but let's look forward we need a fitted house for all the options and we still need the report to be calculated within 40 seconds. ..."
+- RR-0708 (MD:3648): "yes to all. ... the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error. ... ensure to use the study as well with the plan".
+  - Asked (MD:3650): 1 roof slope kept, peak lowered; 2 attic counted by the same 10.5.40.40(1) rows, storeys = wall storeys plus the attic when it counts; 3 uncapped lots: the maximum pitched shape is the fitted house.
+  - MD:3651: "Ruled: yes to 1 to 4."
+- RR-0730 (MD:3761): "yes to all" (Option 1's two views read Not yet available until the next engine card).
+- RR-0705 (MD:3634): "its exactly the same calcualtion with one or two differences".
+- RR-0696 (MD:3588-3590): "9 y" = Options 3 and 4 store which roof form leads. No card holds it; RR-0716 (MD:3689-3692) answered card A's section 19 only, not its Q2.
+- RR-0722 (MD:3720-3723): "cant we raise the limit - to accomodate for the increased size . I have no opinion here excpet moving forward in the most efficient manner". The reading at :3723 is card A only.
+- Size rules:
+  - RR-0690 d5 (MD:3558); RR-0691 (MD:3563); RR-0688 item 3 (MD:3546).
+  - Spec 137 §7.1 (137_mcqueue.md:209): "about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card ...; a size ruling is made once per card".
+- RR-0544 (MD:2808): "we also creating larger cards/tasks".
+- RR-0632 (MD:3235) and RR-0652 (f) (MD:3336).
+- Repo rules:
+  - 124a R-IZ (:992) and R-KM (:1029).
+  - MCBYLAWS-QUEUE.md:107 (a changed assertion is a ruling) and :109 (prereg alone).
+  - 69a M-61 :121, M-384 :530, M-461 :609, M-464 :612, M-470 :618, M-477 :625, M-481 :629, M-520 :701.
+  - 08_agents.md:500.
+- Conditions (CONDITIONS-FD1-6.md): FD-2 (a) and C7 amended by RR-0708 for the pitched rows; C9 is the steep-pitch warning. Still binding: C1, C2, C4, C6, C14-C17, C20, C21.
+- Spec 78 :1226 and :1230 are amended by a dated note after :1232, prior text kept.
+- Serves: accurate, scalable, standardized, understandable.
+
+#### 2. Facts (R = read, X = run in memory at this head)
+
+- (R) Runs:
+  - A tagged row runs in its own run (rows.js:211-225).
+  - A tagged row on an unlisted class returns not_modelled first (rows.js:453).
+  - Stored rows are those whose building_type lists the type (rows.js:552).
+- (R) The leading roof is already stored:
+  - gfa_max_m2's increment-2 revision is best_of(gfa_flat_m2; gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling) (catalogue :231).
+  - best_of adds `headline:<winner>` (evaluate-l3.mjs:188).
+  - flags is TEXT[] (migrations/309_parcel_maxbld_scenarios.sql:31).
+- (R) Pitched geometry:
+  - half_span_a = width ÷ 2 (:239); roof_pitch_a = (H − Hw) ÷ half_span_a, capped (:240).
+  - The attic rows are linear in the footprint at a fixed width (:245).
+  - Ridge b's rafter span reads depth (:254, :256), so it has no closed form under ruling 1.
+- (R) The DSL has no "is computed" test (evaluate-l3.mjs:100-107). Refuse words are frozen from the file at load (dsl.mjs:54).
+- (X) Which roof leads gfa_max_m2 (25 × 3):
+  - flat leads 46 computed cases;
+  - ridge a leads 23 (detached 2, houseplex 12, secondary suite 9);
+  - ridge b leads 2 (A0553 houseplex and secondary suite);
+  - A0166 × 3 unlimited.
+- (X) A pure copy (card A §14) on A0175 detached: 2 × 76.626, and the same rows then count 68.259 of attic, so 221.511 against G 153.252.
+
+#### 3. The change (data only; no engine code)
+
+split.js, rows.js and catalogue.js are untouched (M-384, R-KM); J2 does not fire.
+
+Every new row: form expr, increment "5", envelope false, design_option {roof_form: pitched}, the three principal types, switch formula:<id> on, non-empty clauses, rules and example_ids (layer3-catalogue.logic.test.ts:136-138), a reading. Appended at rows 140-149.
+
+#### 3.1 Per-run inputs (scope 2)
+
+| run | upper plate | roof allowance |
+|---|---|---|
+| flat (unchanged) | setback_plate_m2 | lv(s1_parapet_m) |
+| pitched | attic_plate_m2 | roof_allowance_pitched_m |
+
+- attic_plate_m2 = `if(wall_storeys < storeys_max; max(attic_variant_noblock_a_m2; attic_variant_block_a_m2) − wall_storeys × footprint_max_m2; 0 m2)`
+- roof_allowance_pitched_m = `l2(main_wall_height_m) − min(wall_storeys; storeys_max) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) − lv(s1_floor_assembly_m) − lv(s2_first_floor_above_grade_m) + roof_pitch_a × half_span_a_m` (M-477 datum)
+
+#### 3.2 Members (scopes 1, 3, 4); G = gfa_pitched_m2
+
+Closed form under ruling 1:
+- u = attic_plate ÷ Fmax (constant)
+- n = max(⌈(G − P) ÷ Fmax⌉, 1), asserted ≤ min(ws, smax)
+- F = G ÷ (n + u)
+- counted attic = u × F
+- storeys = n + attic level
+- walls = Hw − (ws′ − n) × 2.512
+- peak = walls + pitch_a × half_span_a
+
+| member | kind | expression |
+|---|---|---|
+| wall_storeys_fit_pitched | own | `flag(fitted_shape_chosen; if(max(ceil((gfa_pitched_m2 − attic_plate_m2) ÷ footprint_max_m2); 1 storeys) > min(wall_storeys; storeys_max); refuse(fitted_storeys_above_max); max(ceil((gfa_pitched_m2 − attic_plate_m2) ÷ footprint_max_m2); 1 storeys)))` |
+| footprint_fit_pitched_m2 | own | `gfa_pitched_m2 ÷ (wall_storeys_fit_pitched ÷ 1 storeys + attic_plate_m2 ÷ footprint_max_m2)` |
+| attic_counted_fit_m2 | own (extra) | `if(attic_counted_a_m2 > 0 m2 and attic_counted_a_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2) < l2(attic_qualifying_area_m2); refuse(fitted_attic_test_changes); attic_plate_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2))` |
+| storeys_fit_pitched | own | `flag(fitted_shape_chosen; wall_storeys_fit_pitched + if(attic_counted_fit_m2 > 0 m2; if(attic_variant_block_a_m2 > attic_variant_noblock_a_m2; storeys_above_wall; 1 storeys); 0 storeys))` |
+| depth_fit_pitched_m | copied | `footprint_fit_pitched_m2 ÷ front_rear_wall_width_m` |
+| height_fit_pitched_m | own | the height_fit_m text (:282) with storeys_fit → wall_storeys_fit_pitched and lv(s1_parapet_m) → roof_allowance_pitched_m; same refuse word |
+| rear_yard_fit_pitched_m | copied | `lot_depth_m − front_setback_used_m − depth_fit_pitched_m` |
+| main_wall_height_fit_pitched_m | own | `if(regulated(main_wall_height_m) and l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)))` |
+
+- (X) validateCatalogue = [] for all 10 rows. The refuse word was tried under a stand-in.
+- Ruling 3 needs no extra row. (X) 47 of 47 uncapped cases equal the max shape.
+- New refuse word fitted_attic_test_changes joins refuse_reasons (:136); it is asserted (C15). (X) 0 golden cases; smallest scaled attic 29.79 (A0561 detached).
+
+#### 3.3 Family declaration (scope 7), in fitted_family (:221)
+
+```json
+"pitched": {
+  "$comment": "MB-116 (RR-0708 rulings 1 to 3): one pitched member per family row; copied members equal base after inputs ∪ members; own members are closed forms under ruling 1, locked by increment5-fitted-pitched P2-P5",
+  "design_option": {"roof_form": "pitched"},
+  "building_type": ["detached_house", "detached_houseplex", "house_with_secondary_suite"],
+  "inputs": {"gfa_flat_m2": "gfa_pitched_m2", "setback_plate_m2": "attic_plate_m2", "lv(s1_parapet_m)": "roof_allowance_pitched_m"},
+  "members": {"storeys_fit": "storeys_fit_pitched", "footprint_fit_m2": "footprint_fit_pitched_m2", "depth_fit_m": "depth_fit_pitched_m", "height_fit_m": "height_fit_pitched_m", "rear_yard_fit_m": "rear_yard_fit_pitched_m", "wall_storeys_fit": "wall_storeys_fit_pitched", "main_wall_height_fit_m": "main_wall_height_fit_pitched_m"},
+  "copied": ["depth_fit_m", "rear_yard_fit_m"],
+  "own": {"storeys_fit": "...", "footprint_fit_m2": "...", "height_fit_m": "...", "wall_storeys_fit": "...", "main_wall_height_fit_m": "..."},
+  "extra": ["attic_counted_fit_m2"],
+  "inputs_rows": ["attic_plate_m2", "roof_allowance_pitched_m"]
+},
+"roof_select": {"headline_row": "gfa_max_m2", "word": "headline:", "sets": {"gfa_flat_m2": "flat_or_shallow_roof", "gfa_pitched_a_m2": "pitched", "gfa_pitched_b_m2": "pitched"}}
+```
+
+- roof_select is added only on a yes to Q3; otherwise it is test constants.
+- Card A's comment "Card B (MB-116) appends its copies here" is replaced by one naming the pitched block.
+
+#### 3.4 Switchboard (M-481)
+
+- 10 formula rows (ruling "M-378; RR-0708").
+- reading:pitched_fit_kept_slope, medium. Evidence: RR-0708 ruling 1; M-461; golden 25: 69 of 75 computed, peak ≤ height_max_m.
+- reading:pitched_fit_attic_recount, medium-low. Evidence: RR-0708 ruling 2; M-464 rests on reading:attic_share_over_1_4m (low); 0 of 69 change the attic test.
+- Readings by row: wall storeys and storeys carry reading:fitted_house_storey_rule. Footprint, depth, rear and attic carry the attic recount. Height and walls carry the kept slope.
+- Trap: the evidence must not contain a C8 to C19 token (D5, bylaw-switchboard-confidence.logic.test.ts:105-107).
+
+#### 3.5 Audit entries (after :147)
+
+| key | kind | golden count (X) |
+|---|---|---|
+| pitched_fitted_storeys_above_max | expected (ridge b leads) | 2 |
+| pitched_fitted_attic_test_changes | asserted | 0 |
+| pitched_fitted_height_above_max | asserted | 0 |
+| pitched_fitted_main_wall_above_max | asserted | 0 |
+| pitched_fitted_storeys_above_three | warn (C6) | 19 |
+| pitched_fitted_roof_pitch_above_one | warn (C9 form) | 9 among computed |
+
+#### 3.6 Labels: 10 entries in row-labels.json
+
+- storeys_fit_pitched "Storeys (fitted, pitched, with the attic)"
+- wall_storeys_fit_pitched "Storeys below the main walls (pitched)"
+- footprint_fit_pitched_m2 "Footprint (fitted, pitched)"
+- depth_fit_pitched_m "Building depth (fitted, pitched)"
+- height_fit_pitched_m "Height to the peak (fitted, pitched)"
+- rear_yard_fit_pitched_m "Rear setback (fitted, pitched)"
+- main_wall_height_fit_pitched_m "Main wall height (fitted, pitched)"
+- attic_counted_fit_m2 "Attic floor counted (fitted, pitched)"
+- attic_plate_m2 "attic plate (pitched upper plate, not shown)"
+- roof_allowance_pitched_m "roof allowance (pitched, not shown)"
+
+#### 3.7 Spec notes (scope 6)
+
+- Spec 78: a dated note after :1232, prior text kept. It quotes RR-0707 and RR-0708 (MD:3643, :3648, :3650, :3651) verbatim, amends FD-2 (a) and C7 for the pitched members only, and names the rows, readings and refuse word.
+- Spec 69a: a `| | *Dated note ...*` row directly after :701 (M-520), the form of the 154 existing note rows. Its first cell is empty, so decision-log arm K does not fire (decision-log.mjs:71-77). It moves Spec 133.
+
+#### 3.8 Order within commit D
+
+catalogue → switchboard → labels → spec notes → tests, fixture and re-pins → generators (§9) → panel → loop record, last.
+
+#### 4. Worked numbers (X)
+
+Option 1 (detached_house/pitched), against Option 2 (flat fitted rows):
+
+| lot (parcel) | Option 2: storeys / footprint / depth (GFA) | Option 1: wall storeys + attic = storeys / footprint / depth / attic / peak / rear / walls | check |
+|---|---|---|---|
+| A0175 (173273) | 2 / 76.626 / 13.189 (153.252) | 1+1=2 / 81.051 / 13.95 / 72.201 / 5.976 / 15.25 / 3.476 | 81.051 + 72.201 = 153.252; peak ≤ 11; walls ≤ 8.5 |
+| A0561 (461807) | 4 / 52.332 / 14.659 (199.33) | 3+1=4 / 51.376 / 14.391 / 45.203 / 11.0 / 20.419 / 8.5 | peak and walls at their limits; pitch 1.401 warns |
+| A0170 (258388) | 2 / 121.735 / 12.508 (243.47) | 1+1=2 / 121.735 / 12.508 / 121.735 / 6.988 / 12.372 / 4.488 | |
+| A0097 (274216), pitched leads | 3 / 160.928 / 17 (flat 456.278) | 2+1=3 / 160.928 / 17 / 160.928 / 9.0 / 11.11 / 7.0 | max shape; G 482.783 |
+| A0179 (120669), uncapped | 3 / 79.151 / 13.53 (221.072) | 2+1=3 / 79.151 / 13.53 / 79.15 / 9.5 / 7.5 / 7.0 | max shape; G 237.452 |
+| A0553 (428050) | 3 / 51.166 / 4.622 (153.498) | 2+1=3 / 53.31 / 4.816 / 46.878 / 8.488 / 8.174 / 5.988 | |
+
+Options 3 and 4 where pitched leads:
+- A0175 houseplex and secondary suite: headline 384.294 (flat 378.812). Pitched set 3+1 / 98.77 / 17 / 87.984 / 11 / 12.2 / 8.5.
+- A0561 secondary suite: 235.469. Pitched set 3+1 / 60.69 / 17 / 53.399 / 11 / 17.81 / 8.5.
+- A0097 houseplex and secondary suite: 562.02. Pitched set 2+1 / 187.34 / 17 / 187.34 / peak 10 or 9 / 11.11 / walls 7.5 or 7.
+- A0553 (ridge b leads, 237.362): refused.
+
+All 75 cases:
+- 69 computed; 6 refused (A0166 × 3 unlimited, 2 ridge b, 1 no_cited_rafter_span).
+- 0 breaches of: n×F + attic = G; storeys ≤ smax; F ≤ Fmax; depth ≤ buildable_depth; peak ≤ height_max.
+- Height not evaluated 6; attic counts 35; above 3 storeys 19; pitch above 1 9; uncapped 47 of 47 at the max shape.
+- Options 3 and 4 (50 cases): the set the headline word names has the headline's area in 46 of 46 computed; 4 not available.
+
+Not run: the step end to end, the database, the real refuse word, timing.
+
+#### 5. Report-line table (future bindings; o1 shows Not yet available until task-503, RR-0730)
+
+| new id | reads it (report-page.json) | scenario | binding card |
+|---|---|---|---|
+| storeys_fit_pitched | o1 side B9.2 (:640), size B9.2 (:807) | detached_house/pitched (:492) | task-503 |
+| wall_storeys_fit_pitched | o1 side (:651), size (:818) | same | task-503 |
+| footprint_fit_pitched_m2 | o1 above B9.11 (:569), size (:840) | same | task-503 |
+| depth_fit_pitched_m | o1 above B9.17 (:580), size (:907) | same | task-503 |
+| height_fit_pitched_m | o1 side B9.3 (:662), size (:829); "to the peak" | same | task-503 |
+| rear_yard_fit_pitched_m | o1 above B9.15 (:624), size (:885) | same | task-503 |
+| main_wall_height_fit_pitched_m | o1 side B9.18 (:673), size (:918) | same | task-503 |
+| attic_counted_fit_m2 | none today | same | none |
+| attic_plate_m2, roof_allowance_pitched_m | none (R1 forbids) | — | — |
+
+- The o1 headline B6 binds gfa_pitched_m2, and the set's area equals it (P2): one roof.
+- o3 (:1772, detached_houseplex) and o4 (:2233, house_with_secondary_suite) have the headline gfa_max_m2, the best of three roofs. They bind no family row directly (R2b); a page card (tasks 132, 133) binds through roof_select (R5).
+- o2 (:1159) binds the flat rows and may not bind a pitched member (R2).
+
+Locks, in the family test:
+- R1 + inputs_rows. Planted: o1 → attic_plate_m2 red.
+- R2 by roof_form. Planted: o1 → storeys_fit red; o1 → storeys_fit_pitched green; o2 → storeys_fit_pitched red.
+- R2b. Planted: o3 → storeys_fit_pitched red.
+- R5 (new): on houseplex and secondary suite × 25 lots, the set roof_select names from the headline word has area = headline, or refuses. Planted: the flat set on A0175 houseplex (378.812 ≠ 384.294) red; a flat fallback on A0553 red.
+
+#### 6. The 40 seconds
+
+- Rows per type (X): detached 65, houseplex 74, secondary suite 65; garden-suite types unchanged at 55. A0175's six types total 369 (was 339).
+- No at_choice row is added, so W1 and W2 do not move.
+- W3b = 369 × 5 = 1,845 ≤ 1,870: green, no ruling.
+- Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134).
+
+#### 7. Tests first
+
+New: increment5-fitted-pitched.logic.test.ts (SPEC LINK Spec 78 P5 :1226, :1230 and the new note; 69a M-520, M-461, M-464, M-477, M-481; MB-116). Red on the parent at P1.
+- P1: the key fixture fitted-pitched.json, 10 lines: detached_house A0175, A0561, A0170, A0097, A0179, A0553; houseplex A0175, A0097, A0553 (refused); secondary suite A0561. Tolerance 0.001 m, exact storeys.
+- P2: identities and the §4 counts. A planted pure copy gives 221.511 on A0175 → red.
+- P3: 47 of 47 at the max shape. Planted: A0175 is not the max shape.
+- P4: height − walls = roof_pitch_a × half_span_a, and roof_pitch_a is unchanged. Planted "peak at the limit" (5.976 → 11) → red.
+- P5: attic = plate × F ÷ Fmax; storeys = n + level; 29.79 ≥ l2 area.
+- P6: audit counts 2, 0, 0, 0, 19, 9.
+- P7: tags, types, readings, switches, validateCatalogue = [].
+
+Extended family test (red at F4):
+- F4: the pitched block. Each family row has one member; copied members equal the base after inputs ∪ members; own members listed with reasons; extra and inputs_rows exist.
+- `declared` gains the members, extra and inputs_rows (:29, :66).
+- F3 plants: a changed token on depth_fit_pitched_m; an undeclared `*_fit_pitched`; a member dropped from copied.
+- R1, R2, R2b, R5 as in §5; the carried fixes (§11).
+
+Named re-pins (comments name MB-116 / RR-0708):
+- layer3-catalogue :119 140→150. New first branch at :121-127: rows ≥ 140 are increment 5 on the principal types; the 131-139 branch is kept. PINNED_SHA for catalogue and switchboard (buildingTypes unchanged).
+- switchboard :41 183→195; title :39 corrected.
+- bylaw-switchboard-confidence :109 +20→+22 (oracle door in prereg 1).
+- determinism :76-77 339→369; title :73 corrected.
+- increment3-building-type :71, :75 55→65.
+- customer-report-compute :293 385→415.
+- runner-plan :116, :143, :144 2×385→2×415.
+- runtime-loader :122 25×385→25×415.
+
+Green by grep:
+- increment2-revisions :170 (flat list only).
+- increment5-fitted :14, :77-81 (fixed list).
+- option-runs OR-5 :268 (rows.js:453 returns first).
+- increment5-fitted-suite :165; work-guard W1-W3.
+- spec133-bylaw-handbook :177 after regeneration.
+
+Any count differing, or a test not red at its designed assertion, means the lane STOPS.
+
+#### 8. Commits
+
+O1, orchestrator:
+- The Description from DESC-495-v1.md.
+- The MB-116 row in .cursor/MCBYLAWS-QUEUE.md (Next free id stays MB-117).
+- Claim MF-115 and write its row (Next free id MF-116; ~/Buildo-scratch/ids/MF-114 notes MF-115 for this card).
+- Claim round-237, round-238, round-loop1-89.
+- Plan review, then OPT (RR-0695). Lane mcengine495.
+
+A: prereg-MF-115-1.json (round 237, rules as prereg-MF-112-1, zero moves), docs/reports/panels/MF-115.json, task file.
+- Message: `docs(135_mcfrontend_decisions_register): MF-115 prereg and panel record (task-495 commit A)`
+
+B: prereg-MB-116-1.json alone with the task file.
+- Round 238; increment "1".
+- rules [M-461, M-464, M-470, M-477, M-481, M-520, M-404, M-425, M-459, M-321, R-MA]; oracle §4; expected_repin §7.
+- expected_value_changes = two door entries for bylaw-switchboard-confidence :109 (old line → null; null → new line), ruling M-481, ruling_ref CHAT-225.Q-CONF, in the prereg-MB-115-2.json:129-147 form.
+- Note: dev re-run +30 rows per lot, 0 existing values move.
+- Message: `docs(69a_mcbylaw_register): MB-116 prereg 1, committed alone with the task file (task-495)`
+
+C: the red attempt. Stage only the new test, fixture, family test and task file; hold the build files at the parent. It must be refused at P1 and F4. Save docs/reports/lanes/<date>/mcengine495/red.out.
+
+D: the build, directly on B.
+- Subject: `feat(78_optimal_lot_configuration): MB-116 the pitched fitted house for Options 1, 3 and 4: pitched members of the fitted family on the three principal types, the attic recounted at the fitted footprint and the peak at the kept slope (task-495)`
+- Trailers: Spec-diff (Spec 78 P5 and Spec 69a notes, FD-2 (a) and C7 amended by RR-0708); Operator-Ruling RR-0708, RR-0707 (+ RR-0696 on a Q3 yes); McBylaws-Task MB-116; McFrontend-Task MF-115; Task task-495.
+- No M-, LC-, R-, INV- or BOOT- token (cite-arms.mjs:200-207).
+- round-89.json is written last by loop-gate run --write, after a dry run; a second write takes round-90.
+- Before staging: generate-bylaw-handbook, decision-log and report-schema --check.
+
+After D: station; output review (check-lane-close --review-diff task-495 | wc -c; lens-input chunks); a separate grounder; TRIAGE.md; both review stages carry §4 and §5; records-only close at BUILT; fold as a merge with the board as first parent.
+
+#### 9. Generated outputs (all on the Files line)
+
+| output | generator |
+|---|---|
+| bylaw-layer2-input.json | generate-bylaw-layer2-input.mjs --write |
+| maxbld-amendment-index.json | generate-amendment-index.mjs --write |
+| expected-172.json and expected-4d.json | table_version hand edit (card A fold F6) |
+| MB-27L2-G-STOR.json | table_version re-bind |
+| catalogue-fields.json and report-v2.decl.json | seed-report-v2.mjs --write (+10 fields; row-labels.json is the hand edit beside them) |
+| schema md / json / types | report-schema.mjs --write |
+| web_landing.sample.json and the 104 goldens (declaration fingerprint; 105 holders, states.json holds none) | report-capture.ts and report-page-capture.ts, each then --check |
+| 133_bylaw_handbook.md | generate-bylaw-handbook.mjs --write |
+| round-89.json (exempt) | loop-gate.mjs |
+
+Not moving: the rule map, golden-25 key, addon-key, split-six-parent, scorecards, field inventory. Any drift means STOP.
+
+#### 10. Size
+
+Per file, from card A's actual diff per file plus this head's line lengths:
+
+| part | characters |
+|---|---|
+| catalogue | ~24,000 |
+| switchboard | ~3,800 |
+| labels | ~1,100 |
+| Spec 78 (context :1230 2,679 and :1232 3,985) | ~11,500 |
+| Spec 69a (context :699-701 7,692) | ~10,200 |
+| Spec 133 | ~2,000 |
+| new test + fixture | ~19,500 |
+| family test | ~6,500 |
+| re-pins | ~27,100 |
+| declaration group (card A: 21,716 for 9 fields) | ~24,000 |
+| version-only files | ~5,400 |
+| preregs + panels | ~20,400 |
+| total | ~155,500 |
+
+- Calibration: card A's folded estimate was 156-166k against 173,794 actual (+5 to +11%), so expect 163-173k.
+- Stop: at commit D, over 160,000 with no ruling → STOP (Q6).
+- Cut order: a size ruling for this card (RR-0722 form); otherwise an exempt ruling for the generated reference trio, then the declaration and catalogue-fields (OVER_ROOM rule-lists.mjs:32). Never inside a file (:441, :452); no phases (RR-0691).
+- On a Q5 no (Option 5 joins): +~40k, about 205-218k, three parts.
+
+#### 11. The 19 carried findings
+
+Taken (test files edited anyway):
+- r1 p2#4 = r2 p2#3 (R2 roof_form by name).
+- r1 p2#3 = r2 p2#4 (`?? []` on outside and rules_add).
+- r2 p2#5 (planted guard).
+- r1 p2#6 (stale titles in determinism :73 and switchboard :39).
+
+Not built here; for the Option 5 pitched card (Q5):
+- r1 p1#2, r2 p1#2, r2 p1#5 (split.js; no engine code staged here).
+- r2 p1#4 (building-types comment; file untouched here).
+- r1 p2#2, r2 p3#1-p3#5 (work guard; W3b green here; p3#1 changes the measure and needs a ruled bound).
+- r1 p2#5 = r2 p2#1 (fitted-suite.json text); r2 p2#6 (suite tolerance).
+
+On a Q5 yes, those join this card.
+
+#### 12. Acceptance
+
+Scope 1 §3.2-3.3; 2 §3.1; 3 §3.2, P4, P5; 4 P3; 5 §3.4, §3.6, fixture; 6 §3.7; 7 §5, §6, F4. The RR-0708 checks are §4 and §5.
+
+#### 13. Files line
+
+Written once, in DESC-495-v1.md: 137 plain paths (33 named + 104 goldens). resolve --type build --letter 1 (m-3 "Increment 1·D ... [1]"): exit 0, unmatched [], lists bylaw-133, agents-s5-1to3, agents-s7-s11, eng-all, step-132, surface-136, plan-protocol, inc-1, ms-1. The task file and queue files are not on it.
+
+#### 14. Queue row MB-116 (orchestrator writes it)
+
+**MB-116 The pitched fitted house for Options 1, 3 and 4: pitched members of the fitted family (task-495, card B) — LATER** (E)
+- Status: LATER · next: plan review of PLAN-495-v1, launch as lane mcengine495 · ruling: RR-0708 "yes to all ..." (rulings 1 to 3, MD:3650-3651).
+- Rules: MCBYLAWS-QUEUE.md:107, :109; Spec 78 P5 (:1226, :1230); 124a R-KM and R-IZ; 69a M-461, M-464, M-470, M-477, M-481, M-520.
+- What: ten pitched-tagged rows on the three principal types (two per-run inputs, seven members, one counted-attic row) under fitted_family.pitched; two reading rows; one refuse word; the family and report-line locks extended. No engine code, no migration.
+- Done when: BUILT with the pitched test and the extended family lock red then green, the key lots green, both review stages carrying the reality and report-line checks. The dev re-run is its own database card.
+- Serves: accurate, scalable, standardized, understandable.
+
+#### 15. Dev re-run (not in scope)
+
+For task-504 if one run is ruled for tasks 486, 494 and 495 (its open question); otherwise task-496's job form on a head holding task-495.
+- Expected +30 rows per population lot; 0 existing values move.
+- Lot 173273 detached_house: storeys_fit_pitched 2, wall 1, footprint 81.051, depth 13.95, attic 72.201, peak 5.976, rear 15.25, walls 3.476.
+- G-STOR re-bind; test-stack rehearsal; the typed GO (137:122 Rule 9).
+- Then task-503 binds o1, and tasks 132 and 133 bind o3 and o4 via roof_select.
+
+#### 16. Known traps
+
+1: not applicable, every pinned count moves in commit D alone; commits A, B, C move none and every lane branch is folded at 7d3836d13.
+2: applies, §9 and the DESC Files line (Spec 133 included).
+3: applies, §8 commit messages.
+4: applies, §0 (cites re-read at 3f473fbe6 and 7d3836d13; no running lane).
+5: not applicable, card B adds no page-table key and edits no part of report-page.json.
+6: not applicable, the new files are a test and its fixture under src/tests, outside the chk3 client component globs (chk3-nothing-new.mjs:4, :23).
+7: applies, §7 re-pin table and the green-by-grep list.
+8: applies, §2 and §5 (headline word: evaluate-l3.mjs:188, stored flags migrations/309:31, holds a value after the dev re-run).
+9: applies, §9 (goldens and landing sample rewritten by report-capture.ts and report-page-capture.ts).
+10: applies, §13 (Files line in DESC-495-v1.md only).
+11: applies, §8 D (round-89 written once, last; a second write takes round-90).
+12: not applicable, no UI change in this card; the o1 375px and tablet layout belongs to task-503.
+13: applies, §5 (o1 keeps Not yet available per RR-0730 until task-503; refusal text owed by the binding cards).
+14: applies, §11 (all 19 carried findings taken or listed as not built).
+
+#### 17. Open questions (plan written on the recommendation; a no stops the lane)
+
+- Q1. Five members are their own closed forms. Yes (221.511 vs 153.252; RR-0708).
+- Q2. Ridge across the width only; ridge-b-led cases refuse and are counted (2). Yes (:239, :256). RULED yes, RR-0741 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "a now and c later" (a = ridge-b-led lots read not available and are counted now; c = the second roof direction is worked out on a later card).
+- Q3. RR-0696 item 9 rides here as roof_select (~1,500 characters, no new stored row). Yes (the word is already stored; R5 needs the map; no card holds it).
+- Q4. Refuse word fitted_attic_test_changes, asserted (0 cases). Yes (C15).
+- Q5. Option 5's pitched copy stays off this card and goes to its own card with the split, suite and guard findings and the W3b re-pin. Yes (not named: R-IZ 124a:992, STUDY.md:130; +40k). RULED yes, RR-0740, operator, verbatim: "2. yes".
+- Q6. Raise this card's size limit as RR-0722 if the D measure is over 160,000. Yes (RR-0722 words; Spec 137 §7.1, one size ruling per card). RULED yes, RR-0740, operator, verbatim: "1. raise the size".
+- Q7. task-503 joins. No (needs dev re-run data; size).
+- Q8. task-77 joins. No; add a line to it to read footprint_fit_pitched_m2 when the headline word is pitched (STUDY.md:139). task-130: no join (catalogue file only, m-4).
+- Q9. Height and walls stay not evaluated where the main wall is unregulated (6). Yes (C2).
+- Q10. Confidence medium (kept slope) and medium-low (attic recount); no reading row for ruling 3. Yes.
+
+#### 18. UNVERIFIED
+
+The step end to end; the dev database; timing; the real refuse word; the spec-note diff sizes and all §10 figures; that the 104 goldens move; that the handbook generator moves only Spec 133.
+

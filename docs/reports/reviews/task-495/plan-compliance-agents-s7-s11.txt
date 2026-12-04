@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.519Z file_sha256=161ccf632e3f224aff133d22b22f68751d6a8b69b6a10f8d9a389d28afce812e prompt_sha256=dd272a163ffd8fb73acf3eb7ebcb41dc84e5f0f21d95d5aa8738d7b112ebe31c
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — rule 11.1 no unexecuted executable claim, with RR-0707 "we still need the report to be calculated within 40 seconds. ..." — plan §6 "Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134)." — the operator-named 40 second bound is never executed; W3b "369 × 5 = 1,845 ≤ 1,870" is a work count the plan nowhere ties to 40 seconds, so a pipeline timing claim is approved on paper — run the 100-lot and golden-25 timing at the head and record the seconds in §6, or carry the measured numbers as a named fold item.
+
+BUG severity=MED — rule 7.4, 2026-11-24 task-460 note "the output review of a build or fix task is the code-review lens on the diff, the commit hook's checks and one separate read-only grounder" and "every rule list is off at output" — plan §8 "output review (check-lane-close --review-diff task-495 | wc -c; lens-input chunks); a separate grounder" — the output stage names rule-list lens-input chunks and never names the code-review lens the rule sets for output — change the output stage to lens-code-review on the diff plus one read-only grounder and drop lens-input at output.
+
+BUG severity=MED — rule 11.2, 2026-11-23 task-448 note "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan; no separate fold-check agent is run." — plan §8 "O1, orchestrator: ... Plan review, then OPT (RR-0695). Lane mcengine495." — the plan launch step names no plan grounder writing docs/reports/reviews/task-495/FOLD-CHECK.md, which the note and the launch gate require at the launch commit — add the plan grounder writing FOLD-CHECK.md after the last plan fold, before the OPT/launch.
+
+DEFER severity=MED — rule 7.10(a) "No recommendation goes to the operator without its rule quoted with file:line" — plan §17 "Q7. task-503 joins. No (needs dev re-run data; size)." — Q7 and Q10 reach the operator as recommendations with no rule id and no file:line quote, so the citations the rule requires are missing — attach the governing rule quoted with file:line to each open question before it leaves the orchestrator.
+
+DEFER severity=LOW — rule 7.6 "DEFER → review_followups.md with reasons" — plan §11 "Not built here; for the Option 5 pitched card (Q5): r1 p1#2, r2 p1#2, r2 p1#5 (split.js; no engine code staged here)." — the carried findings are deferred to a future card with no review_followups.md row and no per-finding reason — file each under review_followups.md or name the Option 5 card id with a one line reason.
+
+MET — rule 7.1 two altitudes — plan §8 — plan review at O1 and output review after D, both altitudes present.
+
+MET — rule 7.2 ground-truth gates Compliance — plan §0 "every cite reads the same at both heads" — cites re-read at 3f473fbe6 and 7d3836d13 before judging code against spec.
+
+MET — rule 11.3 red both directions — plan §7 "A planted pure copy gives 221.511 on A0175 → red" and "o1 → storeys_fit red; o1 → storeys_fit_pitched green" — each lock is planted red and green both ways.
+
+MET — rule 11.4 tests live in the plan — plan §7 P1 to P7 — cases, fixtures, red and green and invocation written into the plan.
+
+MET — RR-0708 reality and report-line checks — plan §4 "All 75 cases: 69 computed" and §5 report-line table and §8 "both review stages carry §4 and §5".
+
+MET — RR-0741 ridge the other way — plan §17 "ridge-b-led cases refuse and are counted (2)".
+
+MET — RR-0740 size and Option 5 — plan §17 "Q6 ... RULED yes ... '1. raise the size'" and "Q5 ... RULED yes, RR-0740 ... '2. yes'".
+
+MET — RR-0730 Option 1 not available — plan §5 "o1 shows Not yet available until task-503, RR-0730".
+
+REJECT — RR-0740 "raise the size" — accused of exceeding the 160,000 two-part limit — not a real issue, RR-0740 raised the size and Q6 records it, and Option 5 is off this card so it stays at two parts.
+
+REJECT — task scope 1 "five own closed forms under ruling 1, two copies" — accused of an extra undeclared row — not a real issue, attic_counted_fit_m2 is named by scope 3 and the ten rows sit at 140-149.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 5
+Rules met: 7.1, 7.2, 11.3, 11.4
+
+---
+⏱  101448ms (101.4s)
+📊 Tokens — total: 59477, input: 33131, output: 26346, reasoning: 25164

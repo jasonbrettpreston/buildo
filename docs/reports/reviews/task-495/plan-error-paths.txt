@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-04T12:16:47.535Z file_sha256=c0c24206272646014a6069a063deed90a69d3a71c2b37207bf247626d12f375a prompt_sha256=20a2e5dc8a7c6d49fc03d549e96b79c92a48bef8a471a3ac244662892e0f7b8b
+🔍 Lens review of docs/reports/reviews/task-495/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-495-v1 §3.2 "if(attic_counted_a_m2 > 0 m2 and attic_counted_a_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2) < l2(attic_qualifying_area_m2); refuse(fitted_attic_test_changes); attic_plate_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2))" — when attic_counted_a_m2 is 0, the attic does not count today on 34 of the 69 computed golden cases (§4 "attic counts 35"), the guard is skipped and the else branch emits a counted attic with no test, and storeys_fit_pitched then adds an attic level, so a lot whose attic the 10.5.40.40(1) rows exclude reports the attic floor and an extra storey, a fail-open on a customer number — fix: make the else branch `if(attic_counted_a_m2 > 0 m2; <guard and plate × ratio>; 0 m2)` and plant a zero-counted-attic lot with attic_plate_m2 > 0 in fitted-pitched.json.
+
+DEFER severity=MED — PLAN-495-v1 §4 "69 computed; 6 refused (A0166 × 3 unlimited, 2 ridge b, 1 no_cited_rafter_span)." — nothing states which of the ten new rows carry the refusal when gfa_pitched_m2 itself is not evaluated (the no_cited_rafter_span lot), and P1's ten fixture lines name no such lot, so a bare division such as footprint_fit_pitched_m2 ÷ attic_plate_m2 ÷ footprint_max_m2 could emit a value from an empty term while the set still reads refused — fix: add the no_cited_rafter_span lot to fitted-pitched.json and assert all ten rows refuse, not just the set.
+
+DEFER severity=MED — PLAN-495-v1 §3.2 "(X) validateCatalogue = [] for all 10 rows. The refuse word was tried under a stand-in." — the fitted_attic_test_changes branch never fires in a committed test ("0 golden cases; smallest scaled attic 29.79"), so a wrong comparison or threshold ships green and the only detection is the audit count after the later dev re-run, where a firing lot also loses storeys_fit_pitched and every dependent pitched member — fix: add a planted fixture line just under l2(attic_qualifying_area_m2) that fires the word and asserts the refusal of attic_counted_fit_m2 and storeys_fit_pitched.
+
+DEFER severity=MED — PLAN-495-v1 §6 "Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134)." — RR-0707's 40 second budget is proxied only by the row-count guard W3b 1,845 ≤ 1,870 while this card adds 30 rows on every lot (§6 "detached 65, houseplex 74, secondary suite 65"), and the plan names no behaviour for a lot that runs past the budget after the change — fix: run the 100-lot timing in commit D before staging field edits, and state what the report shows if a lot overruns.
+
+DEFER severity=LOW — PLAN-495-v1 §9 "expected-172.json and expected-4d.json | table_version hand edit (card A fold F6)" — a hand edit carries no --check, so a later regeneration or re-base silently reverts the new table_version and the suite goes green against the old expectation — fix: pin the new table_version value in a committed assertion beside the hand edit.
+
+REJECT — PLAN-495-v1 §7 "layer3-catalogue :119 140→150" — a duplicated append of the ten rows could pass unseen and count a row twice — it cannot, the exact row-count pin 140 to 150 (and the 160 measure behind it) fails on a doubled append.
+
+REJECT — PLAN-495-v1 §8 "round-89.json is written last by loop-gate run --write, after a dry run; a second write takes round-90." — a repeated write would create an off-Files-line file and drift the close — handled by the dry run first and trap 11, so the repeat is caught before staging.
+
+REJECT — PLAN-495-v1 §2 "A tagged row on an unlisted class returns not_modelled first (rows.js:453)." — a pitched-tagged row queried on a garden-suite lot could emit a number for a class the family does not cover — it returns not_modelled first, so the class mismatch fails closed rather than open.
+
+VERDICT: FAIL on error-path safety
+Paths walked: error (refuse and downstream propagation on the ten new rows), empty (unevaluated gfa_pitched_m2, attic_counted_a_m2 = 0, unlisted building type), retry (generator and loop-record second write, hand-edited expected files), double-submit (catalogue append and count pins), degrade-safety (refuse versus emit on the attic recount), idempotency (hand edits, row-count pin)   Unguarded: 3
+
+---
+⏱  86025ms (86.0s)
+📊 Tokens — total: 55887, input: 35788, output: 20099, reasoning: 18965

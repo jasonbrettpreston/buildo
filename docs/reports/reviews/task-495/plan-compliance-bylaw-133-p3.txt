@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.493Z file_sha256=e3befef23ec909f71e287c87c917ce4708cc74cd70edead480f8958eb7b4a597 prompt_sha256=a352b180cd6e5b547fca344df5c79aefde14d35ae79f493469f0c73c32a49f72
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — m.487 "The Layer 3 catalogue gains the increment-2 row gfa_pitched_m2 = best_of(gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling: ...)" — plan §3.2 "Members (scopes 1, 3, 4); G = gfa_pitched_m2" and §3.3 "sets": {"gfa_pitched_a_m2": "pitched", "gfa_pitched_b_m2": "pitched"} — the pitched family reads the best_of area while every own closed form uses ridge-a geometry (peak = walls + pitch_a × half_span_a), so on a ridge-b-led lot it emits a ridge-a house at a ridge-b area; the only thing stopping that on the golden 25 is an incidental storeys refuse ("pitched_fitted_storeys_above_max | expected (ridge b leads) | 2"), not a lock, — fix: read gfa_pitched_a_m2 as G for the pitched set (or refuse with a named ridge-b word whenever the headline word comes from pitched_b) and add a lock that no pitched figure is emitted where ridge b wins
+
+BUG severity=HIGH — RR-0708 ruling (3) "on lots with no floor-area limit the maximum pitched shape is itself the fitted house" — plan §4 "- 69 computed; 6 refused (A0166 × 3 unlimited, 2 ridge b, 1 no_cited_rafter_span)" and "- uncapped 47 of 47 at the max shape" — the three unlimited A0166 cases are counted as refused in the same paragraph that claims every uncapped case sits at the max shape, so ruling 3 is either unmet or unevidenced on those three rows and the plan never names what they read, — fix: give A0166's refusal reason per row, compute the max shape there under ruling 3 or obtain a ruling, and drop it from the "at the max shape" count
+
+DEFER severity=MED — lc.21 "Houseplex: no FSI cap and no storey cap" — plan §3.2 `wall_storeys_fit_pitched` "min(wall_storeys; storeys_max)" and "refuse(fitted_storeys_above_max)" — the houseplex pitched members cap n at storeys_max and refuse above it, so a storey cap the ruling says does not exist binds the fitted houseplex set, and the plan never states how storeys_max resolves on detached_houseplex, — fix: state storeys_max's resolution per type and bound n by wall_storeys only where it is unregulated
+
+DEFER severity=MED — lc.45 "Forms not modelled are disclosed" — plan §2 "Ridge b's rafter span reads depth (:254, :256), so it has no closed form under ruling 1" plus §3.5 "pitched_fitted_storeys_above_max | expected (ridge b leads) | 2" — an unmodelled roof direction is recorded as a storeys breach under another word, with no named refuse word or P5.12 disclosure for the unmodelled form, although RR-0741 says those lots "read not available", — fix: add a named refuse word and audit key for the unmodelled ridge-b fitted house with its one disclosure template
+
+DEFER severity=MED — RR-0707 "we still need the report to be calculated within 40 seconds" — plan §6 "- Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134)" — the card can close BUILT with the operator's 40 second condition never measured, resting only on the work-count proxy (369 × 5 = 1,845 ≤ 1,870), — fix: run the 100-lot timing before the BUILT close or have the operator carry it as a named owed item with a card id
+
+DEFER severity=MED — RR-0708 "a double check on which report line is reading it" and Description "Report-line check: a table naming, for each new row, exactly which report option and line reads it" — plan §5 "o3 (:1772, detached_houseplex) and o4 (:2233, house_with_secondary_suite) have the headline gfa_max_m2, the best of three roofs. They bind no family row directly (R2b); a page card (tasks 132, 133) binds through roof_select (R5)" — no o3 or o4 report line is named for any of the ten new rows, and roof_select itself waits on Q3, which RR-0740 answered "3. i dont understand", — fix: name the o3/o4 lines and scenario rows in the table and hold roof_select out of the build until Q3 is answered
+
+DEFER severity=MED — lc.18 "Count = min('u', the cap of 4 / 6, floors including the basement); per-unit area = floor area − circulation share" — plan §4 "A0175 houseplex and secondary suite: headline 384.294 (flat 378.812). Pitched set 3+1 / 98.77 / 17 / 87.984 / 11 / 12.2 / 8.5" — the houseplex fitted house drops floors and footprint but no unit count or per-unit area is recounted, so unit rows keep the base-plot split beside a fitted footprint, — fix: recount units and per-unit area at the fitted footprint or state in the plan why lc.18 does not bind the fitted pitched house
+
+MET — m.481 — plan §3.4 "reading:pitched_fit_kept_slope, medium. Evidence: RR-0708 ruling 1; M-461; golden 25: 69 of 75 computed, peak ≤ height_max_m" — both reading rows carry a confidence from the closed list and an evidence pointer, and the ten rows name the reading they rest on
+MET — m.520 — plan §3.3 "members": {"storeys_fit": "storeys_fit_pitched", ... "main_wall_height_fit_m": "main_wall_height_fit_pitched_m"} — the pitched block mirrors the seven fitted rows (rear distance, wall storeys, main wall height included) plus the counted attic as an extra
+MET — m.495 — plan §3.3 "building_type": ["detached_house", "detached_houseplex", "house_with_secondary_suite"] — building_type stays a list and increment-1 and increment-2 results are untouched because the new rows are tagged
+MET — lc.19 — plan §3.2 "peak = walls + pitch_a × half_span_a" with P4 asserting "roof_pitch_a is unchanged" — both roof forms remain computed and the larger stays headlined through gfa_max_m2
+MET — lc.53 — plan §7 "Any count differing, or a test not red at its designed assertion, means the lane STOPS" — each new and extended lock is named with its red arm at P1 and F4
+MET — lc.67 — plan §3.2 `main_wall_height_fit_pitched_m` "if(regulated(main_wall_height_m) and ...)" — the main wall caps apply only where main_wall_height_m is a number
+MET — RR-0741 — plan Q2 "RULED yes, RR-0741 ... operator, verbatim: 'a now and c later'" — ridge-b lots read not available and are counted (2)
+MET — RR-0740 item 2 — plan Q5 "Option 5's pitched copy stays off this card and goes to its own card" — Option 5 is excluded as ruled
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 7
+Rules met: m.481, m.494, m.495, m.520, lc.16, lc.19, lc.20, lc.26, lc.53, lc.67
+
+---
+⏱  83454ms (83.5s)
+📊 Tokens — total: 53137, input: 31280, output: 21857, reasoning: 20107

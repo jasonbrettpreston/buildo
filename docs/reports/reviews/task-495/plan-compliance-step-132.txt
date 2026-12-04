@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.537Z file_sha256=167c0e23dffdca430e6e6895e40b46c317a78f05805fca5574cd59e50572c9eb prompt_sha256=042572fe014a647e2e810407d56448ef4c3647a90f370ae0a510ea00508b32ee
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Scope 5 "McProof answer-key lines on the golden lots" — PLAN-495-v1 §9 "Not moving: the rule map, golden-25 key, addon-key, split-six-parent, scorecards, field inventory." — no McProof answer-key file, line or lot is named anywhere in the plan, the key fixture holds 10 lines (§7 P1) against 25 golden lots, and §9 affirmatively holds the golden-25 key fixed — name the McProof answer-key artifact(s) on the Files line, state the lines added per golden lot, and carry it into §12's scope-5 mapping
+BUG severity=HIGH — x-rulings.4 "every approved decision becomes a register row (Spec 124, Spec 69a or Spec 131 by subject) that cites `<log stem>#<decision id>`" — PLAN-495-v1 §17 "RULED yes, RR-0741 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)" and "RULED yes, RR-0740" — RR-0740, RR-0741 and the RR-0707/RR-0708 amendments are cited only to MORNING-DECISIONS.md line numbers; the Files line names no docs/reports/decisions/2026-12-03-*.json and §3.7 writes no register row for them, so the rulings live only in the plan and the log file — commit the ruling set verbatim, run decision-log --write, add the register rows and cite them from the Spec 78 and Spec 69a notes
+DEFER severity=MED — RR-0707 "we still need the report to be calculated within 40 seconds" — PLAN-495-v1 §6 "Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134)." — the operator's 40 second clause rests on the row-count proxy (1,845 ≤ 1,870) and a TODO, with no timing evidence at all — measure the 100-lot run at commit D or obtain a ruling that defers it, before BUILT
+DEFER severity=MED — core.6 "A metric that is never zero is WARN with a stated retighten condition" — PLAN-495-v1 §3.5 "pitched_fitted_storeys_above_three | warn (C6) | 19" and "pitched_fitted_roof_pitch_above_one | warn (C9 form) | 9 among computed" — neither never-zero WARN audit entry states a retighten condition — add the retighten condition to each warn row in the audit_counts entry
+DEFER severity=MED — Scope 5 list (two reading rows, McProof lines, labels, one refuse word, the audit entries) — PLAN-495-v1 §3.3 "roof_select is added only on a yes to Q3; otherwise it is test constants." — roof_select is a new block in the seeded fitted_family that neither the card scope nor any pasted ruling names, and Q3 is still open — carry the same-roof lock as test constants, or hold roof_select until Q3 is answered
+DEFER severity=LOW — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero" — PLAN-495-v1 §3.2 "walls = Hw − (ws′ − n) × 2.512" — a bare 2.512 appears in the member derivation where the sibling expression externalizes the same quantity as lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m) — write the derivation in lv() terms or name the variable that pins it
+DEFER severity=LOW — RR-0741 "a now and c later" (ridge-b-led lots read not available and are counted now) — PLAN-495-v1 §3.5 "pitched_fitted_storeys_above_max | expected (ridge b leads) | 2" — the two ridge-b-led lots are booked under a storeys word whose expression is storey-count based, so the count names a cause the plan's own §2 does not ("Ridge b's rafter span reads depth (:254, :256), so it has no closed form under ruling 1") — declare a ridge-b refusal named for its cause and count the 2 there
+MET — RR-0708 ruling (1), kept slope, peak lowered — PLAN-495-v1 §7 "P4: height − walls = roof_pitch_a × half_span_a, and roof_pitch_a is unchanged. Planted \"peak at the limit\" (5.976 → 11) → red"
+MET — RR-0708 ruling (2), attic by the same rows, storeys = wall storeys plus attic — PLAN-495-v1 §3.2 "storeys_fit_pitched ... wall_storeys_fit_pitched + if(attic_counted_fit_m2 > 0 m2; if(attic_variant_block_a_m2 > attic_variant_noblock_a_m2; storeys_above_wall; 1 storeys); 0 storeys)" and the attic_qualifying_area_m2 refuse guard
+MET — RR-0708 ruling (3) and Scope 4, no extra row — PLAN-495-v1 §3.2 "Ruling 3 needs no extra row. (X) 47 of 47 uncapped cases equal the max shape."
+MET — RR-0708 "a double check on which report line is reading it" — PLAN-495-v1 §5 report-line table with "reads it (report-page.json)" per row and the R5 same-roof lock
+MET — RR-0730 "Option 1's two views read Not yet available in full until the next engine card" — PLAN-495-v1 §16 trap 13 "o1 keeps Not yet available per RR-0730 until task-503"
+MET — RR-0708/FD-2 (a) and C7 amendment — PLAN-495-v1 §3.7 "Spec 78: a dated note after :1232, prior text kept. It quotes RR-0707 and RR-0708 (MD:3643, :3648, :3650, :3651) verbatim, amends FD-2 (a) and C7 for the pitched members only"
+MET — Scope 7 "The work-count guard holds unchanged (369 × 5 = 1,845 ≤ 1,870)" — PLAN-495-v1 §6 "W3b = 369 × 5 = 1,845 ≤ 1,870: green, no ruling."
+MET — Scope 1 "five own closed forms under ruling 1, two copies" — PLAN-495-v1 §3.3 "own": five members and "copied": ["depth_fit_m", "rear_yard_fit_m"]
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 7
+Rules met: core.15, x-captures.5, x-tooling.1
+
+---
+⏱  88260ms (88.3s)
+📊 Tokens — total: 55979, input: 34102, output: 21877, reasoning: 20326

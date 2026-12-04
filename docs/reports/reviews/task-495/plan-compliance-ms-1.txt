@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.536Z file_sha256=4964a8ca833249abd83c698e45fb19d9a279c893cf68d65200d2edfcf4142fac prompt_sha256=fab2fce8ea14028efc8637efa84241c387ae75a9b83f53d2d685097e4060d02b
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — pasted Scope 7 report-line check "for Options 3 and 4 that the headline and the fitted rows come from the same roof on every lot" — plan §5 "R5 (new): on houseplex and secondary suite × 25 lots, the set roof_select names from the headline word has area = headline, or refuses." — the lock passes on any refusal, so a wrong set that refuses is green and "same roof on every lot" is not enforced on exactly the lots where a wrong roof would show — make R5 red on any refusal outside the two ruled ridge-b lists (A0553 houseplex, secondary suite) and assert the refusal set equals the ruled set.
+
+DEFER severity=MED — pasted Description "Options 3 and 4 get fitted figures from the same roof as their headline size when the pitched form leads." — plan §3.3 "roof_select is added only on a yes to Q3; otherwise it is test constants." — the Options 3 and 4 same-roof deliverable is conditional on Q3, still listed open, and roof_select appears in no Scope 1 to 8 item — get Q3 ruled before commit D, or write the map unconditionally and declare it under Scope 7.
+
+DEFER severity=MED — pasted Scope 8 "The card A findings in test files this card edits (plan section 11)." — plan §11 "r2 p1#4 (building-types comment; file untouched here)" against §7 "increment3-building-type :71, :75 55→65" — a carried finding is deferred on a ground the plan's own re-pin contradicts, since that test file is on the Files line and is edited — fix r2 p1#4 in commit D or name the file the comment lives in.
+
+DEFER severity=MED — pasted RR-0741 "(lots whose ridge runs the other way read not available and are counted now; the second roof direction is worked out on a later card)" — plan §3.5 "pitched_fitted_storeys_above_max | expected (ridge b leads) | 2" — the ruled unavailability is counted inside the storeys-above-max breach bucket and pinned at 2 by P6 "audit counts 2, 0, 0, 0, 19, 9", so a genuine storeys-above-max breach on any lot is indistinguishable and the "counted now" figure is not separately observable — give the ridge-b unavailability its own audit key or kind and assert the breach key at 0.
+
+DEFER severity=MED — plan §1 quoting "a size ruling is made once per card" against RR-0740 "1. raise the size" — plan §10 "Cut order: a size ruling for this card (RR-0722 form); otherwise an exempt ruling for the generated reference trio" — the cut order still budgets a second size ruling on a card already ruled, and names no raised ceiling or part count for a 163 to 173k diff against "about 80,000 characters of diff per part, two parts at most" — state the raised ceiling and the part split under RR-0740 and drop the second size ruling from the cut order.
+
+DEFER severity=LOW — pasted Scope 6 "Spec 78 and Spec 69a dated notes amending FD-2 (a) and C7, quoting the rulings verbatim" — plan §3.7 "It quotes RR-0707 and RR-0708 (MD:3643, :3648, :3650, :3651) verbatim" — the note records the two old rulings but not RR-0741, which changes what the pitched members return on 2 golden lots, so the spec would describe the members without the ruled unavailable case — quote RR-0741 in the Spec 78 note.
+
+MET — ruling 1 "a smaller pitched house keeps its stored roof slope and lowers its peak" — plan §7 P4 "height − walls = roof_pitch_a × half_span_a, and roof_pitch_a is unchanged. Planted 'peak at the limit' (5.976 → 11) → red."
+MET — ruling 2 "at the fitted footprint the attic is counted by the same By-law 569-2013 10.5.40.40(1) rows as today, and storeys show as wall storeys plus the attic when it counts" — plan §3.2 storeys_fit_pitched "wall_storeys_fit_pitched + if(attic_counted_fit_m2 > 0 m2; ...; 0 storeys)"
+MET — ruling 3 "on lots with no floor-area limit the maximum pitched shape is itself the fitted house" — plan §7 P3 "47 of 47 at the max shape."
+MET — RR-0707 "we still need the report to be calculated within 40 seconds" — plan §6 "W3b = 369 × 5 = 1,845 ≤ 1,870: green, no ruling."
+MET — RR-0708 "also a double check on which report line is reading it" — plan §5 table "storeys_fit_pitched | o1 side B9.2 (:640), size B9.2 (:807)"
+MET — RR-0730 "Option 1's two views read Not yet available in full until the next engine card" — plan §16 trap 13 "o1 keeps Not yet available per RR-0730 until task-503"
+MET — RR-0740 "2. yes" (Option 5's pitched copy is its own later card) — plan §17 Q5 "Option 5's pitched copy stays off this card and goes to its own card"
+MET — Scope 1 "five own closed forms under ruling 1, two copies" — plan §3.3 "copied": ["depth_fit_m", "rear_yard_fit_m"] with five entries under "own"
+
+REJECT — ms-1 "Increment 1 adds the detached house core numbers only; cases are the 25 golden cases" — accused of adding houseplex and secondary suite members in the increment-1 lane — not a real issue, RR-0707 "we need a fitted house for all the options" and the pasted Description name Options 3 and 4 explicitly, and the golden 25 remain the case set.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 39   Unmet: 6
+Rules met: none
+
+---
+⏱  130277ms (130.3s)
+📊 Tokens — total: 52602, input: 20230, output: 32372, reasoning: 30988

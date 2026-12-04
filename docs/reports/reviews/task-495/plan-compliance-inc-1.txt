@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T12:16:47.544Z file_sha256=a15d955e9f21d706f9a68d708b7c1b807cdfe49fee8b31d4e9ef2d5547b730dd prompt_sha256=e743a54755bcb15fb31272ed8f56412cb49b663a35fca5795568d8b70557b854
+🔍 Lens review of docs/reports/reviews/task-495/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0707 "we still need the report to be calculated within 40 seconds" — plan §6 "Timing not measured. The O3 100-lot timing is owed after this card (STUDY.md:134)." — the 40-second limit the operator named is neither measured nor bounded at commit D, only a row-count proxy is carried — add a 40-second measurement (or a stated, ruled bound) as a commit-D gate before BUILT, and name who owes it
+
+BUG severity=HIGH — RR-0708 reading (3) "on lots with no floor-area limit the maximum pitched shape is itself the fitted house" — plan §4 "69 computed; 6 refused (A0166 × 3 unlimited, 2 ridge b, 1 no_cited_rafter_span)" against §4 "uncapped 47 of 47 at the max shape" — the three uncapped A0166 cases are listed as refused, so ruling (3) is unmet on them and the 47 of 47 count cannot also hold — compute the three A0166 uncapped cases as the max shape, or state the separate reason each refuses and reconcile 44 vs 47
+
+BUG severity=HIGH — RR-0730 "yes to all" (Option 1's two views read Not yet available in full until the next engine card) — plan §5 "o1 keeps Not yet available per RR-0730 until task-503" — this is the next engine card, so the miss text must end once its rows exist, yet the plan extends it to a page card that is not the next engine card — bind o1's two views to this card's rows after the dev re-run, or record an operator ruling that extends the window to task-503
+
+DEFER severity=MED — RR-0741 "a now and c later" (lots whose ridge runs the other way read not available and are counted now) — plan §3.5 "pitched_fitted_storeys_above_max | expected (ridge b leads) | 2" — the two ridge-b-led refusals are booked under a storeys-above-max key, so those lots will read the storeys refusal, not not-available — give the ridge-b-led cases their own expected key and status so they read not available as ruled
+
+DEFER severity=MED — RR-0708 "a double check on which report line is reading it" — plan §5 "attic_counted_fit_m2 | none today | same | none" — a new stored row is added whose reading report line is named none, so the report-line check is unmet for that row — name the line it feeds, or record it as an internal input to storeys_fit_pitched with the reason no line reads it
+
+DEFER severity=MED — scope 5 "Two switchboard reading rows with confidence and evidence; McProof answer-key lines on the golden lots" — plan §7 "P1: the key fixture fitted-pitched.json, 10 lines" — answer-key lines cover 10 of the 75 golden cases, not the golden lots — extend the fixture to all golden cases, or state in the plan which cases are keyed and which are only counted
+
+DEFER severity=MED — RR-0740, operator, verbatim: "1. raise the size" — plan §10 "Stop: at commit D, over 160,000 with no ruling → STOP (Q6)" — the granted raise is cited in §17 but no raised ceiling is stated and the commit-D stop still reads the unraised 160,000, so the part split cannot be sized — state the raised ceiling and the part boundary it allows
+
+DEFER severity=MED — doc-4 "VIEW-A | From above (drawn from the real lot) ... L.12 MB-109 X:MB109-rehearse MB-88 MF-83" and "the table parcel_lot_view is the pipeline task MB-109 (absent)" — Description "Option 1 (detached house, pitched roof) gets real From above and the From the side figures to replace Not yet available" — the card adds no real-lot drawing, no lot_view reader and no side image, all of which the spec assigns to MB-109, MB-88, MF-83 and MF-38 — reword to say the rows are the figures those views will read once MB-109 and the page cards land
+
+REJECT — doc-4 "B9.2 Storeys | details | STORED-NOT-SERVED | 1.3 MB-44" — that the pitched rows add report lines the increment-1 spec assigns to other deliverers — the plan binds nothing to the page (§5, task-503) and changes no part of the built state, so the doc-4 rows are untouched
+
+MET — RR-0708 reading (1) "a smaller pitched house keeps its stored roof slope and lowers its peak" — plan §3.1 "roof_allowance_pitched_m = ... + roof_pitch_a × half_span_a_m" and P4 — the peak is recomputed at the stored pitch and the pitch is asserted unchanged
+MET — RR-0708 reading (2) "the attic is counted by the same By-law 569-2013 10.5.40.40(1) rows as today" — plan §3.2 "attic_counted_fit_m2 ... refuse(fitted_attic_test_changes)" — the existing attic test is re-applied and a change refuses rather than re-deriving
+MET — scope 6 "Spec 78 and Spec 69a dated notes amending FD-2 (a) and C7, quoting the rulings verbatim (Spec 133 regenerated)" — plan §3.7 and §9 "133_bylaw_handbook.md | generate-bylaw-handbook.mjs --write" — both notes are dated, quote the rulings and Spec 133 is regenerated with the note count
+MET — scope 7 "The family lock and the report-line locks of card A extended to the pitched members (R2 by roof_form; R5 same roof for Options 3 and 4). The work-count guard holds unchanged" — plan §5 "R5 (new): ... the set roof_select names from the headline word has area = headline" and §6 "1,845 ≤ 1,870" — the locks are extended and the guard is unchanged
+MET — RR-0708 "ensure to use the study as well with the plan" — plan "STUDY.md (sections A, B, C and E, card B)" and §17 Q8 "STUDY.md:139" — the study sections are cited per step, not merely referenced
+MET — RR-0740, operator, verbatim: "2. yes" (Option 5's pitched copy is its own later card) — plan §17 Q5 "Option 5's pitched copy stays off this card" and §11 — Option 5 is off the card and its findings are listed for that card
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 8
+Rules met: none
+
+---
+⏱  53155ms (53.2s)
+📊 Tokens — total: 37269, input: 23980, output: 13289, reasoning: 11757
