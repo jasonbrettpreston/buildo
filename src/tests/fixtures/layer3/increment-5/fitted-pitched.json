@@ -129,7 +129,7 @@
    "rear_yard_fit_pitched_m": 14.63,
    "main_wall_height_fit_pitched_m": 7.5,
    "attic_plate_m2": 0,
-   "work": "G 382.494; Fmax 191.247; plate 0 = max(573.741, 516.367) - 2 x 191.247 (0: wall storeys = storeys_max); n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7.5 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 10 - 7.5 (pitch 0.444, half span 5.625); depth = F / 11.25; rear = 40.15 - 8.52 - depth; by-law attic at F = 0"
+   "work": "G 382.494; Fmax 191.247; plate 0 (wall storeys = storeys_max, the formula's 0 branch; mechanical attic outside the floor area, plan section 7 P1); n = max(ceil((G - plate) / Fmax), 1) = 2; F = G / (n + plate / Fmax); floor above walls = plate x F / Fmax; walls = 7.5 - (2 - 2) x 2.512; peak = walls + rise, rise = pitch x half span = 10 - 7.5 (pitch 0.444, half span 5.625); depth = F / 11.25; rear = 40.15 - 8.52 - depth; by-law attic at F = 0"
   },
   {
    "lot": "A0175",

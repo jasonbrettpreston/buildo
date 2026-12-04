@@ -41,7 +41,6 @@ const cellOf = (input: Json, k: string): number | null => {
 const inputOf = (lot: string, type: string) => parcelInput(LOTS.get(lot) as Json, bt(seeds(), type));
 const cases = (): [string, string][] => [...LOTS.keys()].sort().flatMap((lot) => TYPES.map((t) => [lot, t] as [string, string]));
 const computed = (r: Json) => num(r.footprint_fit_pitched_m2) !== null;
-const setArea = (r: Json) => (num(r.wall_storeys_fit_pitched) as number) * (num(r.footprint_fit_pitched_m2) as number) + (num(r.floor_above_walls_fit_m2) as number);
 const sha = (x: unknown) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 
 /** The identity: wall storeys x the fitted footprint plus the floor above the walls equals the pitched floor area. */
