@@ -1,0 +1,473 @@
+LIST plan-protocol sha256:18d509bc25994c3bafce34d9fd7c7f5e9007ae5b54982c90ed8207d3e7f55759 material sha256:9d5a2757f802eae2775a86731ee87abcd2e1f89fa15f727c60ff065904f36e5f part 1 of 1
+RULE LIST plan-protocol (docs/specs/00-architecture/plan-protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+> **Role: standard.**
+> Dated note 2026-11-20 (M-246, prior text kept; operator, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, entry "2026-11-20 · Operator RULES on five open items", :1504; item 3 put to him: "3. Plan protocol line 8 superseded by Spec 137: recommended yes."; operator, verbatim: "yes to all"): the first bullet of section 0 below ("The ONLY plan is ~/Buildo-scratch/plan-gen/sequence.json (and the board).", line 8 of this file before this note was added) is superseded by Spec 137 (RR-0205, `docs/specs/00-architecture/137_mcqueue.md:18`): the board is the plan.
+> Dated note 2026-11-20 (M-246, prior text kept; same entry, :1504; item 4 put to him: "4. Narrow lens set binds a lane task: recommended yes."; operator, verbatim: "yes to all"): the nine-seat roster below (seats R,C,I,D,G,O,W,X then F: the Panel row of the section 2 table and the "Per increment" line of section 3, lines 20 and 34 of this file before this note was added) applies to the whole-increment plan review; a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder (Spec 08 section 7 rules 5 and 7, `docs/specs/00-architecture/08_agents.md:339` and `:341`).
+
+# Plan protocol: scenario slices on the existing plan (operator 2026-11-17 ~22:00)
+Operator, verbatim: "re add the earlier increments and we can start there but I want to use the existing plan - with all the tasks which we can remove later depending if they fit the plan ... These early plans need to be reviewed, grounded with the panel. We need a build pass and then optimization. The biggest thing is this cant take forever ... simple and no scope creep ... Dont make more ungrounded recommendations."
+Principles (buildo-grounded-rules): standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep.
+
+## 0. One plan, no new plan
+- The ONLY plan is ~/Buildo-scratch/plan-gen/sequence.json (and the board). Nothing is re-written from scratch. Every existing task stays until a step below removes it with a cited reason.
+- Increments 1-5 are RE-OPENED in sequence.json as increments "1".."5", one per built scenario: 1-2 detached house, 3 houseplex 2-4, 4 house with secondary suite, 5 garden suite. Their engine work stays DONE (cited); only the missing slice parts are added as tasks.
+- Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added.
+
+## 1. Done = the scenario works for a customer (the slice definition)
+An increment is done only when, on a real lot on the real page: (1) engine rows right (answer key); (2) stored as ruled (headline / on demand, per the storage sitting); (3) page section + binding; (4) display text; (5) public route; (6) cost line; (7) CoA per option; (8) search hand-off where the scenario needs one; (9) measured check on the page. Built ONCE with the first slice (detached house): the route (MB-44 W), the headline table (MB-38), the text registry, the cost capture, the CoA mechanism, the check. Later slices add data + one check.
+
+## 2. Steps, in order (per increment, 1 first)
+| Step | What | Gate |
+|---|---|---|
+| A. Merge | Add the slice tasks to sequence.json from the existing sources only: gap-register/REGISTER.md, resolve-design/items.json, replan SCENARIO-SLICES.md (18 slice items), CoA regression, storage-outcome. Duplicates merged, never doubled. Old tasks untouched. | every added task has a source line; board re-rendered |
+| B. Fit check | Tag every task in the increment: SLICE part (1)-(9) / SUPPORT S1-S8 / NONE. NONE goes on a removal list with its evidence (grep), not deleted. | design-fit seat X |
+| C. Panel | Seats R,C,I,D,G,O,W,X then F on the increment's task list (tasks, order, dependencies). Beyond-research parts GROUNDED / STRIPPED / STILL OPEN. | check.mjs, check-cites, check-quotes PASS |
+| D. Build pass | Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands. | PASS lines |
+| E. Optimisation | Merge, fold into existing nights/pushes, drop the removal list items the operator approves; nothing new added here. | F on the final wording |
+| F. One sitting | One page per increment: the task list, the removal list, rulings only where a rule is genuinely open (searched first). | operator's words logged |
+
+## 3. Simplicity guards (to stop task growth)
+- No new research topics. Only the sources in step A.
+- A step may add a task only if it fills one of the nine slice parts or one supporting function, with a source.
+- Every step reports: tasks before, added (with source), removed-candidate, after. The count must not grow without a source per task.
+- Rulings: only when a search of the record finds none; the search is quoted.
+- One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it.
+
+## 4. Operator order, 2026-11-17 ~22:20 (supersedes the step order in section 2)
+Operator, verbatim: "Build this increment by incrememt - add the tasks to the plan - ensure the increment plan is reviewed ie grounded, reality check, integration, context, compliance etc. (for every task) 2 - optimize all the tasks within the increment (we need to complete this quickly) and then runa build pass and review any potential pushes in advance. When you get to incremement six - need to incorporate all the relevant tasks from the current plan. Do all nine increments this way tonight. In the end like today this needs to be one plan... we know what we are working on.. keep it simple."
+Per increment: 1. ADD the slice tasks (section 2 step A) and REVIEW every task (seats R,C,I,D,G,O,W,X then F; every task gets a verdict). 2. OPTIMISE the increment's tasks (merge, fold into existing nights/pushes, removal list; nothing new). 3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step). Then the one-page sitting.
+Increments: 1-2 detached house, 3 houseplex, 4 house with suite, 5 garden suite, 6 renovations (with 6c owner inputs; incorporate every relevant task already in the current plan), 7 semi renovation, 8 sixplex, 9 merged measure, 10 proof set (+ Launch gate L). Output per increment: ~/Buildo-scratch/lanes-20261117/inc-plan/<inc>/seq-patch.json (delta only: new items with source, folds, removal candidates, status/dependsOn changes with reason) + SITTING.md + PASS lines. The orchestrator applies each patch to sequence.json after checking, so the end result is ONE plan.
+
+## 5. Joining steps (operator 2026-11-17 ~22:40, verbatim: "we need one plan - we can only execute one plan 1. i agree fill this gap 2. yes make a home - our objective is to finish a completed project ie a database that works and is ready 3. yes - this is the mess we created we need to clean it up 4. yes. 5. yes we need to finish this as quickly as possible today was a massive setback - we cant continue to make these mistakes - the infastrcuture may need to change as per your earlier grounding issues etc. yes add them")
+1. INTEGRATION PASS (after the last increment, before the board is final): across all increments check ids/dependsOn exist, one DB job at a time (Spec 137 rule 9), one recapture per increment, push order and contents, storage room vs the ST-3 line, shared-piece ids from increment 1-2 used consistently. Panel R,C,I,D,G,W,X then F. Output: one sequence.json.
+2. LAUNCH-SHARED home: work that serves the finished product but no single scenario (search fixes, McFrontend launch list MCFRONTEND-QUEUE.md:498 - billing, account, tracked lots, landing, lawyer check -, McTest harness, the shared pieces) lives in increment "1-2 shared" or the Launch gate, from the gap register and the launch list only. Objective: a completed project - a database that works and is ready, served to the customer.
+3. ONE SITTING: the orchestrator merges every increment's SITTING.md and the pending sittings (6c, 7, 8, 9, 10, design, gaps, storage) into one, duplicates merged, anything already ruled recorded not asked (search quoted).
+4. HELD MERGE: when the CoA regression and the storage review land, their items go into their increments and only those items are re-reviewed (seats + F).
+5. TIME: every task carries an estimate (MEASURED with source, or GUESS labelled); the integration pass shows the critical path to the customer-ready product.
+6. INFRASTRUCTURE that caused today's errors is fixed only where it blocks this plan (infra freeze rule) and is listed in the plan as tasks with sources: e.g. ground.mjs pack contention, the forbidden-name guard on command lines, lanes reading only seat tails, design-fit check in every panel (done: seat X).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+task-132: Options 3 and 4 on the report page (joined: task-133, task-210, task-211; RR-0744)
+
+What it brings, in plain words:
+- Option 3 (Houseplex) and Option 4 (House with a Secondary Suite) get the same full body that Options 1 and 2 have today:
+- the From above and From the side views;
+- a See details size sheet that reads the fitted house;
+- the cost frame, which still reads Not yet available.
+- Every fitted figure comes from the same roof form as the option's Max build size. The engine picks whichever roof form builds more (RR-0627). The page reads that choice from the headline word the engine already stores on gfa_max_m2, and shows the matching flat or pitched fitted rows (RR-0708 "as per the error").
+- Option 4 gets the designed "Suite Size (up to)" tile. It reads the basement-suite row from task-130 for the same roof form.
+- The three houseplex rows Roof (B9.8), Units with a flat roof (B9.9) and Units with a pitched roof (B9.10) come off the page (RR-0697 10 a). Their three stored rows stay stored and are marked payload_only.
+- The measured checks C-3 (Option 3) and C-4 (Option 4) are tests: every designed number on the two options is bound, served and populated on the admin preview route (MD:641 design-fit).
+
+What a person sees once it lands (example: lot 173273, A0175, whose houseplex headline is the pitched form):
+- **Option 3 face, as in Daylight B (pub/B.html:756):** Max Build Size 4,137 sq ft and Size per Unit.
+- **Option 3 views:** From above shows Footprint, Depth, Width, Front and Rear. From the side shows Storeys 4, Storeys below the main walls 3, Height 11 m and Walls. Each is read from the pitched fitted row (B.html:1070 shows the same figures).
+- **Option 3 size sheet:** Max build size, Units, Size per unit (average) and what it includes, Basement, Bedrooms, Storeys, Storeys below the main walls, Height, Footprint, Building depth, Front yard and Rear yard. It has no Roof row and no units-per-roof rows.
+- **Option 4 face (B.html:804-806):** Max Build Size, Cost to Build, and Suite Size (up to).
+- **Option 4 views and size sheet:** the same rows as Option 2, from the roof-matched fitted set, plus Homes (B.html:1108).
+- **Still "Not yet available":**
+- cost on both options (RR-0656 item 2);
+- Can you build bigger? (Option 3 "not yet estimated"; Option 4 per RR-0762 D2);
+- Sides, Coverage, FSI and the version line, as on Option 2;
+- the neighbours answer until migration 338 is on dev;
+- any row whose roof word is missing (see the PLAN, section 2).
+- **The dash ("—"):** shown on dev until the GO-2 recompute pass stores the fitted rows and the suite rows (RR-0730 Q3 dash rule). On lots with no Layer 2 suite share cell, the suite tile also shows the dash.
+- **Layout:** no new component and no renderer code. The suite tile reuses the existing wide tile that Option 3 uses today.
+
+Scope:
+1. Producer (src/lib/report-projection/project.ts): three page flags per option, roof_flat_<o>, roof_pitched_<o> and roof_unknown_<o>, for o3 and o4. They are set from the stored headline word on gfa_max_m2, exactly one true. This is the existing `when` flag pattern (most_space, nbr_read).
+2. Page table (report-page.json):
+ - o3 reworked;
+ - o4 built on the o2 frame;
+ - paired value parts carry `when` flags;
+ - B9.8 to B9.10 moved to `owed`, with the RR-0697 reason.
+3. Generator inputs:
+ - page-text keys;
+ - the row-presentation.json headline lists for detached_houseplex and house_with_secondary_suite (Spec 135 FE-30), with the row-labels they require;
+ - the payload_only mark for units_flat, units_pitched_a and units_pitched_b (seed-report-v2.mjs).
+4. Tests first. Regenerate the declaration family, the landing fills (o3, the o8 clone of o3, and o4) and the goldens.
+5. A Spec 126 dated note. The MF queue row at close.
+
+Not in scope (each with its home):
+- The inner roof-form option block (RR-0625/0627/0631): not drawn in the approved Daylight B. It is QUESTION 2, not built here.
+- The roof form named in the option title: QUESTION 2.
+- The suite disclosure sentence with {X} (ruled "1y 2y", MD:706-707): {X} has no stored row. QUESTION 3, not built here.
+- Costs and cost lines: task-79 and task-214 (RR-0656 item 2). This includes task-133's SCENARIO_COST_LINES/J10 clause.
+- Gain display (task-211's INV-4/INV-6): no gain field is on the approved page. INV-4 to INV-6 stay as engine step checks.
+- INV-13 vectors: they live in task-130's S2.
+- Any engine row, migration, step file, descriptor, notes file or compute module.
+- The dev recompute (task-496, GO-2).
+- Renderers, ReportBinding.tsx and reportPage.ts (task-499 holds them).
+- The Option 3 title text "Houseplex (4 Units)": no ruling found.
+
+Dependencies:
+- task-508 must be folded. It moves the decl, the landing sample and every golden.
+- task-130 must be folded. It declares suite_interior_sqm and suite_interior_pitched_sqm and holds row-labels.json.
+- task-499 must be folded before launch. It holds Spec 126/135/136 and the phone report files.
+- Order with task-503 (shares report-page.json, page-text, decl and goldens): whichever folds second re-runs the four report generators at the fold (Spec 137 §7.4).
+- The fold waits for GO-2 (task-143 step 8) and a read-only dev check, as task-503 does.
+- No capture: this card touches none of the four fingerprinted files.
+
+Files: backlog/tasks/task-132 - 3.4-Houseplex-detached_houseplex_2_4-ordered-headline-list-in-row-presentation.json-....md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-119-1.json, docs/reports/panels/MF-119.json, .cursor/MCFRONTEND-QUEUE.md, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2-seed/row-presentation.json, scripts/surfaces/_schema/report-v2-seed/row-labels.json, scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/lib/report-projection/project.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/tests/report-roof-pair.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/
+(MF-119 is the next free id at head 89fd0ad73, .cursor/MCFRONTEND-QUEUE.md:5. task-130 claims MF-117 and task-508 claims MF-118. The orchestrator confirms the id at O1 and edits this line once if it differs.)
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- 2026-11-18 (:685, :687, :689): "It's the basement calculation and we disclose the maximum possible in the disclosure?" / "we esnure it's not more than 45% of the build" / "you use the fitted house footprint.."; (:706) "1y 2y" (the disclosure text, :707).
+- RR-0544 (:2808-2809): "... we also creating larger cards/tasks. This works better with out process so keep that in mind."
+- RR-0625 (:3203-3204): "Houseplex 4 doesnt have a pitched or flat option - I think it does? This will add another option within the option for these?" … "Similar to renovations - we just add an option within the option of the less common type - but it still has main image etc."
+- RR-0626 (:3207-3208): "1. always the flat in the options 2. yes"
+- RR-0627 (:3212-3213): "go with what the engine does today" (replaces RR-0626 item 1; item 2, Option 4 too, stands).
+- RR-0631 (:3230-3231): "yes engine price both - for sure - all options and options within options"
+- RR-0656 (:3351-3353): "1. yes 2. yes 3. yes ..." (item 2: costs read not yet available until the cost job).
+- RR-0661 (:3375-3377): "... 5. yes ..." (Most space decided at read time from stored sizes).
+- RR-0663 (:3387-3389): "Absolutely  - approved Recommendation: the fitted house ..."
+- RR-0693 (:3573-3575): "1 yes 2 yes . We need to add these with the right labels ..." (task-131 retired; its unit-count question carried here).
+- RR-0695 (:3582): OPT(date) label only after the plan review passes.
+- RR-0697 (:3592-3594): "8. a 10 a" (10 a = B9.8, B9.9 and B9.10 held out; units_flat, units_pitched_a and units_pitched_b stay stored, payload_only).
+- RR-0708 (:3648-3650): "... the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error."
+- RR-0730 (:3761-3763): "yes to all" (Q3: figures not yet stored show the dash until the dev re-run).
+- RR-0744 (:3856-3857): "Proceed with the big board optimization recommendation ..." (the join).
+- RR-0746 (:3868-3871): "1 yes 2. reco approved" (ruled: "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built").
+- RR-0763 (:3974-3977): "... yess to all".
+- RR-0781 (:4091-4093): "yes and figure our 354 and 390 ..." (task-77 closed as joined into task-130).
+- RR-0786 (:4122-4126): "MaxBLD app icon approved. This is approved as well. ..." (b: one dev run after task-507 folds; d: GO-2).
+- MD:641 design-fit: "every stored row/task maps to a designed report or search element or a supporting function; every designed number bound, served, populated".
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+
+
+## Implementation Plan
+PLAN-132-v1. task-132 (joined: task-133, task-210, task-211): Options 3 and 4 on the report page, with roof-matched fitted rows, the Suite Size tile and the measured checks C-3 and C-4.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+0. Head, lanes, order
+
+Head: board 89fd0ad73 (wf2/board). Every line cite below was read at this head.
+
+Trap 4: a running lane is changing these files, so they are cited by name or section only, never by line:
+- task-508 (mcengine508, RUNNING) holds:
+- layer3-catalogue.json, catalogue-fields.json, report-v2.decl.json and web_landing.sample.json;
+- every golden under src/tests/fixtures/report-page/ and src/tests/fixtures/surfaces/report/;
+- Spec 78 and Spec 133.
+- task-499 (RUNNING) holds Spec 126, 135 and 136, ReportBinding.tsx, reportPage.ts and reportScreens.golden.test.ts.
+
+Order:
+- Build order: task-508 fold, then task-130 fold (task-143 FINAL ORDER step 5). This card launches after task-130 and task-499 have folded.
+- task-507's capture (step 6) does not wait for this card, and this card does not wait for it.
+- If task-503 folds while this lane runs, the lane does not merge it (Spec 137 §7.4). The fold re-runs the four generators on the merged tree.
+- The fold of this card waits for GO-2 (step 8) and a read-only dev check (section 7, R1), the task-503 precedent.
+
+Capture: none owed. This card stages none of the four fingerprinted files: the step file, its descriptor, its notes file and the compute module (LOOKAHEAD-20261204.md:16-20). It is not a fingerprint changer (LOOKAHEAD :82), so it rides no capture and changes the order of no capture. If QUESTION 1 is answered "store the pairing", the engine rows are seeds (still no capture), but they would have to fold before GO-2 (see Q1).
+
+1. Rules quoted first (DoD #1)
+
+Spec 08:
+- §11.3 (08_agents.md:500): "Every lock is proven in BOTH directions (fails on the old shape, passes on the new) before red is claimed".
+- §11.4 (:502): tests live in the plan.
+
+Spec 137:
+- §7.1 (137_mcqueue.md:209): "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card (RR-0688 item 3, RR-0690 decision 5, RR-0691); a size ruling is made once per card".
+- §7.1 also: "a plan over the size bound is reviewed with `--max-chars N --ruling RR-NNNN` (ceiling 200000, RR-0716)".
+- The same paragraph: "The Files line is written once, in the Description".
+- §7.4: fold regeneration.
+- §7.6: the traps.
+
+Spec 132: no step is touched.
+- x-captures.3 (132_step_standard_handbook.md:364): "The golden differential is a mechanical fingerprint gate (G8, #38/#40)". This card moves no fingerprinted file, so no golden differential arises.
+
+Spec 136 (by id; the file is held by task-499):
+- §fe.05: "every number from McBylaws; no maths in the UI". The roof choice is a stored flag read, not arithmetic.
+- §fe.06: honest display; not_evaluated always shown.
+- §fe.18: closed source set.
+- §fe.24: "A new catalogue row reaches mobile, web, admin and PDF with zero front-end code". The suite rows arrive through the existing tile.
+- §fe.44: metric stored, both units pre-formatted.
+- §fe.53: read Spec 126 §11b before changing a MaxBLD page.
+- §fe.56: locks proven red.
+
+Spec 135 FE-30 (by id; held by task-499): one ordered headline list per scenario in row-presentation.json; a row not listed is detail.
+
+Spec 78 (by section; the file is held by task-508):
+- P5.4 Houseplex units: count, per-unit area, basement as livable with in_gfa false, bedrooms from Layer 2.
+- 800.50(181) floor: built by task-508.
+- INV-5: houseplex GFA ≥ detached GFA when both permitted.
+- INV-13: suite_interior ≤ 0.45 × house_interior.
+- INV-4 and INV-6: gain fields only, not on the page.
+
+Design: Daylight B (~/Buildo-scratch/mcfrontend/report-themes/pub/B.html):
+- Option 3: :734-764, sheet :1056-1079.
+- Option 4: :782-812, sheet :1098-1115.
+- The field mock REPORT-MOCK-v21-APPROVED.html:457 has the houseplex rows Basement and Bedrooms.
+
+Rulings: as listed in the Description.
+
+2. What is built, per file
+
+2.1 project.ts (C1a)
+- New pure export roofFlags(rows, optionTypes). For o3 (detached_houseplex) and o4 (house_with_secondary_suite), it reads the stored gfa_max_m2 row's flags:
+- `headline:gfa_flat_m2` sets roof_flat_<o>;
+- `headline:gfa_pitched_a_m2` or `headline:gfa_pitched_b_m2` sets roof_pitched_<o>;
+- anything else (no row, no word, two words) sets roof_unknown_<o>.
+- Exactly one flag is true per option. The word is written by evaluate-l3.mjs:188 (`headline:<label>`). Stored rows carry `flags` (read-stored.ts:62, :169; project.ts:47).
+- The flags join the response next to most_space and nbr (project.ts:426-431). No number is derived. RECORD_SHAPE_SHA moves (project.ts:285), so stored records are recomputed on next open (R2).
+
+2.2 report-page.json
+Flags list (:9-33) gains:
+- roof_flat_o3, roof_pitched_o3, roof_unknown_o3;
+- roof_flat_o4, roof_pitched_o4, roof_unknown_o4.
+
+o3 (C1b):
+- Add the o2 faces (B17 above and side), in o2's form. Each value that has a roof pair gets three parts:
+- field X_fit with when roof_flat_o3;
+- field X_fit_pitched with when roof_pitched_o3;
+- pending "available" with when roof_unknown_o3.
+- Paired fields:
+
+| Pair (flat / pitched) |
+|---|
+| storeys_fit / storeys_fit_pitched |
+| wall_storeys_fit / wall_storeys_fit_pitched |
+| height_fit_m / height_fit_pitched_m |
+| footprint_fit_m2 / footprint_fit_pitched_m2 |
+| depth_fit_m / depth_fit_pitched_m |
+| rear_yard_fit_m / rear_yard_fit_pitched_m |
+| main_wall_height_fit_m / main_wall_height_fit_pitched_m |
+
+- Unpaired fields: front_rear_wall_width_m and front_setback_used_m (base rows, no roof form).
+- Sheet:
+- B9.2 storeys moves from storeys_max to the storeys pair (RR-0663 form);
+- a B9.2 "Storeys below the main walls" row is added;
+- B9.3 height moves from pending to the height pair;
+- B9.11 footprint, B9.14 front, B9.15 rear, B9.17 depth and B9.18 main wall are added as in o2;
+- B9.6 Basement moves from pending to basement_livable_m2 (area_sqft_m2_paren), with a second B9.6 row "Basement units" on basement_units (int). This shape is QUESTION 5.
+- B9.7 Bedrooms, B9.4 Units and B9.5 stay.
+- Remove B9.8, B9.9 and B9.10 (6 parts). Add three `owed` entries, reason "RR-0697 10 a: held out; stored payload_only".
+
+o4 (C2):
+- Built on the o2 frame (o2 has 102 parts): lot view, faces, spec label, size tile, See details sheet, cost tile and cost panel, var, bigger, neighbours.
+- Every fitted value carries the same three-part roof pairing with the o4 flags. Size reads gfa_max_m2.
+- B9.19 Homes reads units_max.
+- Suite Size tile, on the existing `unit.*` roles (ReportPage.tsx:228; ReportBinding.tsx:227, wide):
+- unit.label = content tile.suite.label "Suite Size";
+- unit.sub = content tile.suite.sub "(up to)";
+- unit.value, unit.unit and unit.m2 read suite_interior_sqm with when roof_flat_o4, or suite_interior_pitched_sqm with when roof_pitched_o4, with a pending part on roof_unknown_o4;
+- unit.badge = confidence.
+- Today's o4 bigger.answer pending text (RR-0762 D2) is kept.
+
+2.3 Generator inputs
+- page-text.json (C1b/C2): row.wall_storeys and row.footprint already exist. New keys: row.basement_units "Basement units", tile.suite.label "Suite Size" and tile.suite.sub "(up to)". All are digit-free (B2 lock).
+- row-presentation.json:
+- "detached_houseplex": [unit_count, houseplex_bedrooms, unit_area_m2, basement_livable_m2, basement_units] (C1b; the card title's list);
+- "house_with_secondary_suite": [suite_interior_sqm] (C2; task-133's clause). The pitched copy is detail.
+- GEN-LIST-NO-ROW and GEN-ROW-NO-LABEL are refused. Any missing label is added to row-labels.json.
+- seed-report-v2.mjs (C1b): catalogue fields take render 'payload_only' when the id is in a new set CATALOGUE_PAYLOAD_ONLY = {units_flat, units_pitched_a, units_pitched_b} (RR-0697). Today the render is hard-coded 'rendered' at :114, and the PAYLOAD_ONLY set at :142 covers proposal fields only.
+
+2.4 Landing sample
+- Fills for the new o3 keys. o8 is cloned "from":"o3", so it inherits them; applyIllustrative throws on an unfilled cloned part (report-page-capture.ts:81).
+- o4 changes from "from":"o1" to its own fills where the o4 parts differ.
+- o3.row.units_flat is dropped.
+- The flag pair for the illustrative arm is pitched, matching B.html.
+
+2.5 Spec 126 (C2): one dated note (M-246, prior text kept) recording:
+- RR-0697 10 a;
+- the roof flags (RR-0627, RR-0708) and the QUESTION 1 answer;
+- the Suite Size binding (2026-11-18 rulings).
+
+3. Data source of every value, and when it holds a value on dev (trap 8)
+
+| Value | Source | On dev |
+|---|---|---|
+| gfa_max_m2 and its headline word, units_max, permitted, unit_count, unit_area_m2, houseplex_bedrooms, basement_livable_m2, basement_units | Layer 3 rows, increments 1 to 3 | stored now where the lot was computed; dev Layer 3 is "at increment-5 content" (queue :1393; UNVERIFIED current) |
+| the seven flat fitted rows | Layer 3 rows, increment 5 (task-486's rows) | only after GO-2 (task-496 widened, RR-0786 b) |
+| the seven pitched fitted rows | task-495's rows | only after GO-2 |
+| front_rear_wall_width_m, front_setback_used_m | base rows | stored now |
+| suite_interior_sqm / suite_interior_pitched_sqm | task-130's rows; need l2(suite_interior_share_pct) from the migration 329 Layer 2 night (cell UNVERIFIED on dev) | only after GO-2 |
+| roof flags | producer, read time, from the stored word | when gfa_max_m2 is stored with the word; else roof_unknown, which shows "Not yet available" |
+
+- Before GO-2 every fitted value shows the dash (RR-0730 Q3).
+- In-memory golden run: the suite rows are not_evaluated missing_input:absent_target (task-130 plan §4), so the tile shows the dash there.
+
+4. Tests first (each red at its commit's parent, then green; Spec 08 §11.3)
+
+New file src/tests/report-roof-pair.logic.test.ts (SPEC LINK: Spec 126 §11b; Spec 135 FE-30; RR-0627, RR-0708):
+- R1: roofFlags on stored rows:
+- gfa_max_m2 with `headline:gfa_pitched_a_m2` gives roof_pitched only;
+- `headline:gfa_flat_m2` gives roof_flat only;
+- no row, no word, or two words give roof_unknown only.
+- Red: the export does not exist.
+- R2 (A0175, the pitched arm, values hand-taken from fitted-pitched.json:134-148 and B.html:1070):
+- o3 sends Storeys "4", Storeys below the main walls "3", Height 11 m, Footprint "1,063 sq ft (99 m²)" and Depth 17 m, from the pitched rows.
+- Plant: bind the flat copy. Red (the flat G 378.812 set differs from the 384.294 pitched set).
+- R3 (flat arm): a flat-headline houseplex lot taken from fitted-alone.json. The lane names it at C1a from the key file; UNVERIFIED which.
+- Every o3 paired value equals the flat row.
+- Plant: pitched. Red.
+- R4: on every page golden and props file, exactly one of the three o3 copies is built per paired row (core.ts:468-511, fail closed). The roof_unknown arm shows "Not yet available".
+- R5 (o4, C2):
+- the suite tile on a pitched-headline suite lot reads suite_interior_pitched_sqm;
+- on a flat-headline lot it reads suite_interior_sqm; A0175 flat suite is 83.9545 m², displayed "904 sq ft" and "84 m²". The flat headline of A0175's suite house is UNVERIFIED; the lane confirms at C2.
+- Plant: the flat copy on a pitched lot. Red.
+- A refused or absent suite row shows the dash, never 0 (task-130 S4).
+
+report-page.logic.test.ts:
+- :35 BRIEF_IDS: unchanged. B9.8 to B9.10 stay placed through `owed` (test :50-54).
+- :409-412: pv length and `unsent` re-pinned. o4's size keys are now sent by the synthetic response, and o4.unit.* is added.
+- :549 pend count and :707 KEYS (9): re-pinned from task-503's folded values if task-503 folded first, or from today's if not (trap 1; both values in the plan at C1b).
+- :712 files (37): unchanged unless a golden is added.
+- :745: the nbr_ filter is unaffected by the roof_ flags.
+- New P1 case: units_flat, units_pitched_a and units_pitched_b are bound by no part. Red at parent (o3.row.units_flat is bound today, report-page.json:2129).
+
+report-page.ui.test.tsx: o3 and o4 render the sheet rows, and the suite tile is wide on all four targets.
+
+admin-report-preview-live.logic.test.ts:
+- C-3 (task-210) and C-4 (task-211) in the G25f loop: for o3 and o4, every bound key of the shown arm is non-null on at least one golden lot. Exception: the suite keys are proven on the planted fixture, because golden rows lack the share cell (section 3).
+- INV-5 on the served numbers: o3 gfa_max_m2 ≥ the detached gfa when both are permitted. The test reads stored rows, not UI arithmetic.
+- (d) :200-205 o3Pairs re-pinned, and o4 pairs added.
+- :195: the storeys_max comment and pin move, because o3 no longer binds storeys_max.
+
+customer-report-read.logic.test.ts:
+- ROWS and EXPECTED_CURRENT gain the o3 and o4 keys and the roof flags;
+- :182 panel.reason gains o4.
+
+report-record.logic.test.ts :124-135:
+- RECORD_FIELDS gains basement_livable_m2, basement_units, suite_interior_sqm and suite_interior_pitched_sqm;
+- it loses units_flat and storeys_max (if no other section binds it);
+- net +2 on the folded base (19, or 26 after task-503). The count is pinned with both arms written in at C1b and C2 (trap 1).
+
+web-landing.logic.test.ts: pins on the o3 fills or clones, if any (grep at C1b; trap 7).
+
+Any other red: STOP, add it to the Files line by a dated note, or fix.
+
+5. Commits (each with the task file)
+- O1 (orchestrator): MF row, round claim, plan review, then OPT (RR-0695).
+- C0: prereg-MF-119-1.json alone (expected moves: R1 to R5, the pins above).
+- C1a: project.ts roofFlags, the six flags in report-page.json, report-roof-pair R1. Red, then green.
+- C1b: o3 body, B9.8 to B9.10 to owed, page-text, row-presentation (houseplex), row-labels, seed payload_only, the o3 tests, generators, landing o3 (and o8 clone), goldens. Red, then green. Station run.
+- C2: o4 body and Suite Size tile, row-presentation (suite), page-text, the o4 tests (R5, C-4), generators, landing o4, goldens, Spec 126 note. Station run.
+- C3: MF-119.json panel, then the two-commit close with the MCFRONTEND-QUEUE row (Spec 137 §7.2).
+- Messages name MF-119 only. No M-n, LC-n, R-XX, INV-n or BOOT-1 token appears in any message or trailer (trap 3; cite-parse.mjs:31).
+
+6. Regenerations per commit (each followed by --check)
+C1b and C2:
+1. node scripts/surfaces/_schema/seed-report-v2.mjs --write (decl, presentation, catalogue-fields; rulings expected byte-equal, STOP if it moves).
+2. node scripts/analysis/report-schema.mjs --write (schema md/json/types).
+3. node scripts/analysis/report-fields.mjs --write (field inventory md/json; the render change may move it).
+4. npx tsx scripts/surfaces/report-capture.ts (72 report goldens).
+5. npx tsx scripts/surfaces/report-page-capture.ts (page goldens, props, landing fingerprint).
+
+C1a: report-page-capture only (flags list).
+
+After C2: npm --prefix mobile run test:ci; node scripts/analysis/rule-lists.mjs page --check.
+
+Goldens are exempt from the review diff (scripts/analysis/rule-lists.json:255).
+
+7. Risks and switch points
+- R1: the fold waits for GO-2. The orchestrator then reads lot 173273's houseplex and suite fitted rows and suite rows on dev, read-only. While they are absent, no fold.
+- R2: RECORD_SHAPE_SHA moves, so every stored report is recomputed on next open (task-491/497 precedent).
+- R3 (storage): this card adds no row per lot.
+
+Switch points (the built arm first):
+- Q1: roof read-time flags (built) / stored pairing rows.
+- Q2: no inner roof block or title form (built) / build it now.
+- Q3: suite disclosure held out (built) / derived at read.
+- Q4: one card under a size ruling (built) / cut along the OPT line.
+- Q5: Basement as two rows (built) / one combined value with a new rule.
+
+8. Size, estimated from task-503's per-item basis
+Basis: task-503's table, a part is about 137 characters per page-table part (measured: o2 13,987 for 102 parts). Calibration ×1.3 to ×1.8 (task-503, task-506 113,363 against an 89,000 guess).
+
+| Item | Raw |
+|---|---|
+| o3 page table (+50, −6 parts) and owed | ~8.6k |
+| o4 page table (+114 parts) | ~15.6k |
+| flags | ~0.5k |
+| project.ts | ~4k |
+| seed, row-presentation, row-labels, page-text | ~3.3k |
+| generated decl, presentation, catalogue-fields, schema, inventory | ~8k |
+| landing fills | ~2.8k |
+| report-page logic | ~17k |
+| roof-pair test | ~13k |
+| admin C-3/C-4 | ~10k |
+| customer-read | ~7k |
+| record | ~1.5k |
+| ui | ~4.5k |
+| prereg | ~6.5k |
+| panel | ~3k |
+| Spec 126 note | ~2.5k |
+| queue | ~1.5k |
+| total raw | ~109k |
+
+- Calibrated: 142,000 to 196,000.
+- Part line between C1b and C2 (Option 3 / Option 4, OPT card 5's own cut):
+- Part 1 (C0, C1a, C1b): ~79k to 109k;
+- Part 2 (C2, C3): ~63k to 87k.
+- If Part 1 measures over 80,000, the extra line falls between C1a and C1b. That makes three parts: QUESTION 4 (a size ruling at --max-chars, ceiling 200,000). Scope is not cut (RR-0544).
+
+9. Carried from the joined cards, and what is dropped
+Carried:
+- 132: title list (row-presentation), B3, VIEW-S, B6, B8, B9, B9.1 to B9.7;
+- 133: card declared, Suite Size tile, no-value state;
+- 210: C-3;
+- 211: C-4;
+- AC #1 to #8 and DoD #1 to #10 of all four.
+
+Dropped, each to a named home:
+- B9.8 to B9.10: RR-0697.
+- SCENARIO_COST_LINES/J10: task-79 and task-214 (RR-0656 item 2).
+- INV-4 and INV-6: engine step checks; no gain field on the page.
+- INV-13 vectors: task-130 S2.
+- "Not yet evaluated" tile word: the built null rule shows the dash (RR-0730 Q3).
+- Inner block and title form: Q2.
+- Disclosure: Q3.
+- landingPush push 7/9, the GUESS 2 h, and dependsOn 6c.8a: stale (task-122 BUILT).
+
+Stale card text against later rulings:
+- Title "ordered headline list in row-presentation.json": placement is the page table since task-484 (report-page.json). The list remains an FE-30 input only.
+- Element ids B9.8, B9.9 and B9.10: RR-0697 (:3592) "8. a 10 a".
+- OPT report Q-J/Q-K "show yes" recommendations: superseded by the same line.
+- OPT Q-L "read at read time" against RR-0746 (:3868) "stored later, when the houseplex pages are built": Q1.
+- RR-0626 item 1 is replaced by RR-0627 (:3212) "go with what the engine does today".
+- task-133 "until task-77": task-77 is joined into task-130 (RR-0781, :4091).
+
+10. Layout (trap 12)
+- No layout change. Both options use the o2 frame.
+- At 375 px the suite tile takes the full row, as o3's Size per Unit tile does today.
+- Tablet and wide screens: the same single column.
+
+11. UNVERIFIED
+- That the label of the stored headline word is the candidate field id (evaluate-l3.mjs:187-188 builds it from `c.label`). C1a pins it from a golden run.
+- Which golden lot has a flat houseplex headline.
+- A0175's suite headline.
+- The suite share cell on dev.
+- The dev Layer 3 content.
+- Whether report-fields moves.
+- Whether the mobile report goldens outside src/tests/fixtures move.
+- Next free round and MF id.
+- The measured size.
+
+Known traps block:
+1: applies, §4 (RECORD_FIELDS, pend, KEYS and pv pins are written with both the task-503-first and this-first values).
+2: applies, §6 and the Files line (decl, presentation, catalogue-fields, schema trio, inventory, landing, goldens, each with its generator).
+3: applies, §5 (MF-119 only, token classes stated).
+4: applies, §0 (head 89fd0ad73; files held by task-508 and task-499 cited by name or section only).
+5: applies, §2.2 and §4 (new o3/o4 keys and six flags: every response fixture, page golden and landing fill updated, R4 checks each).
+6: not applicable, no new file under a chk3 component glob: the only new file is a logic test under src/tests.
+7: applies, §4 (every pin found by grep, listed, and re-pinned; the web-landing test grepped at C1b).
+8: applies, §3 (each value's source and when dev holds it; GO-2).
+9: applies, §6 (unchanged golden members rewritten by report-capture and report-page-capture, the named writers).
+10: applies, the Files line is only in the Description.
+11: not applicable, this card writes no loop record or other tool-numbered record twice; the panel is written once at C3.
+12: applies, §10.
+13: applies, §2.2 and §9 (pending text "Not yet available" from presentation page pending.available; the dash from states.null_value; card 133's word marked stale with RR-0730 Q3).
+14: applies, §9 (every joined-card item carried or dropped to a named home).
+

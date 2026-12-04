@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T21:28:40.583Z file_sha256=f1af91211b7e8704c8fbb2282541d7056e5c47a9622ce56b705a0efc5582f92d prompt_sha256=f1ef80b08c6311b7399548bebe19f0b23ca57d473bf22aa972854b3a83985b63
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.44 "one toggle covers every area and length and is remembered per user; the default is imperial" — PLAN-132 §4 R2 "o3 sends Storeys "4", Storeys below the main walls "3", Height 11 m, Footprint "1,063 sq ft (99 m²)" and Depth 17 m, from the pitched rows" — height and depth lengths are sent metric-only, so the both-units toggle and imperial default of fe.44 are not covered for lengths — bind each length to a both-units pre-formatted part (as footprint already is, paren form) and assert both in R2, default imperial
+DEFER severity=MED — fe.63 "The report option frame carries one favourite heart per option section, top right of the option card and not on its picture (RR-0652)" — PLAN-132 §2.2 "o4 (C2): Built on the o2 frame (o2 has 102 parts): lot view, faces, spec label, size tile, See details sheet, cost tile and cost panel, var, bigger, neighbours" — o4's enumerated frame has no favourite heart, and the o3 rework adds no heart, so both option sections may ship without one — confirm o2's frame carries the heart, and add/pin the heart part on o3 and o4 in report-page.logic.test.ts
+DEFER severity=MED — fe.30 "Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none; retirement is the switchboard row OFF, never a retired-rows list" — PLAN-132 §2.3 "catalogue fields take render 'payload_only' when the id is in a new set CATALOGUE_PAYLOAD_ONLY = {units_flat, units_pitched_a, units_pitched_b} (RR-0697)" — a render mark on effective-ON rows is neither the switch OFF that fe.30 names nor a report field, and the enforcement lock report-generator-fields.logic.test.ts is not in the Files line — either switch the three rows OFF (data stays) or add a dated amendment recording RR-0697 and update/extend that lock
+DEFER severity=LOW — fe.53 "read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — PLAN-132 §1 "§fe.53: read Spec 126 §11b before changing a MaxBLD page" — the plan restates fe.53 without the §11b.3 page row and §11b.7 rules/amendments for o3 and o4 — cite the o3 and o4 rows in Spec 126 §11b.3 and the §11b.7 entries read before building
+DEFER severity=LOW — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — pasted Acceptance criteria "#1 Pre-register the expected moves, committed alone" (list runs #1 to #8 with no canary a-f) — the card's acceptance criteria name no executable canary a-f — add canaries a-f to the acceptance criteria or state where the proof lock reads them
+DEFER severity=LOW — fe.06 "not_evaluated, not_modelled always shown" — PLAN-132 §4 "The roof_unknown arm shows "Not yet available"" — a fitted figure with a missing roof word is not evaluated, yet the plan shows a pending "Not yet available" rather than the ruled not-evaluated text — use the not-evaluated form for the roof_unknown fitted slot per fe.06/fe.38
+REJECT — fe.02 — the plan is not accused of code, but check: adding roofFlags code in project.ts is not screen code — fe.02 governs screens, "a screen is a descriptor; the only code is the shared archetype components", and project.ts is the server projection producer, so no P1 violation
+MET — fe.05 — PLAN-132 §2.1 "No number is derived" — roof choice is a stored-flag read, no UI arithmetic
+MET — fe.24 — PLAN-132 §2.2 (suite tile on existing unit roles) and report-page.ui "the suite tile is wide on all four targets" — new rows reach all targets with no renderer code
+MET — fe.03 — PLAN-132 §4 "each red at its commit's parent, then green" — declarations checked against catalogue with both-directions red tests
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 1
+Rules met: fe.02, fe.03, fe.05, fe.24
+
+---
+⏱  98298ms (98.3s)
+📊 Tokens — total: 49279, input: 24462, output: 24817, reasoning: 23768

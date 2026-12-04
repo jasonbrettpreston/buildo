@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T21:28:40.589Z file_sha256=a7e4544e886bba4a7571decba032f82ad8651a50e7bbbff8997ac5251a2c3203 prompt_sha256=83f314bd0b4f1df0b9eab5490eb5c4483511b3e47183390425f8de42be18788e
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-inc-3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — doc-5 elements row B3 (deliverer 3.4) "| B3 | Most space tag (every option; a tie goes to the lowest option number) | main | NOT-BUILT | 3.4 GAP.11 | NOT BUILT |" — PLAN 9 "Carried: - 132: title list (row-presentation), B3, VIEW-S, B6, B8, B9, B9.1 to B9.7;" — B3 is claimed carried by this card but no commit (C1a, C1b, C2) builds a Most space part for o3, so an element the spec assigns to deliverer 3.4 stays NOT-BUILT — add B3 to C1b (read-time from stored sizes, RR-0661 item 5) or move it to a named home with the ruling that owns it.
+
+BUG severity=HIGH — Description sheet list "Max build size, Units, Size per unit (average) and what it includes, Basement, Bedrooms, Storeys, Storeys below the main walls, Height, Footprint, Building depth, Front yard and Rear yard." — PLAN 2.2 "with a second B9.6 row Basement units on basement_units (int)" — a second Basement row is added to the o3 sheet, and a new page-text key and headline-list entry with it, that no pasted clause or ruling names and the Description's closed sheet list does not contain — drop the second row from the built arm and take it to Q5 at O1, or obtain the ruling before C1b.
+
+BUG severity=HIGH — 2026-11-18 rulings (:706) "1y 2y" (the disclosure text, :707) — PLAN 9 "The suite disclosure sentence with {X} (ruled 1y 2y, MD:706-707): {X} has no stored row. QUESTION 3, not built here." — the operator approved the suite disclosure sentence and the plan holds it out of the card that builds Option 4, re-opening a ruled item as QUESTION 3 without a superseding ruling — build the sentence on the o4 sheet with {X} sourced from the fitted suite row, or record the operator's superseding ruling before plan-lock.
+
+BUG severity=HIGH — AC #3 "The brief file opens with a front-matter block" — NONE — the plan declares no write_scope anywhere and no commit adds one to the brief, so AC #3 is unaddressed at plan altitude — add the write_scope list to the brief front-matter in C0/C1a and name the brief among the written files.
+
+DEFER severity=MED — AC #5 "one grounder re-executes every claim in the fold" — PLAN 0 "The fold waits for GO-2 (step 8) and a read-only dev check (section 7, R1), the task-503 precedent." — the fold section names a read-only dev check but no grounder re-executing every claim — add the grounder step to section 7 and to the fold gate.
+
+DEFER severity=MED — MD:641 design-fit "every designed number bound, served, populated" — PLAN 4 "Exception: the suite keys are proven on the planted fixture, because golden rows lack the share cell (section 3)." — C-4 exempts the suite numbers, the number this card exists to serve, from the admin-preview population proof — after GO-2 prove the suite keys on a real lot that carries the share cell, or record the operator exception.
+
+DEFER severity=MED — RR-0746 "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built" — PLAN 7 "Q1: roof read-time flags (built) / stored pairing rows." — this card is the houseplex pages build, yet the built arm reads the headline flag at read time instead of storing the pairing the ruling says is stored at this point — take Q1 to the operator before C1a, or state why the stored headline word on gfa_max_m2 satisfies the ruling.
+
+DEFER severity=LOW — doc-5 elements row B9.20 "| B9.20 | Storeys below the main walls | details | NOT-BUILT | 1.3 MB-44 |  |" — PLAN 2.2 "a B9.2 Storeys below the main walls row is added" — the plan builds the B9.20 row under the B9.2 id and never reconciles the spec's B9.20 id or its 1.3 MB-44 deliverer — bind the new row to B9.20, or note in section 9 that B9.20 is absorbed by this card.
+
+MET — RR-0697 "8. a 10 a (10 a = B9.8, B9.9 and B9.10 held out; units_flat, units_pitched_a and units_pitched_b stay stored, payload_only)" — PLAN 2.3 "CATALOGUE_PAYLOAD_ONLY = {units_flat, units_pitched_a, units_pitched_b} (RR-0697)" — the three rows are held off the page, kept stored and marked payload_only.
+MET — RR-0627 "go with what the engine does today" — PLAN 2.1 "`headline:gfa_flat_m2` sets roof_flat_<o>" — the option reads the engine's stored roof choice instead of always the flat.
+MET — RR-0730 Q3 dash rule — PLAN 2.2 "the dash from states.null_value" and R5 "A refused or absent suite row shows the dash, never 0" — figures not yet stored show the dash.
+MET — RR-0762 D2 — PLAN 2.2 "Today's o4 bigger.answer pending text (RR-0762 D2) is kept" — Option 4 Can you build bigger stays Not yet available.
+MET — RR-0695 OPT(date) label only after the plan review passes — PLAN 5 "O1 (orchestrator): MF row, round claim, plan review, then OPT (RR-0695)." — the label follows the review, not precedes it.
+MET — AC #1 "Pre-register the task's `rules[]` and expected moves" — PLAN 5 "C0: prereg-MF-119-1.json alone (expected moves: R1 to R5, the pins above)." — pre-registration is committed alone.
+MET — Description "It has no Roof row and no units-per-roof rows." — PLAN 2.2 "Remove B9.8, B9.9 and B9.10 (6 parts)." — the three roof rows come off the o3 sheet.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 8
+Rules met: none
+
+---
+⏱  78711ms (78.7s)
+📊 Tokens — total: 37277, input: 17007, output: 20270, reasoning: 18767

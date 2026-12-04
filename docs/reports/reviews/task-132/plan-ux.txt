@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-04T21:28:40.588Z file_sha256=14e374bf74b8544529366a11551ad065ce3022c935a3222eefe9eccb358b3eab prompt_sha256=e35d2424f5abce213a9cd11975d96a5b4bdae9171ecfd630dfd544f90855d2ad
+🔍 Lens review of docs/reports/reviews/task-132/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §2.2 o3 sheet "B9.6 Basement moves from pending to basement_livable_m2 (area_sqft_m2_paren), with a second B9.6 row" vs design "**Option 3 size sheet:** Max build size, Units, Size per unit (average) and what it includes, Basement, Bedrooms, Storeys, Storeys below the main walls, Height, Footprint, Building depth, Front yard and Rear yard." — a person opening Option 3 See details sees an extra row (Basement units) the approved sheet list does not carry, and its shape is still unruled in the plan (QUESTION 5) — get Q5 ruled before C1b, or ship the single Basement row the approved sheet list gives.
+
+BUG severity=HIGH — plan §2.2 o3 "Add the o2 faces (B17 above and side), in o2's form." vs design "- Can you build bigger? (Option 3 "not yet estimated"; Option 4 per RR-0762 D2);" — the o3 part list names the views and the sheet only while the o4 list explicitly names "bigger", so the person on Option 3 gets no Can you build bigger block at all, and doc-5 shows B12 as NOT-BUILT on o3 — add o3's bigger part on the o2 frame with the approved word and pin it in R4.
+
+DEFER severity=MED — milestone ruling "Houseplex Can you build bigger shows Not yet evaluated" vs design "Can you build bigger? (Option 3 "not yet estimated"; Option 4 per RR-0762 D2);" — two pasted texts give two different words for the same Option 3 line and the plan states neither, so the copy the person reads is undecided — name the one word in page-text.json and cite which ruling governs it.
+
+DEFER severity=MED — plan §2.2 o3 sheet "B9.11 footprint, B9.14 front, B9.15 rear, B9.17 depth and B9.18 main wall are added as in o2" vs design sheet list which ends "Footprint, Building depth, Front yard and Rear yard." — the Option 3 sheet gains a main wall row the approved sheet list does not have (the design puts "Walls" only in the From the side view) — keep main wall to the side view per the approved list, or get the extra sheet row ruled before C1b.
+
+DEFER severity=LOW — plan §7 R2 "RECORD_SHAPE_SHA moves (project.ts:285), so stored records are recomputed on next open" vs milestone "skipped for a re-opened lot (its record is read)" — after this lands a person re-opening a lot they already viewed waits through a fresh recompute and its loading animation — sanctioned by the stale-record rule and precedent, one recompute per lot, but the person-visible change should be stated in the card note.
+
+REJECT — design "On lots with no Layer 2 suite share cell, the suite tile also shows the dash." — a bare dash under "Suite Size (up to)" reads as a broken tile — ruled by RR-0730 Q3 for figures not yet stored and identical to Option 2's empty state.
+
+VERDICT: FAIL on the person's experience
+States checked: Option 3 face and sheet on the flat arm, on the pitched arm and on the missing roof word (Not yet available), Option 4 face and sheet on the same three arms, Suite Size tile with a value and with the dash, cost Not yet available on both, Can you build bigger pending on both, neighbours pending, dev pre-GO-2 dash state, loading, re-open after the record stamp moves, error/offline unchanged   Dead ends found: 0
+
+---
+⏱  89655ms (89.7s)
+📊 Tokens — total: 54447, input: 32826, output: 21621, reasoning: 20801

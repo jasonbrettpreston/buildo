@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-04T21:28:40.584Z file_sha256=14e374bf74b8544529366a11551ad065ce3022c935a3222eefe9eccb358b3eab prompt_sha256=f8b5a1151fe95b0aa8f6b53cfdec82b7d14eace76c9b98bf9b97e0addb2d819a
+🔍 Lens review of docs/reports/reviews/task-132/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-132 §2.2 (C2) "Every fitted value carries the same three-part roof pairing with the o4 flags." — the only roof-pairing plant test is R5 on the suite tile, and R4's exactly-one check is o3 only ("exactly one of the three o3 copies is built per paired row"), so a swapped or mistyped o4 `when` flag serves the flat roof form's storeys, height, footprint and depth on a pitched lot, and C-4 still passes because it only asks for non-null — add an R2/R3-style plant on the seven o4 paired fields (bind the opposite copy, expect red).
+
+DEFER severity=MED — PLAN-132 §4 "every bound key of the shown arm is non-null on at least one golden lot" — if every golden houseplex and suite lot resolves to roof_unknown (the pre-GO-2 state the plan admits in section 3), C-3 and C-4 pass on the pending arm and the fitted rows are never proven served, which is also the risk left open by "The lane names it at C1a from the key file; UNVERIFIED which" (R3, flat arm) — require at least one golden or planted lot per option whose shown arm is fitted, flat and pitched each.
+
+DEFER severity=MED — PLAN-132 §4 "it loses units_flat and storeys_max (if no other section binds it)" — removing storeys_max from RECORD_FIELDS rests on a conditional that no listed test enforces, so if the search page or a tracked-lot row binds it, that surface silently loses the value once the record shape drops it — extend the new "units_flat, units_pitched_a and units_pitched_b are bound by no part" P1 case to storeys_max across every page table before the drop.
+
+DEFER severity=MED — PLAN-132 §2.4 "o8 is cloned \"from\":\"o3\", so it inherits them" — cannot see which flags o8's inherited parts carry; if they are roof_*_o3 and o8's own gfa_max_m2 word differs or is absent, o8 renders o3's roof form or o3's pending arm — emit roof_*_o8 from o8's own row, or assert the sharing in a test.
+
+DEFER severity=LOW — PLAN-132 §2.1 "anything else (no row, no word, two words) sets roof_unknown_<o>" — a misread headline label or a lot without gfa_max_m2 degrades every paired row to "Not yet available", indistinguishable in telemetry from the intended pre-GO-2 dash state — log or count roof_unknown per option in the projection.
+
+REJECT — PLAN-132 §2.1 "anything else (no row, no word, two words) sets roof_unknown_<o>" — a corrupt flag set, a two-word record or a missing row could in principle pick the wrong fitted set — it fails closed to the unknown arm, and R1 pins flat-only, pitched-only and unknown-only, so no wrong number ships.
+
+REJECT — PLAN-132 §2.4 "applyIllustrative throws on an unfilled cloned part (report-page-capture.ts:81)" — a missed landing fill would publish a wrong illustrative figure — the generator refuses to build, the same guard the o3, o8 and o4 fills rely on.
+
+REJECT — PLAN-132 §7 "R2: RECORD_SHAPE_SHA moves, so every stored report is recomputed on next open (task-491/497 precedent)." — a second tab or second open after the deploy triggers a second recompute — the card adds no row per lot (§7 R3) and the rewrite is a pure function of the stored rows and the sha, so a repeat open cannot double-write or double-count.
+
+VERDICT: FAIL on error-path safety
+Paths walked: error (roofFlags on absent row, absent word, two words), empty (no gfa_max_m2 row, no fitted rows before GO-2, absent Layer 2 suite share cell, null_value dash vs pending text), retry and time-out (none introduced by this card, report read sits inside the existing loading screen), double-submit and idempotency (no write or count keyed by this card, only the existing per-lot record rewrite), degrade-safety (unknown arm fails closed)   Unguarded: 1
+
+---
+⏱  62684ms (62.7s)
+📊 Tokens — total: 46827, input: 32827, output: 14000, reasoning: 13041

@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T21:28:40.591Z file_sha256=b0bd99516e559e4e81f0f7feba92277ef5556d006697e6d266efe1f3e4301d32 prompt_sha256=67f3aa62c0cad3c48694d44d41ea79141664b8819c328c1bff132a491be2b68e
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-ms-3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0746 "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built" — PLAN-132-v1 §2 switch points "Q1: roof read-time flags (built) / stored pairing rows" and §9 "OPT Q-L" against this ruling — this card builds the houseplex pages that RR-0746 names as the trigger for storing the pairing, yet the plan ships read-time flags and parks the stored pairing in an open question — rule Q1 before C1a, or store the pairing rows in this card (as seeds, per §0) so the ruling is met at fold.
+BUG severity=HIGH — PLAN-PROTOCOL.md:3 "keep it simple; no scope creep" — PLAN-132-v1 §2.2 "with a second B9.6 row Basement units on basement_units (int). This shape is QUESTION 5" — a sheet row is rendered that the approved mock does not carry (PLAN §1 "REPORT-MOCK-v21-APPROVED.html:457 has the houseplex rows Basement and Bedrooms") and that the plan's own Option 3 sheet list omits, so MD:641 design-fit is broken by an undesigned number — drop the second row until QUESTION 5 is ruled and bind only basement_livable_m2.
+DEFER severity=MED — RR-0626 "1. always the flat in the options 2. yes" with the note "item 2, Option 4 too, stands" — PLAN-132-v1 Not in scope "The inner roof-form option block (RR-0625/0627/0631): not drawn in the approved Daylight B. It is QUESTION 2, not built here." — a ruling stated as still standing is deferred by plan choice with no operator ruling authorising the deferral — obtain the deferral ruling before plan-lock, or build the second form.
+DEFER severity=MED — RR-0708 "the calculations are accurate and properly correspeond with the optin" — PLAN-132-v1 §2.1 "headline:gfa_pitched_a_m2 or headline:gfa_pitched_b_m2 sets roof_pitched_<o>" — two distinct pitched labels collapse onto one flag read against one pitched fitted row set, and no test proves the two labels' fitted rows agree, so a pitched-b lot can show the wrong line's figures — add an R1 assertion that the pitched_a and pitched_b fitted rows are identical, or key the flag per label.
+DEFER severity=MED — AC #2 "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465) — PLAN-132-v1 §4 "The lane names it at C1a from the key file; UNVERIFIED which" and "The flat headline of A0175's suite house is UNVERIFIED; the lane confirms at C2" — R3 and R5 have no named lot and no confirmed expected value, so they cannot be reviewed at plan altitude — pin the flat-headline lot and its figures in §4 now.
+DEFER severity=MED — MD:641 "every stored row/task maps to a designed report or search element or a supporting function; every designed number bound, served, populated" — PLAN-132-v1 §4 "Exception: the suite keys are proven on the planted fixture, because golden rows lack the share cell" — Option 4's designed Suite Size number is never shown populated on a real lot and §3 marks the Layer 2 source cell UNVERIFIED on dev, so C-4 could pass on a dash — add to §7 R1 the fold gate that suite_interior_sqm is non-null on at least one dev lot, else STOP.
+DEFER severity=MED — 2026-11-18 "1y 2y" (the disclosure text, :707) — PLAN-132-v1 Not in scope "The suite disclosure sentence with {X} (ruled 1y 2y, MD:706-707): {X} has no stored row. QUESTION 3, not built here." — operator-approved disclosure text is withheld with no pasted ruling deferring it — get the Q3 ruling, or render the approved sentence with the dash where {X} falls under RR-0730 Q3.
+DEFER severity=LOW — Increment objectives "Increment 3 adds units, caps and bedrooms for the detached houseplex" — PLAN-132-v1 §2.3 "detached_houseplex: [unit_count, houseplex_bedrooms, unit_area_m2, basement_livable_m2, basement_units]" — units and bedrooms are named, caps (M-344 target) is carried by no named row or part anywhere in the plan — state the row that carries the M-344 cap, or bind it in §2.2.
+
+MET — RR-0697 "8. a 10 a" — PLAN-132-v1 §2.2 and §2.3 — B9.8 to B9.10 removed to three `owed` entries and units_flat, units_pitched_a, units_pitched_b marked payload_only.
+MET — RR-0656 item 2 "costs read not yet available until the cost job" — PLAN-132-v1 §2.2 — the cost frame reads Not yet available on both options.
+MET — RR-0730 Q3 "figures not yet stored show the dash until the dev re-run" — PLAN-132-v1 §3 — before GO-2 every fitted and suite value shows the dash; roof_unknown holds the pending word.
+MET — RR-0663 "approved Recommendation: the fitted house" — PLAN-132-v1 §2.2 — o3 and o4 read the paired fitted rows rather than max rows.
+MET — RR-0627 "go with what the engine does today" — PLAN-132-v1 §2.1 — the flags read the stored headline word on gfa_max_m2, no page-side choice and no maths.
+MET — RR-0695 "OPT(date) label only after the plan review passes" — PLAN-132-v1 §5 O1 — plan review, then OPT.
+MET — RR-0781 "yes and figure our 354 and 390" (task-77 joined into task-130) — PLAN-132-v1 §9 — task-133's "until task-77" text is marked stale and the suite row is task-130's.
+MET — open-questions.md:1139 "this scenario is just the 4 unit houseplex - the six comes later" — PLAN-132-v1 §2.2 — the uncapped units-per-roof rows B9.9 and B9.10 are held out, so no six-unit shape is added.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 8
+Rules met: none
+
+---
+⏱  59365ms (59.4s)
+📊 Tokens — total: 31559, input: 15395, output: 16164, reasoning: 14677
