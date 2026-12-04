@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:51:00Z'
+updated_date: '2026-12-04T12:56:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -515,4 +515,6 @@ regression#3 MED folded a planted red per ne
 Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-489 · Backlog; operator, verbatim: "1 yes 2. reco approved")
 
 2026-12-04 taken on the board at lane launch (lane mcreport489, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport489, branch wf2/mcreport489), RR-0240
+
+2026-12-04 session 1 (lane mcreport489): commit 0, prereg-MF-106-2.json (round 239, claimed in ~/Buildo-scratch/ids/round-239) alone with this card file; no by-law path moves, so the CoA totals are copied from prereg-MF-106-1.json; prereg-MF-106-1.json is not edited.
 <!-- SECTION:NOTES:END -->

@@ -1,0 +1,106 @@
+{
+ "$comment": "Pre-registration, task MF-106 (task-489, report shell follow-ups, task-484 round 2: the heart clear mapping and task-128 eight About this lot rows; lane mcreport489), prereg 2, round 239 (claimed in ~/Buildo-scratch/ids/round-239), committed alone with the task file (commit 0, MCBYLAWS-QUEUE.md:109) before any surface path of task-489 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-106-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-106-1.json (round 222, task-484) is not edited. Pre-registered by-law moves: none. This prereg moves no by-law path, so every CoA total below is copied from prereg-MF-106-1.json, not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI), FE-06 (honest display), FE-18 (every displayed field binds to a source in the closed set), FE-34 (the page contract), FE-63 (the favourite heart: the option id, or null to clear). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 239,
+ "task": "MF-106",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-34",
+  "FE-63"
+ ],
+ "rulings": [
+  "RR-0738 (MD:3825, \"yes to both\"): Q-B the eight About this lot rows are kept and built on task-489; Q-C the heart fix is built now as a tested helper",
+  "RR-0742 (MD:3846, \"1 y 2no 3 ?\"): 1 abuts a major street shows the stored value (parcels.on_policy_road); 2 the neighbourhood name is not brought in, the row reads Not yet available; 3 not answered, the plain digits form is built",
+  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): the abuts a major street row shows the stored Yes or No now, the limit written down, a later card makes the No trustworthy",
+  "RR-0661 (MD:3376, \"A2 yes\"): a value with no field reads Not yet available",
+  "RR-0646 (MD:3300, \"the report should be a schema and match to the existing database fields\")",
+  "RR-0662 (MD:3384, \"1. reco approved\"): the heart follows the Track-this-lot pattern"
+ ],
+ "plan_ref": "backlog task-489 Implementation Plan (PLAN-489-v3 with the folds of plan review round 1); docs/reports/reviews/task-489/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit 1: src/tests/surfaces/report-favourite.logic.test.ts: the hearted option form posts an empty favourite and every other form its own id; favouriteBodyFromForm maps the empty string to null (a clear), keeps an option id, and refuses a missing or non-string value; red first (FE-63)",
+  "commit 2: report-shell-fields, report-honest-k2b, report-schema, engine-inputs-bind, report-page (logic and ui) and customer-report-read re-pins for the seven bound lot fields and the eight rows, with planted reds for each lineage-guarded read; red first (FE-05, FE-06, FE-18, FE-34)"
+ ],
+ "expected_other_moves": [
+  "the heart mapping: the web mount heart action passes the form favourite through favouriteBodyFromForm, the empty value to null before PATCH /api/parcels/tracked",
+  "eight About this lot rows: seven bound (through lot, irregular and zoning ambiguous through lineage CASE reads; the exception number in plain digits; abuts a major street from parcels.on_policy_road per RR-0742 item 1) and neighbourhood Not yet available per RR-0742 item 2",
+  "the generated surface files, reference docs, ledger, consumer registry, Spec 55 block and report and page goldens follow their generators"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
+}
