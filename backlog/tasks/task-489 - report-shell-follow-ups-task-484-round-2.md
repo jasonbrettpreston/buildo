@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T13:27:00Z'
+updated_date: '2026-12-04T13:38:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -533,4 +533,6 @@ Dated note 2026-12-04 (Files line): the commit 2 attempt was refused by check-ta
 2026-12-04 output review round 1 (context-r3.md; diff from check-lane-close --review-diff, 83,103 characters, under the 160,000 stop; two parts at --max 80,000): out-code-review-p1.txt (2 findings, PASS) and out-code-review-p2.txt (8 findings, FAIL), inputs beside them, FINDINGS.md lists the 10 ids. The lane does not rule them: grounder owed (a separate grounder writes GROUNDER.md in docs/reports/lanes/2026-12-04/mcreport489/).
 
 2026-12-04 station on cbe7eb2f0 FAILED (fail/cbe7eb2f0...fail): report-binding.logic.test.ts MF-10 done-condition (the retired-source word scan of the seed-side files) found the word in the commit 2 seed comment, and mcfront-proof canary b control runs that lock. Fix commit: the seed comment says through a CASE on their enrichment column instead (comment only; seed --check current, no generated file moves). The review round 1 files were not yet ruled (grounder owed), so the lane re-makes them on the whole range after this fix under the same names.
+
+2026-12-04 records: GROUNDER.md (grounder Linden-Rule-K6, committed unedited) and TRIAGE.md (p2#6 LOW and p2#8 NIT wontfix; outcomes check: checked 2 ids). context-r4.md was written by backlog-brief before the grounder file arrived (for a re-made round that the grounder's ruling makes moot); committed as written. Station 2 on 9149b5635: every step rc 0 (mobile-tests rc 0) but FAIL, the worktree changed during the run (these record files); station 3 refused an unclean worktree, so the records are committed first.
 <!-- SECTION:NOTES:END -->
