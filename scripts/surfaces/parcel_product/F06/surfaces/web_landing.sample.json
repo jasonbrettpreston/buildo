@@ -5772,10 +5772,10 @@
     "response_fixture": "9ea552cb6ddf4098",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
-      "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
+      "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
       "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "7f67de8f419367fa",
+      "scripts/surfaces/_schema/report-v2.decl.json": "b7bbec80cbcff6a8",
       "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }

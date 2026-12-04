@@ -1,0 +1,28 @@
+{
+  "task": "MF-110",
+  "item": "task-500 (the page half of task-487, cut after its commit 3 by RR-0748): the Spec 126 dated note on the neighbours (items 14 to 18), the secondary-suite neighbours family widened to 2 Unit - Semi-detached and a linked permit whose work is Second Suite (New) in src/lib/report-projection/neighbours.ts (Converted House not a way in), and one new binding source, coa_neighbours, with its contract file, its Spec 135 register row and lock. No page change; the answer on the page is task-506 (RR-0755).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-04",
+  "head": "prereg-MF-110-2 (round 240) in commit 0 (1c4827147, records only); the Spec 126 note in commit 1 (89e571f96); the family in commit 2 (75ea6b114); the source, contract, register row, lock, generated files and this record in commit 3",
+  "cards": [
+    "Operator, verbatim (RR-0748, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3881): \"task 500 sure\" (read at :3884 as yes to the cut after commit 3).",
+    "Operator, verbatim (RR-0667, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418): \"ASK 1 approved.\" (ASK 1 as put, :3419: the new source coa_neighbours).",
+    "Operator, verbatim (RR-0690, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3559): \"just validate that these will work\" (the permit's Second Suite (New) work type).",
+    "Operator, verbatim (RR-0691, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3564): \"Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours.\"",
+    "Operator, verbatim (RR-0751, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3899): \"yes to both\" (item 1 as put: the full station suite runs before the output review)."
+  ],
+  "plan": "The task-500 Implementation Plan (PLAN-500-v3 with section 14, the folds of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-500/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-500/GROUNDER-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-04/mcreport500/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-506: the read, the projection, the page answer on web and phone for Options 1 to 5 and 7, its page texts and goldens (LATER, depends on this card; RR-0755)"
+  ]
+}

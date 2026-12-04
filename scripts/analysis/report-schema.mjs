@@ -59,6 +59,12 @@ const readInputContract = (root, bindingSources) => {
   return file ? readJson(root, file) : null;
 };
 
+// task-500 (MF-110): the coa_neighbours contract (binding-sources.json coa_neighbours.file); a coa_neighbours member must be one of its members.
+const readNeighboursContract = (root, bindingSources) => {
+  const file = bindingSources.sources?.coa_neighbours?.file;
+  return file ? readJson(root, file) : null;
+};
+
 /** Every input as plain JSON (structured-clonable), so tests mutate a copy and re-evaluate. */
 export function loadInputs(root) {
   const decl = readJson(root, DECL_PATH);
@@ -77,6 +83,7 @@ export function loadInputs(root) {
     bindingSources: readJson(root, decl.inputs.binding_sources),
     adContract: readAdContract(root, readJson(root, decl.inputs.binding_sources)),
     inputContract: readInputContract(root, readJson(root, decl.inputs.binding_sources)),
+    neighboursContract: readNeighboursContract(root, readJson(root, decl.inputs.binding_sources)),
     catalogue: readJson(root, decl.inputs.catalogue),
     spec78: readText(root, decl.inputs.spec78),
     consumer: {
@@ -160,6 +167,7 @@ export function evaluate(inputs) {
     if (src.resolver === 'contract_projection') { bad1.push(`${where}: ${role} ${kind}:${ref} — the contract binding kind is not ruled for REPORT fields (FE-32 binds SURFACE goldens)`); return null; }
     if (src.resolver === 'contract_id' && kind === 'ad_slot' && !(inputs.adContract?.slots ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a slot id in the ad contract`);
     if (src.resolver === 'contract_id' && kind === 'user_input' && !(inputs.inputContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the input contract`);
+    if (src.resolver === 'contract_id' && kind === 'coa_neighbours' && !(inputs.neighboursContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the coa_neighbours contract`);
     if (src.resolver === 'registry_key' && getPath(presentation, ref) === undefined) bad1.push(`${where}: ${role} ${kind}:${ref} is not in the content registry`);
     if (src.resolver === 'migration_column' && !src.table && !pcols.has(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a parcels migration column`);
     // task-484 (MF-106, FE-64): a migration_column source with its own `table` resolves against that table's migration columns.

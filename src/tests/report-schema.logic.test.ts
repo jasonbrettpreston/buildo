@@ -66,6 +66,23 @@ describe('RS-1 closed binding set and members', () => {
     field(inp, 'scenarios.cards[].gfa_flat_m2').unit = 'm';
     expect(gate(inp, 'RS-1').failing.join('\n')).toContain('gfa_flat_m2');
   });
+  // task-500 (MF-110 commit 3; RR-0667 "ASK 1 approved."): the coa_neighbours source resolves its members in its contract file.
+  it('accepts coa_neighbours:answer and FAILs two planted members the coa_neighbours contract does not list', () => {
+    const plant = (member: string): Json => {
+      const inp = fresh();
+      const f = allFields(inp).find((x) => String(x.source).startsWith('content:'));
+      if (!f) throw new Error('no content field');
+      f.source = `coa_neighbours:${member}`;
+      delete f.via;
+      return gate(inp, 'RS-1');
+    };
+    expect(plant('answer').failing).toEqual([]);
+    for (const m of ['answer_count', 'cards']) {
+      const g = plant(m);
+      expect(g.state).toBe('FAIL');
+      expect(g.failing.join('\n')).toContain(`coa_neighbours:${m} is not a member of the coa_neighbours contract`);
+    }
+  });
   it('FAILs when the payload key renames the catalogue row id', () => {
     const inp = fresh();
     const f = field(inp, 'scenarios.cards[].gfa_flat_m2');

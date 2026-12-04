@@ -1,0 +1,23 @@
+# MF-110 (task-500 commit 3): red evidence for the coa_neighbours source lock
+# A refused commit attempt with only the three test files and the task file staged (lane mcreport500, session 1, 2026-12-04; message: test(135_mcfrontend_decisions_register): task-500 commit 3, the coa_neighbours source lock, red first).
+# The pre-commit related run refused it: binding-sources.json has no coa_neighbours source yet (the lock src/tests/surfaces/report-neighbours-source.logic.test.ts; the pins report-binding.logic.test.ts and report-schema.logic.test.ts). Excerpt of the hook output:
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × MF-110 coa_neighbours: the source and its contract (task-500 commit 3) > binding-sources.json names coa_neighbours: resolver contract_id, the contract file, register id in the source row 7ms
+   × MF-110 coa_neighbours: the source and its contract (task-500 commit 3) > the live contract has no problem, and loadInputs reads it from the file binding-sources.json names 60ms
+   × MF-110 coa_neighbours: the source and its contract (task-500 commit 3) > RS-1: coa_neighbours:answer passes; a member not in the contract fails 152ms
+   × FE-18 / Rule 20: the closed binding set (binding-sources.json) > names exactly the nine sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64) 12ms
+   × RS-1 closed binding set and members > accepts coa_neighbours:answer and FAILs two planted members the coa_neighbours contract does not list 31ms
+ FAIL  src/tests/report-schema.logic.test.ts > RS-1 closed binding set and members > accepts coa_neighbours:answer and FAILs two planted members the coa_neighbours contract does not list
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/tests/surfaces/report-binding.logic.test.ts > FE-18 / Rule 20: the closed binding set (binding-sources.json) > names exactly the nine sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)
+AssertionError: expected [ 'ad_slot', …(7) ] to deeply equal [ 'ad_slot', …(8) ]
+ FAIL  src/tests/surfaces/report-neighbours-source.logic.test.ts > MF-110 coa_neighbours: the source and its contract (task-500 commit 3) > binding-sources.json names coa_neighbours: resolver contract_id, the contract file, register id in the source row
+AssertionError: expected undefined to match object { resolver: 'contract_id', …(1) }
+ FAIL  src/tests/surfaces/report-neighbours-source.logic.test.ts > MF-110 coa_neighbours: the source and its contract (task-500 commit 3) > the live contract has no problem, and loadInputs reads it from the file binding-sources.json names
+AssertionError: expected null to deeply equal { …(9) }
+ FAIL  src/tests/surfaces/report-neighbours-source.logic.test.ts > MF-110 coa_neighbours: the source and its contract (task-500 commit 3) > RS-1: coa_neighbours:answer passes; a member not in the contract fails
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files  3 failed (3)
+      Tests  5 failed | 49 passed (54)

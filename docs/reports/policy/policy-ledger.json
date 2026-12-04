@@ -48,6 +48,12 @@
       "item": "binding-sources.json",
       "ruling": "MD:2026-12-01:3400",
       "quote": "1. Go 2. why is this protected? What are you talking about. approved"
+    },
+    {
+      "rule": "chk3-binding-source",
+      "item": "binding-sources.json",
+      "ruling": "MD:2026-12-01:3418",
+      "quote": "ASK 1 approved."
     }
   ]
 }

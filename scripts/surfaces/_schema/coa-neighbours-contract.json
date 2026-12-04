@@ -1,0 +1,91 @@
+{
+  "$comment": "The coa_neighbours contract (Spec 126 items 9, 12 and 13 with the dated note of 2026-12-04, items 14 to 18; binding-sources.json names this file for the source coa_neighbours; the Spec 135 register row for the source is its lock, src/tests/surfaces/report-neighbours-source.logic.test.ts). MF-110 (task-500 commit 3; RR-0667, operator, verbatim: \"ASK 1 approved.\", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418). members: the ids a report field may name as coa_neighbours:<member> (RS-1, scripts/analysis/report-schema.mjs). rules: each format rule and the one source it pairs with. families: the five neighbour families, one entry per id in the classifier spelling (scripts/lib/coa-scope-classifier.js:277 and :285; src/lib/classification/scope.ts:401), data for src/lib/report-projection/neighbours.ts selectNeighbours, which holds no family literal; each family names the setting key of its reach. options: the report option each family answers (Options 6 and 8 have none, the PLAN-487-v1 Q6 default approved by RR-0667 DEFAULTS). patterns: approved and refused, matched case-insensitively, refused tested first (RR-0686 Q4). templates: the page-text keys of the answer; their texts land in page-text.json with the page answer (task-506). settings: the seven setting key names (migration 338; neighbours.ts NEIGHBOUR_SETTING_KEYS). No report field binds to this source yet.",
+  "version": 1,
+  "members": ["answer"],
+  "rules": {
+    "neighbours_answer": "coa_neighbours"
+  },
+  "families": [
+    {
+      "id": "detached",
+      "include": [
+        { "field": "structure_type", "anyOf": ["SFD - Detached"] }
+      ],
+      "exclude": [
+        { "field": "scope_tags", "anyOf": ["secondary-suite"] }
+      ],
+      "reach_key": "nearby_coa_reach_m_detached",
+      "text": "structure_type SFD - Detached, not tagged secondary-suite"
+    },
+    {
+      "id": "houseplex",
+      "include": [
+        { "field": "structure_type", "anyOf": ["3+ Unit - Detached"] }
+      ],
+      "exclude": [
+        { "field": "scope_tags", "anyOf": ["secondary-suite"] }
+      ],
+      "reach_key": "nearby_coa_reach_m_houseplex",
+      "text": "structure_type 3+ Unit - Detached (3 or 4 units), not tagged secondary-suite"
+    },
+    {
+      "id": "secondary_suite",
+      "include": [],
+      "includeAny": [
+        { "field": "scope_tags", "anyOf": ["secondary-suite"] },
+        { "field": "structure_type", "anyOf": ["2 Unit - Detached", "2 Unit - Semi-detached"] },
+        { "field": "permit_work", "anyOf": ["Second Suite (New)"] }
+      ],
+      "exclude": [],
+      "reach_key": "nearby_coa_reach_m_secondary_suite",
+      "text": "scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included"
+    },
+    {
+      "id": "rear_suite",
+      "include": [
+        { "field": "structure_type", "anyOf": ["Laneway / Rear Yard Suite"] }
+      ],
+      "exclude": [],
+      "reach_key": "nearby_coa_reach_m_rear_suite",
+      "text": "structure_type Laneway / Rear Yard Suite"
+    },
+    {
+      "id": "renovation_expand",
+      "include": [
+        { "field": "scope_tags", "anyOf": ["addition"] },
+        { "field": "coa_type_class", "anyOf": ["residential"] }
+      ],
+      "exclude": [],
+      "reach_key": "nearby_coa_reach_m_renovation_expand",
+      "text": "scope_tags holds addition on a residential application"
+    }
+  ],
+  "options": {
+    "o1": "detached",
+    "o2": "detached",
+    "o3": "houseplex",
+    "o4": "secondary_suite",
+    "o5": "rear_suite",
+    "o7": "renovation_expand"
+  },
+  "patterns": {
+    "approved": "approv|conditional|condition|modified",
+    "refused": "refus|disapprov|not\\s+approv"
+  },
+  "templates": [
+    "nbr.answer.some",
+    "nbr.answer.none_approved",
+    "nbr.answer.zero",
+    "nbr.since",
+    "nbr.family.<id>"
+  ],
+  "settings": {
+    "reachDetached": "nearby_coa_reach_m_detached",
+    "reachSecondarySuite": "nearby_coa_reach_m_secondary_suite",
+    "reachRearSuite": "nearby_coa_reach_m_rear_suite",
+    "reachHouseplex": "nearby_coa_reach_m_houseplex",
+    "reachRenovationExpand": "nearby_coa_reach_m_renovation_expand",
+    "sinceDate": "nearby_coa_since_date",
+    "cardsMax": "nearby_coa_cards_max"
+  }
+}
