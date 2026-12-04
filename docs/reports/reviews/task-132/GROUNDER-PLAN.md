@@ -9,9 +9,9 @@ Ruled: plan-compliance-surface-136.txt sha256:ec6f13a79a29 findings:6
 Ruled: plan-engineering-eng-all.txt sha256:031dd5875f75 findings:6
 Ruled: plan-error-paths.txt sha256:2d8b09e8a164 findings:5
 Ruled: plan-ux.txt sha256:09082e863eb6 findings:5
-Seat: integration docs/reports/reviews/task-132/seat-integration-1.md sha256:31cde4a9a419
-Seat: reality-check docs/reports/reviews/task-132/seat-reality-check-1.md sha256:2c1362269498
-Seat: regression docs/reports/reviews/task-132/seat-regression-1.md sha256:b3babd592988
+Seat: integration docs/reports/reviews/task-132/seat-integration-1.md sha256:d1973124683c
+Seat: reality-check docs/reports/reviews/task-132/seat-reality-check-1.md sha256:c0e8c8111dc3
+Seat: regression docs/reports/reviews/task-132/seat-regression-1.md sha256:8710ae4d5853
 
 plan-compliance-inc-3#1 REJECTED docs/reports/reviews/task-132/context-r1.md:957 "tag (every option; a tie goes to the lowest option number)" o3 and o4 already carry tag.most_space with when most_space_o3 and most_space_o4 (scripts/surfaces/_schema/report-page.json:1818-1819 and :2299-2300) and project.ts:426 sets most_space per option (RR-0661 Q5), so B3 is built and the doc-5 NOT-BUILT row is stale; the plan Carried line should say B3 is already built, no commit is owed.
 plan-compliance-inc-3#2 CONFLICT docs/reports/reviews/task-132/context-r1.md:207 "(area_sqft_m2_paren), with a second B9.6 row" Q5, two sides: plan 2.2 builds Basement on basement_livable_m2 and a second B9.6 row Basement units (context-r1.md:207), against the approved draft v3 (RR-0794) that lists B9.6 as one element naming both basement_units and basement_livable_m2 (pub-v3/B-current.html:1712) while its Option 3 sheet (B-current.html:1877) draws no Basement row at all, and the card Description sheet list with one Basement (context-r1.md:23); one combined row needs a new rule and two rows need a row nobody drew, so only the operator can settle one row or two.
