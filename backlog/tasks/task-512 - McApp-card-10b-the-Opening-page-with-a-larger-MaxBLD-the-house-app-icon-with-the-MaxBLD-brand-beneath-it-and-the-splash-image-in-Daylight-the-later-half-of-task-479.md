@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-04T21:04:00Z'
+updated_date: '2026-12-04T21:08:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -286,7 +286,7 @@ Then the module: pure builders, and a main that runs only when executed (`node_m
 - sharp is loaded with a computed specifier inside main, so neither tsc nor the test resolves it. The root typecheck result (pre-commit `npm run typecheck`) is recorded in the card note.
 - icon.png is flattened to RGB on #f4f1eb.
 - The script prints each file's sha256.
-- --preview also renders "MaxBLD" at weights 700 and 800 and in a serif. It stops with a message if the 800 width equals the 700 width or the serif width (a fallback face), and prints sharp.versions.
+- --preview also renders "MaxBLD" at weights 700 and 800 and in a serif. It stops with a message if the 800 width equals the 700 width or the serif width (a fallback face), and prints sharp.versions and the font family the renderer used for the lettering.
 
 **STOP S1 (the script's own still, shown once).**
 The lane runs --preview into ~/Buildo-scratch/lanes-<date>/mcapp512/still/:

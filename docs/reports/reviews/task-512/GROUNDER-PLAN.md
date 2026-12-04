@@ -110,4 +110,4 @@ regression#12 CONFIRMED mobile/__tests__/appIcon.test.ts:48 "the splash is the p
 
 Validation: confirmed=54 rejected=28 conflict=6 (88 ids, each ruled once). I re-read the cited repo lines, the approved mock opening.html, the rulings file, Spec 90, 98, 117, 126, 136 and the engineering standards. A zsh pass confirmed every quote is at least 20 characters, has none of the barred characters, is unique across the file, appears on exactly one line of its cited file, and sits on a line that occurs at most 3 times in that file.
 
-Plan: task-512 sha256:4d0a6430aa80
+Plan: task-512 sha256:cce75dda7773
