@@ -15,6 +15,12 @@ milestone: m-9
 dependencies:
   - TASK-479
   - TASK-499
+references:
+  - docs/reports/reviews/task-512/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-512/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-512/seat-integration-1.md
+  - docs/reports/reviews/task-512/seat-reality-check-1.md
+  - docs/reports/reviews/task-512/seat-regression-1.md
 priority: high
 type: build
 ordinal: 199210
@@ -469,6 +475,46 @@ CONFLICT verdicts settled by RR-0785 (MD:4117):
 - iOS icon and launch-screen caching.
 - Android's 66/108 and 192 dp figures (platform guidelines outside the repo).
 - No test was run.
+
+Plan review round 1: 54 folded, 0 task, 6 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-512/GROUNDER-PLAN.md; triage docs/reports/reviews/task-512/TRIAGE-PLAN.md
+plan-compliance-inc-7#1 HIGH folded GEOMETRY holds the a
+plan-compliance-inc-7#2 MED folded a new export OPENING
+plan-compliance-inc-7#3 MED folded Per builder: icon, a
+plan-compliance-mobile-90#2 MED folded One coverage-on run
+plan-compliance-mobile-90#3 MED ruling RR-0785
+plan-compliance-mobile-98#1 HIGH folded done as Spec 98's fr
+plan-compliance-mobile-98#3 MED folded sharp is loaded with
+plan-compliance-mobile-99-p1#2 MED folded Per builder: icon, a
+plan-compliance-mobile-99-p1#3 MED folded GEOMETRY holds the a
+plan-compliance-mobile-99-p2#1 MED folded AUTH_PAGE.lockup, .w
+plan-compliance-plan-protocol#1 HIGH ruling RR-0785
+plan-compliance-plan-protocol#3 MED folded Wordmark 132 px, tag
+plan-compliance-plan-protocol#4 MED folded w-full -mt-5 ${AUTH_
+plan-compliance-step-132#3 MED folded Wordmark 132 px, tag
+plan-compliance-surface-136#1 HIGH folded Neither §11b.3 (126:
+plan-compliance-surface-136#2 MED folded Planted defects, eac
+plan-compliance-surface-136#3 MED folded The wordmark has no
+plan-engineering-eng-all#1 HIGH ruling RR-0785
+plan-engineering-eng-all#3 MED folded a 5-10 item PASS or
+plan-error-paths#2 MED folded with the three sha25
+plan-error-paths#3 MED folded splash-icon.png is k
+plan-error-paths#5 MED folded the splash image on
+plan-ux#1 HIGH folded the splash lockup la
+plan-ux#2 MED folded A new case loops all
+plan-ux#3 MED folded the splash image on
+plan-ux#4 MED folded 60, 40, 29 and 20 pt
+integration#1 MED folded The loading status n
+integration#2 MED folded openingProps chooses
+integration#6 MED folded never the files' own
+reality-check#1 MED folded It records 626 = 66/
+reality-check#2 MED folded at weights 700 and 8
+reality-check#3 MED folded inside the 192 dp ci
+reality-check#4 MED ruling RR-0785
+regression#1 MED folded a conditional spread
+regression#2 MED folded L.semiLoadingText an
+regression#3 MED folded Unnamed rows (the no
+regression#5 MED folded :53 (adaptive backgr
+regression#10 MED folded on the unedited tree
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
