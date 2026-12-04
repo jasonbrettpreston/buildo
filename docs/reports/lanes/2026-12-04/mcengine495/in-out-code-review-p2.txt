@@ -1,0 +1,478 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7e0fb3858023ee254e5885100c872d7a6102a48af41f51bd34104f592c0da97d part 1 of 1 chunk 2 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/bylaw-validation/coa-expected/prereg-MB-116-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-115-1.json","scripts/seeds/bylaw/layer3-catalogue.json","scripts/seeds/bylaw/switchboard.json","scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-116-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-116-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1703a37d53386969cf14ed75bfe42dad6fa2ed31
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-116-1.json
+@@ -0,0 +1,167 @@
++{
++ "$comment": "Pre-registration, task MB-116 (task-495, engine card B: the pitched fitted house for Options 1, 3 and 4, built as pitched members of the shared fitted family; lane mcengine495), prereg 1, round 238 (claimed in ~/Buildo-scratch/ids/round-238), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds. increment \"1\", the revert-round increment of R-LZ as prereg-MB-115-2.json carries it. Pre-registered by-law moves: none. Ten catalogue rows on the three principal types (two per-run inputs, seven pitched members, the floor above the main walls), two reading rows, two refuse words, seven audit entries; no existing row, switch or setting changes value, so every CoA total equals prereg-MB-115-2.json (round 235), copied, not typed. expected_value_changes holds only the oracle-door entries for the one re-pinned oracle line of src/tests/bylaw-switchboard-confidence.logic.test.ts, in the prereg-MB-115-2.json form; the plain-text value changes are in expected_value_changes_notes.",
++ "schema": "coa-round-prereg-v1",
++ "round": 238,
++ "task": "MB-116",
++ "increment": "1",
++ "rules": [
++  "M-461",
++  "M-464",
++  "M-470",
++  "M-473",
++  "M-477",
++  "M-481",
++  "M-520",
++  "M-404",
++  "M-425",
++  "M-459",
++  "M-321",
++  "R-MA"
++ ],
++ "rulings": [
++  "RR-0708 (MD:3649, \"yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority as well as TASK B ... the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error.\"); rulings 1 to 3 as asked (MD:3650, \"Ruled: yes to 1 to 4.\" MD:3651): 1 a smaller pitched house keeps its stored roof slope and lowers its peak; 2 at the fitted footprint the attic is counted by the same 10.5.40.40(1) rows, storeys = wall storeys plus the attic when it counts; 3 on lots with no floor-area limit the maximum pitched shape is the fitted house",
++  "RR-0707 (MD:3644, \"I do approve it - but let's look forward we need a fitted house for all the options and we still need the report to be calculated within 40 seconds. ...\")",
++  "RR-0740 (MD:3836, \"1. raise the size 2. yes 3. i dont understand\"): item 1 this card's size limit; item 2 Option 5's pitched copy is its own later card",
++  "RR-0741 (MD:3841, \"a now and c later\"): (a) lots whose ridge runs the other way read not available under fitted_ridge_runs_other_way and are counted (2 golden cases); (c) the second roof direction on a later card",
++  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): item 2, the roof pairing for Options 3 and 4 stays a check in the tests on task-495 and is stored when the houseplex pages are built (task-132)"
++ ],
++ "plan_ref": "backlog task-495 Implementation Plan (PLAN-495-v2, folds of plan review round 1, grounder Elm-Rule-B4); docs/reports/reviews/task-495/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "rows": {
++  "attic_plate_m2": "the pitched upper plate: the whole floor above the wall storeys at the full footprint (max of the two ridge-a attic variants less wall_storeys x footprint_max_m2; 0 where wall_storeys = storeys_max); reading:pitched_fit_attic_recount",
++  "roof_allowance_pitched_m": "the pitched roof allowance: l2 main wall less the wall storeys at the storey rule, less one floor assembly and the first floor above grade, plus roof_pitch_a x half_span_a_m (the rise to the peak at the kept slope); reading:pitched_fit_kept_slope",
++  "wall_storeys_fit_pitched .. main_wall_height_fit_pitched_m": "the seven pitched members of fitted_family.pitched: five own closed forms under RR-0708 ruling 1 (wall storeys, storeys, footprint, height to the peak, main wall) and two copies (depth, rear) equal to the flat rows after the declared inputs and members; each own member carries the ridge guard if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); ...)",
++  "floor_above_walls_fit_m2": "the floor above the main walls at the fitted footprint (the partial storey plus the attic): attic_plate_m2 x footprint_fit_pitched_m2 / footprint_max_m2; refuses fitted_attic_test_changes where an attic counted at the full footprint would fall under the qualifying area at the fitted footprint (0 golden cases)"
++ },
++ "oracle": {
++  "file": "src/tests/fixtures/layer3/increment-5/fitted-pitched.json (new; the McProof answer key, hand-worked from the full-footprint inputs of pitched-fit/VALIDATION.md section 4 and the plan section 4 table)",
++  "lines": [
++   "A0175 detached_house: 1+1=2 storeys / footprint 81.052 / depth 13.95 / floor above walls 72.2 / peak 5.976 / rear 15.25 / walls 3.476",
++   "A0561 detached_house: 3+1=4 storeys / footprint 51.376 / depth 14.391 / floor above walls 45.203 / peak 11 / rear 20.419 / walls 8.5",
++   "A0170 detached_house: 1+1=2 storeys / footprint 121.735 / depth 12.507 / floor above walls 121.735 / peak 6.988 / rear 12.373 / walls 4.488",
++   "A0097 detached_house: 2+1=3 storeys / footprint 160.928 / depth 17.001 / floor above walls 160.927 / peak 9 / rear 11.109 / walls 7",
++   "A0179 detached_house: 2+1=3 storeys / footprint 79.151 / depth 13.53 / floor above walls 79.15 / peak 9.5 / rear 7.5 / walls 7",
++   "A0553 detached_house: 2+1=3 storeys / footprint 53.31 / depth 4.816 / floor above walls 46.878 / peak 8.488 / rear 8.174 / walls 5.988",
++   "A0375 detached_house: 3+0=3 storeys / footprint 52.21 / depth 16.367 / floor above walls 0 / peak 10.488 / rear 12.888 / walls 7.988",
++   "A0182 detached_house: 2+0=2 storeys / footprint 191.247 / depth 17 / floor above walls 0 / peak 10 / rear 14.63 / walls 7.5",
++   "A0175 detached_houseplex: 3+1=4 storeys / footprint 98.77 / depth 17 / floor above walls 87.984 / peak 11 / rear 12.2 / walls 8.5",
++   "A0097 detached_houseplex: 2+1=3 storeys / footprint 187.34 / depth 17 / floor above walls 187.34 / peak 10 / rear 11.11 / walls 7.5",
++   "A0561 house_with_secondary_suite: 3+1=4 storeys / footprint 60.69 / depth 17 / floor above walls 53.399 / peak 11 / rear 17.81 / walls 8.5",
++   "A0097 house_with_secondary_suite: 2+1=3 storeys / footprint 187.34 / depth 17 / floor above walls 187.34 / peak 9 / rear 11.11 / walls 7",
++   "A0094 detached_houseplex: the ridge-a rafter span is over the cited table: all ten rows refuse no_cited_rafter_span",
++   "A0553 detached_houseplex and house_with_secondary_suite: ridge b leads (headline:gfa_pitched_b_m2): all ten rows refuse fitted_ridge_runs_other_way (RR-0741 (a))",
++   "A0166 detached_house, detached_houseplex, house_with_secondary_suite: no footprint (an unbounded side setback): all ten rows not evaluated with the reason of footprint_max_m2 (outside ruling 3)",
++   "planted vector (no golden case has counted attic 0 with plate above 0): attic_counted_a_m2 0, attic_plate_m2 above 0: the floor above the walls is the plate scaled to F and one level is added"
++  ]
++ },
++ "expected_tests": [
++  "src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (new, red first: P1 the key, P2 bounds first then the identity and the ridge lock, P3 the uncapped lots and A0166, P4 the kept slope, P5 the floor above the walls, P6a the count of the ridge refusal, P6 the audit counts, the refusal plants, P7 tags, readings, the exact ten ids and the parent hash)",
++  "src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (red first at F4: the pitched block; units isolation and the no-direct-read guard on the pitched members; R2 by roof_form; R5 the same roof for Options 3 and 4 with the exact refusal set)",
++  "named re-pins: layer3-catalogue (140 -> 150, the row-loop branch for rows 140 to 149, two seed shas), switchboard (183 -> 195), determinism (339 -> 369), increment3-building-type (55 -> 65), customer-report-compute (385 -> 415), runner-plan (2 x 385 -> 2 x 415, three lines), runtime-loader (25 x 385 -> 25 x 415), increment5-work-guard (measured 1,695 -> 1,845, bound 1,870 kept), bylaw-switchboard-confidence (+ 20 -> + 22 readings)"
++ ],
++ "expected_repin": [
++  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
++  "expected-172.json and expected-4d.json inputs.table_version only (hand-edited, totals equal); MB-27L2-G-STOR.json table_version",
++  "catalogue-fields.json, report-v2.decl.json (+10 planned fields), row-labels.json (+10 labels), the three reference schema files, the 104 report golden fingerprints and web_landing.sample.json",
++  "Spec 133 regenerated (the Spec 69a M-520 dated note)",
++  "the test re-pins listed in expected_tests"
++ ],
++ "expected_before_totals_source": "prereg-MB-115-2.json (round 235, the newest MB prereg on the tip carrying totals)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value; the flat fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit, rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m); the Option 5 copies (addon_*_fit and the two totals) with their 25 refusals; the six split outputs on the golden 25 x 3 (split-six-parent.json, hash for hash)",
++ "expected_value_changes": [
++  {
++   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
++   "case": "bylaw-switchboard-confidence: MB-116 named re-pin (reading:pitched_fit_kept_slope and reading:pitched_fit_attic_recount join the switchboard: the reading-row count line READINGS.length + 20 -> + 22; M-481)",
++   "ruling": "M-481",
++   "ruling_ref": "CHAT-225.Q-CONF",
++   "old": "expect(SW.rows.filter((x: Json) => x.kind === 'reading')).toHaveLength(READINGS.length + 20); // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +1 reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5; it cites no confidence-register line); was + 19 // MB-27 increment 6 Part B (named re-pin): +10 readings (the renovation readings of BUILD-PLAN section 14, the frontage-is-a-cited-setting reading, the unsure-half and semi-suite readings and reading:reno_relief_71_4_not_applied_inc6, M-481, PANEL-71-3-4); was + 9 // MB-27 increment 5 (lane B5B-1, FD-4 a): +1 reading:fitted_house_storey_rule (medium; it cites no confidence-register line); was + 8 // +1 increment-4 reading (D-1 b); was + 7",
++   "new": null
++  },
++  {
++   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
++   "case": "bylaw-switchboard-confidence: MB-116 named re-pin (reading:pitched_fit_kept_slope and reading:pitched_fit_attic_recount join the switchboard: the reading-row count line READINGS.length + 20 -> + 22; M-481)",
++   "ruling": "M-481",
++   "ruling_ref": "CHAT-225.Q-CONF",
++   "old": null,
++   "new": "expect(SW.rows.filter((x: Json) => x.kind === 'reading')).toHaveLength(READINGS.length + 22); // MB-116 (task-495, RR-0708, named re-pin): +2 reading:pitched_fit_kept_slope (medium) and reading:pitched_fit_attic_recount (medium-low) (RR-0708 rulings 1 and 2; they cite no confidence-register line); was + 20 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +1 reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5; it cites no confidence-register line); was + 19 // MB-27 increment 6 Part B (named re-pin): +10 readings (the renovation readings of BUILD-PLAN section 14, the frontage-is-a-cited-setting reading, the unsure-half and semi-suite readings and reading:reno_relief_71_4_not_applied_inc6, M-481, PANEL-71-3-4); was + 9 // MB-27 increment 5 (lane B5B-1, FD-4 a): +1 reading:fitted_house_storey_rule (medium; it cites no confidence-register line); was + 8 // +1 increment-4 reading (D-1 b); was + 7"
++  }
++ ],
++ "expected_value_changes_notes": [
++  "dev re-run (task-496, which task-504 has joined: test-stack rehearsal, then the operator typed GO; not run by this lane): +30 rows per population lot (10 catalogue rows x 3 principal types); 0 existing values move; catalogue_sha and switchboard_sha move on every row",
++  "the addon_fitted_storeys_above_max why text is re-pointed from card B to the later Option 5 pitched card (RR-0740 item 2); its count 25 of 66 golden cases is unchanged",
++  "the ridge refusal fitted_ridge_runs_other_way is counted 2 of 75 golden cases (A0553 as detached_houseplex and as house_with_secondary_suite; RR-0741 (a)); fitted_attic_test_changes 0"
++ ]
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-115-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-115-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..413c8c9a62991012c30f9e36e6fed2376b400f5d
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-115-1.json
+@@ -0,0 +1,100 @@
++{
++ "$comment": "Pre-registration, task MF-115 (task-495, engine card B: the generated surface files move with MB-116; lane mcengine495), prereg 1, round 237 (claimed in ~/Buildo-scratch/ids/round-237), committed in the MF-115 records commit (commit A) before any surface path of task-495 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-115-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed: the declaration gains the ten new pitched catalogue rows as planned fields (seed-report-v2.mjs), the reference files follow their generators, and the golden fingerprints and the web landing sample re-read the declaration sha. Every CoA total is copied from prereg-MB-115-2.json (round 235), not typed. rules[] holds RULED Spec 135 rows only, as prereg-MF-112-1.json: FE-05, FE-06, FE-18, FE-24, FE-30.",
++ "schema": "coa-round-prereg-v1",
++ "round": 237,
++ "task": "MF-115",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-24",
++  "FE-30"
++ ],
++ "rulings": [
++  "RR-0708 (MD:3649, \"yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority as well as TASK B ... the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error.\"): rulings 1 to 3 (MD:3650-3651), card B",
++  "RR-0730 (MD:3762, \"yes to all\"): Option 1's two views read Not yet available in full until the next engine card (MD:3764); task-503 binds them after the dev re-run",
++  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): item 2, the roof pairing for Options 3 and 4 stays a check in the tests on task-495"
++ ],
++ "plan_ref": "backlog task-495 Implementation Plan (PLAN-495-v2, folds of plan review round 1, grounder Elm-Rule-B4); docs/reports/reviews/task-495/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "expected_tests": [
++  "E (commit D, carries McFrontend-Task: MF-115): catalogue-fields.json and report-v2.decl.json gain one field per new effective-ON catalogue row (the ten pitched rows storeys_fit_pitched, wall_storeys_fit_pitched, footprint_fit_pitched_m2, depth_fit_pitched_m, height_fit_pitched_m, rear_yard_fit_pitched_m, main_wall_height_fit_pitched_m, floor_above_walls_fit_m2, attic_plate_m2, roof_allowance_pitched_m) by seed-report-v2.mjs --write, --check clean; row-labels.json gains their ten labels; report-schema.mjs --write, --check clean; the 104 report golden fingerprints and web_landing.sample.json re-captured (report-capture.ts, report-page-capture.ts, --check clean) (FE-24, FE-30)"
++ ],
++ "expected_other_moves": [
++  "ten planned fields in the declaration and the reference schema, markdown and types; no page part binds them (report-line locks R1, R2, R2b and R5 in increment5-fitted-family.logic.test.ts); no value on any golden lot moves on any report target; Option 1 keeps Not yet available until task-503 (RR-0730)"
++ ],
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/seeds/bylaw/layer3-catalogue.json b/scripts/seeds/bylaw/layer3-catalogue.json
+index d9877ae331c1d86db0fb3da5632380e5c6cc548d..a54b32c15e76fa8f989e56425242e12329fc0f74 100644
+--- a/scripts/seeds/bylaw/layer3-catalogue.json
++++ b/scripts/seeds/bylaw/layer3-catalogue.json
+@@ -133,7 +133,7 @@
+       "ge": "≥"
+     }
+   },
+-  "refuse_reasons": ["no_cited_rafter_span", "pitched_form_not_offered", "no_permitted_gfa_base", "units_differ_from_phase2", "fitted_storeys_above_max", "fitted_height_above_max", "below_livable_minimum","exception_unit_cap", "no_room_for_suite_3m_minimum", "no_room_for_suite_livable_minimum", "fitted_main_wall_above_max"],
++  "refuse_reasons": ["no_cited_rafter_span", "pitched_form_not_offered", "no_permitted_gfa_base", "units_differ_from_phase2", "fitted_storeys_above_max", "fitted_height_above_max", "below_livable_minimum","exception_unit_cap", "no_room_for_suite_3m_minimum", "no_room_for_suite_livable_minimum", "fitted_main_wall_above_max", "fitted_attic_test_changes", "fitted_ridge_runs_other_way"],
+   "drop_reasons": ["pitched_form_not_offered"],
+   "flag_words": ["setback_storey_not_built", "attic_outside_gfa", "fitted_shape_chosen", "suite_arm_low", "suite_arm_tall", "suite_path_a", "suite_path_b", "suite_binds_region", "suite_binds_ancillary", "suite_binds_gfa_cap", "suite_binds_lot_coverage", "suite_binds_lt_main", "suite_lower_option", "main_coverage_path_a"],
+   "audit_counts": [
+@@ -141,10 +141,17 @@
+     {"key":"fitted_height_above_max","row":"height_fit_m","reason":"fitted_height_above_max","kind":"asserted","rules":["C15","M-425"],"why":"asserted bound: the height for N storeys never exceeds height_max_m (M-425 invariant); refused and counted, never clipped"},
+     {"key":"fitted_main_wall_above_max","row":"main_wall_height_fit_m","reason":"fitted_main_wall_above_max","kind":"asserted","rules":["C15","M-425","M-459"],"why":"asserted bound: the fitted main wall for the storeys under the main walls never exceeds l2(main_wall_height_m) (wall_storeys is cut from that limit, M-459); refused and counted, never clipped"},
+     {"key":"fitted_storeys_above_three","row":"storeys_fit","above":3,"kind":"warn","rules":["C6","W-4 (a) form"],"why":"WARN with count: fitted houses above 3 storeys (the reality seat condition C6)"},
+-    {"key":"addon_fitted_storeys_above_max","row":"addon_storeys_fit","reason":"fitted_storeys_above_max","kind":"expected","rules":["C4","FD-1 (a)","M-403","RR-0716"],"why":"expected until card B (MB-116): the flat copy refuses where the pitched form leads, 25 of 66 golden cases; the page shows no flat house under a pitched-led total"},
++    {"key":"addon_fitted_storeys_above_max","row":"addon_storeys_fit","reason":"fitted_storeys_above_max","kind":"expected","rules":["C4","FD-1 (a)","M-403","RR-0716"],"why":"expected until the Option 5 pitched card (RR-0740 item 2): the flat copy refuses where the pitched form leads, 25 of 66 golden cases; the page shows no flat house under a pitched-led total"},
+     {"key":"addon_fitted_height_above_max","row":"addon_height_fit_m","reason":"fitted_height_above_max","kind":"asserted","rules":["C15","M-425","M-403"],"why":"asserted bound, the Option 5 copy of fitted_height_above_max: the height for N storeys at the split's choice never exceeds height_max_m (none on 66 of 66 golden cases); refused and counted, never clipped"},
+     {"key":"addon_fitted_main_wall_above_max","row":"addon_main_wall_height_fit_m","reason":"fitted_main_wall_above_max","kind":"asserted","rules":["C15","M-425","M-459","M-403"],"why":"asserted bound, the Option 5 copy of fitted_main_wall_above_max: never above l2(main_wall_height_m) (none on 66 of 66 golden cases); refused and counted, never clipped"},
+-    {"key":"addon_fitted_storeys_above_three","row":"addon_storeys_fit","above":3,"kind":"warn","rules":["C6","W-4 (a) form","M-403"],"why":"WARN with count: Option 5 fitted houses above 3 storeys (the reality seat condition C6)"}
++    {"key":"addon_fitted_storeys_above_three","row":"addon_storeys_fit","above":3,"kind":"warn","rules":["C6","W-4 (a) form","M-403"],"why":"WARN with count: Option 5 fitted houses above 3 storeys (the reality seat condition C6)"},
++    {"key":"pitched_fitted_ridge_runs_other_way","row":"wall_storeys_fit_pitched","reason":"fitted_ridge_runs_other_way","kind":"expected","rules":["RR-0741","M-470","M-520"],"why":"expected, RR-0741 (a now, c later): on lots whose ridge runs the other way the pitched fitted figures read not available and are counted; 2 of 75 golden cases (A0553 as detached_houseplex and as house_with_secondary_suite); ends at the later second-roof-direction card (RR-0741 c)"},
++    {"key":"pitched_fitted_storeys_above_max","row":"wall_storeys_fit_pitched","reason":"fitted_storeys_above_max","kind":"asserted","rules":["C4","FD-1 (a)","RR-0708"],"why":"asserted bound: the pitched wall storeys never exceed min(wall_storeys, storeys_max) (G is at most the full pitched stack); refused and counted, never shown (0 of 75 golden cases)"},
++    {"key":"pitched_fitted_attic_test_changes","row":"floor_above_walls_fit_m2","reason":"fitted_attic_test_changes","kind":"asserted","rules":["C15","M-464","RR-0708"],"why":"asserted bound (RR-0708 ruling 2): an attic that counts at the full footprint still counts at the fitted footprint under the same 10.5.40.40(1) rows; a case where the scaled attic falls under the qualifying area is refused and counted, never shown (0 of 75 golden cases)"},
++    {"key":"pitched_fitted_height_above_max","row":"height_fit_pitched_m","reason":"fitted_height_above_max","kind":"asserted","rules":["C15","M-425","RR-0708"],"why":"asserted bound: the height to the peak at the kept slope never exceeds height_max_m (the full-span peak sits at the limit by construction); refused and counted, never clipped (0 of 75 golden cases)"},
++    {"key":"pitched_fitted_main_wall_above_max","row":"main_wall_height_fit_pitched_m","reason":"fitted_main_wall_above_max","kind":"asserted","rules":["C15","M-425","M-459","RR-0708"],"why":"asserted bound: the pitched fitted main wall never exceeds l2(main_wall_height_m); refused and counted, never clipped (0 of 75 golden cases)"},
++    {"key":"pitched_fitted_storeys_above_three","row":"storeys_fit_pitched","above":3,"kind":"warn","rules":["C6","W-4 (a) form","RR-0708"],"why":"WARN with count 19 of 69 computed golden cases; retighten to an asserted bound with ceiling_max at the dev re-run count once task-496 has run and the operator has reviewed the count"},
++    {"key":"pitched_fitted_roof_pitch_above_one","row":"roof_pitch_a","above":1,"kind":"warn","rules":["C9 form","M-461","RR-0708"],"why":"WARN with count 9 of 69 computed; retighten to asserted when the C9 steep-pitch reading is ruled, at the ruled pitch"}
+   ],
+   "flag_params": {"headline_lower_bound": ["main_wall_shares_not_resolved"]},
+   "geometry_inputs": [
+@@ -218,7 +225,7 @@
+     {"id":"compute_maxbld_scenarios_suite_interior_gfa_share","unit":"ratio","citation":"item 7 (MB-27 increment 6, operator \".85\"), migration 330; operator value, confidence medium","rules":["M-451"]},
+     {"id":"compute_maxbld_scenarios_reno_basement_livable_share","unit":"ratio","citation":"UB-3, Q-UB-5 (MB-27 increment 6), migration 330; operator value, confidence medium","rules":["M-451"]}
+   ],
+-  "fitted_family": {"$comment":"MB-115 (task-494; RR-0708 item 4, RR-0716; Spec 78:1226 FD): the fitted family as data. Each copy equals its base row after its declared substitutions ONLY (whole tokens: row ids and lv(name)), with the base unit, form, envelope, clauses, input_flags and reading, rules = base rules plus rules_add, and its own formula switch; locked by src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts. read_at names where a copy is read: split.outputs.at_choice reads it ONCE at the split's chosen candidate (building-types.json split.outputs.at_choice). The copies are ALSO stored at the type's own full depth, as the addon_* rows are (the full-depth values; no page part may bind a copy or a total, lock R1). totals: the house-plus-suite rows read by split.outputs.at_choice through each path's total_row. Card B (MB-116) appends its copies here.","base":{"design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"]},"rows":["storeys_fit","footprint_fit_m2","depth_fit_m","height_fit_m","rear_yard_fit_m","wall_storeys_fit","main_wall_height_fit_m"],"outside":["upper_storey_depth_fit_m","units_fit"],"copies":[{"id":"garden_suite_main","read_at":"split.outputs.at_choice","design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"ids":{"storeys_fit":"addon_storeys_fit","footprint_fit_m2":"addon_footprint_fit_m2","depth_fit_m":"addon_depth_fit_m","height_fit_m":"addon_height_fit_m","rear_yard_fit_m":"addon_rear_yard_fit_m","wall_storeys_fit":"addon_wall_storeys_fit","main_wall_height_fit_m":"addon_main_wall_height_fit_m"},"inputs":{"gfa_flat_m2":"addon_main_gfa_m2"},"rules_add":["M-403","M-415"]}],"totals":["addon_total_gfa_a_m2","addon_total_gfa_b_m2"]},
++  "fitted_family": {"$comment":"MB-115 (task-494; RR-0708 item 4, RR-0716; Spec 78:1226 FD): the fitted family as data. Each copy equals its base row after its declared substitutions ONLY (whole tokens: row ids and lv(name)), with the base unit, form, envelope, clauses, input_flags and reading, rules = base rules plus rules_add, and its own formula switch; locked by src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts. read_at names where a copy is read: split.outputs.at_choice reads it ONCE at the split's chosen candidate (building-types.json split.outputs.at_choice). The copies are ALSO stored at the type's own full depth, as the addon_* rows are (the full-depth values; no page part may bind a copy or a total, lock R1). totals: the house-plus-suite rows read by split.outputs.at_choice through each path's total_row. pitched: card B (MB-116, task-495; RR-0708 rulings 1 to 3) declares the pitched members of the family on the three principal types; Option 5's pitched copy goes to its own later card (RR-0740 item 2).","base":{"design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"]},"rows":["storeys_fit","footprint_fit_m2","depth_fit_m","height_fit_m","rear_yard_fit_m","wall_storeys_fit","main_wall_height_fit_m"],"outside":["upper_storey_depth_fit_m","units_fit"],"copies":[{"id":"garden_suite_main","read_at":"split.outputs.at_choice","design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"ids":{"storeys_fit":"addon_storeys_fit","footprint_fit_m2":"addon_footprint_fit_m2","depth_fit_m":"addon_depth_fit_m","height_fit_m":"addon_height_fit_m","rear_yard_fit_m":"addon_rear_yard_fit_m","wall_storeys_fit":"addon_wall_storeys_fit","main_wall_height_fit_m":"addon_main_wall_height_fit_m"},"inputs":{"gfa_flat_m2":"addon_main_gfa_m2"},"rules_add":["M-403","M-415"]}],"totals":["addon_total_gfa_a_m2","addon_total_gfa_b_m2"],"pitched":{"$comment":"MB-116 (task-495; RR-0708 rulings 1 to 3; RR-0741 (a)): one pitched member per family row; copied members equal base after inputs and members; own members are closed forms under ruling 1 and carry the ridge guard (fitted_ridge_runs_other_way); locked by increment5-fitted-pitched P2 to P7 and the family test F4. The roof pairing for Options 3 and 4 is a test check on this card (RR-0746)","design_option":{"roof_form":"pitched"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"inputs":{"gfa_flat_m2":"gfa_pitched_m2","setback_plate_m2":"attic_plate_m2","lv(s1_parapet_m)":"roof_allowance_pitched_m"},"members":{"storeys_fit":"storeys_fit_pitched","footprint_fit_m2":"footprint_fit_pitched_m2","depth_fit_m":"depth_fit_pitched_m","height_fit_m":"height_fit_pitched_m","rear_yard_fit_m":"rear_yard_fit_pitched_m","wall_storeys_fit":"wall_storeys_fit_pitched","main_wall_height_fit_m":"main_wall_height_fit_pitched_m"},"copied":["depth_fit_m","rear_yard_fit_m"],"own":{"storeys_fit":"the wall storeys plus the level above the main walls when it counts (RR-0708 ruling 2); the flat text counts setback storeys","footprint_fit_m2":"the pitched floor area over the wall storeys plus the upper plate share at the kept slope (RR-0708 ruling 1); a token copy counts the attic twice (221.511 against 153.252 on A0175)","height_fit_m":"the flat text with wall_storeys_fit_pitched for storeys_fit and the roof allowance for the parapet: the peak at the kept slope","wall_storeys_fit":"the fewest whole wall storeys for the pitched floor area with the upper plate; the flat text reads storeys_fit","main_wall_height_fit_m":"the main wall limit lowered by the storeys not built (RR-0708 ruling 1: the slope is kept and the peak lowered)"},"extra":["floor_above_walls_fit_m2"],"inputs_rows":["attic_plate_m2","roof_allowance_pitched_m"]}},
+   "rows": [
+     {"id":"permitted","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"status","unit":null,"reads":"permission word of the class from the stored lot row, and the lot gate","status_map":{"0":"permitted","1":"not_permitted:{clause}","2":"not_evaluated:{reason}","gate":"not_permitted:lot_gate:{gate}"},"clauses":["10.20.20.40(1)"],"rules":["M-64","M-394","M-417"],"example_ids":["PERM-1","PERM-2","PERM-3","PERM-4"],"switch":"formula:permitted"},
+     {"id":"front_setback_used_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"m","envelope":false,"expression":"if(user_n ≥ 1 units; user_mean_m; if(nbr_q_n ≥ 1 units and nbr_q_n ≤ 2 units and nbr_q_n = nbr_all_n and nbr_q_bad_n = 0 units; nbr_q_est_mean_m + lv(fya_porch_allowance_m); if(nbr_q_n ≥ 1 units and nbr_q_n ≤ 2 units and nbr_q_n = nbr_all_n; if(ring_n ≥ lv(fya_placeholder_ring_min_n); if(own_n ≥ 1 units; (own_front_m + ring_est_mean_m) ÷ 2 ratio + lv(fya_porch_allowance_m); ring_est_mean_m + lv(fya_porch_allowance_m)); if(street_n ≥ lv(fya_placeholder_street_min_n); if(own_n ≥ 1 units; (own_front_m + street_median_m) ÷ 2 ratio + lv(fya_porch_allowance_m); street_median_m + lv(fya_porch_allowance_m)); if(own_n ≥ 1 units; own_front_m + lv(fya_porch_allowance_m); if(zone_n ≥ lv(fya_placeholder_zone_min_n); zone_median_m + lv(fya_porch_allowance_m); l2(front_setback_fallback_m))))); l2(front_setback_fallback_m))))","input_flags":{"l2(front_setback_fallback_m)":["front_yard_needs_survey"]},"clauses":["10.5.40.70(1)","x.40.70(1)"],"rules":["M-245","M-256","M-387","M-412","FS-SB1","FS-SB2","M-414","L31-03","FS-SB2a"],"example_ids":["FY-1","FY-2","FY-3","FY-4","FY-5","FY-6","FY-7","FY-8","FY-9","FY-10","FY-11","FY-12","FY-13","FY-14","FY-15"],"switch":"formula:front_setback_used_m"},
+@@ -359,6 +366,16 @@
+     {"id":"addon_wall_storeys_fit","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","design_option":{"roof_form":"flat_or_shallow_roof"},"form":"expr","envelope":false,"switch":"formula:addon_wall_storeys_fit","unit":"storeys","expression":"min(addon_storeys_fit; wall_storeys)","clauses":["800.50(820)","10.10.40.10(2)","10.20.40.10(2)","10.40.40.10(6)","10.40.40.10(2)","10.80.40.10(6)","10.80.40.10(2)","10.10.40.10(11)"],"rules":["FIT-a","FD-1 (a)","M-459","M-176(2)","M-520","M-403","M-415"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"]},
+     {"id":"addon_main_wall_height_fit_m","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","design_option":{"roof_form":"flat_or_shallow_roof"},"form":"expr","envelope":false,"switch":"formula:addon_main_wall_height_fit_m","unit":"m","expression":"if(regulated(main_wall_height_m) and lv(s2_first_floor_above_grade_m) + addon_wall_storeys_fit × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); lv(s2_first_floor_above_grade_m) + addon_wall_storeys_fit × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m))","clauses":["800.50(455)","10.10.40.10(2)","10.20.40.10(2)","10.20.40.10(4)(A)","10.20.40.10(5)","10.40.40.10(6)","10.40.40.10(2)","10.80.40.10(6)","10.80.40.10(2)"],"rules":["FIT-a","FD-4 (a)","C2","C14","C15","M-404","M-405","M-425","M-459","M-520","M-403","M-415"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"],"input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"]}},
+     {"id":"addon_total_gfa_a_m2","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","form":"expr","unit":"m2","envelope":false,"reading":"reading:option5_total_is_house_plus_suite","expression":"addon_main_gfa_m2 + addon_suite_gfa_a_m2","clauses":["10.20.40.40(1)","150.7.60.50(2)","150.7.60.50(4)"],"rules":["LC-16","M-403","M-415","L3-2","item 11 (b)","C12"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"],"switch":"formula:addon_total_gfa_a_m2"},
+-    {"id":"addon_total_gfa_b_m2","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","form":"expr","unit":"m2","envelope":false,"reading":"reading:option5_total_is_house_plus_suite","expression":"addon_main_gfa_m2 + addon_suite_gfa_b_m2","clauses":["10.20.40.40(1)","150.7.60.50(2)","150.7.60.50(4)"],"rules":["LC-16","M-403","M-415","L3-2","item 11 (b)","C12"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"],"switch":"formula:addon_total_gfa_b_m2"}
++    {"id":"addon_total_gfa_b_m2","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"5","form":"expr","unit":"m2","envelope":false,"reading":"reading:option5_total_is_house_plus_suite","expression":"addon_main_gfa_m2 + addon_suite_gfa_b_m2","clauses":["10.20.40.40(1)","150.7.60.50(2)","150.7.60.50(4)"],"rules":["LC-16","M-403","M-415","L3-2","item 11 (b)","C12"],"example_ids":["INC5-O5-A0175","INC5-O5-A0561","INC5-O5-A0170","INC5-O5-A0097","INC5-O5-A0388"],"switch":"formula:addon_total_gfa_b_m2"},
++    {"id":"attic_plate_m2","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:attic_plate_m2","reading":"reading:pitched_fit_attic_recount","unit":"m2","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(wall_storeys < storeys_max; max(attic_variant_noblock_a_m2; attic_variant_block_a_m2) − wall_storeys × footprint_max_m2; 0 m2))","clauses":["10.5.40.40(1)","10.20.40.10(2)"],"rules":["FIT-a","RR-0708","M-464","M-470","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"roof_allowance_pitched_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:roof_allowance_pitched_m","reading":"reading:pitched_fit_kept_slope","unit":"m","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); l2(main_wall_height_m) − min(wall_storeys; storeys_max) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) − lv(s1_floor_assembly_m) − lv(s2_first_floor_above_grade_m) + roof_pitch_a × half_span_a_m)","input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"]},"clauses":["10.20.40.10(1)","10.20.40.10(2)","10.10.40.10(4)"],"rules":["FIT-a","RR-0708","M-461","M-477","M-404","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"wall_storeys_fit_pitched","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:wall_storeys_fit_pitched","reading":"reading:fitted_house_storey_rule","unit":"storeys","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); flag(fitted_shape_chosen; if(max(ceil((gfa_pitched_m2 − attic_plate_m2) ÷ footprint_max_m2); 1 storeys) > min(wall_storeys; storeys_max); refuse(fitted_storeys_above_max); max(ceil((gfa_pitched_m2 − attic_plate_m2) ÷ footprint_max_m2); 1 storeys))))","clauses":["800.50(820)","10.10.40.10(2)","10.20.40.10(2)","10.40.40.10(6)","10.40.40.10(2)","10.80.40.10(6)","10.80.40.10(2)","10.10.40.10(11)","10.5.40.40(1)"],"rules":["FIT-a","FD-1 (a)","RR-0708","RR-0741","M-459","M-470","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"footprint_fit_pitched_m2","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:footprint_fit_pitched_m2","reading":"reading:pitched_fit_attic_recount","unit":"m2","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); gfa_pitched_m2 ÷ (wall_storeys_fit_pitched ÷ 1 storeys + attic_plate_m2 ÷ footprint_max_m2))","clauses":["800.50(820)","10.20.40.40(1)","10.10.40.10(11)","10.20.40.10(4)(B)","10.5.40.40(1)"],"rules":["FIT-a","FD-1 (a)","RR-0708","M-464","M-470","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"floor_above_walls_fit_m2","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:floor_above_walls_fit_m2","reading":"reading:pitched_fit_attic_recount","unit":"m2","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(attic_counted_a_m2 > 0 m2 and attic_counted_a_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2) < l2(attic_qualifying_area_m2); refuse(fitted_attic_test_changes); attic_plate_m2 × (footprint_fit_pitched_m2 ÷ footprint_max_m2)))","clauses":["10.5.40.40(1)","800.50(820)"],"rules":["FIT-a","RR-0708","M-464","M-470","M-473","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"storeys_fit_pitched","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:storeys_fit_pitched","reading":"reading:fitted_house_storey_rule","unit":"storeys","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); flag(fitted_shape_chosen; wall_storeys_fit_pitched + if(floor_above_walls_fit_m2 > 0 m2; if(attic_variant_block_a_m2 > attic_variant_noblock_a_m2; storeys_above_wall; 1 storeys); 0 storeys)))","clauses":["800.50(820)","10.20.40.40(1)","10.10.40.10(11)","10.20.40.10(4)(B)","10.5.40.40(1)","10.20.40.10(2)"],"rules":["FIT-a","FD-1 (a)","RR-0708","M-464","M-470","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"depth_fit_pitched_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:depth_fit_pitched_m","reading":"reading:pitched_fit_attic_recount","unit":"m","expression":"footprint_fit_pitched_m2 ÷ front_rear_wall_width_m","clauses":["800.50(820)","10.20.40.10(4)(B)"],"rules":["FIT-a","FD-1 (a)","C3","M-460","M-176(1)","RR-0708"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"height_fit_pitched_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:height_fit_pitched_m","reading":"reading:pitched_fit_kept_slope","unit":"m","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(regulated(height_m) and lv(s2_first_floor_above_grade_m) + wall_storeys_fit_pitched × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) + roof_allowance_pitched_m > height_max_m; refuse(fitted_height_above_max); lv(s2_first_floor_above_grade_m) + wall_storeys_fit_pitched × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) + roof_allowance_pitched_m))","input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"]},"clauses":["800.50(820)","10.20.40.10(1)","10.20.40.10(5)"],"rules":["FIT-a","FD-4 (a)","RR-0708","M-404","M-405","M-425","M-461","M-477"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"rear_yard_fit_pitched_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:rear_yard_fit_pitched_m","reading":"reading:pitched_fit_attic_recount","unit":"m","expression":"lot_depth_m − front_setback_used_m − depth_fit_pitched_m","clauses":["800.50(440)","800.50(820)","10.20.40.70(1)","10.20.40.70(2)"],"rules":["FIT-a","FD-1 (a)","C3","M-72","M-413","M-520","RR-0708"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]},
++    {"id":"main_wall_height_fit_pitched_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"5","design_option":{"roof_form":"pitched"},"form":"expr","envelope":false,"switch":"formula:main_wall_height_fit_pitched_m","reading":"reading:pitched_fit_kept_slope","unit":"m","expression":"if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(regulated(main_wall_height_m) and l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m))))","input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"]},"clauses":["800.50(455)","10.10.40.10(2)","10.20.40.10(2)","10.20.40.10(4)(A)","10.20.40.10(5)","10.40.40.10(6)","10.40.40.10(2)","10.80.40.10(6)","10.80.40.10(2)"],"rules":["FIT-a","FD-4 (a)","RR-0708","M-404","M-425","M-459","M-461","M-520"],"example_ids":["INC5-P-A0175","INC5-P-A0561","INC5-P-A0097","INC5-P-A0553","INC5-P-A0166"]}
+   ]
+ }
+diff --git a/scripts/seeds/bylaw/switchboard.json b/scripts/seeds/bylaw/switchboard.json
+index 88ff2a0466663f80d9828235ddf79dbcf0b0ccd2..1e331f1810ee1be83cecd5f8fd75151efdf4dbd2 100644
+--- a/scripts/seeds/bylaw/switchboard.json
++++ b/scripts/seeds/bylaw/switchboard.json
+@@ -184,6 +184,18 @@
+     {"id":"reading:lot_frontage_single_stored_measure","kind":"reading","state":"on","ruling":"800.50(445); Q-1","reason":"lot frontage for the 12.2 m test is the stored frontage_m (the 800.50(445) measurement at the required front setback), the same on a through or corner lot whichever street line is chosen as front","confidence":"medium","evidence":"800.50(445) text; 5.10.30.20(2) and 10.5.30.20(1) choose the front line only; no second frontage column; 169 through lots within 0.5 m of 12.2; non-rectangular caveat"},
+     {"id":"reading:ri_unit_cap_ignores_sixplex_overlay","kind":"reading","state":"on","ruling":"600.60.40(1)(A),(3)(A); Q-3","reason":"RI counts at most 4 units on every class, also inside the Sixplex Overlay; five or six units are disclosed, not modelled","confidence":"medium","evidence":"the engine (min of bt_units 4 and the cell); 600.60.40(1)(A),(3)(A) permit 5-6 on a detached house, so the by-law reading is higher; E4 shows the effect (gain 3, not 5); operator 2026-11-15 sixplex = cost-free disclosure"},
+     {"id":"reading:semi_no_fiveplex_sixplex_conversion","kind":"reading","state":"on","ruling":"600.60.40(3)(D); Q-3","reason":"a semi, semi houseplex or townhouse cannot be converted to a fiveplex or sixplex, so the semi cap is 4 whatever the overlay says","confidence":"high","evidence":"600.60.40(3)(D) text"},
+-    {"id":"reading:unsure_half_runs_on_detected_form_until_answered","kind":"reading","state":"on","ruling":"O-12; Q-4; F-2","reason":"an unsure half is treated as a half, with a visible assumption line, until the owner answers","confidence":"low","evidence":"O-12 (answer ?? detected); detector wrong 16 % (67 of 417) and 8.6 % (131 of 1,530); 17,431 lots; no stored answer; operator 2026-11-15: confidence lower for these"}
++    {"id":"reading:unsure_half_runs_on_detected_form_until_answered","kind":"reading","state":"on","ruling":"O-12; Q-4; F-2","reason":"an unsure half is treated as a half, with a visible assumption line, until the owner answers","confidence":"low","evidence":"O-12 (answer ?? detected); detector wrong 16 % (67 of 417) and 8.6 % (131 of 1,530); 17,431 lots; no stored answer; operator 2026-11-15: confidence lower for these"},
++    {"id":"formula:attic_plate_m2","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row attic_plate_m2"},
++    {"id":"formula:roof_allowance_pitched_m","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row roof_allowance_pitched_m"},
++    {"id":"formula:wall_storeys_fit_pitched","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row wall_storeys_fit_pitched"},
++    {"id":"formula:footprint_fit_pitched_m2","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row footprint_fit_pitched_m2"},
++    {"id":"formula:floor_above_walls_fit_m2","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row floor_above_walls_fit_m2"},
++    {"id":"formula:storeys_fit_pitched","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row storeys_fit_pitched"},
++    {"id":"formula:depth_fit_pitched_m","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row depth_fit_pitched_m"},
++    {"id":"formula:height_fit_pitched_m","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row height_fit_pitched_m"},
++    {"id":"formula:rear_yard_fit_pitched_m","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row rear_yard_fit_pitched_m"},
++    {"id":"formula:main_wall_height_fit_pitched_m","kind":"formula","state":"on","ruling":"M-378; RR-0708","reason":"increment 5 row main_wall_height_fit_pitched_m"},
++    {"id":"reading:pitched_fit_kept_slope","kind":"reading","state":"on","ruling":"RR-0708 (1); M-461; M-477; M-481","reason":"a smaller pitched house keeps its stored roof slope and lowers its peak: the peak is the fitted main wall plus the kept pitch over the half span","confidence":"medium","evidence":"RR-0708 ruling 1 (MORNING-DECISIONS.md:3650-3651, operator yes); the by-law basis for a lowered peak at the same slope: M-461 (69a:609, the pitch read from the height and main-wall limits over the half span) and M-477 (69a:625, the attic and roof datum at the main-wall top)"},
++    {"id":"reading:pitched_fit_attic_recount","kind":"reading","state":"on","ruling":"RR-0708 (2); M-464; M-470; M-481","reason":"at the fitted footprint the floor above the main walls is the full-footprint upper plate scaled to the fitted footprint, and the attic is tested by the same 10.5.40.40(1) rows as today","confidence":"medium-low","evidence":"RR-0708 ruling 2 (MORNING-DECISIONS.md:3650-3651, operator yes); M-464 rests on reading:attic_share_over_1_4m (low); 0 of 69 computed golden cases change the attic test at the fitted footprint"}
+   ]
+ }
+diff --git a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+index 783c09cfd516ffbb1b77d060bc7c90e975191298..a2befd33575d2d0ce9774ab0155f6d4b3dcc81fc 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
++++ b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+@@ -1371,6 +1371,104 @@
+       "status": "planned",
+       "source": "catalogue:addon_total_gfa_b_m2",
+       "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].attic_plate_m2",
++      "name": "attic_plate_m2",
++      "label": "floor above the main walls at the full footprint (pitched upper plate, not shown)",
++      "type": "number",
++      "unit": "m²",
++      "status": "planned",
++      "source": "catalogue:attic_plate_m2",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].roof_allowance_pitched_m",
++      "name": "roof_allowance_pitched_m",
++      "label": "roof allowance (pitched, not shown)",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:roof_allowance_pitched_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].wall_storeys_fit_pitched",
++      "name": "wall_storeys_fit_pitched",
++      "label": "Storeys below the main walls (pitched)",
++      "type": "number",
++      "status": "planned",
++      "source": "catalogue:wall_storeys_fit_pitched",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].footprint_fit_pitched_m2",
++      "name": "footprint_fit_pitched_m2",
++      "label": "Footprint (fitted, pitched)",
++      "type": "number",
++      "unit": "m²",
++      "status": "planned",
++      "source": "catalogue:footprint_fit_pitched_m2",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].floor_above_walls_fit_m2",
++      "name": "floor_above_walls_fit_m2",
++      "label": "Floor area above the main walls (fitted, pitched; partial storey and attic)",
++      "type": "number",
++      "unit": "m²",
++      "status": "planned",
++      "source": "catalogue:floor_above_walls_fit_m2",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].storeys_fit_pitched",
++      "name": "storeys_fit_pitched",
++      "label": "Storeys (fitted, pitched, with the floor above the main walls)",
++      "type": "number",
++      "status": "planned",
++      "source": "catalogue:storeys_fit_pitched",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].depth_fit_pitched_m",
++      "name": "depth_fit_pitched_m",
++      "label": "Building depth (fitted, pitched)",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:depth_fit_pitched_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].height_fit_pitched_m",
++      "name": "height_fit_pitched_m",
++      "label": "Height to the peak (fitted, pitched)",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:height_fit_pitched_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].rear_yard_fit_pitched_m",
++      "name": "rear_yard_fit_pitched_m",
++      "label": "Rear setback (fitted, pitched)",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:rear_yard_fit_pitched_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].main_wall_height_fit_pitched_m",
++      "name": "main_wall_height_fit_pitched_m",
++      "label": "Main wall height (fitted, pitched)",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:main_wall_height_fit_pitched_m",
++      "render": "rendered"
+     }
+   ]
+ }
+
