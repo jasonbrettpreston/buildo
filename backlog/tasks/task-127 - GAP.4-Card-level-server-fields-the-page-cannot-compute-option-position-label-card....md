@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-04T23:15:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -82,4 +82,13 @@ element ids delivered: B1, B2, B6, B9, B10, G2, B9.23
 Dated note 2026-11-19 (M-246, prior text kept; RR-0273 · task-127 · Backlog; operator, verbatim: "this is a shared component")
 
 2026-11-19 RR-0273 (decision-78): the footer is one shared component built by task-332 SRCH.FOOTER; GAP.4 binds its G2 sources-and-data-date line inside it, so this task depends on task-332 (dependency direction corrected by the orchestrator from the R12 question)
+
+- Dated note 2026-12-04 (owed from task-132 and task-130; RR-0694; 2026-11-18 ruling "1y 2y", MORNING-DECISIONS.md:706-707; RR-0794).
+- The Option 4 suite disclosure sentence: "Basement suite, inside the walls. Toronto limits a secondary suite to 45% of the house's interior floor area: {X} m² on this lot."
+- {X} needs a stored figure. host_interior_sqm and host_interior_pitched_sqm (task-130) times the 45% share is the candidate, picked by the same roof pairing.
+- task-130's section 10 sends this disclosure, the M-199 stricter figure and the basement-or-limit-binds disclosure to the page. They are carried here.
+- Dated note 2026-12-04 (owed from task-132; RR-0694, RR-0794). The Notes lists of the size sheets, which no option builds today (only reason_text):
+- Option 4 "Notes (4)" (B-current.html:1914-1915);
+- Option 3 "Notes (6)" (B-current.html:1879-1880), including "4 units share ... of living space (basement included ...)" and "The front yard depth is estimated; a survey confirms it" (the "(estimated)" qualifier on Front yard);
+- with the notes count that card already owns.
 <!-- SECTION:NOTES:END -->
