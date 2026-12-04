@@ -4,7 +4,7 @@ title: report shell follow-ups (task-484 round 2)
 status: LATER
 assignee: []
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:47:00Z'
+updated_date: '2026-12-04T12:48:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -228,7 +228,7 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 - **T4**, src/tests/surfaces/report-honest-k2b.logic.test.ts:
 - The exact yes_no lot column list at :42 gains is_through_lot, is_irregular, in_sixplex_area, zoning_is_ambiguous and on_policy_road.
 - It gets a planted red per new member (the list without that member fails).
-- A dated comment says which members are CASE-guarded (is_through_lot, is_irregular, zoning_is_ambiguous) and which are read bare (on_policy_road only, pending the operator's answer in section 9; in_sixplex_area is NULL by design).
+- A dated comment says which members are CASE-guarded (is_through_lot, is_irregular, zoning_is_ambiguous) and which are read bare (on_policy_road only, ruled by the operator, RR-0746; in_sixplex_area is NULL by design).
 - :44-51 gain the cases: on_policy_road true sends 'Yes'; null sends nothing; plus the null cases of the other four.
 - A planted red for each CASE-guarded column, through the same PARCEL_SQL assertion as T3.
 - Red at the parent: :42 is exact.
@@ -404,7 +404,7 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 
 ## 9. Questions and their answers (none is open)
 - **RULED yes by the operator (RR-0746, 2026-12-04, MORNING-DECISIONS.md:3869, verbatim: 1 yes 2. reco approved): Abuts a major street (plan-error-paths#3 and reality-check#5; follows RR-0742 item 1).**
-- **Plain words for the operator:** "The Abuts a major street row shows Yes or No from what is stored. A Yes is reliable. A No can be wrong: if the major-streets map was out of date on the run that checked the lot, the lot is saved as No, and nothing records that it happened; a road section the map does not cover also gives No. The page cannot tell those from a real No. Show Yes or No now, as you ruled on 3 December, with a later card to make the No trustworthy? Or show Not yet available until that card lands?"
+- **The question as it was asked (answered yes, RR-0746):** "The Abuts a major street row shows Yes or No from what is stored. A Yes is reliable. A No can be wrong: if the major-streets map was out of date on the run that checked the lot, the lot is saved as No, and nothing records that it happened; a road section the map does not cover also gives No. The page cannot tell those from a real No. Show Yes or No now, as you ruled on 3 December, with a later card to make the No trustworthy? Or show Not yet available until that card lands?"
 - **Recommendation and default built:** show Yes or No now (RR-0742 item 1), with the limit stated in section 2 and the later card under Not built here.
 - **Q2 (answered, RR-0742 item 2, "2no"):** the neighbourhood row stays Not yet available; the name source is under Not built here.
 - **Q3 (RR-0742 item 3 reads "3 ?"; now an explanation only, no answer needed).**
