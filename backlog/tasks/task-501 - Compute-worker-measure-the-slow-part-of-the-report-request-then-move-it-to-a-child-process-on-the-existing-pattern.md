@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:26:00Z'
+updated_date: '2026-12-04T14:27:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -303,4 +303,6 @@ regression#10 HIGH ruling RR-0749
 Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc.")
 
 2026-12-04 taken on the board at lane launch (lane mcapp501, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp501, branch wf2/mcapp501), RR-0240
+
+2026-12-04 lane mcapp501 session 1: building PLAN-501-v3 commits 0 to 3 (Part A, the measure, RR-0749); commit 0 is the launch take (f5ea14080) plus this note and the launch context context-r2.md. No child process is built here (task-505).
 <!-- SECTION:NOTES:END -->
