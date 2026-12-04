@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.073Z file_sha256=ee31e928bae5e8a943c23133376d0d507021addf0f20d7f161949b9b7c78da90 prompt_sha256=40ac5e1e8b9e5609ab973781c3d4350e712c5f673ec041ceafae5ddf67dd2021
+🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=MED — RR-0782 "use the right labels on this one - high priority optimized since its lamost finished" — NONE (PLAN section 0 handles only the `--type` blocker; the card front matter reads "labels: LANE-PHONE, McApp") — the ruling's label instruction is not touched by any commit in the plan, C0 included — add the priority/optimized labels, or a line in section 0 naming who sets them, beside the `backlog task edit task-512 --type build` blocker.
+BUG severity=MED — RR-0503 item 3 A "3. a" and "Connecting on the first failed try, plain-text name", with RR-0508 "Also \" BLD\" of MaxBLD - should not be black but our agreed colour." — PLAN C2 "It asserts: ... Max is #1d1b18 and BLD is #b45309, weight 800" against PLAN P1 "with the splash image also plain so there is no colour jump at hand-off" — the two-tone assertion is written once over iconSvg, adaptiveSvg and splashSvg together, so the splash picture is not scoped to plain and P1 and C2 contradict each other — split the assertion per builder: icon and adaptive two-tone per RR-0508, splash plain per P1 and RR-0503 3 A.
+BUG severity=MED — scope 3 "The lockup picture matches the Opening's splash state (opening.html:305 \"Platform splash (expo-splash-screen) holds the same picture so there is no jump\")" — PLAN section 8 "Not proven by tests: how iOS and Android mask and draw the icon, legibility, and the splash-to-Opening hand-off" — no test or measured comparison ties the splash builder's wordmark size and gap to the C1 loading classes (44/50, tagline 12 apart), so "holds the same picture" rests on the S1 still alone — add an assertion in C2 or C3 on the splash builder's wordmark height and baseline gap against the loading classes, or record the measured match on the card note before the still is approved.
+DEFER severity=LOW — scope 1 "44/50 800 with \"Lot Intelligence\" at 14/20 600, 0.16em, capitals, 12 apart" — PLAN C1 "wordmarkBig 'text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink text-center'" — tracking -1.32px on the wordmark is not named in the pasted scope text and opening.html:87 cannot be seen here — plausible mock value; have the lane record the mock's letter-spacing it copies so the still review has the number.
+REJECT — RR-0509 "Let's go back to just the icon with out the name." — the icon carrying the MaxBLD wordmark inside it — the pasted list itself records it "Superseded on the name by RR-0783 (MD:4106)", and RR-0783 is "the brand MAxBld will appear beneath the icon as part of it".
+REJECT — §3 "Adding a field to the mobile app requires adding a row here." — C1 adding `wordmarkBig`/`taglineBig` and the builder's `headings`/`centre` fields — these are presentation classes on a Surface binding, not a Layer 1/2/3 state field with an owner, writer and readers, so no §3 row and no §4 bridge is owed.
+MET — §6.5 "the MaxBLD front door's stable gate is narrowed ... never isFetching" — PLAN section 1 "MaxbldAppGate.tsx:125 calls openingProps({ kind: gate })" — the loading state this card restyles is derived from `decideMaxbldGate`, and no `isFetching` gate is introduced.
+MET — §5.1 "Other layouts ... MUST NOT have routing `useEffect`s." — PLAN C1 "OpeningBinding.tsx: loading takes the centred styles" — a class-table change only, no router effect and no navigation added.
+MET — RR-0783 "the brand MAxBld will appear beneath the icon as part of it. As well as the name beneath the app itself." — PLAN C2 "the landing-v11 house ... above the two-tone MaxBLD" and description "the app name still sits under the icon" (app.json name MaxBLD, :3).
+MET — RR-0575 "(1) APP SLpash page in Daylight on MaxBLD Small Pages with one addition make the MaxBLD bigger and tighten the spacing with LOT Intelligence" — PLAN C1 "loading takes the centred styles" with the tagline gap "-mt-3 (24 to 12) for loading" and -mt-2 for the status.
+MET — RR-0575 "(c) ... the one located beside Lot Intelligence on MaxBLD Lot Inteeligence artifact and landing page" — PLAN C2 "the house path is exactly \"M7 20V12l7-5 7 5v8\" with stroke #b45309 and round joins, and no `rect` (no border)".
+MET — scope 1 "Goldens are regenerated and listed." — PLAN section 4 names both writers (`opening-golden-capture.ts --write`, then `emit-mobile-surfaces.mjs --write`) and the `--check` reruns.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 3
+Rules met: none
+
+---
+⏱  52590ms (52.6s)
+📊 Tokens — total: 44910, input: 32272, output: 12638, reasoning: 11422

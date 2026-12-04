@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.084Z file_sha256=7f305214894a880af950a1aa1a696ec52979aa1e9ac4acea068342f4f6459de6 prompt_sha256=7077de87460998dc3706023d5db7a35edc8e4f6efa31c15194d750feb2c53098
+🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0782 "use the right labels on this one" — pasted card front matter "status: LATER · milestone: m-9 · assignee: none · labels: LANE-PHONE, McApp" carries no type, and PLAN 0 "I could not set the type (read-only). The orchestrator runs that edit, then re-runs the brief to confirm the line below." — the card still has no type when this plan is locked, so by the brief's own rule it gets no plan review and no launch gate, and the ruling's "right labels" is unmet at lock time — fix: the orchestrator runs `backlog task edit task-512 --type build` and the re-run brief output is pasted into the card before plan-lock.
+
+DEFER severity=MED — RR-0782 "high priority optimized since its lamost finished" — PLAN 0 "not in its front matter (card:1-18)" is the only label defect the plan names; no priority label is set or proposed in C0 to C4 — the operator asked for the right labels, plural, and only the type is handled — fix: the same orchestrator edit adds the priority label, and C0's card note records both edits.
+
+BUG severity=MED — card scope 3 "The lockup picture matches the Opening's splash state" — PLAN C2 "the splash canvas is square at 600 px (3 times imageWidth 200)" is the whole of splashSvg's specification, and PLAN 3 "house scale 30 (420 wide, stroke 60); wordmark 170 px; total stack about 595 by 640" names no "Lot Intelligence" line — the splash picture's content is never stated and no assertion covers the tagline, so the "no jump" clause rests on a builder name alone — fix: state splashSvg's composition (house, wordmark, Lot Intelligence at 14/20 600, 0.16em capitals, 12 apart) and assert that text in brand-images.logic.test.ts.
+
+DEFER severity=LOW — x-rulings.1 "Cited ids must resolve." — PLAN C1 "Spec 117 section 6 dated note: RR-0575 (a) and RR-0583, quoting opening.html:64, :84-87." — the pasted RR-0575 has items (1) and (c) and no (a), and RR-0583 is not among the pasted rulings, so neither cite can be checked — fix: cite RR-0575 (1) for the size and quote RR-0583 verbatim in the note, or drop it.
+
+DEFER severity=LOW — card scope 1 "Offline, error, no plan and deleted: the small left lockup" — PLAN C1 "Offline, error, no_plan, none and deleted draw AUTH_PAGE.wordmark and AUTH_PAGE.tagline" against the Files line "empty.mobile.json, miss.mobile.json, unauthorized.mobile.json" — a fifth state "none" is added that the card does not name, and no state is mapped to its golden fixture file — fix: name each listed fixture beside its state and drop or justify "none".
+
+REJECT — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero." — the plan is accused of hardcoding 44/50, 626, 200 and 600 — this change touches no pipeline step, gate or admin surface, and the page numbers live in the declared authPage.ts class table that the card names.
+
+MET — RR-0783 — PLAN 2 "the landing-v11 house ... above the two-tone MaxBLD" — brand sits beneath the house inside the image, and app.json name MaxBLD stays under the icon.
+MET — RR-0509 — PLAN 2 — the name inside the icon follows the later RR-0783, which the pasted context records as superseding RR-0509 on the name.
+MET — RR-0508 — PLAN C2 "Max is #1d1b18 and BLD is #b45309, weight 800".
+MET — RR-0575 (1) — PLAN C1 "text-[44px] leading-[50px] font-extrabold" with "-mt-3 (24 to 12)".
+MET — card scope 2 "The operator approves one still before any asset is replaced." — PLAN "STOP S1 (operator still)" holds assets until the operator's yes is recorded verbatim.
+MET — RR-0546 — PLAN 2 "on full-bleed paper #f4f1eb".
+MET — RR-0605 item 4 — PLAN 7 "Arm A, BUILT: the system face through sharp's librsvg."
+MET — RR-0499 — PLAN 2 "lead app only (RR-0499; decideAuthGateRoute.ts:77-79 skips those arms for parcel_tool)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 4
+Rules met: none
+
+---
+⏱  74603ms (74.6s)
+📊 Tokens — total: 43759, input: 25706, output: 18053, reasoning: 16958

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-04T20:22:28.083Z file_sha256=ae6c7356e5653fa74659e1192f8b37dc8567b761d53d3f72234c91cbd3de21e4 prompt_sha256=a1bf33370b1e6328f507cc7a89fcbcb60fa7eafb119ac0441c6dd9fecdfa189d
+🔍 Lens review of docs/reports/reviews/task-512/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — PLAN C0 "docs/reports/panels/MF-103.json gains the -2 entry." — the panel append is the one write on this card and it names no dedup key, so a re-run after a failed commit re-appends the -2 entry (or, worse, replaces the -1 entry); "written once by their tools" (C0, trap 11) is not a replace-by-round-id statement — name the key (MF-103 plus round id, replace not append) or say there is none.
+
+DEFER severity=MED — PLAN C2 "It flattens icon.png to RGB on #f4f1eb and prints each file's sha256." — the approved still's hashes are printed but never recorded on the card nor pinned in the test, and the only sha pin is "the icon sha256 differs from the task-313 file", so any later `--write` after a geometry or font-fallback change (P2) ships pixels the operator never saw — copy the three sha256 into the S1 card note and assert them in brand-images.logic.test.ts.
+
+DEFER severity=MED — PLAN premise ":74-78 plants splash-icon.png." — C3 re-pins appIcon.test.ts :51-57 to "./assets/splash-lockup.png" but :74-78 is in neither the changed list nor the "must stay green unedited" list, so it either goes red on the new filename or leaves splash-icon.png as an orphan the build no longer names (cannot see the test body) — state :74-78's fate and delete the old asset in the same step if it is orphaned.
+
+DEFER severity=MED — PLAN C1 "`centre`: contentContainerStyle gains flexGrow 1 and justifyContent center only when set." — the loading state is 44/50 plus 14/20 plus Connecting, so at large accessibility text on a short phone the content exceeds the viewport and a centred ScrollView clips the top of the overflow unreachably, taking the wordmark or Connecting off-screen with no scroll to it — use a flexGrow 1 wrapper with a minHeight instead of justifyContent center on the content container, or add vertical padding that survives overflow.
+
+DEFER severity=MED — PLAN section 10 "The 600 px lockup on its 288 canvas is checked on the still." — the S1 still list contains only "the splash lockup on paper beside the Opening loading frame", with no 288 canvas and no circle, so the one Android degrade this change can cause (a circle mask cropping the MaxBLD wordmark ends) is claimed checked but is not in the operator's still — add the 288 canvas under a 12+ circular mask to the S1 set.
+
+DEFER severity=LOW — PLAN C3 "Then `brand-images.ts --write` (the approved pixels), app.json, and a Spec 117 section 5 dated note" — three PNGs are replaced in sequence with no temp-then-rename, so a sharp fault or Ctrl-C between files leaves a mixed set (new icon, old adaptive) staged for commit; the C3 committed-file checks do catch it, but only if they run before the commit — write to .tmp names and rename all three after the last succeeds.
+
+REJECT — PLAN C1 "When the fields are absent, an existing golden tree is unchanged." — the empty-field path of the shared builder looks unsafe for the other surfaces but is handled, the red case pins the absent-field tree byte-for-byte and every other surface golden is listed as staying green unedited.
+
+REJECT — PLAN section 10 "The script fails loudly if it is absent; the test never loads it." — the sharp optional-dependency path fails closed rather than writing a blank or stale PNG, and the operator still gate sits in front of any asset replacement.
+
+VERDICT: PASS on error-path safety
+Paths walked: Opening offline/error/no_plan/none/deleted styling, absent optional builder fields, missing splash asset, sharp absent, iOS transparency fill on icon, Android 12 circular splash mask, splash-to-Opening hand-off, golden --write/--check re-run, PNG write partial failure, panel/prereg write repeat   Unguarded: 2
+
+---
+⏱  46122ms (46.1s)
+📊 Tokens — total: 38174, input: 28227, output: 9947, reasoning: 9051
