@@ -4,7 +4,7 @@ title: report shell follow-ups (task-484 round 2)
 status: LATER
 assignee: []
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:44:00Z'
+updated_date: '2026-12-04T12:46:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -26,7 +26,7 @@ What it brings: two things on the report page.
 - Through lot, irregular, sixplex area, holding zone, exception number, zoning ambiguous and abuts a major street read from their parcels columns.
 - Through lot, irregular and zoning ambiguous are read through their lineage columns (centreline version, frontage_m, zoning_base_source_id), so an unchecked lot shows the dash, not No.
 - The exception number is shown in plain digits (exception_number read as text, the existing text rule; 1234, never 1,234).
-- Abuts a major street reads parcels.on_policy_road as Yes or No (RR-0742 item 1). A No saved while the major-streets map was out of date can be wrong; that is put back to the operator (plan section 9).
+- Abuts a major street reads parcels.on_policy_road as Yes or No (RR-0742 item 1). A No saved while the major-streets map was out of date can be wrong; the operator ruled the row shows the stored value now, with the limit written down and a later card to fix it (RR-0746, MORNING-DECISIONS.md:3869, operator, verbatim: 1 yes 2. reco approved; decision-343).
 - Neighbourhood shows the ruled Not yet available text (page-text.json pending.available; RR-0661 A2; RR-0742 item 2).
 
 type: fix
@@ -61,7 +61,7 @@ Not in scope:
 - the task-484 round-2 wontfix NITs;
 - task-497's LOW findings.
 
-Open for the operator: the Abuts a major street row shows the stored Yes or No now (recommended, RR-0742 item 1); if he says no, the row reads Not yet available (plan section 9).
+Ruled by the operator (RR-0746, MORNING-DECISIONS.md:3869, operator, verbatim: 1 yes 2. reco approved; decision-343): the Abuts a major street row shows the stored Yes or No now; the limit is written down (plan section 2); a later card makes the No trustworthy.
 
 Queue row: MF-106 (the orchestrator writes the dated note on the board at launch). Prereg: prereg-MF-106-2, round 239 (the lane claims it). No DB step.
 
@@ -99,7 +99,7 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 - The question he answered (~/Buildo-scratch/lanes-20261202/OPT-LANE-REPORT.md:466) said "abuts a major street shows NYA because it has no column".
 - **RR-0742** (2026-12-03; heading at MD:3845, words at MORNING-DECISIONS.md:3846). Operator, verbatim: "1 y 2no 3 ?".
 - Ruled (MD:3848): "1 yes, the abuts a major street row shows the stored value (parcels.on_policy_road). 2 no, the neighbourhood name is not brought in on this card; the row reads Not yet available. 3 not answered: he asks what it means; to be explained."
-- It answers v1's Q1 (yes) and Q2 (no). Plan review found a limit of the item 1 answer (a stored No can be wrong). That is put back to him as one question, RULED yes by the operator (RR-0746, 2026-12-04, MORNING-DECISIONS.md:3869, verbatim: 1 yes 2. reco approved) (section 9). Item 3 is now an explanation only: the plain form is built (section 9).
+- It answers v1's Q1 (yes) and Q2 (no). Plan review found a limit of the item 1 answer (a stored No can be wrong). That was put to him as one question and RULED yes by the operator (RR-0746, 2026-12-04, MORNING-DECISIONS.md:3869, verbatim: 1 yes 2. reco approved) (section 9). Item 3 is now an explanation only: the plain form is built (section 9).
 - **Card scope:** out-code-review-p6#1 (~/Buildo-scratch/lanes-20261201/mcreport484/grounder-r2/GROUNDER.md:36). The MB-44 web mount passes a heart action that maps the form's empty favourite to null before PATCH /api/parcels/tracked. It comes with a test, and the ReportHeart comment says so. Plus task-128's eight rows (RR-0738), with F15 bound (RR-0742 item 1).
 - **Rows source:** the operator's rulings of 2026-11-10 (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:674, :678). Line :678 reads "Added to the lot details: abuts a major street (parcels.on_policy_road, migrations 165/277) and neighbourhood details".
 - **Other rulings used:**
@@ -161,7 +161,7 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 - The limit, stated plainly: a Yes is reliable. A No may come from either of two causes:
   - a major-street layer that was stale at run time: the pass writes `false AS` the column (:315-318), the stale set is run-level (:293), and no per-lot column records it;
   - a section of road the Major Streets map does not hold (:295-297).
-- The page cannot tell either kind of No from a real No. This card shows the stored Yes or No (RR-0742 item 1). The later card is named under Not built here. The operator's question is in section 9.
+- The page cannot tell either kind of No from a real No. This card shows the stored Yes or No (RR-0742 item 1). The later card is named under Not built here. The operator ruled this (RR-0746; section 9).
 - **Not yet available text source:** scripts/surfaces/_schema/report-v2-seed/page-text.json:103 `"pending.available": "Not yet available"`, reached through report-page.json `pending_texts.available`. Ruled RR-0661 A2.
 - F16 uses the same part form as the laneway row F8 (`{"role":"row.value","brief":"F8","pending":"available","why":...}`, report-page.json:2595-2599).
 - F16's `why` names RR-0738 and RR-0742 item 2.
@@ -396,12 +396,10 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 - Commit 2, the eight rows, would become a successor card (RR-0693 form, as task-491 to task-497).
 - This plan decides nothing.
 
-## 9. Open questions (yes or no; each default is built meanwhile)
+## 9. Questions and their answers (none is open)
 - **RULED yes by the operator (RR-0746, 2026-12-04, MORNING-DECISIONS.md:3869, verbatim: 1 yes 2. reco approved): Abuts a major street (plan-error-paths#3 and reality-check#5; follows RR-0742 item 1).**
 - **Plain words for the operator:** "The Abuts a major street row shows Yes or No from what is stored. A Yes is reliable. A No can be wrong: if the major-streets map was out of date on the run that checked the lot, the lot is saved as No, and nothing records that it happened; a road section the map does not cover also gives No. The page cannot tell those from a real No. Show Yes or No now, as you ruled on 3 December, with a later card to make the No trustworthy? Or show Not yet available until that card lands?"
 - **Recommendation and default built:** show Yes or No now (RR-0742 item 1), with the limit stated in section 2 and the later card under Not built here.
-- **What a no would change:** F15 becomes a pending "available" part that reads Not yet available, like F16 (why names the answer), and on_policy_road leaves the seed loop, PARCEL_SQL, PARCEL_SELECTED, FACT_COLUMNS, the k2b list, the S-001 whitelist and the T3, T4, T5 and T9 lists and value keys (six bound fields, not seven).
-  - The same Files line paths change (none added or removed), and the size falls by about 2,000.
 - **Q2 (answered, RR-0742 item 2, "2no"):** the neighbourhood row stays Not yet available; the name source is under Not built here.
 - **Q3 (RR-0742 item 3 reads "3 ?"; now an explanation only, no answer needed).**
 - The default built is the plain form: PARCEL_SQL reads `exception_number::text`, and F13 uses the existing text rule, so the number shows as stored (1234).
@@ -410,7 +408,7 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 - No new rule and no fe.46 ruling are needed. The fallback is in section 2.
 
 ## 10. Queue row (MF-106, .cursor/MCFRONTEND-QUEUE.md:766; the orchestrator writes it on the board at launch)
-"Dated note 2026-12-04 (M-246; MF-106 · task-489, lane mcreport489; RR-0738, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3825, operator, verbatim: "yes to both"; RR-0742, same file :3846, operator, verbatim: "1 y 2no 3 ?"): task-489 launches as one card: the heart's empty-favourite-to-null mapping with its test, and task-128's eight About this lot rows (seven read from their parcels columns, through lot, irregular and zoning ambiguous through lineage reads, the exception number in plain digits; abuts a major street from parcels.on_policy_road per RR-0742 item 1, its stale-map limit put back to the operator; neighbourhood Not yet available per RR-0742 item 2); prereg-MF-106-2 (round 239). Status RUNNING; next: the task-489 output review."
+"Dated note 2026-12-04 (M-246; MF-106 · task-489, lane mcreport489; RR-0738, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3825, operator, verbatim: "yes to both"; RR-0742, same file :3846, operator, verbatim: "1 y 2no 3 ?"): task-489 launches as one card: the heart's empty-favourite-to-null mapping with its test, and task-128's eight About this lot rows (seven read from their parcels columns, through lot, irregular and zoning ambiguous through lineage reads, the exception number in plain digits; abuts a major street from parcels.on_policy_road per RR-0742 item 1, its stale-map limit ruled yes by the operator (RR-0746); neighbourhood Not yet available per RR-0742 item 2); prereg-MF-106-2 (round 239). Status RUNNING; next: the task-489 output review."
 - A join note on MF-85 (About this lot): the eight rows land on task-489.
 - The lane does not touch the queue file.
 
