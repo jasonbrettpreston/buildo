@@ -3,10 +3,11 @@ id: TASK-498
 title: >-
   TOOLS.FOLD: the fold command, a lane's finished work merged onto the board the
   same way every time (moved off task-493)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:34:00Z'
+updated_date: '2026-12-04T16:37:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-498/seat-integration-1.md
   - docs/reports/reviews/task-498/seat-reality-check-1.md
   - docs/reports/reviews/task-498/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 890
@@ -765,4 +774,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-498 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0763 · task-498 · Backlog; operator, verbatim: "yess to all")
 
 Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-read at 6c097be0f, Rowan-Rule-T7): no cite moved; plan v2 carries every confirmed verdict; the four outcomes by RR-0763 are settled by it. Two points for the lane to build in and report: (1) git merge --abort leaves untracked files, so a writer that creates a new path before the fold adds it would leave that path behind and the next run would be refused; the fold either adds before aborting or removes only the paths it recorded, and tests F20b and F22 check the full status. (2) The close call site keeps its plan-evidence filter (scripts/hooks/check-lane-close.mjs:696): the exported count function takes the already filtered files.
+
+2026-12-04 taken on the board at lane launch (lane mctool498, worktree /Users/brettpreston_macmini/Buildo-wt-mctool498, branch wf2/mctool498), RR-0240
 <!-- SECTION:NOTES:END -->
