@@ -817,6 +817,53 @@ export function makeCoaNoticeVariance(overrides: Partial<CoaNoticeVarianceRow> =
   return base;
 }
 
+// ─── task-506 (MF-110): the planted rows of the stored neighbours read (read-stored.ts NEIGHBOURS_SQL) ───
+
+/** The coa_applications columns the neighbours read selects or filters on (migrations 009, 133, 166); a decided detached-house row by default. */
+export interface CoaNeighbourApplicationRow {
+  application_number: string;
+  address: string | null;
+  description: string | null;
+  decision: string | null;
+  decision_date: string | null;
+  hearing_date: string | null;
+  structure_type: string | null;
+  scope_tags: string[] | null;
+  project_type: string | null;
+  coa_type_class: string | null;
+  zoning_dominant_parcel_id: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  linked_permit_num: string | null;
+}
+
+export function makeCoaNeighbourApplication(overrides: Partial<CoaNeighbourApplicationRow> = {}): CoaNeighbourApplicationRow {
+  return {
+    application_number: 'A0506/24TEY',
+    address: '12 Test Ave',
+    description: 'To construct a new two-storey detached house.',
+    decision: 'Approved on Condition',
+    decision_date: '2024-05-01',
+    hearing_date: '2024-04-10',
+    structure_type: 'SFD - Detached',
+    scope_tags: ['new-build'],
+    project_type: 'new_build',
+    coa_type_class: 'residential',
+    zoning_dominant_parcel_id: null,
+    latitude: 43.7,
+    longitude: -79.4,
+    linked_permit_num: null,
+    ...overrides,
+  };
+}
+
+/** The permits columns the neighbours read takes through linked_permit_num (permit_num, revision_num NOT NULL; residential_sqm, work). */
+export interface CoaNeighbourPermitRow { permit_num: string; revision_num: string; residential_sqm: number | null; work: string | null }
+
+export function makeCoaNeighbourPermit(overrides: Partial<CoaNeighbourPermitRow> = {}): CoaNeighbourPermitRow {
+  return { permit_num: '24 100506 BLD', revision_num: '00', residential_sqm: 210, work: 'New Building', ...overrides };
+}
+
 // ─── Stored report reads (task-456 D4, Std §5.1: typed test data through factories) ───
 
 import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
