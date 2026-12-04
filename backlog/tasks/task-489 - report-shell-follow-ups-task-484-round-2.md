@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T13:56:00Z'
+updated_date: '2026-12-04T13:57:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -542,6 +542,8 @@ Dated note 2026-12-04 (Files line): the commit 2 attempt was refused by check-ta
 2026-12-04 the closing commit was refused by check-lane-close (the round-1 review binds at 750cf1389; fix 9149b5635 touched scripts/surfaces/_schema/seed-report-v2.mjs after it, so the whole-range round 2 at HEAD is owed; and the round line wording is 0 fixed). Status set back to RUNNING; output review round 2 at HEAD under the same names, grounder owed.
 
 2026-12-04 output review round 2 at HEAD 709b8cfb4 (whole range from check-lane-close --review-diff, 83,122 characters, two parts at --max 80,000; context-r5.md): out-code-review-p1.txt (4 findings) and out-code-review-p2.txt (3 findings) re-made under the round-1 names with their inputs; FINDINGS.md lists the 7 ids. The lane does not rule them: grounder owed.
+
+2026-12-04 round 2 records: GROUNDER.md is the round 2 grounder file of Maple-Rule-P2, copied byte for byte (sha256 896592d07558); 5 REJECTED, 2 CONFIRMED LOW (p2#1, p2#3) wontfix in TRIAGE.md; outcomes check: checked 2 ids. REPORT.md committed in the lane folder so the worktree is clean for the station.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
