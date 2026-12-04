@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T21:03:00Z'
+updated_date: '2026-12-04T22:15:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -36,18 +36,18 @@ type: build
 
 What a person sees:
 - **Option 1, From above:** Footprint, Depth, Width, Front and Rear show figures in the same forms Option 2 uses. On lot 173273 (A0175) they read 872 sq ft · 81 m², 45.8 ft (13.95 m), 19.1 ft (5.81 m), 14.3 ft (4.37 m) and 50.0 ft (15.25 m). The reality-check seat recomputed these with format.ts. Sides still reads "Not yet available" because it has no stored source (RR-0661 A2).
-- **Option 1, From the side:** Storeys 2, Storeys below the main walls 1, Height 19.6 ft (5.98 m) (the height to the peak), Walls 11.4 ft (3.48 m).
+- **Option 1, From the side:** Storeys 2, Storeys below the main walls 1, Height 19.6 ft (5.98 m) (the height to the peak), Main wall height 11.4 ft (3.48 m).
 - **Option 1, "All the numbers":** the seven fitted rows show the same stored values among the sheet's other numbers (RR-0777 b). The rows are Storeys, Storeys below the main walls, Height, Footprint, Rear, Depth and Main wall. Coverage, FSI, Sides and the version line stay as today.
 - **When the pitched rows are missing:** on a lot whose pitched rows are not yet stored, or were refused, Option 1 shows Width and Front beside dashes for the other figures. Width and Front are stored by base rows for every type, whatever the pitched run does. This is the same dash rule Option 2 follows today (RR-0730 Q3).
 - **Where the new names show:** both new titles show on web, phone, the admin preview and PDF, and in "options at a glance". The phone's saved-lots line "Your favourite: …" and the phone animation's copy of the names follow them. The landing sample keeps its own names (RR-0777 c).
-- **Layout:** no layout change. At 375 px both titles wrap the way today's Option 5 title of the same length does. Tablet and wide screens use the same single column.
+- **Layout:** no layout change. At 375 px both titles wrap the way today's Option 5 title of the same length does. The side label "Main wall height" is shorter than the face's existing "Storeys below the main walls" label and wraps no more than it. Tablet and wide screens use the same single column.
 
 Scope:
 1. Bind 16 value parts of section o1 in report-page.json to stored fields that already exist: 9 face parts and 7 "All the numbers" rows.
  - The seven pitched fields: storeys_fit_pitched, wall_storeys_fit_pitched, footprint_fit_pitched_m2, depth_fit_pitched_m, height_fit_pitched_m, rear_yard_fit_pitched_m, main_wall_height_fit_pitched_m.
  - The face Width and Front reuse front_rear_wall_width_m and front_setback_used_m.
  - No new component, field or rule, and no renderer code.
-2. Change the Option 5 and Option 6 titles in page-text.json and regenerate everything downstream. Update the two phone copies of the names: saved lots (F17) and the animation copy task-499 lands (F02).
+2. Change the Option 5 and Option 6 titles in page-text.json and regenerate everything downstream. In the same commit the From the side label text side.walls changes from "Walls" to "Main wall height", the label of the approved draft v3 (B-current.html:1105, :1176; RR-0794, RR-0797). Options 1 and 2 share that one text, so Option 2's built face (tasks 491 and 497) reads "Main wall height" too. No part, key or stored value moves. Update the two phone copies of the names: saved lots (F17) and the animation copy task-499 lands (F02).
 3. Write the tests first. Rewrite the existing tests that pin "Option 1 waits" and the old titles, then re-pin the goldens and the landing sample's fingerprint.
 4. The close commit updates the MF-113 queue row (stage 2).
 
@@ -58,6 +58,8 @@ Not in scope:
 - Option 5's pitched copy;
 - the second ridge direction;
 - new label text such as "to the peak";
+- a units switch on the face (card 75). The face keeps both units, feet first (RR-0703 item 1, RR-0705, RR-0706, all later than draft v3's one-unit switch at B-current.html:1083);
+- removing the face row "Storeys below the main walls". It stays on the face by RR-0730 Q1, which is later than draft v3's single total at B-current.html:1105;
 - the landing sample's names (RR-0777 c);
 - records that quote the old Option 5 name: the fitted-suite.json comment, prereg-MF-106-1.json, the dated notes in Spec 78 and Spec 126, and the MF-106 notes in the queue file. Their prior text is kept.
 
@@ -75,9 +77,13 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - RR-0786 (:4122-4126), operator: "MaxBLD app icon approved. This is approved as well. does that change tonights plan or the existing cards". Recorded as ruled, b: "one dev run after task-507 folds stores the rows of tasks 486, 494, 495 and the changes of 508, 130 and 507 (task-496 widened)". Recorded as ruled, d: "GO-2 the dev recompute after task-507 folds."
 - RR-0777 (:4067-4071), operator: "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No".
 - RR-0772 (:4037-4041), operator: "yes Question: shall Option 6 become "Laneway Suite + Detached House" in the report itself. …". Decision-351.
-- RR-0730 (:3761-3764): "yes to all" (Q2 and Q3).
+- RR-0730 (:3761-3764): "yes to all" (Q1, Q2 and Q3). Recorded as ruled (:3764): "Q1 both storeys rows stay".
 - RR-0732 (:3792): "4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House."
 - RR-0773 (:4043-4045): "1. recommendation 2. recommendation". Item 1: the phone keeps its own copy of the names, guarded by a test.
+- RR-0794 (:4170-4174), operator: "Oh could you use the wrong draft - obviously the current one - which we worked on and perfected - what a mistake if this is true - it also has all the fields". The approved report is draft v3 of 2026-11-30, ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html. pub/B.html of 2026-11-12 is stale.
+- RR-0797 (:4188-4191), operator: "Go". This approves fixing task-503's face points against draft v3 before launch, and re-citing.
+- RR-0706 (:3638-3642), operator: "They all get the same treatment even the About the Lot". With RR-0703 item 1 (:3626-3628) and RR-0705 (:3634-3636): every length shows both units, feet first.
+- RR-0654 (:3343-3345), operator, decision 3: "Then the title needs to say Garden Suite + Detached house". RR-0655 (:3347-3349), operator, item 4: "we need to change the title because we are talking about both the house and the garden shed." Draft v3 draws "Garden Suite" and "Laneway Suite" (B-current.html:1325, :1364), so both new titles rest on RR-0654, RR-0655, RR-0732, RR-0772 and RR-0777 a, not on the draft.
 - Also cited: RR-0693, RR-0731, RR-0544.
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -171,7 +177,17 @@ Fingerprints:
 - FP_FILES (report-checks.mjs:22-28) and PAGE_FP_FILES (report-page-capture.ts:26).
 - Capture never changes response fixtures (report-page-capture.ts:5).
 
-Approved artifact: Daylight B, ~/Buildo-scratch/mcfrontend/report-themes/pub/B.html:622, :636-637, :863.
+Approved artifact: report draft v3 of 2026-11-30 (RR-0794), ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html (generator pub-v3/build.mjs, change list pub-v3/CHANGES.json; read at board head 8c7176b4b). It shows:
+- the Option 1 title at :1090;
+- Option 1's From above and From the side at :1104-1105;
+- Option 2's faces at :1175-1176;
+- the Option 1 and 2 "All the numbers" rows at :1807 and :1842;
+- the units switch at :1083 (card 75);
+- the Option 5 and 6 titles at :1325 and :1364.
+pub/B.html of 2026-11-12 is stale (RR-0794). Where a later ruling differs from the draft, the ruling stands:
+- both units on the face (RR-0706);
+- the face row "Storeys below the main walls" (RR-0730 Q1);
+- the Option 5 and 6 titles (RR-0654, RR-0655, RR-0772, RR-0777 a).
 
 Queue and ids:
 - MF-113 row: .cursor/MCFRONTEND-QUEUE.md:815-816 (integration#5).
@@ -214,15 +230,16 @@ o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.rear, o1.row.depth an
 
 C2, the names:
 - page-text.json:122 becomes "Garden Suite + Detached House"; :124 becomes "Laneway Suite + Detached House".
+- page-text.json:107 side.walls becomes "Main wall height" (B-current.html:1105, :1176; RR-0797). One dated note in its $comment records the change. The o1 and o2 side label parts (report-page.json:681, :1366) keep content side.walls, so no part, key or response-fixture value moves. Only the built trees' text changes: in the page goldens, the props page files and the landing sample.
 - The seed regenerates the presentation and the declaration's provenance line.
 - F17 content :18-19 and its generated copy.
 - F02 content and its generated copy (task-499's keys).
 
 Fixtures:
 - C1: the lane hand-sets the 16 o1 keys from A0175's pitched set in the 32 page goldens and the 5 props page files; page_all_null gets null.
-- C1 and C2: the landing sample changes in its fingerprint only. The illustrative fills already cover o1. The capture throws at :77, :136 and :138 stay silent.
+- C1 and C2: the landing sample changes in its fingerprint. In C2 the capture also rewrites the side.walls text its trees carry ("Walls" to "Main wall height"). The illustrative fills already cover o1. The capture throws at :77, :136 and :138 stay silent.
 
-Spec 126 (C2): one dated note (M-246, prior text kept) recording RR-0772, RR-0777 and the Option 1 binding.
+Spec 126 (C2): one dated note (M-246, prior text kept) recording RR-0772, RR-0777, the Option 1 binding and the side label "Main wall height" (RR-0794, RR-0797).
 
 .cursor/MCFRONTEND-QUEUE.md (C3, the close commit): the MF-113 row's status line and a stage 2 dated note (DoD #6; integration#5).
 
@@ -280,6 +297,11 @@ N2 (C2): trackedScreens.golden.test.ts:143 pins both new names.
 
 N3 (C2): task-499's BC5, unchanged. Red with only page-text changed, green once the F02 copy follows. The evidence is recorded.
 
+N4 (C2), the side label:
+- report-page.logic.test.ts pins content.page['side.walls'] to "Main wall height".
+- report-page.ui.test.tsx:315 (the task-497 face rows) reads "Main wall height" in place of "Walls" for o1 and o2 on every target.
+- Red at the parent. The plant ("Walls") is red.
+
 Kept green:
 - the family test (R1 to R5);
 - web-landing.logic and web-landing.ui;
@@ -296,8 +318,8 @@ C1, the binding.
 - Expected: T1 to T9 red, then green.
 
 C2, the two names.
-- Paths: page-text.json; the presentation and the declaration; the 72 report goldens; the page goldens and landing fingerprint; F17 content, its generated copy, the 8 tracked goldens and their phone copy; F02 content and its generated copy; trackedScreens.golden.test.ts; report-page.logic.test.ts (N1); the Spec 126 note.
-- Expected: N1 to N3 red, then green; T1 to T9 stay green.
+- Paths: page-text.json; the presentation and the declaration; the 72 report goldens; the page goldens and landing fingerprint; F17 content, its generated copy, the 8 tracked goldens and their phone copy; F02 content and its generated copy; trackedScreens.golden.test.ts; report-page.logic.test.ts (N1, N4); report-page.ui.test.tsx (N4); the Spec 126 note.
+- Expected: N1 to N4 red, then green; T1 to T9 stay green.
 
 C3: the review records, MF-113.json, then the two-commit close (Spec 137 §7.2). The close commit carries .cursor/MCFRONTEND-QUEUE.md (the MF-113 row status line and dated note).
 
@@ -329,11 +351,11 @@ Basis: task-497's per-file fold diffs at 9ef946351 (its review diff was 83,986) 
 | Item | Characters |
 |---|---|
 | report-page.json, 16 parts | about 6.5k |
-| page-text, presentation, decl | about 1.4k |
+| page-text, presentation, decl (with the side label and its note) | about 2k |
 | phone copies | about 2k |
-| landing fingerprints | about 1k |
-| report-page.logic test (T1 to T5, N1, the new T4 case and T5 row keys) | about 13.5k |
-| UI test | about 2k |
+| landing fingerprints and side-label texts | about 1.4k |
+| report-page.logic test (T1 to T5, N1, N4, the new T4 case and T5 row keys) | about 13.8k |
+| UI test (T6, N4) | about 2.4k |
 | customer-report-read | about 3.5k |
 | admin preview (T7 counter) | about 3k |
 | report-record | about 1.5k |
@@ -342,8 +364,8 @@ Basis: task-497's per-file fold diffs at 9ef946351 (its review diff was 83,986) 
 | panel | about 2.6k |
 | Spec 126 note | about 2.2k |
 | queue row status line and note | about 1.5k |
-| Raw total | about 48k |
-| Calibrated (×1.3 to ×1.8) | 62k to 86k |
+| Raw total | about 50k |
+| Calibrated (×1.3 to ×1.8) | 65k to 90k |
 
 Verdict: one part expected. If the measured review diff passes 80,000, it is reviewed in two parts, never more. Within the size rule; no cut.
 
@@ -368,6 +390,9 @@ R5. If task-499 or task-508 changes before it folds, this card follows what land
 | SW-NAME-O5 (Option 5 capital H) | RULED yes (RR-0777 a) | C2 |
 | SW-SIZE-ROWS (bind the seven sheet rows) | RULED yes (RR-0777 b) | C1 |
 | SW-LANDING (no landing name change) | RULED (RR-0777 c) | the landing keeps its names |
+| SW-SIDE-LABEL ("Main wall height" for "Walls", o1 and o2) | RULED (RR-0794, RR-0797; B-current.html:1105) | C2 |
+| SW-UNITS (both units on the face, not draft v3's switch) | RULED (RR-0706, later than draft v3) | both units; switch is card 75 |
+| SW-WALL-STOREYS-FACE (face keeps "Storeys below the main walls") | RULED (RR-0730 Q1, later than draft v3) | row stays |
 | SW-DEV-ROWS (task-496 owns the pitched rows) | RULED (RR-0786 b) | the fold waits for GO-2 |
 | SW-ORDER (launch after task-499 and task-508 fold) | not ruled | launch after both |
 | SW-TRACKED (the phone saved-lots names follow) | not ruled | follow (Option 8 precedent, trackedScreens.golden.test.ts:142) |
@@ -380,17 +405,17 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 4: applies, section 0: cites re-read at 5e2893e1a; files changed by task-499 and task-508 are cited by name only, and the lane re-reads them at launch after both fold.
 5: applies, section 2: the 16 new value keys are hand-set in every response fixture, page golden and props file; the landing fills already cover o1.
 6: not applicable, no new file under any chk3 component glob; the only new file is a prereg JSON record.
-7: applies, section 3: every test the change turns red (T1 to T9, N1 to N3) was found by grep and is on the Files line.
+7: applies, section 3: every test the change turns red (T1 to T9, N1 to N4) was found by grep and is on the Files line.
 8: applies, section 0 and R1: the o1 values read the detached_house rows of parcel_maxbld_scenarios, which hold values on dev only after task-496's GO-2 pass (RR-0786 b).
 9: applies, section 2: the lane hand-sets the response-fixture keys; the props member is set by the scratch run.
 10: applies, the Description: the Files list is written once.
 11: applies, section 4: the prereg and any round record are written once, last.
-12: applies, the Description: no layout change; at 375 px both titles wrap like today's Option 5 title; tablet uses the same column.
+12: applies, the Description: no layout change; at 375 px both titles wrap like today's Option 5 title, and the side label wraps no more than "Storeys below the main walls"; tablet uses the same column.
 13: applies, section 3 T3 and T4: the null dash (RR-0730 Q3); Sides keeps "Not yet available" (RR-0661 A2).
 14: applies, section 3 T1: task-497's planted o1 Width case is replaced; task-495's Options 3 and 4 items stay out.
 
 Acceptance:
-- T1 to T9 and N1 to N3, each red then green.
+- T1 to T9 and N1 to N4, each red then green.
 - Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero.
 - The station suite runs before the output review.
 - The fold only after the dev read of section 4.
