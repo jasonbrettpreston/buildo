@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine495'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-04T14:12:00Z'
+updated_date: '2026-12-04T14:14:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -865,4 +865,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-495 · Backlog; o
 2026-12-04 taken on the board at lane launch (lane mcengine495, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine495, branch wf2/mcengine495), RR-0240
 
 2026-12-04 (lane mcengine495, session 1) measured before commit A, in memory on the golden 25 x 3 principal types with the draft rows (not a test run; the plan section 18 UNVERIFIED items): (1) 69 computed, 6 refused (A0166 x 3; A0553 as detached_houseplex and house_with_secondary_suite: fitted_ridge_runs_other_way; A0094 as detached_houseplex: no_cited_rafter_span, the 75th case, so its key line is on the houseplex type, not detached); identity n x F + floor above walls = G on 69 of 69; F = Fmax on 47; floor above walls > 0 on 35; above 3 storeys 19; pitch above 1 9; height not evaluated 6; rows per type 65, 74, 65. (2) A0097 by option confirmed: houseplex peak 10 and walls 7.5, secondary suite peak 9 and walls 7. (3) A0375 has plate 0 and counted attic 0, and no golden case has counted attic 0 with plate above 0, so that line is a planted hand-built vector (plan section 7 P1, its own fallback); A0375 keeps its key line (3 storeys, no level above the walls). (4) The audit counter: no code under scripts/ reads audit_counts beyond validateCatalogue (grep audit_counts over scripts: catalogue.js and the seed only); the counts are declarations the tests count, so P6a proves the count with the test's own counter on the row's reason (direct raise on wall_storeys_fit_pitched, and the inherited reason on depth_fit_pitched_m).
+
+2026-12-04 commit B: prereg-MB-116-1.json, round 238 (claimed in ~/Buildo-scratch/ids/round-238), increment 1, with the two oracle-door entries for the confidence-test line (+ 20 -> + 22) and the 16 oracle lines of the answer key (12 computed lines hand-worked from the full-footprint inputs, 3 refusal lines, 1 planted vector).
 <!-- SECTION:NOTES:END -->
