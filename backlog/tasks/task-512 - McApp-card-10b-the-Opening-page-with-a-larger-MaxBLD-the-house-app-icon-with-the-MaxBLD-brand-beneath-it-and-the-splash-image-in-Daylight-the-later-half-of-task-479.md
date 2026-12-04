@@ -7,10 +7,11 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-04T20:21:00Z'
+updated_date: '2026-12-04T20:22:00Z'
 labels:
   - LANE-PHONE
   - McApp
+milestone: m-9
 dependencies:
   - TASK-479
   - TASK-499
