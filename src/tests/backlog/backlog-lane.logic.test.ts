@@ -298,7 +298,8 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
     expect(e).toContain('STATION.pass');
     expect(e).toContain('touches test files only');
     expect(e).toContain('under the SAME names');
-    expect(e).toContain('task-414');
+    expect(e).toContain('the narrowed round 2 is task-509'); // task-498 C1: re-pinned from task-414 (RR-0762 D1 moved the narrowed round 2 to task-509)
+    expect(e).not.toContain('task-414');
   });
   it('every brief, build or record-only, states the one folder, the file names, the round-2 form and that the compliance lens reviews the whole change (split, never trimmed)', () => {
     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
@@ -329,8 +330,8 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).not.toMatch(/a diff over the review tool's bound is split/);
     }
   });
-  // task-483 item 5b (RR-0679, RR-0683): every generated brief states the three lane practices of the Spec 137 note (2026-12-02); text only, no new check
-  it('L2: every brief, build or record-only, holds the three lane practice lines', () => {
+  // task-483 item 5b (RR-0679, RR-0683): every generated brief states lane practices 1 to 3 of the Spec 137 note (2026-12-02); text only, no new check. task-498 C1: four practices, the fourth in build and fix briefs only
+  it('L2: every brief, build or record-only, holds lane practice lines 1 to 3; practice 4 is in build and fix briefs only', () => {
     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
       expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
       expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
@@ -338,6 +339,17 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
       expect(e).toContain('run the station after each large commit, not once at the end');
     }
+  });
+  // task-498 C1 (RR-0751, "yes to both"): lane practice 4, the station suite on the last work commit before the review inputs, said in build and fix briefs only
+  it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
+    for (const ty of ['build', 'fix']) {
+      const e = lensBrief(ty, 'scripts/analysis/x.mjs, src/tests/');
+      expect(e, ty).toContain('Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit');
+      expect(e, ty).toContain('only after STATION PASS on that commit');
+    }
+    const r = lensBrief('record', 'docs/specs/00-architecture/08_agents.md');
+    expect(r).not.toContain('Lane practice 4');
+    expect(r).not.toContain('only after STATION PASS');
   });
   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):
   // every plan lens command carries --context, as the output lens commands do.
@@ -1053,12 +1065,28 @@ describe('task-493 BR1: the grounder brief states the cite rules 1 to 13', () =>
   const PHRASES = ['the full id of the findings list', 'has no space', 'one line number that exists', 'copied from that one line', '20 or more characters', 'no double quote, no backtick and no asterisk',
     'unique across all verdict lines', 'at most 3 times in its file', 'a reason of 30 or more characters', 'a Ruled line for every output', 'pending that item', 'never as a ruling', 'names every earlier sentence it replaces',
     'a lane report or a backlog card may not be cited'];
-  it('every rule is numbered (1) to (13) and pinned by its key phrase in the build and fix briefs', () => {
+  it('every rule is numbered (1) to (13), in order, and pinned by its key phrase in the build and fix briefs', () => {
     for (const type of ['build', 'fix']) {
       const x = extraOf({ type, files: 'scripts/analysis/x.mjs' });
-      for (let n = 1; n <= 13; n += 1) expect(x, `${type} (${n})`).toContain(`(${n}) `);
+      // task-498 C1 (task-493 round 2 p2#6): the thirteen markers run in order inside the rule sentence, each after the one before
+      const start = x.indexOf('The cite rules the close check enforces');
+      expect(start, type).toBeGreaterThan(-1);
+      let at = start;
+      for (let n = 1; n <= 13; n += 1) { const k = x.indexOf(`(${n}) `, at); expect(k, `${type} (${n}) after (${n - 1})`).toBeGreaterThan(at); at = k; }
       for (const p of PHRASES) expect(x, `${type} ${p}`).toContain(p);
     }
+  });
+  // task-498 C1 (RR-0751): one copy of the rules: the brief's rule sentence is the close check's export, and backlog-lane.mjs retypes no rule
+  it('GF3: the build brief holds GROUNDER_RULES_TEXT exactly and the six Validation labels from the export; backlog-lane.mjs holds no literal rule (5)', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { GROUNDER_RULES: string[]; GROUNDER_RULES_TEXT: string; VALIDATION_LABELS: string[] };
+    expect(m.GROUNDER_RULES).toHaveLength(13);
+    expect(m.GROUNDER_RULES_TEXT).toBe(`The cite rules the close check enforces (scripts/hooks/check-lane-close.mjs grounderErrors): ${m.GROUNDER_RULES.slice(0, 10).join('; ')}. Stated rules, not checked (RR-0715): ${m.GROUNDER_RULES.slice(10).join('; ')}.`);
+    const x = extraOf({ type: 'build', files: 'scripts/analysis/x.mjs' });
+    expect(x).toContain(m.GROUNDER_RULES_TEXT);
+    expect(x).toContain(`labels ${m.VALIDATION_LABELS.join(', ')} (the close refuses a missing label)`);
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/analysis/backlog-lane.mjs'), 'utf8');
+    expect(src).not.toContain('(5) the quote is 20 or more characters');
+    expect(src).not.toContain('labels plan, findings, descriptors');
   });
 });
 

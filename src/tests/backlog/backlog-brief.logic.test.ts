@@ -187,3 +187,98 @@ describe('task-493 KT2, TY3: backlog-brief --planner', () => {
     expect(n.stderr).toMatch(/7\.6/);
   });
 });
+
+// task-498 C1 (RR-0751, "yes to both": every grounder brief carries the current form from the close check; orchestrator item 41 part i): backlog-brief --grounder plan|out prints the form from
+// the close check's own exports and the folder's own outputs, and writes no file; a lens output whose strict and loose finding counts differ is refused before the prompt is printed.
+type Clc = {
+  GROUNDER_RULES: string[]; GROUNDER_RULES_TEXT: string; VERDICT_FORM: string; SEAT_FORM: string; FOLD_CHECK_FORM: string; VALIDATION_LABELS: string[]; planHash: (t: string) => string;
+  seatReportErrors: (t: string, o?: { name?: string; path?: string }) => string[]; lensCountErrors: (f: { name: string; text: string }[], id: string) => string[];
+  foldCheckErrors: (fc: string, o: { form?: string; line: string; laneName: string; assignees?: string[]; id: string }) => string[];
+  grounderErrors: (a: { g: string; lensFiles: { name: string; text: string }[]; findings: { id: string; line: string }[]; laneName: string; assignees: string[]; id: string; readRepo: (p: string) => string | null }) => { errors: string[] };
+  outcomeErrors: (a: Record<string, unknown>) => { errors: string[] };
+};
+const clc = async () => await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as Clc;
+const RL = async () => await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { findingsReport: (d: string) => string[] };
+const LENS_OUT = `REVIEW template=lens-code-review.md model=m at=2026-12-04T00:00:00Z file_sha256=${'a'.repeat(64)} prompt_sha256=${'b'.repeat(64)}\nBUG severity=HIGH — clause "x" — src/a.ts:1 "y" — claim — fix\nVERDICT: FAIL\n`;
+const laneFolder = (d: string, task: string, out = LENS_OUT) => { const dir = path.join(d, 'docs/reports/lanes/2026-12-04/BL-R1'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'TASK'), `${task}\n`); fs.writeFileSync(path.join(dir, 'out-code-review.txt'), out); return dir; };
+
+describe('task-498 C1: backlog-brief --grounder prints the close check form', () => {
+  it('GF1: --grounder out prints the rules, the Ruled lines of findingsReport, the six labels and the verdict form, and writes no file', async () => {
+    const { d, plan } = fixture();
+    const dir = laneFolder(d, plan);
+    const before = listing(d);
+    const r = brief(d, plan, ['--grounder', 'out']);
+    expect(r.status, r.stderr).toBe(0);
+    const m = await clc();
+    for (const x of m.GROUNDER_RULES) expect(r.stdout).toContain(x);
+    expect(r.stdout).toContain(m.GROUNDER_RULES_TEXT);
+    for (const l of (await RL()).findingsReport(dir)) expect(r.stdout).toContain(l);
+    expect(r.stdout).toContain(m.VALIDATION_LABELS.join(', '));
+    expect(r.stdout).toContain(m.VERDICT_FORM);
+    expect(r.stdout).toContain('Lane: BL-R1');
+    expect(listing(d)).toEqual(before);
+  });
+  it('GF2: --grounder plan prints a Seat line form for integration and reality-check, the fold-check form and the Plan line equal to planHash of the card', async () => {
+    const { d, plan } = fixture();
+    const ev = path.join(d, 'docs/reports/reviews', plan);
+    fs.mkdirSync(ev, { recursive: true });
+    fs.writeFileSync(path.join(ev, 'plan-compliance-x.txt'), LENS_OUT.replace('lens-code-review.md', 'lens-compliance.md'));
+    const before = listing(d);
+    const r = brief(d, plan, ['--grounder', 'plan']);
+    expect(r.status, r.stderr).toBe(0);
+    const m = await clc();
+    expect(r.stdout).toMatch(new RegExp(`^Seat: integration docs/reports/reviews/${plan}/seat-integration-<n>\\.md sha256:<12 hex>$`, 'm'));
+    expect(r.stdout).toMatch(/^Seat: reality-check /m);
+    expect(r.stdout).toContain(m.FOLD_CHECK_FORM);
+    expect(r.stdout).toContain(m.SEAT_FORM);
+    const card = fs.readdirSync(path.join(d, 'backlog/tasks')).find((n) => n.startsWith(`${plan} `))!;
+    expect(r.stdout).toContain(`Plan: ${plan} sha256:${m.planHash(fs.readFileSync(path.join(d, 'backlog/tasks', card), 'utf8'))}`);
+    expect(listing(d)).toEqual(before);
+  });
+  it('GF4: seatReportErrors passes a report with a finding line in SEAT_FORM and refuses one with none, with the close text', async () => {
+    const m = await clc();
+    expect(m.seatReportErrors('# Seat\n### integration#1 HIGH: the gate reads the wrong ref\n', { name: 'integration', path: 'docs/x.md' })).toEqual([]);
+    expect(m.seatReportErrors('# Seat\nno findings at all\n', { name: 'integration', path: 'docs/x.md' })).toEqual([`Seat integration: docs/x.md holds no finding line (form: "${m.SEAT_FORM}"); a seat file with no finding line is not a seat report`]);
+  });
+  it('FW1: each exported form is the text inside its refusal (verdict, seat, fold check)', async () => {
+    const m = await clc();
+    const ge = m.grounderErrors({ g: 'Grounder: Oak\nLane: BL-R1\n', lensFiles: [], findings: [{ id: 'out-a#1', line: 'BUG severity=HIGH — x' }], laneName: 'BL-R1', assignees: [], id: 'task-1', readRepo: () => null });
+    expect(ge.errors.join('\n')).toContain(`(form: ${m.VERDICT_FORM})`);
+    const text = 'no finding line here\n';
+    const oc = m.outcomeErrors({ verdicts: new Map(), triageText: '', lensKinds: new Map(), facts: {}, seats: [{ name: 'integration', path: 'p.md', sha: crypto.createHash('sha256').update(text).digest('hex').slice(0, 12), text }] });
+    expect(oc.errors.join('\n')).toContain(`(form: "${m.SEAT_FORM}")`);
+    const fc = m.foldCheckErrors('Checked by: Oak\nVerdict: FAIL\n', { line: 'Plan: task-1 sha256:000000000000', laneName: 'BL-R1', id: 'task-1' });
+    expect(fc.join('\n')).toContain(`(${m.FOLD_CHECK_FORM})`);
+  });
+  it('LC1: a lens output with a decorated working-notes finding line makes --grounder out exit 3 with the close check line', async () => {
+    const { d, plan } = fixture();
+    const bad = `${LENS_OUT}**BUG** severity=HIGH (a working note the model kept)\n`;
+    const dir = laneFolder(d, plan, bad);
+    const r = brief(d, plan, ['--grounder', 'out']);
+    expect(r.status).toBe(3);
+    const want = (await clc()).lensCountErrors([{ name: 'out-code-review.txt', text: fs.readFileSync(path.join(dir, 'out-code-review.txt'), 'utf8') }], plan);
+    expect(want).toHaveLength(1);
+    expect(r.stderr.split('\n')[0]).toBe(want[0]);
+    expect(r.stderr).toContain('re-run that lens with the review tool on the unchanged input before the grounder (orchestrator item 41)');
+    expect(r.stdout).toBe('');
+  });
+});
+
+// task-498 C1 (task-493 round 2 p1#3): --planner reads Spec 137 7.6 and the HEAD from --board when it is given
+describe('task-498 KB1: backlog-brief --planner reads the board', () => {
+  it('KB1: with --root holding another 7.6 than --board, the printed line equals knownTraps(board)', async () => {
+    const { d, plan } = fixture();
+    withSpec(d);
+    const b = fixture().d;
+    withSpec(b);
+    const p = path.join(b, S137);
+    const s0 = fs.readFileSync(p, 'utf8'); const at = s0.indexOf('### 7.6 Known traps for planners'); fs.writeFileSync(p, s0.slice(0, at) + s0.slice(at).replace(/\n1\. /, '\n1. (board copy) '));
+    const m = await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { knownTraps: (root: string) => { line: string } | null };
+    expect(m.knownTraps(b)!.line).not.toBe(m.knownTraps(d)!.line);
+    const r = brief(d, plan, ['--planner', '--board', b]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain(m.knownTraps(b)!.line);
+    expect(r.stdout).not.toContain(m.knownTraps(d)!.line);
+    expect(r.stdout).toContain(`(${b})`);
+  });
+});

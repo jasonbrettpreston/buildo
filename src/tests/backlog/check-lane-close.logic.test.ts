@@ -1901,3 +1901,12 @@ describe('task-493 D9: the Validation section of GROUNDER.md', () => {
     expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: '// no export here' })).toBe(false);
   });
 });
+
+// task-498 C1 (task-493 round 1 p1#5 and round 2 p1#2, one fix): closeErrors reads a missing validationRequired as required (fail closed); check() always sets the field.
+describe('task-498 VR1: the Validation test of closeErrors fails closed', () => {
+  it('VR1 (source canary): the close tests validationRequired !== false, never a bare truthy read', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), 'utf8');
+    expect(src).toContain('i.validationRequired !== false');
+    expect(src).not.toContain('build && i.validationRequired)');
+  });
+});

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:39:00Z'
+updated_date: '2026-12-04T16:45:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -778,4 +778,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 taken on the board at lane launch (lane mctool498, worktree /Users/brettpreston_macmini/Buildo-wt-mctool498, branch wf2/mctool498), RR-0240
 
 2026-12-04 lane mctool498 session 1: building C1, C2, C3, C3b, C4, C5 and C6 in that order as plan v2 section 6 orders them, each red first then green through the real hooks; the review range is measured after each commit with the four-part hard stop of plan section 3 (RR-0763).
+
+2026-12-04 C1: the grounder and seat form printed from the close check's exports (GROUNDER_RULES, VERDICT_FORM, SEAT_FORM, FOLD_CHECK_FORM, FORM_WORDS, OUTCOME_FORMS, grounderErrors, seatReportErrors, foldCheckErrors, lensCountErrors), backlog-brief.mjs --grounder plan|out, lane practice 4 in build and fix briefs, the four findings (round 1 p1#4, round 1 p1#5 with round 2 p1#2, round 2 p1#3, round 2 p2#6) and the task-509 name for the narrowed round 2.
 <!-- SECTION:NOTES:END -->

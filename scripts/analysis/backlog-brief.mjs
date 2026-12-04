@@ -7,6 +7,9 @@
 // --board <dir>: read the decisions from that board checkout (<dir>/backlog/decisions) instead of <root>; a lane re-runs the brief each review round so the context holds the rulings as they are then (task-432, RR-0378 step 5).
 // --planner (task-493 D8, RR-0711): print the planner brief (board HEAD, the card view command, the Files-once rule, the known traps of Spec 137 section 7.6 and the line the plan carries) and write NO file;
 // a card with no type, or a non-code type naming code files, is refused first (F4).
+// --grounder plan|out [--dir <folder>] (task-498 C1, RR-0751): print the grounder and seat form from the close check's own exports (headers, Ruled lines, verdict form, cite rules, the Validation labels
+// (out), the Seat, fold-check and Plan lines (plan), the outcome forms) and write NO file; a lens output whose strict and loose finding counts differ is refused first (exit 3, orchestrator item 41).
+// --planner and --grounder read Spec 137 7.6 and the HEAD from --board when it is given (task-493 round 2 p1#3).
 // Rules: Spec 08 TKT-1 (08_agents.md:504), Spec 08 section 7 rule 10 (a) (:341), Spec 137 rule 3 (137_mcqueue.md:84); RR-0207, RR-0212.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -14,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { args, asList, descriptionOf, die, parseFM, planLabels, readItems, REPO, sha256, today } from './backlog-lib.mjs';
-import { codeTypeError, gitFreeEnv, knownTraps } from './rule-lists.mjs';
+import { codeTypeError, findingsReport, gitFreeEnv, isLensOutput, knownTraps } from './rule-lists.mjs';
 
 // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
 const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
@@ -29,20 +32,23 @@ const taskId = String(a.task === true ? '' : a.task ?? '').toLowerCase();
 const lane = String(a.lane === true ? '' : a.lane ?? '');
 const stage = a.stage && a.stage !== true ? a.stage : '1';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(lane) || !/^\d{1,3}$/.test(String(stage))) die('backlog-brief: --date must be YYYY-MM-DD, --lane a plain name (letters, digits, . _ -), --stage a number');
-if (!/^task-\d+$/.test(taskId) || !lane) die('backlog-brief: usage: --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD]');
+if (!/^task-\d+$/.test(taskId) || !lane) die('backlog-brief: usage: --task task-N --lane <name> [--stage N] [--root <dir>] [--board <dir>] [--date YYYY-MM-DD] [--planner] [--grounder plan|out [--dir <folder>]]');
 const t = readItems(root).find((x) => x.id === taskId);
 if (!t) die(`backlog-brief: ${taskId} not found: no such task file under ${path.join(root, 'backlog/tasks')}`);
+// task-493 round 2 p1#3: the board's 7.6 and HEAD when --board is given, else the root's
+const headRoot = boardDir ?? root;
+if (a.grounder !== undefined) process.exit(await grounderBrief());
 if (a.planner !== undefined) {
   const ty = String(t.fm.type ?? '').toLowerCase();
   if (!ty) die(`backlog-brief: ${taskId} has no type: set it first with backlog task edit ${taskId} --type build (or fix); a card with no type gets no plan review and no launch gate`);
   const cte = codeTypeError(taskId, ty, t.body);
   if (cte) die(`backlog-brief: ${cte}`);
-  const kt = knownTraps(root);
-  if (!kt) die(`backlog-brief: ${root} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
-  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: gitFreeEnv() });
+  const kt = knownTraps(headRoot);
+  if (!kt) die(`backlog-brief: ${headRoot} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
+  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: headRoot, encoding: 'utf8', env: gitFreeEnv() });
   console.log([
     `PLANNER BRIEF: ${taskId} (${String(t.fm.title)}), type ${ty}, planned lane ${lane}`,
-    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${root}); read every cite at this head`,
+    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${headRoot}); read every cite at this head`,
     `Read the card first: backlog task view ${taskId} --plain`,
     'The Files line is written once, in the Description, and names every path the work changes, generated outputs included (scripts/hooks/check-task-files.mjs); the plan refers to it and never repeats it.',
     'Check every trap below. The plan carries the line below and a Known traps block, one line per trap: "n: applies, <where in the plan>" or "n: not applicable, <reason of 30 or more characters>"; plan-prep review refuses a plan without both.',
@@ -217,3 +223,59 @@ const out = [
   '',
 ].join('\n');
 process.stdout.write(out);
+
+/**
+ * task-498 C1 (RR-0751, "yes to both": the grounder brief carries the current form from the close check; orchestrator item 41 part i): the prompt form of a separate grounder, printed from the
+ * close check's exports and the folder's own outputs; it writes no file. plan: the plan evidence folder docs/reports/reviews/<task>/ of --board (else --root); out: the lane folder
+ * docs/reports/lanes/<date>/<lane>/ of --root whose TASK names the task, newest date first. --dir names the folder instead. Exit 3 on a lens count refusal, 1 on a missing folder.
+ */
+async function grounderBrief() {
+  const clc = await import('../hooks/check-lane-close.mjs');
+  const mode = String(a.grounder);
+  if (mode !== 'plan' && mode !== 'out') die('backlog-brief: --grounder takes plan or out: --grounder plan|out --task task-N --lane <name> [--dir <folder>] [--board <dir>] [--root <dir>]');
+  const base = mode === 'plan' ? headRoot : root;
+  let dir = a.dir && a.dir !== true ? path.resolve(String(a.dir)) : null;
+  if (!dir && mode === 'plan') dir = path.join(base, 'docs/reports/reviews', taskId);
+  if (!dir) {
+    const lanes = path.join(base, 'docs/reports/lanes');
+    const dates = fs.existsSync(lanes) ? fs.readdirSync(lanes).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse() : [];
+    dir = dates.map((x) => path.join(lanes, x, lane)).find((x) => { try { return fs.readFileSync(path.join(x, 'TASK'), 'utf8').trim().toLowerCase() === taskId; } catch { return false; } }) ?? null;
+    if (!dir) die(`backlog-brief: no lane folder docs/reports/lanes/<date>/${lane}/ under ${base} holds a TASK file naming ${taskId} (pass --dir <folder>)`);
+  }
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) die(`backlog-brief: ${dir} is not a folder`);
+  const rel = path.relative(base, dir).split(path.sep).join('/');
+  const outs = fs.readdirSync(dir).filter(isLensOutput).sort().map((name) => ({ name, text: fs.readFileSync(path.join(dir, name), 'utf8') }));
+  const counts = clc.lensCountErrors(outs, taskId);
+  if (counts.length) {
+    for (const e of counts) process.stderr.write(`${e}\n`);
+    process.stderr.write('backlog-brief: re-run that lens with the review tool on the unchanged input before the grounder (orchestrator item 41)\n');
+    return 3;
+  }
+  const card = mode === 'plan' ? readItems(base).find((x) => x.id === taskId) ?? t : t;
+  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: base, encoding: 'utf8', env: gitFreeEnv() });
+  const file = mode === 'plan' ? 'GROUNDER-PLAN.md' : 'GROUNDER.md';
+  const words = clc.FORM_WORDS[mode === 'plan' ? 'plan' : 'close'];
+  const lines = [
+    `GROUNDER BRIEF (${mode}): ${taskId} (${String(card.fm.title)}), lane ${lane}; write ${rel}/${file}`,
+    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${base}); read every cite at this head`,
+    'Headers (first lines of the file):',
+    `Grounder: <your name; not the lane ${lane} and not an assignee of ${taskId}>`,
+    `Lane: ${lane}`,
+    'Ruled lines, one per output, then the findings to rule (one verdict line per id):',
+    ...findingsReport(dir),
+    `Verdict line form: ${clc.VERDICT_FORM}`,
+    clc.GROUNDER_RULES_TEXT,
+  ];
+  if (mode === 'out') lines.push(`End the file with a section headed "## Validation": one line "- <label>: <what it read (file:line), or none>" per label: ${clc.VALIDATION_LABELS.join(', ')}`);
+  else {
+    lines.push('Seat lines (one per seat report in this folder; regression when the Files line names a path tracked at the board head):',
+      ...[...clc.PLAN_SEATS.always, ...clc.PLAN_SEATS.conditional].map((n) => `Seat: ${n} ${rel}/seat-${n}-<n>.md sha256:<12 hex>`),
+      `Seat report form (one finding per line): ${clc.SEAT_FORM}`,
+      `FOLD-CHECK.md (after the fold is checked): ${clc.FOLD_CHECK_FORM}`,
+      'The last line of GROUNDER-PLAN.md:',
+      `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
+  }
+  lines.push(`Outcome forms (${mode === 'plan' ? 'TRIAGE-PLAN.md' : 'TRIAGE.md'}, one line "<id> <form>" per CONFIRMED or CONFLICT id): ${words.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`);
+  console.log(lines.join('\n'));
+  return 0;
+}
