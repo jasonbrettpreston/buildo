@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T19:16:00Z'
+updated_date: '2026-12-04T19:34:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -570,4 +570,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end
 2026-12-04 taken on the board at lane launch (lane mcengine508, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine508, branch wf2/mcengine508), RR-0240
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0775 · task-508 · Backlog; operator, verbatim: "re-capture once on the test stack; no dev write now")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-508 · Backlog; operator, verbatim: "all approved")
 <!-- SECTION:NOTES:END -->

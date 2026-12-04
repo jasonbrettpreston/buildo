@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T19:30:00Z'
+updated_date: '2026-12-04T19:31:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -337,7 +337,7 @@ That means one part. At worst it is two parts of 80k each, which is inside the s
 - SW-TRACKED: the phone saved-lots names follow the report (built). Precedent: the Option 8 rename moved both copies (trackedScreens.golden.test.ts:142).
 - SW-ROW: queue row MF-113 stage 2 (built; precedent task-506 with MF-110). The other arm is a new MF-119.
 
-Known traps:
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 1: applies, section 4: the landing and page-golden fingerprints and report-page.logic.test.ts move in both C1 and C2, and the re-pins are listed per commit.
 2: applies, section 5 and the Files line.
 3: applies, section 4: commit messages name rows in words.

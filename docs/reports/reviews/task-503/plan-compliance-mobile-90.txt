@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.067Z file_sha256=a756563b67f0a7c0f3f2b617b666b21d76fdecdc0d1378ef7e6d01134b696f5b prompt_sha256=92ff62c01e29c520afe60deb8c81d90926bb5a434190a9cf2c04e077bdc55271
+🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0772 "Option 6's name in the report becomes "Laneway Suite + Detached House"; the animation takes the report's names." — plan "F02 content and its generated copy: the Option 5 and Option 6 names, under the keys task-499 lands (UNVERIFIED key names)" — the animation half of the ruling is committed against keys and a BC5 shape that do not exist at this head, so C2 cannot name its edit or its red proof until task-499 folds — at C2 after the fold, grep the F02 keys and BC5 form, write them into the commit body, and gate on N3 red then green with that evidence recorded.
+
+DEFER severity=MED — card "The two new titles appear on web, phone, the admin preview and PDF, and in the "options at a glance" list." — plan "G25f (:323-328) now checks o1 on the golden 25 (fe.25), with a measured non-vacuous floor of computed o1 cells (UNVERIFIED count)" — no test in C2 pins the new title strings on the admin preview, the customer read (PDF) path or the options-at-a-glance list, T7 and T8 touch only o1 value cells while N1 and N2 pin web page-text and the phone goldens — add one title assertion each to admin-report-preview-live.logic.test.ts and customer-report-read.logic.test.ts in C2.
+
+DEFER severity=LOW — Spec 90 §2 "Mobile (iOS/Android): Primary target. UI must accommodate notches, dynamic islands, and safe areas." — Description "**No layout change.** At 375 px the two titles wrap the way Option 5's title of the same length already does." — the wrap claim is made for the report page only, while the phone favourite line and the F02 animation copy also take the longer names with no narrow-width check named — add a phone golden or snapshot assertion for the favourite line and the animation copy at the narrowest supported width.
+
+DEFER severity=LOW — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — plan "Bind 16 value parts of section o1 in report-page.json to stored fields that already exist" — the plan does not state whether any mobile schema (mobile/src/lib/schemas.ts, or a schema generated with the F02 content) parses a payload that now carries 16 new value keys, so the regen set in C1 is unproven on the mobile side — state the answer in section 2, and if a mobile schema consumes report-page values, regenerate it in C1 and list it on the Files line.
+
+MET — Spec 90 §3 "The mobile app's sole responsibility is: ... 2. Fetching pre-calculated JSON from the backend." — plan section 2 "o1.above.footprint: footprint_fit_pitched_m2" — every figure is read from the row task-495 stores, no client computation, the phone copies carry names only.
+
+MET — Spec 90 §2 dated note 2026-11-09 "descriptor-governed web surfaces render as Next.js RSC" — plan "No new component, field or rule, and no renderer code" — the change is descriptor binding plus content; ReportPage.tsx and ReportBinding.tsx stay untouched.
+
+MET — Spec 90 §6 "The CLI output is generated and never edited" — plan "node scripts/surfaces/emit-mobile-surfaces.mjs --write (F17, F02)" — the mobile generated copies are regenerated, not hand-edited.
+
+MET — RR-0777 a "a) Option 5 reads "Garden Suite + Detached House"" with RR-0732 "Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House." — plan "page-text.json:122 becomes "Garden Suite + Detached House"; :124 becomes "Laneway Suite + Detached House"" — both ruled strings set at the source and carried to presentation, phone and goldens.
+
+MET — RR-0777 c "c) the landing sample keeps its own names" — plan "SW-LANDING ... Built: no landing name change" and "the landing sample's fingerprint only" — web_landing.sample.json:182-218 names untouched.
+
+MET — RR-0773 "Item 1: the phone keeps its own copy of the names, guarded by a test." — plan N1 "reportCtx.content.page['option.o5.title'] is "Garden Suite + Detached House"" plus N2 "trackedScreens.golden.test.ts:143 pins both new names" — both copies pinned to the same literals, so drift in either file goes red.
+
+MET — RR-0730 "Q3: figures not yet stored show the dash until the dev re-run." — plan T4 "A refused row sends no key, and the page draws states.null_value" and R3 "refused pitched rows show the dash, as Option 2's do" — not-stored and refused rows render the dash.
+
+REJECT — RR-0777 b "it should show them all amoung other numbers" — accused of reading an operator question as an approval — the card records RR-0777 as ruled and the plan binds the seven rows among the sheet's existing numbers with Coverage, FSI, Sides and the version line unchanged.
+
+REJECT — Spec 90 §2 "NativeWind `dark:` variants are required for all UI components." — accused of a dark-mode gap on the phone surfaces this card touches — the dated note 2026-11-30 rules the MaxBLD phone app Daylight only and says the dark twins stay inert.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 0
+Rules met: none
+
+---
+⏱  67371ms (67.4s)
+📊 Tokens — total: 30143, input: 14214, output: 15929, reasoning: 14665

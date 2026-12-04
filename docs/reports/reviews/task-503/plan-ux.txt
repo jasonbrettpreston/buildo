@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-04T19:31:26.083Z file_sha256=c33247b11e4b45528d9c1985289477c658aa71c278b649340f5c1ae53112326d prompt_sha256=c5c4eac042bf816f8adb05765447ba71f705488152a283c10e3910c81d176f2b
+🔍 Lens review of docs/reports/reviews/task-503/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — "Every stored report is recomputed on its next open, so that first open is slower" (PLAN-503-v2 §7 R2) — a person re-opening a lot they already opened today no longer gets the stored record back at once, they wait out the compute behind the loading screen again; the pasted design text says nothing about a re-compute for existing records, so mark it design silent — say so in the card so the operator can rule, do not change the design — LOW risk of a surprise wait on every repeat visit.
+
+DEFER severity=MED — design text: "The two new titles appear on web, phone, the admin preview and PDF, and in the "options at a glance" list." — the plan pins web (N1), phone saved-lots (N2), the animation (N3) and the admin preview (T7), and no test in §3 names the PDF, so a person who downloads the PDF may still read the old Option 6 name — add the PDF target to N1's wording or say by dated note that the PDF reads the regenerated presentation.
+
+DEFER severity=MED — "F02 content and its generated copy: the Option 5 and Option 6 names, under the keys task-499 lands (UNVERIFIED key names)." — if the keys differ from the guess, the phone animation keeps the old two titles while the report shows the new ones, the one place the person watches names for a full animation — N3 catches it, so keep N3 as the named guard and record its red-then-green evidence in the card.
+
+DEFER severity=LOW — "Where a lot has no stored pitched row, or the row was refused, the figure shows the dash." — a person on such a lot sees a bare dash where each figure belongs, with no reason and no way forward; the design text is silent on any explanation or next step — design silent, defer.
+
+DEFER severity=LOW — trap 12: "at 375 px both titles wrap like today's Option 5 title; tablet uses the same column" — no test named in §3 pins the wrap of "Laneway Suite + Detached House" (whose today length the pasted text does not give), T6 checks values only, so the no-layout-change claim rests on the plan's word alone — add the two-title wrap to T6 or the UI golden so the claim is checked, not asserted.
+
+REJECT — design: "Sides still reads "Not yet available", because it has no stored source (RR-0661 A2)" alongside "the figure shows the dash" — the person sees two different no-number treatments in one card, one sounding like "later" and one like "nothing" — it matches the approved design text, which names both states deliberately (RR-0661 A2 and RR-0730 Q3), so it is not a departure.
+
+REJECT — design: "Height 19.6 ft (5.98 m), which is the height to the peak" against "any new label text, such as "to the peak"" in Not in scope — the person sees a Height figure beside a lower Walls figure with nothing saying Height is to the peak — the approved design text puts the label out of scope, so showing it unlabelled is the ruled state.
+
+REJECT — design: "Landing sample unchanged. It keeps its own sample names (RR-0777 c)." — a person who lands from the sample sees "Garden Suite" then, on the report, "Garden Suite + Detached House" — ruled by RR-0777 c, so the difference is the approved text, not a defect.
+
+VERDICT: PASS on the person's experience
+States checked: Option 1 From above with figures, From above Sides "Not yet available", From the side, All the numbers sheet, no stored or refused row (dash), old titles replaced on web, options at a glance, admin preview, PDF, phone saved-lots favourite line, phone animation, landing sample (unchanged), repeat visit after the record sha moves, 375 px title wrap, dev before task-496's run   Dead ends found: 0
+
+---
+⏱  38959ms (39.0s)
+📊 Tokens — total: 35142, input: 26579, output: 8563, reasoning: 7680
