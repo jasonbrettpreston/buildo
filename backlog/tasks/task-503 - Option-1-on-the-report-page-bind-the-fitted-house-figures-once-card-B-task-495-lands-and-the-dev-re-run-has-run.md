@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T23:04:00Z'
+updated_date: '2026-12-04T23:59:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -455,4 +455,14 @@ Dated note 2026-12-04 (grounder Ledger-Rule-M4, RE-READ 2: PASS on the plan as a
 6. Main wall height in the side view also changes Option 2's built face; N4 asserts it for o1 and o2 on every target (report-page.ui.test.tsx:315).
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0794 · task-503 · Backlog; operator, verbatim: "obviously the current one")
+
+- Dated note 2026-12-04 (owed from task-132 round 2, integration#7; Spec 137 §7.1; RR-0694). Pin report-record.logic.test.ts:132 RECORD_FIELDS by fold order:
+- 26 if task-503 folds first: its seven pitched fitted fields join 19;
+- 25 if it folds after task-132: task-132 already adds the seven pitched fields and the two suite fields and removes units_flat, storeys_max and houseplex_bedrooms, so task-503 moves nothing.
+- Dated note 2026-12-04 (owed from task-132 round 2, integration#12; Spec 137 §7.4). Pins written in both arms:
+- report-page.logic.test.ts:775 (Can you build bigger? on o1 to o3). Whichever card folds second keeps o3 at "Not yet evaluated" (task-132). o1 and o2 take the text of the next line.
+- :776 (o4 to o8 "Not yet available", RR-0762 D2) is unchanged in both arms.
+- :129 (the pending-text set) includes "Not yet evaluated" once task-132 has folded.
+- Dated note 2026-12-04 (owed from task-132 round 2, reality-check#9; RR-0794, RR-0694). Options 1 and 2 Can you build bigger? reads "Not yet evaluated" as draft v3 draws it (B-current.html:1120, :1191) through task-132's pending kind evaluated, and :775 is re-pinned for o1 and o2.
+- Dated note 2026-12-04 (owed from task-132 round 2, reality-check#1; RR-0794, RR-0694). The Option 1 and Option 2 Front yard sheet rows get the content part "(estimated)" (row.estimated, brief B9.14.1) beside the value, as draft v3 draws "4.37 m (estimated)" on the Option 1 and 2 sheets. It uses the sub-id row join that task-132 builds in both renderers.
 <!-- SECTION:NOTES:END -->
