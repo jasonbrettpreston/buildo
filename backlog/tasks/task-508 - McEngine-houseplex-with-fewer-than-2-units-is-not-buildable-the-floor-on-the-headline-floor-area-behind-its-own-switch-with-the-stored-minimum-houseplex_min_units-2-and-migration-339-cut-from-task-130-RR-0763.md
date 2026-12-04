@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T16:25:00Z'
+updated_date: '2026-12-04T16:28:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -382,14 +382,20 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 2: applies, §6 table and the Files line.
 3: applies, §7: rows named in words; id only MB-118; token classes stated.
 4: applies, §0: head ed895ea2e; build order 508 → 130 → 507.
-5: not applicable, no page-table key.
-6: not applicable, no client component file.
+5: not applicable, the card adds engine rows only and no page-table key.
+6: not applicable, the card edits no client component file.
 7: applies, §5: the revisions :53/:65 lines, the four switch-off pins, the bt_units forecast, the green-by-grep list.
 8: applies, §4: houseplex_min_units holds a value only after migration 339 is applied.
 9: applies, §6: report captures --check only; a move is a STOP.
 10: applies, the Files line is only in the Description.
 11: applies, §7: loop record written once, last.
-12: not applicable, no UI.
+12: not applicable, the card changes no page, screen or other user interface.
 13: applies, §2.1: no new copy; report-presentation.json:18, :78.
 14: applies, §10: every moved finding listed; the count is task-507's.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0758 · task-508 · Backlog; operator, verbatim: "we do need it - A. If we need it the answer is yes B. Yes")
+<!-- SECTION:NOTES:END -->
