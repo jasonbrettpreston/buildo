@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T14:47:41.820Z file_sha256=5b619282cdb15cb1a10e85bca55b55f83ed248bf687ad4a894afd00282c451a6 prompt_sha256=e35ab2bae54f5bba1a3c35849482dbe51b5ec536d97a903115031256c5103764
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine495/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG findings: none provable in this chunk; the arithmetic, the enum/property/type triples, and the version bindings check out. The near-misses are recorded as REJECT lines and one bounded DEFER.
+
+```
+REJECT — docs/reference/maxbld-report-v2-schema.md:11 "227 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report." — the totals look hand-bumped alongside "| `catalogue` | 150 |" — they are consistent: 4+1+150+35+35+2 = 227, and both deltas (+10 total, +10 catalogue) equal exactly the ten rows added to the schema enum/properties and to maxbld-report-v2.types.ts.
+REJECT — docs/reference/maxbld-report-v2.schema.json:950 "x-render": "rendered" — a field described as "not shown" (attic_plate_m2, roof_allowance_pitched_m) carrying render "rendered" reads like a wrong enum value — it matches the neighbouring not-shown rows ("addon main wall height fit m (full-depth copy, not shown)" and addon_total_gfa_a_m2/b_m2, all planned/rendered), so 'rendered' means carried in the payload, not displayed.
+REJECT — docs/reference/maxbld-report-v2.types.ts:403 "wall_storeys_fit_pitched: number | null;" — a declared typed field with no reader in this chunk looks like dead surface — it is x-status "planned" with the binding owed to task-503 (MF-115: "No page part is bound or changed"), the same state the existing planned rows are in, and its type matches the schema tuple ["number","null"].
+REJECT — docs/reference/maxbld-report-v2.schema.json:117 "\"attic_plate_m2\"," ... "\"wall_storeys_fit_pitched\"" — ten enum entries added while the properties objects are appended in a different order, which looks like two generators drifted — the enum block is alphabetically sorted and the new ids sit in sorted position (attic_o < attic_p, depth_fit_m < depth_fit_p, storeys_fit < storeys_fit_pitched), while the properties are declared in catalogue order as everywhere else in the file.
+REJECT — docs/reference/bylaw-layer2-input.json:5 "\"table_version\": \"f2b03e75662145162c402ad4eefc2f18f0929e85d2d84e48998de754ec9c9be9\"," — a new table_version with "\"body_sha256\": \"3a59ad...\"" and "\"input_files\": 1937" unchanged looks like a half-applied re-hash — the table_version hashes the seed/analysis files (layer3-catalogue.json and switchboard.json changed, so it must move) while body_sha256 hashes the generated layer 2 body and input_files counts files, neither of which the ten catalogue rows add.
+DEFER severity=MED — docs/reports/storage-gates/MB-27L2-G-STOR.json:29 "\"table_version\": \"f2b03e75662145162c402ad4eefc2f18f0929e85d2d84e48998de754ec9c9be9\"," — only the version moved; "\"parent_sha\": \"b1bdee676018dd7738b90b2cd41db18eef6d00f4\"" and "\"measured\": \"2026-11-16\"" still name the old measurement, so the record now stamps counts (rows_out_of_line 153929, toast_payload_bytes 96159950) against a table version they were never measured on — re-run the gate so table_version, parent_sha and measured co-refer, or mark the bind as unmeasured in the record.
+```
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+- none
+- none
+
+---
+⏱  77095ms (77.1s)
+📊 Tokens — total: 37178, input: 22666, output: 14512, reasoning: 13625

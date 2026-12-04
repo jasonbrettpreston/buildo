@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T14:47:41.820Z file_sha256=825151ec7c173a3912e5bc6730c4a2e99089fb6ba4f87c4f737f561ee65e992a prompt_sha256=b951ea1c0ff8e4f692a5999ed21c85d1b236c79493817da6407c4b39a3b3b3dc
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine495/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+VERDICT: PASS on code correctness
+
+Findings:
+
+DEFER severity=MED — scripts/seeds/bylaw/layer3-catalogue.json "wall_storeys_fit_pitched + if(floor_above_walls_fit_m2 > 0 m2; if(attic_variant_block_a_m2 > attic_variant_noblock_a_m2; storeys_above_wall; 1 storeys); 0 storeys)" — storeys_fit_pitched adds a level on plate>0, not on attic_counted_a_m2>0, so a lot whose attic does not count but whose plate is above 0 reports one extra storey, which reads against ruling 2 ("wall storeys plus the attic when it counts"); the planted vector at oracle line 16 hard-codes exactly this case — fix: gate the level on attic_counted_a_m2 > 0 (or have the operator confirm a partial level is a storey) and update the planted vector.
+
+DEFER severity=LOW — scripts/seeds/bylaw/layer3-catalogue.json "if(regulated(main_wall_height_m) and l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); ..." — the guard subtracts a non-negative from l2(main_wall_height_m) and compares it to the same l2, so fitted_main_wall_above_max can never fire once wall_storeys_fit_pitched is bounded by the assert in wall_storeys_fit_pitched; the audit entry pitched_fitted_main_wall_above_max "0 of 75 golden cases" documents a dead bound — fix: compute the wall from the kept storeys and check that value against the limit, or drop the guard and its audit entry.
+
+DEFER severity=NIT — scripts/seeds/bylaw/layer3-catalogue.json "flag(fitted_shape_chosen; if(max(ceil((gfa_pitched_m2 − attic_plate_m2) ÷ footprint_max_m2); 1 storeys) > min(wall_storeys; storeys_max); refuse(fitted_storeys_above_max); ..." and "flag(fitted_shape_chosen; wall_storeys_fit_pitched + ..." — both new rows wrap in flag(fitted_shape_chosen); if the counter is per occurrence the flag is recorded twice per pitched lot (cannot see base wall_storeys_fit) — fix: confirm whether the base wall_storeys_fit flags, and if not, drop the flag from one of the two rows.
+
+DEFER severity=NIT — scripts/seeds/bylaw/layer3-catalogue.json "19 of 69 computed golden cases" versus "0 of 75 golden cases" — the new audit entries mix two denominators with no field naming the base, so the counts are not directly comparable — fix: state the base in the why text of each entry (computed vs all golden) so the numbers line up with the two refusal sets.
+
+REJECT — scripts/seeds/bylaw/layer3-catalogue.json "max(ceil((gfa_pitched_m2 − attic_plate_m2) ÷ footprint_max_m2); 1 storeys)" — mixing a unit literal into max looks untyped against the unitted operands elsewhere — it is correct, the DSL carries storeys and neighbouring rows already use unit literals like 0 m2 and 0 storeys, so 1 storeys is the intended typed constant.
+
+Top 3 defects (if FAIL): none, no CRIT or HIGH findings.
+
+---
+⏱  151246ms (151.2s)
+📊 Tokens — total: 55630, input: 25752, output: 29878, reasoning: 29086

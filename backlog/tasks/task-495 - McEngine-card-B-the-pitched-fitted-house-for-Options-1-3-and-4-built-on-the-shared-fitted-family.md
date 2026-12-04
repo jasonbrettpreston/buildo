@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine495'
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-04T14:47:00Z'
+updated_date: '2026-12-04T14:51:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -875,4 +875,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-495 · Backlog; o
 2026-12-04 build commit 2230db3cb landed green through the real hooks (12 related test files, 173 tests, GATE OK, docs/reports/lanes/2026-12-04/mcengine495/green.out). The first build attempt was refused by the cite arm (FAIL:C:owed:M-520: the message named the register row id; message reworded, nothing else changed; commit-D-refused.out). Station before the review inputs per RR-0751.
 
 2026-12-04 station PASS on 6c5b1ca0f before the review inputs (RR-0751; ~/Buildo-scratch/push-station/pass/6c5b1ca0fb741ada2ff7f11487bc160c70a28d62.pass). Output review round 1 inputs: the review diff (check-lane-close --review-diff task-495) measures 209,316 characters, under the 210,000 ceiling of RR-0740 item 1; lens-input at --max 80000 packed it with context-r3.md and the code-review template into four parts (p1 to p4, split at file boundaries by the tool, not by hand), one more than the three parts the plan estimated.
+
+2026-12-04 output review round 1: the code-review lens on the four parts (out-code-review-p1 to p4), 25 findings listed in FINDINGS.md, untriaged; grounder owed. RUNNING with grounder owed.
 <!-- SECTION:NOTES:END -->

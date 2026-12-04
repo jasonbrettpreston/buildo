@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T14:47:41.820Z file_sha256=b3e487d76c3cce2f9df42fa814716aa439dd5150718c66a7d040b445822512b9 prompt_sha256=a1a01f35057e5a0a4e0d2e0bea1072ab84c2dcf0dfd1a00f0c7b79c86b408ef3
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine495/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+BUG severity=<CRIT|HIGH> — none found.
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:313 "val(r.wall_storeys_fit_pitched)! * val(r.footprint_fit_pitched_m2)! + val(r.floor_above_walls_fit_m2)!" — the non-null assertions hide a real null: the guard only null-checks footprint_fit_pitched_m2, so a refused wall_storeys or floor_above row makes JS coerce null to 0 and silently computes a too-small pitched set (a spurious or coincidentally passing R5) instead of classifying the case as refused. — Read the three vals into consts first and return null/skip when any is null, as the footprint check already does.
+
+DEFER severity=MED — src/tests/fixtures/layer3/increment-5/fitted-pitched.json "plate 0 = max(573.741, 516.367) - 2 x 191.247 (0: wall storeys = storeys_max)" — the shown operands evaluate to 191.247, not 0, and the parenthetical reason contradicts the same row's source ("plan section 7 P1 ... attic outside the floor area, plate 0, no storey added"), so a verifier recomputing from the named inputs cannot reproduce the keyed value. — State the mechanical-attic reason (plan section 7 P1) and drop those operands, or give operands that actually yield 0.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:95 "const toks = new Set(String(r.expression).match(TOKEN));" — match returns null when there is no token and Set(null) is an empty set, so a pitched member with a missing or token-free expression silently passes the no-direct-read guard; the neighbouring C6 loop in the same file uses the explicit form "String(r.expression || '').match(TOKEN) || []". — Reuse the `|| []` form so a missing expression cannot pass silently.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:251 "const d = (changed.rows as Json[]).find((r) => r.id === 'depth_fit_pitched_m') as Json;" — an unchecked `as Json` cast hides a genuine undefined that the next statement dereferences, so a renamed id fails as a bare TypeError; the same diff adds a named throw to `planted` for exactly this class of failure (and the same pattern is repeated for `u`, `ua`, `fp`, `hp`). — Throw a named error when the row is missing, as `planted` now does.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:338 "expect(roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_a_m2': 'flat' })).toContain('R5: A0175|detached_houseplex flat set 378.812 is not the headline 384.294 (headline:gfa_pitched_a_m2)');" — the assertion pins two formatted numbers inside the message, so any sub-millimetre drift in the flat GFA turns a correct red into a confusing failure; the third plant in the same test already avoids this with `.some((v) => v.startsWith(...))`. — Match that plant: assert `.some((v) => v.startsWith('R5: A0175|detached_houseplex flat set'))`.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:312 "const area = kind === 'flat' ? val(r.gfa_flat_m2)" — `pairing` is typed `Record<string, string>` and every value other than 'flat' and 'refuse' is silently treated as pitched, so a mistyped plant checks the wrong roof rather than going red. — Narrow the parameter to `Record<string, 'flat' | 'pitched' | 'refuse'>` and flag an unknown value.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH; the three MED/LOW items above (null-coercion through non-null assertions in the R5 area identity, the A0182 answer-key work line that does not evaluate, and the silent Set(null) in the no-direct-read guard) are worth fixing before merge but do not block.
+
+---
+⏱  194177ms (194.2s)
+📊 Tokens — total: 63315, input: 25029, output: 38286, reasoning: 37263
