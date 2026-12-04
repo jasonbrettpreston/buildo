@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T20:03:00Z'
+updated_date: '2026-12-04T20:45:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -632,4 +632,6 @@ Dated lane note 2026-12-04 (lane mcapp499, grounder Board-Rule-K7 build ruling a
 Dated lane note 2026-12-04 (lane mcapp499, session 2, commit F): F built to plan sections 4 F and 6 F. Red on the parent: docs/reports/lanes/2026-12-04/mcapp499/F-red.out (the parent code whole: the three suites fail to load) and F-red-cases.out (the parent engine and frame with the new data rows: 42 failed, 19 passed; green at red: S1-S4b, S8-S16 (D's), F1, F2 (landed, unchanged) and BA7 (its own planted prop)). Choices made in the build, not ruled, for the grounder: (1) counterAt is replaced by alertOf (the plan's alertOf; F4-F8, F12-F14 re-pinned to it); (2) the cover's live cell target (BUILD_STAGE.cover.live x 0.75, y 0.8, scale 0.4) is a derived approximation of the mock's measured DOM position, UNVERIFIED on a phone; (3) BA10 to BA15 are named in the test file, as the v3 text was not to hand; (4) the stage grows over the list window as a band of the stage colour under the stage (stageExtra) while the window shrinks by the same points; (5) BUILD_ROLLER loses risePerSec and peakShare (no reader after R1); the task-492 roller property is retired with the peak share.
 
 Dated lane note 2026-12-04 (lane mcapp499, commit F fix): the station on 571b98b61 failed two root tests the plan lists as staying green (docs/reports/lanes/2026-12-04/mcapp499/F-station-fail.txt): report-colours.logic MF-83 1b counts the card shadow class name in reportPage.ts and F's class-table comment named it (a third count); surface-conformance C-8m forbids JSX fragments and F's alertNode used three. Fixed in F's follow-up commit: the comment reworded, each alert line is one View of the table. No pin changed.
+
+Dated note 2026-12-04 (RR-0784, operator, verbatim "1 yes"; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4109; with the task-498 precedent RR-0763 item 1): task-499 stays one card and its output review runs in four parts. The orchestrator's reading, recorded with the ruling: the 150,000 review-range stop of the dated note of 2026-12-04 item 2 is replaced for this card by a hard stop at 270,000 characters; if the measured range would pass 270,000 the lane stops and reports. Measured after F and its fix (88b8b03d4): 183,689. Step M order (lane): W is built before M, because at 88b8b03d4 no screen mounts the stage, so plan section 8's Release build on a never-opened detached lot needs W's wiring; plan section 7 already lists fps.out inside W's commit. Null-form count for M (orchestrator, read-only, test stack, 15:44): 0 of 496,536 parcels, recorded in fps.out.
 <!-- SECTION:NOTES:END -->

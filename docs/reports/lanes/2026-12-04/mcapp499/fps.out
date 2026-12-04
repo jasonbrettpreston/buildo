@@ -1,0 +1,6 @@
+task-499 step M record (PLAN-499-v4 section 8; RR-0771 C: the pass mark is 30 frames a second with no stall over 100 ms)
+
+1. Precondition, the null-form count (card dated note 2026-12-04 item 1: parcels for which readLotForm returns null over all parcels; taken read-only on the test stack by the orchestrator at 15:44 on 2026-12-04, file ~/Buildo-scratch/lanes-20261204/mcapp499/NULLFORM-COUNT.out, query nullform.sql beside it; the lane ran no database read):
+   all parcels 496,536; parcels with no lot form row 0 (0 percent), under the 1 percent line. The lane does not stop on this count.
+
+2. The phone measurement: owed. It needs commit W first: at 88b8b03d4 no screen mounts BuildAnimation (git grep finds no reader in mobile/src/hooks, ReportPageHost.tsx or mobile/app), so a Release build cannot yet play the animation on a never-opened detached lot (plan section 8). The measured frame rate, the longest stall and the eye check of the filters and rim are added here after the operator's run.
