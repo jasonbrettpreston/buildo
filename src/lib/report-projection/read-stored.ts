@@ -11,9 +11,20 @@
 // (parcel_report_records, one row per (parcel, option)) through readStoredRecord: one static statement that names every stamp column (CHK.5 reader rule),
 // the rows expanded into the same StoredRow shape and projected by the same function with the record's own stamp check (recordStampsOf). The admin
 // preview and the cohort keep the long form (readStoredPage, unchanged): one projection, two named reads, never one read function with a table switch.
+// Dated note 2026-12-04 (MF-110 · task-506 commit 1; RR-0667 ASK 1 and DEFAULTS Q7, read at open, never stored in the record): the stored neighbours
+// read of "Did the neighbours build bigger?". REACH_SQL reads the seven neighbour settings, the DB date and the lot's centroid in one row;
+// NEIGHBOURS_SQL reads the decided coa_applications rows in a lat/lng box around the centroid, each with its geography distance, its live notice
+// variances and its linked permits. No count and no cap in SQL: selectNeighbours (neighbours.ts) applies the reach, the subject-lot, since and
+// one-per-application rules and counts. No LIMIT: the counts cover every decided row in reach, so a LIMIT would falsify them; the read is bounded by
+// the box (the largest family reach) and the decided pre-filter, and by the statement time limit of readCoaNeighbours.
 import type { QueryResult, QueryResultRow } from 'pg';
+import { pool } from '@/lib/db/client';
+import { logError } from '@/lib/logger';
+import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
+import logicSeed from '../../../scripts/seeds/logic_variables.json';
+import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
-import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
 
 /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
@@ -61,6 +72,41 @@ const RECORD_INPUT_SQL = `SELECT now() AS read_at,
        (SELECT u.entered_at FROM parcel_user_inputs u
          WHERE u.parcel_id = $1 AND u.input_key = 'lot_area' AND u.status = 'active'
          ORDER BY u.entered_at DESC LIMIT 1) AS input_stamp`;
+
+/** task-506: the seven neighbour settings ($2), the DB date (ISO) and the centroid of the lot whose parcels.id is $1 (null when none): always one row. */
+const REACH_SQL = `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS today,
+       (SELECT p.centroid_lat::float8 FROM parcels p WHERE p.id = $1) AS centroid_lat,
+       (SELECT p.centroid_lng::float8 FROM parcels p WHERE p.id = $1) AS centroid_lng,
+       COALESCE((SELECT json_agg(json_build_object('variable_key', v.variable_key, 'variable_value', v.variable_value) ORDER BY v.variable_key)
+                   FROM logic_variables v WHERE v.variable_key = ANY($2::text[])), '[]'::json) AS settings`;
+/** task-506: the decided coa_applications rows in the box around the lot's centroid ($1 the parcels.id, $2 the largest family reach in metres,
+ *  $3 and $4 the approved and refused patterns, a decided pre-filter only). The box half-spans use 110,000 m per degree, below the shortest degree
+ *  of latitude (about 110,574 m) and, divided by cos(latitude), below the degree of longitude at every latitude, so the box always holds the reach
+ *  circle; the exact reach test is selectNeighbours'. The distance is the geography distance (the get-lead-feed.ts form). */
+const NEIGHBOURS_SQL = `WITH s AS (SELECT centroid_lat::float8 AS lat, centroid_lng::float8 AS lng FROM parcels WHERE id = $1 AND centroid_lat IS NOT NULL AND centroid_lng IS NOT NULL)
+SELECT c.application_number, c.address, c.description, c.decision, to_char(c.decision_date, 'YYYY-MM-DD') AS decision_date,
+       to_char(c.hearing_date, 'YYYY-MM-DD') AS hearing_date, c.structure_type, c.scope_tags, c.project_type, c.coa_type_class, c.zoning_dominant_parcel_id,
+       ST_Distance(ST_MakePoint(c.longitude::float8, c.latitude::float8)::geography, ST_MakePoint(s.lng, s.lat)::geography)::float8 AS distance_m,
+       COALESCE(nv.items, '[]'::json) AS variances, COALESCE(pm.items, '[]'::json) AS permits
+  FROM s
+  JOIN coa_applications c
+    ON c.latitude BETWEEN s.lat - $2::float8 / 110000 AND s.lat + $2::float8 / 110000
+   AND c.longitude BETWEEN s.lng - $2::float8 / (110000 * cos(radians(s.lat))) AND s.lng + $2::float8 / (110000 * cos(radians(s.lat)))
+  LEFT JOIN LATERAL (
+       SELECT json_agg(json_build_object('target', n.target, 'target_status', n.target_status, 'parse_status', n.parse_status, 'decision', n.decision,
+              'required_value', n.required_value, 'required_unit', n.required_unit, 'proposed_value', n.proposed_value, 'proposed_unit', n.proposed_unit,
+              'retired_at', n.retired_at) ORDER BY n.item_ordinal) AS items
+         FROM coa_notice_variances n WHERE n.application_number = c.application_number AND n.retired_at IS NULL) nv ON true
+  LEFT JOIN LATERAL (
+       SELECT json_agg(json_build_object('permit_num', p.permit_num, 'residential_sqm', p.residential_sqm, 'work', p.work) ORDER BY p.revision_num DESC) AS items
+         FROM permits p WHERE p.permit_num = c.linked_permit_num) pm ON true
+ WHERE c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND (c.decision ~* $3 OR c.decision ~* $4)`;
+/** task-506: the existing setting that bounds the record and meter transactions (migration 322); the neighbours read takes the same bound (no new
+ *  setting). The statements are the text report-record.ts uses (its readRecordTimeoutMs); read-stored.ts cannot import report-record.ts, which
+ *  imports report-page.ts and report-compute.ts, both importers of this file. */
+const NEIGHBOURS_TIMEOUT_SETTING = 'parcel_tool_meter_statement_timeout_ms';
+const NEIGHBOURS_TIMEOUT_READ_SQL = 'SELECT variable_value FROM logic_variables WHERE variable_key = $1';
+const NEIGHBOURS_TIMEOUT_SET_SQL = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)";
 
 /** ST.P1: one stored field of one option inside a record's `fields` (metric numbers and codes only, doc-16 P7). */
 export interface RecordEntry {
@@ -161,11 +207,15 @@ export async function readStoredPage(db: Queryable, parcelId: string, current: S
   const stamp = (await db.query<LotStamp>(STAMP_SQL, [id])).rows[0] ?? null;
   const present = Boolean((await db.query<{ present: boolean }>(TABLE_SQL)).rows[0]?.present);
   const rows = present ? (await db.query<StoredRow>(ROWS_SQL, [id])).rows : null;
+  // task-506: the admin preview reads the neighbours on the Queryable it is given, with no statement time limit of its own (it cannot open a
+  // transaction on it); the read stays bounded by the box of the largest reach and the decided pre-filter. Only this read is caught.
+  const neighbours = await neighboursOrUnavailable(() => queryCoaNeighbours(db, lot), lot.parcel_id);
   return projectStoredPage({
     lot,
     stamp,
     rows,
     current,
+    neighbours,
   });
 }
 
@@ -177,18 +227,125 @@ export interface StoredRecordPage extends StoredPage { parcel_pk: number }
  * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
  * A thrown query propagates: the caller decides (it is never read as a miss here).
  */
-export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS): Promise<StoredRecordPage | null> {
+export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean } = {}): Promise<StoredRecordPage | null> {
   const lot = await readLotFacts(db, parcelId);
   if (lot === null) return null;
   const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
   const inputs = await readRecordInputs(db, lot.id);
   const rows = (await db.query<RecordRow>(RECORD_SQL, [lot.id])).rows;
+  // task-506 (RR-0667 DEFAULTS Q7, read at open): only the customer read asks for the neighbours ({ neighbours: true }, report-page.ts); the Tracked
+  // Lots list reads none. The read runs on its own client under the statement time limit (readCoaNeighbours); only it is caught.
+  const neighbours = opts.neighbours === true ? await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id) : undefined;
   const stored = projectStoredPage({
     lot,
     stamp,
     rows: recordStoredRows(rows),
     current,
     record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
+    ...(neighbours !== undefined ? { neighbours } : {}),
   });
   return { ...stored, parcel_pk: lot.id };
+}
+
+/** task-506: one lot's neighbours read, the type the projection takes (project.ts). */
+export type { CoaNeighboursRead };
+
+/** Runs `fn` on one client inside one transaction (the shape of withTransaction, src/lib/db/client.ts). */
+export type InTransaction = <T>(fn: (client: Queryable) => Promise<T>) => Promise<T>;
+
+interface ContractFamily { id: string; include: NeighbourCondition[]; includeAny?: NeighbourCondition[]; exclude: NeighbourCondition[]; reach_key: string }
+const CONTRACT = neighboursContract as unknown as { families: ContractFamily[]; patterns: { approved: string; refused: string } };
+/** The seven setting keys the bounds check reads (neighbours.ts NEIGHBOUR_SETTING_KEYS). */
+const SETTING_KEYS: string[] = Object.values(NEIGHBOUR_SETTING_KEYS);
+
+interface ReachRow { today: string | null; centroid_lat: number | null; centroid_lng: number | null; settings: NeighbourSettingRow[] | null }
+
+/**
+ * task-506: the neighbours read on the client it is given, with no time limit of its own: the settings and centroid (REACH_SQL), the bounds check
+ * (neighbourSettings), then the decided rows in the box (NEIGHBOURS_SQL) and the selection (selectNeighbours) with the families, reach keys and
+ * patterns of the coa_neighbours contract. A bad setting, centroid or pattern is `bad` (no rows read); a thrown query propagates.
+ */
+export async function queryCoaNeighbours(db: Queryable, lot: LotFacts): Promise<CoaNeighboursRead> {
+  const r = (await db.query<ReachRow>(REACH_SQL, [lot.id, SETTING_KEYS])).rows[0];
+  const settings = neighbourSettings(Array.isArray(r?.settings) ? r.settings : [], {
+    today: r?.today ?? '',
+    centroid: r ? { lat: r.centroid_lat, lng: r.centroid_lng } : null,
+  });
+  if ('bad' in settings) return { status: 'bad', bad: settings.bad };
+  const reachByKey = new Map(Object.entries(NEIGHBOUR_REACH_KEYS).map(([id, key]) => [key, settings.reach[id]]));
+  const families: NeighbourFamily[] = CONTRACT.families.map((f) => ({ id: f.id, include: f.include, ...(f.includeAny ? { includeAny: f.includeAny } : {}), exclude: f.exclude, reach_m: reachByKey.get(f.reach_key) }));
+  const reach_m: Record<string, number> = {};
+  for (const f of families) if (typeof f.reach_m === 'number' && Number.isFinite(f.reach_m)) reach_m[f.id] = f.reach_m;
+  const { approved, refused } = CONTRACT.patterns;
+  const base = { families, approved, refused, since: settings.since, cardsMax: settings.cardsMax, subjectId: lot.id };
+  const compiles = (src: string): boolean => { try { new RegExp(src, 'i'); return true; } catch { return false; } };
+  // A pattern that does not compile is named back by selectNeighbours as bad for every family; the database is not asked.
+  if (!compiles(approved) || !compiles(refused)) return { status: 'bad', bad: badOf(selectNeighbours({ ...base, rows: [] })) };
+  const largest = Math.max(...Object.values(reach_m));
+  const rows = (await db.query<NeighbourRow>(NEIGHBOURS_SQL, [lot.id, largest, approved, refused])).rows;
+  const result = selectNeighbours({ ...base, rows });
+  const bad = badOf(result);
+  return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since };
+}
+
+/** Every bad key a selection names, once each. */
+function badOf(result: NeighbourResult): string[] {
+  return [...new Set(Object.values(result).flatMap((v) => ('bad' in v ? v.bad : [])))];
+}
+
+/** task-506: the statement time limit in ms from the existing setting, fail closed (missing, not an integer, outside the seed bounds). */
+async function readNeighboursTimeoutMs(db: Queryable): Promise<number> {
+  const b = (logicSeed as Record<string, { min?: number; max?: number }>)[NEIGHBOURS_TIMEOUT_SETTING];
+  if (!b || typeof b.min !== 'number' || typeof b.max !== 'number') throw new Error(`read-stored: the logic_variables seed has no bounds for ${NEIGHBOURS_TIMEOUT_SETTING}`);
+  const raw = (await db.query<{ variable_value: string | number | null }>(NEIGHBOURS_TIMEOUT_READ_SQL, [NEIGHBOURS_TIMEOUT_SETTING])).rows[0]?.variable_value;
+  const v = raw === undefined || raw === null ? Number.NaN : Number(raw);
+  if (!Number.isInteger(v) || v < b.min || v > b.max) throw new Error(`read-stored: ${NEIGHBOURS_TIMEOUT_SETTING} is missing or outside its bounds`);
+  return v;
+}
+
+/**
+ * task-506: one client of the shared pool in one transaction (BEGIN, then COMMIT, or ROLLBACK on a failure; the client always released), the form of
+ * withTransaction (src/lib/db/client.ts) and of the record write (report-record.ts writeLotRecord). The neighbours read takes its own client so its
+ * transaction-local time limits bound only its own statements and never share a transaction with the record write.
+ */
+export const ownClientTransaction: InTransaction = async (fn) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const out = await fn(client);
+    await client.query('COMMIT');
+    return out;
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (rollbackErr) { logError('report-neighbours', rollbackErr, { phase: 'rollback_failed' }); }
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+/**
+ * task-506: the neighbours read on its own client, in one transaction, under the transaction-local lock and statement time limits of the existing
+ * setting (the report-record.ts writeLotRecord form). A statement past the limit throws like any failed read: the caller logs it and shows Not yet
+ * available. `inTx` defaults to ownClientTransaction on the shared pool (the pool the customer read and the one-lot compute use).
+ */
+export async function readCoaNeighbours(lot: LotFacts, inTx: InTransaction = ownClientTransaction): Promise<CoaNeighboursRead> {
+  return inTx(async (client) => {
+    const ms = await readNeighboursTimeoutMs(client);
+    await client.query(NEIGHBOURS_TIMEOUT_SET_SQL, [`${ms}ms`]);
+    return queryCoaNeighbours(client, lot);
+  });
+}
+
+/**
+ * task-506 (FE-54, "An unhandled state is a FAIL"): the neighbours read, with only its own failure caught. A thrown or timed-out read is logged
+ * (logError, the lot's parcel_id only) and is `unavailable`, so the report still serves and the answer reads Not yet available. Every other read of
+ * the page still propagates (readStoredPage, readStoredRecord).
+ */
+export async function neighboursOrUnavailable(read: () => Promise<CoaNeighboursRead>, parcelId: string): Promise<CoaNeighboursRead> {
+  try {
+    return await read();
+  } catch (err) {
+    logError('report-neighbours', err, { parcelId });
+    return { status: 'unavailable' };
+  }
 }

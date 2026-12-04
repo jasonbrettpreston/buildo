@@ -1,0 +1,118 @@
+{
+ "$comment": "Pre-registration, task MF-110 stage 2 (task-506, the page half carried from task-500 commit 4 (RR-0748, RR-0755): the stored neighbours read and the answer to \"Did the neighbours build bigger?\" on the report page for Options 1 to 5 and 7, Not yet available on Options 6 and 8 and where the settings, centroid or read are missing, and Not yet available for \"Can you build bigger?\" on Options 4 to 8 (RR-0762 D2); lane mcreport506), prereg 3, round 241 (claimed in ~/Buildo-scratch/ids/round-241), committed alone with the card's own task file (commit 0, MCBYLAWS-QUEUE.md:109; loop-prereg.mjs soleOrWithOwnTaskFile) before any surface path of task-506 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-110-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-110-1.json (round 229) and prereg-MF-110-2.json (round 240) are not edited. Pre-registered by-law moves: none. No by-law, cost or engine path is touched, so every CoA total below is copied from prereg-MF-110-2.json (round 240, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI; the server writes the sentence), FE-06 (honest display; Not yet available where no value is stored), FE-18 (every displayed field binds to a source in the closed set; the answer binds to coa_neighbours:answer), FE-31 (descriptor, content and standard components; no renderer change), FE-34 (one page-tree contract; report-page.json gains parts and flags only), FE-54 (a visible state for every failure; a failed or timed-out read gives Not yet available and the report still serves), FE-65 (the neighbours answer binds through coa_neighbours, RULED with the task-500 fold ad3a173bd). Dated note 2026-12-04 (task-506 commit 0): the card is Cross-Domain (the stored read, the projection, the page table, the page texts and generated files; no renderer code); its scripts/surfaces edits are generator-owned inputs re-run by their generators (seed-report-v2.mjs, report-schema.mjs, the two captures; the 8bfca734b precedent). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 241,
+ "task": "MF-110",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-31",
+  "FE-34",
+  "FE-54",
+  "FE-65"
+ ],
+ "rulings": [
+  "RR-0762 (MD:3968, \"D1 yes, D2 yes\"): D1 three review parts for task-506; D2 Not yet available on Options 4 to 8 for \"Can you build bigger?\" in place of not yet estimated",
+  "RR-0755 (MD:3923, \"yes. create the successor card ensure all the details from the task 500 are present\"): this card, its lane and its order, directly after task-500",
+  "RR-0748 (MD:3881, \"task 500 sure\"): read (MD:3884) as the cut of task-500 after commit 3; its commit 4 is this card",
+  "RR-0751 (MD:3899, \"yes to both\"): item 1 as put, the full station suite runs before the output review",
+  "RR-0667 (MD:3418, \"ASK 1 approved. ... DEFAULTS APPROVED\"): ASK 1 the coa_neighbours source; DEFAULTS the none-approved sentence (PLAN-487-v1 Q3), Options 6 and 8 show Not yet available (Q6), read at open (Q7)",
+  "RR-0661 (MD:3376, \"A1 yes A2 yes\"): A2 the text Not yet available for a value with no stored value",
+  "RR-0668 (MD:3423, \"the landing page the numbers just need to match asample report\"): the landing sentence carries the numbers of one named sample",
+  "RR-0706 (MD:3639, \"They all get the same treatment even the About the Lot\"): the both-units reach by reading only; it rests on FE-65 and the Spec 126 note items 14 to 18"
+ ],
+ "plan_ref": "backlog task-506 Implementation Plan (PLAN-506-v2 with the folds of plan review round 1); docs/reports/reviews/task-506/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit 1: src/tests/db/coa-neighbours.db.test.ts (new): the reach edge (399 m in, 400 m in, 401 m out, east and west edge rows), the box never drops an in-reach row, the lot own application out, a duplicate application number gives one card, a timed-out statement gives the failed-read path; run on a throw-away container by the orchestrator only (FE-54)",
+  "commit 2: src/tests/customer-report-read.logic.test.ts: the some, none-approved and zero sentences with the reach in both units, with and without a since date; bad settings, an undefined result and a thrown read give the not-read flag and the report still serves (FE-05, FE-06, FE-54)",
+  "commit 2: src/tests/surfaces/report-page.logic.test.ts and report-page.ui.test.tsx: the o3 to o8 parts, the flag pair shows exactly one part, a response with no neighbours flag shows no answer line, the 375 px wrap (FE-34, FE-31)",
+  "commit 2: src/tests/surfaces/report-neighbours-source.logic.test.ts: the projection pairs neighbours_answer with coa_neighbours only (FE-65, FE-18)",
+  "commit 2: src/tests/property/report-neighbours.property.test.ts: the reach is always printed and exactly one of the three sentences is used",
+  "commit 2: src/tests/admin-report-preview-live.logic.test.ts and src/tests/customer-report-compute.logic.test.ts: the rule set gains the neighbours rule; the computed path carries the answer"
+ ],
+ "expected_other_moves": [
+  "report-v2.decl.json gains one field, nbr_answer (coa_neighbours:answer), and its provenance line",
+  "page-text.json gains the three answer templates, the since slot and the five family words, and the Options 4 to 8 bigger pending text; report-presentation.json follows",
+  "report-page.json gains 12 flags (nbr_read_<o>, nbr_unread_<o> for o1 to o5 and o7) and the o1 to o8 neighbours parts and the o4 to o8 variances block",
+  "every report golden, page golden, props page view and the landing sample: the flags, the new parts, the answer and the fingerprint lines only",
+  "src-sql-ledger.json gains the two read statements; consumer-registry.json gains the read rows; Spec 55 and the system map are regenerated",
+  "the reference schema docs (schema.md, sample.json) follow the decl"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file outside the report and page goldens; RECORD_SHAPE_SHA, settings_sha and the field inventory; report-page.schema.json and bindings.json; binding-sources.json and coa-neighbours-contract.json; SurfaceRenderer.tsx and both renderers; report-v2.rulings.json and catalogue-fields.json"
+}

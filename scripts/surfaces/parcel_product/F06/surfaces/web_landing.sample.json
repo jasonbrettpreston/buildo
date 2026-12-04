@@ -66,7 +66,7 @@
       "cost.panel.note": "Construction cost only, at typical Toronto rates.",
       "cost.panel.ver": "Rates as of November 2026.",
       "bigger.how.steps": "Apply to the Committee of Adjustment for a minor variance.",
-      "nbr.answer": "Yes. 2 nearby approvals built bigger.",
+      "nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
       "nbr.swipe": "Swipe ›",
       "nbr.projects": "12 Sample Ave: approved, 2025",
       "nbr.pointer": "See the nearby approvals"
@@ -347,13 +347,31 @@
       "o3.row.units_flat": "6",
       "lot.size": "3,057 sq ft · 284 m²",
       "sheet.record": "3,057 sq ft · 284 m²",
-      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
+      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed",
+      "o1.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o2.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o3.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o4.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o5.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
     },
     "not_evaluated": [
       "o1"
     ],
     "flags": {
-      "most_space_o2": true
+      "most_space_o2": true,
+      "nbr_read_o1": true,
+      "nbr_unread_o1": false,
+      "nbr_read_o2": true,
+      "nbr_unread_o2": false,
+      "nbr_read_o3": true,
+      "nbr_unread_o3": false,
+      "nbr_read_o4": true,
+      "nbr_unread_o4": false,
+      "nbr_read_o5": true,
+      "nbr_unread_o5": false,
+      "nbr_read_o7": true,
+      "nbr_unread_o7": false
     }
   },
   "rendered_tree": {
@@ -1349,7 +1367,7 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "content",
-            "text": "Yes. 2 nearby approvals built bigger."
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.recent",
@@ -2021,7 +2039,7 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "content",
-            "text": "Yes. 2 nearby approvals built bigger."
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.pointer",
@@ -2501,6 +2519,19 @@
             "brief": "B12",
             "kind": "content",
             "text": "Up to 4,560 sq ft with a minor variance."
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "content",
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           }
         ]
       },
@@ -3117,7 +3148,7 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "content",
-            "text": "Yes. 2 nearby approvals built bigger."
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.recent",
@@ -3753,7 +3784,7 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "content",
-            "text": "Yes. 2 nearby approvals built bigger."
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.recent",
@@ -4389,7 +4420,7 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "content",
-            "text": "Yes. 2 nearby approvals built bigger."
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.recent",
@@ -5025,7 +5056,7 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "content",
-            "text": "Yes. 2 nearby approvals built bigger."
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.recent",
@@ -5503,6 +5534,19 @@
             "brief": "B12",
             "kind": "content",
             "text": "Up to 5,900 sq ft with a minor variance."
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "content",
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           }
         ]
       },
@@ -5769,14 +5813,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "9ea552cb6ddf4098",
+    "response_fixture": "5627fa50e65c58aa",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
-      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
+      "scripts/surfaces/_schema/report-presentation.json": "f862e40608790c08",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "b582cb8aeb7b4745",
-      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
+      "scripts/surfaces/_schema/report-v2.decl.json": "78ece80ecd64a3d3",
+      "scripts/surfaces/_schema/report-page.json": "7bbbb033b798e22a",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

@@ -32,8 +32,10 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   get MAXBLD_WEB_LIVE(): boolean { return live.on; },
 }));
 const poolQuery = vi.fn();
+// task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The neighbours read takes its own client of the pool (connect,
+// read-stored.ts ownClientTransaction), whose statements reach the same scripted fake.
 vi.mock('@/lib/db/client', () => ({
-  pool: { query: (...a: unknown[]) => poolQuery(...a) },
+  pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) },
   withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: (...a: unknown[]) => poolQuery(...a) })),
 }));
 const logInfo = vi.fn();
@@ -77,7 +79,7 @@ import { buildPage } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { GET } from '@/app/api/parcels/lookup/route';
 import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
+import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -87,7 +89,8 @@ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const UID = '00000000-0000-0000-0000-000000000123';
 const REF = 'P-123';
 // task-456 D4 (Std §5.1, 00_engineering_standards.md:100): the lot's rows come from the typed builders in factories.ts.
-interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null }
+// task-506 (MF-110 stage 2): + neighbours, what the lot's neighbours read sees (default: no settings stored, every family option Not yet available).
+interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null; neighbours?: NeighboursWorld | 'throws' }
 // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
 // prior row: the factory defaults only (they are null, so a lot without them sends no key).
 const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true });
@@ -125,6 +128,11 @@ const isSearchSettings = (text: string, params: unknown): boolean =>
 const script = (lot: Lot, switchOn = true) => async (text: string, params?: unknown) => {
   if (isSearchSettings(text, params)) return SEARCH_SETTINGS;
   if (/FROM logic_variables WHERE variable_key = \$1/.test(text) && Array.isArray(params) && params[0] === 'parcel_tool_meter_statement_timeout_ms') return { rows: [{ variable_value: '5000' }] };
+  // task-506 (MF-110 stage 2), dated 2026-12-04: the neighbours read (its own client: BEGIN, the time limit, REACH_SQL, NEIGHBOURS_SQL, COMMIT), placed
+  // before the logic_variables catch-all below, which answers any other settings text with one keyless row; prior script: without this line.
+  if (lot.neighbours === 'throws' && /AS centroid_lat/.test(text)) throw new Error('canceling statement due to statement timeout');
+  const nb = neighboursPoolAnswer(text, params, lot.neighbours === 'throws' ? NO_NEIGHBOUR_SETTINGS : lot.neighbours);
+  if (nb) return nb;
   if (/FROM logic_variables/.test(text)) return { rows: switchOn ? [{ variable_value: '1' }] : [] };
   if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
   if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
@@ -141,6 +149,8 @@ const use = (lot: Lot): void => { poolQuery.mockImplementation(script(lot)); };
 
 // ---- the expected page, HAND-WRITTEN (not read from the admin producer): 248.05 m2 = 2,670 sq ft, 120 m2 = 1,292 sq ft, 395.6 m2 = 4,258 sq ft ----
 // (the same strings as the committed report goldens under src/tests/fixtures/report-page/ and the formatter pins in admin-report-preview-live.logic.test.ts)
+/** task-506 (MF-110 stage 2): the neighbours flag pair of the six family options when no answer is written (each pair a total function of one answer). */
+const NBR_UNREAD: Record<string, boolean> = Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[`nbr_read_${o}`, false], [`nbr_unread_${o}`, true]]));
 const EXPECTED_CURRENT = {
   page: 'v21',
   values: {
@@ -164,7 +174,7 @@ const EXPECTED_CURRENT = {
   },
   hidden: [],
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
-  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true }, // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size)
+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD }, // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
 };
 const EXPECTED_GATED = {
   page: 'v21',
@@ -177,7 +187,7 @@ const EXPECTED_GATED = {
   },
   hidden: [],
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
-  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, // task-484: no tag on a gated lot
+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD }, // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */
@@ -299,12 +309,16 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
     use(CURRENT_LOT);
     await readCustomerPageResponse(REF);
     const calls = poolQuery.mock.calls as Array<[string, unknown[] | undefined]>;
-    expect(calls).toHaveLength(4);
+    // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4) (the four record reads). The customer read then reads the
+    // neighbours on its own client: BEGIN, the time limit setting, set_config, REACH_SQL (no settings stored: bad, so no NEIGHBOURS_SQL), COMMIT.
+    expect(calls).toHaveLength(9);
     expect(calls[0]?.[1]).toEqual([REF]);
     expect(calls[1]?.[1]).toEqual([7]);
     expect(calls[2]?.[1]).toEqual([7]);
     expect(calls[3]?.[1]).toEqual([7]);
     expect(calls[3]?.[0]).toMatch(/FROM parcel_report_records WHERE parcel_pk = \$1/);
+    expect(calls.slice(4).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/AS centroid_lat/), 'COMMIT']);
+    expect(calls[7]?.[1]).toEqual([7, expect.any(Array)]);
     for (const [sql] of calls) expect(sql).not.toContain(REF);
   });
   it('buildPage accepts it and the mobile view parses through the strict view schema', async () => {
@@ -337,6 +351,73 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
     use({ ...GATED_LOT, present: false, rows: [] });
     const r = (await readCustomerPageResponse(REF)) as Json;
     expect(r).toEqual(EXPECTED_GATED);
+  });
+});
+
+describe('T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read', () => {
+  beforeEach(() => { live.on = true; });
+  const world = (rows: ReturnType<typeof makeNeighbourRow>[], since: number = 0): NeighboursWorld => ({ settings: makeNeighbourSettingRows({ nearby_coa_since_date: since }), centroid: { lat: 43.7, lng: -79.4 }, today: '2026-12-04', rows });
+  const rowsOf = (approved: number, refused: number, o: Partial<ReturnType<typeof makeNeighbourRow>> = {}): ReturnType<typeof makeNeighbourRow>[] => [
+    ...Array.from({ length: approved }, (_, i) => makeNeighbourRow({ application_number: `A${i}`, ...o })),
+    ...Array.from({ length: refused }, (_, i) => makeNeighbourRow({ application_number: `R${i}`, decision: 'Refused', ...o })),
+  ];
+  const read = async (lot: Lot): Promise<{ values: Json; flags: Record<string, boolean> }> => {
+    poolQuery.mockImplementation(script(lot));
+    return (await readCustomerPageResponse(REF)) as unknown as { values: Json; flags: Record<string, boolean> };
+  };
+  it('some approved: the some sentence, the reach in both units (400 m and the houseplex 1,000 m), each family option read', async () => {
+    const r = await read({ ...CURRENT_LOT, neighbours: world(rowsOf(3, 1)) });
+    expect(r.values['o1.nbr.answer']).toBe('At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.');
+    expect(r.values['o2.nbr.answer']).toBe(r.values['o1.nbr.answer']);
+    expect(r.values['o3.nbr.answer']).toBe('We found no decided houseplex applications within 3,280.8 ft (1,000.00 m) in the City records we could classify.');
+    expect(r.values['o5.nbr.answer']).toBe('We found no decided garden suite applications within 2,460.6 ft (750.00 m) in the City records we could classify.');
+    for (const o of ['o1', 'o2', 'o3', 'o4', 'o5', 'o7']) expect([r.flags[`nbr_read_${o}`], r.flags[`nbr_unread_${o}`]], o).toEqual([true, false]);
+    expect(Object.keys(r.values).filter((k) => k.endsWith('.nbr.answer')).sort()).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].map((o) => `${o}.nbr.answer`));
+  });
+  it('none approved, some refused: the none-approved sentence (RR-0667 DEFAULTS), the reach printed', async () => {
+    const r = await read({ ...CURRENT_LOT, neighbours: world(rowsOf(0, 2)) });
+    expect(r.values['o1.nbr.answer']).toBe('No nearby applications to build bigger were approved within 1,312.3 ft (400.00 m). 2 were refused.');
+  });
+  it('no decided row: the zero sentence with the family word and the reach', async () => {
+    const r = await read({ ...CURRENT_LOT, neighbours: world([]) });
+    expect(r.values['o1.nbr.answer']).toBe('We found no decided detached house applications within 1,312.3 ft (400.00 m) in the City records we could classify.');
+    expect(r.values['o7.nbr.answer']).toBe('We found no decided addition applications within 1,312.3 ft (400.00 m) in the City records we could classify.');
+  });
+  it('a since date set: " since {date}" right after the reach in each sentence; 0 prints nothing', async () => {
+    const r = await read({ ...CURRENT_LOT, neighbours: world(rowsOf(3, 1, { decision_date: '2024-05-01' }), 20200101) });
+    expect(r.values['o1.nbr.answer']).toBe('At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m) since 1 Jan 2020, some with conditions. 1 were refused.');
+    expect(r.values['o3.nbr.answer']).toBe('We found no decided houseplex applications within 3,280.8 ft (1,000.00 m) since 1 Jan 2020 in the City records we could classify.');
+    const none = await read({ ...CURRENT_LOT, neighbours: world(rowsOf(0, 1, { decision_date: '2024-05-01' }), 20200101) });
+    expect(none.values['o1.nbr.answer']).toBe('No nearby applications to build bigger were approved within 1,312.3 ft (400.00 m) since 1 Jan 2020. 1 were refused.');
+    const all = await read({ ...CURRENT_LOT, neighbours: world(rowsOf(3, 1)) });
+    expect(String(all.values['o1.nbr.answer'])).not.toContain('since');
+  });
+  it('bad settings (missing, out of bounds) or no centroid: no answer, every family option unread, and the report still serves', async () => {
+    for (const w of [NO_NEIGHBOUR_SETTINGS, { ...world([]), settings: makeNeighbourSettingRows({ nearby_coa_reach_m_detached: 5 }) }, { ...world(rowsOf(3, 1)), centroid: null }]) {
+      const r = await read({ ...CURRENT_LOT, neighbours: w });
+      expect(Object.keys(r.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
+      expect(r.flags).toMatchObject(NBR_UNREAD);
+      expect(r.values['o1.size.value']).toBe('2,670');
+    }
+  });
+  it('a thrown or timed-out neighbours read: logged once (report-neighbours, the parcel id only), every family option unread, the report still serves', async () => {
+    const r = await read({ ...CURRENT_LOT, neighbours: 'throws' });
+    expect(r.flags).toMatchObject(NBR_UNREAD);
+    expect(r.values['o1.size.value']).toBe('2,670');
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(logError.mock.calls[0]?.[0]).toBe('report-neighbours');
+    expect(logError.mock.calls[0]?.[2]).toEqual({ parcelId: REF });
+    expect((poolQuery.mock.calls as Array<[string]>).map((c) => c[0])).toContain('ROLLBACK');
+  });
+  it('a thrown record read still propagates (only the neighbours read is caught)', async () => {
+    use({ ...CURRENT_LOT, neighbours: world(rowsOf(1, 0)) });
+    poolQuery.mockImplementationOnce(async () => { throw new Error('parcels down'); });
+    await expect(readCustomerPageResponse(REF)).rejects.toThrow('parcels down');
+  });
+  it('a hidden option has no parts: its answer is never drawn even when it is read', async () => {
+    const r = (await read({ ...CURRENT_LOT, neighbours: world(rowsOf(3, 1)) })) as unknown as Json;
+    const page = buildPage({ ...r, hidden: ['o1'] }, reportCtx);
+    expect((page.sections as Json[]).some((x) => x.id === 'o1')).toBe(false);
   });
 });
 

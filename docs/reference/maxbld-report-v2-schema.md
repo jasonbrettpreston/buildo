@@ -8,13 +8,14 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-234 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+235 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
 | `bylaw_resolution_lots` | 1 |
 | `catalogue` | 150 |
+| `coa_neighbours` | 1 |
 | `content` | 35 |
 | `parcels` | 42 |
 | `user_input` | 2 |
@@ -262,6 +263,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 | Label | Path | Type | Unit | Status | Render | Source | Note |
 |---|---|---|---|---|---|---|---|
+| Did the neighbours build bigger | `scenarios.cards[].coa.nbr_answer` | text |  | live | rendered | `coa_neighbours:answer` | MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available |
 
 ## Disclosures, gates and trust (text, not only codes) (`disclosures`)
 

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T18:22:43.909Z file_sha256=610486bac9f986145ce2f0bbcbbc875553a5d05d041b83465953dc01bad68436 prompt_sha256=9e8db76c057296dbac3922d2e118fcf923d88ef90355f758432e88c50dfbf8ed
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport506/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/report-projection/project.ts "if (!fr || 'bad' in fr || typeof reach !== 'number') continue;" — the `'bad' in fr` guard can never fire for a read result because read-stored.ts "return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since };" flips the whole read to bad on any single bad family, so one bad family hides all six options and the guard is dead — keep status 'read' with the per-family bad results so only the bad option shows Not yet available (let this guard work), or delete the dead guard.
+
+DEFER severity=MED — src/lib/report-projection/read-stored.ts "const largest = Math.max(...Object.values(reach_m));" — with an empty reach_m (a contract reach_key that matches no setting) Math.max() is -Infinity, the box query returns zero rows, and any family whose undefined reach selectNeighbours treats as unbounded yields the zero sentence instead of Not yet available — guard the empty case before computing largest (return bad naming the unmatched family).
+
+DEFER severity=MED — docs/reference/maxbld-report-v2.schema.json "coa", — coa is now listed beside the card's other required fields and maxbld-report-v2.types.ts declares "coa: {" non-optional, but the commit note says "sample.json unchanged", so unless the sample is regenerated the reference sample no longer satisfies its own schema — regenerate docs/reference/maxbld-report-v2.sample.json with coa on every card, or make coa optional in both.
+
+DEFER severity=LOW — src/lib/report-projection/read-stored.ts "const ms = await readNeighboursTimeoutMs(client);" — this logic_variables read runs before "await client.query(NEIGHBOURS_TIMEOUT_SET_SQL, [`${ms}ms`]);", so the first statement of the transaction is the one the statement time limit does not cover, contrary to the doc comment that the read is bounded — set a fixed short statement_timeout before reading the setting, or read the bound from the seed.
+
+DEFER severity=LOW — scripts/steps/_schema/src-sql-ledger.json "\"parcel_maxbld_scenarios\": [" — the new REACH_SQL and NEIGHBOURS_TIMEOUT_READ_SQL both read logic_variables, but the regenerated reads list (and consumer-registry) add no logic_variables entry for read-stored.ts although the commit note lists "logic_variables and parcels rows" — confirm the generators track logic_variables and regenerate, or correct the note.
+
+NIT — src/lib/report-projection/project.ts "const family = NEIGHBOUR_CONTRACT.options[o] as string;" — NEIGHBOUR_CONTRACT.options is already typed Record<string, string>, so the `as string` is a no-op unchecked cast — drop the cast.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  228180ms (228.2s)
+📊 Tokens — total: 91141, input: 34549, output: 56592, reasoning: 55944

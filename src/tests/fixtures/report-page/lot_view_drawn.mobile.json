@@ -59,7 +59,19 @@
       "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
     },
     "flags": {
-      "lot_size_entry_open": true
+      "lot_size_entry_open": true,
+      "nbr_read_o1": false,
+      "nbr_unread_o1": true,
+      "nbr_read_o2": false,
+      "nbr_unread_o2": true,
+      "nbr_read_o3": false,
+      "nbr_unread_o3": true,
+      "nbr_read_o4": false,
+      "nbr_unread_o4": true,
+      "nbr_read_o5": false,
+      "nbr_unread_o5": true,
+      "nbr_read_o7": false,
+      "nbr_unread_o7": true
     },
     "drawings": {
       "o1": {
@@ -1295,8 +1307,8 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "nbr.recent",
@@ -2056,8 +2068,8 @@
             "role": "nbr.answer",
             "brief": "B14",
             "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "nbr.pointer",
@@ -2607,6 +2619,20 @@
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2685,6 +2711,41 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2737,6 +2798,41 @@
           {
             "role": "cost.value",
             "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -2795,6 +2891,41 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2850,6 +2981,41 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2902,6 +3068,41 @@
           {
             "role": "cost.value",
             "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -3331,14 +3532,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "916fa06774cc0739",
+    "response_fixture": "56d6ab5e861fdc26",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
-      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
+      "scripts/surfaces/_schema/report-presentation.json": "f862e40608790c08",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "b582cb8aeb7b4745",
-      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
+      "scripts/surfaces/_schema/report-v2.decl.json": "78ece80ecd64a3d3",
+      "scripts/surfaces/_schema/report-page.json": "7bbbb033b798e22a",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

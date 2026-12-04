@@ -43,8 +43,10 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   get MAXBLD_WEB_LIVE(): boolean { return live.on; },
 }));
 const poolQuery = vi.fn();
+// task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The customer record read now also reads the neighbours answer on
+// its own client of the pool (read-stored.ts ownClientTransaction: connect, BEGIN, the time limit, REACH_SQL, COMMIT), never inside withTransaction.
 vi.mock('@/lib/db/client', () => ({
-  pool: { query: (...a: unknown[]) => poolQuery(...a) },
+  pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) },
   withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: (...a: unknown[]) => poolQuery(...a) })),
 }));
 const logInfo = vi.fn();
@@ -75,7 +77,7 @@ import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
 import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 import reportPage from '../../scripts/surfaces/_schema/report-page.json';
 import type { RecordRow } from '@/lib/report-projection/read-stored';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
+import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, neighboursPoolAnswer, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const UID = '00000000-0000-0000-0000-000000000269';
@@ -141,6 +143,9 @@ const SEARCH_SETTINGS = { rows: Object.entries({ parcel_lookup_search_per_min: '
 
 function script(): void {
   poolQuery.mockImplementation(async (text: string, params: unknown[] = []) => {
+    // task-506: the neighbours read of the record path (no settings stored: Not yet available, nothing thrown or logged); prior script: without this line.
+    const nb = neighboursPoolAnswer(text, params);
+    if (nb) return nb;
     if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return SEARCH_SETTINGS;
     if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) {
       if (params[1] === 'parcel_tool' && (world.access === 'parcel_tool' || world.access === 'cancelled')) return { rows: [{ status: world.access === 'cancelled' ? 'cancelled_pending_deletion' : 'active', trial_started_at: null }] };

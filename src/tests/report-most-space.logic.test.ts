@@ -32,8 +32,10 @@ const rowsWith = (sizes: Record<string, number | string>, status: Record<string,
   return rows;
 };
 const lot = (m = 300) => ({ id: 484, parcel_id: 'T484-LOT', address: null, zoning: null, columns: { lot_size_sqm: String(m) } });
+// task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: every flag of the response (then only the most_space_<o> flags). The response also carries the
+// neighbours flag pairs (nbr_read_<o>, nbr_unread_<o>), so these tests read the most_space_ flags only, by prefix.
 const flagsOf = (rows: StoredRow[], stamp: LotStamp | null = STAMP, m = 300): Record<string, boolean> =>
-  (projectStoredPage({ lot: lot(m), stamp, rows, current: CURRENT_SEED_SHAS }).response as unknown as { flags: Record<string, boolean> }).flags;
+  Object.fromEntries(Object.entries((projectStoredPage({ lot: lot(m), stamp, rows, current: CURRENT_SEED_SHAS }).response as unknown as { flags: Record<string, boolean> }).flags).filter(([k]) => k.startsWith('most_space_')));
 const winners = (f: Record<string, boolean>): string[] => Object.entries(f).filter(([, v]) => v).map(([k]) => k);
 // Lot 173273 (FILL-REPORT.md): Options 1 and 2 at 153.25 m², Options 3 and 4 at 384.29 m².
 const LOT_173273 = { o1: 153.25, o2: 153.25, o3: 384.29, o4: 384.29 };

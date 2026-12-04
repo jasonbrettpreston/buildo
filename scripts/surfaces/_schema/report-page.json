@@ -17,7 +17,19 @@
     "most_space_o5",
     "most_space_o6",
     "most_space_o7",
-    "most_space_o8"
+    "most_space_o8",
+    "nbr_read_o1",
+    "nbr_unread_o1",
+    "nbr_read_o2",
+    "nbr_unread_o2",
+    "nbr_read_o3",
+    "nbr_unread_o3",
+    "nbr_read_o4",
+    "nbr_unread_o4",
+    "nbr_read_o5",
+    "nbr_unread_o5",
+    "nbr_read_o7",
+    "nbr_unread_o7"
   ],
   "drawing": {
     "frame": 1000,
@@ -1065,8 +1077,17 @@
         {
           "role": "nbr.answer",
           "brief": "B14",
-          "pending": "classified",
-          "why": "nbhd_coa counts: no report field declared (brief: undeclared); open item 11; nbhd_coa_* count the whole neighbourhood, a same-filter count of the shown projects is an owed server rule (brief v4 review)"
+          "field": "nbr_answer",
+          "rule": "neighbours_answer",
+          "key": "o1.nbr.answer",
+          "when": "nbr_read_o1"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "when": "nbr_unread_o1",
+          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
         },
         {
           "role": "nbr.recent",
@@ -1749,8 +1770,17 @@
         {
           "role": "nbr.answer",
           "brief": "B14",
-          "pending": "classified",
-          "why": "nbhd_coa counts: no report field declared (brief: undeclared); open item 11; nbhd_coa_* count the whole neighbourhood, a same-filter count of the shown projects is an owed server rule (brief v4 review)"
+          "field": "nbr_answer",
+          "rule": "neighbours_answer",
+          "key": "o2.nbr.answer",
+          "when": "nbr_read_o2"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "when": "nbr_unread_o2",
+          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
         },
         {
           "role": "nbr.pointer",
@@ -2225,6 +2255,26 @@
           "brief": "B12",
           "pending": "estimated",
           "why": "CoA fields: no report field declared (brief: undeclared); open item 15"
+        },
+        {
+          "role": "nbr.q",
+          "brief": "B14",
+          "content": "q.neighbours"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "field": "nbr_answer",
+          "rule": "neighbours_answer",
+          "key": "o3.nbr.answer",
+          "when": "nbr_read_o3"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "when": "nbr_unread_o3",
+          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
         }
       ]
     },
@@ -2292,6 +2342,42 @@
           "brief": "B7",
           "pending": "available",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        },
+        {
+          "role": "var_label",
+          "brief": "B11",
+          "content": "var.label"
+        },
+        {
+          "role": "bigger.q",
+          "brief": "B12",
+          "content": "q.bigger"
+        },
+        {
+          "role": "bigger.answer",
+          "brief": "B12",
+          "pending": "available",
+          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+        },
+        {
+          "role": "nbr.q",
+          "brief": "B14",
+          "content": "q.neighbours"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "field": "nbr_answer",
+          "rule": "neighbours_answer",
+          "key": "o4.nbr.answer",
+          "when": "nbr_read_o4"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "when": "nbr_unread_o4",
+          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
         }
       ]
     },
@@ -2342,6 +2428,42 @@
           "brief": "B7",
           "pending": "available",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        },
+        {
+          "role": "var_label",
+          "brief": "B11",
+          "content": "var.label"
+        },
+        {
+          "role": "bigger.q",
+          "brief": "B12",
+          "content": "q.bigger"
+        },
+        {
+          "role": "bigger.answer",
+          "brief": "B12",
+          "pending": "available",
+          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+        },
+        {
+          "role": "nbr.q",
+          "brief": "B14",
+          "content": "q.neighbours"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "field": "nbr_answer",
+          "rule": "neighbours_answer",
+          "key": "o5.nbr.answer",
+          "when": "nbr_read_o5"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "when": "nbr_unread_o5",
+          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
         }
       ]
     },
@@ -2392,6 +2514,33 @@
           "brief": "B7",
           "pending": "available",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        },
+        {
+          "role": "var_label",
+          "brief": "B11",
+          "content": "var.label"
+        },
+        {
+          "role": "bigger.q",
+          "brief": "B12",
+          "content": "q.bigger"
+        },
+        {
+          "role": "bigger.answer",
+          "brief": "B12",
+          "pending": "available",
+          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+        },
+        {
+          "role": "nbr.q",
+          "brief": "B14",
+          "content": "q.neighbours"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
         }
       ]
     },
@@ -2442,6 +2591,42 @@
           "brief": "B7",
           "pending": "available",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        },
+        {
+          "role": "var_label",
+          "brief": "B11",
+          "content": "var.label"
+        },
+        {
+          "role": "bigger.q",
+          "brief": "B12",
+          "content": "q.bigger"
+        },
+        {
+          "role": "bigger.answer",
+          "brief": "B12",
+          "pending": "available",
+          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+        },
+        {
+          "role": "nbr.q",
+          "brief": "B14",
+          "content": "q.neighbours"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "field": "nbr_answer",
+          "rule": "neighbours_answer",
+          "key": "o7.nbr.answer",
+          "when": "nbr_read_o7"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "when": "nbr_unread_o7",
+          "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
         }
       ]
     },
@@ -2492,6 +2677,33 @@
           "brief": "B7",
           "pending": "available",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        },
+        {
+          "role": "var_label",
+          "brief": "B11",
+          "content": "var.label"
+        },
+        {
+          "role": "bigger.q",
+          "brief": "B12",
+          "content": "q.bigger"
+        },
+        {
+          "role": "bigger.answer",
+          "brief": "B12",
+          "pending": "available",
+          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+        },
+        {
+          "role": "nbr.q",
+          "brief": "B14",
+          "content": "q.neighbours"
+        },
+        {
+          "role": "nbr.answer",
+          "brief": "B14",
+          "pending": "available",
+          "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
         }
       ]
     },

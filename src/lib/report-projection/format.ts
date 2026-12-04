@@ -85,6 +85,10 @@ export function formatTextRule(rule: string, v: unknown): string | null {
 /** task-484 (MF-106, the footer date commit; RR-0661 Q2): the page rule of the footer's Data as of date. It binds the bylaw_resolution_lots source only
  *  (project.ts pageBindings), and the producer fills the page text footer.data_as_of with the date (the words are a page text, never formatted on screen). */
 export const DATA_DATE_RULE = 'data_date';
+/** task-506 (MF-110 stage 2, FE-65; the coa_neighbours contract rules neighbours_answer -> coa_neighbours): the page rule of the answer to "Did the
+ *  neighbours build bigger?". It binds the coa_neighbours source only (project.ts pageBindings), and the producer fills the page texts nbr.answer.* with the
+ *  counts (int) and the reach (len_ft_m_paren): the sentence is a page text, never written on screen. */
+export const NEIGHBOURS_RULE = 'neighbours_answer';
 /** The day a stored timestamp falls on in Toronto, in the report's D Mon YYYY form ("30 Nov 2026"), as the approved report B.html line 962 draws the
  *  footer ("Data as of 11 Nov 2026"); task-484 round 1 fix (grounder G8-2, dated 2026-12-01): the day form is PASSED IN (this file imports nothing, as the
  *  factor is), and project.ts passes formatDateDmyFixed (src/lib/parcels/lot-size-entry.ts: the Toronto calendar day, a fixed month table), replacing the
