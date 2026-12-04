@@ -3,11 +3,11 @@ id: TASK-498
 title: >-
   TOOLS.FOLD: the fold command, a lane's finished work merged onto the board the
   same way every time (moved off task-493)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:50:00Z'
+updated_date: '2026-12-04T19:53:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -819,4 +819,9 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 10 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mctool498/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mctool498/grounder-r1/TRIAGE.md
+
+Landed: C1 5c4476dc9, C2 1f7d2613f, C3 acdad7109, C3b 75cbfc607, C4 b81b25c84, C5 5bf03a351, C6 58e2ef097, each red then green through the real hooks; the test-only speed fix da7b13118; round 1 fixes 28cc0b58a and fbed4bac8; round 2 test-only fixes 2de395500; STATION PASS on 2756e64d3 (STATION.pass committed at 39147bf39), records only after it. Review range 260,946 characters, four review parts at most (RR-0763).
+
+Review round 2: 9 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/lanes/2026-12-04/mctool498/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mctool498/TRIAGE.md
+out-code-review-p4#1 MED fixed 2de3955
 <!-- SECTION:FINAL_SUMMARY:END -->
