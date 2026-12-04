@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:37:00Z'
+updated_date: '2026-12-04T19:50:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -811,6 +811,8 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 output review round 2 ruled by the separate grounder Beech-Rule-C4 at 8260f9f2d: 14 kept (p4#1 MED, the rest LOW or NIT), 12 not kept, 0 for the operator; nothing CRITICAL or HIGH. Test-only fixes now (p4#1 with p4#3, p4#4, p4#5, p3#1 to p3#5); the kept tool-code items p1#4, p1#5, p1#6, p1#7 and p2#5 (LOW or NIT) are recorded, not fixed, for the successor tooling card task-509. The red of LB1 is made by a difference planted in the helper (a trailing newline), removed for the green commit.
 
 2026-12-04 round 2 test-only fixes landed at 2de395500 (test files only). Round 2 records: GROUNDER.md from the grounder's file without its notes section, TRIAGE.md with nine fixed lines and five pile lines (p1#4, p1#5, p1#6, p1#7, p2#5, recorded for task-509); --outcomes passes every outcome line; five round 2 cites moved by the test-only fix (p3#2, p3#3, p3#4, p3#5, p4#5) are owed a re-issue by the grounder at HEAD (the NO ROUND 2 form).
+
+2026-12-04 STATION PASS on 2756e64d3 (the round 2 test-only fix), STATION.pass committed at 39147bf39. The close check run dry on a staged BUILT card accepts the round 2 outputs (no third round: the change after the round is test files only, with STATION.pass) and refuses only five moved cites (p3#2, p3#3, p3#4, p3#5, p4#5, owed a re-issue by the round 2 grounder at HEAD) and the round 2 Final Summary block, which the closing commit carries. The card stays RUNNING until the re-issue.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
