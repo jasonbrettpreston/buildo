@@ -686,7 +686,7 @@ export async function planPrep(a) {
   const phase = a._?.[0];
   const taskId = str('task', '').toLowerCase();
   const lane = str('lane', '');
-  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
+  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review or post: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
   const dry = a['dry-run'] === true;
   // task-493 D5 (F6): the size bound of the review calls, checked before anything is read; a raise is passed to every spawn as the pair and recorded in FINDINGS-PLAN.md
   const bound = sizeBound({ flagMax: a['max-chars'], flagRuling: a.ruling, env: process.env });
@@ -884,8 +884,31 @@ export async function planPrep(a) {
       if (!/^Plan review round 1: \d+ folded, \d+ task, \d+ ruling, \d+ wontfix, \d+ pile; grounder \S+; triage \S+$/.test(lines[0]) || !lines.slice(1).every((l) => /^\S+ (CRITICAL|HIGH|MED) (folded|task|ruling|wontfix|pile)(\s.*)?$/.test(l))) refuse(`the block read from the check is not in the expected form (the check's text changed?): ${lines[0].slice(0, 100)}; the task is unchanged`);
       const have = planField.split('\n').map((l) => l.trim());
       const rounds = have.filter((l) => /^Plan review round \d+:/.test(l));
+      // task-498 C3b (RR-0762 D4 a; task-493 D4 with F5): post --new-round keeps every earlier round as history: its round line becomes "Superseded plan review round N: ..." and each of its
+      // outcome lines is prefixed "Superseded round N ", then the new block is appended; no count reads a line that begins "Superseded" (the gate, this post and outcomeErrors)
+      if (a['new-round'] === true && rounds.length) {
+        const OUTCOME = /^\S+ (CRITICAL|HIGH|MED) (folded|task|ruling|wontfix|pile)(\s.*)?$/;
+        let n = null;
+        const kept = planField.split('\n').map((l) => {
+          const t = l.trim();
+          const rm = /^Plan review round (\d+):/.exec(t);
+          if (rm) { n = rm[1]; return `Superseded plan review round ${n}:${t.slice(rm[0].length)}`; }
+          if (n !== null && OUTCOME.test(t)) return `Superseded round ${n} ${t}`;
+          return l;
+        });
+        const next = `${kept.join('\n').replace(/\s+$/, '')}\n\n${block}`;
+        const refs = new Set(asList(parseFM(taskText).fm.references).map((x) => String(x).trim()));
+        const addR = [...new Set([`${ev}/GROUNDER-PLAN.md`, ...(triage ? [`${ev}/TRIAGE-PLAN.md`] : []), ...seats.map((x) => x.path)])].filter((x) => !refs.has(x));
+        const argv = [bin, 'task', 'edit', taskId, '--plan', next, ...addR.flatMap((x) => ['--add-ref', x])];
+        say(board, argv.map((x) => (x === next ? '<plan field with the earlier round kept as Superseded lines, then the new block>' : x)));
+        if (dry) return 0;
+        const e = sh(argv);
+        if (e.status !== 0) throw new Stop(1, `backlog task edit failed: ${first(e.stderr || e.stdout || e.error?.message, 3)}`);
+        console.log(`plan-prep post: ${rounds.length} earlier round line(s) kept as Superseded lines, block and ${addR.length} reference(s) added to ${taskId}`);
+        return 0;
+      }
       const otherRound = rounds.find((l) => l !== lines[0]);
-      if (otherRound) refuse(`the plan field already holds "${otherRound.slice(0, 90)}": a second round line moves the gate's N (one round line holds the latest counts); remove it by hand`);
+      if (otherRound) refuse(`the plan field already holds "${otherRound.slice(0, 90)}": a second round line moves the gate's N (one round line holds the latest counts); post the new round with plan-prep post --new-round, which keeps the earlier round as Superseded lines (RR-0762 D4 a)`);
       if (rounds.length && !lines.every((l) => have.includes(l))) refuse(`the plan field holds the round line but not every outcome line of the block; fix it by hand (${lines.filter((l) => !have.includes(l))[0].slice(0, 80)})`);
       const refs = new Set(asList(parseFM(taskText).fm.references).map((x) => String(x).trim()));
       const wantRefs = [...new Set([`${ev}/GROUNDER-PLAN.md`, ...(triage ? [`${ev}/TRIAGE-PLAN.md`] : []), ...seats.map((s) => s.path)])];

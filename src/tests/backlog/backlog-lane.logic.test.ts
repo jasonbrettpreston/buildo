@@ -1514,3 +1514,63 @@ describe('task-498 C3: --outcomes on a plan folder', () => {
     expect(ok.status, ok.stdout + ok.stderr).toBe(0);
   });
 });
+
+// ---- task-498 C3b (RR-0762 D4 a; task-493 A6, D4 with F5): plan-prep post --new-round keeps the earlier round as Superseded lines that no count reads ----
+describe('task-498 C3b: post --new-round and the Superseded lines', () => {
+  const twoRounds = () => {
+    const f = prepFixture({ evidence: true });
+    stripRound(f);
+    confirmSeat(f, 'integration', 'HIGH');
+    fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), 'int#1 folded:"the plan text of the fixture task"\n');
+    const one = prep(f, 'post');
+    expect(one.status, one.stdout + one.stderr).toBe(0);
+    confirmSeat(f, 'reality-check', 'HIGH');
+    fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), 'int#1 folded:"the plan text of the fixture task"\nrea#1 folded:"the plan text of the fixture task"\n');
+    return f;
+  };
+  const lines = (f: Fx) => planText(f).split('\n').map((l) => l.trim()).filter(Boolean);
+  it('NR9d: post --new-round leaves one live round line, a Superseded round 1 line and the prefixed old outcome lines; without the flag the refusal names it', () => {
+    const f = twoRounds();
+    const before = planText(f);
+    const no = prep(f, 'post');
+    expect(no.status, no.stdout + no.stderr).toBe(3);
+    expect(no.stderr).toMatch(/plan-prep post --new-round, which keeps the earlier round as Superseded lines/);
+    expect(planText(f)).toBe(before);
+    const r = prep(f, 'post', ['--new-round']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const ls = lines(f);
+    expect(ls.filter((l) => /^Plan review round \d+:/.test(l))).toEqual([`Plan review round 1: 2 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/${f.task}/GROUNDER-PLAN.md; triage docs/reports/reviews/${f.task}/TRIAGE-PLAN.md`]);
+    expect(ls).toContain(`Superseded plan review round 1: 1 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/${f.task}/GROUNDER-PLAN.md; triage docs/reports/reviews/${f.task}/TRIAGE-PLAN.md`);
+    expect(ls).toContain('Superseded round 1 int#1 HIGH folded the plan text of the');
+    expect(ls).toContain('int#1 HIGH folded the plan text of the');
+    expect(ls).toContain('rea#1 HIGH folded the plan text of the');
+    expect(ls.indexOf('Superseded round 1 int#1 HIGH folded the plan text of the')).toBeLessThan(ls.indexOf('int#1 HIGH folded the plan text of the'));
+  });
+  it('SR1: the launch gate counts one round with a Superseded line present (no round or summary refusal)', () => {
+    const f = twoRounds();
+    expect(prep(f, 'post', ['--new-round']).status).toBe(0);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'round 2');
+    const r = lane(f, ['--dry-run']);
+    expect(r.stderr).not.toMatch(/Implementation Plan field lacks/);
+    expect(r.stderr).not.toMatch(/holds no "Plan review round/);
+    expect(r.stderr).toMatch(/Plan line/); // the plan text changed, so only the Plan line is stale: the grounder re-issues it
+  });
+  it('SR2: a second post after --new-round does not refuse on the Superseded line', () => {
+    const f = twoRounds();
+    expect(prep(f, 'post', ['--new-round']).status).toBe(0);
+    const again = prep(f, 'post');
+    expect(again.status, again.stdout + again.stderr).toBe(0);
+    expect(first(again)).toMatch(/nothing to post/);
+  });
+  it('SR3: outcomeErrors in plan mode judges an id only by its live line: a prefixed old line does not stand in for it', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { outcomeErrors: (a: Record<string, unknown>) => { errors: string[] } };
+    const verdicts = new Map([['x#1', { word: 'CONFIRMED', file: 'a', line: 1, quote: 'q', reason: 'HIGH real' }]]);
+    const base = { verdicts, triageText: 'x#1 folded:"the plan text of the fixture task"\n', lensKinds: new Map(), mode: 'plan', facts: { taskText: () => 'the plan text of the fixture task' } };
+    const wrap = (t: string) => `<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${t}\n<!-- SECTION:FINAL_SUMMARY:END -->`;
+    const live = 'Review round 1: 1 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder g; triage t';
+    const old = m.outcomeErrors({ ...base, summary: { text: wrap(`${live}\nSuperseded round 1 x#1 HIGH folded the plan text of the`), headText: '', grounderPath: 'g', triagePath: 't' } });
+    expect(old.errors.join('\n')).toMatch(/lacks 1 of 2 required line/);
+    const ok = m.outcomeErrors({ ...base, summary: { text: wrap(`${live}\nSuperseded round 1 x#1 HIGH folded the plan text of the\nx#1 HIGH folded the plan text of the`), headText: '', grounderPath: 'g', triagePath: 't' } });
+    expect(ok.errors).toEqual([]);
+  });
+});

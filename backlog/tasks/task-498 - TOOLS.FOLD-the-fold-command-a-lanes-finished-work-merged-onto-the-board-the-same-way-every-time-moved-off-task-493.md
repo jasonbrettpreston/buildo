@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T17:03:00Z'
+updated_date: '2026-12-04T17:15:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -784,4 +784,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 C1 landed at 5c4476dc9; review range 73,864 after C1. C2: rule-lists.mjs save-report (RR-0744) with the station lock refusal, the plan-prep lens count when the lens run ends (orchestrator item 41 part i) and task-493 round 2 p1#1 (the --max-chars bound always reaches the spawns).
 
 2026-12-04 C2 landed at 1f7d2613f; review range 101,921 after C2. C3: check-lane-close.mjs --outcomes takes a plan folder with --task and --lane (grounderErrors, the gate's Lane header test as planLaneError, outcomeErrors in mode plan with foldPending); its tests TT1 to TT5 sit in backlog-lane.logic.test.ts beside the plan-prep fixture they need (prepFixture, confirmSeat), not in check-lane-close.logic.test.ts as the plan names (deviation in file only; the assertions are the plan's).
+
+2026-12-04 C3 landed at acdad7109; review range 118,105 after C3. Deviation: the outcomeErrors filter that leaves Superseded lines out of the summary reading (plan C3b) landed with C3 at acdad7109, so SR3 is green on the C3b parent; NR9d, SR1 and SR2 carry the C3b red. C3b: plan-prep post --new-round keeps the earlier round as Superseded lines (RR-0762 D4 a).
 <!-- SECTION:NOTES:END -->
