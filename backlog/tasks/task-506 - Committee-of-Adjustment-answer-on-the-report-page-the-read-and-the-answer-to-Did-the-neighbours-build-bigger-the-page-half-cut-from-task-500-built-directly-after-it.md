@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T16:16:00Z'
+updated_date: '2026-12-04T16:20:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -711,4 +711,6 @@ regression#13 MED folded nbr.answer is not a
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-506 · Backlog; operator, verbatim: "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes")
+
+Dated note 2026-12-04 (M-246; task-506 plan review round 1, the grounder's re-read at 43d3ccb27, Birch-Rule-N6): (a) the since slot directly after the reach complies with Spec 126 item 12 (docs/specs/02-web-admin/126_maxbld_surface_standard.md:1204, the reach and any date window is always printed; no position is set). (b) The plan's UNVERIFIED line on the read's time limit is settled: no caller can hand the read one client and one transaction (src/lib/report-projection/read-stored.ts:20 Queryable holds only query; src/lib/parcels/report-page.ts:64 and src/lib/parcels/report-compute.ts:98 pass the shared pool), so the read takes its own client in the form of src/lib/parcels/report-record.ts:174-175 (withTransaction, src/lib/db/client.ts:129), and the fake-pool tests need matchers for the BEGIN and set_config statements. (c) One gap for the lane to settle at commit 1 and report: the admin preview (src/lib/admin/report-preview-live/stored-page.ts:70) receives only a Queryable, so say there whether that one read goes through the pool or runs without the time limit. Six verdict cites were re-issued after today's folds; verdicts unchanged.
 <!-- SECTION:NOTES:END -->
