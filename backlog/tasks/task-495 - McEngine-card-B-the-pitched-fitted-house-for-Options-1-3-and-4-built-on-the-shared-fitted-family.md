@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T14:51:00Z'
-updated_date: '2026-12-04T12:55:00Z'
+updated_date: '2026-12-04T13:00:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -14,6 +14,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-494
+references:
+  - docs/reports/reviews/task-495/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-495/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-495/seat-integration-1.md
+  - docs/reports/reviews/task-495/seat-reality-check-1.md
+  - docs/reports/reviews/task-495/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1990
@@ -800,6 +806,43 @@ Owned by task-496, which task-504 has joined (RR-0737). It runs on a head holdin
 - F12 (§3.5, §3.7, §8 B, §7 P7): the Option 5 text re-pointed with the 25 count; expected_unchanged and expected_floors; the parent hash and the exact ten ids. Answers regression#3, regression#4, regression#5, regression#6.
 - F13 (§3.5, §3.4, §8, §17): retighten conditions, the kept-slope evidence on the by-law basis, exact commands, the Q7 and Q10 rule cites. Answers step-132#4, reality-check#3, plan-protocol#1, agents-s7-s11#4.
 - F14 (§3.3, §5, §11, §17 Q3): the roof pairing RULED (RR-0746): test constants on this card, stored with the houseplex pages (task-132). Answers the four CONFLICT ids bylaw-133-p1#7, ms-1#2, plan-protocol#3, step-132#5.
+
+Plan review round 1: 59 folded, 0 task, 4 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-495/GROUNDER-PLAN.md; triage docs/reports/reviews/task-495/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#2 MED folded Its order checks ind
+plan-compliance-agents-s5-1to3#6 MED folded The 40 seconds is ca
+plan-compliance-agents-s7-s11#1 MED folded The owed O3 100-lot
+plan-compliance-bylaw-133-p1#6 MED folded RR-0740 item 1 is th
+plan-compliance-bylaw-133-p2#2 MED folded one planted vector p
+plan-compliance-bylaw-133-p2#3 MED folded 25 row-runs of room
+plan-compliance-bylaw-133-p2#6 MED folded | pitched_fitted_rid
+plan-compliance-bylaw-133-p3#1 MED folded no pitched figure is
+plan-compliance-bylaw-133-p3#4 MED folded Two new refuse words
+plan-compliance-bylaw-133-p3#5 MED folded W3b = 369 × 5 = 1,84
+plan-compliance-inc-1#1 MED folded An overrun is caught
+plan-compliance-inc-1#4 MED folded ends at the later se
+plan-compliance-inc-1#7 MED folded The 160,000 stop of
+plan-compliance-ms-1#1 MED folded R5 asserts the refus
+plan-compliance-ms-1#2 MED ruling RR-0746
+plan-compliance-ms-1#4 MED folded fitted_storeys_above
+plan-compliance-ms-1#5 MED folded The raised ceiling i
+plan-compliance-plan-protocol#2 MED folded refreshed to 369 x 5
+plan-compliance-plan-protocol#3 MED ruling RR-0746
+plan-compliance-plan-protocol#6 MED folded This fires the real
+plan-compliance-step-132#3 MED folded Its measured constan
+plan-compliance-step-132#5 MED ruling RR-0746
+plan-compliance-step-132#7 MED folded The count of 2 is ra
+plan-compliance-surface-136#2 MED folded The bound and the as
+plan-error-paths#1 MED folded the lot with counted
+plan-error-paths#3 MED folded floor_above_walls_fi
+plan-error-paths#4 MED folded not by any runtime b
+reality-check#1 MED folded It is renamed floor_
+reality-check#2 MED folded It never compares th
+regression#1 HIGH folded The units isolation
+regression#2 MED folded This card measures n
+regression#3 MED folded is re-pointed to the
+regression#4 MED folded expected_unchanged a
+regression#5 MED folded One parent hash over
+regression#7 MED folded copyIds (:63) gains
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
