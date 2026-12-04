@@ -7,13 +7,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T16:14:00Z'
+updated_date: '2026-12-04T16:16:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
 milestone: m-3
 dependencies:
   - TASK-500
+references:
+  - docs/reports/reviews/task-506/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-506/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-506/seat-integration-1.md
+  - docs/reports/reviews/task-506/seat-reality-check-1.md
+  - docs/reports/reviews/task-506/seat-regression-1.md
 priority: high
 type: build
 ordinal: 911
@@ -663,6 +669,42 @@ Dated note (one line): Dated note 2026-12-04 (M-246; MF-110 · McFrontend queue 
 - That round-241 stays unclaimed until the orchestrator claims it.
 - That task-500's landed shapes (CT keys, neighbours.ts lines, the RS-1 reader) survive its fold unchanged. Re-read after task-500 folds.
 - That the measured size matches the GUESS.
+
+Plan review round 1: 57 folded, 0 task, 5 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-506/GROUNDER-PLAN.md; triage docs/reports/reviews/task-506/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH ruling RR-0762
+plan-compliance-inc-1#2 MED folded every PLAN-500-v2 ci
+plan-compliance-inc-1#3 MED folded Each carries a {sinc
+plan-compliance-ms-1#1 HIGH ruling RR-0762
+plan-compliance-ms-1#2 HIGH folded Core has no role-uni
+plan-compliance-plan-protocol#1 HIGH ruling RR-0762
+plan-compliance-plan-protocol#2 MED folded Set the optimization
+plan-compliance-step-132#3 MED folded the fallback is one
+plan-compliance-step-132#4 MED ruling RR-0762
+plan-compliance-surface-136#2 MED folded Canaries a to f (fe.
+plan-compliance-surface-136#3 MED folded It is pinned in T8 b
+plan-engineering-eng-all#3 MED folded Step 0, the self-che
+plan-engineering-eng-all#4 MED folded A 375 px wrap assert
+plan-error-paths#1 MED folded the longitude half-s
+plan-error-paths#2 MED folded the existing stateme
+plan-error-paths#4 MED folded nbr_unread_<o> is it
+plan-error-paths#5 MED folded so one visible part
+plan-ux#1 HIGH folded never the dash that
+plan-ux#4 MED folded filled from nbr.sinc
+integration#1 MED folded report-lot-size-rule
+integration#2 MED folded step 2 (seed) runs b
+integration#3 MED folded web-landing.logic.te
+integration#4 MED folded C1 stages the regene
+integration#5 MED folded written by the orche
+integration#6 MED folded run npm run target-f
+integration#8 MED folded task-130 (LATER, MF-
+reality-check#1 MED folded v3 has no commit 4;
+reality-check#2 MED folded o1 and o2 nbr.answer
+regression#1 HIGH folded customer-report-read
+regression#2 HIGH folded REACH_SQL and NEIGHB
+regression#3 HIGH folded report-most-space.lo
+regression#6 MED folded C2 widens Source and
+regression#9 MED folded the cloned-value thr
+regression#13 MED folded nbr.answer is not a
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
