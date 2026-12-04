@@ -1,10 +1,11 @@
 ---
 id: TASK-489
 title: report shell follow-ups (task-484 round 2)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:48:00Z'
+updated_date: '2026-12-04T12:51:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -17,6 +18,14 @@ references:
   - docs/reports/reviews/task-489/seat-integration-1.md
   - docs/reports/reviews/task-489/seat-reality-check-1.md
   - docs/reports/reviews/task-489/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: fix
 ordinal: 900
 ---
@@ -504,4 +513,6 @@ regression#3 MED folded a planted red per ne
 2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-489 · Backlog; operator, verbatim: "1 yes 2. reco approved")
+
+2026-12-04 taken on the board at lane launch (lane mcreport489, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport489, branch wf2/mcreport489), RR-0240
 <!-- SECTION:NOTES:END -->
