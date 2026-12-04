@@ -4,13 +4,19 @@ title: report shell follow-ups (task-484 round 2)
 status: LATER
 assignee: []
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:46:00Z'
+updated_date: '2026-12-04T12:47:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
 milestone: m-3
 dependencies:
   - TASK-484
+references:
+  - docs/reports/reviews/task-489/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-489/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-489/seat-integration-1.md
+  - docs/reports/reviews/task-489/seat-reality-check-1.md
+  - docs/reports/reviews/task-489/seat-regression-1.md
 type: fix
 ordinal: 900
 ---
@@ -475,6 +481,21 @@ Head: 9dc896445 (wf2/board). Every cite was re-read at this head. The commits si
 - regression#4: section 3 Comment, the rewrite must "keep the MF-106 intent facts"; the scan at ui :92-96 is rerun.
 - regression#5: section 6 step 10, "review the diff of each golden and the landing sample".
 - regression#7: section 5 seed, "the generated note is worded per column"; the K2 loop left as it is.
+
+Plan review round 1: 22 folded, 0 task, 2 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-489/GROUNDER-PLAN.md; triage docs/reports/reviews/task-489/TRIAGE-PLAN.md
+plan-error-paths#1 HIGH folded CASE WHEN frontage_m
+plan-error-paths#2 HIGH folded favourite: value ===
+plan-error-paths#3 MED ruling RR-0746
+plan-ux#2 HIGH folded the default built is
+integration#1 HIGH folded Spec-diff: N-A the s
+integration#6 MED folded npm --prefix mobile
+reality-check#1 HIGH folded the loader writes is
+reality-check#2 HIGH folded CASE WHEN zoning_bas
+reality-check#3 HIGH folded exception_number::te
+reality-check#5 MED ruling RR-0746
+regression#1 HIGH folded a planted red for ea
+regression#2 HIGH folded a missing or non-str
+regression#3 MED folded a planted red per ne
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
