@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:10:00Z'
+updated_date: '2026-12-04T19:22:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -626,4 +626,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's second re-read at 9290a
 2026-12-04 taken on the board at lane launch (lane mcapp499, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp499, branch wf2/mcapp499), RR-0240
 
 2026-12-04 session 1 (lane mcapp499): commit 0, prereg-MF-114-1.json (round 246, claimed in ~/Buildo-scratch/ids/round-246) alone with this card; then D, F in plan order.
+
+Dated lane note 2026-12-04 (lane mcapp499, grounder Board-Rule-K7 build ruling at 59a0675ff, build#1 and build#2): plan section 6 S12 is read with this scope: Options 3 to 7, every 16 ms frame from the turn start to landAt, pieces with opacity above 0.05, no two boxes intersect by more than 0.5 m3 (0.05 m edge tolerance), red on the landed rows; plus a recorded-overlap pin for the approved rows of Options 1, 2 and 8 (109.5, 12, 156.8 m3 within 260-400, 1370-1430, 250-470 ms, read on the 10 ms grid they were measured on). S6 is a named re-pin in D: rollerAt(land - 400, k, 4137) is not 4137 and the counter never falls on 16 ms steps to the landing; F makes no S6 change. The plan text is not rewritten.
 <!-- SECTION:NOTES:END -->
