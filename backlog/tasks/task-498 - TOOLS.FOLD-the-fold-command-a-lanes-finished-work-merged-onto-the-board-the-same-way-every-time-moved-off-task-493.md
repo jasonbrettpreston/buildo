@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:50:00Z'
+updated_date: '2026-12-04T18:56:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -800,4 +800,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 output review round 1 ruled by the separate grounder Pine-Rule-K4 at b886ae97a: 10 kept (p1#1 MED, p2#1 MED, p2#2 MED, p1#2, p1#4, p1#7, p2#3, p2#6, p3#2 LOW, p1#6 NIT), 8 not kept, 0 for the operator. Fix 1: backlog-fold.mjs stop() called once per site (p1#1), the generatedSet JSDoc (p1#6), the F16 control case (p3#2).
 
 2026-12-04 fix 1 landed at 28cc0b58a. Fix 2: save-report --root required for a lane GROUNDER.md (p2#1), a refusal with no lens output in the folder (p2#2), an own-property name lookup (p2#3), a refusal per absent seat file (p2#6); backlog-brief --grounder flushes before its exit (p1#2, and the same pattern of the --planner path at line 59, in this card's Files scope) and refuses a valueless --dir (p1#7); backlog-next --lanes reads HEAD with gitFreeEnv (p1#4).
+
+2026-12-04 fix 2 landed at fbed4bac8. Round 1 records: GROUNDER.md copied unchanged from the grounder's file and TRIAGE.md with ten fixed lines; --outcomes passes every outcome line. The close check's form refuses the p1#1 cite (the cited line occurred more than 3 times in backlog-fold.mjs) and, after the fixes, the cites of eight ids whose lines the fixes moved; the fixes touch non-test code, so the whole-range round 2 is owed. Review range 257,130 after the fixes.
 <!-- SECTION:NOTES:END -->
