@@ -170,6 +170,8 @@ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
     const b = makeBoard(); closedLane(b);
     backlog(b.board, ['task', 'edit', b.task, '--append-notes', 'an orchestrator note on the board']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board edit');
     refused(fold(b), /R6: task-\d+ was edited on the board after the branch point/);
+    const c = makeBoard(); closedLane(c); // round 1 fix out-code-review-p3#2: the control, as F14 has it
+    expect(fold(c).status).toBe(0);
   });
   it('F18: a close commit with no GROUNDER.md is refused', () => {
     const b = makeBoard(); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': 'export const x = 2;\n' }); close(l, { grounder: false });
@@ -369,6 +371,7 @@ describe('task-498 C4: the fold and its failures', () => {
       const code = await done;
       expect(code, err).not.toBe(0);
       expect(err).toContain(`interrupted by ${sig}`);
+      expect(err).toMatch(/the merge was aborted; the board is back at [0-9a-f]{9} with a clean status/); // round 1 fix out-code-review-p1#1: the abort line of the one fail() call reaches the person
       unchanged(b, before);
     }, 60000);
   }

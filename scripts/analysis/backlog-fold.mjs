@@ -100,7 +100,7 @@ export function verifyParents({ sha, parents, oldHead, step }) {
   return `the commit ${sha} landed with parents ${parents.join(' ') || '(none)'}, not ${oldHead} then ${step}: the board holds a merge of the wrong form; recover by hand with a corrective merge commit of the same form (git merge --no-ff ${step} on wf2/board through the real hooks); the landed commit is not reset or amended (Spec 137 7.4)`;
 }
 
-/** The generated set G of a tree read with `show(path)` (null when absent): [{group, outputs, run, check}]. Every path list is read from the files and exports at run time, never retyped. */
+/** The generated set G of a tree read with `show(path)` (null when absent): { set: [{group, outputs, run, check}] for (i) to (iii), family: the report family writers of (iv) in order [{group, name, outputs, dirs, run, check}], landing: the landing sample path or null }. Every path list is read from the files and exports at run time, never retyped. */
 export function generatedSet(show) {
   const set = [];
   // (i) each rule list whose generated_by is a script; (ii) the rule-lists page; (iii) the system map
@@ -290,7 +290,7 @@ async function foldStep({ board, step, plan, state }) {
   };
   const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null);
   const m = await run(['git', 'merge', '--no-ff', '--no-commit', step.sha]);
-  if (stop()) return stop();
+  { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
   if (mergeHead() !== step.sha) {
     if (g('rev-parse', 'HEAD').stdout.trim() !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge concluded on its own (HEAD ${g('rev-parse', 'HEAD').stdout.trim()}); recover by hand (Spec 137 7.4)`] };
     return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge --no-ff --no-commit ${step.sha.slice(0, 9)} did not begin a merge: ${first(m.stderr || m.stdout, 3)}`] };
@@ -306,7 +306,7 @@ async function foldStep({ board, step, plan, state }) {
     log.push(w.run.join(' '));
     const r = await run(w.run);
     record();
-    if (stop()) return stop();
+    { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
     if (r.status !== 0) return fail(`the writer ${w.run.join(' ')} failed: ${first(r.stderr || r.stdout, 3)}`);
   }
   const fam = [...gs.family];
@@ -324,7 +324,7 @@ async function foldStep({ board, step, plan, state }) {
         log.push(argv.join(' '));
         const r = await run(argv);
         record();
-        if (stop()) return stop();
+        { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
         if (r.status !== 0) return fail(`${argv.join(' ')} failed: ${first(r.stderr || r.stdout, 3)}`);
       }
     }
@@ -339,7 +339,7 @@ async function foldStep({ board, step, plan, state }) {
   if (toAdd.length) { const ad = g('add', '--', ...toAdd); if (ad.status !== 0) return fail(`git add failed: ${first(ad.stderr, 2)}`); }
   const left = unmerged();
   if (left.length) return fail(`unmerged path(s) remain outside what the writers resolve: ${left.slice(0, 5).join(', ')}`);
-  if (stop()) return stop();
+  { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
   // step 3: something else concluded the merge?
   const nowHead = g('rev-parse', 'HEAD').stdout.trim();
   if (mergeHead() !== step.sha || nowHead !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: the merge was concluded by something else (MERGE_HEAD ${mergeHead() ?? '(none)'}, HEAD ${nowHead}, expected HEAD ${before}); nothing is aborted; recover by hand: check ${nowHead} is a merge of the same form (Spec 137 7.4)`] };
