@@ -1,29 +1,31 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T21:28:40.583Z file_sha256=8c145b3be735579171d1d5a44ccafab56f07c1152ffa430954b83a2d96ade777 prompt_sha256=92293fd9c4570ffaf9f8682fb5b6d7fe8298a3a7bdaa95d225ca1b6e08c3e5ec
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:23:30.743Z file_sha256=e98c120102e6c51342e9303f66140b6b03cbb0c2bd164dbbaad54551a4874388 prompt_sha256=4c175c3125698cefa36a317422eee73a3767618282d7e919cc38d7dd18a478c9
 🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — Spec 137 §7.1 "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card" — PLAN §8 "If Part 1 measures over 80,000, the extra line falls between C1a and C1b. That makes three parts" — the plan budgets 142,000 to 196,000 and openly plans a three-part review, which the clause forbids, and it names no --max-chars ruling for this card — fix: cut to two parts each at or under 80,000, or re-cut the piece as its own card and record the RR id used at --max-chars
-BUG severity=HIGH — RR-0746 "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built" — PLAN §7 "Q1: roof read-time flags (built) / stored pairing rows." — this card is the houseplex pages being built, so the ruling requires the pairing stored here, not deferred behind a switch point — fix: cite a later ruling superseding RR-0746 or add the stored pairing rows to this card
-BUG severity=HIGH — AC #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — PLAN §0 "The fold of this card waits for GO-2 (step 8) and a read-only dev check (section 7, R1)" — no grounder run appears anywhere in the plan, so the fold is never re-executed — fix: add the grounder step and its PASS line to sections 6 and 7
-BUG severity=HIGH — AC #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE — no write_scope and no brief file is declared anywhere in the plan; the Files line is not a write_scope — fix: add the brief with write_scope front matter at C0 or C1a
-BUG severity=HIGH — operator note 2026-11-20 (M-246, item 4) "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — PLAN §5 "O1 (orchestrator): MF row, round claim, plan review, then OPT (RR-0695)" and "C3: MF-119.json panel" — neither the lens set nor the close check nor the three PASS gates are named for O1 or C3 — fix: name lensSet and check-lane-close at O1/C3 with their PASS lines
-DEFER severity=MED — MD:641 design-fit "every stored row/task maps to a designed report or search element or a supporting function; every designed number bound, served, populated" — PLAN §4 "Exception: the suite keys are proven on the planted fixture, because golden rows lack the share cell (section 3)" — C-4 is narrowed by an exception no pasted ruling grants, so the suite numbers are not proven populated on the admin preview route — fix: plant a preview-route lot carrying the share cell, or record a dated ruling for the exception
-DEFER severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — PLAN §7 "Q5: Basement as two rows (built) / one combined value with a new rule." — a new rule is opened with no quoted search of the record — fix: quote the search or keep the existing single-row shape
-DEFER severity=LOW — plan-protocol §4 "each push's contents, suite, gates, commit-msg trailers, ids, operator tty step" — PLAN §5 "Messages name MF-119 only. No M-n, LC-n, R-XX, INV-n or BOOT-1 token appears in any message or trailer" — contents, suite, trailers and ids are covered, the operator tty step is never named — fix: add the operator tty step to each push in section 5
+BUG severity=HIGH — AC #3 "`write_scope` declared in the brief" — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — PLAN-132-v3 §12 "inc-3#4 / plan-protocol#4: At O1 the orchestrator records that the brief write_scope is exactly the Files line of the Description; no new brief file is written." — the plan writes no brief and names no existing brief file, and the card front-matter pasted here (status, milestone, assignee, labels) carries no write_scope, so the declared scope never lands in a brief front-matter block — fix: at O1 write the brief with a front-matter block whose write_scope equals the Files line, or name the existing brief file and add write_scope to its front-matter.
 
-MET — AC #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — PLAN §5 — "C0: prereg-MF-119-1.json alone (expected moves: R1 to R5, the pins above)"
-MET — AC #8 "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72) — PLAN §5 — O1 puts the MF row and round claim before any build commit
-MET — RR-0697 "8. a 10 a" — PLAN §2.2, §2.3 — B9.8 to B9.10 move to `owed` and units_flat, units_pitched_a, units_pitched_b render payload_only
-MET — RR-0656 item 2 "costs read not yet available" — PLAN Description — cost stays Not yet available on both options
-MET — RR-0730 Q3 dash rule — PLAN §3 — before GO-2 every fitted value shows the dash, asserted by R4 and R5
-MET — RR-0693 "We need to add these with the right labels" — PLAN §2.3 — row-labels added and GEN-ROW-NO-LABEL refused
-MET — Spec 137 §7.1 "The Files line is written once, in the Description" — PLAN §0 trap 10 — the Files line appears only in the Description
-MET — AC #6 "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490) — PLAN §4 — every listed test states red at parent then green
+DEFER severity=MED — RR-0801 "The name for Houseplex (4 Units) should be Houseplex (up to 4 Units) or (2 to 4 Units) ..." and RR-0802 "Let's do this  recommend \"up to 4 Units\"." — PLAN-132-v3 §2.5 "the landing keeps \"Houseplex (4 Units)\" (RR-0777 c)" and "RR-0802 names the report option only." — the plan scopes the later rename to the report option with no quoted words that do so, so the landing, the build animation and Tracked Lots keep the name the operator said should change, and the RR-0777 c vs RR-0801/0802 conflict is never resolved — fix: record which ruling wins for the landing and phone names, or carry the rename into those surfaces.
+
+DEFER severity=MED — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-132-v3 §8 "Total raw ~135.5k; calibrated 176,000 to 244,000." and §11 "The measured size." — the size is a calibration extrapolation labelled neither MEASURED with a source nor GUESS, and the measured size is listed UNVERIFIED — fix: label every size row MEASURED (with its source) or GUESS.
+
+DEFER severity=MED — RR-0803 "size yes - make sure the card has teh right labels and context and goes directly after the firs tin priority and make sure it has the right lane" (MORNING-DECISIONS.md:4225) — PLAN-132-v3 §8 "Ruled by RR-0803 (MORNING-DECISIONS.md:4224-4228, \"size yes\"): one card, stop 250,000 characters, output review in up to four parts at the commit lines above." and binding note 12 "The size stop is 250,000 characters, up to four parts at the commit lines (RR-0803, MD:4225)" — the pasted verbatim contains no character stop and no part count, so the exception the card rests on is asserted, not quoted from the record — fix: quote the words that set the stop and the part count, or cut the card at the limit the record does state.
+
+DEFER severity=LOW — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added." — PLAN-132-v3 "Not in scope" "The sheet's Heritage, Ravine, Corner and Confidence rows: task-76." and "Ad D2 after Option 3: task-216." and "INV-13 vectors: task-130." — three new owed lines name a home but no source line — fix: cite the gap-register row or ruling each line comes from.
+
+MET — RR-0794 "obviously the current one" — PLAN-132-v3 §1 — the design source is draft v3 B-current.html and the 12 November B.html is cited nowhere; each override (RR-0656 item 2, RR-0706, RR-0663, RR-0741 (a), RR-0802) is named.
+MET — RR-0697 "8. a 10 a" — PLAN-132-v3 §2.2 — B9.8 to B9.10 go to `owed` with the cited reason and units_flat, units_pitched_a, units_pitched_b are carried payload_only in seed-report-v2.mjs.
+MET — RR-0706 "They all get the same treatment even the About the Lot" — PLAN-132-v3 §2.2 and R2 — every length is bound to len_ft_m_paren, pinned as "36.1 ft (11.00 m)" and "55.8 ft (17.00 m)", not the design's metric-only figures.
+MET — RR-0762 "D1 yes, D2 yes ..." — PLAN-132-v3 §2.2 o4 and report-page.logic.test.ts:776 — o4 bigger.answer stays Not yet available while o3 reads Not yet evaluated as draft v3 :1251 draws it.
+MET — RR-0793 "we just need the main report to work - this is later work" — PLAN-132-v3 "Not in scope" — the inner Other roof form block is held out with owed lines on task-277 and task-485.
+MET — Dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set ... plus its separate grounder" — PLAN-132-v3 header and §12 — the round-1 record shows the named lens passes plus GROUNDER-PLAN.md, and the fold grounder PASS line is required at C3.
+MET — RR-0624 "the secondary suite illustration - looks bad - let's remove the illustration" — PLAN-132-v3 §2.2 Suite Size box — the suite box is built with no picture (CHANGES.json:428-429 cited).
+
+REJECT — RR-0632 "just state the total nbr of stories ... it should match the main image" — accused of keeping the "Storeys below the main walls 3" sheet row — not a real issue: RR-0632 targets the side view, which the plan fixes to one total count, and RR-0794 approves draft v3 :1877, which draws that row.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 18   Unmet: 8
-Rules met: fe.05, fe.06, fe.24, fe.53
+Clauses checked: 50   Unmet: 5
+Rules met: none
 
 ---
-⏱  35611ms (35.6s)
-📊 Tokens — total: 26885, input: 17218, output: 9667, reasoning: 8316
+⏱  94954ms (95.0s)
+📊 Tokens — total: 54713, input: 31012, output: 23701, reasoning: 22282

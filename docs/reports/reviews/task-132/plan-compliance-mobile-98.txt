@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:23:30.737Z file_sha256=7dccd372ac09237cf5568eaa868ef1a4efa16b52ac652a34c68565e713c03669 prompt_sha256=5fb62ce16f445cd80022d1a94db87de34be924fc0927f2da00ac4c278d3b366e
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0802 "Let's do this  recommend "up to 4 Units". ..." and RR-0801 "The name for Houseplex (4 Units) should be Houseplex (up to 4 Units) or (2 to 4 Units) ..." — plan §2.5 "the landing keeps "Houseplex (4 Units)" (RR-0777 c)" — cannot see the scope limitation the plan asserts; the pasted RR-0801/0802 text carries no report-only wording while the plan keeps "(4 Units)" on a landing sample it edits and "Houseplex ({n} Units)" on Tracked Lots — cite RR-0777 c verbatim or add the rename to those surfaces (or a named line per RR-0694)
+DEFER severity=LOW — RR-0730 "… yes to all …" (Q3: figures not yet stored show the dash) — plan §3 "The dash on unstored o3 and o4 fitted rows and on the suite tile is the built null rule extended to these options, not RR-0730 Q3 itself" — the dash on o3/o4 is an extension the pasted Q3 does not name (it named Option 2 figures) — record it as the existing null-value default, or get a ruling naming o3/o4
+DEFER severity=LOW — AC #3 "The brief file opens with a front-matter block" — plan §12 "no new brief file is written" — cannot see a brief front-matter declaring write_scope; the plan defers it to an O1 record only — confirm the existing brief's front-matter carries write_scope
+REJECT — RR-0746 — accused of moving the pairing check off the task-495 tests — not a real issue: the plan keeps the check and only re-points the ROOF_PAIRING constant to fitted_family.headline_pairing under task-130, which is a line on an existing card per RR-0694
+REJECT — RR-0762 / "Not yet evaluated" — accused of inventing a pending kind not named by a ruling — not an issue: RR-0794 approves draft v3 as the design and the card states Option 3's bigger.answer reads "Not yet evaluated" as draft v3 draws it (B-current.html:1251)
+MET — RR-0794 — plan Design block — o3/o4 built from B-current.html:1210-1262 and :1271-1320, draft v3 is the source
+MET — RR-0793 — plan Not-in-scope — inner "Other roof form" block held out with owed lines on task-277 and task-485
+MET — RR-0697 — plan §2.2 — B9.8 to B9.10 moved to owed; units_flat, units_pitched_a, units_pitched_b marked payload_only
+MET — RR-0762 D2 — plan o4 bigger.answer — Option 4 bigger.answer reads Not yet available
+MET — RR-0656 item 2 — plan tiles/cost panel — Cost to Build reads Not yet available on both options
+MET — RR-0706 — plan §2.2 len_ft_m_paren — lengths feet first with metres in brackets ("36.1 ft (11.00 m)")
+MET — RR-0632 — plan From the side / Layout — one total storeys count on the face and the suite box as a standard box in the two-column grid
+MET — MD:641 design-fit — plan C-3/C-4 — every designed number on o3/o4 bound, served, populated per arm
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 25   Unmet: 0
+Rules met: none
+
+---
+⏱  92039ms (92.0s)
+📊 Tokens — total: 55371, input: 32123, output: 23248, reasoning: 22443
