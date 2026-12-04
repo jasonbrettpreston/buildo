@@ -14,6 +14,9 @@
 // S4 re-pinned and S4b, the plate's centre held on the stage (RR-0726); S9 the typed decimals as an explicit list; S10 the new stops and scales;
 // S11 the first new block and the title times (L1); S13 no sort cycle (Z1); S14 the eight samples (R2); S15 no fade between options (RR-0732 2);
 // S16 the lot tint fade (P5).
+// task-499 F (PLAN-499-v4 section 6 F): S2 the five marks (the hold, RR-0750 (2): the list's last tick at 35,000 ms, the story 39,790 ms); S5 and S7
+// re-pinned: the counter rolls by a quartic ease-out to its target, or with none to the option's sample (R2), never above it and never back down
+// (RR-0769 (6) "retirn the roll back"; RR-0580's roll-back is retired by the dated note in Spec 100).
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -60,8 +63,8 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     expect(BUILD_SEQUENCES).toHaveLength(BUILD_OPTION_KEYS.length + 1);
   });
 
-  it('S2 the marks are 34,600, 35,850 and 38,770 ms, computed from the table', () => {
-    expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, STORY_MS: 38770 });
+  it('S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table', () => {
+    expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, HOLD_AT: 34280, HOLD_MS: 1020, STORY_MS: 39790 });
   });
 
   const MOVE = EACH - BUILD_CAMERA.holdMs;
@@ -101,10 +104,11 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     expect(pinOf(5000)).not.toEqual([0, pin]);
   });
 
-  it('S5 with no target the counter never repeats within a turn and never rests', () => {
+  it('S5 with no target the counter rolls to the option\'s sample, never down, and lands on it with the last block (R2)', () => {
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
       const v = range(turnStart(k), turnStart(k) + EACH).map((t) => rollerAt(t, k, null));
-      expect(v.slice(1).every((x, i) => x > (v[i] ?? x))).toBe(true);
+      expect({ k, up: v.slice(1).every((x, i) => x >= (v[i] ?? x)), max: Math.max(...v) }).toEqual({ k, up: true, max: sampleOf(k) });
+      expect(rollerAt(turnStart(k) + landAt(k), k, null)).toBe(sampleOf(k));
     }
   });
   it('S6 with a target it lands exactly on the target as the turn\'s last piece lands, and stays there', () => {
@@ -120,14 +124,13 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
       expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
     }
   });
-  it('S7 when it has passed the target it rolls back down to it', () => {
+  it('S7 a small target is never passed: no roll-back (RR-0769 (6)); the roll waits for the name and rises by a quartic ease-out', () => {
     const k = 3, target = 120;
     const v = range(turnStart(k), turnStart(k) + landAt(k) + STEP).map((t) => rollerAt(t, k, target));
-    const peak = Math.max(...v);
-    expect(peak).toBeGreaterThan(target);
-    const after = v.slice(v.indexOf(peak));
-    expect(after.slice(1).every((x, i) => x <= (after[i] ?? x))).toBe(true);
+    expect(Math.max(...v)).toBe(target);
+    expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
     expect(v[v.length - 1]).toBe(target);
+    expect(rollerAt(turnStart(k) + BUILD_STAGE.label.swapAt, k, 4137)).toBe(0); // Option 3's name comes in at 400 ms, the roll 120 ms after it
   });
 
   it('S8 the same t gives the same paths', () => {

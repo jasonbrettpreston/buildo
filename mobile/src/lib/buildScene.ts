@@ -13,6 +13,10 @@
 // RR-0732 3); the turn goes both ways (RR-0714 (3); the RR-0667 item 4 fall-only rule and the demo frame fit are retired); the depth sort is a
 // separating-plane test plus one ordered pass (Z1); the shadows are soft (P4), the lot tint fades as the options start (P5), the turntable has a
 // rim mark (P6); firstInAt gives an option's first new block (L1) and sampleOf its illustrative sample size (R2, RR-0728 counter (a)).
+// task-499 F (MF-114; PLAN-499-v4 section 4 F): marks() gains the hold (HOLD_AT, HOLD_MS: the build's last frame holds while the list finishes,
+// RR-0750 (2)), and STORY_MS is wall time; sceneAt maps wall time to the drawing's time (held during the hold); rollerAt follows R1 (a quartic
+// ease-out from the name to the landing, never above the target, no roll-back, RR-0769 (6)); titleAt is when an option's name comes in (L1);
+// modelSVG draws the block's amber outline (st.glow, DEMO:641) and the lot tint at st.fill (P5).
 import {
   BUILD_CAMERA,
   BUILD_CITY,
@@ -49,11 +53,20 @@ const ix = <T,>(a: readonly T[], i: number, d: T): T => a[i] ?? d;
 /* ---------- the marks ---------- */
 const O = BUILD_TIMING.options;
 const NOPT = BUILD_OPTION_KEYS.length;
-/** The story's marks for the eight options: the fold, the ready line and the end of the still hold (DEMO:306-308). */
-export function marks(): { T_FOLD: number; T_READY: number; STORY_MS: number } {
+/** The story's marks for the eight options (DEMO:306-308): the fold and the ready line in drawing time; HOLD_AT, the drawing time at which the build's
+ *  last frame holds (the moment the list window would start to leave, T_FOLD - fold.clear), and HOLD_MS, how long it holds so the list's last tick
+ *  lands at list.end and the window leaves one beat later (task-499 F3); STORY_MS, the story's end in wall time (the drawing's end plus the hold). */
+export function marks(): { T_FOLD: number; T_READY: number; HOLD_AT: number; HOLD_MS: number; STORY_MS: number } {
   const T_FOLD = O.start + NOPT * O.each;
   const T_READY = T_FOLD + BUILD_TIMING.readyAfterFold;
-  return { T_FOLD, T_READY, STORY_MS: T_READY + BUILD_TIMING.readyMove + BUILD_TIMING.hold };
+  const HOLD_AT = T_FOLD - BUILD_TIMING.fold.clear;
+  const HOLD_MS = Math.max(0, BUILD_TIMING.list.end + BUILD_TIMING.list.beat - HOLD_AT);
+  return { T_FOLD, T_READY, HOLD_AT, HOLD_MS, STORY_MS: T_READY + BUILD_TIMING.readyMove + BUILD_TIMING.hold + HOLD_MS };
+}
+/** The drawing's time at wall time t (task-499 F16): t before the hold, HOLD_AT during it, then t less the hold (the mock's warp8). */
+export function sceneAt(t: number): number {
+  const { HOLD_AT, HOLD_MS } = marks();
+  return t < HOLD_AT ? t : t < HOLD_AT + HOLD_MS ? HOLD_AT : t - HOLD_MS;
 }
 /** The option building at t (1..8), or 0 before the first turn. */
 export function optionAt(t: number): number {
@@ -396,21 +409,20 @@ export function lotFillAt(t: number): number {
   return lerp(1, LT.fadeTo, eInOut(prog(t, O.start - LT.fadeLead, LT.fadeDur)));
 }
 
-/* ---------- the counter's roll (RR-0580) ---------- */
+/** When option k's name comes in, in ms from its turn start (L1, RR-0739 (3)): with its first new block, never before label.swapAt. */
+export const titleAt = (k: number): number => Math.max(BUILD_STAGE.label.swapAt, firstInAt(k));
+
+/* ---------- the counter's roll (task-499 R1, R2) ---------- */
 /**
- * The counter under option `turn` at story time t: with no target it rises slowly and never rests; with a target it climbs, then eases to the
- * target from peakShare of the build, up or back down if it has passed it, and lands exactly on it as the turn's last piece lands. Whole sq ft.
- * Illustrative motion only: it never rests on a number of its own; the resting frame draws the server's text (Phase B, open question 2).
+ * The counter under option `turn` at drawing time t: 0 until roll.lead ms after the option's name, then a quartic ease-out to the target that lands
+ * exactly on it as the turn's last piece lands and stays there (RR-0728 (4)(b) "slower near the end", (c) "Lands with the last block"). It never
+ * passes the target and never rolls back (RR-0769 (6)). With no target (null) it rolls to the option's sample size (R2, sampleOf). Whole sq ft.
  */
 export function rollerAt(t: number, turn: number, target: number | null): number {
-  const tl = Math.max(0, t - turnStart(turn));
-  const free = (x: number): number => Math.floor((BUILD_ROLLER.risePerSec * x) / 1000);
-  if (target === null) return free(tl);
-  const L = landAt(turn), P = L * BUILD_ROLLER.peakShare;
-  if (tl >= L) return target;
-  if (tl <= P) return free(tl);
-  const vP = free(P);
-  return Math.round(vP + (target - vP) * eInOut(prog(tl, P, L - P)));
+  const tg = target ?? sampleOf(turn);
+  const tl = t - turnStart(turn), L = landAt(turn), R0 = titleAt(turn) + BUILD_STAGE.roll.lead;
+  if (tl >= L) return tg;
+  return Math.min(tg, Math.round(tg * eOut(prog(tl, R0, L - R0))));
 }
 
 /* ---------- the depth sort (task-499 Z1) ---------- */
@@ -455,7 +467,7 @@ function depthSort<T extends SortItem>(list: T[]): void {
 }
 
 /* ---------- the model layer ---------- */
-type ModelState = { dz: number; g: number; disc: number; plinth: number; lot: number; ctx?: number; fill?: number };
+type ModelState = { dz: number; g: number; disc: number; plinth: number; lot: number; ctx?: number; fill?: number; glow?: number };
 /** The model on its plinth at angle theta: turntable, plinth, lot tint, neighbours, trees and the pieces, painter-sorted (sampleScene.ts modelSVG). */
 export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt[], iso = false): string {
   setTheta(theta);
@@ -463,6 +475,8 @@ export function modelSVG(theta: number, st: ModelState, pieces: readonly PieceAt
   const BL = BUILD_STAGE.blur, RM = BUILD_STAGE.rim;
   // P4: the two blurs, in the model's own svg (the cover pictures draw no blur)
   const fbox = `x="${BL.box[0] * 100}%" y="${BL.box[0] * 100}%" width="${BL.box[1] * 100}%" height="${BL.box[1] * 100}%"`;
+  // the block's amber outline as the camera comes down (DEMO:641; BUILD_TIMING.blockGlow), on the city's block 0 at the lot's level
+  if ((st.glow ?? 0) > 0.001) out.push(`<path d="${flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${f1(st.glow ?? 0)}" stroke-width="1.5"/>`);
   if (!iso) out.push(`<defs><filter id="soft" ${fbox}><feGaussianBlur stdDeviation="${BL.soft}"/></filter><filter id="softer" ${fbox}><feGaussianBlur stdDeviation="${BL.softer}"/></filter></defs>`);
   if (st.disc > 0.001) {
     const Rr = BUILD_CAMERA.turntableRadius, c0 = S(0, 0, Math.max(0, st.dz - 0.9)), c1 = S(0, 0, st.dz), cs0 = S(st.dz * SV[0], st.dz * SV[1], 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5;

@@ -10,8 +10,13 @@
 // the words (Finding the max build, Not yet evaluated, the wordmark, the trade mark) are content. It never gates: View report is the hook's.
 // The frame loop: requestAnimationFrame at t = elapsedAt(now, startAt); no frame in the background; none after the story's end; none under Reduce
 // Motion, which draws the still cover (RR-0668 Q7). The frame body runs inside try/catch: a throw there is logged and the stage draws nothing (F3).
+// task-499 F (MF-114; PLAN-499-v4 section 4 F; the approved Mock 10, RR-0757): the stage draws the Max Build alert (A1/A2), the block outline, the
+// fold's flip, the stage growing over the list window, the bottom-left MAXBLD mark, the cover with the house icon (I1) and the fixed check list
+// (RR-0770), all through COMPONENTS; the drawing and its list are one image node labelled by the host (RR-0771 A); Reduce Motion draws the still
+// cover and the still list (RR-0771 B). The by-law card is data (BUILD_CARD_PAIRS); the server story member left the card. A frame throw calls
+// onFailed once, so the host shows its error state (RR-0769 (12)). The loop starts only when the app is not in the background (AppState.currentState).
 import * as React from 'react';
-import { ActivityIndicator, AppState, ScrollView, View } from 'react-native';
+import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
 import { Button } from '@/vendor/rnr/components/ui/button';
@@ -19,64 +24,98 @@ import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
 import {
-  cityXmlOf, counterAt, coverCellsOf, elapsedAt, frameOf, markXmlOf, STAGE_ASPECT, STILL_FRAME, storyOver, THUMB_ASPECT, thumbXmls, TICK_XML,
-  type CounterView, type StageFrame, type StoryRow,
+  alertOf, CARD, cityXmlOf, coverCellsOf, elapsedAt, frameOf, listAt, markXmlOf, STAGE_ASPECT, STILL_FRAME, storyOver, THUMB_ASPECT, thumbXmls, TICK_XML,
+  wordmarkParts, type AlertView, type ListRow, type ListWords, type StageFrame, type StoryRow,
 } from '@/lib/buildFrame';
+import { sceneAt } from '@/lib/buildScene';
 
-// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text and SvgXml; ScrollView, Button, Input, ActivityIndicator, SafeAreaView,
+// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
 // Svg, SvgPolygon and SvgLine are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
 export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml };
 const V = COMPONENTS['View'];
 const T = COMPONENTS['Text'];
 const X = COMPONENTS['SvgXml'];
+const Spin = COMPONENTS['ActivityIndicator'];
 
 export type StoryOption = { label: string; title: string };
-export type StoryPair = { id: string; title: string };
-/** The stage's words, all from content or the page: the report name and its mark, the address, the Max build words, and the two waiting words. */
-export type BuildAnimationTexts = { title: string; tm: string; wordmark: string; address: string; max: string; finding: string; notEvaluated: string };
+/** The stage's words, all content or the page: the report name and its mark, the address, the Max Build words, the unit, the waiting word. */
+export type BuildAnimationTexts = {
+  title: string; tm: string; wordmark: string; address: string; max: string; achieved: string; unit: string; loading: string; notEvaluated: string;
+};
 export type BuildAnimationProps = {
   /** The pick mark (ms since the epoch): the story's time zero. */
   startAt: number;
   reduceMotion: boolean;
+  /** The eight options' labels and names (the report's own names, RR-0772). */
   options: readonly StoryOption[];
-  bylaws: { roll: readonly StoryPair[]; settled: readonly StoryPair[] };
   /** One row per option once the page is in; null while it is out. */
   rows: readonly StoryRow[] | null;
   texts: BuildAnimationTexts;
-  /** The stage's one screen-reader label, given by the host (its wording is the host's, not this component's). */
+  /** The check list's words (content; the list is fixed, RR-0770). */
+  words: ListWords;
+  /** The one screen-reader label of the drawing and its list (build.a11y, RR-0771 A). */
   a11yLabel?: string;
+  /** Called once when a frame throws: the host shows the report screen's error state (RR-0769 (12)). */
+  onFailed?: () => void;
 };
 
-type Drawn = { frame: StageFrame; counter: CounterView | null };
+type Drawn = { frame: StageFrame; alert: AlertView | null; list: ListRow[] };
 const logFrameError = (err: unknown): void => {
   // the message only, never the error object (the ErrorBoundary form: no lot data reaches the log)
   console.error('[BuildAnimation]', err instanceof Error ? err.message : String(err));
 };
 
-/** The counter under the option label (a plain function, so every element still comes through the table). */
-function counterOf(view: CounterView | null, texts: BuildAnimationTexts, unit: string | null): React.ReactNode {
+/** The tick of the alert or of a list row (a plain function, so every element still comes through the table). */
+function tickOf(cls: string, opacity: number, scale: number): React.ReactNode {
+  return <V className={cls} style={{ opacity, transform: [{ scale }] }}><X xml={TICK_XML} width="100%" height="100%" /></V>;
+}
+/** The Max Build alert under the option name: the rolling digits, or the tick and Achieved in the form fixed at the landing. */
+function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.ReactNode {
   if (view === null) return null;
-  if (view.kind === 'rest') return <T className={L.labelMax}>{texts.max} <T className={L.labelFigure}>{view.text}</T>{unit ? ` ${unit}` : ''}</T>;
-  if (view.kind === 'notEvaluated') return <T className={L.labelMax}>{texts.max} {texts.notEvaluated}</T>;
+  let line: React.ReactNode;
+  if (view.kind === 'rolling') line = <><T className={L.alertNumber}>{view.digits}</T><T className={L.alertSmall}>{texts.unit}</T></>;
+  else if (view.form === 'number') {
+    line = <><T className={L.alertNumber}>{view.text}</T><T className={L.alertSmall}>{view.unit ?? texts.unit}</T>
+      {tickOf(L.alertTick, view.tick.opacity, view.tick.scale)}<T className={L.alertSmall} style={{ opacity: view.word }}>{texts.achieved}</T></>;
+  } else {
+    line = <>{tickOf(L.alertTickHd, view.tick.opacity, view.tick.scale)}<T className={view.form === 'late' ? L.alertLate : L.alertNone} style={{ opacity: view.word }}>{texts.achieved}</T></>;
+  }
   return (
-    <V className={L.labelText}>
-      <T className={L.labelMax}>{texts.finding}</T>
-      <T className={L.labelFigure}>{view.digits}</T>
+    <V testID="build-alert" className={L.alert} style={{ opacity: view.opacity, transform: [{ translateY: view.y }] }}>
+      <T className={L.alertLabel}>{texts.max}</T>
+      <V className={L.alertLine}>{line}</V>
+    </V>
+  );
+}
+/** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. */
+function listRowOf(r: ListRow, still: boolean): React.ReactNode {
+  const icon = r.on ? <V className={r.sub ? L.listIconSub : L.listIcon}><Spin size="small" /></V> : tickOf(r.sub ? L.listIconSub : L.listIcon, 1, r.tick);
+  const cls = still ? (r.sub ? L.stillRowSub : L.stillRow) : r.sub ? L.listRowSub : L.listRow;
+  const style = still ? undefined : { top: r.y, opacity: r.opacity, transform: [{ translateY: r.shift }] };
+  return (
+    <V key={r.key} testID="build-list-row" className={cls} style={style}>
+      {icon}
+      <T className={r.on ? L.listTextOn : L.listText} numberOfLines={1} adjustsFontSizeToFit>{r.text}</T>
     </V>
   );
 }
 
-export function BuildAnimation({ startAt, reduceMotion, options, bylaws, rows, texts, a11yLabel }: BuildAnimationProps) {
+export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed }: BuildAnimationProps) {
   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
   const [failed, setFailed] = React.useState(false);
   const rowsRef = React.useRef(rows);
   const arrivedRef = React.useRef<number | null>(null);
+  const sizeRef = React.useRef<{ w: number; h: number } | undefined>(undefined);
+  const failRef = React.useRef(onFailed);
+  failRef.current = onFailed;
   React.useEffect(() => {
     rowsRef.current = rows;
     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
   }, [rows, startAt]);
-  const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+  const still = React.useMemo(() => listAt(0, words, true), [words]);
+  const mark = React.useMemo(() => wordmarkParts(texts.wordmark), [texts.wordmark]);
+  const onLayout = React.useCallback((e: LayoutChangeEvent) => { sizeRef.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; }, []);
 
   React.useEffect(() => {
     if (reduceMotion || failed) return undefined;
@@ -85,95 +124,111 @@ export function BuildAnimation({ startAt, reduceMotion, options, bylaws, rows, t
       raf = 0;
       try {
         const t = elapsedAt(Date.now(), startAt);
-        const frame = frameOf(t, card);
-        const counter = frame.label ? counterAt(t, frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
-        setDrawn({ frame, counter });
+        const frame = frameOf(t, undefined, sizeRef.current);
+        const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
+        setDrawn({ frame, alert, list: listAt(t, words) });
         if (!storyOver(t)) raf = requestAnimationFrame(tick);
       } catch (err) {
         logFrameError(err);
         setFailed(true);
+        failRef.current?.();
       }
     };
     const start = (): void => { if (raf === 0) raf = requestAnimationFrame(tick); };
     const stop = (): void => { if (raf !== 0) cancelAnimationFrame(raf); raf = 0; };
-    start();
+    // the app may be in the background at mount: no frame until it is active
+    if (AppState.currentState !== 'background') start();
     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
     return () => { stop(); sub.remove(); };
-  }, [reduceMotion, failed, startAt, card]);
+  }, [reduceMotion, failed, startAt, words]);
 
   if (failed) return null;
   const f = reduceMotion ? STILL_FRAME : drawn?.frame ?? null;
   const label = f?.label ?? null;
   const shown = label ? options[label.index] : undefined;
-  const unit = label ? rows?.[label.index]?.unit ?? null : null;
+  const list = reduceMotion ? still : drawn?.list ?? [];
   return (
-    <V testID="build-animation" className={L.stage} style={{ aspectRatio: STAGE_ASPECT }} accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
-      {f ? (
-        <V className={L.layer} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
-          {f.model.opacity > 0 ? <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
-          <T className={L.wordmark} style={{ opacity: f.wordmark }}>{texts.wordmark}</T>
-          {f.bylaw.opacity > 0 ? (
-            <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
-              <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
-              <V className={L.cardWindow}>
-                <V style={{ transform: [{ translateY: f.bylaw.rollY }] }}>
-                  {bylaws.roll.map((p, i) => (
-                    <V key={`roll-${i}`} className={L.cardRow}><T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T></V>
-                  ))}
-                  {bylaws.settled.map((p, i) => (
-                    <V key={`settled-${i}`} className={L.cardRow}>
-                      <T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T>
-                      <V className={L.cardTick} style={{ opacity: f.bylaw.ticks[i]?.opacity ?? 0, transform: [{ scale: f.bylaw.ticks[i]?.scale ?? 1 }] }}>
-                        <X xml={TICK_XML} width="100%" height="100%" />
+    <V testID="build-animation" accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
+      <V className={L.stage} style={{ aspectRatio: STAGE_ASPECT }} onLayout={onLayout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {f ? (
+          <V className={L.layer}>
+            {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
+            {f.model.opacity > 0 ? (
+              <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%"
+                style={{ position: 'absolute', transform: [{ translateX: f.model.flip.x }, { translateY: f.model.flip.y }, { scale: f.model.flip.scale }] }} />
+            ) : null}
+            <T testID="build-wordmark" className={L.wordmark} style={{ opacity: f.wordmark }}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T>
+            {f.bylaw.opacity > 0 ? (
+              <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
+                <V className={L.cardHead}><T className={L.cardHeadName}>{CARD.name}</T><T className={L.cardHeadPlace}>{CARD.place}</T></V>
+                <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
+                <V className={L.cardWindow}>
+                  <V style={{ transform: [{ translateY: f.bylaw.rollY }] }}>
+                    {CARD.roll.map((p, i) => (
+                      <V key={`roll-${i}`} className={L.cardRow}><T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T></V>
+                    ))}
+                    {CARD.settled.map((p, i) => (
+                      <V key={`settled-${i}`} className={L.cardRow}>
+                        <T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T>
+                        {tickOf(L.cardTick, f.bylaw.ticks[i]?.opacity ?? 0, f.bylaw.ticks[i]?.scale ?? 1)}
                       </V>
-                    </V>
-                  ))}
+                    ))}
+                  </V>
                 </V>
               </V>
-            </V>
-          ) : null}
-          {label && shown ? (
-            <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
-              <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
-                <T className={L.labelOption}>{shown.label}</T>
-                <T className={L.labelTitle}>{shown.title}</T>
-                {counterOf(drawn?.counter ?? null, texts, unit)}
-              </V>
-            </V>
-          ) : null}
-          {f.cover.opacity > 0 ? (
-            <V testID="build-cover" className={L.cover} style={{ opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
-              <V style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
-                <T className={L.coverWordmark}>{texts.wordmark}</T>
-                <V className={L.coverHead}>
-                  <V className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
-                  <T className={L.coverTitle}>{texts.title}{texts.tm}</T>
+            ) : null}
+            {label && shown ? (
+              <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
+                <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
+                  <T className={L.labelOption}>{shown.label}</T>
+                  <T className={L.labelTitle}>{shown.title}</T>
+                  {alertNode(drawn?.alert ?? null, texts)}
                 </V>
-                <T className={L.coverAddress}>{texts.address}</T>
               </V>
-              <V className={L.cells}>
-                {options.map((o, i) => {
-                  const m = f.cover.cells[i];
-                  const c = cells[i];
-                  return (
-                    <V key={`cell-${o.label}`} testID="build-cell" className={L.cell} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
-                      <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls()[i] ?? ''} width="100%" height="100%" /></V>
-                      <V style={{ opacity: m?.caption ?? 1 }}>
-                        <T className={L.cellOption}>{o.label}</T>
-                        <T className={L.cellTitle}>{o.title}</T>
-                        {c?.kind === 'value' ? (
-                          <T className={L.cellMax}>{texts.max} <T className={L.cellFigure}>{c.text}</T>{c.unit ? ` ${c.unit}` : ''}</T>
-                        ) : (
-                          <T className={L.cellPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.finding}</T>
-                        )}
+            ) : null}
+            {f.cover.opacity > 0 ? (
+              <V testID="build-cover" className={L.cover} style={{ opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
+                <V style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
+                  <T className={L.coverWordmark}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T>
+                  <V className={L.coverHead}>
+                    <V testID="build-cover-mark" className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
+                    <T className={L.coverTitle}>{texts.title}{texts.tm}</T>
+                  </V>
+                  <T className={L.coverAddress}>{texts.address}</T>
+                </V>
+                <V className={L.cells}>
+                  {options.map((o, i) => {
+                    const m = f.cover.cells[i];
+                    const c = cells[i];
+                    return (
+                      <V key={`cell-${o.label}`} testID="build-cell" className={L.cell} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
+                        <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls()[i] ?? ''} width="100%" height="100%" /></V>
+                        <V style={{ opacity: m?.caption ?? 1 }}>
+                          <T className={L.cellOption}>{o.label}</T>
+                          <T className={L.cellTitle}>{o.title}</T>
+                          {c?.kind === 'value' ? (
+                            <T className={L.cellMax}>{texts.max} <T className={L.cellFigure}>{c.text}</T>{c.unit ? ` ${c.unit}` : ''}</T>
+                          ) : (
+                            <T className={L.cellPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>
+                          )}
+                        </V>
                       </V>
-                    </V>
-                  );
-                })}
+                    );
+                  })}
+                </V>
               </V>
-            </V>
-          ) : null}
+            ) : null}
+          </V>
+        ) : null}
+      </V>
+      {f && f.grow.stageExtra > 0 && !reduceMotion ? <V testID="build-stage-grow" className={L.stageExtra} style={{ height: f.grow.stageExtra }} /> : null}
+      {reduceMotion ? (
+        <V testID="build-still-list" className={L.stillList} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {still.map((r) => listRowOf(r, true))}
+        </V>
+      ) : f && f.grow.listH > 0 ? (
+        <V testID="build-list" className={L.listWin} style={{ height: f.grow.listH, opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <V className={L.listClip}>{list.map((r) => listRowOf(r, false))}</V>
         </V>
       ) : null}
     </V>

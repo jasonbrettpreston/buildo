@@ -207,18 +207,34 @@ export const REPORT_PAGE_LAYOUT = {
 
 /** task-492 C2 (MF-111; RR-0532 W8 A, the animation as one new component): the class table of the loading animation's stage (BuildAnimation.tsx), in the
  *  Daylight report-* keys only, after the approved demo's stage, label, by-law card and cover (what-we-checked-demo.html:274-291, a reference, never
- *  copied). The stage draws no press, so no 44 px class is needed here. Moving numbers (opacity, shift, scale, view box) come from buildFrame.ts. */
+ *  copied). The stage draws no press, so no 44 px class is needed here. Moving numbers (opacity, shift, scale, view box) come from buildFrame.ts.
+ *  task-499 F (MF-114; the approved Mock 10, RR-0757, a reference never copied): the MAXBLD mark at the bottom left with BLD in the report amber
+ *  (DEMO:125); the Max Build alert (label 15/20/600, number 24/30/700, unit and small Achieved 15/20/600, late Achieved 24/30/400, no-number
+ *  Achieved 22/28/400; the tick 18 pt, 20 pt beside a headline Achieved; RR-0739, RR-0750 (1), RR-0756 (3)); the by-law card's header; the list
+ *  window (186 pt, rows of 28 pt, the indented row 26 pt more) and the still list in flow for Reduce Motion; the stage's growth; the cover's
+ *  house icon (I2). No shadow-report-card and no second amber key. */
 export const BUILD_STAGE_LAYOUT = {
   stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
   layer: 'absolute inset-0',
-  wordmark: 'absolute left-[14px] top-[12px] text-[15px] leading-[20px] font-bold text-report-ink',
+  wordmark: 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink',
+  wordmarkTail: 'text-report-amber',
   label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
   labelText: 'items-center gap-[2px]',
   labelOption: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label',
   labelTitle: 'text-center text-[17px] leading-[22px] font-bold text-report-ink',
-  labelMax: 'text-center text-[14px] leading-[20px] font-normal text-report-muted',
-  labelFigure: 'text-center text-[14px] leading-[20px] font-bold text-report-ink tabular-nums',
+  alert: 'items-center',
+  alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
+  alertLine: 'flex-row items-center gap-[6px]',
+  alertNumber: 'text-[24px] leading-[30px] font-bold text-report-ink tabular-nums',
+  alertSmall: 'text-[15px] leading-[20px] font-semibold text-report-muted',
+  alertLate: 'text-[24px] leading-[30px] font-normal text-report-ink',
+  alertNone: 'text-[22px] leading-[28px] font-normal text-report-ink',
+  alertTick: 'h-[18px] w-[18px]',
+  alertTickHd: 'h-[20px] w-[20px]',
   card: 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
+  cardHead: 'flex-row items-center justify-between',
+  cardHeadName: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+  cardHeadPlace: 'text-[13px] leading-[18px] font-normal text-report-muted',
   cardTrack: 'h-[2px] flex-row overflow-hidden rounded-[1px] bg-report-line',
   cardBar: 'h-[2px] bg-report-amber',
   cardWindow: 'h-[104px] overflow-hidden',
@@ -229,7 +245,7 @@ export const BUILD_STAGE_LAYOUT = {
   cover: 'absolute inset-0 gap-[8px] bg-report-card px-[14px] pt-[12px]',
   coverWordmark: 'text-[13px] leading-[18px] font-bold text-report-ink',
   coverHead: 'flex-row items-center gap-[8px]',
-  coverMark: 'h-[28px] w-[28px]',
+  coverMark: 'h-[18px] w-[18px]',
   coverTitle: 'flex-1 text-[16px] leading-[20px] font-bold text-report-ink',
   coverAddress: 'text-[13px] leading-[18px] font-normal text-report-muted',
   cells: 'flex-row flex-wrap justify-between gap-y-[6px]',
@@ -240,4 +256,17 @@ export const BUILD_STAGE_LAYOUT = {
   cellMax: 'text-[12px] leading-[16px] font-normal text-report-muted',
   cellFigure: 'text-[12px] leading-[16px] font-bold text-report-ink tabular-nums',
   cellPending: 'text-[12px] leading-[16px] font-normal text-report-quiet',
+  // the stage's growth over the list window, and the list window under the stage
+  stageExtra: 'w-full bg-report-stage',
+  listWin: 'mt-[12px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
+  listClip: 'relative h-[168px] overflow-hidden',
+  listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[30px]',
+  listRowSub: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[56px]',
+  listIcon: 'absolute left-0 top-[4px] h-[20px] w-[20px] items-center justify-center',
+  listIconSub: 'absolute left-[26px] top-[4px] h-[20px] w-[20px] items-center justify-center',
+  listText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
+  listTextOn: 'flex-1 text-[14px] leading-[20px] font-normal text-report-amber-ink',
+  stillList: 'mt-[12px] rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
+  stillRow: 'relative h-[28px] flex-row items-center pl-[30px]',
+  stillRowSub: 'relative h-[28px] flex-row items-center pl-[56px]',
 } as const;

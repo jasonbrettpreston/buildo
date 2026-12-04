@@ -1,0 +1,32 @@
+{
+  "task": "MF-114",
+  "item": "task-499 (McApp card, the second half of task-492): the phone's loading animation playing in the app to the approved Mock 10 (RR-0757), as answered by RR-0769 to RR-0773: the mock table's rows and engine (commit D), the frame, the alert, the fixed check list, the hold and the cover (commit F), the wiring into the report screen (commit W) and the spec notes (commit N).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-04",
+  "head": "prereg 1 (round 246); commits 0, D, F; W and N after step M",
+  "cards": [
+    "Operator, verbatim (RR-0757, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3939): \"Mock 10 (1) B:these four lines as plain check marks (2) Remove the icon + Lot Intelligence - we don't want either - just leave blank. Mock Approved\".",
+    "Operator, verbatim (RR-0769, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4020): \"6. retirn the roll back\" and \"12. Just goes to error - check lines dont stay\".",
+    "Operator, verbatim (RR-0770, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4026): \"The checklist on the animation no longer pulls any live infromation or search specific\".",
+    "Operator, verbatim (RR-0771, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4032): \"A yes B yes C 30 Additional Question - server's off is enough.\"",
+    "Operator, verbatim (RR-0773, task-499 card note 2026-12-04): \"1. recommendation 2. recommendation\"."
+  ],
+  "plan": "PLAN-499-v4 on the task-499 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-499/context-r3.md (plan lens set and three seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-499/GROUNDER-PLAN.md and TRIAGE-PLAN.md; the build ruling on S6 and S12 by the grounder Board-Rule-K7 at 59a0675ff. Tests first: section 6 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, after the station suite on the last work commit (RR-0751): the code-review lens on the whole task diff (check-lane-close.mjs --review-diff task-499), in two parts, filed in docs/reports/lanes/2026-12-04/mcapp499/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder Board-Rule-K7",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "step M (plan section 8): the measurement on a real phone, 30 frames a second with no stall over 100 ms (RR-0771 C), and the count of parcels with no lot form, before commit W"
+  ],
+  "followups": [
+    "task-503 changes Option 6's title in the report; the second fold re-pins the phone's copy of the eight names (BC5, SW-NAMES-ROUTE built arm)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-04/mcapp499/",
+  "notes": []
+}

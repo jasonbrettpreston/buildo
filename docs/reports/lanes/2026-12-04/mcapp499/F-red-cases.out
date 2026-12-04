@@ -1,0 +1,1001 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildScene.logic.test.ts __tests__/buildFrame.logic.test.ts __tests__/buildAnimation.behaviour.test.tsx
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F3 the label swaps with the option's first new block (L1): the last option until titleAt, then this one fully in
+
+    TypeError: (0 , _buildScene.titleAt) is not a function
+
+      61 |     const L = BUILD_STAGE.label;
+      62 |     for (let k = 2; k <= NOPT; k++) {
+    > 63 |       expect(frameOf(turnStart(k) + titleAt(k) - 1, CARD).label?.turn).toBe(k - 1);
+         |                                            ^
+      64 |       const inF = frameOf(turnStart(k) + titleAt(k) + L.swapIn, CARD).label;
+      65 |       expect([inF?.turn, inF?.textOpacity, inF?.textY]).toEqual([k, 1, 0]);
+      66 |     }
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:63:44)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F4 with no number the counter rolls to the option's sample, never down, lands on it, then Achieved in the late form
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      72 |   it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then Achieved in the late form', () => {
+      73 |     for (let k = 1; k <= NOPT; k++) {
+    > 74 |       const v = range(turnStart(k), landing(k)).map((t) => alertOf(t, k, null, null));
+         |                                                                   ^
+      75 |       expect(v.every((x) => x.kind === 'rolling')).toBe(true);
+      76 |       const d = v.map(digitsOf);
+      77 |       expect({ k, up: nonDecreasing(d), max: Math.max(...d) <= sampleOf(k) }).toEqual({ k, up: true, max: true });
+
+      at __tests__/buildFrame.logic.test.ts:74:67
+          at Array.map (<anonymous>)
+      at map (__tests__/buildFrame.logic.test.ts:74:49)
+      at Object._loop (__tests__/buildFrame.logic.test.ts:73:35)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F5 a number present all turn rolls up to it and shows the server text verbatim with Achieved at the landing
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      82 |   it('F5 a number present all turn rolls up to it and shows the server text verbatim with Achieved at the landing', () => {
+      83 |     const k = 3;
+    > 84 |     expect(alertOf(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
+         |                   ^
+      85 |     const v = alertOf(landing(k), k, row('2,670'), 0);
+      86 |     expect(v.kind === 'achieved' ? [v.form, v.text, v.unit] : null).toEqual(['number', '2,670', 'sq ft']);
+      87 |     expect(formOf(alertOf(landing(k) + 900, k, row('2,670'), 0))).toBe('number');
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:84:19)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F6 a number arriving after the landing leaves the alert in the late form (fixed at the landing)
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      90 |   it('F6 a number arriving after the landing leaves the alert in the late form (fixed at the landing)', () => {
+      91 |     const k = 2, end = turnStart(k) + BUILD_TIMING.options.each;
+    > 92 |     expect(formOf(alertOf(end - 1, k, row('2,670'), end - 2))).toBe('late');
+         |                          ^
+      93 |     expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('late');
+      94 |   });
+      95 |
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:92:26)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+       95 |
+       96 |   it('F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))', () => {
+    >  97 |     const k = 4, d = range(turnStart(k), landing(k)).map((t) => digitsOf(alertOf(t, k, row('300'), 0)));
+          |                                                                                 ^
+       98 |     expect(Math.max(...d)).toBeLessThanOrEqual(300);
+       99 |     expect(nonDecreasing(d)).toBe(true);
+      100 |     const v = alertOf(landing(k), k, row('300'), 0);
+
+      at __tests__/buildFrame.logic.test.ts:97:81
+          at Array.map (<anonymous>)
+      at Object.map (__tests__/buildFrame.logic.test.ts:97:54)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F8 a pending option or a text that is not a figure takes the no-number form; the cover reads Loading…, the value or Not yet evaluated
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      104 |   it('F8 a pending option or a text that is not a figure takes the no-number form; the cover reads Loading…, the value or Not yet evaluated', () => {
+      105 |     expect(figureOf('Not yet available')).toBeNull();
+    > 106 |     expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('none');
+          |                          ^
+      107 |     expect(alertOf(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
+      108 |     expect(digitsOf(alertOf(landing(1) - 1, 1, row(null, true), 0))).toBeLessThanOrEqual(sampleOf(1));
+      109 |     expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('none');
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:106:26)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F9 the by-law card scrolls past the roll rows, then ticks the settled rows
+
+    TypeError: Cannot read properties of undefined (reading 'settled')
+
+      146 |  *  (story.bylaws, the server's data; the card scrolls past the roll rows and ticks the settled ones). */
+      147 | export function frameOf(t: number, card: { roll: number; settled: number }): StageFrame {
+    > 148 |   const settled = card.settled;
+          |                        ^
+      149 |   const th = thetaAt(t), c = camAt(t);
+      150 |   const L = TM.lift, CO = TM.cityOut, B = TM.bylaw;
+      151 |   // the city sinks and fades while the model lifts (DEMO:823-826)
+
+      at settled (src/lib/buildFrame.ts:148:24)
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:122:19)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        0.5,
+    -   0.5,
+        0.35,
+      ]
+
+      133 |     // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
+      134 |     // not table values. Pinned by count, so one more fails.
+    > 135 |     expect(typedIn(src)).toEqual([0.5, 0.5, 0.35]);
+          |                          ^
+      136 |     expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.5, 0.35, 3450, 0.97]);
+      137 |   });
+      138 |
+
+      at Object.toEqual (__tests__/buildFrame.logic.test.ts:135:26)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon
+
+    TypeError: Cannot read properties of undefined (reading 'rect')
+
+      92 | export function markXmlOf(): string {
+      93 |   if (markXml !== null) return markXml;
+    > 94 |   const m = BUILD_BPR_MARK, r = m.rect;
+         |                                   ^
+      95 |   return markXml = `<svg viewBox="${m.viewBox}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${r.rx}" fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"/>`
+      96 |     + `${m.paths.map((p) => `<path ${markAttr(p)}/>`).join('')}</svg>`;
+      97 | }
+
+      at rect (src/lib/buildFrame.ts:94:35)
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:151:21)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F12 unreadable figure texts give no target: the roll goes to the sample and the alert takes the no-number form
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      156 |     for (const s of ['', ',', '2 670', '2,670 sq ft', '2.5', '-30', '1,2345']) {
+      157 |       expect([s, figureOf(s)]).toEqual([s, null]);
+    > 158 |       expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'none']);
+          |                                ^
+      159 |     }
+      160 |     expect(figureOf(null)).toBeNull();
+      161 |     expect(figureOf('870')).toBe(870);
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:158:32)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F13 a number arriving mid-roll still lands on the server text (the digits may jump to the new target)
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      165 |   it('F13 a number arriving mid-roll still lands on the server text (the digits may jump to the new target)', () => {
+      166 |     const k = 5, mid = turnStart(k) + landAt(k) * 0.75;
+    > 167 |     expect(alertOf(mid - 20, k, row('3,000'), mid).kind).toBe('rolling');
+          |                   ^
+      168 |     expect(digitsOf(alertOf(mid + 20, k, row('3,000'), mid))).toBeLessThanOrEqual(3000);
+      169 |     const v = alertOf(landing(k), k, row('3,000'), mid);
+      170 |     expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '3,000']);
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:167:19)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F14 a number arriving after the landing inside the turn keeps the late form, with no number on the alert
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      172 |
+      173 |   it('F14 a number arriving after the landing inside the turn keeps the late form, with no number on the alert', () => {
+    > 174 |     const k = 6, late = landing(k) + 100, v = alertOf(late + 50, k, row('3,000'), late);
+          |                                                      ^
+      175 |     expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['late', null]);
+      176 |   });
+      177 |
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:174:54)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F15 the story ends before the hook gives up (39,790 ms below 60,000)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 39790
+    Received: 38770
+
+      177 |
+      178 |   it('F15 the story ends before the hook gives up (39,790 ms below 60,000)', () => {
+    > 179 |     expect(STORY_MS).toBe(39790);
+          |                      ^
+      180 |     expect(STORY_MS).toBeLessThan(SEMI_CONTINUE_WAIT_MS);
+      181 |     expect(STILL_FRAME.cover.opacity).toBe(1);
+      182 |     expect(STILL_FRAME.label).toBeNull();
+
+      at Object.toBe (__tests__/buildFrame.logic.test.ts:179:22)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F16 the build's last frame holds from 34,280 to 35,300 ms while the list finishes (RR-0750 (2))
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   34280,
+    -   1020,
+    +   undefined,
+    +   undefined,
+      ]
+
+      185 |
+      186 |   it('F16 the build\'s last frame holds from 34,280 to 35,300 ms while the list finishes (RR-0750 (2))', () => {
+    > 187 |     expect([HOLD_AT, HOLD_MS]).toEqual([34280, 1020]);
+          |                                ^
+      188 |     const a = frameOf(HOLD_AT, CARD), b = frameOf(HOLD_AT + HOLD_MS - 1, CARD);
+      189 |     expect([b.viewBox, b.model.xml, b.label, b.wordmark]).toEqual([a.viewBox, a.model.xml, a.label, a.wordmark]);
+      190 |     expect(sceneAt(HOLD_AT + HOLD_MS + 100)).toBe(HOLD_AT + 100);
+
+      at Object.toEqual (__tests__/buildFrame.logic.test.ts:187:32)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F17 section one: the ten rows at their landed times scaled to end one beat before Option 1's name (RR-0756 (2))
+
+    TypeError: (0 , _buildFrame.listAt) is not a function
+
+      39 |   names: BUILD_OPTION_KEYS.map((k) => `Name ${k}`),
+      40 | };
+    > 41 | const rowAt = (t: number, key: string) => listAt(t, WORDS).find((r) => r.key === key);
+         |                                                 ^
+      42 |
+      43 | describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
+      44 |   it('F1 elapsedAt is now - mark, never below 0 and never past STORY_MS', () => {
+
+      at rowAt (__tests__/buildFrame.logic.test.ts:41:49)
+      at rowAt (__tests__/buildFrame.logic.test.ts:200:20)
+          at Array.forEach (<anonymous>)
+      at Object.forEach (__tests__/buildFrame.logic.test.ts:197:16)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F18 each option's section: the count row and one check row whose last tick is one beat before the next name; the last at 35,000 ms
+
+    TypeError: (0 , _buildScene.titleAt) is not a function
+
+      207 |   it('F18 each option\'s section: the count row and one check row whose last tick is one beat before the next name; the last at 35,000 ms', () => {
+      208 |     for (let k = 1; k <= NOPT; k++) {
+    > 209 |       const a = turnStart(k) + titleAt(k), e = k < NOPT ? turnStart(k + 1) + titleAt(k + 1) : HOLD_AT + HOLD_MS;
+          |                                       ^
+      210 |       const tk = e - BUILD_TIMING.list.beat;
+      211 |       expect([k, rowAt(a + 0.5, `h${k}`)?.text]).toEqual([k, `${k} of ${NOPT} · Name ${BUILD_OPTION_KEYS[k - 1]}`]);
+      212 |       expect([k, rowAt(tk - 0.5, `c${k}`)?.on, rowAt(tk + 0.5, `c${k}`)?.text]).toEqual([k, true, 'Blueprints · 7 of 7']);
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:209:39)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F19 the list follows the build: each section starts on the frame the option's name comes in (drift 200 ms at most)
+
+    TypeError: (0 , _buildScene.titleAt) is not a function
+
+      222 |   it('F19 the list follows the build: each section starts on the frame the option\'s name comes in (drift 200 ms at most)', () => {
+      223 |     for (let k = 1; k <= NOPT; k++) {
+    > 224 |       const a = turnStart(k) + titleAt(k);
+          |                                       ^
+      225 |       const shown = range(a - 200, a + 200, 1).find((t) => rowAt(t, `h${k}`) !== undefined) ?? NaN;
+      226 |       const named = range(a - 200, a + 200, 1).find((t) => frameOf(t, CARD).label?.turn === k) ?? NaN;
+      227 |       expect([k, Math.abs(shown - named) <= 200]).toEqual([k, true]);
+
+      at _loop2 (__tests__/buildFrame.logic.test.ts:224:39)
+      at Object._loop2 (__tests__/buildFrame.logic.test.ts:223:35)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F20 the alert forms: the tick pops, Achieved fades in, then calm pulses down to low, then steady
+
+    TypeError: (0 , _buildFrame.alertOf) is not a function
+
+      231 |   it('F20 the alert forms: the tick pops, Achieved fades in, then calm pulses down to low, then steady', () => {
+      232 |     const k = 1, L = landing(k), A = BUILD_STAGE.alert, pop = BUILD_TIMING.bylaw.checkDur;
+    > 233 |     const at = (dt: number): AlertView => alertOf(L + dt, k, row('2,670'), 0);
+          |                                                  ^
+      234 |     const v0 = at(0), v1 = at(pop);
+      235 |     expect(v0.kind === 'achieved' ? [v0.tick.opacity, v0.word, v0.opacity] : null).toEqual([0, 0, 1]);
+      236 |     expect(v1.kind === 'achieved' ? [v1.tick.opacity, v1.word] : null).toEqual([1, 1]);
+
+      at at (__tests__/buildFrame.logic.test.ts:233:50)
+      at Object.at (__tests__/buildFrame.logic.test.ts:234:16)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F21 Reduce Motion: the still list has 19 rows, every one ticked (section one, eight count rows and Option 8's check row)
+
+    TypeError: (0 , _buildFrame.listAt) is not a function
+
+      241 |
+      242 |   it('F21 Reduce Motion: the still list has 19 rows, every one ticked (section one, eight count rows and Option 8\'s check row)', () => {
+    > 243 |     const s = listAt(0, WORDS, true);
+          |                     ^
+      244 |     expect(s).toHaveLength(19);
+      245 |     expect(s.every((r) => !r.on && r.opacity === 1)).toBe(true);
+      246 |     expect(s[s.length - 1]?.text).toBe('Blueprints · 7 of 7');
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:243:21)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F22 the list is the same for every lot: it reads only the data rows and the words (RR-0770)
+
+    TypeError: (0 , _buildFrame.listAt) is not a function
+
+      248 |
+      249 |   it('F22 the list is the same for every lot: it reads only the data rows and the words (RR-0770)', () => {
+    > 250 |     for (const t of [500, 5000, 9000, 20000, 34990]) expect(listAt(t, WORDS)).toEqual(listAt(t, { ...WORDS }));
+          |                                                                   ^
+      251 |     expect(listAt.length).toBe(2); // t and the words; the still flag defaults: no lot or checked value is a parameter
+      252 |     expect(rowAt(7000, 's1-lots')?.text).toBe('496,536 lots');
+      253 |   });
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:250:67)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F23 the block outline, the fold's flip and the stage growing over the list window
+
+    TypeError: (0 , _buildFrame.blockGlowOf) is not a function
+
+      254 |
+      255 |   it('F23 the block outline, the fold\'s flip and the stage growing over the list window', () => {
+    > 256 |     expect([blockGlowOf(0), blockGlowOf(1500), blockGlowOf(3000)]).toEqual([0, 1, 0]);
+          |                        ^
+      257 |     expect(flipOf(T_FOLD, 358, 440, 0.5)).toEqual({ x: 0, y: 0, scale: 1 });
+      258 |     const end = flipOf(T_FOLD + BUILD_TIMING.fold.flip + BUILD_TIMING.fold.flipDur, 358, 440, 0.5);
+      259 |     expect(end.scale).toBe(BUILD_STAGE.cover.live.scale);
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:256:24)
+
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F25 the ready line in two parts, the report name and the rest; the MAXBLD mark in two parts
+
+    TypeError: (0 , _buildFrame.readyParts) is not a function
+
+      276 |
+      277 |   it('F25 the ready line in two parts, the report name and the rest; the MAXBLD mark in two parts', () => {
+    > 278 |     expect(readyParts('The Building Possibilities Report™ for 306 Cranbrooke Ave is ready.', 'The Building Possibilities Report™'))
+          |                      ^
+      279 |       .toEqual({ name: 'The Building Possibilities Report™', rest: ' for 306 Cranbrooke Ave is ready.' });
+      280 |     expect(readyParts('Your report is ready.', 'The Building Possibilities Report™')).toEqual({ name: '', rest: 'Your report is ready.' });
+      281 |     expect(wordmarkParts('MaxBLD')).toEqual({ lead: 'Max', tail: 'BLD' });
+
+      at Object.<anonymous> (__tests__/buildFrame.logic.test.ts:278:22)
+
+FAIL __tests__/buildAnimation.behaviour.test.tsx
+  ● task-492 C2 and task-499 F BuildAnimation › BA1 the frame is cancelled on unmount
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:67:21)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA1b a throw inside the frame is logged and calls onFailed once; the stage draws nothing and no failure card shows
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:78:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA2 Reduce Motion requests no frame and draws the still cover with eight cells and the still list of 19 ticked rows
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:88:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA2b Reduce Motion turning on after mount cancels the loop and draws the still cover
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:100:21)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA3 the stage is one image with one label; the drawing inside is hidden from the screen reader
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:112:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA4 the landed number is the server text verbatim, with Achieved
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:120:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA5 no frame is requested in the background; on return the frame draws at now - mark
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:130:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA6 a pending option lands on Achieved with no number (the no-number form)
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:142:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA8 no frame after the story ends; the cover is drawn with the page's values
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:159:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA9 five minutes in the background, then the end frame on return; the cover reads Loading… while the page is out
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:171:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA10 the stage never draws a press: View report is the host's
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:182:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA11 the list window under the stage shows section one at 5 s from the fixed words only (RR-0770)
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:188:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA12 the MAXBLD mark sits at the bottom left, BLD in its own text; no second mark
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:196:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA13 with the app in the background at mount no frame is requested until it is active
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:206:13)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA14 the cover shows the house icon, the report name and the address
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:218:11)
+
+  ● task-492 C2 and task-499 F BuildAnimation › BA15 one image node carries the label for the drawing and its list (RR-0771 A)
+
+    TypeError: Cannot read properties of undefined (reading 'roll')
+
+      76 |     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+      77 |   }, [rows, startAt]);
+    > 78 |   const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+         |                                                    ^
+      79 |   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
+      80 |
+      81 |   React.useEffect(() => {
+
+      at roll (src/components/surfaces/BuildAnimation.tsx:78:52)
+      at mountMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6170:23)
+      at Object.useMemo (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17009:18)
+      at Object.process.env.NODE_ENV.exports.useMemo (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:1297:34)
+      at useMemo (src/components/surfaces/BuildAnimation.tsx:78:22)
+      at Object.react_stack_bottom_frame (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (../../Buildo-wt-board/mobile/node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (../../Buildo-wt-board/mobile/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/buildAnimation.behaviour.test.tsx:225:11)
+
+FAIL __tests__/buildScene.logic.test.ts
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+      Object {
+    -   "HOLD_AT": 34280,
+    -   "HOLD_MS": 1020,
+    -   "STORY_MS": 39790,
+    +   "STORY_MS": 38770,
+        "T_FOLD": 34600,
+        "T_READY": 35850,
+      }
+
+      65 |
+      66 |   it('S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table', () => {
+    > 67 |     expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, HOLD_AT: 34280, HOLD_MS: 1020, STORY_MS: 39790 });
+         |                     ^
+      68 |   });
+      69 |
+      70 |   const MOVE = EACH - BUILD_CAMERA.holdMs;
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:67:21)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S5 with no target the counter rolls to the option's sample, never down, and lands on it with the last block (R2)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "k": 1,
+    -   "max": 3184,
+    -   "up": true,
+    +   "max": NaN,
+    +   "up": false,
+      }
+
+      108 |     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+      109 |       const v = range(turnStart(k), turnStart(k) + EACH).map((t) => rollerAt(t, k, null));
+    > 110 |       expect({ k, up: v.slice(1).every((x, i) => x >= (v[i] ?? x)), max: Math.max(...v) }).toEqual({ k, up: true, max: sampleOf(k) });
+          |                                                                                            ^
+      111 |       expect(rollerAt(turnStart(k) + landAt(k), k, null)).toBe(sampleOf(k));
+      112 |     }
+      113 |   });
+
+      at toEqual (__tests__/buildScene.logic.test.ts:110:92)
+      at Object._loop (__tests__/buildScene.logic.test.ts:108:55)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S6 with a target it lands exactly on the target as the turn's last piece lands, and stays there
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      122 |       expect(rollerAt(land - 400, k, 4137)).not.toBe(4137);
+      123 |       const v = range(turnStart(k), land + 1).map((t) => rollerAt(t, k, 4137));
+    > 124 |       expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
+          |                                                            ^
+      125 |     }
+      126 |   });
+      127 |   it('S7 a small target is never passed: no roll-back (RR-0769 (6)); the roll waits for the name and rises by a quartic ease-out', () => {
+
+      at toBe (__tests__/buildScene.logic.test.ts:124:60)
+      at Object._loop2 (__tests__/buildScene.logic.test.ts:115:55)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S7 a small target is never passed: no roll-back (RR-0769 (6)); the roll waits for the name and rises by a quartic ease-out
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 120
+    Received: NaN
+
+      128 |     const k = 3, target = 120;
+      129 |     const v = range(turnStart(k), turnStart(k) + landAt(k) + STEP).map((t) => rollerAt(t, k, target));
+    > 130 |     expect(Math.max(...v)).toBe(target);
+          |                            ^
+      131 |     expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
+      132 |     expect(v[v.length - 1]).toBe(target);
+      133 |     expect(rollerAt(turnStart(k) + BUILD_STAGE.label.swapAt, k, 4137)).toBe(0); // Option 3's name comes in at 400 ms, the roll 120 ms after it
+
+      at Object.toBe (__tests__/buildScene.logic.test.ts:130:28)
+
+Test Suites: 3 failed, 3 total
+Tests:       42 failed, 19 passed, 61 total
+Snapshots:   0 total
+Time:        0.921 s, estimated 2 s
+Ran all test suites matching __tests__/buildScene.logic.test.ts|__tests__/buildFrame.logic.test.ts|__tests__/buildAnimation.behaviour.test.tsx.

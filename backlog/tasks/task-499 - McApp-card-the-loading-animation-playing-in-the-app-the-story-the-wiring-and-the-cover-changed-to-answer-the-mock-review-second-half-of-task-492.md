@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:22:00Z'
+updated_date: '2026-12-04T19:36:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -628,4 +628,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's second re-read at 9290a
 2026-12-04 session 1 (lane mcapp499): commit 0, prereg-MF-114-1.json (round 246, claimed in ~/Buildo-scratch/ids/round-246) alone with this card; then D, F in plan order.
 
 Dated lane note 2026-12-04 (lane mcapp499, grounder Board-Rule-K7 build ruling at 59a0675ff, build#1 and build#2): plan section 6 S12 is read with this scope: Options 3 to 7, every 16 ms frame from the turn start to landAt, pieces with opacity above 0.05, no two boxes intersect by more than 0.5 m3 (0.05 m edge tolerance), red on the landed rows; plus a recorded-overlap pin for the approved rows of Options 1, 2 and 8 (109.5, 12, 156.8 m3 within 260-400, 1370-1430, 250-470 ms, read on the 10 ms grid they were measured on). S6 is a named re-pin in D: rollerAt(land - 400, k, 4137) is not 4137 and the counter never falls on 16 ms steps to the landing; F makes no S6 change. The plan text is not rewritten.
+
+Dated lane note 2026-12-04 (lane mcapp499, session 2, commit F): F built to plan sections 4 F and 6 F. Red on the parent: docs/reports/lanes/2026-12-04/mcapp499/F-red.out (the parent code whole: the three suites fail to load) and F-red-cases.out (the parent engine and frame with the new data rows: 42 failed, 19 passed; green at red: S1-S4b, S8-S16 (D's), F1, F2 (landed, unchanged) and BA7 (its own planted prop)). Choices made in the build, not ruled, for the grounder: (1) counterAt is replaced by alertOf (the plan's alertOf; F4-F8, F12-F14 re-pinned to it); (2) the cover's live cell target (BUILD_STAGE.cover.live x 0.75, y 0.8, scale 0.4) is a derived approximation of the mock's measured DOM position, UNVERIFIED on a phone; (3) BA10 to BA15 are named in the test file, as the v3 text was not to hand; (4) the stage grows over the list window as a band of the stage colour under the stage (stageExtra) while the window shrinks by the same points; (5) BUILD_ROLLER loses risePerSec and peakShare (no reader after R1); the task-492 roller property is retired with the peak share.
 <!-- SECTION:NOTES:END -->

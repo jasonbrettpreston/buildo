@@ -11,6 +11,10 @@
 // values written in (each arrival delay doubled, never a leaving one): the pieces P1, P2, D1-D5, G1-G6; the camera C1, C4-C7 (the operator's
 // angles and scales, RR-0726, RR-0728 (4), RR-0739; the plate held still; one move per option and a 400 ms hold, RR-0730, RR-0732 3); the lot
 // tint fade P5; the soft shadows P4 and the rim P6; the depth sort Z1; the counter's sample rows (RR-0728 counter (a), RR-0601 to RR-0603).
+// task-499 F (MF-114; PLAN-499-v4 sections 3 and 4 F): the list's end and beat (F3: the last tick at 35,000 ms, the build's last frame held from
+// 34,280 to 35,300 ms, RR-0750 (2)); the alert, roll, list window and stage growth rows; the fixed check list (BUILD_LIST, RR-0770); the by-law
+// card's header and pairs as data (the server story member left the card, SW-NAMES-ROUTE built arm); the Lot Intelligence house icon (I1, I2).
+// The roll-back is retired (RR-0769 (6)): the counter's free rise and peak share leave BUILD_ROLLER.
 
 /** The story's timing, in ms from the start (DEMO:303; options.each 3,450). Lengths are ms; height is metres; the shares are 0-1. */
 export const BUILD_TIMING = {
@@ -32,6 +36,8 @@ export const BUILD_TIMING = {
   readyIn: 320,
   hold: 2500,
   sheet: 560,
+  // task-499 F3: the list's last tick (RR-0750 (2) "List ends at 35s") and the beat after it before the list window starts to leave
+  list: { end: 35000, beat: 300 },
 } as const;
 
 /** The piece motions the sequences leave unsaid (sampleScene.ts piecesAt): a leaving piece lifts; an arriving piece morphs; a morph whose source is
@@ -42,11 +48,10 @@ export const BUILD_PIECE_MOTION = {
   retimeDrop: { drop: 6, d: 240, step: 380, u: 520 },
 } as const;
 
-/** The counter under each option (RR-0580, MD:2997: "it starts moving up slowly and keeps going until the number arrives like a roller on a pinball
- *  machine and it may need to rool back down"): risePerSec is the roll in sq ft a second; peakShare is the share of the turn's build (to its last
- *  piece) after which the roll eases to the target, up or back down. Illustrative motion only: the resting frame draws the server's text (Phase B). */
+/** The counter under each option (task-499 R1, the approved Mock 10, RR-0757): it rises from BUILD_STAGE.roll.lead after the option's name to its
+ *  target by a quartic ease-out, never above it, and lands with the last block (RR-0728 (4)(b) (c)); there is no roll-back (RR-0769 (6) "retirn the
+ *  roll back", retiring RR-0580's). Illustrative motion only: the resting frame draws the server's text. */
 export const BUILD_ROLLER = {
-  risePerSec: 480, peakShare: 0.75,
   /* task-499 R2 (RR-0728 counter (a)): an option's sample size, from its own blocks: a stack's wall height over sampleStoreyM gives its storeys;
      m2 to sq ft by sampleSqftPerM2 (the setting parcels_sqm_to_sqft, pinned by BC6; a dated FE-44 note in Spec 135). Illustrative only. */
   sampleStoreyM: 3.0, sampleSqftPerM2: 10.7639,
@@ -184,22 +189,40 @@ export const BUILD_SEQUENCES: readonly BuildSequenceRow[] = [
     out: { aroof: { lift: 5, d: 0, u: 320 }, a2: { lift: 6, d: 60, u: 340 }, a1: { lift: 6, d: 120, u: 340 }, eroof: { lift: 6, d: 0, u: 340 }, e2: { lift: 7, d: 80, u: 360 }, e1: { lift: 7, d: 160, u: 360 } } },
 ];
 
-/** The report mark on the cover (DEMO:286, the bpr-mark drawing), as data: a 32 by 32 view box and its paths, drawn as the demo draws them. */
-export const BUILD_BPR_MARK = {
-  viewBox: '0 0 32 32',
-  rect: { x: 0.25, y: 0.25, w: 31.5, h: 31.5, rx: 7, fill: '#ffffff', stroke: '#e9e3d8', strokeWidth: 0.5 },
-  paths: [
-    { d: 'M3 21.5L16 29V30.7L3 23.2Z', fill: '#e6dfd2' },
-    { d: 'M16 29L29 21.5V23.2L16 30.7Z', fill: '#d8d0c2' },
-    { d: 'M3 21.5L16 14L29 21.5L16 29Z', fill: '#f8f6f1' },
-    { d: 'M6.2 21.5L16 15.84L25.8 21.5L16 27.16Z', fill: '#f59e0b', fillOpacity: 0.22, stroke: '#d98a00', strokeWidth: 0.8 },
-    { d: 'M16 25.6L22.93 21.6L27.2 22.4L20.4 26.4Z', fill: '#46321e', fillOpacity: 0.16 },
-    { d: 'M9.94 22.1L16 25.6V18.6L12.97 12.35L9.94 15.1Z', fill: '#ffffff' },
-    { d: 'M16 25.6L22.93 21.6V14.6L16 18.6Z', fill: '#ddd4c6' },
-    { d: 'M12.97 12.35L19.9 8.35L22.93 14.6L16 18.6Z', fill: '#efe8dc' },
-    { d: 'M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6', fill: 'none', stroke: '#8a8172', strokeOpacity: 0.55, strokeWidth: 0.55 },
-  ],
+/** task-499 I1/I2: the cover's Lot Intelligence house icon (RR-0728 "the icon on the final screen needs to be updated to the lot intelligence icon";
+ *  RR-0769 (4) keeps it on the cover), the shape of src/components/surfaces/web/staticIcons.tsx:18 (the house) in the landing lockup's amber stroke
+ *  (~/Buildo-scratch/mcfrontend/landing-v11/src.html:417, a reference, never copied): a 28 by 28 view box, the rounded square and the house path. */
+export const BUILD_LI_MARK = {
+  viewBox: '0 0 28 28',
+  rect: { x: 1, y: 1, w: 26, h: 26, rx: 6 },
+  d: 'M7 20V12l7-5 7 5v8',
+  stroke: '#b45309', strokeWidth: 2,
 } as const;
+
+/** task-499 F5 (the by-law card, PLAN-499-v4 section 3): its header, as data (the card names the city by-law, never a lot figure). */
+export const BUILD_CARD_HEADER = { name: 'Zoning By-law 569-2013', place: 'Toronto' } as const;
+type CardPair = { readonly id: string; readonly title: string };
+const cp = (id: string, title: string): CardPair => ({ id, title });
+/** task-499 (SW-NAMES-ROUTE built arm): the card's fourteen roll lines and four settled lines (DEMO:320-322), held on the phone and pinned equal to
+ *  src/lib/parcels/build-card.ts by BC7, so the card needs no server member. Article ids and titles only, the same for every lot. */
+export const BUILD_CARD_PAIRS: { readonly roll: readonly CardPair[]; readonly settled: readonly CardPair[] } = {
+  roll: [cp('10.20.30.10', 'Lot Area'), cp('150.8.60.20', 'Setbacks'), cp('10.20.40.20', 'Building Length'), cp('150.7.60.40', 'Height'),
+    cp('10.20.30.20', 'Lot Frontage'), cp('150.7.60.50', 'Floor Area'), cp('150.8.60.50', 'Floor Area'), cp('150.8.60.40', 'Height'),
+    cp('150.7.60.70', 'Lot Coverage'), cp('10.20.40.40', 'Floor Area'), cp('150.8.60.70', 'Lot Coverage'), cp('150.7.60.20', 'Setbacks'),
+    cp('10.20.30.40', 'Lot Coverage'), cp('10.20.40.20', 'Building Length')],
+  settled: [cp('10.20.40.10', 'Height'), cp('10.20.40.70', 'Setbacks'), cp('10.20.30.40', 'Lot Coverage'), cp('10.20.40.30', 'Building Depth')],
+};
+
+/** task-499 F2 (RR-0770 "The checklist on the animation no longer pulls any live infromation or search specific"; RR-0769 (8) "keep the ones in the
+ *  artifact - the order seemed fine"): section one of the check list, the same ten rows for every lot, in the artifact's order, each with its
+ *  illustrative counts (RR-0601 to RR-0603; the mock's STEPS, template.html:341, with done9's 8 house types, :672-673, a reference never copied).
+ *  The words are content (build.list.*); n fills {n} (counted up as the row ticks) and t fills {t}. The four lines with no count (ravine, heritage,
+ *  decisions, lotArea) are a plain tick and their label (RR-0757 (1)). */
+export type BuildListRow = { key: string; n?: number; t?: number };
+export const BUILD_LIST: readonly BuildListRow[] = [
+  { key: 'lots', n: 496536 }, { key: 'regulations', n: 4356 }, { key: 'buildings', n: 427077 }, { key: 'builds', n: 194110 }, { key: 'mapAreas', n: 27759 },
+  { key: 'ravine' }, { key: 'heritage' }, { key: 'decisions' }, { key: 'lotArea' }, { key: 'limits', n: 196, t: BUILD_OPTION_KEYS.length },
+];
 
 /** task-492 C1 (MF-111): the stage's own drawing motion, the approved demo's constants the timing table does not hold (DEMO:807-913 as the playing
  *  mock draws them; ~/Buildo-scratch/lanes-20261203/mock-animation, a reference, never copied). Lengths are ms; shifts are points; the rest are
@@ -215,5 +238,19 @@ export const BUILD_STAGE = {
   rim: { r: 18.5, angles: [-30, -24, -18] as const, stroke: '#b9ae9b', width: 1.6 },
   /* task-499 Z1: the depth sort's footprint tolerance in metres */
   sort: { eps: 0.05 },
-  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300 },
+  /* task-499 A1/A2 (RR-0726, RR-0750 (1), RR-0756 (3)): the Achieved alert pulses every period ms down to low, roomPulses times when the label stays
+     long enough, else one fewer; the Max Build line follows the name by roll.lead ms, rising shift points (the mock's labM motion) */
+  alert: { period: 400, low: 0.35, roomPulses: 3, shift: 6 },
+  /* task-499 R1: the roll starts lead ms after the option's name */
+  roll: { lead: 120 },
+  /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
+     row 26 pt); a row fades in over factIn rising inShift points, its tick pops from iconFrom; a row that goes is gone goneLead ms before its
+     section ends; a row sliding under the window's top fades over underFade points */
+  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8 },
+  /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
+  stageGrow: { dur: 600 },
+  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300,
+    /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's cell, at share x, y of the stage, to scale; its
+       picture shows from showFrom of the flip; its caption comes in over caption ms after the flip */
+    live: { x: 0.75, y: 0.8, scale: 0.4, showFrom: 0.88, caption: 160 } },
 } as const;
