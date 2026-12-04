@@ -22,7 +22,16 @@
         "row.value#F6": "No",
         "row.value#F7": "No",
         "row.label#F8": "Backs onto a laneway",
-        "row.value#F8": "Yes"
+        "row.value#F8": "Yes",
+        "row.value#F9": "No",
+        "row.value#F10": "No",
+        "row.value#F11": "Yes",
+        "row.value#F12": "None",
+        "row.value#F13": "900",
+        "row.value#F14": "No",
+        "row.value#F15": "No",
+        "row.label#F16": "Neighbourhood",
+        "row.value#F16": "Sample Park"
       },
       "footer": {
         "sources": "Sources: City of Toronto open data and Zoning By-law 569-2013, November 2026.",
@@ -5613,6 +5622,109 @@
             "brief": "F8",
             "kind": "content",
             "text": "Yes"
+          },
+          {
+            "role": "row.label",
+            "brief": "F9",
+            "kind": "content",
+            "content": "lot.through",
+            "text": "Through lot"
+          },
+          {
+            "role": "row.value",
+            "brief": "F9",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F10",
+            "kind": "content",
+            "content": "lot.irregular",
+            "text": "Irregular lot"
+          },
+          {
+            "role": "row.value",
+            "brief": "F10",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F11",
+            "kind": "content",
+            "content": "lot.sixplex",
+            "text": "In the sixplex area"
+          },
+          {
+            "role": "row.value",
+            "brief": "F11",
+            "kind": "content",
+            "text": "Yes"
+          },
+          {
+            "role": "row.label",
+            "brief": "F12",
+            "kind": "content",
+            "content": "lot.holding",
+            "text": "Holding zone"
+          },
+          {
+            "role": "row.value",
+            "brief": "F12",
+            "kind": "content",
+            "text": "None"
+          },
+          {
+            "role": "row.label",
+            "brief": "F13",
+            "kind": "content",
+            "content": "lot.exception",
+            "text": "Exception number"
+          },
+          {
+            "role": "row.value",
+            "brief": "F13",
+            "kind": "content",
+            "text": "900"
+          },
+          {
+            "role": "row.label",
+            "brief": "F14",
+            "kind": "content",
+            "content": "lot.ambiguous",
+            "text": "Zoning is ambiguous"
+          },
+          {
+            "role": "row.value",
+            "brief": "F14",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F15",
+            "kind": "content",
+            "content": "lot.major_street",
+            "text": "Abuts a major street"
+          },
+          {
+            "role": "row.value",
+            "brief": "F15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F16",
+            "kind": "content",
+            "text": "Neighbourhood"
+          },
+          {
+            "role": "row.value",
+            "brief": "F16",
+            "kind": "content",
+            "text": "Sample Park"
           }
         ]
       },
@@ -5661,10 +5773,10 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
-      "scripts/surfaces/_schema/report-presentation.json": "9206f8349687c1eb",
+      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "abbb772c1780e03f",
-      "scripts/surfaces/_schema/report-page.json": "297f50783f354479",
+      "scripts/surfaces/_schema/report-v2.decl.json": "7f67de8f419367fa",
+      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

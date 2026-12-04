@@ -37,7 +37,10 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
   'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
   // task-484 (MF-106), dated 2026-12-01: E1 (Coming soon) is retired (RR-0604 item 4, RR-0605 item 7, RR-0634: all eight options are drawn); the address
   // (A2) and Frontage × depth (F3) are drawn from more than one part: A2.1 the space, A2.2 the street, A2.3 the city; F3.1 frontage, F3.2 the "×", F3.3 depth.
-  'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3'];
+  'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3',
+  // task-489 (MF-106; RR-0738 Q-B), dated 2026-12-04: task-128's About this lot rows, beyond the v4 brief: F9 through lot, F10 irregular, F11 sixplex area,
+  // F12 holding zone, F13 exception number, F14 zoning ambiguous, F15 abuts a major street, F16 neighbourhood (Not yet available, RR-0742 item 2).
+  'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'];
 // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
 // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
 // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.

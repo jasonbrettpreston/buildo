@@ -3163,7 +3163,7 @@
         "468788336305f8a3",
         "69f9cf13615dc89b",
         "83cc21ad31fee961",
-        "95518a385ec80534",
+        "955d2c35ddfe479e",
         "b1b705ee13f829a0"
       ],
       "reads": {
@@ -3216,17 +3216,26 @@
         ],
         "parcels": [
           "address_number",
+          "centreline_dataset_version_when_enriched",
           "depth_m",
+          "exception_number",
           "frontage_m",
           "heritage_dataset_version_when_enriched",
           "id",
+          "in_sixplex_area",
           "is_corner_lot",
           "is_heritage_designated",
           "is_in_ravine_protection_area",
+          "is_irregular",
+          "is_through_lot",
           "linear_name_full",
           "lot_size_sqm",
+          "on_policy_road",
           "parcel_id",
           "ravine_dataset_version_when_enriched",
+          "zoning_base_source_id",
+          "zoning_holding",
+          "zoning_is_ambiguous",
           "zoning_zn_string"
         ]
       },

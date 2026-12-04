@@ -23,6 +23,7 @@ const row = (bt: string, field: string, over: Partial<StoredRow> = {}): StoredRo
   content_sha: null, catalogue_sha: CURRENT_SEED_SHAS.catalogue_sha, switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha, settings_sha: null, layer2_table_version: 'tv', switches: [], ...over,
 });
 const run = (columns: Record<string, unknown>, rows: StoredRow[]) => projectStoredPage({ lot: { id: 1, parcel_id: 'p', address: null, zoning: null, columns }, stamp: STAMP, rows, current: CURRENT_SEED_SHAS }).response.values;
+const YES_NO_LOT = ['in_sixplex_area', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_irregular', 'is_through_lot', 'on_policy_road', 'zoning_is_ambiguous'];
 const permitted = (bt: string): StoredRow => row(bt, 'permitted', { status: 'permitted', value: null });
 
 describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
@@ -39,7 +40,33 @@ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
   });
   it('the three lot-fact parts are bound parcels columns with the yes_no rule (no longer pending)', () => {
     const b = pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no');
-    expect(b.map((x) => (x.source.kind === 'parcels' ? x.source.column : '')).sort()).toEqual(['is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area']);
+    // task-489 (MF-106), dated 2026-12-04, prior pin: the three K2 facts. + task-128's five yes/no rows. CASE-guarded in the parcels read (null when never
+    // checked): is_through_lot, is_irregular, zoning_is_ambiguous. Read bare: in_sixplex_area (NULL by design when unclassified) and on_policy_road (the stored
+    // Yes or No, ruled by the operator, RR-0742 item 1 and RR-0746 "1 yes 2. reco approved"; a No may come from a stale major-street layer).
+    expect(b.map((x) => (x.source.kind === 'parcels' ? x.source.column : '')).sort()).toEqual(YES_NO_LOT);
+  });
+  it('RED (planted): the list without any one task-489 member is not the bound list', () => {
+    const got = pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no').map((x) => (x.source.kind === 'parcels' ? x.source.column : '')).sort();
+    for (const m of ['in_sixplex_area', 'is_irregular', 'is_through_lot', 'on_policy_road', 'zoning_is_ambiguous']) expect(YES_NO_LOT.filter((c) => c !== m), m).not.toEqual(got);
+  });
+  it('task-489: on_policy_road true sends Yes, false No; a null in any new yes/no row sends nothing (the dash)', () => {
+    const bound = pageBindings().filter((x) => x.rule === 'yes_no');
+    const byCol = Object.fromEntries(bound.map((x) => [(x.source as Json).column, x.key]));
+    const v = run({ on_policy_road: true, is_through_lot: false, is_irregular: null, in_sixplex_area: null, zoning_is_ambiguous: null }, []);
+    expect(v[byCol.on_policy_road as string]).toBe('Yes');
+    expect(v[byCol.is_through_lot as string]).toBe('No');
+    for (const c of ['is_irregular', 'in_sixplex_area', 'zoning_is_ambiguous']) expect(v[byCol[c] as string], c).toBeUndefined();
+    expect(run({ on_policy_road: false }, [])[byCol.on_policy_road as string]).toBe('No');
+    expect(run({ on_policy_road: null }, [])[byCol.on_policy_road as string]).toBeUndefined();
+  });
+  it('task-489: the CASE-guarded members are read through their lineage column; a bare read is refused (planted)', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/read-stored.ts'), 'utf8').replace(/\s+/g, ' ');
+    const guard = (lineage: string, c: string): string => `CASE WHEN ${lineage} IS NULL THEN NULL ELSE ${c} END AS ${c}`;
+    const G: Array<[string, string]> = [['centreline_dataset_version_when_enriched', 'is_through_lot'], ['frontage_m', 'is_irregular'], ['zoning_base_source_id', 'zoning_is_ambiguous']];
+    for (const [l, c] of G) {
+      expect(src.includes(guard(l, c)), c).toBe(true);
+      expect(src.replace(guard(l, c), c).includes(guard(l, c)), `${c} planted bare`).toBe(false);
+    }
   });
   it('a lot sends Yes / No for heritage, ravine, corner; a null column sends nothing (the face shows the dash)', () => {
     const cols = { is_heritage_designated: true, is_in_ravine_protection_area: false, is_corner_lot: null };

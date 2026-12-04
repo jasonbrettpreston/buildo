@@ -98,11 +98,49 @@ describe('S1 the field-table check on the committed shell', () => {
     const t = T();
     const sec = (id: string): Json[] => (t.sections as Json[]).find((s) => s.id === id)!.parts as Json[];
     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);
-    expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot']);
+    expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot',
+      // task-489 (MF-106; RR-0738 "yes to both", RR-0742 item 1 "1 y"), dated 2026-12-04, prior pin: the list up to is_corner_lot. task-128's rows F9 to F15.
+      'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road']);
     expect(sec('lot').filter((p) => p.brief === 'F8' && p.role === 'row.value').map((p) => p.pending)).toEqual(['available']);
     // task-491 (MF-108; RR-0706, operator verbatim "They all get the same treatment even the About the Lot"; MCBYLAWS-QUEUE.md:107), dated 2026-12-03, prior pin
     // ['len2', 'len2'] (RR-0661 Q7): frontage and depth take the one length rule of the report, feet first with metres in brackets; len2 is retired.
     expect(sec('lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
+  });
+});
+
+// task-489 (MF-106; fe.06 honest display; RR-0742 item 1 and RR-0746 for on_policy_road): the parcels read of the About this lot rows. A yes/no column written
+// false when its lot was never checked is read through its lineage column (null: the dash); the exception number is read as text (plain digits).
+const READ_STORED = fs.readFileSync(path.join(process.cwd(), 'src/lib/report-projection/read-stored.ts'), 'utf8');
+const PARCEL_SQL = (/const PARCEL_SQL = `([^`]*)`/.exec(READ_STORED) ?? [])[1] ?? '';
+const GUARDED_READS = [
+  'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot',
+  'CASE WHEN frontage_m IS NULL THEN NULL ELSE is_irregular END AS is_irregular',
+  'CASE WHEN zoning_base_source_id IS NULL THEN NULL ELSE zoning_is_ambiguous END AS zoning_is_ambiguous',
+  'exception_number::text AS exception_number',
+];
+const BARE_READS = ['in_sixplex_area', 'zoning_holding', 'on_policy_road'];
+function lotReadProblems(sql: string): string[] {
+  const one = sql.replace(/\s+/g, ' ');
+  return [...GUARDED_READS.filter((r) => !one.includes(r)).map((r) => `missing read: ${r}`), ...BARE_READS.filter((c) => !new RegExp(`\\b${c}\\b`).test(one)).map((c) => `missing column: ${c}`)];
+}
+describe('task-489 the parcels read of the About this lot rows', () => {
+  it('PARCEL_SQL reads the three lineage CASE reads, the exception number as text, and sixplex, holding and on_policy_road bare', () => {
+    expect(PARCEL_SQL).not.toBe('');
+    expect(lotReadProblems(PARCEL_SQL)).toEqual([]);
+  });
+  it('RED (planted): a bare read of a guarded column, or a bare exception_number, fails the same check', () => {
+    for (const [r, col] of [[GUARDED_READS[0], 'is_through_lot'], [GUARDED_READS[1], 'is_irregular'], [GUARDED_READS[2], 'zoning_is_ambiguous'], [GUARDED_READS[3], 'exception_number']] as const) {
+      const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r as string, col);
+      expect(lotReadProblems(planted), col).toEqual([`missing read: ${r as string}`]);
+    }
+  });
+  it('F13 and F15 are field parts (text; yes_no); F16 alone is pending available, its why naming RR-0742 item 2', () => {
+    const lot = (T().sections as Json[]).find((s) => s.id === 'lot')!.parts as Json[];
+    const v = (b: string): Json => lot.find((p) => p.brief === b && p.role === 'row.value')!;
+    expect([v('F13').field, v('F13').rule]).toEqual(['exception_number', 'text']);
+    expect([v('F15').field, v('F15').rule, v('F15').key]).toEqual(['on_policy_road', 'yes_no', 'lot.major_street.value']);
+    expect(lot.filter((p) => p.pending !== undefined).map((p) => p.brief)).toEqual(['F8', 'F16']);
+    expect(String(v('F16').why)).toContain('RR-0742 item 2');
   });
 });
 

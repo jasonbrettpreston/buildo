@@ -1,0 +1,240 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e1aa86bcf8d8226c5666c9ae4646f9906b95085eaa6abda4ec7a207e7cc8a5cb part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/report-schema.logic.test.ts","src/tests/surfaces/engine-inputs-bind.logic.test.ts","src/tests/surfaces/report-favourite.logic.test.ts","src/tests/surfaces/report-honest-k2b.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-shell-fields.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 6d7ed24a34205aaf54558fd0922bead773a712e9..867b3ae0196765cad0b3c925e3a917b0c6f495d6 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -190,7 +190,7 @@ describe('Q-7 scope', () => {
+     // K2 (operator 2026-11-13): heritage, ravine and corner now have their parcels column and whitelist entry; the other Q-7 rows stay left out
+     // Dated 2026-12-01 (task-484 commit 2, MF-106; RR-0646 "the report should be a schema and match to the existing database fields"): frontage,
+     // depth and the zone string join the bound lot facts (whitelist entry plus parcels column). Prior list: the three K2 facts only.
+-    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.zone_label parcels:zoning_zn_string']);
++    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.exception_number parcels:exception_number', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.in_sixplex_area parcels:in_sixplex_area', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.is_irregular parcels:is_irregular', 'parcel.lot.is_through_lot parcels:is_through_lot', 'parcel.lot.on_policy_road parcels:on_policy_road', 'parcel.lot.zone_label parcels:zoning_zn_string', 'parcel.lot.zoning_holding parcels:zoning_holding', 'parcel.lot.zoning_is_ambiguous parcels:zoning_is_ambiguous']); // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: + task-128's seven lot fields; prior list: the six above
+     expect(field(inp, 'parcel.areas.lot_size_sqm').source).toBe('parcels:lot_size_sqm');
+   });
+   it('task-484 commit 2: the address parts and the three lot facts are declared live, typed, and on the S-001 whitelist (RS-2, RS-3 pass)', () => {
+@@ -206,6 +206,8 @@ describe('Q-7 scope', () => {
+       'parcel.lot.depth_m parcels:depth_m number m live',
+       'parcel.lot.zone_label parcels:zoning_zn_string text live',
+     ]);
++    // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: task-128's seven lot fields are declared live, typed, and on the whitelist
++    expect(["is_through_lot","is_irregular","in_sixplex_area","zoning_holding","exception_number","zoning_is_ambiguous","on_policy_road"].map((c) => { const f = field(inp, `parcel.lot.${c}`); return `${c} ${f.source} ${f.type} ${f.status}`; })).toEqual(["is_through_lot parcels:is_through_lot boolean live","is_irregular parcels:is_irregular boolean live","in_sixplex_area parcels:in_sixplex_area boolean live","zoning_holding parcels:zoning_holding text live","exception_number parcels:exception_number text live","zoning_is_ambiguous parcels:zoning_is_ambiguous boolean live","on_policy_road parcels:on_policy_road boolean live"]);
+     expect([gate(inp, 'RS-2').state, gate(inp, 'RS-3').state]).toEqual(['PASS', 'PASS']);
+   });
+   it('RED: a parcels-bound field off the S-001 whitelist FAILs RS-2, and a column not in the migrations FAILs RS-3', () => {
+diff --git a/src/tests/surfaces/engine-inputs-bind.logic.test.ts b/src/tests/surfaces/engine-inputs-bind.logic.test.ts
+index 88883d2c6d9839380e233c1298ff0634e88e09c8..59f1fd061e8844bb2728da007b925d7d941cd3d4 100644
+--- a/src/tests/surfaces/engine-inputs-bind.logic.test.ts
++++ b/src/tests/surfaces/engine-inputs-bind.logic.test.ts
+@@ -18,7 +18,9 @@ const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(pro
+ /** The lot facts the page may read from `parcels` (the ruled report-page bindings today). Adding a column here is a reviewed change. */
+ // task-484 (MF-106; RR-0646, RR-0661 Q7): + the address number and street, frontage, depth and the zone string of the report shell (reviewed: each is a
+ // stored parcels column, none an engine value).
+-const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot', 'address_number', 'linear_name_full', 'frontage_m', 'depth_m', 'zoning_zn_string'];
++const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot', 'address_number', 'linear_name_full', 'frontage_m', 'depth_m', 'zoning_zn_string',
++  // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: + task-128's seven About this lot columns (reviewed: each a stored parcels lot fact, none an engine value)
++  'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road'];
+ const LEGACY = /^(max_buildable_|opt_|max_build_|coa_fsi|parcel_cost_menu|cost_|envelope_|imagery_)/;
+ 
+ describe('MB-94 (c) the report binds no legacy engine value (FE-39, M-367)', () => {
+diff --git a/src/tests/surfaces/report-favourite.logic.test.ts b/src/tests/surfaces/report-favourite.logic.test.ts
+index 085e2c9fc667a5684f57cae91eab6d1edd376306..ce96efee90d1a4ee9acaa1b4b13d6bfb10bf82d1 100644
+--- a/src/tests/surfaces/report-favourite.logic.test.ts
++++ b/src/tests/surfaces/report-favourite.logic.test.ts
+@@ -20,6 +20,7 @@ import { ReportPage } from '../../components/report/ReportPage';
+ import { pickFooterText } from '../../components/surfaces/web/footerNode';
+ import { SEARCH_CONTENT as FOOTER_SOURCE } from '../../lib/surfaces/maxbld-web';
+ import { PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
++import { favouriteBodyFromForm, TrackedFavouriteBodySchema } from '../../app/api/parcels/tracked/types';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
+ const ROOT = process.cwd();
+@@ -87,3 +88,39 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
+     expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);
+   });
+ });
++
++// task-489 (MF-106; task-484 review round 2, out-code-review-p6#1; RR-0738 Q-C "yes to both"; Spec 136 fe.63 "or null to clear") · the web press
++// that clears a favourite. The hearted option's form posts an empty favourite (b2); the mount's server action maps it through favouriteBodyFromForm,
++// which turns only the empty string into null (a clear) before PATCH /api/parcels/tracked; a missing or non-string value is refused (e).
++const formValues = (html: string): Array<[string, string]> =>
++  [...html.matchAll(/name="favourite" value="([^"]*)"\/><button type="submit" data-heart="([a-z0-9_]+)"/g)].map((m) => [m[2] as string, m[1] as string]);
++const heartHtml = (favourite: string | null): string => renderToStaticMarkup(createElement(ReportPage, {
++  view: view('web'), footer: FOOTER,
++  heart: { favourite, action: () => undefined, mark: CONTENT['heart.mark'] as string, marked: CONTENT['heart.marked'] as string },
++}));
++
++describe('MF-106 the heart clear (task-489 commit 1)', () => {
++  it('(b2) web form values: the hearted option posts an empty favourite, every other option posts its own id', () => {
++    const ids = optionIds(view('web'));
++    const forms = formValues(heartHtml('o2'));
++    expect(forms.map(([id]) => id)).toEqual(ids);
++    for (const [id, value] of forms) expect([id, value]).toEqual([id, id === 'o2' ? '' : id]);
++    for (const [id, value] of formValues(heartHtml(null))) expect([id, value]).toEqual([id, id]);
++  });
++
++  it('(e) favouriteBodyFromForm: only the empty string clears (null); an option id passes; a missing or non-string value is refused', () => {
++    const ok = (v: unknown) => favouriteBodyFromForm('p1', v);
++    expect(ok('').success && ok('').data).toEqual({ parcel_id: 'p1', favourite: null });
++    expect(ok('o3').success && ok('o3').data).toEqual({ parcel_id: 'p1', favourite: 'o3' });
++    expect(ok(null).success).toBe(false);
++    expect(ok(undefined).success).toBe(false);
++    expect(ok(new FormData().get('favourite')).success).toBe(false);
++    expect(ok(5).success).toBe(false);
++    expect(ok(new Blob(['o3'])).success).toBe(false);
++    expect(TrackedFavouriteBodySchema.safeParse({ parcel_id: 'p1', favourite: '' }).success).toBe(false);
++    const forms = new Map(formValues(heartHtml('o2')));
++    expect(forms.get('o2')).toBe('');
++    expect(ok(forms.get('o2')).success && ok(forms.get('o2')).data).toEqual({ parcel_id: 'p1', favourite: null });
++    expect(ok(forms.get('o3')).success && ok(forms.get('o3')).data).toEqual({ parcel_id: 'p1', favourite: 'o3' });
++  });
++});
+diff --git a/src/tests/surfaces/report-honest-k2b.logic.test.ts b/src/tests/surfaces/report-honest-k2b.logic.test.ts
+index 8d1d5787e0f530940b1e0b71be1d520350465d92..fbfe769cfe61a569e5ceb5ac43940b9e50cb0137 100644
+--- a/src/tests/surfaces/report-honest-k2b.logic.test.ts
++++ b/src/tests/surfaces/report-honest-k2b.logic.test.ts
+@@ -23,6 +23,7 @@ const row = (bt: string, field: string, over: Partial<StoredRow> = {}): StoredRo
+   content_sha: null, catalogue_sha: CURRENT_SEED_SHAS.catalogue_sha, switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha, settings_sha: null, layer2_table_version: 'tv', switches: [], ...over,
+ });
+ const run = (columns: Record<string, unknown>, rows: StoredRow[]) => projectStoredPage({ lot: { id: 1, parcel_id: 'p', address: null, zoning: null, columns }, stamp: STAMP, rows, current: CURRENT_SEED_SHAS }).response.values;
++const YES_NO_LOT = ['in_sixplex_area', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_irregular', 'is_through_lot', 'on_policy_road', 'zoning_is_ambiguous'];
+ const permitted = (bt: string): StoredRow => row(bt, 'permitted', { status: 'permitted', value: null });
+ 
+ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
+@@ -39,7 +40,33 @@ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
+   });
+   it('the three lot-fact parts are bound parcels columns with the yes_no rule (no longer pending)', () => {
+     const b = pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no');
+-    expect(b.map((x) => (x.source.kind === 'parcels' ? x.source.column : '')).sort()).toEqual(['is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area']);
++    // task-489 (MF-106), dated 2026-12-04, prior pin: the three K2 facts. + task-128's five yes/no rows. CASE-guarded in the parcels read (null when never
++    // checked): is_through_lot, is_irregular, zoning_is_ambiguous. Read bare: in_sixplex_area (NULL by design when unclassified) and on_policy_road (the stored
++    // Yes or No, ruled by the operator, RR-0742 item 1 and RR-0746 "1 yes 2. reco approved"; a No may come from a stale major-street layer).
++    expect(b.map((x) => (x.source.kind === 'parcels' ? x.source.column : '')).sort()).toEqual(YES_NO_LOT);
++  });
++  it('RED (planted): the list without any one task-489 member is not the bound list', () => {
++    const got = pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no').map((x) => (x.source.kind === 'parcels' ? x.source.column : '')).sort();
++    for (const m of ['in_sixplex_area', 'is_irregular', 'is_through_lot', 'on_policy_road', 'zoning_is_ambiguous']) expect(YES_NO_LOT.filter((c) => c !== m), m).not.toEqual(got);
++  });
++  it('task-489: on_policy_road true sends Yes, false No; a null in any new yes/no row sends nothing (the dash)', () => {
++    const bound = pageBindings().filter((x) => x.rule === 'yes_no');
++    const byCol = Object.fromEntries(bound.map((x) => [(x.source as Json).column, x.key]));
++    const v = run({ on_policy_road: true, is_through_lot: false, is_irregular: null, in_sixplex_area: null, zoning_is_ambiguous: null }, []);
++    expect(v[byCol.on_policy_road as string]).toBe('Yes');
++    expect(v[byCol.is_through_lot as string]).toBe('No');
++    for (const c of ['is_irregular', 'in_sixplex_area', 'zoning_is_ambiguous']) expect(v[byCol[c] as string], c).toBeUndefined();
++    expect(run({ on_policy_road: false }, [])[byCol.on_policy_road as string]).toBe('No');
++    expect(run({ on_policy_road: null }, [])[byCol.on_policy_road as string]).toBeUndefined();
++  });
++  it('task-489: the CASE-guarded members are read through their lineage column; a bare read is refused (planted)', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/read-stored.ts'), 'utf8').replace(/\s+/g, ' ');
++    const guard = (lineage: string, c: string): string => `CASE WHEN ${lineage} IS NULL THEN NULL ELSE ${c} END AS ${c}`;
++    const G: Array<[string, string]> = [['centreline_dataset_version_when_enriched', 'is_through_lot'], ['frontage_m', 'is_irregular'], ['zoning_base_source_id', 'zoning_is_ambiguous']];
++    for (const [l, c] of G) {
++      expect(src.includes(guard(l, c)), c).toBe(true);
++      expect(src.replace(guard(l, c), c).includes(guard(l, c)), `${c} planted bare`).toBe(false);
++    }
+   });
+   it('a lot sends Yes / No for heritage, ravine, corner; a null column sends nothing (the face shows the dash)', () => {
+     const cols = { is_heritage_designated: true, is_in_ravine_protection_area: false, is_corner_lot: null };
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 8b91923c34872b4b3f91f9df1f105ab6ada3edcd..d0038e556104ae2a64315ae2d2af9ac984d053e2 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -37,7 +37,10 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
+   'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
+   // task-484 (MF-106), dated 2026-12-01: E1 (Coming soon) is retired (RR-0604 item 4, RR-0605 item 7, RR-0634: all eight options are drawn); the address
+   // (A2) and Frontage × depth (F3) are drawn from more than one part: A2.1 the space, A2.2 the street, A2.3 the city; F3.1 frontage, F3.2 the "×", F3.3 depth.
+-  'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3'];
++  'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3',
++  // task-489 (MF-106; RR-0738 Q-B), dated 2026-12-04: task-128's About this lot rows, beyond the v4 brief: F9 through lot, F10 irregular, F11 sixplex area,
++  // F12 holding zone, F13 exception number, F14 zoning ambiguous, F15 abuts a major street, F16 neighbourhood (Not yet available, RR-0742 item 2).
++  'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'];
+ // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
+ // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
+ // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 55c9b03122748e7109733200b9306972cf74653c..f06ba367156a7d5ddd0e6a01fddb3930ae285cd1 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -68,6 +68,19 @@ describe('the v21 page, four layout rows', () => {
+     fireEvent.click(panels[1]?.querySelector('button[data-toggle="hide"]') as HTMLButtonElement);
+     expect(panels.map((p) => p.hidden)).toEqual([true, true]);
+   });
++  it('task-489: About this lot draws the eight new rows in order after the laneway row, each one flex line (label, value), no new element kind', () => {
++    const { container } = mount('web');
++    const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
++    const rows = [...lot.querySelectorAll(':scope > div > div')] as HTMLElement[];
++    const labels = rows.map((r) => r.firstElementChild?.textContent);
++    const page = reportCtx.content.page as Record<string, string>;
++    const NEW = ['lot.through', 'lot.irregular', 'lot.sixplex', 'lot.holding', 'lot.exception', 'lot.ambiguous', 'lot.major_street', 'lot.neighbourhood'].map((k) => page[k]);
++    expect(labels.slice(-9)).toEqual([page['lot.laneway'], ...NEW]);
++    for (const r of rows.slice(-8)) {
++      expect(r.className).toContain('flex');
++      expect(r.children.length).toBe(2); // the existing lot row: label, value (no new element kind)
++    }
++  });
+   it('the ad is a sibling between options, labelled Sponsored, never inside an option (R-34, R-17)', () => {
+     const { container } = mount('web');
+     const ad = container.querySelector('[data-section="ad"]') as HTMLElement;
+diff --git a/src/tests/surfaces/report-shell-fields.logic.test.ts b/src/tests/surfaces/report-shell-fields.logic.test.ts
+index 90b0a56342ce63313b783de0d7365d1d3336157d..3985622da2a82252563be0e6a52413649a7aee48 100644
+--- a/src/tests/surfaces/report-shell-fields.logic.test.ts
++++ b/src/tests/surfaces/report-shell-fields.logic.test.ts
+@@ -98,7 +98,9 @@ describe('S1 the field-table check on the committed shell', () => {
+     const t = T();
+     const sec = (id: string): Json[] => (t.sections as Json[]).find((s) => s.id === id)!.parts as Json[];
+     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);
+-    expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot']);
++    expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot',
++      // task-489 (MF-106; RR-0738 "yes to both", RR-0742 item 1 "1 y"), dated 2026-12-04, prior pin: the list up to is_corner_lot. task-128's rows F9 to F15.
++      'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road']);
+     expect(sec('lot').filter((p) => p.brief === 'F8' && p.role === 'row.value').map((p) => p.pending)).toEqual(['available']);
+     // task-491 (MF-108; RR-0706, operator verbatim "They all get the same treatment even the About the Lot"; MCBYLAWS-QUEUE.md:107), dated 2026-12-03, prior pin
+     // ['len2', 'len2'] (RR-0661 Q7): frontage and depth take the one length rule of the report, feet first with metres in brackets; len2 is retired.
+@@ -106,6 +108,42 @@ describe('S1 the field-table check on the committed shell', () => {
+   });
+ });
+ 
++// task-489 (MF-106; fe.06 honest display; RR-0742 item 1 and RR-0746 for on_policy_road): the parcels read of the About this lot rows. A yes/no column written
++// false when its lot was never checked is read through its lineage column (null: the dash); the exception number is read as text (plain digits).
++const READ_STORED = fs.readFileSync(path.join(process.cwd(), 'src/lib/report-projection/read-stored.ts'), 'utf8');
++const PARCEL_SQL = (/const PARCEL_SQL = `([^`]*)`/.exec(READ_STORED) ?? [])[1] ?? '';
++const GUARDED_READS = [
++  'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot',
++  'CASE WHEN frontage_m IS NULL THEN NULL ELSE is_irregular END AS is_irregular',
++  'CASE WHEN zoning_base_source_id IS NULL THEN NULL ELSE zoning_is_ambiguous END AS zoning_is_ambiguous',
++  'exception_number::text AS exception_number',
++];
++const BARE_READS = ['in_sixplex_area', 'zoning_holding', 'on_policy_road'];
++function lotReadProblems(sql: string): string[] {
++  const one = sql.replace(/\s+/g, ' ');
++  return [...GUARDED_READS.filter((r) => !one.includes(r)).map((r) => `missing read: ${r}`), ...BARE_READS.filter((c) => !new RegExp(`\\b${c}\\b`).test(one)).map((c) => `missing column: ${c}`)];
++}
++describe('task-489 the parcels read of the About this lot rows', () => {
++  it('PARCEL_SQL reads the three lineage CASE reads, the exception number as text, and sixplex, holding and on_policy_road bare', () => {
++    expect(PARCEL_SQL).not.toBe('');
++    expect(lotReadProblems(PARCEL_SQL)).toEqual([]);
++  });
++  it('RED (planted): a bare read of a guarded column, or a bare exception_number, fails the same check', () => {
++    for (const [r, col] of [[GUARDED_READS[0], 'is_through_lot'], [GUARDED_READS[1], 'is_irregular'], [GUARDED_READS[2], 'zoning_is_ambiguous'], [GUARDED_READS[3], 'exception_number']] as const) {
++      const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r as string, col);
++      expect(lotReadProblems(planted), col).toEqual([`missing read: ${r as string}`]);
++    }
++  });
++  it('F13 and F15 are field parts (text; yes_no); F16 alone is pending available, its why naming RR-0742 item 2', () => {
++    const lot = (T().sections as Json[]).find((s) => s.id === 'lot')!.parts as Json[];
++    const v = (b: string): Json => lot.find((p) => p.brief === b && p.role === 'row.value')!;
++    expect([v('F13').field, v('F13').rule]).toEqual(['exception_number', 'text']);
++    expect([v('F15').field, v('F15').rule, v('F15').key]).toEqual(['on_policy_road', 'yes_no', 'lot.major_street.value']);
++    expect(lot.filter((p) => p.pending !== undefined).map((p) => p.brief)).toEqual(['F8', 'F16']);
++    expect(String(v('F16').why)).toContain('RR-0742 item 2');
++  });
++});
++
+ describe('S2 RED (planted): the check refuses each defect', () => {
+   it('a shell part bound to an undeclared field', () => {
+     const t = T();
+

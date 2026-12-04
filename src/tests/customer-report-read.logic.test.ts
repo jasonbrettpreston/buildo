@@ -88,7 +88,9 @@ const UID = '00000000-0000-0000-0000-000000000123';
 const REF = 'P-123';
 // task-456 D4 (Std §5.1, 00_engineering_standards.md:100): the lot's rows come from the typed builders in factories.ts.
 interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null }
-const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF });
+// task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
+// prior row: the factory defaults only (they are null, so a lot without them sends no key).
+const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true });
 const STAMP = makeLotStamp();
 /** One stored scenario row, current by default (the shas the page core is checked against). */
 const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
@@ -157,6 +159,8 @@ const EXPECTED_CURRENT = {
     'o2.above.rear': '24.6 ft (7.50 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '24.6 ft (7.50 m)', 'o2.side.walls': '23.0 ft (7.00 m)',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
+    // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
+    'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
   },
   hidden: [],
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
@@ -168,6 +172,8 @@ const EXPECTED_GATED = {
     'o1.panel.reason': 'Not yet evaluated', 'o2.panel.reason': 'Not yet evaluated', 'o3.panel.reason': 'Not yet evaluated',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
+    // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
+    'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
   },
   hidden: [],
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)

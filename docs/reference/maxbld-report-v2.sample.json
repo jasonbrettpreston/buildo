@@ -68,11 +68,18 @@
           },
           "lot": {
             "depth_m": null,
+            "exception_number": null,
             "frontage_m": 9.48,
+            "in_sixplex_area": null,
             "is_corner_lot": null,
             "is_heritage_designated": null,
             "is_in_ravine_protection_area": null,
-            "zone_label": "RM (f18.0; a665; u4)"
+            "is_irregular": null,
+            "is_through_lot": null,
+            "on_policy_road": null,
+            "zone_label": "RM (f18.0; a665; u4)",
+            "zoning_holding": null,
+            "zoning_is_ambiguous": null
           },
           "neighbourhood": {
             "compStats": {

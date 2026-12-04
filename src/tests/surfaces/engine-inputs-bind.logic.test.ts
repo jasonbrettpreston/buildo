@@ -18,7 +18,9 @@ const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(pro
 /** The lot facts the page may read from `parcels` (the ruled report-page bindings today). Adding a column here is a reviewed change. */
 // task-484 (MF-106; RR-0646, RR-0661 Q7): + the address number and street, frontage, depth and the zone string of the report shell (reviewed: each is a
 // stored parcels column, none an engine value).
-const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot', 'address_number', 'linear_name_full', 'frontage_m', 'depth_m', 'zoning_zn_string'];
+const FACT_COLUMNS = ['lot_size_sqm', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot', 'address_number', 'linear_name_full', 'frontage_m', 'depth_m', 'zoning_zn_string',
+  // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: + task-128's seven About this lot columns (reviewed: each a stored parcels lot fact, none an engine value)
+  'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road'];
 const LEGACY = /^(max_buildable_|opt_|max_build_|coa_fsi|parcel_cost_menu|cost_|envelope_|imagery_)/;
 
 describe('MB-94 (c) the report binds no legacy engine value (FE-39, M-367)', () => {

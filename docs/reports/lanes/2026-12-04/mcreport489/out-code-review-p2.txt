@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T13:50:53.392Z file_sha256=672d7b07e6a9e1af2ef8df9d5ba08615f305b11c68f0ca46419bcc298af3eace prompt_sha256=32f227dfcb9fc5650a46f2dedf8bf713559c2dc780896b65510df5a358cf6abc
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport489/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/report-honest-k2b.logic.test.ts "const byCol = Object.fromEntries(bound.map((x) => [(x.source as Json).column, x.key]));" — the `as Json` cast drops the parcels union that this file already uses correctly on the neighbouring line ("x.source.kind === 'parcels' ? x.source.column : ''"), and `bound` is not restricted to the lot section ("const bound = pageBindings().filter((x) => x.rule === 'yes_no');") so a yes_no binding from another section adds an `undefined` or colliding key to byCol — fix: `pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no')` and key through `x.source.kind === 'parcels' ? x.source.column : ''` instead of the cast.
+
+DEFER severity=LOW — src/tests/surfaces/report-honest-k2b.logic.test.ts "const src = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/read-stored.ts'), 'utf8').replace(/\s+/g, ' ');" — this file's visible prologue does not show `fs`, `path` or `ROOT` in scope (cannot see the import block), while the sibling scan in report-shell-fields uses "path.join(process.cwd(), 'src/lib/report-projection/read-stored.ts')"; if any of the three is undeclared the whole file fails to typecheck — fix: use `path.join(process.cwd(), ...)` as the sibling does, or confirm the three identifiers are imported.
+
+DEFER severity=LOW — src/tests/surfaces/report-honest-k2b.logic.test.ts "const G: Array<[string, string]> = [['centreline_dataset_version_when_enriched', 'is_through_lot'], ['frontage_m', 'is_irregular'], ['zoning_base_source_id', 'zoning_is_ambiguous']];" — the same guard list is pinned twice across two files, here scanning the whole of read-stored.ts (`src` includes, so a guard appearing in any other SQL string or comment satisfies it) and in report-shell-fields scoped to "const PARCEL_SQL = `([^`]*)`", so the two lists can drift and the looser one passes on text outside the parcels read — fix: keep one helper and assert against PARCEL_SQL only.
+
+NIT — src/tests/surfaces/report-favourite.logic.test.ts ".map((m) => [m[2] as string, m[1] as string]);" — RegExpMatchArray elements are already typed `string`, so both assertions are redundant and will trip no-unnecessary-type-assertion if that rule is on — fix: drop the two `as string` casts.
+
+NIT — src/tests/surfaces/report-favourite.logic.test.ts "expect(ok(new FormData().get('favourite')).success).toBe(false);" — `FormData.get` on a missing key returns null, so this repeats the earlier "expect(ok(null).success).toBe(false);" and adds no coverage — fix: delete it or assert on a non-empty key to test the missing-name path distinctly.
+
+NIT — src/tests/surfaces/report-honest-k2b.logic.test.ts "it('the three lot-fact parts are bound parcels columns with the yes_no rule (no longer pending)', () => {" — the title still says three while the body now asserts the eight column YES_NO_LOT list (the sibling in report-schema.logic.test.ts, "task-484 commit 2: the address parts and the three lot facts are declared live...", now asserts ten), so a red run names the wrong set — fix: update both titles to name the new count.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  83470ms (83.5s)
+📊 Tokens — total: 27852, input: 11794, output: 16058, reasoning: 15202

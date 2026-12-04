@@ -48,6 +48,13 @@
       "o3.row.storeys": "3",
       "o3.row.units_flat": "6",
       "lot.size": "3,057 sq ft · 284 m²",
+      "lot.through.value": "No",
+      "lot.irregular.value": "No",
+      "lot.sixplex.value": "Yes",
+      "lot.holding.value": "(H)",
+      "lot.exception.value": "1234",
+      "lot.ambiguous.value": "No",
+      "lot.major_street.value": "Yes",
       "sheet.record": "3,057 sq ft · 284 m²",
       "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
     },
@@ -2811,6 +2818,132 @@
           {
             "role": "row.value",
             "brief": "F8",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "row.label",
+            "brief": "F9",
+            "kind": "content",
+            "content": "lot.through",
+            "text": "Through lot"
+          },
+          {
+            "role": "row.value",
+            "brief": "F9",
+            "kind": "value",
+            "field": "is_through_lot",
+            "key": "lot.through.value",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F10",
+            "kind": "content",
+            "content": "lot.irregular",
+            "text": "Irregular lot"
+          },
+          {
+            "role": "row.value",
+            "brief": "F10",
+            "kind": "value",
+            "field": "is_irregular",
+            "key": "lot.irregular.value",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F11",
+            "kind": "content",
+            "content": "lot.sixplex",
+            "text": "In the sixplex area"
+          },
+          {
+            "role": "row.value",
+            "brief": "F11",
+            "kind": "value",
+            "field": "in_sixplex_area",
+            "key": "lot.sixplex.value",
+            "rule": "yes_no",
+            "text": "Yes"
+          },
+          {
+            "role": "row.label",
+            "brief": "F12",
+            "kind": "content",
+            "content": "lot.holding",
+            "text": "Holding zone"
+          },
+          {
+            "role": "row.value",
+            "brief": "F12",
+            "kind": "value",
+            "field": "zoning_holding",
+            "key": "lot.holding.value",
+            "rule": "text",
+            "text": "(H)"
+          },
+          {
+            "role": "row.label",
+            "brief": "F13",
+            "kind": "content",
+            "content": "lot.exception",
+            "text": "Exception number"
+          },
+          {
+            "role": "row.value",
+            "brief": "F13",
+            "kind": "value",
+            "field": "exception_number",
+            "key": "lot.exception.value",
+            "rule": "text",
+            "text": "1234"
+          },
+          {
+            "role": "row.label",
+            "brief": "F14",
+            "kind": "content",
+            "content": "lot.ambiguous",
+            "text": "Zoning is ambiguous"
+          },
+          {
+            "role": "row.value",
+            "brief": "F14",
+            "kind": "value",
+            "field": "zoning_is_ambiguous",
+            "key": "lot.ambiguous.value",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "row.label",
+            "brief": "F15",
+            "kind": "content",
+            "content": "lot.major_street",
+            "text": "Abuts a major street"
+          },
+          {
+            "role": "row.value",
+            "brief": "F15",
+            "kind": "value",
+            "field": "on_policy_road",
+            "key": "lot.major_street.value",
+            "rule": "yes_no",
+            "text": "Yes"
+          },
+          {
+            "role": "row.label",
+            "brief": "F16",
+            "kind": "content",
+            "content": "lot.neighbourhood",
+            "text": "Neighbourhood"
+          },
+          {
+            "role": "row.value",
+            "brief": "F16",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -7006,6 +7139,270 @@
                           "children": [
                             {
                               "part": "lot.16.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-17",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-17",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.17.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-18",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.18.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-19",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-19",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.19.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-20",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.20.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-21",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-21",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.21.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-22",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.22.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-23",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-23",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.23.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-24",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.24.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-25",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-25",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.25.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-26",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.26.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-27",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-27",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.27.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-28",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.28.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-29",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-29",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.29.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-30",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.30.row.value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "lot-row-31",
+                        "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-l-31",
+                            "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.31.row.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "lot-row-v-32",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                          },
+                          "children": [
+                            {
+                              "part": "lot.32.row.value"
                             }
                           ]
                         }

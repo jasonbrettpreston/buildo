@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "697df87f74482795"
+    "inputs_sha256_16": "64ae80f14657afc0"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -209,6 +209,76 @@
           "source": "parcels:zoning_zn_string",
           "render": "rendered",
           "note": "MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim"
+        },
+        {
+          "path": "parcel.lot.is_through_lot",
+          "name": "is_through_lot",
+          "label": "Through lot",
+          "type": "boolean",
+          "status": "live",
+          "source": "parcels:is_through_lot",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule yes_no); null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash"
+        },
+        {
+          "path": "parcel.lot.is_irregular",
+          "name": "is_irregular",
+          "label": "Irregular lot",
+          "type": "boolean",
+          "status": "live",
+          "source": "parcels:is_irregular",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule yes_no); null when the lot has no measured frontage (frontage_m), the dash"
+        },
+        {
+          "path": "parcel.lot.in_sixplex_area",
+          "name": "in_sixplex_area",
+          "label": "In the sixplex area",
+          "type": "boolean",
+          "status": "live",
+          "source": "parcels:in_sixplex_area",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule yes_no); null when unclassified, the dash"
+        },
+        {
+          "path": "parcel.lot.zoning_holding",
+          "name": "zoning_holding",
+          "label": "Holding zone",
+          "type": "text",
+          "status": "live",
+          "source": "parcels:zoning_holding",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule text); shown as stored; null means none or not known, the dash"
+        },
+        {
+          "path": "parcel.lot.exception_number",
+          "name": "exception_number",
+          "label": "Exception number",
+          "type": "text",
+          "status": "live",
+          "source": "parcels:exception_number",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule text); read as text, shown in plain digits (1234, never 1,234); null means none or not known, the dash"
+        },
+        {
+          "path": "parcel.lot.zoning_is_ambiguous",
+          "name": "zoning_is_ambiguous",
+          "label": "Zoning is ambiguous",
+          "type": "boolean",
+          "status": "live",
+          "source": "parcels:zoning_is_ambiguous",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule yes_no); null when no base zone matched or zoning has not run (zoning_base_source_id), the dash"
+        },
+        {
+          "path": "parcel.lot.on_policy_road",
+          "name": "on_policy_road",
+          "label": "Abuts a major street",
+          "type": "boolean",
+          "status": "live",
+          "source": "parcels:on_policy_road",
+          "render": "rendered",
+          "note": "MF-106 (task-489): About this lot (rule yes_no); a Yes is reliable; a No may come from a stale major-street layer or from road the map does not hold (RR-0746); null until enrich_parcels pass 1, the dash"
         }
       ]
     },
@@ -2270,7 +2340,8 @@
         "parcel.areas.lot_size_sqm": 329,
         "parcel.areas.max_buildable_gfa_sqm": 197.5,
         "parcel.lot.zone_label": "RM (f18.0; a665; u4)",
-        "parcel.lot.frontage_m": 9.48
+        "parcel.lot.frontage_m": 9.48,
+        "parcel.lot.exception_number": null
       },
       "cards": [],
       "renovations": [],

@@ -190,7 +190,7 @@ describe('Q-7 scope', () => {
     // K2 (operator 2026-11-13): heritage, ravine and corner now have their parcels column and whitelist entry; the other Q-7 rows stay left out
     // Dated 2026-12-01 (task-484 commit 2, MF-106; RR-0646 "the report should be a schema and match to the existing database fields"): frontage,
     // depth and the zone string join the bound lot facts (whitelist entry plus parcels column). Prior list: the three K2 facts only.
-    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.zone_label parcels:zoning_zn_string']);
+    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.exception_number parcels:exception_number', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.in_sixplex_area parcels:in_sixplex_area', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.is_irregular parcels:is_irregular', 'parcel.lot.is_through_lot parcels:is_through_lot', 'parcel.lot.on_policy_road parcels:on_policy_road', 'parcel.lot.zone_label parcels:zoning_zn_string', 'parcel.lot.zoning_holding parcels:zoning_holding', 'parcel.lot.zoning_is_ambiguous parcels:zoning_is_ambiguous']); // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: + task-128's seven lot fields; prior list: the six above
     expect(field(inp, 'parcel.areas.lot_size_sqm').source).toBe('parcels:lot_size_sqm');
   });
   it('task-484 commit 2: the address parts and the three lot facts are declared live, typed, and on the S-001 whitelist (RS-2, RS-3 pass)', () => {
@@ -206,6 +206,8 @@ describe('Q-7 scope', () => {
       'parcel.lot.depth_m parcels:depth_m number m live',
       'parcel.lot.zone_label parcels:zoning_zn_string text live',
     ]);
+    // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: task-128's seven lot fields are declared live, typed, and on the whitelist
+    expect(["is_through_lot","is_irregular","in_sixplex_area","zoning_holding","exception_number","zoning_is_ambiguous","on_policy_road"].map((c) => { const f = field(inp, `parcel.lot.${c}`); return `${c} ${f.source} ${f.type} ${f.status}`; })).toEqual(["is_through_lot parcels:is_through_lot boolean live","is_irregular parcels:is_irregular boolean live","in_sixplex_area parcels:in_sixplex_area boolean live","zoning_holding parcels:zoning_holding text live","exception_number parcels:exception_number text live","zoning_is_ambiguous parcels:zoning_is_ambiguous boolean live","on_policy_road parcels:on_policy_road boolean live"]);
     expect([gate(inp, 'RS-2').state, gate(inp, 'RS-3').state]).toEqual(['PASS', 'PASS']);
   });
   it('RED: a parcels-bound field off the S-001 whitelist FAILs RS-2, and a column not in the migrations FAILs RS-3', () => {

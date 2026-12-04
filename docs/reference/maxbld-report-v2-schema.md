@@ -8,7 +8,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-217 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+224 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
@@ -16,7 +16,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | `bylaw_resolution_lots` | 1 |
 | `catalogue` | 140 |
 | `content` | 35 |
-| `parcels` | 35 |
+| `parcels` | 42 |
 | `user_input` | 2 |
 
 ## Gates
@@ -86,6 +86,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Frontage | `parcel.lot.frontage_m` | number | m | live | rendered | `parcels:frontage_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
 | Depth | `parcel.lot.depth_m` | number | m | live | rendered | `parcels:depth_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
 | Zone | `parcel.lot.zone_label` | text |  | live | rendered | `parcels:zoning_zn_string` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+| Through lot | `parcel.lot.is_through_lot` | boolean |  | live | rendered | `parcels:is_through_lot` | MF-106 (task-489): About this lot (rule yes_no); null until the centreline enrichment has run (centreline_dataset_version_when_enriched), the dash |
+| Irregular lot | `parcel.lot.is_irregular` | boolean |  | live | rendered | `parcels:is_irregular` | MF-106 (task-489): About this lot (rule yes_no); null when the lot has no measured frontage (frontage_m), the dash |
+| In the sixplex area | `parcel.lot.in_sixplex_area` | boolean |  | live | rendered | `parcels:in_sixplex_area` | MF-106 (task-489): About this lot (rule yes_no); null when unclassified, the dash |
+| Holding zone | `parcel.lot.zoning_holding` | text |  | live | rendered | `parcels:zoning_holding` | MF-106 (task-489): About this lot (rule text); shown as stored; null means none or not known, the dash |
+| Exception number | `parcel.lot.exception_number` | text |  | live | rendered | `parcels:exception_number` | MF-106 (task-489): About this lot (rule text); read as text, shown in plain digits (1234, never 1,234); null means none or not known, the dash |
+| Zoning is ambiguous | `parcel.lot.zoning_is_ambiguous` | boolean |  | live | rendered | `parcels:zoning_is_ambiguous` | MF-106 (task-489): About this lot (rule yes_no); null when no base zone matched or zoning has not run (zoning_base_source_id), the dash |
+| Abuts a major street | `parcel.lot.on_policy_road` | boolean |  | live | rendered | `parcels:on_policy_road` | MF-106 (task-489): About this lot (rule yes_no); a Yes is reliable; a No may come from a stale major-street layer or from road the map does not hold (RR-0746); null until enrich_parcels pass 1, the dash |
 
 ## Max build card (one per new-build scenario) (`card`)
 

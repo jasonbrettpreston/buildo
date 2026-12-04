@@ -1,11 +1,11 @@
 ---
 id: TASK-489
 title: report shell follow-ups (task-484 round 2)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport489'
 created_date: '2026-12-02T14:38:00Z'
-updated_date: '2026-12-04T12:56:00Z'
+updated_date: '2026-12-04T14:09:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcreport489/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
 type: fix
 ordinal: 900
 ---
@@ -52,7 +55,7 @@ Rulings:
 - Also RR-0661 A2, RR-0646, RR-0652, RR-0662.
 - Rule: Spec 136 fe.63 (docs/specs/02-web-admin/136_mcfrontend_handbook.md:220), "or null to clear"; fe.06; fe.18; fe.34.
 
-Files: backlog/tasks/task-489 - report-shell-follow-ups-task-484-round-2.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json, docs/reports/panels/MF-106.json, src/components/report/ReportPage.tsx, src/app/api/parcels/tracked/types.ts, src/tests/surfaces/report-favourite.logic.test.ts, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, src/lib/report-projection/read-stored.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/factories.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/report-honest-k2b.logic.test.ts, src/tests/surfaces/engine-inputs-bind.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts
+Files: backlog/tasks/task-489 - report-shell-follow-ups-task-484-round-2.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json, docs/reports/panels/MF-106.json, src/components/report/ReportPage.tsx, src/app/api/parcels/tracked/types.ts, src/tests/surfaces/report-favourite.logic.test.ts, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, src/lib/report-projection/read-stored.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/factories.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/report-honest-k2b.logic.test.ts, src/tests/surfaces/engine-inputs-bind.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, docs/specs/01-pipeline/62_source_centreline.md, docs/specs/01-pipeline/65_enrich_parcels.md, docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md
 
 Generators (the plan, section 6):
 - seed-report-v2.mjs: decl, presentation (it also writes the rulings and catalogue-fields files, expected unchanged)
@@ -517,4 +520,38 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0746 · task-489 · Backlog; o
 2026-12-04 taken on the board at lane launch (lane mcreport489, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport489, branch wf2/mcreport489), RR-0240
 
 2026-12-04 session 1 (lane mcreport489): commit 0, prereg-MF-106-2.json (round 239, claimed in ~/Buildo-scratch/ids/round-239) alone with this card file; no by-law path moves, so the CoA totals are copied from prereg-MF-106-1.json; prereg-MF-106-1.json is not edited.
+
+2026-12-04 commit 1 red: report-favourite.logic.test.ts (b2) and (e) staged alone with this card; the import of favouriteBodyFromForm does not resolve at the parent.
+
+2026-12-04 commit 1 (the heart): the ReportHeart comment (ReportPage.tsx:10-13, rewritten in place as 4 lines), favouriteBodyFromForm appended to src/app/api/parcels/tracked/types.ts, report-favourite.logic.test.ts (b2) and (e), the MF-106 panel note. Red: the attempt with the test and card alone was refused by the pre-commit typecheck (TS2305: favouriteBodyFromForm is not exported), lane red1.out.
+
+2026-12-04 commit 2 red: T3 to T9 (report-shell-fields, report-honest-k2b, report-schema, engine-inputs-bind, report-page logic and ui, customer-report-read) staged alone with this card; lane red2.out.
+
+Dated note 2026-12-04 (commit 2, plan section 6 step 6 and trap 2): the target-files generator also moved the generated consumer blocks of docs/specs/01-pipeline/62_source_centreline.md, 65_enrich_parcels.md, 67_maxbuild_bylaw_derivation.md and 78_optimal_lot_configuration.md (one line each: the read-stored consumer row gains the new parcels columns it reads, among them the lineage columns centreline_dataset_version_when_enriched and zoning_base_source_id); they join the Files line by this dated note with their generator. report-v2.rulings.json, catalogue-fields.json and the field inventory did not move (report-fields --check current); generate-surface-registry --check clean; rule-lists page --check current; report-page-capture --check current.
+2026-12-04 commit 2 hand steps: each page golden and props response_fixture values map gained the seven value keys (37 files); the landing sample illustrative lot fills gained F9 to F16 (F13 900 plain digits, F15 No, F16 the F8 precedent: label and a sample name); the props member of the five page_* props goldens set from reportProps(view) by the task-484 s5/props.ts run (run first with --check on the parent props: changed 0), written once. A diff review of the 110 golden and landing files shows only the F9 to F16 parts, the seven value keys, the fills and the fingerprints.
+2026-12-04 deviation (plan section 5, phone test run): the lane did not start the phone test command itself, because lane standing rule 18 forbids every direct runner call and every package test script form; no phone file is staged, so the pre-commit phone run does not fire; the three phone tests that read the props fixtures (reportScreens.golden, reportPage.behaviour, reportScreen.mount.behaviour) run at the push station (pre-push). The props member was regenerated from the binding's own output, the value reportScreens.golden asserts equal.
+
+Dated note 2026-12-04 (Files line): the commit 2 attempt was refused by check-task-files for the four generated Spec blocks named in the note above (62, 65, 67, 78); the lane appended exactly those four paths to the Description Files line through backlog task edit --description (whole Description, only the four paths appended, nothing else changed), under the plan's rule that a generated output that moves joins the Files line by dated note (plan section 6, trap 2). Flagged to the orchestrator for confirmation.
+
+2026-12-04 output review round 1 (context-r3.md; diff from check-lane-close --review-diff, 83,103 characters, under the 160,000 stop; two parts at --max 80,000): out-code-review-p1.txt (2 findings, PASS) and out-code-review-p2.txt (8 findings, FAIL), inputs beside them, FINDINGS.md lists the 10 ids. The lane does not rule them: grounder owed (a separate grounder writes GROUNDER.md in docs/reports/lanes/2026-12-04/mcreport489/).
+
+2026-12-04 station on cbe7eb2f0 FAILED (fail/cbe7eb2f0...fail): report-binding.logic.test.ts MF-10 done-condition (the retired-source word scan of the seed-side files) found the word in the commit 2 seed comment, and mcfront-proof canary b control runs that lock. Fix commit: the seed comment says through a CASE on their enrichment column instead (comment only; seed --check current, no generated file moves). The review round 1 files were not yet ruled (grounder owed), so the lane re-makes them on the whole range after this fix under the same names.
+
+2026-12-04 records: GROUNDER.md (grounder Linden-Rule-K6, committed unedited) and TRIAGE.md (p2#6 LOW and p2#8 NIT wontfix; outcomes check: checked 2 ids). context-r4.md was written by backlog-brief before the grounder file arrived (for a re-made round that the grounder's ruling makes moot); committed as written. Station 2 on 9149b5635: every step rc 0 (mobile-tests rc 0) but FAIL, the worktree changed during the run (these record files); station 3 refused an unclean worktree, so the records are committed first.
+
+2026-12-04 the closing commit was refused by check-lane-close (the round-1 review binds at 750cf1389; fix 9149b5635 touched scripts/surfaces/_schema/seed-report-v2.mjs after it, so the whole-range round 2 at HEAD is owed; and the round line wording is 0 fixed). Status set back to RUNNING; output review round 2 at HEAD under the same names, grounder owed.
+
+2026-12-04 output review round 2 at HEAD 709b8cfb4 (whole range from check-lane-close --review-diff, 83,122 characters, two parts at --max 80,000; context-r5.md): out-code-review-p1.txt (4 findings) and out-code-review-p2.txt (3 findings) re-made under the round-1 names with their inputs; FINDINGS.md lists the 7 ids. The lane does not rule them: grounder owed.
+
+2026-12-04 round 2 records: GROUNDER.md is the round 2 grounder file of Maple-Rule-P2, copied byte for byte (sha256 896592d07558); 5 REJECTED, 2 CONFIRMED LOW (p2#1, p2#3) wontfix in TRIAGE.md; outcomes check: checked 2 ids. REPORT.md committed in the lane folder so the worktree is clean for the station.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcreport489 (no push, no fold): f217a2032 commit 0 prereg-MF-106-2 (round 239); 120790a34 commit 1 the heart clear (favouriteBodyFromForm, ReportHeart comment, report-favourite b2 and e; red red1.out typecheck TS2305, green 21 files 511 tests); 750cf1389 commit 2 the eight About this lot rows with every generator (red 16 tests failed, green 34 files 1814 tests); 9149b5635 seed comment fix after the station's MF-10 word scan; review records cbe7eb2f0, 709b8cfb4 (round 1) and f279b8dfd (round 2). Every commit through the real hooks, none bypassed.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcreport489/grounder-r1/GROUNDER.md (round 1 as ruled, outputs at 750cf1389; committed at 709b8cfb4); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcreport489/grounder-r1/TRIAGE.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-04/mcreport489/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport489/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

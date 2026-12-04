@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T13:50:53.392Z file_sha256=f4e8bb6f0f95f1b4bffff5f3b05eb198c74cbbdae6435ae31dcdbd33825eb87a prompt_sha256=fbc2df745abbc76b1d22ebc15ac3348fa3df8bb809151f5bccf705a0e3d9aba4
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport489/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/app/api/parcels/tracked/types.ts:52 "export const favouriteBodyFromForm = (parcelId: string, value: unknown) => TrackedFavouriteBodySchema.safeParse({ parcel_id: parcelId, favourite: value === '' ? null : (value ?? undefined) });" — the export has no production caller anywhere in this change (the Files line lists only its test, report-favourite.logic.test.ts, and src/components/report/ReportPage.tsx changes comments only), so the clear it claims to enable is not wired and the new comment "which the action maps to null through favouriteBodyFromForm" is unbacked — wire the mount action in this card or move the export to the card that mounts the heart.
+DEFER severity=MED — src/lib/report-projection/read-stored.ts:38 "exception_number::text AS exception_number, in_sixplex_area, zoning_holding, on_policy_road," — in_sixplex_area is read bare while its declaration promises "null when unclassified, the dash" (scripts/surfaces/_schema/report-v2.decl.json), so if the column carries a NOT NULL DEFAULT false, the exact pattern the file's own K2 comment names for heritage/ravine, a lot that no enrich_parcels pass has touched renders "No" and the dash never appears (cannot see the migration to settle the nullability) — guard it with a classification lineage CASE like the other three booleans, or reword the note to what the bare read does.
+DEFER severity=LOW — docs/reference/maxbld-report-v2.sample.json:73 ""frontage_m": 9.48," next to ""is_irregular": null," — the read nulls is_irregular only when frontage_m IS NULL, so the sample pairs a measured frontage with a null the guard can never produce, contradicting the rule it documents — give is_irregular a boolean there or drop frontage_m from that sample lot.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json:30 ""row.value#F12": "None"," — for a text field whose null renders as the dash, the landing sample plants the literal word None, which is neither a plausible stored holding zone string nor the declared null text, unlike F13 which uses the ruled plain-digit form — use a real holding string such as "(H)" or the dash part, matching the F13 and F15 fills.
+REJECT — src/app/api/parcels/tracked/types.ts:52 "favourite: value === '' ? null : (value ?? undefined)" — the "?? undefined" reads like a no-op — it is deliberate and correct: FormData.get returns null for a missing key, so null is mapped to undefined so a required-nullable schema refuses it, leaving only "" as the clear.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  130932ms (130.9s)
+📊 Tokens — total: 47323, input: 24264, output: 23059, reasoning: 22424

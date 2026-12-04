@@ -7,10 +7,10 @@
 // (`details: collapsed`) or open without them (`expanded`). Every text is a part's text as built on the server; a pending part shows the ruled
 // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
 // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
-// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
-// `favourite` to the server action the mount passes; the option id, or empty on the favourite to clear it). No prop: nothing drawn (admin preview and the
-// landing stay as they are; the live web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the
-// phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
+// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1; task-489, fe.63): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
+// `favourite` to the server action the mount passes; the option id, or empty on the favourite, which the action maps to null through favouriteBodyFromForm
+// (src/app/api/parcels/tracked/types.ts) before PATCH /api/parcels/tracked, the clear). No prop: nothing drawn (admin preview and the landing stay as they are; the live
+// web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
 import Link from 'next/link';
 import { Fragment, type ReactElement } from 'react';
 import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';

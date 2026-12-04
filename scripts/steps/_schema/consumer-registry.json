@@ -6447,7 +6447,23 @@
       "consumer": "src/lib/report-projection/read-stored.ts",
       "producer": "enrich_centreline",
       "kind": "table",
+      "key": "parcels.centreline_dataset_version_when_enriched",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_centreline",
+      "kind": "table",
       "key": "parcels.is_corner_lot",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_centreline",
+      "kind": "table",
+      "key": "parcels.is_through_lot",
       "value": "any",
       "source": "src_sql"
     },
@@ -6464,6 +6480,54 @@
       "producer": "enrich_heritage",
       "kind": "table",
       "key": "parcels.is_heritage_designated",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.exception_number",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.in_sixplex_area",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.on_policy_road",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.zoning_base_source_id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.zoning_holding",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.zoning_is_ambiguous",
       "value": "any",
       "source": "src_sql"
     },
@@ -6503,6 +6567,14 @@
       "consumer": "src/lib/report-projection/read-stored.ts",
       "producer": "parcels",
       "kind": "table",
+      "key": "parcels.centreline_dataset_version_when_enriched",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "parcels",
+      "kind": "table",
       "key": "parcels.depth_m",
       "value": "any",
       "source": "src_sql"
@@ -6528,6 +6600,14 @@
       "producer": "parcels",
       "kind": "table",
       "key": "parcels.id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "parcels",
+      "kind": "table",
+      "key": "parcels.is_irregular",
       "value": "any",
       "source": "src_sql"
     },
