@@ -1,10 +1,11 @@
 ---
 id: TASK-501
 title: 'Compute worker part A: measure the slow part of the report request'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:23:00Z'
+updated_date: '2026-12-04T14:26:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -17,6 +18,17 @@ references:
   - docs/reports/reviews/task-501/seat-integration-1.md
   - docs/reports/reviews/task-501/seat-reality-check-1.md
   - docs/reports/reviews/task-501/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 3010
@@ -289,4 +301,6 @@ regression#10 HIGH ruling RR-0749
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc.")
+
+2026-12-04 taken on the board at lane launch (lane mcapp501, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp501, branch wf2/mcapp501), RR-0240
 <!-- SECTION:NOTES:END -->
