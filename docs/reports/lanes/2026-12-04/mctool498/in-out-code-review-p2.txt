@@ -1,10 +1,55 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e5fde3d1f3d19c2cd7f335eb29d41fc63ff30474aa22a22ed90bb6cb4fbcc724 part 1 of 1 chunk 2 of 3
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/rule-lists.mjs","scripts/board/board-commit.zsh","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-brief.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:892141e7e5b4a37641ce9dec904f6b57d5d636cd59f60a5c99417940198b6f92 part 1 of 1 chunk 2 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/backlog-next.mjs","scripts/analysis/rule-lists.mjs","scripts/board/board-commit.zsh","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-brief.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/backlog-next.mjs b/scripts/analysis/backlog-next.mjs
+index 17d629439eb60d415f00c0aa44f54e68d589a9f3..ab6519d5e3f58ca4855dd30e6ba40932f4f0498a 100644
+--- a/scripts/analysis/backlog-next.mjs
++++ b/scripts/analysis/backlog-next.mjs
+@@ -6,6 +6,9 @@
+ // tasks are listed in their own sections. Usage: node scripts/analysis/backlog-next.mjs [--root <dir>] [--today YYYY-MM-DD]
+ // OPERATOR section (advisory, exit code unchanged): tasks in status OPERATOR with their milestone, marked `ok` or `MISSING Grounded:` / `MISSING Recommendation:`
+ // (a line counts only at the start of a description line; Spec 137 rule 13 dated note 2026-11-19, RR-0232, RR-0233).
++// --lanes (task-498 C5, RR-0754 "can we add something to Task 498 to help with this"): one line per LANE-* label: the running card and its stage (liveLanes of backlog-fold.mjs) and whether the
++// next card of the label (its LATER or WAITS card with the lowest ordinal) has a plan that passes the launch gate (planGateAt, with the lane of its GROUNDER-PLAN.md Lane header), read at call time
++// from the card files, the live worktrees and the plan evidence at HEAD. The default output is built first and is unchanged; --lanes prints only the lane lines.
+ // Rules: Spec 137 section 4 rule 7 (137_mcqueue.md:98) and rule 12 (:115); RR-0205, RR-0212.
+ import path from 'node:path';
+ import { args, asList, descriptionOf, planLabels, readItems, REPO, today } from './backlog-lib.mjs';
+@@ -48,4 +51,29 @@ const operator = items.filter((t) => !t.draft && status(t) === 'OPERATOR').sort(
+ const lacks = (t) => ['Grounded:', 'Recommendation:'].filter((w) => !new RegExp(`^${w}`, 'm').test((descriptionOf(t) || t.body).replace(/\r\n/g, '\n'))).map((w) => `MISSING ${w}`);
+ const opLine = (t) => `  ${t.id}  ${String(t.fm.title)}  [${t.fm.milestone ?? 'no milestone'}]  ${lacks(t).join(' ') || 'ok'}`;
+ out.push(`OPERATOR (waiting on the operator): ${operator.length}`, ...operator.map(opLine));
+-process.stdout.write(`${out.join('\n')}\n`);
++if (a.lanes === true) process.stdout.write(`${(await laneLines()).join('\n')}\n`);
++else process.stdout.write(`${out.join('\n')}\n`);
++
++async function laneLines() {
++  const { liveLanes } = await import('./backlog-fold.mjs');
++  const { planGateAt } = await import('../hooks/check-lane-close.mjs');
++  const { spawnSync } = await import('node:child_process');
++  const cards = items.filter((t) => !t.draft);
++  const labels = [...new Set(cards.flatMap((t) => asList(t.fm.labels).map(String)).filter((l) => /^LANE-/.test(l)))].sort();
++  const live = liveLanes(root);
++  const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
++  const { gitFreeEnv } = await import('./rule-lists.mjs');
++  const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8', env: gitFreeEnv() }); return r.status === 0 ? r.stdout : null; }; // round 1 fix p1#4: a hook-set GIT_DIR cannot point it elsewhere
++  return labels.map((label) => {
++    const running = live.lanes.filter((l) => l.label === label);
++    const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';
++    const next = cards.filter((t) => asList(t.fm.labels).map(String).includes(label) && ['LATER', 'WAITS'].includes(status(t))).sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];
++    if (!next) return `${label}: ${head}; no next card of this label`;
++    const gp = headOf(`docs/reports/reviews/${next.id}/GROUNDER-PLAN.md`);
++    const lane = gp === null ? null : /^\s*Lane:\s*(.+?)\s*$/m.exec(gp.split('\n').slice(0, 25).join('\n'))?.[1];
++    const gate = lane ? planGateAt({ board: root, taskId: next.id, lane }) : null;
++    return gate && gate.errors.length === 0
++      ? `${label}: ${head}; next ${next.id}: plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})`
++      : `${label}: ${head}; next ${next.id}: NO reviewed plan; start its plan review now (RR-0754)`;
++  });
++}
 diff --git a/scripts/analysis/rule-lists.mjs b/scripts/analysis/rule-lists.mjs
-index a08c532e88670d126d848d49002049ffd531a033..b15ca462fb57f2ee57956e1f6d97f29c1a20998c 100644
+index a08c532e88670d126d848d49002049ffd531a033..a2e7c53a0e053177610dc0cdb16a5569fd2195c3 100644
 --- a/scripts/analysis/rule-lists.mjs
 +++ b/scripts/analysis/rule-lists.mjs
 @@ -13,6 +13,7 @@
@@ -77,7 +122,7 @@ index a08c532e88670d126d848d49002049ffd531a033..b15ca462fb57f2ee57956e1f6d97f29c
        if (rounds.length && !lines.every((l) => have.includes(l))) refuse(`the plan field holds the round line but not every outcome line of the block; fix it by hand (${lines.filter((l) => !have.includes(l))[0].slice(0, 80)})`);
        const refs = new Set(asList(parseFM(taskText).fm.references).map((x) => String(x).trim()));
        const wantRefs = [...new Set([`${ev}/GROUNDER-PLAN.md`, ...(triage ? [`${ev}/TRIAGE-PLAN.md`] : []), ...seats.map((s) => s.path)])];
-@@ -927,6 +955,107 @@ export async function planPrep(a) {
+@@ -927,6 +955,112 @@ export async function planPrep(a) {
      throw e;
    }
  }
@@ -107,9 +152,12 @@ index a08c532e88670d126d848d49002049ffd531a033..b15ca462fb57f2ee57956e1f6d97f29c
 +  const taskId = str('task', '').toLowerCase();
 +  const name = str('name', '');
 +  const seatM = /^seat-([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d+)\.md$/.exec(name);
-+  const kind = seatM ? 'seat' : { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' }[name];
++  const NAMES = { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' };
++  const kind = seatM ? 'seat' : Object.hasOwn(NAMES, name) ? NAMES[name] : undefined; // round 1 fix p2#3: an own property only (toString is no name)
 +  const laneDir = str('lane-dir', '');
 +  if (!/^task-\d+$/.test(taskId) || !kind || (kind === 'glane') !== Boolean(laneDir) || (laneDir && (path.isAbsolute(laneDir) || !/^docs\/reports\/lanes\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(laneDir)))) { process.stderr.write(`save-report: ${usage}\n`); return 2; }
++  // round 1 fix p2#1: a lane GROUNDER.md is saved in the lane worktree, so --root is required for it (the board default serves the plan names only)
++  if (kind === 'glane' && !str('root', '')) { process.stderr.write(`save-report: GROUNDER.md needs --root <lane worktree> (the board default is for the plan names); ${usage}\n`); return 2; }
 +  const root = path.resolve(home(str('root', '~/Buildo-wt-board')));
 +  if (!fs.existsSync(root)) return no([`save-report: the root ${root} does not exist`]);
 +  let text;
@@ -148,9 +196,11 @@ index a08c532e88670d126d848d49002049ffd531a033..b15ca462fb57f2ee57956e1f6d97f29c
 +    const plans = kind === 'gplan';
 +    const lensFiles = outputs(plans ? /^plan-/ : /^(plan|out)-/);
 +    const seats = clc.seatLines(text, plans ? readDisk : readRepo);
++    // round 1 fix p2#6: a Seat line whose file cannot be read is refused with the close check's own words (outcomeErrors), not left to pass with no findings
++    const unread = seats.filter((s) => s.text === null || s.text === undefined).map((s) => `Seat ${s.name}: ${s.path} is not in the repo (the file the Seat line names must be committed)`);
 +    const laneName = plans ? (laneHeader(text) ?? '') : path.posix.basename(relDir);
 +    const ge = clc.grounderErrors({ g: text, label: name, lensFiles, findings: [...findingsIn(lensFiles), ...clc.seatFindings(seats, `${relDir}/`)], laneName, assignees, id: taskId, readRepo });
-+    errors = [...ge.errors];
++    errors = [...(lensFiles.length ? [] : [`${name}: no lens output (${plans ? 'plan-*.txt' : 'plan-*.txt or out-*.txt'}) in ${relDir}/: a grounder file rules the outputs of its folder (round 1 fix p2#2)`]), ...unread, ...ge.errors];
 +    if (plans) {
 +      const pl = [...text.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
 +      if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${plan}`);
@@ -185,7 +235,7 @@ index a08c532e88670d126d848d49002049ffd531a033..b15ca462fb57f2ee57956e1f6d97f29c
  // ---- CLI ----
  function cli() {
    const [cmd] = process.argv.slice(2);
-@@ -1009,8 +1138,10 @@ function cli() {
+@@ -1009,8 +1143,10 @@ function cli() {
      const name = path.basename(out);
      if (!r.ids.length) console.log(`${name}: the sent list part holds no name.N bullet rule ids (ids of another shape are not read), nothing to report`);
      else console.log(`${name}: list ${r.list} part ${r.part} of ${r.parts}: ${r.missing.length} of ${r.ids.length} rule ids are in no finding and not in the Rules met line: ${r.missing.length ? r.missing.join(', ') : 'none'}${r.hasLine ? '' : ' [no "Rules met:" line in the output]'}`);
@@ -573,7 +623,7 @@ index f92ec2475c27bea6cc33a7c2d82fcb8e8756a215..14c7107718cf3a62906ba1e4e7b7e8ca
 +const argAfter = (k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
 +if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3], { task: argAfter('--task'), lane: argAfter('--lane') }) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);
 diff --git a/src/tests/backlog/backlog-brief.logic.test.ts b/src/tests/backlog/backlog-brief.logic.test.ts
-index 81ca4a7a950ea433caea51ad26027426d9fda100..e9b8e36e6400b9c95b131ee65c8108e4e2c9e7b4 100644
+index 81ca4a7a950ea433caea51ad26027426d9fda100..09aecc4ceba151c6f5063203952e3c7d478a4c89 100644
 --- a/src/tests/backlog/backlog-brief.logic.test.ts
 +++ b/src/tests/backlog/backlog-brief.logic.test.ts
 @@ -147,9 +147,10 @@ describe('task-493 KT1: Spec 137 7.6 is capped', () => {
@@ -589,7 +639,7 @@ index 81ca4a7a950ea433caea51ad26027426d9fda100..e9b8e36e6400b9c95b131ee65c8108e4
    });
    it('SP2: 7.4 says a merge concluded by git commit runs the whole pre-commit and only a merge made by git merge itself skips it', () => {
      expect(sec()).toContain('whole .husky/pre-commit');
-@@ -187,3 +188,114 @@ describe('task-493 KT2, TY3: backlog-brief --planner', () => {
+@@ -187,3 +188,127 @@ describe('task-493 KT2, TY3: backlog-brief --planner', () => {
      expect(n.stderr).toMatch(/7\.6/);
    });
  });
@@ -702,6 +752,19 @@ index 81ca4a7a950ea433caea51ad26027426d9fda100..e9b8e36e6400b9c95b131ee65c8108e4
 +    expect(s75).toContain('any live lane');
 +    expect(s75).not.toContain('by hand until');
 +    expect(text().split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a'))).toContain('(4) the orchestrator runs the station suite');
++  });
++});
++
++// task-498 round 1 fix out-code-review-p1#7 (LOW, grounder Pine-Rule-K4): a valueless --dir is refused, never read as "no folder given"
++describe('task-498 round 1: backlog-brief --grounder --dir needs a folder', () => {
++  it('GF5: --grounder out --dir with no value exits non-zero naming --dir; with the folder it prints the form', () => {
++    const { d, plan } = fixture();
++    const dir = laneFolder(d, plan);
++    const r = brief(d, plan, ['--grounder', 'out', '--dir']);
++    expect(r.status).not.toBe(0);
++    expect(r.stderr).toContain('--dir needs a folder');
++    const ok = brief(d, plan, ['--grounder', 'out', '--dir', dir]);
++    expect(ok.status, ok.stderr).toBe(0);
 +  });
 +});
 

@@ -1,14 +1,14 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:cc677342726cc1a55e6e629598460eabda0f28b172db01beef21cda7cfec919e part 1 of 1 chunk 3 of 3
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/backlog-fold.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/backlog-next.logic.test.ts","src/tests/backlog/board-jobs.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:281eafcfc66948050a56cb1ddc0a739db8b9dae2bb2d95187c3462bfd81edb9a part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/backlog-fold.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/backlog-next.logic.test.ts","src/tests/backlog/board-jobs.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/backlog/backlog-fold.logic.test.ts b/src/tests/backlog/backlog-fold.logic.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..49e977fce3fe265f1b590e4b4f2f27bea4ed9e21
+index 0000000000000000000000000000000000000000..8d091139d2bbad0bd469f820deae17d1bfacecda
 --- /dev/null
 +++ b/src/tests/backlog/backlog-fold.logic.test.ts
-@@ -0,0 +1,434 @@
+@@ -0,0 +1,437 @@
 +// SPEC LINK: docs/specs/00-architecture/137_mcqueue.md 7.4 (the fold) and 7.5 (no push while a lane holds unfolded build work); task-498 C4 (RR-0716 moved task-493's D11 and D12 here; RR-0762 D2 wide,
 +// D3 (a) yes, (b) no; RR-0725 the push check). scripts/analysis/backlog-fold.mjs runs ONLY on temporary repositories these tests make: a makeProject() board on wf2/board, lanes made with
 +// git worktree add -b and a take note, .git/hooks recorders that can refuse or sleep, a fixture rule-lists.json whose list is written by scripts/gen.mjs, and stub report writers.
@@ -181,6 +181,8 @@ index 0000000000000000000000000000000000000000..49e977fce3fe265f1b590e4b4f2f27be
 +    const b = makeBoard(); closedLane(b);
 +    backlog(b.board, ['task', 'edit', b.task, '--append-notes', 'an orchestrator note on the board']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board edit');
 +    refused(fold(b), /R6: task-\d+ was edited on the board after the branch point/);
++    const c = makeBoard(); closedLane(c); // round 1 fix out-code-review-p3#2: the control, as F14 has it
++    expect(fold(c).status).toBe(0);
 +  });
 +  it('F18: a close commit with no GROUNDER.md is refused', () => {
 +    const b = makeBoard(); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': 'export const x = 2;\n' }); close(l, { grounder: false });
@@ -380,6 +382,7 @@ index 0000000000000000000000000000000000000000..49e977fce3fe265f1b590e4b4f2f27be
 +      const code = await done;
 +      expect(code, err).not.toBe(0);
 +      expect(err).toContain(`interrupted by ${sig}`);
++      expect(err).toMatch(/the merge was aborted; the board is back at [0-9a-f]{9} with a clean status/); // round 1 fix out-code-review-p1#1: the abort line of the one fail() call reaches the person
 +      unchanged(b, before);
 +    }, 60000);
 +  }
@@ -444,7 +447,7 @@ index 0000000000000000000000000000000000000000..49e977fce3fe265f1b590e4b4f2f27be
 +  });
 +});
 diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
-index 04741a287547f731def125fb4809be96610f098c..5959e93bbb4f07b6e9ab41e95be2216d1f1d1f21 100644
+index 04741a287547f731def125fb4809be96610f098c..f7111d6353ff760b7a7be5b668b4aad544d686b1 100644
 --- a/src/tests/backlog/backlog-lane.logic.test.ts
 +++ b/src/tests/backlog/backlog-lane.logic.test.ts
 @@ -28,21 +28,38 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
@@ -595,7 +598,7 @@ index 04741a287547f731def125fb4809be96610f098c..5959e93bbb4f07b6e9ab41e95be2216d
  });
  
  // task-493 A2: D6 with F4 (a card that names code files is type build or fix), F3 (another card's untracked review files are not dirt), D3 with F5 (plan-prep review --new-round), D5 with F6 (the size flag).
-@@ -1259,3 +1312,319 @@ describe('task-493 M1, E1, V-brief: the launcher', () => {
+@@ -1259,3 +1312,356 @@ describe('task-493 M1, E1, V-brief: the launcher', () => {
      }
    });
  });
@@ -915,6 +918,43 @@ index 04741a287547f731def125fb4809be96610f098c..5959e93bbb4f07b6e9ab41e95be2216d
 +    expect(lines).toEqual(m.planGateAt({ board: n.board, taskId: n.task, lane: 'BL-T1' }).errors.map((e) => `backlog-lane: refused: plan gate: ${e}`));
 +  });
 +});
++
++// task-498 round 1 fixes (grounder Pine-Rule-K4): save-report out-code-review-p2#1 (MED), p2#2 (MED), p2#3 (LOW) and p2#6 (LOW)
++describe('task-498 round 1: save-report refusals', () => {
++  const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };
++  const sr = (f: Fx, name: string, text: string, extra: string[] = []) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, ...extra], { input: text, env: { ...ID, HOME: homeDir() } });
++  const planLine = async (f: Fx) => { const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string }; return `Plan: ${f.task} sha256:${m.planHash(fs.readFileSync(taskFile(f), 'utf8'))}`; };
++  const OUT = 'REVIEW template=lens-compliance.md model=stub at=2026-12-04T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nMET - c - d - e\nVERDICT: PASS on stub\n';
++  it('RF1 (p2#1): a lane GROUNDER.md with no --root is refused naming --root (exit 2), not saved under the board default', () => {
++    const f = prepFixture();
++    const r = sr(f, 'GROUNDER.md', 'Grounder: Oak\nLane: BL-T1\n', ['--lane-dir', 'docs/reports/lanes/2026-12-04/BL-T1']);
++    expect(r.status, r.stdout + r.stderr).toBe(2);
++    expect(r.stderr).toContain('GROUNDER.md needs --root <lane worktree>');
++  });
++  it('RF2 (p2#2): a GROUNDER-PLAN.md or a lane GROUNDER.md with no lens output in its folder is refused', async () => {
++    const f = prepFixture();
++    const r = sr(f, 'GROUNDER-PLAN.md', `Grounder: Oak\nLane: BL-T1\n${await planLine(f)}\n`, ['--root', f.board]);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(r.stderr).toMatch(/no lens output \(plan-\*\.txt\) in docs\/reports\/reviews\/task-\d+\//);
++    const l = sr(f, 'GROUNDER.md', 'Grounder: Oak\nLane: BL-T1\n', ['--root', f.board, '--lane-dir', 'docs/reports/lanes/2026-12-04/BL-T1']);
++    expect(l.status, l.stdout + l.stderr).toBe(3);
++    expect(l.stderr).toMatch(/no lens output \(plan-\*\.txt or out-\*\.txt\) in docs\/reports\/lanes\/2026-12-04\/BL-T1\//);
++  });
++  it('RF3 (p2#6): a Seat line whose file is absent is refused with the close check text', async () => {
++    const f = prepFixture();
++    fs.mkdirSync(dirOf(f), { recursive: true });
++    fs.writeFileSync(path.join(dirOf(f), 'plan-compliance-x.txt'), OUT);
++    const ruled = `Ruled: plan-compliance-x.txt sha256:${crypto.createHash('sha256').update(OUT).digest('hex').slice(0, 12)} findings:0`;
++    const seat = `docs/reports/reviews/${f.task}/seat-integration-9.md`;
++    const r = sr(f, 'GROUNDER-PLAN.md', `Grounder: Oak\nLane: BL-T1\n${ruled}\nSeat: integration ${seat} sha256:000000000000\n${await planLine(f)}\n`, ['--root', f.board]);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(r.stderr).toContain(`Seat integration: ${seat} is not in the repo (the file the Seat line names must be committed)`);
++  });
++  it('RF4 (p2#3): a name that is an Object property (toString, constructor) is a usage error', () => {
++    const f = prepFixture();
++    for (const name of ['toString', 'constructor']) expect(sr(f, name, 'x\n', ['--root', f.board]).status, name).toBe(2);
++  });
++});
 diff --git a/src/tests/backlog/backlog-next.logic.test.ts b/src/tests/backlog/backlog-next.logic.test.ts
 index dc3755b817161cb736b7c80d664b8a39d6d6678d..4e19bf7f82bb167c030e02e41a45f30b739934d4 100644
 --- a/src/tests/backlog/backlog-next.logic.test.ts
@@ -1009,69 +1049,6 @@ index ad13bedc9e09f2b73bbd43cb093290edba9bebf6..c3323bb23718ab49d134408b412113ad
 +    expect(job('board-commit.zsh', p).status).toBe(0);
 +    expect(head(p.local)).toBe(before);
 +    expect(fs.readFileSync(path.join(p.local, '.board/board-commit.log'), 'utf8')).not.toMatch(/index\.lock present/);
-+  });
-+});
-diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
-index a2a5906ba5404ff908e132e406bcfcdfdd76a052..294e25283949946e4e3fdf941f9baaa183ed4f31 100644
---- a/src/tests/backlog/check-lane-close.logic.test.ts
-+++ b/src/tests/backlog/check-lane-close.logic.test.ts
-@@ -89,6 +89,27 @@ type Opts = {
-   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
- };
- type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
-+// speed fix after the station FAIL (task-498, RR-0751): the lens inputs are made by the exported functions the rule-lists.mjs lens-input command runs (readTable, joinLists,
-+// extractSections, buildLensInputs), called in this process with the same arguments and the same file names and stdout, instead of one node process per list
-+const RLX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { readTable: (f: string) => Record<string, unknown>; joinLists: (t: Record<string, unknown>, ids: string[]) => Record<string, unknown>; buildLensInputs: (a: Record<string, unknown>) => { suffix: string; text: string }[] };
-+const RTX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { extractSections: (m: string, w: string[]) => string; CONTEXT_SECTIONS: string[] };
-+function lensInput(argv: string[]): { status: number; stdout: string; stderr: string } {
-+  const arg = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
-+  try {
-+    let table = RLX.readTable(arg('table') as string);
-+    const id = arg('list') ?? '';
-+    if (id === 'rules') table = RLX.joinLists(table, String(arg('lists') ?? '').split(',').map((x) => x.trim()).filter(Boolean));
-+    const list = id ? (table.lists as Record<string, unknown>)[id] : null;
-+    if (id && !list) return { status: 1, stdout: '', stderr: `no list ${id}` };
-+    const context = RTX.extractSections(fs.readFileSync(arg('context') as string, 'utf8'), RTX.CONTEXT_SECTIONS);
-+    const material = fs.readFileSync(arg('material') as string, 'utf8');
-+    const files = RLX.buildLensInputs({ id, list, root: arg('root'), material, context, templateFile: path.resolve(arg('template') ?? path.join(ROOT, '.claude/review-templates/lens-compliance.md')), ...(arg('max') ? { max: Number(arg('max')) } : {}) });
-+    const out = arg('out') as string; const dir = path.dirname(path.resolve(out)); const base = path.basename(out);
-+    fs.mkdirSync(dir, { recursive: true });
-+    const written = files.map((x) => { const p = path.join(dir, `${base}${x.suffix}.txt`); fs.writeFileSync(p, x.text); return p; });
-+    return { status: 0, stdout: written.map((p) => `${p}\n`).join(''), stderr: '' };
-+  } catch (e) { return { status: 1, stdout: '', stderr: String((e as Error).message) }; }
-+}
- function scenario(o: Opts = {}) {
-   HASH_CTX = o.hashCtx ?? CTX_FILE;
-   const d = tmp('lc');
-@@ -144,7 +165,7 @@ function scenario(o: Opts = {}) {
-   for (const [id, seat, joinedLists] of jobs) {
-     const tplName = seat === 'compliance' ? 'lens-compliance.md' : (o.engTpl ?? `lens-${seat}.md`);
-     const out = path.join(d, LD, `in-out-${seat}-${id}`);
--    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs], { cwd: d });
-+    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs]);
-     if (r.status !== 0 && o.table !== 'never' && o.table !== 'delete') throw new Error(`lens-input ${id}: ${r.stderr}`);
-     for (const p of r.stdout.split('\n').filter(Boolean)) {
-       const nm = path.basename(p);
-@@ -157,7 +178,7 @@ function scenario(o: Opts = {}) {
-   lane['out-code-review.txt'] = hdr('lens-code-review.md', material) + body(o.crFinding === true);
-   if (o.split?.lens) {
-     // the non-compliance lenses split by the same tool: no --list, a lens template; the outputs are out-<lens>-pN.txt, each with its committed input
--    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs], { cwd: d });
-+    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs]);
-     if (r.status !== 0) throw new Error(`lens-input (no list): ${r.stderr}`);
-     lane['out-code-review.txt'] = null;
-     for (const p of r.stdout.split('\n').filter(Boolean)) { const nm = path.basename(p); const inText = fs.readFileSync(p, 'utf8'); lane[nm] = inText; lane[nm.replace(/^in-/, '')] = hdr('lens-code-review.md', inText) + body(false); }
-@@ -1901,3 +1922,12 @@ describe('task-493 D9: the Validation section of GROUNDER.md', () => {
-     expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: '// no export here' })).toBe(false);
-   });
- });
-+
-+// task-498 C1 (task-493 round 1 p1#5 and round 2 p1#2, one fix): closeErrors reads a missing validationRequired as required (fail closed); check() always sets the field.
-+describe('task-498 VR1: the Validation test of closeErrors fails closed', () => {
-+  it('VR1 (source canary): the close tests validationRequired !== false, never a bare truthy read', () => {
-+    const src = fs.readFileSync(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), 'utf8');
-+    expect(src).toContain('i.validationRequired !== false');
-+    expect(src).not.toContain('build && i.validationRequired)');
 +  });
 +});
 

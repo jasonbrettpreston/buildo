@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0042b8427e2adee55e4d186e153f7a5c44d27d5baa14af0eff96ca67372c1049 part 1 of 1 chunk 1 of 3
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-brief.mjs","scripts/analysis/backlog-fold.mjs","scripts/analysis/backlog-lane.mjs","scripts/analysis/backlog-next.mjs"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:78d7a17f7b4c3f08893a4e2b10459562831dee27f6900bda69b5a45e80950fd4 part 1 of 1 chunk 1 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-brief.mjs","scripts/analysis/backlog-fold.mjs","scripts/analysis/backlog-lane.mjs"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -37,7 +37,7 @@ index 4ebb268195f57bc2d800937a23b5d72d38d5de7b..f5e5b7559657298b09be11be67ae6c08
  ### 7.6 Known traps for planners
  Every plan carries the line `backlog-brief.mjs --planner` prints and a Known traps block, one line per trap: `n: applies, <where in the plan>` or `n: not applicable, <reason of 30 or more characters>`. plan-prep review refuses a plan without both; they are checked at review only and are bound by the Plan hash. At most 15 traps, one line each with its source. A trap joins on two cards or by name in an operator ruling; a trap marked (one card) or (one source) leaves at the first review that does not repeat it; one leaves when the list is full.
 diff --git a/scripts/analysis/backlog-brief.mjs b/scripts/analysis/backlog-brief.mjs
-index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e654e9d92f07cade8ba3cd1d9ff03dbb96eb2107 100644
+index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e90c753e95734135344a430fd401af67c41ce09f 100644
 --- a/scripts/analysis/backlog-brief.mjs
 +++ b/scripts/analysis/backlog-brief.mjs
 @@ -7,6 +7,9 @@
@@ -59,7 +59,7 @@ index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e654e9d92f07cade8ba3cd1d9ff03dbb
  
  // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
  const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
-@@ -29,20 +32,23 @@ const taskId = String(a.task === true ? '' : a.task ?? '').toLowerCase();
+@@ -29,27 +32,30 @@ const taskId = String(a.task === true ? '' : a.task ?? '').toLowerCase();
  const lane = String(a.lane === true ? '' : a.lane ?? '');
  const stage = a.stage && a.stage !== true ? a.stage : '1';
  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(lane) || !/^\d{1,3}$/.test(String(stage))) die('backlog-brief: --date must be YYYY-MM-DD, --lane a plain name (letters, digits, . _ -), --stage a number');
@@ -78,17 +78,26 @@ index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e654e9d92f07cade8ba3cd1d9ff03dbb
 -  const kt = knownTraps(root);
 -  if (!kt) die(`backlog-brief: ${root} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
 -  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: gitFreeEnv() });
+-  console.log([
 +  const kt = knownTraps(headRoot);
 +  if (!kt) die(`backlog-brief: ${headRoot} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
 +  const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: headRoot, encoding: 'utf8', env: gitFreeEnv() });
-   console.log([
++  await new Promise((r) => process.stdout.write(`${[
      `PLANNER BRIEF: ${taskId} (${String(t.fm.title)}), type ${ty}, planned lane ${lane}`,
 -    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${root}); read every cite at this head`,
 +    `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${headRoot}); read every cite at this head`,
      `Read the card first: backlog task view ${taskId} --plain`,
      'The Files line is written once, in the Description, and names every path the work changes, generated outputs included (scripts/hooks/check-task-files.mjs); the plan refers to it and never repeats it.',
      'Check every trap below. The plan carries the line below and a Known traps block, one line per trap: "n: applies, <where in the plan>" or "n: not applicable, <reason of 30 or more characters>"; plan-prep review refuses a plan without both.',
-@@ -217,3 +223,59 @@ const out = [
+     kt.text,
+     'The line the plan carries:',
+     kt.line,
+-  ].join('\n'));
++  ].join('\n')}\n`, r)); // round 1 fix p1#2 (the same pattern): the exit waits for the flush
+   process.exit(0);
+ }
+ 
+@@ -217,3 +223,60 @@ const out = [
    '',
  ].join('\n');
  process.stdout.write(out);
@@ -103,7 +112,8 @@ index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e654e9d92f07cade8ba3cd1d9ff03dbb
 +  const mode = String(a.grounder);
 +  if (mode !== 'plan' && mode !== 'out') die('backlog-brief: --grounder takes plan or out: --grounder plan|out --task task-N --lane <name> [--dir <folder>] [--board <dir>] [--root <dir>]');
 +  const base = mode === 'plan' ? headRoot : root;
-+  let dir = a.dir && a.dir !== true ? path.resolve(String(a.dir)) : null;
++  if (a.dir === true) die('backlog-brief: --dir needs a folder (--grounder plan|out --dir <folder>)'); // round 1 fix p1#7
++  let dir = a.dir ? path.resolve(String(a.dir)) : null;
 +  if (!dir && mode === 'plan') dir = path.join(base, 'docs/reports/reviews', taskId);
 +  if (!dir) {
 +    const lanes = path.join(base, 'docs/reports/lanes');
@@ -145,12 +155,12 @@ index a12a45608c6c61327bc9ec6b9191716c5f63f2a1..e654e9d92f07cade8ba3cd1d9ff03dbb
 +      `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
 +  }
 +  lines.push(`Outcome forms (${mode === 'plan' ? 'TRIAGE-PLAN.md' : 'TRIAGE.md'}, one line "<id> <form>" per CONFIRMED or CONFLICT id): ${words.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`);
-+  console.log(lines.join('\n'));
++  await new Promise((r) => process.stdout.write(`${lines.join('\n')}\n`, r)); // round 1 fix p1#2: the caller exits after the flush
 +  return 0;
 +}
 diff --git a/scripts/analysis/backlog-fold.mjs b/scripts/analysis/backlog-fold.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d75e3c11a8
+index 0000000000000000000000000000000000000000..4b9f820ffa9267b03944f31f7f19ca48233a383e
 --- /dev/null
 +++ b/scripts/analysis/backlog-fold.mjs
 @@ -0,0 +1,410 @@
@@ -256,7 +266,7 @@ index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d7
 +  return `the commit ${sha} landed with parents ${parents.join(' ') || '(none)'}, not ${oldHead} then ${step}: the board holds a merge of the wrong form; recover by hand with a corrective merge commit of the same form (git merge --no-ff ${step} on wf2/board through the real hooks); the landed commit is not reset or amended (Spec 137 7.4)`;
 +}
 +
-+/** The generated set G of a tree read with `show(path)` (null when absent): [{group, outputs, run, check}]. Every path list is read from the files and exports at run time, never retyped. */
++/** The generated set G of a tree read with `show(path)` (null when absent): { set: [{group, outputs, run, check}] for (i) to (iii), family: the report family writers of (iv) in order [{group, name, outputs, dirs, run, check}], landing: the landing sample path or null }. Every path list is read from the files and exports at run time, never retyped. */
 +export function generatedSet(show) {
 +  const set = [];
 +  // (i) each rule list whose generated_by is a script; (ii) the rule-lists page; (iii) the system map
@@ -446,7 +456,7 @@ index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d7
 +  };
 +  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null);
 +  const m = await run(['git', 'merge', '--no-ff', '--no-commit', step.sha]);
-+  if (stop()) return stop();
++  { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
 +  if (mergeHead() !== step.sha) {
 +    if (g('rev-parse', 'HEAD').stdout.trim() !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge concluded on its own (HEAD ${g('rev-parse', 'HEAD').stdout.trim()}); recover by hand (Spec 137 7.4)`] };
 +    return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge --no-ff --no-commit ${step.sha.slice(0, 9)} did not begin a merge: ${first(m.stderr || m.stdout, 3)}`] };
@@ -462,7 +472,7 @@ index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d7
 +    log.push(w.run.join(' '));
 +    const r = await run(w.run);
 +    record();
-+    if (stop()) return stop();
++    { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
 +    if (r.status !== 0) return fail(`the writer ${w.run.join(' ')} failed: ${first(r.stderr || r.stdout, 3)}`);
 +  }
 +  const fam = [...gs.family];
@@ -480,7 +490,7 @@ index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d7
 +        log.push(argv.join(' '));
 +        const r = await run(argv);
 +        record();
-+        if (stop()) return stop();
++        { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
 +        if (r.status !== 0) return fail(`${argv.join(' ')} failed: ${first(r.stderr || r.stdout, 3)}`);
 +      }
 +    }
@@ -495,7 +505,7 @@ index 0000000000000000000000000000000000000000..0a90ae32a8c869bb538df3731d6a50d7
 +  if (toAdd.length) { const ad = g('add', '--', ...toAdd); if (ad.status !== 0) return fail(`git add failed: ${first(ad.stderr, 2)}`); }
 +  const left = unmerged();
 +  if (left.length) return fail(`unmerged path(s) remain outside what the writers resolve: ${left.slice(0, 5).join(', ')}`);
-+  if (stop()) return stop();
++  { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
 +  // step 3: something else concluded the merge?
 +  const nowHead = g('rev-parse', 'HEAD').stdout.trim();
 +  if (mergeHead() !== step.sha || nowHead !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: the merge was concluded by something else (MERGE_HEAD ${mergeHead() ?? '(none)'}, HEAD ${nowHead}, expected HEAD ${before}); nothing is aborted; recover by hand: check ${nowHead} is a merge of the same form (Spec 137 7.4)`] };
@@ -636,48 +646,4 @@ index 861fe6aaf65a276a4620065af941dab1f75f9f33..26e5b8ef6fa91dac065e7ad4c019bcef
  };
  let specPath = specGiven ?? path.join(laneDir, 'task.json');
  if (!specGiven) {
-diff --git a/scripts/analysis/backlog-next.mjs b/scripts/analysis/backlog-next.mjs
-index 17d629439eb60d415f00c0aa44f54e68d589a9f3..0934f5f6c616d97ecd944fcb8cdcfc1bb5630be2 100644
---- a/scripts/analysis/backlog-next.mjs
-+++ b/scripts/analysis/backlog-next.mjs
-@@ -6,6 +6,9 @@
- // tasks are listed in their own sections. Usage: node scripts/analysis/backlog-next.mjs [--root <dir>] [--today YYYY-MM-DD]
- // OPERATOR section (advisory, exit code unchanged): tasks in status OPERATOR with their milestone, marked `ok` or `MISSING Grounded:` / `MISSING Recommendation:`
- // (a line counts only at the start of a description line; Spec 137 rule 13 dated note 2026-11-19, RR-0232, RR-0233).
-+// --lanes (task-498 C5, RR-0754 "can we add something to Task 498 to help with this"): one line per LANE-* label: the running card and its stage (liveLanes of backlog-fold.mjs) and whether the
-+// next card of the label (its LATER or WAITS card with the lowest ordinal) has a plan that passes the launch gate (planGateAt, with the lane of its GROUNDER-PLAN.md Lane header), read at call time
-+// from the card files, the live worktrees and the plan evidence at HEAD. The default output is built first and is unchanged; --lanes prints only the lane lines.
- // Rules: Spec 137 section 4 rule 7 (137_mcqueue.md:98) and rule 12 (:115); RR-0205, RR-0212.
- import path from 'node:path';
- import { args, asList, descriptionOf, planLabels, readItems, REPO, today } from './backlog-lib.mjs';
-@@ -48,4 +51,28 @@ const operator = items.filter((t) => !t.draft && status(t) === 'OPERATOR').sort(
- const lacks = (t) => ['Grounded:', 'Recommendation:'].filter((w) => !new RegExp(`^${w}`, 'm').test((descriptionOf(t) || t.body).replace(/\r\n/g, '\n'))).map((w) => `MISSING ${w}`);
- const opLine = (t) => `  ${t.id}  ${String(t.fm.title)}  [${t.fm.milestone ?? 'no milestone'}]  ${lacks(t).join(' ') || 'ok'}`;
- out.push(`OPERATOR (waiting on the operator): ${operator.length}`, ...operator.map(opLine));
--process.stdout.write(`${out.join('\n')}\n`);
-+if (a.lanes === true) process.stdout.write(`${(await laneLines()).join('\n')}\n`);
-+else process.stdout.write(`${out.join('\n')}\n`);
-+
-+async function laneLines() {
-+  const { liveLanes } = await import('./backlog-fold.mjs');
-+  const { planGateAt } = await import('../hooks/check-lane-close.mjs');
-+  const { spawnSync } = await import('node:child_process');
-+  const cards = items.filter((t) => !t.draft);
-+  const labels = [...new Set(cards.flatMap((t) => asList(t.fm.labels).map(String)).filter((l) => /^LANE-/.test(l)))].sort();
-+  const live = liveLanes(root);
-+  const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
-+  const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout : null; };
-+  return labels.map((label) => {
-+    const running = live.lanes.filter((l) => l.label === label);
-+    const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';
-+    const next = cards.filter((t) => asList(t.fm.labels).map(String).includes(label) && ['LATER', 'WAITS'].includes(status(t))).sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];
-+    if (!next) return `${label}: ${head}; no next card of this label`;
-+    const gp = headOf(`docs/reports/reviews/${next.id}/GROUNDER-PLAN.md`);
-+    const lane = gp === null ? null : /^\s*Lane:\s*(.+?)\s*$/m.exec(gp.split('\n').slice(0, 25).join('\n'))?.[1];
-+    const gate = lane ? planGateAt({ board: root, taskId: next.id, lane }) : null;
-+    return gate && gate.errors.length === 0
-+      ? `${label}: ${head}; next ${next.id}: plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})`
-+      : `${label}: ${head}; next ${next.id}: NO reviewed plan; start its plan review now (RR-0754)`;
-+  });
-+}
 
