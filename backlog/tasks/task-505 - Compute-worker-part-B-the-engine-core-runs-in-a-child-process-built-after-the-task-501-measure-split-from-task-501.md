@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T14:09:00Z'
-updated_date: '2026-12-04T14:17:00Z'
+updated_date: '2026-12-04T14:21:00Z'
 labels:
   - LANE-ENGINE
   - McApp
@@ -90,7 +90,7 @@ This card launches only after the operator has seen task-501's measured number i
 - RR-0749. Operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc." (MD:3887).
 - RR-0696 item 12. Operator, verbatim: "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y" (MD:3589). The reading at :3590: "12 yes = compute worker: measure first, then move the slow part to a child process on the existing pattern."
 - RR-0686, operator, verbatim, part: "Task 481- This is an issue - the requests need to be worked on in parellel" (MD:3539).
-- No ruling gives the 1,000 ms line. It is the planner's proposed threshold, unruled, from task-501's Plan line (task-501 file :41). It is OQ-2 (section 9).
+- No ruling gives the 1,000 ms line. It is the planner's proposed threshold, unruled, first written in the task-501 plan before the split (RR-0749); this card now holds it, in section 3 Decision. It is OQ-2 (section 9).
 
 2. WHAT IS TRUE AT HEAD (read, not assumed)
 - The input is task-501's measure.out: the maximum in-process core time over the 25 golden lots, the cost of one child round trip, the stdin and stdout bytes and the child's peak memory per lot.
@@ -200,7 +200,7 @@ Rulings read: RR-0696, RR-0686, RR-0685, RR-0668, RR-0319, RR-0456 and RR-0749. 
 - plan-compliance-mobile-98#4: section 3, Decision (RR-0686 is delivered here).
 - plan-compliance-mobile-99-p1#1: B4, a registered setting.
 - plan-compliance-mobile-99-p1#2: section 9, OQ-3.
-- plan-compliance-mobile-99-p1#3: section 1, the 1,000 ms line from task-501's Plan line.
+- plan-compliance-mobile-99-p1#3: section 1, the 1,000 ms line, the planner's proposal held on this card.
 - plan-compliance-mobile-99-p2#1: section 9, the record search.
 - plan-compliance-mobile-99-p2#2: CH1, the golden25-harness path.
 - plan-compliance-mobile-99-p2#4: B3, core_ms and child_ms.

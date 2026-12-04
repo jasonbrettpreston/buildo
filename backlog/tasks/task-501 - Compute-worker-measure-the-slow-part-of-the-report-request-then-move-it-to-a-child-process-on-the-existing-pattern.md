@@ -1,12 +1,10 @@
 ---
 id: TASK-501
-title: >-
-  Compute worker: measure the slow part of the report request, then move it to a
-  child process on the existing pattern
+title: 'Compute worker part A: measure the slow part of the report request'
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:17:00Z'
+updated_date: '2026-12-04T14:21:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -65,7 +63,7 @@ Size: GUESS about 45,000 characters, summed from the size of each file each comm
 
 Queue row: claimed by the orchestrator at launch (the planner claims no id).
 
-Files: backlog/tasks/task-501 - Compute-worker-measure-the-slow-part-of-the-report-request-then-move-it-to-a-child-process-on-the-existing-pattern.md, .cursor/MCFRONTEND-QUEUE.md, src/app/api/parcels/lookup/route.ts, src/lib/parcels/lookup-flow.ts, src/lib/parcels/report-compute.ts, src/lib/parcels/report-record.ts, src/tests/report-compute-phases.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-lookup-page.logic.test.ts, mobile/src/hooks/useParcelLookup.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/useAnswerParcelLookup.hook.test.tsx, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/reports/lanes/2026-12-04/mcapp501/measure-core.mts, docs/reports/lanes/2026-12-04/mcapp501/measure-child.cjs, docs/reports/lanes/2026-12-04/mcapp501/measure.out, docs/reports/lanes/2026-12-04/mcapp501/red.out
+Files: backlog/tasks/task-501 - Compute-worker-measure-the-slow-part-of-the-report-request-then-move-it-to-a-child-process-on-the-existing-pattern.md, src/app/api/parcels/lookup/route.ts, src/lib/parcels/lookup-flow.ts, src/lib/parcels/report-compute.ts, src/lib/parcels/report-record.ts, src/tests/report-compute-phases.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-lookup-page.logic.test.ts, mobile/src/hooks/useParcelLookup.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/useAnswerParcelLookup.hook.test.tsx, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/reports/lanes/2026-12-04/mcapp501/measure-core.mts, docs/reports/lanes/2026-12-04/mcapp501/measure-child.cjs, docs/reports/lanes/2026-12-04/mcapp501/measure.out, docs/reports/lanes/2026-12-04/mcapp501/red.out
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -85,7 +83,7 @@ Files: backlog/tasks/task-501 - Compute-worker-measure-the-slow-part-of-the-repo
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-501-v3. task-501, the compute worker, Part A: the measure. Type build, phone lane, planned lane mcapp501. This is plan v2 cut under RR-0749 (MD:3887): this card is commits 0 to 3, and Part B is task-505. Plan review round 1 is folded (docs/reports/reviews/task-501/GROUNDER-PLAN.md). Every cite was re-read at board HEAD fad8576a5. git diff --stat 818fb013c..fad8576a5 over src, mobile, scripts, .husky, docs/specs and the Dockerfile is empty.
+PLAN-501-v3. task-501, the compute worker, Part A: the measure. Type build, phone lane, planned lane mcapp501. This is plan v3, cut under RR-0749 (MD:3887): this card is commits 0 to 3, and Part B is task-505. Plan review round 1 is folded (docs/reports/reviews/task-501/GROUNDER-PLAN.md). Every cite was re-read at board HEAD fad8576a5. git diff --stat 818fb013c..fad8576a5 over src, mobile, scripts, .husky, docs/specs and the Dockerfile is empty.
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 1. THE RULE IT RESTS ON (quoted)
@@ -189,7 +187,7 @@ Push review:
 - The security lens fires on Files entries matching SEC_WORDS (scripts/analysis/rule-lists.mjs:276, :280; the earlier cite :193 was the JOINED_ID export). A2 bounds the header with the strict ISO form.
 
 10. OPEN QUESTIONS
-None on this card. OQ-1 of v2 asked whether the route keeps holding the person's own request open with no job queue. That concerns how the request is served once the core moves. Part A changes no request handling, so OQ-1 moved to task-505 with the other four.
+None on this card.
 
 Known traps:
 1: not applicable, no test count is moved by two commits of this card; each re-pin (gate mock, report-record.infra :310, parcels-lookup-page :57, the phone pins) moves once, in commit 2
