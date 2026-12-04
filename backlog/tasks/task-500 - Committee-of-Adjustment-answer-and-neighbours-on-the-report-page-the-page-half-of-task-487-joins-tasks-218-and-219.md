@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport500'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:11:00Z'
+updated_date: '2026-12-04T15:16:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -550,4 +550,6 @@ regression#5 MED folded A secondary_suite fa
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-04 taken on the board at lane launch (lane mcreport500, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport500, branch wf2/mcreport500), RR-0240
+
+2026-12-04 session 1 (lane mcreport500): commit 0, prereg-MF-110-2.json (round 240, claimed in ~/Buildo-scratch/ids/round-240) alone with this card file; no by-law path moves, so the CoA totals are copied from prereg-MF-106-2.json (round 239, the newest prereg on this tip); prereg-MF-110-1.json is not edited.
 <!-- SECTION:NOTES:END -->
