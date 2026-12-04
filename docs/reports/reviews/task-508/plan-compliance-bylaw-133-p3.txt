@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.011Z file_sha256=795266da9b707959d53284d1f9aef676de0e3647a0156b68829c4fb00b435a1e prompt_sha256=a12618640cae9ec15509984a5afed72f87c798ef3cf44d0b7a0700fe23e4d36a
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 78:852 "Fewer makes the row `not_buildable:800.50(181)`" — PLAN-508-v1 §2.1 "`if(bt_units > lv(houseplex_min_units) and unit_count < lv(houseplex_min_units); 0 m2; best_of(...))`" — the floor fires only when the building-types units row exceeds 2, a condition neither 78:852 nor RR-0758 names, so a houseplex type whose bt_units reads 2 never reaches not_buildable for 0 or 1 units — scope the revision to the two houseplex types by id instead of by a bt_units comparison, or get the guard ruled in writing and paste that ruling in section 1.
+
+BUG severity=HIGH — acceptance "Switch on: the house and suite types do not move, and Option 5 does not move on the golden lots." — PLAN-508-v1 §2.1 "UNVERIFIED whether unit_count computes in that run. STOP if Option 5 moves on the golden lots." and §11 "Whether unit_count computes in the garden-suite houseplex run." — the acceptance line for Option 5 (detached_houseplex_garden_suite, the second houseplex type this card touches) is left open at plan-lock, so case (h)'s Option 5 assertion has nothing measured behind it — run the unit_count trace on the Option 5 golden lots before D and write the measured status, value and reason into case (h) and the prereg.
+
+DEFER severity=MED — acceptance "Every test change is a named re-pin, and every generator --check is green." — PLAN-508-v1 §5 "That is about 13 files." and §11 "The exact count of bt_units re-pins." — thirteen files are forecast by grep, not named re-pins with values, so the acceptance line is unmet as written — name each file with its re-pinned expectation, or supply bt_units once in the shared inputs() and name that single change.
+
+DEFER severity=MED — RR-0758 "A: a new stored setting (non-retired key), with its migration, seed row and admin declaration" — PLAN-508-v1 §1 "migration 313:24 deletes compute_maxbld_scenarios_houseplex_min_units" and §2.2 "retired-rows, no-retired-import, seed-p5-9-p5-12 and phase3-code-link green, unedited" — the new key is a substring of the retired key, and the plan asserts the two retired pins stay green without showing whether they match whole strings or substrings, so "non-retired key" is delivered on an unshown comparison — quote the match form at retired-rows.logic.test.ts:61-75 and no-retired-import.logic.test.ts:44 in section 2.2.
+
+DEFER severity=LOW — bylaw-133 §3 "| LC-65 | lc.65 | RULED 2026-10-22 · OWED |" and "The register marks work still owed on these rows (a lock, a step commit, a ruling)." — PLAN-508-v1 §2.2 builds the pinned 2 but never says which owed item on lc.65 this card closes, and no register file is in the Files line — NONE — the ruling on the row is applied while the register marker it carries is never accounted for — name the owed item this card closes or leaves (and to whom), or add the register row to the Files line.
+
+MET — RR-0763 "(2) task-130: cut the houseplex floor and its migration into its own card" — PLAN-508-v1 §2.2 — the floor and migrations/339_layer3_houseplex_min_units.sql are both in this card, with no database apply.
+
+MET — RR-0763 "(3) Database run: one typed GO covering migration 338 and the new migration, if ready together" — PLAN-508-v1 §2.2 step 2 "which may cover 338 and 339 together (RR-0763 (3))".
+
+MET — RR-0758 "A: a new stored setting ... with its migration, seed row and admin declaration" — PLAN-508-v1 §2.2 — migration 339, seed entry with admin `{"hidden": "internal"}`, descriptor entry and the catalogue setting are all named.
+
+MET — Spec 131 LC-65 ":95" "houseplex_min_units = 2 is a pinned logic variable." — PLAN-508-v1 §2.2 "min = max = 2, on_invalid fail" plus the descriptor `{ "name": "houseplex_min_units", "min": 2, "max": 2, "on_invalid": "fail" }`.
+
+MET — RR-0758 "B: the count is dropped, so this card only hides the row." — PLAN-508-v1 §1 "The count is task-507's (RR-0758 B)." — no counter row is added and the hide rides the existing not-shown source.
+
+MET — RR-0763 "run together with their parent card" — PLAN-508-v1 §0 "Build order: this card first, then task-130, then task-507. Nothing goes between them on the engine lane".
+
+MET — Description "The lane applies no migration." — PLAN-508-v1 §2.2 "Lanes run no database, so the type stays build and no lane rule changes." and §2.2 "After the lane. These are the orchestrator's and operator's steps, not this card's commits".
+
+REJECT — Spec 78:852 "Fewer makes the row `not_buildable:800.50(181)`" — accused of leaving the wrong row not_buildable by keeping unit_count computed at 0 — not a real issue, the plan quotes "Spec 78:556 keys \"not shown as a scenario\" on the principal envelope field", so the row that must read not_buildable is the envelope field, and case (e) asserts that exact status, reason and clauses.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 5
+Rules met: lc.65
+
+---
+⏱  75777ms (75.8s)
+📊 Tokens — total: 35040, input: 17547, output: 17493, reasoning: 16133

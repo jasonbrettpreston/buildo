@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.031Z file_sha256=32a1fede9c861ef94fd25f9a84501ac8e9ae6cb3498cffd5ed1fc271353acc6f prompt_sha256=9bea2740ffbf4168bdb42066f119e45e05cfc6407063134e1608cfc3e0825272
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-ms-3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — ms-3 increment objective "Detached houseplex: units, caps (M-344 target), bedrooms" — plan §0 "Build order: this card first, then task-130, then task-507. Nothing goes between them on the engine lane (RR-0763 reading)." — the material names no card, step or landed change for the caps (M-344 target) half of the increment objective and I cannot see one, so that half is unestablished by this chain — name the card that delivers M-344 caps, or state it already landed and cite where, before plan-lock
+
+DEFER severity=LOW — ms-3 "keep it simple; no scope creep" — plan preamble "Two parts have not been reviewed by anyone: the bt_units guard and the forecast of test re-pins." with expression "if(bt_units > lv(houseplex_min_units) and unit_count < lv(houseplex_min_units); 0 m2; ..." — the guard adds a bt_units precondition that no pasted clause or ruling names, and its absence turns gfa_max_m2 not_evaluated for every type that runs that field (plan cites evaluate-l3.mjs:450-453), which the houseplex floor clause does not name — carry the guard and the reason it is needed into the rules-quoted section under a pasted design or ruling source, or hold it out of this card
+
+DEFER severity=LOW — RR-0743 "Migration 338: the measured seven-row write is enough for the storage-sizing line" — plan §2.2 "1. a test-stack rehearsal with the real hooks (Spec 137:122; MCINC-7), recording the measured one-row write;" — no pasted clause or ruling asks for a second measured write for migration 339, and the plan cites none, so this step reads as added work against a sizing line the ruling already settled — state the clause that still requires the one-row measurement, or drop the measurement from the step
+
+DEFER severity=LOW — Description "this card expects no report file to move" — plan §6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" plus Files line "docs/reports/storage-gates/MB-27L2-G-STOR.json" — the material edits a file under docs/reports while asserting no report file moves, so the fold-order premise against task-506 rests on an undefined sense of "report file" — define the term in section 0 (generator outputs only, or all of docs/reports) and list MB-27L2-G-STOR.json on the correct side of it
+
+MET — RR-0758 A "a new stored setting (non-retired key), with its migration, seed row and admin declaration" — plan §2.2 — migration 339 written and not applied, seed row with admin hidden internal, descriptor entry and catalogue setting named
+
+MET — RR-0758 B "the count is dropped, so this card only hides the row" — plan §1 — "The count is task-507's (RR-0758 B)" and Not in scope lists the count of hidden scenarios
+
+MET — RR-0763 "cut the houseplex floor and its migration into its own card" — plan §0 — build order "this card first, then task-130, then task-507", and O1 records task-130 and task-507 depending on this card
+
+MET — RR-0763 "one typed GO covering migration 338 and the new migration, if ready together" — plan §2.2 after-lane step 2 — "which may cover 338 and 339 together (RR-0763 (3))" with the GO remaining the operator's own typed words
+
+MET — ms-3 "this scenario is just the 4 unit houseplex - the six comes later" — plan §5 case (i) — "every golden houseplex unit_count is 2 or more on the computed lots; A0166 is named", and no six-unit work is planned
+
+MET — ms-3 "our objective is to finish a completed project ie a database that works and is ready" — plan §2.2 after-lane step 3 — "339 is applied before, or with, the next dev run of the step", so the declared name config.js:38 refuses on is resolved before the next run
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 0
+Rules met: none
+
+---
+⏱  73605ms (73.6s)
+📊 Tokens — total: 29432, input: 12758, output: 16674, reasoning: 15699

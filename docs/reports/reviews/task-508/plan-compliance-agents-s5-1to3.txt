@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.017Z file_sha256=e4df65e094419570f6418f35dcf56443d64d727d9272f19a1c6aa0c88e8de26b prompt_sha256=3a6b6d3b527af816b414afe06c519a4e14379adbf5d83a1dc63a07eb3d58da3b
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card acceptance, "Switch on: the house and suite types do not move, and Option 5 does not move on the golden lots." — task-508 plan 2.1 "Option 5 (detached_houseplex_garden_suite) carries the floor through addon_main_gfa_m2. UNVERIFIED whether unit_count computes in that run. STOP if Option 5 moves on the golden lots." — the guard `bt_units > lv(houseplex_min_units)` is true on detached_houseplex_garden_suite (bt_units 4 per plan 2.1), so the new revision reads unit_count in that run; if unit_count is not evaluated there gfa_max_m2 and addon_main_gfa_m2 go not_evaluated and Option 5 moves, and a STOP is not the outcome the acceptance fixes — fix: resolve the garden-suite run before lock and either add unit_count-is-evaluated to the guard or name the two houseplex types instead of the bt_units comparison, with a switch-on Option 5 case in plan 5.
+
+DEFER severity=MED — card acceptance, "Switch off: every row equals today's; the only difference is one consulted switch entry." — task-508 plan 5 case (g) "Every row's status, value, reason, flags, clauses and trace equal the run without the revision. The switches lists differ by the one consulted entry." — a literal trace equality is red on exactly the one entry the acceptance permits, so the satisfiable reading depends on the trace carrying no switch list, which the plan never states — fix: compare the trace with the consulted switch entry excluded, or state that the row trace does not record the switches list.
+
+DEFER severity=MED — agents-s5-1to3 5.3, "refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:`" — task-508 plan 7 "a separate grounder with the reality check (S-cases above, golden lots unchanged); close at BUILT; fold as a merge." — the close step names no lane report directory, no one compliance output per attached list, and no GROUNDER.md with one CONFIRMED|REJECTED line per BUG or DEFER finding — fix: add `docs/reports/lanes/<date>/mcengine508/` with the per-list compliance outputs and GROUNDER.md to plan 7 and to the close checklist.
+
+DEFER severity=MED — agents-s5-1to3 5.3, "a lane build or fix close stages only its lane report directory, the review context directory, task files and decision records." — task-508 plan 7 "close at BUILT; fold as a merge." — the plan never says which commit sets BUILT, and the only build commit described (D) carries the whole Files line, so nothing separates the status change into a commit staging only those four sets — fix: name the close commit and its staged set in plan 7, keeping D free of the BUILT status change.
+
+DEFER severity=LOW — agents-s5-1to3 5.2, "For each load-bearing claim in the spec, verify it against the live code / DB / behavior" — task-508 plan 11 lists "The dev state, and migration 339 applied nowhere." under UNVERIFIED — the operator-visible dependency the card hands to task-143 rests on a database state the plan does not check, and "applied nowhere" is a claim about every database — fix: run the read-only check of logic_variables and the config.js throw path before lock and record the measured result.
+
+DEFER severity=LOW — card acceptance, "Every test change is a named re-pin, and every generator --check is green." — task-508 plan 5 "The bt_units forecast. ... This is a forecast. The suite at D confirms it, and any red outside this list is a STOP." — about 13 candidate files are named by file but carry no re-pin value in the table, so the acceptance cannot be certified at lock — fix: give each candidate an expected re-pin or a stated "no edit", in the same table form as the four switch-off pins.
+
+MET — Spec 78:852 "Fewer makes the row `not_buildable:800.50(181)`." — task-508 plan 2.1 — the revision returns 0 m2 with clauses ["800.50(181)"], and case (e) asserts status not_buildable, reason null, clauses exactly ['800.50(181)'].
+MET — Spec 131 LC-65 "houseplex_min_units = 2 is a pinned logic variable." — plan 2.2 — min = max = 2 and on_invalid fail in the descriptor, seed row, catalogue setting and migration.
+MET — RR-0758 A "a new stored setting (non-retired key), with its migration, seed row and admin declaration" — plan 2.2 — migration 339, logic_variables.json seed with admin {"hidden": "internal"}, descriptor entry, catalogue setting.
+MET — RR-0758 B "the count is dropped, so this card only hides the row." — plan 1 — "The count is task-507's (RR-0758 B)." with no counter added anywhere in the plan.
+MET — RR-0763 "Database run: one typed GO covering migration 338 and the new migration, if ready together" — plan 2.2 step 2 — the GO may cover 338 and 339, and the lane applies neither.
+MET — card acceptance "The lane applies no migration." — plan 2.2 — "The header says WRITTEN, NOT APPLIED, in the form of 286:7 and 313:9."
+MET — agents-s5-1to3 5.3 "runs the compliance lens once per list with the list pasted whole ahead of the plan or diff" — this run — the list agents-s5-1to3 is pasted whole ahead of the material.
+MET — agents-s5-1to3 5.3 "refuses a task with no Files line" — the card's Files line names the migration, seeds, descriptor, specs, tests and generated outputs.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 6
+Rules met: none
+
+---
+⏱  97278ms (97.3s)
+📊 Tokens — total: 39643, input: 16675, output: 22968, reasoning: 21559

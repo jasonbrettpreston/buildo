@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.014Z file_sha256=d0ed5e0bf4c948de47524c5c15ae59f95cdc80abc78be356fdba059668c926c5 prompt_sha256=59cbddffabeea3d526b3a528325eb7d7faf2e349fe4796dc63995ca6c605906f
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan §7 D "→ tests and re-pins → generators → panel → loop record, last" and O1 "plan review round 1 for this card, then OPT (RR-0695)" — task-508 is the single lane task mcengine508, yet the plan binds its own review only to an unnamed "panel" and inherited nine-seat findings, never naming the Spec 08 section 7 lens set or check-lane-close — name the section 7 lens set and check-lane-close as the card's plan-review mechanism, keep the separate grounder.
+
+BUG severity=HIGH — acceptance "Switch on: the house and suite types do not move, and Option 5 does not move on the golden lots." — plan §2.1 "UNVERIFIED whether unit_count computes in that run. STOP if Option 5 moves on the golden lots." — the plan also states "Switch on, with a houseplex unit count that is not evaluated: gfa_max_m2 carries unit_count's not_evaluated and its reason", so for Option 5 (bt_units 4, guard true) an unevaluated unit_count turns gfa_max_m2 not_evaluated and moves Option 5, which the acceptance forbids, and a STOP gate is deferral not a fix — verify unit_count computes in the Option 5 run before lock, or scope the revision so addon_main_gfa_m2 for the garden-suite type is unaffected.
+
+DEFER severity=MED — acceptance "Every test change is a named re-pin, and every generator --check is green." — plan §5 "This is a forecast. The suite at D confirms it, and any red outside this list is a STOP." and §11 "The exact count of bt_units re-pins." — the about 13 bt_units files are only forecast, so the named-re-pin clause is not met at plan time — name each file's re-pin or show each injects gfa_max_m2 as a row and stays unedited.
+
+DEFER severity=LOW — walk rule "A change that adds behaviour no pasted clause or ruling names is a finding." — plan §0 "Two parts have not been reviewed by anyone: the bt_units guard and the forecast of test re-pins." — the guard `if(bt_units > lv(houseplex_min_units) and unit_count < lv(houseplex_min_units); 0 m2; ...)` is new behaviour no pasted clause names, and it ties type discrimination to the setting value so any change to houseplex_min_units would stop the floor applying — guard on the building type directly, or record a ruling for the guard before lock.
+
+REJECT — RR-0758 B "the count is dropped, so this card only hides the row" — accused of hiding a second field, unit_area_m2, beyond the named row — not real, plan §2.1 says "unit_area_m2 reads gfa_max_m2, and nb dominates (evaluate-l3.mjs:61-68)", so unit_area_m2's not_buildable is a cascade of the single row hide, not an added behaviour.
+
+MET — RR-0758 A "a new stored setting (non-retired key), with its migration, seed row and admin declaration" — plan §2.2 — migration 339 written not applied, seed row with admin {"hidden":"internal"}, descriptor entry and catalogue setting are all specified.
+
+MET — RR-0763 "one typed GO covering migration 338 and the new migration, if ready together" — plan §2.2 — "One typed GO may cover migrations 338 and 339 if both are ready together (RR-0763 (3))."
+
+MET — Spec 78:852 "Fewer makes the row `not_buildable:800.50(181)`" — plan §2.1 — the revision returns 0 m2, not_buildable, reason null, clauses ['800.50(181)'].
+
+MET — Spec 131 LC-65 "houseplex_min_units = 2 is a pinned logic variable." — plan §2.2 — value 2, min = max = 2, on_invalid fail.
+
+MET — not in scope "Applying migration 339 to any database." — plan Description and §2.2 — "written by the lane and not applied", "The lane applies no migration."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 4
+Rules met: none
+
+---
+⏱  108788ms (108.8s)
+📊 Tokens — total: 41610, input: 14581, output: 27029, reasoning: 25991

@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.015Z file_sha256=797b0608b4bf375be1c950b6b8aa21e9db3f8033c3598b4748f1fcdfa1629d9d prompt_sha256=604dbc8897bc2383d40b2ff35ee6bd4bf0eb0c6e4c681222ed67ea82afc03ddf
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — m.476 "A switched-off increment-2 formula row reverts its target to the increment-1 formula, and the result's trace lists the switch as off." — PLAN 2.1 "Limit, stated in the Spec 78 note: with increment_3 on and increment_2 off, the row reads the copied increment-2 formula. Tests that switch increment_2 off also switch increment_3 off." — with increment_2 off and increment_3 on, gfa_max_m2 reads the increment-2 formula instead of reverting to the increment-1 formula, and the only guard is a test convention, not a code or switchboard invariant — add a declared invariant that refuses increment_2 off while increment_3 on (or resolve the else branch through the revert path) with a red-first test, and name the MB-27 interaction in the Spec 78 note
+DEFER severity=MED — m.116 "table_version = <adoption_id>:<sha256 of the LF bylaw-provisions.json>, the same sha oracle C records." — PLAN 6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" — the card touches no bylaw-provisions.json, so a table_version edit has no recomputed sha behind it and no ruling, while PLAN 1 says "This card changes no assertion" — name the adoption_id and sha that move, or drop the edit and re-bind through the generator
+DEFER severity=MED — m.452 "a Spec 69a row stops being OWED when a dated note in its status cell names a lock that has landed" — PLAN 2.4 "No Spec 69a note." — lc.65 is OWED ("Enforced by: none yet (OWED)") and this card lands the pinned variable plus the settings-drift and control-panel locks, so the row keeps OWED after its lock lands — add a dated note to lc.65's status cell naming the settings-drift and control-panel pins, then regenerate Spec 133 with --check
+DEFER severity=MED — Acceptance (this card) "Every test change is a named re-pin, and every generator --check is green." — PLAN 5 "The bt_units forecast. ... That is about 13 files. ... This is a forecast. The suite at D confirms it" — the largest block of test edits is a grep forecast, not named re-pins, and PLAN 11 lists "The exact count of bt_units re-pins" as UNVERIFIED — enumerate the files with line and value in the plan before lock, or declare the D red set as the naming gate
+DEFER severity=NIT — m.0 "Every field, gate, file and mode names the mistake it prevents or the reader it serves" — PLAN 2.3 "One formula row: formula:unit_count:increment_3, state on" — the switch id names unit_count but gates a revision on gfa_max_m2, so switching off unit_count's formula silently removes the headline floor — name the switch for the row it revises (the switchboard.json:74 convention) or record the naming choice in the Spec 78 note
+MET — m.449 — PLAN 2.2 descriptor entry with "min": 2, "max": 2, "on_invalid": "fail" — a declared setting with no row refuses the run, no silent default
+MET — m.454 — PLAN 2.2 "min = max = 2, on_invalid fail, as the retired row had" — an out-of-bounds setting refuses before compute
+MET — lc.65 — PLAN 2.2 catalogue "citation":"800.50(181), (181)(D); Spec 78:852; LC-65; RR-0758; migration 339; pinned 2" — the 2 is stored with min = max = 2
+MET — m.371 — PLAN 2.1 "clauses ["800.50(181)"]" — the number the formula uses is carried from the keyed clause
+MET — m.378 — PLAN 2.3 "One formula row: formula:unit_count:increment_3, state on" — the new behaviour is behind the one switchboard, no parallel gate
+MET — m.385 — PLAN 5 "(f) ... Switch on: gfa_max_m2 not_evaluated R." — undecided unit counts propagate as not_evaluated, never as zero
+MET — m.512 — PLAN 7 "Trailers: Spec-diff, Operator-Ruling, McBylaws-Task, Task" — the four-line compliance block is declared for commit D
+MET — lc.52 — PLAN 2.1 "No new copy. The scenario-level hide on the page is task-132's." — no new disclosure wording is authored
+REJECT — m.64 — the floor hides gfa_max_m2 and unit_area_m2 without the "recorded, counted" arm — RR-0758 B rules "the count is dropped, so this card only hides the row", and the count is task-507's, named as a dependency
+REJECT — RR-0763 "one typed GO covering migration 338 and the new migration, if ready together" — the descriptor entry makes dev runs refuse until 339 is applied — the Description states this operator-visible dependency and the ruling sequences the GO, so no clause is broken
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 4
+Rules met: m.2, m.41, m.371, m.378, m.385, m.449, m.454, m.512, m.513, lc.52, lc.53, lc.65
+
+---
+⏱  93875ms (93.9s)
+📊 Tokens — total: 60614, input: 36697, output: 23917, reasoning: 22663

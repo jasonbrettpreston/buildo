@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.010Z file_sha256=75e28c57083eeb2dfcdc81fa7bf13a02bacf07ede7afa5ca744f10ab14ce0479 prompt_sha256=99786c1bf2848e2874d1273504e95c9abd87ad4b353cd08ec5faa39560d22880
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 78:852 "Fewer makes the row `not_buildable:800.50(181)`" (with lc.17 "Semi-detached houseplex only on half of an existing semi") — plan §5 case (h) "The guard is true on exactly the two houseplex types." and plan §2.1 "bt_units is 4 on detached_houseplex and detached_houseplex_garden_suite, 2 on the suite types and 1 on the house types" — the floor is keyed off bt_units and never reaches a semi-detached houseplex (bt_units 2 or unlisted), so a semi-detached houseplex with 1 unit keeps its headline, contrary to the floor clause — name every houseplex building type and its bt_units in the guard, add a red case asserting not_buildable on the semi-detached houseplex types, and correct case (h)'s "exactly two".
+BUG severity=HIGH — m.169 "A condition no data can decide is taken as not holding, and its impact is disclosed." — plan §5 "(f) ... Switch on: gfa_max_m2 not_evaluated R." with plan §2.1 "Switch on, with a houseplex unit count that is not evaluated: gfa_max_m2 carries unit_count's not_evaluated and its reason." — the plan makes the new floor condition undecidable rather than taken as not holding, so the houseplex headline is newly lost with no disclosure and no ruling naming that behaviour — take the floor as not holding when unit_count is not evaluated, keep the increment-2 value, add an undetermined_condition_disclosure, or obtain and record an operator ruling for the other arm.
+DEFER severity=MED — m.322 "Accuracy floors only go up." — plan §6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" — the oracle and storage-gate files are re-bound without any cell being named and without a statement that no accuracy floor drops, while the card's own acceptance requires "Every test change is a named re-pin" — name each moving expected cell as a re-pin with its cause and record that no accuracy floor lowers.
+DEFER severity=MED — lc.33 "The house_with_secondary_suite row (and the houseplex rows) carry their gain over the same parcel's detached_house row on the same roof-form basis" — plan §2.1 "Option 5 (detached_houseplex_garden_suite) carries the floor through addon_main_gfa_m2. UNVERIFIED whether unit_count computes in that run." — the garden-suite houseplex arm is left unverified while the card requires Option 5 not to move, so the gain row may silently disappear with no clause naming whether that type takes the floor — state the Option 5 treatment in section 2.1 and add it to case (h) so the golden lots prove the row is unchanged.
+MET — m.183 — plan §5 "(e) Switch on: gfa_max_m2 not_buildable, reason null, clauses ['800.50(181)'], value null." — the floor answers a buildable verdict, not "not evaluated", for the 0 and 1 unit houseplex.
+MET — m.255 — plan §2.2 catalogue setting "citation":"800.50(181), (181)(D); Spec 78:852; LC-65; RR-0758; migration 339; pinned 2" — the value the text gives is keyed with its citation and rules.
+MET — m.260 — plan §2.4 "Spec 133 is regenerated: node scripts/generate-bylaw-handbook.mjs --write, then --check." — the handbook stays a generated reading spec, checked.
+MET — m.360 — plan §5 "Each lock is proven both ways: red at C, green at D." — no test asserts a red floor; the new cases are made red first and green at build.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 4
+Rules met: m.183, m.194, m.202, m.240, m.255, m.260, m.360
+
+---
+⏱  63855ms (63.9s)
+📊 Tokens — total: 43452, input: 28920, output: 14532, reasoning: 13604

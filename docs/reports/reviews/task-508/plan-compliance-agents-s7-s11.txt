@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.008Z file_sha256=a64331cd6fd2427f4d2f730296471a928169153aff97c926a9e2a39ad93c21a5 prompt_sha256=c879164e1945ff2e9943dad8c58eb17957b02e3bb01fb61956153f283c370cd3
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — agents-s7-s11 11.1 "a SQL shape is parse-tested against a real DB before any reviewer approves it" — PLAN-508-v1 2.2 "It passes scripts/hooks/validate-migrations.sh and check-migration-down-comments.sh. Neither needs a database." — migration 339's UP and DOWN SQL reaches review approval with static validators only, no parse test against a real DB, which 11.1 forbids for backend/SQL work — parse-test the UP and DOWN on the test stack (in a rolled-back transaction) and record the run in the prereg or panel before the round approves it.
+
+BUG severity=HIGH — agents-s7-s11 rule 6 note 2026-11-20 fix round 1 "`task:task-N` (the task exists, is not DROPPED and names the finding id; only for a DEFER finding)" — PLAN-508-v1 10 "Each is written task:task-508 in task-130's triage." against "Each finding below is ruled CONFIRMED" — 25 CONFIRMED findings are given a close form the spec allows only for DEFER findings, and the same note says CRITICAL, HIGH and MED close by fixed or ruling — close them in task-130's TRIAGE as ruling:RR-0763 now and fixed:<sha> <path> after B to D, and leave task:task-508 only to findings the grounder graded DEFER.
+
+BUG severity=HIGH — agents-s7-s11 rule 6 note 2026-11-20 "the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md" and 11.2 note 2026-11-23 "the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — PLAN-508-v1 7 O1 "plan review round 1 for this card, then OPT (RR-0695)." — this card's own plan launch names no GROUNDER-PLAN.md, no FOLD-CHECK.md, no context-r1.md, and no Integration, Reality-Check or Regression seat, and none of the three records stands in the Files line — name the three records and the three launch seats in O1 and in the Files line.
+
+DEFER severity=MED — task-508 acceptance "Every test change is a named re-pin, and every generator --check is green." — PLAN-508-v1 6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" against 1 "Changing a test assertion or an oracle case is a ruling ... This card changes no assertion." — three oracle or gate files are expected to be edited with no row in the section 5 re-pin table, so the acceptance line is not met as written — add them to the re-pin table with the old to new value, or state the ruling that permits the re-bind.
+
+DEFER severity=MED — agents-s7-s11 11.3 "Survive-the-fix locks (green-both) are stated as such per case." — PLAN-508-v1 5 "Each lock is proven both ways: red at C, green at D." against 7 "Refused at (e), (f), (h) and (j)." — cases (g) switch-off equals today and (i) golden unit_count are survive-the-fix locks, are presented as red-at-C, and are absent from C's refused list — state (g) and (i) as green-both per case, or state the assertion at which each one reds at C.
+
+DEFER severity=MED — agents-s7-s11 11.1 "a plan or fold may not contain a claim that COULD be executed but wasn't" — PLAN-508-v1 11 "Whether unit_count computes in the garden-suite houseplex run." and "Whether A0166's switch-on reason equals today's." — both are answerable now from the catalogue, switchboard and the repo golden cells, and the acceptance line "Option 5 does not move on the golden lots" rests on the first — derive both at plan altitude and record the values, keeping the STOP lines as confirmation at D.
+
+DEFER severity=LOW — agents-s7-s11 MCINC-8 "The orchestrator runs the ledger check `node ~/Buildo-scratch/ids/check.mjs <worktree>` before every push command; a failure means no push command." — PLAN-508-v1 7 O1 "claims for mig-339, round-244 and round-loop1-90" — the claims are named but no ledger check is named before the push or the fold that follows close — add the check command to the close step beside the claims.
+
+MET — RR-0758 A "a new stored setting (non-retired key), with its migration, seed row and admin declaration" — PLAN-508-v1 2.2 "admin `{"hidden": "internal"}`, as the siblings carry" — migration 339, the seed row, the admin declaration, the descriptor entry and the catalogue setting are all built.
+
+MET — RR-0758 B "the count is dropped, so this card only hides the row" — PLAN-508-v1 1 "The count is task-507's (RR-0758 B)." — no not_buildable counter is added and the count is left to task-507.
+
+MET — RR-0763 item 3 "one typed GO may cover migration 338 and the new migration" — PLAN-508-v1 2.2 "which may cover 338 and 339 together (RR-0763 (3))" — the shared GO is carried and left to the operator's own words.
+
+MET — task-508 acceptance "The lane applies no migration." — PLAN-508-v1 2.2 "The header says WRITTEN, NOT APPLIED" and "Lanes run no database" — the lane writes 339 and applies it nowhere.
+
+MET — agents-s7-s11 rule 10 (a) "No recommendation goes to the operator without its rule quoted with `file:line`" — PLAN-508-v1 1 "Spec 78:852: ... Fewer makes the row `not_buildable:800.50(181)`." — every operator-facing rule carries its file and line before the operator-visible dependency.
+
+MET — agents-s7-s11 rule 4 note 2026-11-24 (task-460) "the output review of a build or fix task is the code-review lens on the diff, the commit hook's checks and one separate read-only grounder" — PLAN-508-v1 7 "the output review; a separate grounder with the reality check" — the output is the code-review lens plus one separate grounder, with rule lists off.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: MCINC-7
+
+---
+⏱  70096ms (70.1s)
+📊 Tokens — total: 42635, input: 25716, output: 16919, reasoning: 15387

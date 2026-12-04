@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T16:32:16.019Z file_sha256=02a3e4647db6df844d11815c2f64cd1b6d5e398eea3f4e7c541c4fb17ab8eebc prompt_sha256=bfa6cc261ea4cdb1d3ca6017945bd0dc0150bdbbba4300a6eb1f465226bf1d4e
+🔍 Lens review of docs/reports/reviews/task-508/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — core.8 "Step variables are named `<slug>_<name>`; a name shared by two or more steps comes only from the closed `SHARED_LOGIC_VARIABLES` map" — plan §2.2 "The new key houseplex_min_units is the name Spec 131 LC-65 (:95) and Spec 133 lc.65 (:1758) already use. It does not contain the retired key." — the new step variable carries no `compute_maxbld_scenarios_` prefix, is not a shared name, and the plan declares no `deviations[]` entry citing a register id for the naming that LC-65 forces (x-v3.1 condition 9) — register `compute_maxbld_scenarios_houseplex_min_units`, or add the descriptor `deviations[]` entry citing LC-65 and say so in §2.2.
+
+DEFER severity=MED — core.6 "The verdict comes only from check rows. Each row is PASS, WARN (through `warn_limit` / `warn_limit_from_config`) or its declared severity." — plan §1 "the run's counts are status_outside_closed_set, numbers_without_trace, not_buildable_with_value, closure_violations, flags_missing and units_floor_refusals (compute library :321, :396)" — with the floor switched on, units_floor_refusals goes non-zero on real runs, yet the plan names no check row, bound or retighten condition for the new behaviour, so the verdict has no row behind it — declare the check row id, its bounds and warn_limit in the descriptor, or state why that existing counter is not verdict-reading.
+
+DEFER severity=MED — x-captures.3 "Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work." — plan §11 "Whether A0166's switch-on reason equals today's." against §2.3 "One formula row: formula:unit_count:increment_3, state on" — the switch ships on, so the golden differential is not proven empty: no differential run, no explained-diffs.json entry and no Defect Ledger id are named anywhere in §5, §6 or §7 — run the differential with the switch on and add an explained-diffs.json entry with its Defect Ledger id if any lot moves.
+
+DEFER severity=MED — core.14 "version pins in `staleness.pins`; invalidators in `outputs.invalidates[]` with a closed `by`" — plan §2.2 "The settings hash moves (descriptor :165), so a re-run rewrites rows whose values are equal." — the plan states the rewrite but names no `outputs.invalidates[]` entry and no pin update for the settings hash, so fast invariant #44 would trace a gap — declare the invalidator with its closed `by` in the descriptor and cite it in §2.2.
+
+DEFER severity=LOW — core.3 "a lock id unique across manifest, one-time and backfill scripts" — plan §2.2 "It is the next free number: the board's highest is 338, and ~/Buildo-scratch/ids holds no mig-339. The orchestrator claims it." against §11 "The ids, until claimed." — mig-339's uniqueness is promised in commit O1, not established at plan-lock — make the mig-339 claim in the plan-lock commit or record the pre-claim check in §2.2.
+
+DEFER severity=LOW — core.16 "each logic variable shows whether it is in effect (#53)" — plan §2.2 "admin `{"hidden": "internal"}`, as the siblings carry (:16)" — a hidden variable does not show on the admin surface, so #53's in-effect display for houseplex_min_units is asserted only by a test name — state why an internally hidden variable still satisfies #53, or drop the hidden flag.
+
+MET — core.8 — plan §2.2 "unit units, value 2, min = max = 2, on_invalid fail, as the retired row had (migration 286:15)." — pinned min = max and on_invalid fail for a verdict-affecting variable.
+MET — core.1 — plan §2.1 "The floor is a revision on the principal envelope field gfa_max_m2 of the houseplex (layer3-catalogue.json:238)" — the behaviour lives in catalogue data behind its switch, with no engine code added.
+MET — core.15 — plan §2.3 "One formula row: formula:unit_count:increment_3, state on, with the ruling field in the form of switchboard.json:74-76." — the new switch value carries its disposition in the registry form.
+MET — Spec 78:852 — plan §2.1 "clauses ["800.50(181)"], rules ["LC-65", "M-476"], example_ids of case (e)." — the owner-spec clause is carried on the revision and asserted as exact status, reason and clauses in case (e).
+MET — RR-0758 — plan §2.2 "Descriptor, config.logic_variables: `{ "name": "houseplex_min_units", "min": 2, "max": 2, "on_invalid": "fail" }`" with "Seed: a scripts/seeds/logic_variables.json entry beside its siblings (:10-17)" — all four parts of ruling A are delivered (migration, seed row, admin declaration, catalogue setting).
+MET — RR-0763 — plan §2.2 "the operator's own typed GO for dev, in the RR-0743 form (MD:3851-3853), which may cover 338 and 339 together (RR-0763 (3))" — the cut card and the shared typed GO are both honoured.
+
+REJECT — RR-0758 B — "the card still adds a hidden-scenario count" — plan §1 "The count is task-507's (RR-0758 B)" and the six counts it reads are pre-existing (compute library :321, :396); no counter is added.
+REJECT — core.13 — "the destructive retraction crash posture is undeclared" — this card writes no retraction and no rows; it adds catalogue data, a seed row, a descriptor entry and a migration file.
+REJECT — core.8 (retired key) — "the old key is deleted rather than retired" — plan §2.2 "config.retired is untouched" and migration 313's DELETE stands, so the retirement declaration is intact and no-retired-import stays green.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 6
+Rules met: core.1, core.15
+
+---
+⏱  63081ms (63.1s)
+📊 Tokens — total: 42813, input: 26687, output: 16126, reasoning: 14632
