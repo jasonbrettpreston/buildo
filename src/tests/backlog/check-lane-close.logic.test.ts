@@ -1928,6 +1928,35 @@ describe('task-498 VR1: the Validation test of closeErrors fails closed', () => 
   it('VR1 (source canary): the close tests validationRequired !== false, never a bare truthy read', () => {
     const src = fs.readFileSync(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), 'utf8');
     expect(src).toContain('i.validationRequired !== false');
-    expect(src).not.toContain('build && i.validationRequired)');
+    expect(src).not.toMatch(/build\s*&&\s*i\.validationRequired\s*\)/); // round 2 fix out-code-review-p4#5: any spacing
+  });
+});
+
+// task-498 round 2 fixes (grounder Beech-Rule-C4): out-code-review-p4#4 (the behaviour behind the VR1 canary) and p4#1 with p4#3 (the in-process lens-input helper equals the real command)
+describe('task-498 round 2: the Validation default and the lens-input helper', () => {
+  const docsRoot = () => { const d = tmp('lc-r2'); for (const [f, t] of [['docs/a.md', '# A\nrule one text\n'], ['docs/inc.md', '# Inc\nx\n'], ['docs/ev.md', '# Ev\nx\n'], ['docs/ms.md', '# Ms\nx\n'], ['src/a.ts', AFILE]] as [string, string][]) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); } run('git', ['init', '-q', '.'], { cwd: d }); run('git', ['add', '-A'], { cwd: d }); return d; }; // resolveTask reads the tracked files
+  it('VR2 (p4#4): closeErrors of a build close with no validationRequired field and a grounder file with no Validation section names the six labels; with the field false it does not', async () => {
+    const m = await loadMod() as unknown as { closeErrors: (i: Record<string, unknown>) => string[] };
+    const dir = 'docs/reports/lanes/2026-12-04/BL-X';
+    const i = { id: 'task-7', type: 'build', taskText: '---\nid: TASK-7\n---\nFiles: src/a.ts\n', fm: {}, assignees: ['@lane-BL-X'], table: { ...TABLE, output_off: ['first', 'inc-F', 'ev', 'msf'] }, root: docsRoot(), letter: 'F', changed: [], readRepo: () => null,
+      laneFiles: [{ dir, name: 'TASK', text: 'task-7\n' }, { dir, name: 'GROUNDER.md', text: 'Grounder: Oak\nLane: BL-X\n' }], facts: {} };
+    expect(m.closeErrors(i).filter((e) => /Validation/.test(e)).join('\n')).toMatch(/no "## Validation" section[^\n]*plan, findings, descriptors, milestone, exploit, red-green/);
+    expect(m.closeErrors({ ...i, validationRequired: false }).filter((e) => /Validation/.test(e))).toEqual([]);
+  });
+  it('LB1 (p4#1, p4#3): the in-process helper and the real rule-lists.mjs lens-input give the same exit code, the same file names and byte-equal files', () => {
+    const d = docsRoot();
+    const table = path.join(d, 'table.json'); fs.writeFileSync(table, JSON.stringify(TABLE));
+    const material = path.join(d, 'material.txt'); fs.writeFileSync(material, 'MATERIAL UNDER REVIEW: a diff\n'.repeat(40));
+    for (const list of [['--list', 'first'], ['--list', 'rules', '--lists', 'first,ev']]) {
+      const argv = (out: string) => ['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', table, ...list, '--material', material, '--out', out];
+      const a = path.join(d, 'a', 'in-out-compliance-x'); const b = path.join(d, 'b', 'in-out-compliance-x');
+      const h = lensInput(argv(a));
+      const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', ...argv(b)], { cwd: d });
+      expect(h.status, h.stderr).toBe(r.status);
+      const names = (o: string) => o.split('\n').filter(Boolean).map((p) => path.basename(p));
+      expect(names(h.stdout)).toEqual(names(r.stdout));
+      expect(names(h.stdout).length).toBeGreaterThan(0);
+      for (const n of names(r.stdout)) expect(fs.readFileSync(path.join(d, 'a', n), 'utf8'), n).toBe(fs.readFileSync(path.join(d, 'b', n), 'utf8'));
+    }
   });
 });

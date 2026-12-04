@@ -656,9 +656,11 @@ const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analys
 const ktBlock = (o: { drop?: number; extra?: string; short?: number } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : [])].join('\n');
 const withSpec137 = (board: string) => { fs.mkdirSync(path.join(board, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(board, S137)); };
 const PREP_BOARDS = new Map<string, string>();
+// round 2 fix out-code-review-p3#5: one HOME layout for every save-report case (the station lock lives under it)
+const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };
 function prepFixture(opts: { type?: string; files?: string | null; status?: string; plan?: string | null; evidence?: boolean } = {}): PF {
   const f = fixture({ type: opts.type ?? 'build', ...(opts.files !== undefined ? { files: opts.files } : {}), noEvidence: !opts.evidence });
-  // speed fix after the station FAIL (task-498, RR-0751): the prepared board of each option set is made once and copied into the case's own board path
+  // speed fix after the station FAIL (task-498, RR-0751): the prepared board of each option set is made once; a later case still builds its base fixture (its own paths) and then replaces that board with a copy of the prepared one (round 2 fix out-code-review-p3#2: a speed cost only)
   const k = JSON.stringify(opts);
   const t = PREP_BOARDS.get(k);
   if (t) { fs.rmSync(f.board, { recursive: true, force: true }); fs.cpSync(t, f.board, { recursive: true, verbatimSymlinks: true }); return { ...f, rev: path.join(f.base, 'rev') }; }
@@ -1316,7 +1318,6 @@ describe('task-493 M1, E1, V-brief: the launcher', () => {
 // ---- task-498 C2 (RR-0744): `rule-lists.mjs save-report` saves a read-only seat or grounder session's text once, checked first by the close check's own functions; MC6 and LC2 (plan-prep). ----
 describe('task-498 C2: save-report', () => {
   const LOCK_NAME = ['SUITE', 'lock'].join('.');
-  const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };
   const saveR = (f: Fx, name: string, text: string, o: { home?: string; laneDir?: string } = {}) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, '--root', f.board, ...(o.laneDir ? ['--lane-dir', o.laneDir] : [])], { input: text, env: { ...ID, HOME: o.home ?? homeDir() } });
   const LD2 = 'docs/reports/lanes/2026-12-04/BL-T1';
   const OUT = 'REVIEW template=lens-code-review.md model=stub at=2026-12-04T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nBUG severity=HIGH — clause "x" — src/a.ts:2 "y" — the claim — the fix\nVERDICT: FAIL\n';
@@ -1517,7 +1518,7 @@ describe('task-498 C3: --outcomes on a plan folder', () => {
     const ok = prep(f, 'post');
     expect(ok.status, ok.stdout + ok.stderr).toBe(0);
   });
-  it('TT4: a Grounder named as an assignee of the card is refused with the gate text; an unread card is refused (fail closed)', () => {
+  it('TT4b: a Grounder named as an assignee of the card is refused with the gate text; an unread card is refused (fail closed)', () => {
     const f = planBoard('HIGH', 'int#1 folded:"the plan text of the fixture task"\n');
     backlog(f.board, ['task', 'edit', f.task, '-a', '@grounder-fixture']);
     commitAll(f);
@@ -1631,7 +1632,6 @@ describe('task-498 C5: planGateAt, the launch bytes and next card ready', () => 
 
 // task-498 round 1 fixes (grounder Pine-Rule-K4): save-report out-code-review-p2#1 (MED), p2#2 (MED), p2#3 (LOW) and p2#6 (LOW)
 describe('task-498 round 1: save-report refusals', () => {
-  const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };
   const sr = (f: Fx, name: string, text: string, extra: string[] = []) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, ...extra], { input: text, env: { ...ID, HOME: homeDir() } });
   const planLine = async (f: Fx) => { const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string }; return `Plan: ${f.task} sha256:${m.planHash(fs.readFileSync(taskFile(f), 'utf8'))}`; };
   const OUT = 'REVIEW template=lens-compliance.md model=stub at=2026-12-04T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nMET - c - d - e\nVERDICT: PASS on stub\n';

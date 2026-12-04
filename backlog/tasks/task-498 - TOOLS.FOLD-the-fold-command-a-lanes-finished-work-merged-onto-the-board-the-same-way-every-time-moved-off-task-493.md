@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:10:00Z'
+updated_date: '2026-12-04T19:31:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -807,6 +807,8 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 fix 2 landed at fbed4bac8. Round 1 records: GROUNDER.md copied unchanged from the grounder's file and TRIAGE.md with ten fixed lines; --outcomes passes every outcome line. The close check's form refuses the p1#1 cite (the cited line occurred more than 3 times in backlog-fold.mjs) and, after the fixes, the cites of eight ids whose lines the fixes moved; the fixes touch non-test code, so the whole-range round 2 is owed. Review range 257,130 after the fixes.
 
 2026-12-04 close check run dry on a staged BUILT card at b13b4a2a8 (not committed): it refuses because the round 1 outputs bind at da7b13118 and seven covered paths changed after it in non-test code, so the whole-range round 2 is owed (every output re-made under the same names, a new GROUNDER.md and TRIAGE.md); the round 1 cites moved by the fixes are refused too. The card stays RUNNING; refusal text kept at ~/Buildo-scratch/lanes-20261204/mctool498/close-dry-r1.out.
+
+2026-12-04 output review round 2 ruled by the separate grounder Beech-Rule-C4 at 8260f9f2d: 14 kept (p4#1 MED, the rest LOW or NIT), 12 not kept, 0 for the operator; nothing CRITICAL or HIGH. Test-only fixes now (p4#1 with p4#3, p4#4, p4#5, p3#1 to p3#5); the kept tool-code items p1#4, p1#5, p1#6, p1#7 and p2#5 (LOW or NIT) are recorded, not fixed, for the successor tooling card task-509. The red of LB1 is made by a difference planted in the helper (a trailing newline), removed for the green commit.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

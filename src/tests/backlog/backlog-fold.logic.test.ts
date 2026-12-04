@@ -48,8 +48,8 @@ function makeBoard(o: { report?: boolean } = {}): B {
 }
 const take = (b: B, task: string, name: string) => {
   const wt = path.join(b.base, `wt-${name.toLowerCase()}`); const branch = `wf2/${name.toLowerCase().replace(/^bl-/, '')}`;
-  backlog(b.board, ['task', 'edit', task, '-s', 'RUNNING', '-a', `@lane-${name}`, '--append-notes', `2026-12-04 taken on the board at lane launch (lane ${name}, worktree ${wt}, branch ${branch}), RR-0240`]);
-  G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', `take ${task}`);
+  { const e = backlog(b.board, ['task', 'edit', task, '-s', 'RUNNING', '-a', `@lane-${name}`, '--append-notes', `2026-12-04 taken on the board at lane launch (lane ${name}, worktree ${wt}, branch ${branch}), RR-0240`]); expect(e.status, e.stdout + e.stderr).toBe(0); } // round 2 fix out-code-review-p3#1: a failed setup step is not read as a refusal
+  G(b.board, 'add', '-A'); { const e = G(b.board, 'commit', '-q', '-m', `take ${task}`); expect(e.status, e.stdout + e.stderr).toBe(0); }
   G(b.board, 'worktree', 'add', '-q', '-b', branch, wt, 'HEAD');
   return { wt, branch, name, task };
 };
@@ -59,8 +59,8 @@ const LD = (name: string) => `docs/reports/lanes/2026-12-04/${name}`;
 const close = (l: L, o: { grounder?: boolean; trailers?: string } = {}) => {
   write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`);
   if (o.grounder !== false) write(l.wt, `${LD(l.name)}/GROUNDER.md`, `Grounder: Oak\nLane: ${l.name}\n`);
-  backlog(l.wt, ['task', 'edit', l.task, '-s', 'BUILT']);
-  G(l.wt, 'add', '-A'); G(l.wt, 'commit', '-q', '-m', `close\n\n${o.trailers ?? ''}Task: ${l.task}\n`);
+  { const e = backlog(l.wt, ['task', 'edit', l.task, '-s', 'BUILT']); expect(e.status, e.stdout + e.stderr).toBe(0); }
+  G(l.wt, 'add', '-A'); { const e = G(l.wt, 'commit', '-q', '-m', `close\n\n${o.trailers ?? ''}Task: ${l.task}\n`); expect(e.status, e.stdout + e.stderr).toBe(0); }
   return G(l.wt, 'rev-parse', 'HEAD').stdout.trim();
 };
 const closedLane = (b: B, o: { trailers?: string; files?: Record<string, string> } = {}) => { const l = take(b, b.task, 't1'); work(l, o.files ?? { 'src/x.ts': 'export const x = 2;\n' }, 'work', o.trailers ?? ''); close(l); return l; };
@@ -410,7 +410,7 @@ describe('task-498 C4: liveLanes and the push check (RR-0762 D2 wide)', () => {
     const p2 = take(b, card(b, 'B'), 'p2'); work(p2, { 'src/p2.ts': '1\n' });
     const r = pc(b);
     expect(r.status, r.stdout + r.stderr).toBe(3);
-    expect(r.stderr).toContain(`p1 ${p1.task} output review: 1 unfolded build commit(s), first path`);
+    expect(r.stderr).toMatch(new RegExp(`p1 ${p1.task} output review: 1 unfolded build commit\\(s\\), first path scripts/z\\.mjs$`, 'm')); // round 2 fix out-code-review-p3#3: the match ends with the path
     expect(r.stderr).toContain(`p2 ${p2.task} building: 1 unfolded build commit(s), first path src/p2.ts`);
     const c = makeBoard();
     take(c, card(c, 'A'), 'q1'); // tip in the board
