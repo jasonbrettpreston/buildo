@@ -4,7 +4,7 @@ title: 'Compute worker part A: measure the slow part of the report request'
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:21:00Z'
+updated_date: '2026-12-04T14:22:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -205,3 +205,9 @@ Known traps:
 13: not applicable, no no-value or placeholder copy is added or changed; the only new text is two log field names and a request header name
 14: applies, section 9: task-481 F1, F2 and F20 and the analysis build-error traps are carried; the child and its questions are named in the not-built list as task-505
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc.")
+<!-- SECTION:NOTES:END -->

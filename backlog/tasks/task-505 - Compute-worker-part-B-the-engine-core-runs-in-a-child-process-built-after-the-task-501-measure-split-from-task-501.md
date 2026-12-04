@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T14:09:00Z'
-updated_date: '2026-12-04T14:21:00Z'
+updated_date: '2026-12-04T14:22:00Z'
 labels:
   - LANE-ENGINE
   - McApp
@@ -277,3 +277,9 @@ Known traps:
 13: not applicable, no new copy; the person sees the existing failed-compute and give-up screens (B1, B4)
 14: applies, section 10 carries every confirmed task-501 finding whose change lives here
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-505 · Backlog; operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc.")
+<!-- SECTION:NOTES:END -->
