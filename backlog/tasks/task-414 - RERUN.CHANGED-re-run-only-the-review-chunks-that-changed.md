@@ -4,7 +4,7 @@ title: RERUN.CHANGED re-run only the review chunks that changed
 status: LATER
 assignee: []
 created_date: '2026-11-20T23:40:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-04T14:29:00Z'
 labels:
   - dead
 milestone: m-1
@@ -38,4 +38,6 @@ Card opened 2026-11-20 by the orchestrator from the plan of task-399 (section 9)
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-11-21 (M-246, prior text kept; RR-0371 · task-414 · Backlog; operator, verbatim: "Let's start with 2 rounds on the plan then it comes to me and three rounds on the output.")
+
+DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0752 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Agreed update this task with the current tooling card. Why isnt the 3rd lane running"; RR-0544 (larger cards)): this card joins task-498 (the tooling card); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-498's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
 <!-- SECTION:NOTES:END -->
