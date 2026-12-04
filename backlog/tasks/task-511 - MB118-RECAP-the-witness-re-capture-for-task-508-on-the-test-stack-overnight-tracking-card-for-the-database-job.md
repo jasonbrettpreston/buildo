@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-04T19:33:00Z'
-updated_date: '2026-12-04T19:42:00Z'
+updated_date: '2026-12-04T20:25:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -62,4 +62,6 @@ Rulings: RR-0775, RR-0776 (A confirmed), RR-0778 (18:00 start, overnight), RR-07
 Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-511 · Backlog; operator, verbatim: "all approved")
 
 2026-12-04 RR-0780 (operator: approved): storage over 1,650 MiB is reported and the job still passes (STORAGE_OVER=report); the 18:00 start stands with an end about 09:00 to 10:00. Step 1 done: PRECHECK.md and PREFLIGHT-1500.out in the job folder (all wanted values met; no earlier job needed).
+
+2026-12-04 15:30: job blocks built and pinned (BLOCKS.sha256 d9ce3dc80bd829a9, 20 files); the independent re-run-safety seat read them four times (IDEMPOTENCY-LENS.md, -2, -3, -4 in the job folder; 13 + 8 + 5 + 1 findings, all but two LOW notes fixed); final verdict SAFE TO START AT 18:00 on this pin. Lane patch pin unchanged (f978e009099d). Still owed before start: 17:00 preflight with the migration dry run; walk servers stopped at 17:45; operator reminder.
 <!-- SECTION:NOTES:END -->
