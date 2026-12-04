@@ -15,6 +15,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
+import { NEIGHBOURS_RULE } from '@/lib/report-projection/format';
 
 const CAT = (): Json => readJson('scripts/seeds/bylaw/layer3-catalogue.json');
 const SW = (): Json => readJson('scripts/seeds/bylaw/switchboard.json');
@@ -149,8 +150,9 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
     for (const p of boundIn(s)) {
       const f = p.field as string;
       if (scenario === null) {
-        // R4: an option section with no scenario (o5 to o8) binds only a split output
-        if (!allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
+        // R4: an option section with no scenario (o5 to o8) binds only a split output. task-506 (MF-110 stage 2), dated 2026-12-04, prior rule: every
+        // bound part judged. The neighbours answer (rule neighbours_answer, the coa_neighbours source, never a stored engine row) is not a split output and is left to its own lock.
+        if (p.rule !== NEIGHBOURS_RULE && !allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
       } else if (!scenario.includes('/')) {
         // R2b: a best-of section (o3, o4) binds no family row, no copy and no units_flat (one named allow-list entry)
         if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(s.id === UNITS_FLAT_ALLOW.section && p.key === UNITS_FLAT_ALLOW.key))) out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
