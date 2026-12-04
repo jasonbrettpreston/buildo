@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T20:56:00Z'
+updated_date: '2026-12-04T20:57:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -398,4 +398,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0772 · task-503 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0777 · task-503 · Backlog; operator, verbatim: "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No")
 
 2026-12-04 RR-0786 b (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4122): the plan review CONFLICT reality-check#1 is ruled: task-496's one dev recompute pass (after task-507 folds) stores task-495's pitched rows. Plan v3 owed: fold the 15 kept findings and name task-496 as the owner; this card folds only after that dev pass.
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-503 · Backlog; operator, verbatim: "This is approved as well.")
 <!-- SECTION:NOTES:END -->

@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-04T20:52:00Z'
+updated_date: '2026-12-04T20:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -289,4 +289,6 @@ Total about 60 to 70k, one part. Left out to stay in one part: two-tone on the O
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-04 RR-0785 and RR-0786 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4116, :4122): the operator approved the icon preview (~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html: house above the two-tone MaxBLD on paper, no border) and the four plan questions as recommended: 1 the Opening wordmark and the launch picture are TWO-TONE (BLD in the brand colour), so the shared renderer change and the mobile_parcel_opening descriptor line are in scope; 2 the mock's large size 44/50; 3 the three ownerless phone pages (update-app, ask-for-a-link, set-password) go as one line on task-510; 4 the image script under scripts/surfaces is allowed on this card. These settle the six CONFLICT verdicts of GROUNDER-PLAN.md round 1. Plan v2 owed: fold the 54 kept findings and these answers. The card's own still of the rendered image files is still shown to the operator once before assets are replaced (my reading).
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-512 · Backlog; operator, verbatim: "This is approved as well.")
 <!-- SECTION:NOTES:END -->

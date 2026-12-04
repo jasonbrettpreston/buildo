@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T20:52:00Z'
+updated_date: '2026-12-04T20:57:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -95,4 +95,6 @@ Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-04 RR-0786 e (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4122): the operator names a new planner trap for Spec 137 section 7.6 (the fifteenth, by ruling): a plan whose Files line names a converted step's step file, descriptor, notes file or compute module owes that step's witness re-capture in the same commit and names the capture job, its hours and its storage figure; a plan that changes only seeds or helper files says no fingerprinted file moves and names the later capture that carries its rows. Adding it changes the section's sha, so plans carrying the old Known traps line are re-lined (tasks 507, 512, 503 at their next plan version). Join this card's Spec 137 commit; a launch-time CAPTURE OWED line in the lane tool is the companion item.
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-509 · Backlog; operator, verbatim: "This is approved as well.")
 <!-- SECTION:NOTES:END -->
