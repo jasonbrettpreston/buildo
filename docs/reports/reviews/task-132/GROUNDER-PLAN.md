@@ -107,3 +107,5 @@ regression#14 REJECTED docs/reports/reviews/task-132/context-r1.md:176 "The word
 regression#15 REJECTED docs/reports/reviews/task-132/context-r1.md:279 "re-pinned from task-503's folded values if task-503 folded first" plan section 4 and trap 1 already write both the task-503-first and this-first values at C1b (context-r1.md:279, :413), so the plan carries the arithmetic.
 
 Validation: confirmed=55 rejected=21 conflict=16 (92 ids, each once, matched to FINDINGS-PLAN.md and the three seat files; every quote checked with grep -cF against its cited file: exactly 1 hit in the file and exactly 1 on the cited line, 20 or more characters, no backtick, asterisk or double quote; the six changed or new cites (08_agents.md:144, report-record.logic.test.ts:131 and :134, report-generator-fields.logic.test.ts:73, project.ts:283, B-current.html:1712, context-r1.md:873) re-checked the same way; no quote repeats across verdict lines, and ux#1 no longer sits inside the inc-3#2 quote; design verdicts re-read against pub-v3/B-current.html per RR-0794 and RR-0793)
+
+Plan: task-132 sha256:72f4991b7045
