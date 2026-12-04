@@ -4,9 +4,10 @@ title: >-
   MB118-RECAP: the witness re-capture for task-508 on the test stack, overnight
   (tracking card for the database job)
 status: RUNNING
-assignee: []
+assignee:
+  - '@orchestrator'
 created_date: '2026-12-04T19:33:00Z'
-updated_date: '2026-12-04T19:34:00Z'
+updated_date: '2026-12-04T19:37:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
