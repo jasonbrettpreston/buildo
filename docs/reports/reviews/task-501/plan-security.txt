@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-04T13:01:13.981Z file_sha256=e83a67f0dc8c7b5e40f98a92a1cc7d57425e796d453e321ea0d442fa3e04e2cb prompt_sha256=29a62154079a0572add44bb3e2901ba773bb42c251bdbc7052e506d956bbd6e7
+🔍 Lens review of docs/reports/reviews/task-501/context-r1.md (model: deepseek-reasoner)
+
+Surfaces touched: PII (two new server log fields) and auth (the existing lookup route gains one client-supplied request header); money, entitlements and admin are not touched.
+
+DEFER severity=MED — "It spawns `node scripts/lib/compute/one-lot-child.js` with the resync pattern, but awaits it." (plan section 3, B1), with "A cap on concurrent children." listed as out of scope — one caller sending lookup requests back to back leaves one node process per request alive for up to 60,000 ms, and because the time limit equals the phone's own give-up the phone abandons and retries while the child still runs, stacking processes until memory is gone and other people's search, sign-in and report read fail — deferred because MAXBLD_WEB_LIVE is false (maxbld-web.ts:22) so no user reaches this today and a cap is a named out-of-scope item, but it needs its own card before the switch is turned on; cannot see whether the route itself requires a session, the phone calls it through fetchWithAuth.
+
+DEFER severity=MED — "CH3: a non-zero exit throws and logs, and the log carries stderr but no ref." — child stderr is copied into the server log as text, and a throw inside materializeRows prints the offending value, so a batch row member such as a roll number or address can land in the log even though the plan says logError carries "no ref and no address" — deferred because it needs a crash on a switched-on build, fix is to keep only the first line of stderr and truncate it before logError.
+
+REJECT — "It keeps the value only if it is at most 40 characters and Date.parse reads it, and then logs `new Date(parsed).toISOString()` as `client_sent_at`." — an attacker-set header looks like log injection or a forged timestamp reaching the log — it is not, the raw text is discarded and re-serialised through toISOString, which is server-generated and newline free, and the malformed and over-long cases are pinned to log null.
+
+REJECT — "The input goes as JSON on stdin and the output `{ rows: { e1 } }` comes back as JSON on stdout." — the spawn looks like a command injection surface for a client-supplied address — it is not, the script path is a fixed path checked with existsSync, spawn without a shell passes no shell metacharacters, and the request data never reaches argv, only stdin.
+
+REJECT — "B3. report-compute.ts:105 calls runCoreInChild in place of materializeRows." — moving the core off process looks like it loosens which lot is computed for whom — it is not, the child is handed the row and lookups the server already read for this caller, the client sends only an address and the one header, so no id, flag or header selects another record.
+
+VERDICT: PASS on exploitability
+Surfaces touched: PII, auth
+
+---
+⏱  42119ms (42.1s)
+📊 Tokens — total: 30047, input: 23788, output: 6259, reasoning: 5616

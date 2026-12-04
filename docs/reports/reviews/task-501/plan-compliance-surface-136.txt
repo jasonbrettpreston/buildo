@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.943Z file_sha256=13756a1dd7ac32f940b1458046d23a06fc4b0e125e3c1c6d497314c632e0b084 prompt_sha256=e7e67af3f07381575947fd7c1f9a905b54c60ae6870bba30f7fe3598ba6aa225
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — fe.47 "All tunables are data; zero thresholds in src/." (126:189) — src/lib/parcels/report-compute-child.ts (planned B4) "If he answers no, it is a module constant of 60,000 ms" — the child time limit is a typed threshold living in src/, not a registered logic variable or an admin setting, and it is pinned to an unanswered operator question (Q3) — register the limit as a logic variable with bounds and an on_invalid posture (or read it from settings) and cite the operator answer to Q3 before the B1 commit.
+
+DEFER severity=MED — RR-0696 item 12 "measure first, then move the slow part to a child process on the existing pattern" — step M "a lane-folder script that times materializeRows on the 25 golden lots of src/tests/<the step's test folder>/golden25-harness" — the measure that gates Part B names no real harness path (a literal placeholder) and its output is labelled "marked informative" although the Part B gate rests on it — name the exact harness path as it stands at HEAD and mark the measure as the gate, committed at step 3 before the B commits.
+
+DEFER severity=MED — fe.54 "a surface declares what the user sees when it fails" and "An unhandled state is a FAIL, not a blank screen." (128:39) — plan B1 "A throw keeps today's C4 meaning: the route answers 500, nothing is stored, nothing is counted" — four new failure modes (spawn error, missing script, non-zero exit, timeout kill) surface only as a 500 after up to 60 s and the plan cites no declared user-visible state for them — cite the declared failure state the parcel lookup screen already shows on a 500, or add the declaration to the mobile side in this card.
+
+MET — fe.31 — plan §3 B1/B2 — child_process is built in and the spawn copies the existing resync pattern, so no new library, component kind or binding is introduced.
+MET — fe.56 — plan §4 — each new lock (P1-P5, CH1-CH5, gate cases, SEND1) is written first, proven red, then green.
+MET — fe.45 — plan A2 — the client sends device state (a timestamp), not a computed value, so nothing leaves the five allowed client-side things.
+MET — fe.05 — plan B3 — the core is the same module computed one way, so no second derivation of any number appears.
+MET — RR-0696 item 12 — plan steps M and B — the measurement runs and is decided (1,000 ms on any golden lot) before any child is built.
+MET — RR-0685 Q2 — plan A2 — "x-client-sent-at" is read after tArrive and logged as client_sent_at, and no wait is computed.
+MET — RR-0668 Q1 — this card is the worker on its own card, created by RR-0732.
+MET — RR-0731 — card line "labels: LANE-PHONE, McApp".
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 3
+Rules met: fe.05, fe.31, fe.45, fe.56
+
+---
+⏱  47056ms (47.1s)
+📊 Tokens — total: 24902, input: 17128, output: 7774, reasoning: 7048

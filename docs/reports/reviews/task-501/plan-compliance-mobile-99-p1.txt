@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.938Z file_sha256=d219a7bd46c8c961dae1ee5388f74c1827165eb0da635df195555bcc4d60302a prompt_sha256=9493343d9da895fefc346d3e1a84b1521c9baa11f739727965967b5830d362c5
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0696 item 12 "measure first, then move the slow part to a child process on the existing pattern" — B4 "The time limit: operator question Q3. If he answers no, it is a module constant of 60,000 ms" — the 60,000 ms SIGKILL timeout is behavior whose only authority is "operator question Q3", which is not in the pasted context (cannot see its answer), and no pasted clause or ruling names a server-side timeout — paste Q3's answer or cite the Description line "the report screen gives up after 60 s" as the authority for the constant.
+DEFER severity=LOW — RR-0696 item 12 "move the slow part to a child process on the existing pattern" — B1 "There is no in-process fallback (operator question Q4)" — the no-in-process-fallback decision rests on "operator question Q4", not in the pasted context (cannot see), and no pasted not-in-scope item names it — paste Q4's answer or record the no-fallback decision as a card-level ruling before lock.
+DEFER severity=NIT — RR-0685 Q2 "the worker card also logs the phone's send time" — M "Decision rule (operator question Q2): Part B is built if the core holds the process for more than 1,000 ms on any golden lot" — the plan cites "operator question Q2" for the 1,000 ms threshold, but the pasted Q2 (RR-0685) is the send-time log, so that threshold's real authority is the Description Plan line — retarget the cite to the Description Plan line.
+MET — RR-0696 item 12 "measure first, then move the slow part to a child process on the existing pattern" — Part A and commit 3 "Stop here if the decision rule says no" — Part A measures first, and Part B is the child built only under the measured rule.
+MET — RR-0686 "the requests need to be worked on in parellel" — Part B "Another person's search, sign-in or report read then no longer waits" — the child moves the CPU core off the main process so other requests are served during a report.
+MET — RR-0685 Q2 "the worker card also logs the phone's send time" — A2 "the route logs ... client_sent_at" — the phone's send time is logged.
+MET — RR-0731 "all tasks should have lane labels" — Pasted Context labels "LANE-PHONE, McApp" — the task carries the LANE-PHONE lane label.
+MET — B1 "Every server fetch MUST go through TanStack Query — never raw fetch() in components." — mobile/src/hooks/useParcelLookup.ts:41-52 — the A2 header rides the existing useQuery fetchWithAuth call, no raw fetch added.
+MET — B1 "queryKey MUST be a stable, parameterized array." — A2 — the header does not change ['parcel-lookup', parcelId].
+MET — Spec 99 §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing useEffect requires either matching an existing pattern in §3-§5 or amending this spec." — A1/A2 — no new store, MMKV blob, hydration bridge or routing useEffect is added; the only mobile change is one request header.
+MET — Not in scope "worker_threads" / "A job queue or polling" / "Any database step" — NOT BUILT "worker_threads (a new pattern), A job queue or polling, Any database step" — the plan uses child_process spawn and keeps step M database-free.
+REJECT — RR-0686 "the requests need to be worked on in parellel" — accused of closing the card on Part A without parallelism — not a real issue because RR-0696 item 12 "measure first, then move the slow part" and the Description Plan line "only if the core holds the server more than 1,000 ms" make the child conditional.
+REJECT — Size "about 55,000 to 65,000 characters, one review part" — accused of planning a two-part split — not a real issue because the Description's own "If it passes 80,000 the cut falls before Part B" permits the cut and the plan estimate is 55,000 to 65,000, one part.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 3
+Rules met: none
+
+---
+⏱  150267ms (150.3s)
+📊 Tokens — total: 57367, input: 28773, output: 28594, reasoning: 27611

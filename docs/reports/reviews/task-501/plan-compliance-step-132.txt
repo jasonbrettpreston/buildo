@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.953Z file_sha256=b4f417a65be8d3f4821cfd2ada1356d0fe8f91bd81388194649e47d01500d7db prompt_sha256=c5afb24d31e72f2deae5d8f9f75f77ce59f753e030ea26157d0ae3cbad8ed719
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — x-rulings.1 "Cited ids must resolve." — PLAN-501-v1 §3 B4 "operator question Q3. If he answers no, it is a module constant of 60,000 ms" and §3 B1 "There is no in-process fallback (operator question Q4)" — the plan locks the time-limit value and the no-fallback posture on questions Q1 to Q4 and on RR-0690, and none of those ids or their words appear in the pasted rulings, so the ids that authorise B1 and B4 cannot be resolved from the material under review — paste Q1 to Q4 and RR-0690 verbatim into the Rulings block, or mark B1 and B4 provisional until they are answered.
+
+DEFER severity=MED — x-rulings.4 "each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`" — PLAN-501-v1 "Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)" and §5 "The queue row is named in words" — the six rulings that authorise this card are cited only to an out-of-repo scratch path by line number, and no commit in §5 lands them as a decision log or cites a log stem; cannot see whether that scratch file is already committed, hence deferrable — add a commit that lands the set under docs/reports/decisions/ and cite `<stem>#RR-0696` in the plan.
+
+DEFER severity=MED — x-captures.1 "Captures are reproducible from committed data alone" — PLAN-501-v1 §3 M "The output goes to the lane folder as measure.out, marked informative" and §3 "Otherwise the card closes on Part A, and the measured numbers go in the task notes" — the 1,000 ms Go/No-Go that decides whether Part B exists at all rests on an out-of-repo lane script and a figure typed into task notes, so no later reader can re-run the decision at a commit — commit the measure script and its output inside the repo (for example docs/reports/lanes/2026-12-04/mcapp501/measure.out) in commit 3 and cite that path.
+
+DEFER severity=MED — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero." — PLAN-501-v1 §3 B4 "with that reason in a comment", §3 M "more than 1,000 ms on any golden lot", §3 A2 "It keeps the value only if it is at most 40 characters" — three tunables land as code literals, and the reason for one of them is kept only in a comment, which is the form core.7 bans; cannot see that core.8's subject list reaches src/lib/parcels, hence deferrable — register them as named variables with these defaults (report_compute_child_timeout_ms=60000, go_no_go_ms=1000) and carry the stated reason as data.
+
+DEFER severity=MED — RR-0686 "Task 481- This is an issue - the requests need to be worked on in parellel" — PLAN-501-v1 §4 "CH1, parity ... CH2, time limit ... CH5, the child script contains no require of the db client" — no test or measurement in the plan shows a second request being served while a child run is in flight, so the card's promise "Another person's search, sign-in or report read then no longer waits behind someone else's report" is asserted, not witnessed — add one case that starts a child run and proves a second handler completes before it returns.
+
+DEFER severity=LOW — core.10 "A hand-built ctx in a test can pass while the real run reads zeros." — PLAN-501-v1 §3 B1 "The input goes as JSON on stdin" and §4 CH1 "UNVERIFIED whether the real batch row carries one" — the child's input is a JSON re-encoding of { row, config, lookups }, so a Date or undefined member the engine may branch on can change type silently, and the only parity case is golden lot 428050 — add a parity case over a real captured batch row, or refuse non-JSON-safe members at the child boundary.
+
+REJECT — core.1 — not shipping a descriptor, a compute module and a shell for a step — this card converts no pipeline step, so there is no descriptor to declare and no shell to export.
+
+REJECT — core.2 — not answering all 20 categories with "none" — no step descriptor is added or edited here, so the closed vocabulary has no subject on this change.
+
+MET — RR-0696 item 12 — PLAN-501-v1 §3 "M. The lane's measurement, no database: a lane-folder script that times materializeRows on the 25 golden lots" with §3 "Part B, the child (only under the decision rule)" — the measure lands before the move, and the existing pattern is named at src/app/api/admin/control-panel/resync/route.ts:25.
+
+MET — RR-0685 Q2 — PLAN-501-v1 §3 A2 "fetchParcelLookup sends the header `x-client-sent-at: new Date().toISOString()` on every lookup." — the worker card logs the phone's send time as client_sent_at.
+
+MET — RR-0668 Q1, RR-0693 — "Replaces (RR-0693): the part of task-481 its Final Summary names as owed: 'the compute worker (requests in parallel, RR-0686) to its own card (RR-0668)'." — this card is that own card and replaces exactly the owed part.
+
+MET — RR-0731 — pasted Task block "labels: LANE-PHONE, McApp" — the card carries lane labels.
+
+MET — core.9 — PLAN-501-v1 §4 CH5 "the child script contains no require of the db client, no fetch and no write verb" — compute stays free of database, network and writes in the child.
+
+MET — x-tooling.1 — "Tests needing Postgres are `*.db.test.ts` and run only under `npm run test:db`." — the new suites are .logic.test.ts and step M is "no database", so nothing DB-bound joins the default run.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 0
+Rules met: core.9, core.12, x-tooling.1
+
+---
+⏱  95726ms (95.7s)
+📊 Tokens — total: 38488, input: 22207, output: 16281, reasoning: 14823

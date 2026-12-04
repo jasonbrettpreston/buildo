@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.954Z file_sha256=7ea25d970d8a44aa3b3fb00c340446429e18790c8d60206c831b0bc4185cfd2d prompt_sha256=5b2aac751c454e62d759e2735fddf809eeac95c9be0757179720d8332589ba33
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0696 item 12, pasted "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y" read as "measure first, then move the slow part to a child process on the existing pattern" — plan B1 "A throw keeps today's C4 meaning: the route answers 500, nothing is stored, nothing is counted. There is no in-process fallback (operator question Q4)." — the plan changes the person's own report from computed today to a 500 on any spawn error, missing script or killed child, a behaviour no pasted clause or card line names, resting only on an operator question Q4 that is not in the pasted context and has no stated default — paste Q4's answer into the card text or state the in-process fallback in the card before plan-lock.
+
+DEFER severity=MED — RR-0696 item 12, pasted "measure first, then move the slow part to a child process on the existing pattern" — plan B4 "The time limit: operator question Q3. If he answers no, it is a module constant of 60,000 ms" — the kill limit is new behaviour, named by no pasted clause and no card line, and its only source is an unpasted operator question — cite the pasted ruling for the limit or leave the constant to the card before lock.
+
+DEFER severity=MED — Spec 98 §4.1 "Parcel Cost Tool (Spec 100)" "`useParcelLookup.test.ts`: `fetchParcelLookup` Zod-parses the whitelist envelope (`raw.data`); miss (`match:null, parcel:null`) is a valid parse; drift → `ParcelLookupSchemaError`; the CROSS-CONTRACT LOCK ... `shouldRetryParcelLookup` skips 400/403/429/drift" — plan §4 "Every existing `toHaveBeenCalledWith('/api/parcels/lookup?...')` pin turns red because of the new second argument. The lane greps them and re-pins each with a dated note (UNVERIFIED count; trap 7)." — the rewritten pins are unenumerated, so it cannot be shown that each clause-named assertion keeps a green test after the re-pin — list the pins at HEAD and name which §4.1 item each one protects.
+
+DEFER severity=MED — card Replaces line, pasted "the part of task-481 its Final Summary names as owed: \"the compute worker (requests in parallel, RR-0686) to its own card (RR-0668)\"" — plan step M "Otherwise the card closes on Part A, and the measured numbers go in the task notes." — if the measure is under 1,000 ms on all 25 lots the card closes with the parallel-requests obligation it replaced unbuilt and no landing place named — state where the RR-0686 obligation goes when the decision rule says no.
+
+DEFER severity=LOW — Spec 98 note 2026-11-29 "a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios: right after `npx expo prebuild --platform ios --clean`, SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest and no file under mobile/ios carries a LOCAL TEST PATCH mark" — NONE — the plan edits mobile/src/hooks/useParcelLookup.ts on a LANE-PHONE card but never states whether any phone/iOS build is claimed, so the proof clause is neither invoked nor discharged — state in the plan that this card claims no phone build, or add the fresh-worktree proof steps.
+
+DEFER severity=LOW — Spec 98 §2.2 Step 3 "To test real-world scrolling, ranking, and UI rendering, tests must run against production-volume data." — plan step M "a lane-folder script that times materializeRows on the 25 golden lots ... no database" — the go/no-go figure for Part B is a synthetic-pool figure, while the walk figure the plan itself cites is real-data, so the decision rule can say no on data volume smaller than production — note in step M that the 1,000 ms test is against synthetic pools and carry the walk figure beside it.
+
+REJECT — Spec 98 §3.1 "Every Maestro YAML file must explicitly define its state expectations using `clearState`" and §3.2 "The following YAML flows must pass cleanly before any production release" — the change is accused of leaving the launch-blocker flows unaddressed — the plan adds no Maestro flow, no flow is edited, and the pasted §4 note says "No Maestro flow covers parcel-tool today", so no flow clause is engaged.
+
+MET — RR-0685 Q2, pasted "Q2 y" read as the worker card also logs the phone's send time — plan A2 "fetchParcelLookup sends the header `x-client-sent-at: new Date().toISOString()` ... logs `new Date(parsed).toISOString()` as `client_sent_at`" plus SEND1 — the phone's send time is logged from the request.
+
+MET — RR-0731, pasted "all tasks should have lane labels" — card "labels: LANE-PHONE, McApp" and plan "Type build, phone lane, planned lane mcapp501" — the card and plan both carry lane labels.
+
+MET — RR-0668 Q1, pasted "approved" read as the worker on its own card — plan §1 "RR-0668 Q1, \"approved\" (MD:3423). Reading: the worker goes on its own card." and the whole scope being this card alone — the worker is built as its own card.
+
+MET — Spec 98 §4.1 "This section is **non-exhaustive**. The normative test mandate set lives in **Spec 99 §8 (Test Mandates)**" — plan §4 "The A2 commit therefore runs the whole phone suite." — no new store, bridge, router arm or render gate is added, and the whole phone suite runs at the committing step.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 1
+Rules met: §8.1, §8.2, §8.3, §8.5
+
+---
+⏱  85643ms (85.6s)
+📊 Tokens — total: 26145, input: 11212, output: 14933, reasoning: 13531

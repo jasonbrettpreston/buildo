@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T13:01:13.951Z file_sha256=846704e0b43c5a76deaffc57f0c43e978699595b5989d4386ea1c93b8c01948f prompt_sha256=de0019e2a2109c4f34b874538386c6356696345cf0cf719d10cbefbb32502abc
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 2.1 "you MUST include tests for error paths and silent failures" + 11 "Unhappy-path test cases listed: 400, 404, 500 (§2.1)" — "PLAN-501-v1 §4: \"src/tests/parcel-lookup-gate.infra.test.ts: two cases beside L1-a to L1-c (:27-28): client_sent_at is logged as ISO when the header is present and null when it is absent\"" — Part B adds a new 500 path to /api/parcels/lookup ("A throw keeps today's C4 meaning: the route answers 500, nothing is stored, nothing is counted") yet the only infra additions are the header-present and header-absent log cases, and CH2-CH4 call runCoreInChild directly, so nothing exercises the route with the child in place nor asserts the 500 body carries no err.message/stderr — add one gate case where the child throws/hits the timeout limit, asserting HTTP 500, no raw message in the body, and logError called.
+
+BUG severity=MED — 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" and 11 "Frontend Boundary Check (all frontend WFs): No modifications to `scripts/`, `migrations/`, or `scripts/lib/`" — "B2. A new scripts/lib/compute/one-lot-child.js reads stdin, loads the step's own core with require" — a card labelled LANE-PHONE (Description: "labels: LANE-PHONE, McApp") plans a new file under scripts/lib/ and no step or trap in the plan records the §10.2 boundary check or why it does not apply — either put the child under src/lib/parcels/ (e.g. src/lib/parcels/compute/one-lot-child.js) or add a line in §3/§8 stating why this card is not a frontend WF and listing §10.2 as checked.
+
+BUG severity=MED — 2.3 "Before accessing nested object properties, explicitly check for null or undefined." — "The input goes as JSON on stdin and the output `{ rows: { e1 } }` comes back as JSON on stdout" — B1 reads nested members (rows, e1) out of JSON.parse output with no stated shape guard, and the plan elsewhere uses existsSync but never says how the parsed stdout is validated — add a shape check on the parsed payload (array, non-empty, e1 present) that calls logError and throws, and state it in B1 and in CH3.
+
+BUG severity=MED — 9.4 "All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling." — "B2. A new scripts/lib/compute/one-lot-child.js reads stdin" — the plan places a script under scripts/ without pipeline.run, pipeline.log or emitSummary/emitMeta and never says whether the SDK mandate binds it — add a dated note in B2 stating the file is a per-request spawn with no DB and no summary (so §9.4 items 2,5,6 do not apply) and forbidding bare console.error inside it, or relocate the file outside scripts/.
+
+DEFER severity=LOW — 5.1 "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — "using the scripted pool and the vi.mock core the existing test uses" — the two new test files never state that their fixtures and row builders come from src/tests/factories.ts — add one line to §4 saying new mock rows use the typed factories (and that scripted pools are reused as-is).
+
+MET — 5.3 — commit 1 "A, red: P1-P5, the two gate cases, the report-record case and SEND1, staged and refused by the hooks" before commit 2 "A, green", and commit 4 red before commit 5 green — failing test first, then implementation, per layer.
+
+MET — 6.1 — "each call logError(TAG, err, { stage: 'compute_child', exit_code }) with no ref and no address, then throw" — every new server-side failure path logs through logError, no bare console.error.
+
+MET — 5.5 — "CH1, parity: the real child on golden lot 428050 returns rows deep-equal to in-process materializeRows, including after the JSON round trip" — the second implementation surface is locked to the first by a parity test rather than assumed equal.
+
+MET — 10.3 — "A new src/lib/parcels/report-compute-child.ts exports runCoreInChild" with the route only adding "compute_phases" to its log — spawn/serialization logic stays in src/lib/, the route handler stays thin.
+
+REJECT — 4.4 — that reading the client-supplied x-client-sent-at header is a client-specific assumption in the API layer — the header is optional, used only for logging, normalized to ISO or null, and the response envelope is unchanged.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 4
+
+---
+⏱  60467ms (60.5s)
+📊 Tokens — total: 29821, input: 19672, output: 10149, reasoning: 8974

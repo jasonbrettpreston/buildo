@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-04T13:01:13.956Z file_sha256=e83a67f0dc8c7b5e40f98a92a1cc7d57425e796d453e321ea0d442fa3e04e2cb prompt_sha256=a8eb9dc0cb1c4afe95d3f0ba5877c3b598d0ada58c312e6a6177db2d5d977c9b
+🔍 Lens review of docs/reports/reviews/task-501/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan Not-in-scope "- A cap on concurrent children." — with no cap and no abort on client disconnect, a phone that gives up at 60 s or retries (RR-0325 keeps 3 retries) triple-spawns children for the same lot, so N abandons mean N concurrent node processes each alive up to 60 s, the exact machine load the change exists to prevent — pass the request abort/close signal into runCoreInChild and SIGKILL the child on disconnect, plus a small concurrency ceiling.
+
+BUG severity=HIGH — plan §B CH1 "this catches any Date or undefined member in the batch row; UNVERIFIED whether the real batch row carries one" — the JSON round trip silently drops a Date or undefined member, so the child computes on a different row than in-process and the wrong number is stored with no throw (fail open), and the parity test proves only golden lot 428050 — assert the round-tripped row deep-equals the input before running the core, and throw on any Date or undefined member.
+
+DEFER severity=MED — plan §B1 "The input goes as JSON on stdin and the output `{ rows: { e1 } }` comes back as JSON on stdout." — the enumerated throws cover only non-zero exit, spawn error and missing script; a truncated stdout fails JSON.parse and an early-dying child fails the stdin write (EPIPE), neither is logged or mapped onto the 500 path — wrap the stdin write and stdout parse in the same try/catch that calls logError stage=compute_child and throws.
+
+DEFER severity=MED — plan §B4 "If he answers no, it is a module constant of 60,000 ms, matching the phone's 60 s give-up" — the server timeout equals the phone give-up exactly, so a slow lot returns a 500 at about 60 s just as the phone shows its gave-up state, bypassing the C2 error screen — bounded because a retry reads the stored record, but set the server timeout safely below the phone give-up so the C2 screen wins the race.
+
+DEFER severity=LOW — plan §B1 "stderr is collected" — stderr is buffered unbounded for up to the 60 s kill, so a chatty child grows the route's memory — bounded by our own script's output and the timeout, cap the buffer to a few KB and drop the rest.
+
+REJECT — plan §B1 "A throw keeps today's C4 meaning: the route answers 500, nothing is stored, nothing is counted. There is no in-process fallback (operator question Q4)." — no fallback looks like it can serve a wrong or stale number — it fails closed, nothing is stored or counted on error, and a retry recomputes, so no wrong number reaches the user.
+
+REJECT — plan §A2 "Any other value logs null, which also keeps raw header text out of the log." — an absent or malformed send-time header could break the log write — absent, over-long and unparseable values all log null and never throw, and raw header text is kept out, so the empty path is handled.
+
+VERDICT: FAIL on error-path safety
+Paths walked: child-spawn fan-out on disconnect/retry/double-submit, child timeout, child error exits, stdout/stdin boundary, row JSON round trip, missing-script degrade, absent/malformed client_sent_at header, no-in-process-fallback
+Unguarded: 2
+
+---
+⏱  54449ms (54.4s)
+📊 Tokens — total: 32157, input: 23798, output: 8359, reasoning: 7615

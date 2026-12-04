@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-04T13:01:13.951Z file_sha256=e83a67f0dc8c7b5e40f98a92a1cc7d57425e796d453e321ea0d442fa3e04e2cb prompt_sha256=b39aaadcc70c1244b776fb5fefa9a79d1f08e5949c3d61ed39feb377a59b33de
+🔍 Lens review of docs/reports/reviews/task-501/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-501-v1 B4 "If he answers no, it is a module constant of 60,000 ms, matching the phone's 60 s give-up, with that reason in a comment." vs design "The person's own report read still waits for their report, as today." and the plan's own "The phone's fetch has no timeout. The report screen gives up after 60 s (useParcelLookup.ts:213, cited by task-492's card :106)." — on any lot whose core passes the limit the child is killed and "nothing is stored", so the person never gets that report on this visit or on any repeat visit (each open recomputes from zero and is killed again), where today the phone's fetch carries on after the screen's give-up and the record can still be stored — set the limit from what the person gets on the slowest lot (report still produced and stored, or one stated failure), not from the phone screen's give-up, and state the person's outcome for a yes answer to Q3 as well as a no.
+
+DEFER severity=MED — PLAN-501-v1 B1 "a non-zero exit, a spawn error or a missing script (existsSync) each call logError(TAG, err, { stage: 'compute_child', exit_code }) with no ref and no address, then throw." with "There is no in-process fallback (operator question Q4)." against "RR-0319 C2 failed compute: error screen with Try again, not counted" — a child that cannot start turns the person's report into the error screen, and its Try again repeats the identical deterministic failure for ever, so the one control the person is given is a dead end — state the state the person can actually leave when the child fails, or show that no served build can reach it (the Q4 answer is not in the pasted text, cannot see).
+
+DEFER severity=LOW — PLAN-501-v1 B4 "matching the phone's 60 s give-up" vs "RR-0493 loading: 60 seconds is the failure limit; the label Checks for this lot is shown; no-report shows at once (as read)" — for the same slow lot the person can land on either the loading screen's own give-up or the compute error screen with Try again, depending on which 60 s lands first, so two visits to the same lot can end differently with nothing telling them why — name one ending for a compute that reaches the limit and keep the other path off that lot.
+
+DEFER severity=MED — design "A cap on concurrent children." (listed not in scope) — with no cap, twenty people opening reports at the same moment start twenty node processes on the shared machine and everyone's search and sign-in can slow, which is the wait RR-0686 sets out to remove — matches the approved design, record it as a known gap to be read at the owed walk read, no plan change.
+
+REJECT — PLAN-501-v1 section 2 "computeLot returns null before any read (src/lib/parcels/report-compute.ts:83)" and "So no user has a report computed today." — it looks like nothing the person sees changes — correct, the design puts turning the switch on and the walk read out of scope, so the served person is reached only after those steps.
+
+REJECT — PLAN-501-v1 trap 12 "the phone change is one request header in fetchParcelLookup with no layout at 375px or tablet" — no control, label, touch target, string or layout position is added or moved — design gives no layout for this card and none is touched, so there is no accessibility or copy item for this lens.
+
+VERDICT: FAIL on the person's experience
+States checked: first view with the switch off, loading with the switch on (own report), answered, compute error, compute reaching the time limit, child cannot start, repeat visit to a stored record, another person's request while a report computes, phone offline   Dead ends found: 2
+
+---
+⏱  91782ms (91.8s)
+📊 Tokens — total: 37788, input: 23797, output: 13991, reasoning: 13136

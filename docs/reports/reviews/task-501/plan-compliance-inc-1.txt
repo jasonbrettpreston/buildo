@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.965Z file_sha256=c804af250b4c07bac33c71c875a4c24b3404cf13d003a8084d91fe518b08ba18 prompt_sha256=70ec3070b35c1a80e2946f66d7828502c53288189670993495d3b650d192fc94
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — doc-4 F-LOOKUP "Lookup route page hand-off: /api/parcels/lookup returns parcel payload + `page` view + meter" — plan A1 "LotOutcome gains `phases: ComputePhases | null`, and NOTHING has null. lookup-flow.ts passes it on beside computeMs (:109, :136, :162)." — cannot see whether lookup-flow serialises LotOutcome into the lookup response, so the card's stated response shape may gain phases — state in the plan that phases reach the route log only and are never serialised.
+DEFER severity=LOW — task card "Not in scope: - A job queue or polling. - worker_threads. - A cap on concurrent children." — plan B4 "The time limit: operator question Q3. If he answers no, it is a module constant of 60,000 ms" — a kill-on-timeout that throws to a 500 is behaviour no pasted clause and no answered ruling names, it rests on an unanswered operator question — get the Q3 answer before plan-lock or record the time limit as owed.
+DEFER severity=LOW — RR-0696 item 12 "12 yes = compute worker: measure first, then move the slow part to a child process on the existing pattern." — plan B1 "It spawns `node scripts/lib/compute/one-lot-child.js` with the resync pattern, but awaits it"; plan section 2 "That route does not wait for the child." — the quoted pattern does not await, the departure is acknowledged but has no ruling behind it — name the await departure in the Spec 100 note and put it to the operator.
+DEFER severity=LOW — task card "The server measures where a report's compute time goes" — plan A1 "LotOutcome gains `phases: ComputePhases | null`, and NOTHING has null" against plan 4 "Their readOrComputeLot mock (:73-78) gains `phases: null`" — the P1-P5 assertion that nothing has phases null cannot hold beside a null-phases mock, so the measure clause is not verifiably tested as written — state that phases is null exactly when no compute ran and assert that pair.
+MET — RR-0685 Q2 y "the worker card also logs the phone's send time" — plan A2 — the phone sends `x-client-sent-at` and the route logs `client_sent_at`.
+MET — RR-0696 item 12 (measure first) — plan A1 and step M — six phase fields plus a no-database measure of the core on the 25 golden lots before any Part B.
+MET — RR-0731 "all tasks should have lane labels" — task card labels "LANE-PHONE, McApp"; plan "Type build, phone lane, planned lane mcapp501".
+MET — task card "more than one second on any golden lot after task-82's speed-up" — plan M "Part B is built if the core holds the process for more than 1,000 ms on any golden lot."
+MET — task card "Not in scope: ... - worker_threads" — plan section 2 "Nothing in src/ or scripts/lib uses worker_threads (grep)" and section 8 "worker_threads (a new pattern; RR-0696 item 12 says "existing pattern")".
+MET — task card "Queue row: claimed by the orchestrator at launch (id not claimed by the planner)" — plan commit 0 "The queue row is written by the orchestrator on the board before launch (RR-0690 decision 4)."
+MET — task card "The person's own report read still waits for their report, as today" — plan B "The route still holds the person's own request open until their report is ready."
+MET — task card "Size: about 55,000 to 65,000 characters, one review part. If it passes 80,000 the cut falls before Part B" — plan 6 "If the measured range passes 80,000, the cut falls between commit 3 and commit 4: A and M are one part, B is the second."
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 0
+Rules met: none
+
+---
+⏱  91461ms (91.5s)
+📊 Tokens — total: 28401, input: 12085, output: 16316, reasoning: 15395

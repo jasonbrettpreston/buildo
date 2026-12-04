@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.936Z file_sha256=d06216b2563d03363135f16f63ff159ffa293b9303e3fbc872dbe211b22ff6e2 prompt_sha256=1af32fa84b3ce3cd41b616c8b719d41342fe8721c2dfb3d1036e3cc418437e04
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=NONE
+DEFER severity=MED — RR-0686 "Task 481- This is an issue - the requests need to be worked on in parellel" — PLAN-501-v1 §3 M "Otherwise the card closes on Part A, and the measured numbers go in the task notes." — the plan lets the card close with no parallel request handling, so if step M measures under 1,000 ms on every golden lot the pasted ruling is left undelivered — name in the plan what satisfies RR-0686 in the no-Part-B branch, for example the measured hold recorded as evidence plus a follow-up handed to the orchestrator
+DEFER severity=MED — RR-0685 "Task 481 - ... Q2 y" "(the worker card also logs the phone's send time; MD:3533-3534)" — PLAN-501-v1 §3 M "Decision rule (operator question Q2): Part B is built if the core holds the process for more than 1,000 ms on any golden lot." — Q2 is pasted as the send-time answer and carries no 1,000 ms threshold, so the Part B gate is cited to a ruling that does not contain it, the gate is the card's Plan line — cite the card's Plan line for the 1,000 ms rule and keep Q2 on A2 only
+DEFER severity=MED — card Description "The server measures where a report's compute time goes" — PLAN-501-v1 §3 A1 "core_ms (materializeRows, or the child round trip after Part B)" — after Part B the field named core_ms reports the child spawn and JSON round trip, so the log stops saying where the compute time goes and the step M core figure cannot be read back from the log — keep the child's own core time as core_ms and log the round trip as its own field
+DEFER severity=MED — rule list "Increment 1 adds the detached house core numbers only; cases are the 25 golden cases" — PLAN-501-v1 §4 "CH1, parity: the real child on golden lot 428050 returns rows deep-equal to in-process materializeRows" — the new process boundary is proven on 1 of the increment's 25 golden cases, parity for the other 24 is unproven — run CH1 across the 25 golden lots, as step M already times them
+DEFER severity=LOW — rule list "Increment 1 adds the detached house core numbers only; cases are the 25 golden cases" — PLAN-501-v1 §3 M "the 25 golden lots of src/tests/steps/<the step's test folder>/golden25-harness" — the harness path is a literal placeholder, so the measure the Part B decision rests on cannot be run as written — name the resolved harness folder
+DEFER severity=LOW — rule list "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — PLAN-501-v1 §3 A1 "LotOutcome gains `phases: ComputePhases | null`, and NOTHING has null" against §4 "Their readOrComputeLot mock (:73-78) gains `phases: null`" — the plan states that nothing carries null and also writes a mock that carries null, so the type and its producers are not settled — settle the type and align the mock and the P-test assertion
+MET — RR-0696 item 12 — PLAN-501-v1 §3 "Part A, measure" then "step M" then "Part B, the child (only under the decision rule)" with "spawn ... with the resync pattern" — measure first, then the move to a child process on the existing pattern
+MET — RR-0685 Q2 — PLAN-501-v1 §3 A2 "fetchParcelLookup sends the header `x-client-sent-at: new Date().toISOString()`" and logs it as `client_sent_at` — the card logs the phone's send time
+MET — RR-0668 Q1 — PLAN-501-v1 §1 "RR-0668 Q1, 'approved' (MD:3423). Reading: the worker goes on its own card." — the worker is its own card
+MET — RR-0693 via RR-0732 — PLAN-501-v1 §1 "This card replaces part of task-481. Its Final Summary says: 'the compute worker (requests in parallel, RR-0686) to its own card (RR-0668)'." — the new card replaces part of a card that ran
+MET — RR-0731 — card header "labels: LANE-PHONE, McApp" and PLAN-501-v1 "Type build, phone lane, planned lane mcapp501" — the task carries lane labels
+MET — card not-in-scope "worker_threads" — PLAN-501-v1 §8 "worker_threads (a new pattern; RR-0696 item 12 says 'existing pattern')" — not built
+MET — card not-in-scope "Any database step." — PLAN-501-v1 §3 M "The lane's measurement, no database" — no database step
+MET — rule list "we need one plan - we can only execute one plan" — one PLAN-501-v1 with A, M and B commits in one order — one plan
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 0
+Rules met: none
+
+---
+⏱  94154ms (94.2s)
+📊 Tokens — total: 24532, input: 8335, output: 16197, reasoning: 15018

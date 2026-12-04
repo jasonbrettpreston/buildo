@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T13:01:13.984Z file_sha256=7159dd15819cace6178623762849bda63ed2b658b83f1720e1f9d4a0a849f6be prompt_sha256=b04e73cf5f208248b914e8e275791feda66bddd7283fe806771bb4a30fd2b1c9
+🔍 Lens review of docs/reports/reviews/task-501/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0696 item 12 "measure first, then move the slow part to a child process on the existing pattern; MD:3589-3590" — plan B4 "The time limit: operator question Q3. If he answers no, it is a module constant of 60,000 ms" and B1 "There is no in-process fallback (operator question Q4)" — the 60s SIGKILL time limit and the no-fallback rule are behaviour no pasted clause or ruling names, and they rest on operator answers Q1/Q3/Q4 that are not in the pasted context — land Q1/Q3/Q4 as pasted rulings, or drop the time limit and state the fallback rule from a pasted clause, before plan-lock.
+
+BUG severity=HIGH — task-501 "Part B, the child process, only if the core holds the server more than 1,000 ms on any golden lot" — plan step M "a lane-folder script that times materializeRows on the 25 golden lots of src/tests/steps/<the step's test folder>/golden25-harness" — the gate that decides whether Part B is built carries an unfilled placeholder instead of a path, so the ruling's decision rule cannot be run or audited as planned — name the concrete golden25 harness path in step M before lock.
+
+BUG severity=MED — task-501 "The server measures where a report's compute time goes" — plan A1 "LotOutcome gains `phases: ComputePhases | null`, and NOTHING has null" against "The route logs it as `compute_phases` (null when no compute ran)" and the gate mock "gains `phases: null`" — the plan asserts both never-null and nullable for the same field, so the measurement contract cannot be tested as written — pick one nullability rule and apply it once across A1, P1-P5 and the gate-test mock.
+
+BUG severity=MED — task-501 "The server measures where a report's compute time goes" — plan A1 "core_ms (materializeRows, or the child round trip after Part B)" — after Part B the logged core_ms conflates spawn, JSON round trip and compute, and no child-side duration is specified, so the shipped log no longer attributes the engine's compute time — have the child return its own materializeRows duration and log it as a separate field, or keep core_ms compute-only.
+
+DEFER severity=LOW — RR-0686 "Task 481- This is an issue - the requests need to be worked on in parellel" (MD:3539) — plan §1 "Task 481- This is an issue - the requests need to be worked on in parellel Task82 - yes (the report needs to be ready for after teh animation runs)" — the plan quotes ruling text beyond the pasted verbatim and that tail cannot be verified from the pasted context — drop the extra clause or cite where it is pasted.
+
+DEFER severity=LOW — task-501 "Size: about 55,000 to 65,000 characters, one review part. If it passes 80,000 the cut falls before Part B." — plan §6 "A: about 30,000 characters" and "B: about 25,000" — step M's measure script and measure.out sit in neither the Files line nor the size table, so the count that guards the 80,000 cut is incomplete — add the M script and its output to the size estimate.
+
+DEFER severity=LOW — task-501 "Not in scope: Turning on the web live switch." — plan trap 11 "UNVERIFIED against the protected-paths policy file, see the report" while the plan reads "src/lib/surfaces/maxbld-web.ts:22" — a protected-path policy check is left unverified, so read-only compliance with that policy cannot be confirmed from the pasted context — record the protected-path check result in the plan before lock.
+
+MET — RR-0685 Q2 "the worker card also logs the phone's send time; MD:3533-3534" — plan A2 — fetchParcelLookup sends x-client-sent-at and the route logs client_sent_at, both raw times, no computed wait.
+MET — task-501 "The person's own report read still waits for their report, as today." — plan B1 "spawns ... with the resync pattern, but awaits it" — the caller's own request stays blocking.
+MET — task-501 "Not in scope: ... A job queue or polling. worker_threads." — plan §8 — both named in the not-built list and no worker_threads use.
+MET — task-501 "Not in scope: Turning on the web live switch." — plan trap 8 "MAXBLD_WEB_LIVE (compile-time constant, maxbld-web.ts:22)" — the switch is read, not changed.
+MET — task-501 "Conflicts: task-499 ... Build this card first, and task-499 plans after it folds." — plan §7 "This card can be built first" — the ordering the card requires is preserved.
+MET — RR-0668 Q1 "approved (the worker on its own card; MD:3423)" — plan §9 "F1 (worker card owed: this card)" — this card is that standalone card.
+MET — RR-0731 "all tasks should have lane labels" — task header "labels: LANE-PHONE, McApp" and plan "planned lane mcapp501" — the lane label is present.
+MET — task-501 "Part B, the child process, only if ... more than 1,000 ms on any golden lot" — plan step M "Part B is built if the core holds the process for more than 1,000 ms on any golden lot" — the threshold matches the card verbatim.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 4
+Rules met: RR-0696, RR-0685, RR-0668, RR-0731, RR-0732
+
+---
+⏱  68974ms (69.0s)
+📊 Tokens — total: 24844, input: 12763, output: 12081, reasoning: 10769
