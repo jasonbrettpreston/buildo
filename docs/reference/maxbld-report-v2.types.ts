@@ -238,6 +238,10 @@ export type ReportV2Scenarios = {
     buildable_width_m: number | null;
     /** Illustration — content:illustrations */
     card_image: Array<Record<string, unknown>> | null;
+    coa: {
+      /** Did the neighbours build bigger — coa_neighbours:answer */
+      nbr_answer: string | null;
+    };
     /** depth_fit_m — catalogue:depth_fit_m (m) */
     depth_fit_m: number | null;
     /** Building depth (fitted, pitched) — catalogue:depth_fit_pitched_m (m) */

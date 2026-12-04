@@ -56,10 +56,28 @@
       "lot.ambiguous.value": null,
       "lot.major_street.value": null,
       "sheet.record": null,
-      "ad_scenario_detached_house_flat_or_shallow_roof": null
+      "ad_scenario_detached_house_flat_or_shallow_roof": null,
+      "o1.nbr.answer": null,
+      "o2.nbr.answer": null,
+      "o3.nbr.answer": null,
+      "o4.nbr.answer": null,
+      "o5.nbr.answer": null,
+      "o7.nbr.answer": null
     },
     "flags": {
-      "lot_size_entry_open": true
+      "lot_size_entry_open": true,
+      "nbr_read_o1": true,
+      "nbr_unread_o1": false,
+      "nbr_read_o2": true,
+      "nbr_unread_o2": false,
+      "nbr_read_o3": true,
+      "nbr_unread_o3": false,
+      "nbr_read_o4": true,
+      "nbr_unread_o4": false,
+      "nbr_read_o5": true,
+      "nbr_unread_o5": false,
+      "nbr_read_o7": true,
+      "nbr_unread_o7": false
     }
   },
   "view": {
@@ -1099,9 +1117,11 @@
           {
             "role": "nbr.answer",
             "brief": "B14",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o1.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "—"
           },
           {
             "role": "nbr.recent",
@@ -1860,9 +1880,11 @@
           {
             "role": "nbr.answer",
             "brief": "B14",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o2.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "—"
           },
           {
             "role": "nbr.pointer",
@@ -2397,6 +2419,22 @@
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o3.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "—"
           }
         ]
       },
@@ -2475,6 +2513,43 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o4.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "—"
           }
         ]
       },
@@ -2530,6 +2605,43 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o5.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "—"
           }
         ]
       },
@@ -2582,6 +2694,41 @@
           {
             "role": "cost.value",
             "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -2640,6 +2787,43 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o7.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "—"
           }
         ]
       },
@@ -2692,6 +2876,41 @@
           {
             "role": "cost.value",
             "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -4594,7 +4813,7 @@
                           "component": "Text",
                           "props": {
                             "key": "o1-nbr-answer",
-                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink"
                           },
                           "children": [
                             {
@@ -5515,7 +5734,7 @@
                           "component": "Text",
                           "props": {
                             "key": "o2-nbr-answer",
-                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink"
                           },
                           "children": [
                             {
@@ -6003,6 +6222,41 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o3-nbr",
+                        "testID": "report-o3-nbr",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o3-nbr-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o3.70.nbr.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o3-nbr-answer",
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink"
+                          },
+                          "children": [
+                            {
+                              "part": "o3.71.nbr.answer"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -6206,6 +6460,106 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "component": "View",
+                  "props": {
+                    "key": "o4-vars",
+                    "className": "gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "key": "o4-var",
+                        "className": "mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft"
+                      },
+                      "children": [
+                        {
+                          "part": "o4.9.var_label"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o4-bigger",
+                        "testID": "report-o4-bigger",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o4-bigger-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o4.10.bigger.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o4-bigger-row",
+                            "className": "flex-row items-center justify-between gap-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o4-bigger-answer",
+                                "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o4.11.bigger.answer"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o4-nbr",
+                        "testID": "report-o4-nbr",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o4-nbr-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o4.12.nbr.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o4-nbr-answer",
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink"
+                          },
+                          "children": [
+                            {
+                              "part": "o4.13.nbr.answer"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -6377,6 +6731,106 @@
                                   ]
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "View",
+                  "props": {
+                    "key": "o5-vars",
+                    "className": "gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "key": "o5-var",
+                        "className": "mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft"
+                      },
+                      "children": [
+                        {
+                          "part": "o5.7.var_label"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o5-bigger",
+                        "testID": "report-o5-bigger",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o5-bigger-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o5.8.bigger.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o5-bigger-row",
+                            "className": "flex-row items-center justify-between gap-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o5-bigger-answer",
+                                "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o5.9.bigger.answer"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o5-nbr",
+                        "testID": "report-o5-nbr",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o5-nbr-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o5.10.nbr.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o5-nbr-answer",
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink"
+                          },
+                          "children": [
+                            {
+                              "part": "o5.11.nbr.answer"
                             }
                           ]
                         }
@@ -6560,6 +7014,106 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "component": "View",
+                  "props": {
+                    "key": "o6-vars",
+                    "className": "gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "key": "o6-var",
+                        "className": "mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft"
+                      },
+                      "children": [
+                        {
+                          "part": "o6.7.var_label"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o6-bigger",
+                        "testID": "report-o6-bigger",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o6-bigger-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o6.8.bigger.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o6-bigger-row",
+                            "className": "flex-row items-center justify-between gap-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o6-bigger-answer",
+                                "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o6.9.bigger.answer"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o6-nbr",
+                        "testID": "report-o6-nbr",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o6-nbr-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o6.10.nbr.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o6-nbr-answer",
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                          },
+                          "children": [
+                            {
+                              "part": "o6.11.nbr.answer"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -6737,6 +7291,106 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "component": "View",
+                  "props": {
+                    "key": "o7-vars",
+                    "className": "gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "key": "o7-var",
+                        "className": "mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft"
+                      },
+                      "children": [
+                        {
+                          "part": "o7.7.var_label"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o7-bigger",
+                        "testID": "report-o7-bigger",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o7-bigger-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o7.8.bigger.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-bigger-row",
+                            "className": "flex-row items-center justify-between gap-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-bigger-answer",
+                                "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.9.bigger.answer"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o7-nbr",
+                        "testID": "report-o7-nbr",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o7-nbr-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o7.10.nbr.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o7-nbr-answer",
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink"
+                          },
+                          "children": [
+                            {
+                              "part": "o7.11.nbr.answer"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -6908,6 +7562,106 @@
                                   ]
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "View",
+                  "props": {
+                    "key": "o8-vars",
+                    "className": "gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "key": "o8-var",
+                        "className": "mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft"
+                      },
+                      "children": [
+                        {
+                          "part": "o8.7.var_label"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o8-bigger",
+                        "testID": "report-o8-bigger",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o8-bigger-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o8.8.bigger.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o8-bigger-row",
+                            "className": "flex-row items-center justify-between gap-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o8-bigger-answer",
+                                "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o8.9.bigger.answer"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o8-nbr",
+                        "testID": "report-o8-nbr",
+                        "className": "gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o8-nbr-q",
+                            "className": "text-[16px] leading-[22px] font-bold text-report-ink",
+                            "role": "header"
+                          },
+                          "children": [
+                            {
+                              "part": "o8.10.nbr.q"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o8-nbr-answer",
+                            "className": "flex-1 text-[15px] leading-[22px] font-normal text-report-ink text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                          },
+                          "children": [
+                            {
+                              "part": "o8.11.nbr.answer"
                             }
                           ]
                         }

@@ -61,7 +61,8 @@ export function pageForVerdict(stored: StoredPage): Json | null {
 export async function readCustomerRecord(parcelRef: string): Promise<StoredRecordPage | null> {
   if (!MAXBLD_WEB_LIVE) return null;
   const settingsSha = await readCurrentSettingsSha(pool);
-  return readStoredRecord(pool, parcelRef, settingsSha);
+  // task-506 (MF-110 stage 2; RR-0667 DEFAULTS Q7, read at open): the customer read takes the neighbours answer, bounded and caught inside the read.
+  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true });
 }
 
 /** One producer response to the mobile page view, through MF-57's core (it throws a ReportRenderError on any problem), parsed by the strict view

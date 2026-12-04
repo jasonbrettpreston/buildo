@@ -125,6 +125,7 @@
               "buildable_depth_m",
               "buildable_width_m",
               "card_image",
+              "coa",
               "depth_fit_m",
               "depth_fit_pitched_m",
               "depth_room_m",
@@ -1056,6 +1057,25 @@
                 ],
                 "items": {
                   "type": "object"
+                }
+              },
+              "coa": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nbr_answer"
+                ],
+                "properties": {
+                  "nbr_answer": {
+                    "description": "Did the neighbours build bigger",
+                    "x-source": "coa_neighbours:answer",
+                    "x-status": "live",
+                    "x-render": "rendered",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
                 }
               },
               "depth_fit_m": {

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, selectNeighbours, type NeighbourFamily } from '@/lib/report-projection/neighbours';
+import { pageBindings } from '@/lib/report-projection/project';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped JSON and .mjs module surface
 const ROOT = process.cwd();
@@ -171,5 +172,25 @@ describe('MF-110 coa_neighbours: the source and its contract (task-500 commit 3)
       if (!r || 'bad' in r) throw new Error(`${f.id} is bad`);
       expect(r.approved + r.refused, f.id).toBe(0);
     }
+  });
+});
+
+// task-506 (MF-110 stage 2; moved here from task-500, PLAN-500-v3:122): the projection pairs the neighbours_answer rule with the coa_neighbours source
+// only, each only with the other (the data_date form of project.ts pageBindings), and names only a member the contract holds.
+describe('MF-110 the projection pairing (task-506 commit 2)', () => {
+  const page = (rule: string): Json => ({ sections: [{ id: 'o1', kind: 'option', scenario: 'detached_house/pitched', parts: [{ role: 'nbr.answer', field: 'nbr_answer', rule, key: 'o1.nbr.answer' }] }] });
+  const fields = (source: string): Json[] => [{ name: 'nbr_answer', source, path: 'scenarios.cards[].coa.nbr_answer' }];
+  it('coa_neighbours:answer with neighbours_answer binds (green)', () => {
+    const b = pageBindings(page('neighbours_answer'), fields('coa_neighbours:answer'));
+    expect(b.map((x) => [x.key, x.source])).toEqual([['o1.nbr.answer', { kind: 'coa_neighbours', member: 'answer' }]]);
+  });
+  it('RED (planted): neighbours_answer on another source, coa_neighbours with another rule, and a member the contract does not hold are refused', () => {
+    expect(() => pageBindings(page('neighbours_answer'), fields('parcels:lot_size_sqm'))).toThrow(/neighbours_answer rule binds the coa_neighbours source only/);
+    expect(() => pageBindings(page('int'), fields('coa_neighbours:answer'))).toThrow(/neighbours_answer rule binds the coa_neighbours source only/);
+    expect(() => pageBindings(page('neighbours_answer'), fields('coa_neighbours:cards'))).toThrow(/a coa_neighbours member the contract does not hold: cards/);
+  });
+  it('on the committed page table the source binds exactly the six family options, one value part each', () => {
+    const keys = pageBindings().filter((x) => x.source.kind === 'coa_neighbours').map((x) => x.key);
+    expect(keys).toEqual(Object.keys(readJson(CONTRACT).options).map((o) => `${o}.nbr.answer`));
   });
 });

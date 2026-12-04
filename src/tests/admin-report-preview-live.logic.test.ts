@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
 
-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE } from '@/lib/report-projection/format';
+import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE } from '@/lib/report-projection/format';
 import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
@@ -131,7 +131,9 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', () 
     // D-46 (dated 2026-11-11): a user_input field is never formatted by the preview (never a value), so its rule (date_dmy on entered.date) is not a preview rule.
     const bound = new Set(pageBindings().filter((b) => b.source.kind !== 'user_input').map((b) => b.rule));
     // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + data_date, the footer's Data as of rule (format.ts DATA_DATE_RULE); prior pin without it.
-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+    // task-506 (MF-110 stage 2; dated 2026-12-04): + neighbours_answer, the rule of the neighbours answer (format.ts NEIGHBOURS_RULE, the coa_neighbours source
+    // only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].
+    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
   });
   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
@@ -548,10 +550,17 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
       () => [{ id: P0.id, parcel_id: P0.parcel_id, zoning_zn_string: P0.zoning_zn_string, address: '1 Test St', lot_size_sqm: String(P0.lot_size_sqm) }],
       () => [{ lot_gate: null, table_version: 'v', evaluator_version: 'e' }],
       () => [{ present: false }],
+      () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings: [] }],
     ]);
     const out = await storedPageResponse(db, ` ${P0.parcel_id} `, { uid: 'u1' });
     expect(out.outcome).toBe('ok');
-    expect(calls).toHaveLength(4);
+    // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4). The preview then reads the neighbours on the same handle
+    // (REACH_SQL by the integer id; no settings stored, so no NEIGHBOURS_SQL) and the lineage names why the answer is Not yet available.
+    expect(calls).toHaveLength(5);
+    expect(calls[4]?.sql).toMatch(/AS centroid_lat/);
+    expect(calls[4]?.values?.[0]).toEqual(Number(P0.id));
+    if (out.outcome === 'ok') expect(out.lineage.neighbours.status).toBe('bad');
+    if (out.outcome === 'ok') expect(out.lineage.neighbours.bad).toContain('nearby_coa_reach_m_detached:missing');
     expect(calls[1]?.values).toEqual([String(P0.parcel_id)]);
     expect(calls[1]?.sql).toMatch(/FROM parcels WHERE parcel_id = \$1/);
     expect(calls[2]?.values).toEqual([Number(P0.id)]);
@@ -580,6 +589,37 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
     const fit = rows.find((r) => r.building_type === 'detached_house' && r.field_id === 'storeys_fit');
     expect(fit?.status).toBe('computed');
     expect(out.response.values['o2.row.storeys']).toBe(fmt('int', Number(fit?.value)));
+  });
+  it('task-506: a thrown neighbours read is logged (report-neighbours, the parcel id only), the lineage says unavailable, and the preview still serves', async () => {
+    const { db } = fakeDb([
+      ON,
+      () => [{ id: P0.id, parcel_id: P0.parcel_id, zoning_zn_string: P0.zoning_zn_string, address: null, lot_size_sqm: String(P0.lot_size_sqm) }],
+      () => [STAMP],
+      () => [{ present: false }],
+      () => new Error('canceling statement due to statement timeout'),
+    ]);
+    const out = await storedPageResponse(db, String(P0.parcel_id));
+    expect(out.outcome).toBe('ok');
+    if (out.outcome !== 'ok') throw new Error('not ok');
+    expect(out.lineage.neighbours).toEqual({ status: 'unavailable', bad: [] });
+    expect(out.response.flags).toMatchObject({ nbr_read_o1: false, nbr_unread_o1: true, nbr_read_o7: false, nbr_unread_o7: true });
+    expect(vi.mocked(logError)).toHaveBeenCalledWith('report-neighbours', expect.any(Error), { parcelId: String(P0.parcel_id) });
+  });
+  it('task-506: a read with settings and rows: the lineage says read and the family options carry the answer', async () => {
+    const settings = Object.entries({ nearby_coa_reach_m_detached: 400, nearby_coa_reach_m_secondary_suite: 400, nearby_coa_reach_m_rear_suite: 750, nearby_coa_reach_m_houseplex: 1000, nearby_coa_reach_m_renovation_expand: 400, nearby_coa_since_date: 0, nearby_coa_cards_max: 10 }).map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
+    const coa = { application_number: 'A1', address: null, description: null, decision: 'Approved', decision_date: '2024-01-01', hearing_date: null, structure_type: 'SFD - Detached', scope_tags: [], project_type: null, coa_type_class: 'residential', zoning_dominant_parcel_id: null, distance_m: 50, variances: [], permits: [] };
+    const { db } = fakeDb([
+      ON,
+      () => [{ id: P0.id, parcel_id: P0.parcel_id, zoning_zn_string: P0.zoning_zn_string, address: null, lot_size_sqm: String(P0.lot_size_sqm) }],
+      () => [STAMP],
+      () => [{ present: false }],
+      () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings }],
+      () => [coa],
+    ]);
+    const out = await storedPageResponse(db, String(P0.parcel_id));
+    if (out.outcome !== 'ok') throw new Error('not ok');
+    expect(out.lineage.neighbours).toEqual({ status: 'read', bad: [] });
+    expect(out.response.values['o1.nbr.answer']).toBe('At least 1 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 0 were refused.');
   });
   it('an unknown parcel is not_found; a read error is logged and rethrown', async () => {
     expect(await storedPageResponse(fakeDb([ON, () => []]).db, '999')).toEqual({ outcome: 'not_found', parcelId: '999' });

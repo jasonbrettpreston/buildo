@@ -275,7 +275,10 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
     planted.page.sections = (planted.page.sections as Json[]).filter((s) => !['o5', 'o6', 'o7', 'o8'].includes(s.id));
     const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;
     sm.parts = (sm.parts as Json[]).filter((p) => !['o5', 'o6', 'o7', 'o8'].includes(p.option));
-    expect((buildPage({ ...response(), hidden: ['o1', 'o2', 'o3', 'o4'] }, planted as typeof reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
+    // task-506 (MF-110 stage 2), dated 2026-12-04: the v21 response now sends o5.nbr.answer and o7.nbr.answer, keys of the dropped sections, so the planted
+    // response drops them too; prior: the v21 response as it is.
+    const values = Object.fromEntries(Object.entries(response().values as Json).filter(([k]) => !/^o[5-8]\./.test(k)));
+    expect((buildPage({ ...response(), values, hidden: ['o1', 'o2', 'o3', 'o4'] }, planted as typeof reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
   });
   it('RED (planted): a ref to a role the option kind lacks, to an unknown option, a ref outside a summary, and a binding on a value part each throw RR-PAGE', () => {
     const a = T();
@@ -716,5 +719,71 @@ describe('task-497 the From above and From the side faces (T6)', () => {
         if (TWIN[k]) expect(v[k], `${f} ${k}`).toBe(v[TWIN[k] as string]);
       }
     }
+  });
+});
+
+// task-506 (MF-110 stage 2; RR-0667 ASK 1 and DEFAULTS, RR-0661 A2, RR-0762 D2): the answer to "Did the neighbours build bigger?" on every option.
+describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, and Can you build bigger? on Options 4 to 8', () => {
+  const FAMILY = ['o1', 'o2', 'o3', 'o4', 'o5', 'o7'];
+  const opt = (tree: Json, id: string): Json[] => ((tree.sections as Json[]).find((x) => x.id === id)?.parts ?? []) as Json[];
+  const nbrFlags = (read: boolean): Record<string, boolean> => Object.fromEntries(FAMILY.flatMap((o) => [[`nbr_read_${o}`, read], [`nbr_unread_${o}`, !read]]));
+  it('the page table: o1 to o5 and o7 carry the nbr.answer pair (a value part on nbr_read_<o>, Not yet available on nbr_unread_<o>); o6 and o8 one Not yet available part', () => {
+    for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
+      const ans = (s.parts as Json[]).filter((p) => p.role === 'nbr.answer');
+      if (FAMILY.includes(s.id)) {
+        expect(ans.map((p) => p.when), s.id).toEqual([`nbr_read_${s.id}`, `nbr_unread_${s.id}`]);
+        expect(ans[0]).toMatchObject({ field: 'nbr_answer', rule: 'neighbours_answer', key: `${s.id}.nbr.answer` });
+        expect(ans[1]).toMatchObject({ pending: 'available' });
+      } else {
+        expect(ans, s.id).toEqual([expect.objectContaining({ pending: 'available' })]);
+        expect(ans[0]?.when, s.id).toBeUndefined();
+      }
+      expect((s.parts as Json[]).filter((p) => p.role === 'nbr.q').map((p) => p.content), s.id).toEqual(['q.neighbours']);
+      expect((s.parts as Json[]).filter((p) => p.role === 'var_label').length, s.id).toBe(1);
+    }
+    for (const f of FAMILY) expect(table().flags).toEqual(expect.arrayContaining([`nbr_read_${f}`, `nbr_unread_${f}`]));
+    expect((table().flags as string[]).filter((f) => f.startsWith('nbr_'))).toHaveLength(12);
+  });
+  it('the pair shows exactly one part on every option, read or unread, on every target', () => {
+    for (const read of [true, false]) {
+      const r = clone(response());
+      r.flags = { ...r.flags, ...nbrFlags(read) };
+      const tree = buildPage(r, reportCtx);
+      for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']) {
+        const ans = opt(tree, id).filter((p) => p.role === 'nbr.answer');
+        expect(ans, `${id} ${read}`).toHaveLength(1);
+        const shown = read && FAMILY.includes(id) ? 'value' : 'pending';
+        expect(ans[0]?.kind, `${id} ${read}`).toBe(shown);
+        if (shown === 'pending') expect(ans[0]?.text).toBe('Not yet available');
+      }
+    }
+  });
+  it('fail closed: a response with no neighbours flag shows no answer line on a family option (Options 6 and 8 keep their one pending part)', () => {
+    const r = clone(response());
+    r.flags = Object.fromEntries(Object.entries(r.flags as Json).filter(([k]) => !k.startsWith('nbr_')));
+    const tree = buildPage(r, reportCtx);
+    for (const id of FAMILY) expect(opt(tree, id).filter((p) => p.role === 'nbr.answer'), id).toEqual([]);
+    for (const id of ['o6', 'o8']) expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.text), id).toEqual(['Not yet available']);
+  });
+  it('the projection always sends the pair: with no neighbours read every family option is unread, so Not yet available shows', () => {
+    const { response: pr } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS });
+    expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual(nbrFlags(false));
+    expect(Object.keys(pr.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
+  });
+  it('Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3', () => {
+    const tree = buildPage(response(), reportCtx);
+    for (const id of ['o1', 'o2', 'o3']) expect(opt(tree, id).filter((p) => p.role === 'bigger.answer').map((p) => p.text), id).toEqual(['not yet estimated']);
+    for (const id of ['o4', 'o5', 'o6', 'o7', 'o8']) expect(opt(tree, id).filter((p) => p.role === 'bigger.answer').map((p) => p.text), id).toEqual(['Not yet available']);
+  });
+  it('every Not yet available part of the neighbours and of Can you build bigger? names its owner task in why', () => {
+    for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
+      for (const p of (s.parts as Json[]).filter((q) => (q.role === 'nbr.answer' || q.role === 'bigger.answer') && q.pending === 'available')) expect(String(p.why), `${s.id} ${p.role}`).toMatch(/task-\d+/);
+    }
+  });
+  it('the v21 golden reads the answer on the six family options, with the reach in both units', () => {
+    const v = response().values as Json;
+    expect(v['o1.nbr.answer']).toBe('At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.');
+    expect(v['o3.nbr.answer']).toMatch(/within 3,280\.8 ft \(1,000\.00 m\)/);
+    expect(v['o5.nbr.answer']).toMatch(/within 2,460\.6 ft \(750\.00 m\)/);
   });
 });

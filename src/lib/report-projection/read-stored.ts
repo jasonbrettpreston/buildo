@@ -18,12 +18,13 @@
 // one-per-application rules and counts. No LIMIT: the counts cover every decided row in reach, so a LIMIT would falsify them; the read is bounded by
 // the box (the largest family reach) and the decided pre-filter, and by the statement time limit of readCoaNeighbours.
 import type { QueryResult, QueryResultRow } from 'pg';
-import { withTransaction } from '@/lib/db/client';
+import { pool } from '@/lib/db/client';
+import { logError } from '@/lib/logger';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
 import logicSeed from '../../../scripts/seeds/logic_variables.json';
 import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
-import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
 
 /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
@@ -206,11 +207,15 @@ export async function readStoredPage(db: Queryable, parcelId: string, current: S
   const stamp = (await db.query<LotStamp>(STAMP_SQL, [id])).rows[0] ?? null;
   const present = Boolean((await db.query<{ present: boolean }>(TABLE_SQL)).rows[0]?.present);
   const rows = present ? (await db.query<StoredRow>(ROWS_SQL, [id])).rows : null;
+  // task-506: the admin preview reads the neighbours on the Queryable it is given, with no statement time limit of its own (it cannot open a
+  // transaction on it); the read stays bounded by the box of the largest reach and the decided pre-filter. Only this read is caught.
+  const neighbours = await neighboursOrUnavailable(() => queryCoaNeighbours(db, lot), lot.parcel_id);
   return projectStoredPage({
     lot,
     stamp,
     rows,
     current,
+    neighbours,
   });
 }
 
@@ -222,29 +227,28 @@ export interface StoredRecordPage extends StoredPage { parcel_pk: number }
  * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
  * A thrown query propagates: the caller decides (it is never read as a miss here).
  */
-export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS): Promise<StoredRecordPage | null> {
+export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean } = {}): Promise<StoredRecordPage | null> {
   const lot = await readLotFacts(db, parcelId);
   if (lot === null) return null;
   const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
   const inputs = await readRecordInputs(db, lot.id);
   const rows = (await db.query<RecordRow>(RECORD_SQL, [lot.id])).rows;
+  // task-506 (RR-0667 DEFAULTS Q7, read at open): only the customer read asks for the neighbours ({ neighbours: true }, report-page.ts); the Tracked
+  // Lots list reads none. The read runs on its own client under the statement time limit (readCoaNeighbours); only it is caught.
+  const neighbours = opts.neighbours === true ? await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id) : undefined;
   const stored = projectStoredPage({
     lot,
     stamp,
     rows: recordStoredRows(rows),
     current,
     record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
+    ...(neighbours !== undefined ? { neighbours } : {}),
   });
   return { ...stored, parcel_pk: lot.id };
 }
 
-/** task-506: one lot's neighbours read. `read`: the family results with each family's reach (metres, by family id) and the since date (ISO, or null
- *  for all years); `bad`: a setting, the centroid or a pattern is missing or out of bounds (the keys named); `unavailable`: the read threw or passed
- *  its time limit (the caller's catch). */
-export type CoaNeighboursRead =
-  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null }
-  | { status: 'bad'; bad: string[] }
-  | { status: 'unavailable' };
+/** task-506: one lot's neighbours read, the type the projection takes (project.ts). */
+export type { CoaNeighboursRead };
 
 /** Runs `fn` on one client inside one transaction (the shape of withTransaction, src/lib/db/client.ts). */
 export type InTransaction = <T>(fn: (client: Queryable) => Promise<T>) => Promise<T>;
@@ -300,14 +304,48 @@ async function readNeighboursTimeoutMs(db: Queryable): Promise<number> {
 }
 
 /**
+ * task-506: one client of the shared pool in one transaction (BEGIN, then COMMIT, or ROLLBACK on a failure; the client always released), the form of
+ * withTransaction (src/lib/db/client.ts) and of the record write (report-record.ts writeLotRecord). The neighbours read takes its own client so its
+ * transaction-local time limits bound only its own statements and never share a transaction with the record write.
+ */
+export const ownClientTransaction: InTransaction = async (fn) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const out = await fn(client);
+    await client.query('COMMIT');
+    return out;
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (rollbackErr) { logError('report-neighbours', rollbackErr, { phase: 'rollback_failed' }); }
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+/**
  * task-506: the neighbours read on its own client, in one transaction, under the transaction-local lock and statement time limits of the existing
  * setting (the report-record.ts writeLotRecord form). A statement past the limit throws like any failed read: the caller logs it and shows Not yet
- * available. `inTx` defaults to withTransaction on the shared pool (the pool the customer read and the one-lot compute use).
+ * available. `inTx` defaults to ownClientTransaction on the shared pool (the pool the customer read and the one-lot compute use).
  */
-export async function readCoaNeighbours(lot: LotFacts, inTx: InTransaction = withTransaction): Promise<CoaNeighboursRead> {
+export async function readCoaNeighbours(lot: LotFacts, inTx: InTransaction = ownClientTransaction): Promise<CoaNeighboursRead> {
   return inTx(async (client) => {
     const ms = await readNeighboursTimeoutMs(client);
     await client.query(NEIGHBOURS_TIMEOUT_SET_SQL, [`${ms}ms`]);
     return queryCoaNeighbours(client, lot);
   });
+}
+
+/**
+ * task-506 (FE-54, "An unhandled state is a FAIL"): the neighbours read, with only its own failure caught. A thrown or timed-out read is logged
+ * (logError, the lot's parcel_id only) and is `unavailable`, so the report still serves and the answer reads Not yet available. Every other read of
+ * the page still propagates (readStoredPage, readStoredRecord).
+ */
+export async function neighboursOrUnavailable(read: () => Promise<CoaNeighboursRead>, parcelId: string): Promise<CoaNeighboursRead> {
+  try {
+    return await read();
+  } catch (err) {
+    logError('report-neighbours', err, { parcelId });
+    return { status: 'unavailable' };
+  }
 }

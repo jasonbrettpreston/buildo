@@ -3153,7 +3153,7 @@
     },
     "src/lib/report-projection/read-stored.ts": {
       "class": "static",
-      "statements": 11,
+      "statements": 14,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
@@ -3164,8 +3164,11 @@
         "39b91759afd4bb88",
         "468788336305f8a3",
         "69f9cf13615dc89b",
+        "7bbcde9cfab6c79c",
         "83cc21ad31fee961",
         "955d2c35ddfe479e",
+        "a46081a556fda027",
+        "b16b431979fc3e05",
         "b1b705ee13f829a0",
         "dce09c98d406bb8b",
         "f5730dce47400ed9"

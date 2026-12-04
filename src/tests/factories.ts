@@ -975,3 +975,44 @@ export function makeReportRecordRow(o: Partial<RecordRow> = {}): RecordRow {
     ...o,
   };
 }
+
+// ─── task-506 (MF-110 stage 2): the scripted neighbours read for the fake pools (read-stored.ts readCoaNeighbours) ───
+
+import type { NeighbourRow, NeighbourSettingRow } from '@/lib/report-projection/neighbours';
+
+/** One NEIGHBOURS_SQL row as the read hands it over: a decided detached-house application 100 m away by default. */
+export function makeNeighbourRow(o: Partial<NeighbourRow> = {}): NeighbourRow {
+  return {
+    application_number: 'A0506/24TEY', address: '12 Test Ave', description: 'To construct a new two-storey detached house.', decision: 'Approved on Condition',
+    decision_date: '2024-05-01', hearing_date: '2024-04-10', structure_type: 'SFD - Detached', scope_tags: ['new-build'], project_type: 'new_build',
+    coa_type_class: 'residential', zoning_dominant_parcel_id: null, distance_m: 100, variances: [], permits: [],
+    ...o,
+  };
+}
+
+/** The seven neighbour settings at the migration 338 starting values (reaches 400, 400, 750, 1000, 400 m; all years; 10 cards). */
+export function makeNeighbourSettingRows(over: Record<string, number | string | null> = {}): NeighbourSettingRow[] {
+  const base: Record<string, number | string | null> = {
+    nearby_coa_reach_m_detached: 400, nearby_coa_reach_m_secondary_suite: 400, nearby_coa_reach_m_rear_suite: 750, nearby_coa_reach_m_houseplex: 1000,
+    nearby_coa_reach_m_renovation_expand: 400, nearby_coa_since_date: 0, nearby_coa_cards_max: 10, ...over,
+  };
+  return Object.entries(base).map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
+}
+
+/** What a fake pool's neighbours read sees: the settings rows, the lot centroid (null: none), the DB date and the coa rows in the box. */
+export interface NeighboursWorld { settings: NeighbourSettingRow[]; centroid: { lat: number; lng: number } | null; today: string; rows: NeighbourRow[] }
+/** No settings stored (migration 338 not yet run on dev): every family option reads Not yet available. */
+export const NO_NEIGHBOUR_SETTINGS: NeighboursWorld = { settings: [], centroid: { lat: 43.7, lng: -79.4 }, today: '2026-12-04', rows: [] };
+
+/**
+ * The scripted answer of one neighbours-read statement on a fake pool (its own client: BEGIN, COMMIT, ROLLBACK; the time limit setting and set_config;
+ * REACH_SQL; NEIGHBOURS_SQL), or undefined for any other statement, so each fake keeps its own matchers and its throw on an unexpected query.
+ */
+export function neighboursPoolAnswer(text: string, params: unknown, w: NeighboursWorld = NO_NEIGHBOUR_SETTINGS): { rows: unknown[]; rowCount?: number } | undefined {
+  if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(text)) return { rows: [] };
+  if (/FROM logic_variables WHERE variable_key = \$1/.test(text) && Array.isArray(params) && params[0] === 'parcel_tool_meter_statement_timeout_ms') return { rows: [{ variable_value: '5000' }] };
+  if (/set_config\('lock_timeout'/.test(text)) return { rows: [{}] };
+  if (/AS centroid_lat/.test(text)) return { rows: [{ today: w.today, centroid_lat: w.centroid?.lat ?? null, centroid_lng: w.centroid?.lng ?? null, settings: w.settings }] };
+  if (/JOIN coa_applications/.test(text)) return { rows: w.rows };
+  return undefined;
+}

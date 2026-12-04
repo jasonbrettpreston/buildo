@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "db3a95952bb07371"
+    "inputs_sha256_16": "e301fccd9b23ecdf"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1808,7 +1808,18 @@
       "id": "coa",
       "title": "CoA version (on every new-build card)",
       "proposal_path": "scenarios.cards[i].coa.*",
-      "fields": []
+      "fields": [
+        {
+          "path": "scenarios.cards[].coa.nbr_answer",
+          "name": "nbr_answer",
+          "label": "Did the neighbours build bigger",
+          "type": "text",
+          "status": "live",
+          "source": "coa_neighbours:answer",
+          "render": "rendered",
+          "note": "MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available"
+        }
+      ]
     },
     {
       "id": "disclosures",
