@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-04T21:29:00Z'
+updated_date: '2026-12-04T21:30:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -22,45 +22,44 @@ ordinal: 2011
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-2	**What it brings.** The Layer 3 run counts the scenarios it hides because nothing fits, and writes the count into records_meta as `scenarios_not_buildable`. Spec 78 says a permitted scenario whose principal envelope field is not buildable "is counted (`scenarios_not_buildable`) and never shown as a negative or zero size" (Spec 78 §6.6 Presentation rules, rule 8), and lists the counter among the records_meta counters (§P5.11). No code counts it today:
-3	- The run's counts are listed at scripts/lib/compute/compute-maxbld-scenarios.js:321, :396, :448 and at scripts/lib/compute/maxbld/catalogue.js:15.
-4	- records_meta only carries keys the descriptor `emits` names (compute module :713-716). Today those are rows_emitted, layer2_cell_unparseable and units_floor_refusals.
-5	- A search of scripts, src and mobile finds the name only in spec text.
-6	
-7	**Type.** build (engine lane, LANE-ENGINE, McBylaws queue, priority high, RR-0762).
-8	
-9	**Scope.**
-10	- One per-run counter, summed per lot and over the run. A scenario (one lot × one building type) counts once when its declared permission row reads `permitted` and its declared principal envelope row reads `not_buildable`.
-11	- The pairs are data: a `not_buildable_census` declaration in scripts/seeds/bylaw/building-types.json, in the form of the `units_floor_census` precedent at :107. It covers the six non-renovation types:
-12	  - the three principal types: `permitted` with `gfa_max_m2`;
-13	  - the three garden-suite types: their `addon_of` type's `permitted` with `addon_main_gfa_m2`.
-14	- One `emits` entry in the step descriptor.
-15	- The key joins CORE_COUNTS (catalogue.js:15).
-16	- Tests first. The vectors are the houseplex below 2 units (task-508's planted 0-unit and 1-unit inputs) and a lot narrower than its two side setbacks. A buildable scenario is not counted.
-17	- One Spec 78 dated note.
-18	- The whole-cohort witness re-capture on the test stack. The change moves the step's source fingerprint, so this is a named step (PLAN §3).
-19	- No user-facing number changes, no page file, no migration, no setting.
-20	
-21	**Not in scope.**
-22	- Hiding the row: task-508 (the houseplex floor) and task-132 (the page-level hide).
-23	- Report text for a hidden scenario: task-132.
-24	- The other Spec 78 §P5.11 counters: `scenarios_computed`, `scenarios_permitted`, `scenarios_not_permitted` (by clause) and `scenarios_not_evaluated` (by reason). A search of scripts, src and mobile finds none of them in code. The names appear only in a retired-name test list (src/tests/steps/compute_maxbld_scenarios/no-retired-import.logic.test.ts:50). They are named here as a line, not built without a ruling (see QUESTIONS 1).
-25	- The six renovation types. The catalogue gives them no envelope row and no `permitted` row (a node read of layer3-catalogue.json: `permitted` and `gfa_max_m2` list only the three principal types), so they have no principal envelope field to count (see QUESTIONS 2).
-26	
-27	**Dependencies.**
-28	- task-508 (frontmatter). It writes the houseplex floor that this card counts: the gfa_max_m2 revision behind formula:unit_count:increment_3 (staged Spec 78 note, item 7: "The count of hidden scenarios is task-507's").
-29	- task-130 must fold first by the lane order (RR-0763 reading: 508 → 130 → 507). It shares the layer3-catalogue.logic.test.ts sha-pin block and the version-only generated group.
-30	- The one capture of this card also records task-130's +4 rows per lot (PLAN §3).
-31	
-32	Files: scripts/lib/compute/compute-maxbld-scenarios.js, scripts/lib/compute/maxbld/catalogue.js, scripts/seeds/bylaw/building-types.json, scripts/compute-maxbld-scenarios.descriptor.json, src/tests/steps/compute_maxbld_scenarios/scenarios-not-buildable.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, docs/specs/01-pipeline/78_optimal_lot_configuration.md, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, docs/reports/storage-gates/MB-27L2-G-STOR.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json, docs/reports/panels/MB-119.json, docs/reports/golden/compute_maxbld_scenarios/post/standalone.json, docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json, docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, docs/reports/golden/compute_maxbld_scenarios/recapture.json, docs/reports/loop-records/1/round-92.json, backlog/tasks/task-507 - McEngine-count-the-scenarios-hidden-because-nothing-fits-scenarios_not_buildable-the-count-cut-from-task-130.md
-33	
-34	**Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):**
-35	- RR-0758 (:3945): "TASK 130 - why doe we need to know the minimum units in a houseplex? we don't have a spot in a database table - we do need it - A. If we need it the answer is yes B. Yes"
-36	- RR-0762 (:3969): "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes - make sure it is labelled with the right engine lane , dependancies and context from the other card.  Rate as high priority and ensure it is optimized - yes"
-37	- RR-0763 (:3975): "yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures 1. task-498: raise to four review parts? 2. task-130: cut the houseplex floor and its migration into its own card? 3. Database run: one typed GO covering migration 338 and the new migration, if ready together? yess to all"
-38	- RR-0544 (:2809), the clause on card size: "we also creating larger cards/tasks. This works better with out process so keep that in mind."
-39	- RR-0775 (:4056): "- A (recommended): re-capture once on the test stack; no dev write now."
-40	- RR-0779 (:4080): "do you need to make a card or something to remember your jobs because if you save to memory you will forget or not follow the right protocol - all approved"
+**What it brings, in plain words.** Each Layer 3 run (the step that works out every building option for every lot) will count its options by outcome: how many it worked out, how many the by-law permits, how many it refuses and for which clause, how many are permitted but do not fit on the lot, and how many it could not decide and why. These are the five Spec 78 scenario counters. Spec 78 §P5.11 "`records_meta` counters" lists them: "`scenarios_computed`, `scenarios_permitted`; `scenarios_not_permitted` (by clause), `scenarios_not_buildable`, `scenarios_not_evaluated` (by reason)". Spec 78 §6.6 rule 8 adds that a permitted scenario whose principal envelope field is not buildable "is counted (`scenarios_not_buildable`) and never shown". Today the code counts none of the five. The run's counts are only the six fault counts in `censusOf` plus `layer2_cell_unparseable`, and the descriptor emits only rows_emitted, layer2_cell_unparseable and units_floor_refusals (read at board head 89fd0ad7).
+
+**What a person sees.**
+- Report pages, the phone app, PDFs and the landing sample: nothing changes. No number, word or page file moves.
+- Admin, pipeline timeline, step compute_maxbld_scenarios: after that database's next run, the step's audit table gains one INFO row, `scenario_census`. Its value is the number of scenarios computed. Its detail holds the other four counts and the two capped breakdowns (by clause, by reason). This appears on the test stack after this card's overnight capture, and on dev after the GO-2 recompute.
+- The five numbers are also written to `pipeline_runs.records_meta`. The admin timeline does not draw them, because it hides plain records_meta keys whenever a step has an audit table (src/components/FreshnessTimeline.tsx:1182-1183). Their readers are the capture job's c3 report, the GO-2 job report and the audit (see QUESTIONS 5).
+
+**Scope.**
+- Five flat records_meta counters, one per declared new-build scenario (lot × building type), counted in the run's existing per-lot census pass.
+- The two breakdowns as the capped detail of one INFO check row. Spec 132 core.11 and 124a R-EP do not allow a dynamic-keyed breakdown to be an emit.
+- One data declaration (which permission row and which principal envelope row decide each type) in a new file beside the step's other data, scripts/lib/compute/maxbld/scenario-census.json.
+- One step setting, compute_maxbld_scenarios_max_detail_keys, with its migration (340 expected). This needs a ruling (QUESTIONS 1).
+- Tests first, red then green.
+- One Spec 78 dated note.
+- The whole-cohort witness re-capture on the test stack. It is owed because the change edits two of the four fingerprinted files (PLAN "Capture owed").
+
+**Not in scope.**
+- Hiding rows (task-508, task-132) and any report text for a hidden scenario (task-132).
+- The six renovation types: they have no permission row and no envelope row (QUESTIONS 4).
+- The other P5.11 counters (roof_form_*, suite_option_*, existing_low_confidence_count, row_trust_*, coa_not_evaluated) and the eight catalogue `audit_counts`. Those are declared but never counted in code (QUESTIONS 6).
+- The P5.11 `not_evaluated_share` WARN check.
+- Any admin UI code change.
+- Any change to scripts/seeds/bylaw/. That keeps Layer 2's table_version still, so no version re-bind group is needed.
+
+**Dependencies.**
+- task-508 (RUNNING) folds first. Its code refuses a database without migration 339 (scripts/lib/step/config.js:254-262), so the capture night needs 339 on the test stack.
+- task-130 (LATER) folds before this card launches. Its catalogue rows (+4 per lot) are recorded by this card's capture. The two cards share Spec 78. This plan keeps this card off the report declaration and catalogue-fields files (PLAN §2.1).
+- Migration number: task-502 also needs one at 340 or above, so the first to land takes 340.
+- Order (task-143 FINAL ORDER OF OPERATIONS, steps 5, 6 and 8): task-130 folds; then this card and its own overnight capture (a task-511-form tracking card and a start-time ruling); then GO-2, the dev recompute (task-496).
+
+Files: scripts/lib/compute/maxbld/scenario-census.json, scripts/lib/compute/compute-maxbld-scenarios.js, scripts/lib/compute/maxbld/catalogue.js, scripts/compute-maxbld-scenarios.descriptor.json, migrations/340_compute_maxbld_scenarios_max_detail_keys.sql, src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts, scripts/seeds/logic_variables.json, docs/reference/logic-variables-registry.md, src/features/admin-controls/generated/logic-variable-groups.json, src/tests/control-panel.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts, docs/specs/01-pipeline/78_optimal_lot_configuration.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json, docs/reports/panels/MB-119.json, docs/reports/golden/compute_maxbld_scenarios/post/standalone.json, docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json, docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, docs/reports/golden/compute_maxbld_scenarios/recapture.json, docs/reports/loop-records/1/round-92.json, backlog/tasks/task-507 - McEngine-count-the-scenarios-hidden-because-nothing-fits-scenarios_not_buildable-the-count-cut-from-task-130.md
+
+**Rulings, verbatim (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):**
+- RR-0786 (:4122-4126; verbatim :4123): "MaxBLD app icon approved. This is approved as well. does that change tonights plan or the existing cards" (with the five recommendations pasted back: "a: yes, with the two breakdown counters designed in the plan first. If they do not fit, they come back to you. b: yes, unless you want Option 1 and Option 5 rows on dev sooner. Then: one dev run now and one later. c: yes to one dev pass only. The rehearsal stays. d: yes. e: yes, by your ruling naming it."). Recorded reading (:4125): "a: task-507 builds all five Spec 78 P5.11 scenario counters, the two breakdown counters designed in the plan first; if they do not fit they come back to him. … e: … a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage."
+- RR-0758 (:3945): "TASK 130 - why doe we need to know the minimum units in a houseplex? we don't have a spot in a database table - we do need it - A. If we need it the answer is yes B. Yes"
+- RR-0762 (:3969): "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes - make sure it is labelled with the right engine lane , dependancies and context from the other card.  Rate as high priority and ensure it is optimized - yes"
+- RR-0763 (:3975): "yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures …" (in full at :3975)
+- Card notes: RR-0786 dated note 2026-12-04, and the operator's "This is approved as well."
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -87,227 +86,279 @@ ordinal: 2011
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-43	PLAN-507-v1. task-507: count the permitted scenarios whose principal envelope field is not buildable (records_meta scenarios_not_buildable)
-44	Lane mcengine507, engine lane, type build. Execution provider: claude. Domain: Backend/Pipeline.
-45	
-46	## 0. Head and order
-47	- Board head: 94b10dc423bf (read at this head this session).
-48	- The task-508 lane was read at ed18c3ea3 plus its staged index (git show :<path>).
-49	- Build order: task-508, then task-130, then this card (RR-0763 reading). The plan is written against the tree after both fold.
-50	- Files this card shares with them, cited by section (trap 4: a running lane is changing them):
-51	  - the step descriptor, `emits` block: task-508 stages a descriptor change (its setting key) but not `emits`;
-52	  - Spec 78 §6.6 rule 8 and §P5.11: task-508 adds a P5.10 note, task-130 another;
-53	  - layer3-catalogue.logic.test.ts, seed sha-pin block: task-508 and task-130 re-pin catalogue and switchboard, this card re-pins buildingTypes only;
-54	  - the version-only group (bylaw-layer2-input.json, maxbld-amendment-index.json, expected-172.json, expected-4d.json, MB-27L2-G-STOR.json): every seed edit moves table_version (scripts/generate-bylaw-layer2-input.mjs:12-13, :76);
-55	  - the four capture files, which task-508's MB118-RECAP job rewrites tonight.
-56	- Not changed by either earlier card: the compute module, catalogue.js and building-types.json. The task-508 staged list was grepped and names none of them; the task-130 Files line names none of them.
-57	- Every count and sha re-pin starts from the folded values of both cards.
-58	
-59	## 1. Rule quoted first
-60	- Spec 78 §6.6 rule 8 (:556 at head): "a permitted scenario whose principal envelope field is `not_buildable:<clauses>` (e.g. a lot narrower than its two side setbacks) is **not shown as a scenario**. It is counted (`scenarios_not_buildable`) and never shown as a negative or zero size."
-61	- Spec 78 §P5.11 (:1295 at head): "`scenarios_not_permitted` (by clause), `scenarios_not_buildable`, `scenarios_not_evaluated` (by reason)".
-62	- The principal envelope field is gfa_max_m2. Task-508's staged Spec 78 note says: "built as the second revision of the principal envelope field gfa_max_m2" (staged 78:1236). On the garden-suite types the same figure is addon_main_gfa_m2, whose expression is `gfa_max_m2` (layer3-catalogue.json:294); the staged note (3) says it reads not_buildable 800.50(181) with gfa_max_m2.
-63	- Precedent for a census declared as data: building-types.json:107-111 (`units_floor_census`), counted at compute :335-336.
-64	- M-61: no id in code. The type and row pairs are data.
-65	
-66	## 2. What is built (the minimum)
-67	1. **Data**, in building-types.json: `not_buildable_census` = { $comment, permission_row: "permitted", pairs: [ {type, permission_type, row} × 6 ] }.
-68	   - Principal types: permission_type is the type itself, and row is gfa_max_m2.
-69	   - Garden-suite types: permission_type is the `addon_of` type, and row is addon_main_gfa_m2.
-70	   - Renovation types are not listed (DESC, Not in scope).
-71	2. **Count.** `censusOf(rows, U, floorCensus, nbCensus)` (compute :316) gains `scenarios_not_buildable`. Per pair, it counts +1 when both of these hold within one lot's rows:
-72	   - the permission_type's permission_row has status `permitted`;
-73	   - the type's row has status `not_buildable`.
-74	   - One scenario counts once, whatever other rows are also not_buildable.
-75	3. **Plumbing.** The key is added to:
-76	   - the census initialiser in oneParcel (:396), its copy list (:437), and the call at :436 (passing `L.seeds.buildingTypes.not_buildable_census`);
-77	   - materializeParcels' matched object and sum list (:448, :455);
-78	   - CORE_COUNTS (catalogue.js:15).
-79	4. **Descriptor.** One `emits` entry: {key: scenarios_not_buildable, type: number, consumers: []}, the form of units_floor_refusals. compute() copies it into records_meta (:715).
-80	5. **No exception path.** An absent declaration counts nothing, exactly as `fc` null does at :318, :336. A not_buildable row on a not_permitted type is not counted, by the rule's word "permitted".
-81	6. **Spec 78.** One dated note (prior text kept) under §P5.11 records_meta counters, after task-130's note. It names the declaration, the pairs, the switch interplay (§6) and the counters left unbuilt.
-82	7. **Not built.**
-83	   - a switchboard row for the count (minimum first: a count changes no value; the declaration is the switch, §6);
-84	   - the other §P5.11 counters (QUESTIONS 1);
-85	   - the renovation types (QUESTIONS 2);
-86	   - any admin display. The admin pipeline routes read records_meta (src/app/api/admin/pipelines/[slug]/route.ts, by grep), but whether they render an arbitrary key is UNVERIFIED.
-87	
-88	## 3. The capture question (the most important)
-89	**This card triggers the whole-cohort witness re-capture. It cannot avoid it.**
-90	- The gate: scripts/analysis/gates/witness.mjs:1030-1032. `if (trace.source_fingerprint !== currentFingerprint) { rows.push(\`FAIL:STALE:${slug}:${invocation}\`); continue; }`
-91	- currentFingerprint is computed at scripts/analysis/step-validate.mjs:6196-6203 by `computeSourceFingerprint({ step, descriptorPath, notesPath, computePath })`.
-92	- That function (scripts/analysis/capture-step-golden.js:341-355) hashes four files: the step file, the descriptor, the notes and the compute module.
-93	- This card must edit two of the four:
-94	  - the compute module (censusOf and the sum lists; nowhere else can sum a per-lot count);
-95	  - the descriptor (`emits`; records_meta carries only declared emits, compute :715).
-96	- No unfingerprinted placement exists. A data-only declaration still needs the compute module to read it.
-97	
-98	**Cost (named step J, below).**
-99	- Duration: about 15 to 16 hours. INC6 run 1 was 6.24 h and run 2 5.99 h at 325 rows per lot (PRECHECK.md §6 item 2). At 419 rows per lot expect at least the 16 hours of the MB118 projection.
-100	- The suite lock is held for the job's life, and lane station runs are held (the RR-0779 item 7 form).
-101	- Storage: PRECHECK projects about 1,631 MiB against the 1,650 MiB line at 415 rows per lot (§6 item 1). task-130's +4 rows per lot add about 1%, about 1,640 MiB (my projection, UNVERIFIED). The job's STORAGE_OVER=report default applies (BRIEF.md line on the storage line).
-102	- Migration 339 must be on the test stack. RR-0779 item 3 undoes it the morning after MB118, so job J re-applies it with `migrate --only=339` and undoes it after, unless dev has its GO by then.
-103	
-104	**Shared with task-130: yes, one run for both. No separate run is needed for task-130.**
-105	- task-130 needs no capture of its own. Its plan says "No migration and no engine code" (task-130 card, PLAN-130-v3 header). Its Files line names none of the four fingerprinted files. So #44 stays PASS on its commit.
-106	- Seed-only commits have landed without a capture before: MB-113 to MB-116 (JOB-PLAN.md:4).
-107	- The capture at this card's commit runs on a tree that holds task-130's rows. It therefore records both cards, as MB118-RECAP records MB-113 to MB-116 (RR-0779 item 1). Its explained-diffs entry names task-130's +4 rows per lot and this card's records_meta key.
-108	
-109	**Shared with task-508: no.**
-110	- Tonight's MB118-RECAP is pinned: its patch was pinned at 14:39 and the preflight met all its wanted values (PREFLIGHT-1500.out). It starts at 18:00 (RR-0778).
-111	- This card has no reviewed plan. Adding it to that run would mean re-pinning the patch and reordering past task-130. Two test-stack runs is therefore the minimum on the test stack: MB118 tonight and job J here.
-112	- The dev re-capture waits for the typed GO (RR-0775 reading). It can be one run covering task-508, task-130 and this card.
-113	
-114	**Joining this card into task-130 does not save a run**, because task-130 has none. It would also put task-130 (about 104,000 to 115,000, its §9) plus this card over the two-part bound. So no join.
-115	
-116	## 4. Data source and when it holds a value (trap 8)
-117	- The count reads only the run's own emitted rows (censusOf over `out`, compute :436). It holds a value on every run that materializes at least one lot. An empty page returns 0 (:653).
-118	- On the test stack it holds after job J. On dev it holds only after the dev re-capture under the operator's typed GO.
-119	- The houseplex arm holds only while formula:unit_count:increment_3 (task-508) is on.
-120	
-121	## 5. Tests first (red, then green)
-122	New file: src/tests/steps/compute_maxbld_scenarios/scenarios-not-buildable.logic.test.ts.
-123	- SPEC LINK: Spec 78 §6.6 rule 8, §P5.11.
-124	- Inputs are planted, in the forms of increment5-narrow-lot.logic.test.ts:18-33 and task-508's increment3-units-branches cases (e). There is no new fixture file.
-125	- Lot 12389 (the card's text) is in no test or layer3 fixture (grep of src/tests/steps/compute_maxbld_scenarios and src/tests/fixtures/layer3: none). The planted 1-unit houseplex stands in for it, and job J's c3 prints the cohort count.
-126	
-127	Cases:
-128	- **N1 data.** The declaration lists six pairs. Every row it names is a catalogue row carried by that type. The descriptor emits contain scenarios_not_buildable, and CORE_COUNTS contains it.
-129	- **N2 houseplex below 2.** task-508's planted 1-unit houseplex with the permitted row `permitted` gives gfa_max_m2 not_buildable [800.50(181)]. censusOf counts 1. The detached_house rows of the same lot count 0.
-130	- **N3 narrow lot.** Frontage below 2 × 0.45 m side setbacks makes buildable_width_m and gfa_max_m2 not_buildable on detached_house. Count 1. That gfa_max_m2 inherits not_buildable through rows.js:476 and :188 is UNVERIFIED, and N3 proves it.
-131	- **N4 buildable.** The same type on a 12 m lot counts 0.
-132	- **N5 not permitted.** A not_buildable headline with the permitted row `not_permitted` counts 0.
-133	- **N6 once.** gfa_max_m2 and unit_area_m2 both not_buildable on one scenario count 1.
-134	- **N7 garden suite.** The houseplex garden-suite type below 2 units with its addon_of type permitted counts 1 (staged task-508 note (3)).
-135	- **N8 sum.** materializeParcels over two planted lots gives matched.scenarios_not_buildable = 2. compute() then puts it into records_meta via emits.
-136	- **N9 switches.**
-137	  - With formula:unit_count:increment_3 off, N2 counts 0 (the floor switch's off arm).
-138	  - With the declaration removed, every case counts 0 (the census's off arm).
-139	
-140	Red and green:
-141	- Red at commit B: censusOf has no key, so the expects of 1 meet undefined, and N1 fails on emits and CORE_COUNTS. The output is saved to docs/reports/lanes/<date>/mcengine507/red.out (exempt, rule-lists.json exempt list).
-142	- Green at C. Each lock is proven both ways: N9 is the reverse direction.
-143	
-144	Re-pin:
-145	- layer3-catalogue.logic.test.ts, the seed sha-pin block's buildingTypes entry (:66 at head). Hash only, a named move, computed from task-508's and task-130's folded file.
-146	- No other count moves. Rows per lot stay 419 after task-130 (415 after task-508, PRECHECK §3; +4 by task-130 §5).
-147	
-148	Green by grep (trap 7):
-149	- suite-unit-cap.logic.test.ts:71 (toContain, not an exact list);
-150	- violations.test.ts:31-53 (single keys);
-151	- option-runs.logic.test.ts:175;
-152	- runner-plan.logic.test.ts:143.
-153	- A grep for exact-key-list pins of the census, matched or emits objects found none.
-154	- determinism, ring-audit and golden-25 pin no building-types sha (grep of their 64-hex pins).
-155	- Any other red: STOP.
-156	
-157	## 6. Switch points
-158	- **The census declaration.** Built arm: declared, six pairs. Off arm: absent, which counts 0. No code path differs.
-159	- **Inherited value switches.** formula:unit_count:increment_3 (task-508; built arm on) and formula:buildable_width_m:increment_5 (built arm on) decide which rows are not_buildable. The count follows them and has no switch of its own (minimum first).
-160	
-161	## 7. Commits (no M-n, LC-n, R-XX, INV-n or BOOT-1 token in any message or trailer, cite-parse.mjs:31 class)
-162	- **O1 (orchestrator, on the board):**
-163	  - write the Files line;
-164	  - the queue row MB-119 (next free id, .cursor/MCBYLAWS-QUEUE.md:27);
-165	  - claim MB-119 and round-loop1-92;
-166	  - plan review; OPT label after it passes (RR-0695).
-167	- **A:** prereg-MB-119-1.json with the task file. It holds the expected counts N2 to N8, hand-derived. Message: `docs(69a_mcbylaw_register): MB-119 prereg 1, committed alone with the task file (task-507)`.
-168	- **B:** the red test with the task file. Refused at N1 and N2; red.out is saved.
-169	- **J (DB job, orchestrator, test stack only, RR-0775 form):** job MB119-RECAP in the MB118-RECAP folder form.
-170	  - Pin the lane's staged C patch.
-171	  - c1: checks and a copy of the start state.
-172	  - c2: `migrate --only=339` if absent, then the whole-cohort capture, two runs.
-173	  - c3:
-174	    - run 1 = POP|0|moved (no new key: rows per lot 419 = MB118's 415 + task-130's 4, every key kept);
-175	    - run 2 = POP|0|0;
-176	    - records_meta.scenarios_not_buildable is printed;
-177	    - storage is reported.
-178	  - c4: release.
-179	  - Morning: undo 339.
-180	  - Cost about 16 hours overnight, suite lock held, idempotency lens seat first.
-181	  - It writes the 4 files (the golden post, the witness trace, explained-diffs.json re-authored, recapture.json with its why). `_catalog.json` stays out (RR-0779 item 4).
-182	- **C:** order is:
-183	  1. building-types.json;
-184	  2. compute module;
-185	  3. catalogue.js;
-186	  4. descriptor emits;
-187	  5. the sha re-pin;
-188	  6. the generators (§8);
-189	  7. the Spec 78 note;
-190	  8. the panel MB-119;
-191	  9. the 4 capture files from J;
-192	  10. loop record round-92, last.
-193	  - #44 must PASS. step-validate --staged and gate --ci pass first.
-194	  - Subject: `feat(78_optimal_lot_configuration): MB-119 the count of permitted scenarios hidden as not buildable (task-507)`.
-195	  - The message carries the DB-job paragraph (test stack 127.0.0.1:55322, rows carry the test stack's lot stamp).
-196	  - Trailers: Spec-diff, Operator-Ruling, McBylaws-Task, Task.
-197	- **After C:** the station suite, the output review, a grounder with Observability and Reality-Check, close BUILT, fold as a merge.
-198	
-199	## 8. Generated outputs (trap 2)
-200	| output | generator |
-201	|---|---|
-202	| bylaw-layer2-input.json | node scripts/generate-bylaw-layer2-input.mjs --write (table_version: building-types.json is under scripts/seeds/bylaw, :12-13) |
-203	| maxbld-amendment-index.json | node scripts/analysis/phase3/generate-amendment-index.mjs --write |
-204	| expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | the table_version re-bind, the task-130 §6 form |
-205	| golden post, witness trace | the capture script in job J |
-206	| loop record round-92 | node scripts/analysis/mcbylaws-loop/loop-gate.mjs, written once, last |
-207	
-208	- Run with --check and expect no change: the Spec 133 handbook, maxbld-field-lineage, report-v2 decl and catalogue-fields, the field inventory.
-209	- If any of them moves: STOP and re-plan. They are not on the Files line.
-210	
-211	## 9. Migrations, settings, report fit, rows per lot
-212	- **Migrations:** none. Migration 339 (task-508) must be present on the test stack for J. Dev waits for the operator's typed GO (RR-0763 (3)).
-213	- **Setting keys:** none. The count reads no logic variable. The declared-name throw (scripts/lib/step/config.js:38-44) is not reached by this card.
-214	- **Report fields:** none bind. No stored row is added. The count is a records_meta value for the admin side and the audit only.
-215	- **Rows per lot:** 415 (task-508) → 419 (task-130) → 419 here (+0).
-216	
-217	## 10. Size (Spec 137:209), a GUESS calibrated +15% (task-495 measured +15.3%, task-130 §9)
-218	| part | chars |
-219	|---|---|
-220	| compute module | ~4,000 |
-221	| building-types declaration | ~2,000 |
-222	| catalogue.js + descriptor | ~800 |
-223	| new test | ~12,000 |
-224	| sha re-pin | ~600 |
-225	| Spec 78 note | ~3,000 |
-226	| version-only group | ~5,400 |
-227	| prereg + panel | ~8,000 |
-228	| captures: golden post (one line of 13,985 chars rewritten), trace (lines of ~12,000 and 3,000), explained-diffs (~116 lines in 517df6c22), recapture | ~70,000 |
-229	| total ~106,000, calibrated | ~122,000 |
-230	
-231	- Two parts: part 1 is code, data, test and notes, about 41,000. Part 2 is the captures, about 80,000.
-232	- Stop at C over 160,000.
-233	
-234	## 11. Risks
-235	- The storage line (§3).
-236	- A 16-hour job with someone needed in the morning.
-237	- The run gate may skip run 1 if no upstream row has moved (PRECHECK query 12). Check it at the job's preflight.
-238	- N3's propagation is UNVERIFIED.
-239	- The task-130 rows have not been captured until J. If task-130's plan ever gains engine code, it needs its own run.
-240	
-241	## 12. UNVERIFIED
-242	- the gfa_max_m2 propagation on a narrow lot;
-243	- the garden-suite pair's permission reading;
-244	- the admin display of arbitrary records_meta keys;
-245	- whether the loop gate requires the prereg and panel for a census-only card (the task-508 form is followed);
-246	- the 419-row storage projection;
-247	- MB-119 and round-92 until claimed.
-248	
-249	Known traps: Spec 137 §7.6 sha256:dd765dcdab10
-250	1: applies, §5: only the buildingTypes sha pin moves, at C only; rows per lot 419 carried from task-130, none moved twice.
-251	2: applies, §8 table and the Files line: version-only group with its generators, capture files from job J.
-252	3: applies, §7: MB-119 only; the token classes named for every message and trailer.
-253	4: applies, §0: head 94b10dc423bf; files task-508 and task-130 change are cited by section only.
-254	5: not applicable, the card adds a records_meta counter and no page-table key or response field.
-255	6: not applicable, the only added file is a test, outside the client component globs (chk3-nothing-new.mjs:4).
-256	7: applies, §5: grep found no exact-list census pin; the green-by-grep list and the one re-pin are named.
-257	8: applies, §4: the run's own emitted rows; test stack after job J, dev after the GO.
-258	9: applies, §7 J: explained-diffs and recapture re-written by J; _catalog.json is written by the capture script and left out of the commit (RR-0779 item 4).
-259	10: applies, the Files line is only in the Description; this plan refers to it.
-260	11: applies, §7 C: loop record round-92 written once, last.
-261	12: not applicable, the card changes no page, screen or other user interface at any width.
-262	13: not applicable, the card adds no copy, placeholder or no-value text anywhere on any surface.
-263	14: applies, §2 item 7: task-130 §10 "The count: task-507" and task-508's note (7) carried; the other §P5.11 counters and the renovation types are named as not built.
+PLAN-507-v2. task-507: the five Spec 78 §P5.11 scenario counters, with the two breakdowns designed (supersedes PLAN-507-v1 on scope)
+Lane mcengine507, engine lane, type build. Domain: Backend/Pipeline. Execution provider: claude.
+
+## 0. Head, order, what is reused from v1
+- Board head 89fd0ad73eb9. Every cite below was re-read at this head.
+- task-508 is RUNNING and changes the descriptor, Spec 78, control-panel.logic.test.ts and logic_variables.json. Those files are cited here by section or key, not by line (trap 4).
+- Order: task-508 folds, then task-130 folds, then this card launches. Every re-pin starts from the folded values of both.
+- Kept from v1:
+- the capture analysis (only four files are hashed);
+- the per-lot census form;
+- the units_floor_census precedent;
+- the test vectors;
+- "one capture also records task-130's rows".
+- Dropped from v1:
+- the building-types.json declaration, and with it the table_version re-bind group (5 files) and the buildingTypes sha pin (§2.1).
+
+## 1. Rules quoted first
+- **Spec 78 §P5.11, "`records_meta` counters":** "`scenarios_computed`, `scenarios_permitted`; `scenarios_not_permitted` (by clause), `scenarios_not_buildable`, `scenarios_not_evaluated` (by reason)".
+- **Spec 78 §6.6 rule 8:** "a permitted scenario whose principal envelope field is `not_buildable:<clauses>` … is **not shown as a scenario**. It is counted (`scenarios_not_buildable`) and never shown as a negative or zero size."
+- **Spec 78 §6.6 rule 1:** "`not_permitted`, `not_evaluated` and `not_applicable` are counted, never displayed (M-64)".
+- **Spec 132 core.11 (132:166):** "`emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable."
+- **Spec 132 core.3 (132:134):** "flat emits with every declared emit present on every run and an empty cursor reading 0 (CHAT-90)".
+- **Spec 124a R-EP (124a:853):** "Telemetry whose keys are not known at declaration … is not an emit. It travels as the `detail` of the declared check row it explains …, capped by a step-owned `<slug>_max_detail_keys` logic variable …, with a `<key>_truncated` flag read from the slice … The emit, if any, is a flat count".
+- **Spec 132 x-captures.1 (132:356):** "Captures are reproducible from committed data alone: every capture has a `recapture.json` entry".
+- **Spec 132 core.14 (132:178):** "Declared equals witnessed … Fast invariant #44 traces what the step really runs and fails any gap".
+- **Spec 08 §11.3 (08:499-501):** "Every lock is proven in BOTH directions (fails on the old shape, passes on the new) before red is claimed … Red must land at the DESIGNED assertion".
+- **Spec 137 §7.1 (137:209):** "A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card"; "a plan over the size bound is reviewed with `--max-chars N --ruling RR-NNNN` (ceiling 200000, RR-0716)".
+- **Spec 137 §7.3:** "no tool gets round the intention of a rule (RR-0672)".
+- **Spec 137 §7.4:** the fold regenerates the generated set.
+- **Spec 137 rule 9 (:122):** "Every DB job is rehearsed on the local test stack first".
+- **Spec 136:** not engaged beyond design fit. No page, surface descriptor or component changes; the admin audit table is the existing generic step surface.
+
+## 2. The design of the five counters (the RR-0786 a duty)
+
+**2.1 Where the declaration lives.** A new data file, scripts/lib/compute/maxbld/scenario-census.json, in the form of disclosure-families.json, which the compute module already requires.
+- Form: `{ $comment, permission_row: "permitted", types: [ {type, permission_of, principal_row} × 6 ] }`.
+- The three principal types: permission_of is the type itself; principal_row is gfa_max_m2.
+- The three garden-suite types: permission_of is their `addon_of`; principal_row is addon_main_gfa_m2.
+- Why not scripts/seeds/bylaw/:
+- any file there moves Layer 2's table_version (scripts/generate-bylaw-layer2-input.mjs:12), against R-IL ("Layer 3 data must not move Layer 2's table_version", 131 LC-16 note);
+- building-types.json would also move CURRENT_BUILDING_TYPES_SHA (src/lib/report-projection/settings-sha.ts:25). Every stored report record would then show "The building types changed after these numbers were computed" (project.ts:305, :318);
+- the catalogue would move report-v2.decl.json's inputs hash (seed-report-v2.mjs:571).
+- The file is not in the content_sha inputs (dbRow, compute :148-167), so it moves no stored row.
+- It joins the descriptor's `staleness.fingerprint_inputs` (beside disclosure-families.json).
+- catalogue.js gains `scenarioCensusViolations(census, catalogue, buildingTypes)`: every type exists, every named row is a catalogue row carried by that type or its permission_of, and there are no duplicates. lookupsFor throws on any violation (fail closed).
+- Fallback if plan review rules the new file out under R-KT or the literal scope (protected-paths.json literal_scope covers maxbld/**/*.json): the v1 placement in building-types.json, with its version-only group and the record notice. That fallback changes the Files line.
+
+**2.2 What one scenario's outcome is** (one lot, one declared type t). P is the permission row of t.permission_of in the lot. H is the principal_row of t.
+- computed: t emitted at least one row for the lot.
+- permitted: P.status is `permitted`.
+- not_permitted: P.status is `not_permitted`. Breakdown key: P.reason, which is the clause, or `lot_gate:<gate>` (the catalogue's permitted status_map: "1":"not_permitted:{clause}", "gate":"not_permitted:lot_gate:{gate}").
+- not_evaluated:
+- P.status is `not_evaluated` (key P.reason, for example no_candidate); or
+- P is permitted and H.status is `not_evaluated` (key H.reason, for example missing_input:<field>, switched_off:<switch>, a refuse word).
+- An absent P or H row counts here with key `missing_input:absent_target`, the word rows.js already uses (:161, :189). It never throws (CHAT-140 form).
+- not_buildable: P is permitted and H.status is `not_buildable`. It counts once per scenario, however many rows are not buildable.
+- Identities, held by tests:
+- computed = permitted + Σnot_permitted + (P-level not_evaluated);
+- permitted ≥ not_buildable + (H-level not_evaluated).
+- `collapsed_into` is in vocab.layer3.scenario_status, but no code emits it (grep), so it is not counted.
+
+**2.3 Fit check: census pass and runner (fits).**
+- One more pass over the lot's own `out` inside oneParcel's census, beside units_floor_refusals (compute :316-344, :396, :436-437).
+- materializeParcels sums the counts (:446-457).
+- The runner already sums object tallies across batches: "numbers add, objects add per key" (scripts/lib/step/index.js:3363-3380, R-EH (c)).
+- The cost is one pass over about 419 rows per lot. No runner change.
+
+**2.4 Fit check: step standard (does NOT fit as records_meta keys).**
+- Clause and reason keys are not known at declaration. Under core.11 and R-EP they cannot be emits, so each breakdown becomes:
+- a flat count emit (scenarios_not_permitted, scenarios_not_evaluated); plus
+- the capped tallies in the detail of one INFO check row, `scenario_census`. Its value is scenarios_computed. Its detail is {the five counts, not_permitted_by_clause, not_permitted_by_clause_truncated, not_evaluated_by_reason, not_evaluated_by_reason_truncated}, in the classify-coa-trades.js:276-300 `cappedTally` form (count desc, then key).
+- R-EP requires the step-owned cap `compute_maxbld_scenarios_max_detail_keys`. Proposed default 50 and bounds [1, 200], a guess; c3 prints the truncated flags.
+- The cap is a new setting and needs a migration (the 283/286/339 form). This is the part that does not fit the ruled dev plan:
+- GO-1 is "migrations 338 and 339 only";
+- GO-2 is "ONE recompute pass" (task-143 note);
+- a tree holding this card refuses a dev step run and every dev report compute until 340 is on dev (config.js:254-262; report-compute.ts:109 resolves the same descriptor).
+- This goes back to the operator: QUESTIONS 1.
+
+**2.5 Plumbing.**
+- CORE_COUNTS (catalogue.js:15) gains the five keys and the two tally keys, so no audit count can shadow them.
+- The census initialiser, the copy list and the matched sums gain them.
+- An empty page returns the five at 0 and the tallies as {} (core.3, CHAT-90).
+- `compute()` copies the five flat keys through emits (:713-716). Tallies never reach records_meta.
+- CHECKS gains `scenario_census`.
+- The descriptor gains:
+- five emits {type: number, consumers: []};
+- one check {id: scenario_census, severity INFO, blocking false, when post, in the rows_written form};
+- one config.logic_variables entry;
+- one fingerprint_inputs entry.
+
+## 3. Capture owed (RR-0786 e; not yet in Spec 137 §7.6, whose sha is still dd765dcdab10)
+- **Trace-staling files touched (2 of 4):**
+- the compute module, scripts/lib/compute/compute-maxbld-scenarios.js: YES;
+- the descriptor, scripts/compute-maxbld-scenarios.descriptor.json: YES;
+- the step file scripts/compute-maxbld-scenarios.js: NO;
+- the notes file compute-maxbld-scenarios.notes.json: NO (the descriptor's interpretation.file; the notes were not changed for units_floor_refusals either, git log).
+- Gate: witness.mjs:1030-1032 writes FAIL:STALE when trace.source_fingerprint differs from computeSourceFingerprint over those four (capture script :341-356; step-validate.mjs:6196-6203). It is a hard stop at step-validate.mjs:6427.
+- Changed but NOT hashed: maxbld/catalogue.js and maxbld/scenario-census.json. They ride the same capture.
+- **Capture job: MB119-RECAP.**
+- New tracking card in the task-511 form, with its own start-time ruling (task-143 step 6). Test stack only.
+- Steps:
+  - precheck;
+  - pin the lane's staged C patch;
+  - idempotency lens seat;
+  - c1: start checks and snapshot;
+  - c2: `migrate --only` 339 (if undone per RR-0779 item 3) and 340, then the whole-cohort capture, two runs;
+  - c3: checks and storage (below);
+  - c4: release;
+  - morning: undo 340, and 339 per its ruling.
+- It writes the golden post, the witness trace, explained-diffs.json (re-authored, naming task-130's +4 rows and this card's five keys and check row) and recapture.json. `_catalog.json` stays out (RR-0779 item 4).
+- c3 expects:
+  - run 1 POP|0|moved, run 2 POP|0|0;
+  - 1,921 lots × 419 rows = 804,899 rows (415 after task-508 + 4 from task-130 + 0 here);
+  - the five counters and the check row printed, with the truncated flags.
+- **Expected hours: about 16 (estimate).** INC6 took 6.24 h + 5.99 h at 325 rows per lot (PRECHECK.md §6 item 2). Scaled to 419 that is about 15.8 h, plus about 1 h of checks. From 18:00 it ends about 10:00 to 11:00. The suite lock is held and lane stations hold (RR-0779 item 7 form). Someone is needed in the morning.
+- **Storage.** Line 1,650 MiB; about 1,631 MiB at 415 rows per lot (PRECHECK §6 item 1; tonight's measured figure supersedes it).
+- task-130's +4 rows per lot at about 2.26 MiB per row per lot ((1,631 − 1,428) / 90) gives about 1,640 MiB, so about 10 MiB of headroom.
+- This card adds 0 rows: five records_meta numbers and one audit row per run in pipeline_runs (KB), and one logic_variables row.
+- What happens over the line is NOT ruled for this job (RR-0780 covered task-508's job only). It is asked in the start-time ruling.
+- **Dev:** no capture. One recompute pass at GO-2 (RR-0786 b/c/d), which needs 340 first (QUESTIONS 1).
+
+## 4. Data source and when it holds a value (trap 8)
+- The counters read only the run's own emitted rows (the census over `out`). The cap reads ctx.config, which is the logic_variables DB row.
+- Test stack: values exist after MB119-RECAP, with 340 applied. Dev: after GO-2, with 340 applied.
+- The houseplex arm holds only while formula:unit_count:increment_3 (task-508) is on.
+
+## 5. Tests first, red then green, per commit
+New file src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (SPEC LINK Spec 78 §P5.11, §6.6 rules 1 and 8; Spec 132 core.3, core.11). Inputs are planted in the increment5-narrow-lot and increment3-units-branches forms. Lot 12389 is in no fixture (v1 grep); its stand-in is the planted 1-unit houseplex, and c3 prints the cohort count.
+
+Cases:
+- **S1 data.** Six entries. Every row is a catalogue row of its type; every permission_of is a building type. A bad declaration (unknown row, unknown type, duplicate) is refused by scenarioCensusViolations.
+- **S2 declaration.** The descriptor emits hold the five keys as `number`. The `scenario_census` check is INFO and in CHECKS. CORE_COUNTS holds the seven keys.
+- **S3 houseplex below 2.** The planted 1-unit houseplex, permitted, gives not_buildable 1, permitted 1, computed 1. The same lot's detached_house gives not_buildable 0.
+- **S4 narrow lot.** Frontage below the two side setbacks gives detached_house not_buildable 1. This proves the gfa_max_m2 propagation, UNVERIFIED in v1.
+- **S5 buildable 12 m lot.** not_buildable 0.
+- **S6 not permitted.** P `not_permitted:10.20.20.40(1)` gives scenarios_not_permitted 1 and tally {"10.20.20.40(1)":1}. H not_buildable is then not counted.
+- **S7 P-level not_evaluated.** no_candidate gives tally {no_candidate:1}.
+- **S8 H-level not_evaluated.** missing_input:lot_area_m2 gives tally key missing_input:lot_area_m2.
+- **S9 once.** Two not_buildable rows on one scenario count 1.
+- **S10 garden suite.** addon_of permitted and addon_main_gfa_m2 not_buildable count 1.
+- **S11 absent row.** An absent P counts under missing_input:absent_target.
+- **S12 identities (§2.2)** over a mixed planted set.
+- **S13 sum.** Two lots through materializeParcels sum the counts and the tallies per key.
+- **S14 empty page.** The five at 0 and the tallies as {}.
+- **S15 flat.** compute() records_meta holds exactly the emitted flat keys and no tally object.
+- **S16 cap.** The check reports value = computed and the detail. With cap 1 a tally of 2 keys shows 1 and truncated true; the sort order is pinned.
+- **S17 switches, the reverse direction.**
+- formula:unit_count:increment_3 off: S3's not_buildable is 0.
+- Declaration absent: all five are 0.
+- **S18 gated lot.** What the code stores for a lot_gate lot is counted by its stored status. This pins the QUESTIONS 3 answer.
+
+New src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts:
+- one INSERT … ON CONFLICT (variable_key) DO NOTHING row;
+- no DELETE, DROP, TRUNCATE or UPDATE;
+- default and bounds as §2.4.
+
+Red at B:
+- Expected failures: censusOf has no keys (undefined against designed numbers), the emits and check are absent, and the migration file is missing.
+- Each red lands at its designed assertion (Spec 08 §11.3).
+- Green both ways (survive-the-fix): S5 and S17's "declaration absent" arm. These are stated as locks that pass before and after.
+- Output saved to docs/reports/lanes/<date>/mcengine507/red.out (exempt).
+- Green at C.
+
+Re-pins (C only, from the folded values; trap 1: no count is moved by two commits):
+- control-panel.logic.test.ts settings list, +1 key, with its comment line.
+
+Green by grep (trap 7):
+- violations.test.ts ("every declared check id has a dispatch entry": scenario_census is added to CHECKS);
+- suite-unit-cap.logic.test.ts:71 (toContain);
+- option-runs.logic.test.ts:175;
+- seed-p5-9-p5-12.logic.test.ts reads only migrations 283 and 286, so 340 is not seen; its 22-row P5.9 pin does not move, because the cap is not a P5.9 row;
+- layer3-catalogue.logic.test.ts: no seed sha moves.
+
+Any other red: STOP and re-plan.
+
+## 6. Switch points, with the built arm
+- scenario-census.json: built arm declared (six types); off arm absent, all five 0 and the tallies {} (S17).
+- Inherited switches, all built arm on:
+- formula:permitted (the permission row);
+- formula:unit_count:increment_3 (task-508);
+- formula:gfa_max_m2 and its revisions;
+- formula:addon_main_gfa_m2;
+- formula:buildable_width_m:increment_5.
+The count follows them and has no switch of its own.
+- compute_maxbld_scenarios_max_detail_keys: built at 50, an admin setting. It changes only the detail's length.
+
+## 7. Commits (no M-n, LC-n, R-XX, INV-n or BOOT-1 token in any message or trailer; cite-parse.mjs:31 class)
+- **O1 (orchestrator, board):** the Files line; queue row MB-119 (next free); claim MB-119 and loop round 92; plan review; the OPT label after it passes (RR-0695); the MB119-RECAP card and start-time ask.
+- **A:** prereg-MB-119-1.json alone with the task file. It holds S3 to S16's expected counts, derived by hand.
+- **B:** the two red test files with the task file; red.out saved.
+- **J:** MB119-RECAP (§3), on C's pinned staged patch.
+- **C:** in order:
+1. scenario-census.json;
+2. compute module;
+3. catalogue.js;
+4. descriptor;
+5. migration 340, logic_variables.json, the registry (`npm run logic-vars-docs`), logic-variable-groups.json (its generator, named by the lane before lock);
+6. the control-panel re-pin;
+7. the Spec 78 dated note (definitions §2.2, placement §2.1, the cap, what is not built);
+8. panel MB-119;
+9. the four capture files from J;
+10. loop record round-92, last.
+- Before C: `npm run step:registry -- compute_maxbld_scenarios`; every R-DJ `--check` (a fingerprint_inputs change may move the generated Target Files block); step-validate --staged; gate --ci. Any output that moves and is not on the Files line: STOP.
+- #44 must PASS.
+- Subject: `feat(78_optimal_lot_configuration): MB-119 the five scenario counters and the census check row (task-507)`. The DB-job paragraph is in the body.
+- **After C:** station suite; output review (Observability, Reality-Check, Regression Guardian, Idempotency for the migration); close BUILT; fold.
+
+## 8. Generated outputs (trap 2)
+| output | writer |
+|---|---|
+| logic-variables-registry.md | npm run logic-vars-docs |
+| logic-variable-groups.json | its generator (lane names it before lock; the classify_coa_trades precedent a3bee88bd) |
+| golden post, witness trace | capture script in job J |
+| explained-diffs.json, recapture.json | the orchestrator, authored from J |
+| round-92 | loop-gate.mjs, written once, last |
+
+- Expected NOT to move, so run with --check: report-v2.decl.json, catalogue-fields.json, bylaw-layer2-input.json, maxbld-amendment-index.json, the field inventory, the handbook.
+- Moved anyway: STOP.
+
+## 9. Migrations, settings, report fit, rows per lot
+- Migration 340, one row, R-CV form. Test stack in J; dev per QUESTIONS 1.
+- One setting (§2.4).
+- Report fields: none. No stored row is added and no content_sha input moves.
+- Rows per lot: 415 → 419 (task-130) → 419 here.
+
+## 10. Size (Spec 137 §7.1), estimated from measured parts
+| part | chars | basis |
+|---|---|---|
+| compute module | ~7,000 | guess |
+| scenario-census.json + catalogue.js | ~4,500 | guess |
+| descriptor | ~3,000 | guess |
+| migration 340 + infra test | ~6,500 | task-508 estimate for 339 |
+| seed, registry, groups, control-panel | ~4,000 | 338 commit 96f074245 measured 15,547 for seven settings |
+| new test file | ~16,000 | guess |
+| Spec 78 note | ~4,000 | guess |
+| prereg + panel | ~16,700 | measured: prereg-MB-116-1 13,879 + MB-116 panel 2,814 |
+| **Part 1 total** | ~61,700, about 71,000 at +15% | calibration task-495 +15.3% |
+| Part 2, the four capture files | ~106,000 | measured at the last capture commit 517df6c22: golden 41,965, trace 26,539, explained-diffs 35,688, recapture 1,873 |
+
+- Total about 177,000. That is over two parts of 80,000. Size ruling asked (QUESTIONS 2). Loop records are exempt.
+- Stop if C goes over 200,000 (the ceiling) or part 2 over 110,000.
+
+## 11. Risks and UNVERIFIED
+- The storage line (§3).
+- A 16-hour night.
+- The run gate may skip run 1 (PRECHECK query 12).
+- The lot_gate reading (QUESTIONS 3).
+- UNVERIFIED:
+- whether the admin audit table draws a check row's detail object;
+- R-KT and the literal scan on a new maxbld JSON;
+- the cap default against real key counts;
+- the logic-variable-groups generator;
+- whether settings-drift or any other test pins the step's setting list;
+- R-DJ outputs moved by fingerprint_inputs;
+- 340 being free at launch (task-502);
+- the 1,640 MiB projection;
+- tonight's MB118 result (its teststack folder is empty now).
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+1: applies, §5 re-pins: the only count re-pin (control-panel list) moves at C only; rows per lot 419 carried from task-130; no count is moved by two commits.
+2: applies, §8 table and the Files line: registry, groups file, capture files and loop record, each with its writer; the --check list is named.
+3: applies, §7: MB-119 only; the token classes are barred from every message and trailer.
+4: applies, §0: head 89fd0ad73eb9; files task-508 is changing (descriptor, Spec 78, control-panel test, seed) are cited by key or section only.
+5: not applicable, the card adds no page-table key, response field, page golden or landing-sample value anywhere.
+6: not applicable, the new files are a step data JSON, a migration and two tests, none under a chk3 client component glob.
+7: applies, §5 green-by-grep list and the one re-pin; any other red is STOP.
+8: applies, §4: the run's own emitted rows plus the cap from the logic_variables row; test stack after J, dev after GO-2 with 340.
+9: applies, §3 and §8: explained-diffs and recapture authored by the orchestrator from J; golden and trace written by the capture script; _catalog.json left out (RR-0779 item 4).
+10: applies, the Files line is only in the Description; this plan refers to it.
+11: applies, §7 C step 10: loop record round-92 written once, last.
+12: not applicable, no UI code changes at any width; the admin row is drawn by the existing audit table.
+13: not applicable, the card adds no no-value, placeholder or user-facing copy on any surface.
+14: applies, §2 and the DESC not-in-scope list: task-130 §10 "The count: task-507", task-508 note (7), and v1's renovation and other-counter lines are carried.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
