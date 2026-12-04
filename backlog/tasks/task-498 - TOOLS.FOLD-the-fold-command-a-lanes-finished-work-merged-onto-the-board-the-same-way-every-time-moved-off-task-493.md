@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T18:47:00Z'
+updated_date: '2026-12-04T18:50:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -798,4 +798,6 @@ Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-re
 2026-12-04 deviation (task-498, RR-0751; orchestrator routing, not an operator ruling): the station suite failed twice on 1600e8f7e with zero failed tests and test-runner worker timeouts (Timeout calling onTaskUpdate) whose origin was check-lane-close.logic and backlog-lane.logic; a test-only speed fix follows: the fold test board and the backlog-lane fixture and plan-prep boards are built once per option set and copied per case, and the check-lane-close scenario makes its lens inputs with the exported functions of rule-lists.mjs lens-input in process instead of one node process per list. No case or assertion is dropped or changed; case counts 250, 122 and 32 it-blocks before and after.
 
 2026-12-04 output review round 1 ruled by the separate grounder Pine-Rule-K4 at b886ae97a: 10 kept (p1#1 MED, p2#1 MED, p2#2 MED, p1#2, p1#4, p1#7, p2#3, p2#6, p3#2 LOW, p1#6 NIT), 8 not kept, 0 for the operator. Fix 1: backlog-fold.mjs stop() called once per site (p1#1), the generatedSet JSDoc (p1#6), the F16 control case (p3#2).
+
+2026-12-04 fix 1 landed at 28cc0b58a. Fix 2: save-report --root required for a lane GROUNDER.md (p2#1), a refusal with no lens output in the folder (p2#2), an own-property name lookup (p2#3), a refusal per absent seat file (p2#6); backlog-brief --grounder flushes before its exit (p1#2, and the same pattern of the --planner path at line 59, in this card's Files scope) and refuses a valueless --dir (p1#7); backlog-next --lanes reads HEAD with gitFreeEnv (p1#4).
 <!-- SECTION:NOTES:END -->

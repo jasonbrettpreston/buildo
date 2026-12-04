@@ -1628,3 +1628,40 @@ describe('task-498 C5: planGateAt, the launch bytes and next card ready', () => 
     expect(lines).toEqual(m.planGateAt({ board: n.board, taskId: n.task, lane: 'BL-T1' }).errors.map((e) => `backlog-lane: refused: plan gate: ${e}`));
   });
 });
+
+// task-498 round 1 fixes (grounder Pine-Rule-K4): save-report out-code-review-p2#1 (MED), p2#2 (MED), p2#3 (LOW) and p2#6 (LOW)
+describe('task-498 round 1: save-report refusals', () => {
+  const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };
+  const sr = (f: Fx, name: string, text: string, extra: string[] = []) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, ...extra], { input: text, env: { ...ID, HOME: homeDir() } });
+  const planLine = async (f: Fx) => { const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string }; return `Plan: ${f.task} sha256:${m.planHash(fs.readFileSync(taskFile(f), 'utf8'))}`; };
+  const OUT = 'REVIEW template=lens-compliance.md model=stub at=2026-12-04T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nMET - c - d - e\nVERDICT: PASS on stub\n';
+  it('RF1 (p2#1): a lane GROUNDER.md with no --root is refused naming --root (exit 2), not saved under the board default', () => {
+    const f = prepFixture();
+    const r = sr(f, 'GROUNDER.md', 'Grounder: Oak\nLane: BL-T1\n', ['--lane-dir', 'docs/reports/lanes/2026-12-04/BL-T1']);
+    expect(r.status, r.stdout + r.stderr).toBe(2);
+    expect(r.stderr).toContain('GROUNDER.md needs --root <lane worktree>');
+  });
+  it('RF2 (p2#2): a GROUNDER-PLAN.md or a lane GROUNDER.md with no lens output in its folder is refused', async () => {
+    const f = prepFixture();
+    const r = sr(f, 'GROUNDER-PLAN.md', `Grounder: Oak\nLane: BL-T1\n${await planLine(f)}\n`, ['--root', f.board]);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/no lens output \(plan-\*\.txt\) in docs\/reports\/reviews\/task-\d+\//);
+    const l = sr(f, 'GROUNDER.md', 'Grounder: Oak\nLane: BL-T1\n', ['--root', f.board, '--lane-dir', 'docs/reports/lanes/2026-12-04/BL-T1']);
+    expect(l.status, l.stdout + l.stderr).toBe(3);
+    expect(l.stderr).toMatch(/no lens output \(plan-\*\.txt or out-\*\.txt\) in docs\/reports\/lanes\/2026-12-04\/BL-T1\//);
+  });
+  it('RF3 (p2#6): a Seat line whose file is absent is refused with the close check text', async () => {
+    const f = prepFixture();
+    fs.mkdirSync(dirOf(f), { recursive: true });
+    fs.writeFileSync(path.join(dirOf(f), 'plan-compliance-x.txt'), OUT);
+    const ruled = `Ruled: plan-compliance-x.txt sha256:${crypto.createHash('sha256').update(OUT).digest('hex').slice(0, 12)} findings:0`;
+    const seat = `docs/reports/reviews/${f.task}/seat-integration-9.md`;
+    const r = sr(f, 'GROUNDER-PLAN.md', `Grounder: Oak\nLane: BL-T1\n${ruled}\nSeat: integration ${seat} sha256:000000000000\n${await planLine(f)}\n`, ['--root', f.board]);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain(`Seat integration: ${seat} is not in the repo (the file the Seat line names must be committed)`);
+  });
+  it('RF4 (p2#3): a name that is an Object property (toString, constructor) is a usage error', () => {
+    const f = prepFixture();
+    for (const name of ['toString', 'constructor']) expect(sr(f, name, 'x\n', ['--root', f.board]).status, name).toBe(2);
+  });
+});

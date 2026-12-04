@@ -46,7 +46,7 @@ if (a.planner !== undefined) {
   const kt = knownTraps(headRoot);
   if (!kt) die(`backlog-brief: ${headRoot} holds no Spec 137 section 7.6 (Known traps for planners): the planner brief cannot carry the traps`);
   const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: headRoot, encoding: 'utf8', env: gitFreeEnv() });
-  console.log([
+  await new Promise((r) => process.stdout.write(`${[
     `PLANNER BRIEF: ${taskId} (${String(t.fm.title)}), type ${ty}, planned lane ${lane}`,
     `Board HEAD: ${hd.status === 0 ? hd.stdout.trim() : 'unknown (not a git checkout)'} (${headRoot}); read every cite at this head`,
     `Read the card first: backlog task view ${taskId} --plain`,
@@ -55,7 +55,7 @@ if (a.planner !== undefined) {
     kt.text,
     'The line the plan carries:',
     kt.line,
-  ].join('\n'));
+  ].join('\n')}\n`, r)); // round 1 fix p1#2 (the same pattern): the exit waits for the flush
   process.exit(0);
 }
 
@@ -234,7 +234,8 @@ async function grounderBrief() {
   const mode = String(a.grounder);
   if (mode !== 'plan' && mode !== 'out') die('backlog-brief: --grounder takes plan or out: --grounder plan|out --task task-N --lane <name> [--dir <folder>] [--board <dir>] [--root <dir>]');
   const base = mode === 'plan' ? headRoot : root;
-  let dir = a.dir && a.dir !== true ? path.resolve(String(a.dir)) : null;
+  if (a.dir === true) die('backlog-brief: --dir needs a folder (--grounder plan|out --dir <folder>)'); // round 1 fix p1#7
+  let dir = a.dir ? path.resolve(String(a.dir)) : null;
   if (!dir && mode === 'plan') dir = path.join(base, 'docs/reports/reviews', taskId);
   if (!dir) {
     const lanes = path.join(base, 'docs/reports/lanes');
@@ -276,6 +277,6 @@ async function grounderBrief() {
       `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
   }
   lines.push(`Outcome forms (${mode === 'plan' ? 'TRIAGE-PLAN.md' : 'TRIAGE.md'}, one line "<id> <form>" per CONFIRMED or CONFLICT id): ${words.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`);
-  console.log(lines.join('\n'));
+  await new Promise((r) => process.stdout.write(`${lines.join('\n')}\n`, r)); // round 1 fix p1#2: the caller exits after the flush
   return 0;
 }

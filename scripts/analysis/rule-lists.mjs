@@ -981,9 +981,12 @@ async function saveReport(a) {
   const taskId = str('task', '').toLowerCase();
   const name = str('name', '');
   const seatM = /^seat-([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d+)\.md$/.exec(name);
-  const kind = seatM ? 'seat' : { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' }[name];
+  const NAMES = { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' };
+  const kind = seatM ? 'seat' : Object.hasOwn(NAMES, name) ? NAMES[name] : undefined; // round 1 fix p2#3: an own property only (toString is no name)
   const laneDir = str('lane-dir', '');
   if (!/^task-\d+$/.test(taskId) || !kind || (kind === 'glane') !== Boolean(laneDir) || (laneDir && (path.isAbsolute(laneDir) || !/^docs\/reports\/lanes\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(laneDir)))) { process.stderr.write(`save-report: ${usage}\n`); return 2; }
+  // round 1 fix p2#1: a lane GROUNDER.md is saved in the lane worktree, so --root is required for it (the board default serves the plan names only)
+  if (kind === 'glane' && !str('root', '')) { process.stderr.write(`save-report: GROUNDER.md needs --root <lane worktree> (the board default is for the plan names); ${usage}\n`); return 2; }
   const root = path.resolve(home(str('root', '~/Buildo-wt-board')));
   if (!fs.existsSync(root)) return no([`save-report: the root ${root} does not exist`]);
   let text;
@@ -1022,9 +1025,11 @@ async function saveReport(a) {
     const plans = kind === 'gplan';
     const lensFiles = outputs(plans ? /^plan-/ : /^(plan|out)-/);
     const seats = clc.seatLines(text, plans ? readDisk : readRepo);
+    // round 1 fix p2#6: a Seat line whose file cannot be read is refused with the close check's own words (outcomeErrors), not left to pass with no findings
+    const unread = seats.filter((s) => s.text === null || s.text === undefined).map((s) => `Seat ${s.name}: ${s.path} is not in the repo (the file the Seat line names must be committed)`);
     const laneName = plans ? (laneHeader(text) ?? '') : path.posix.basename(relDir);
     const ge = clc.grounderErrors({ g: text, label: name, lensFiles, findings: [...findingsIn(lensFiles), ...clc.seatFindings(seats, `${relDir}/`)], laneName, assignees, id: taskId, readRepo });
-    errors = [...ge.errors];
+    errors = [...(lensFiles.length ? [] : [`${name}: no lens output (${plans ? 'plan-*.txt' : 'plan-*.txt or out-*.txt'}) in ${relDir}/: a grounder file rules the outputs of its folder (round 1 fix p2#2)`]), ...unread, ...ge.errors];
     if (plans) {
       const pl = [...text.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
       if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${plan}`);

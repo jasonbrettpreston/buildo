@@ -62,7 +62,8 @@ async function laneLines() {
   const labels = [...new Set(cards.flatMap((t) => asList(t.fm.labels).map(String)).filter((l) => /^LANE-/.test(l)))].sort();
   const live = liveLanes(root);
   const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
-  const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout : null; };
+  const { gitFreeEnv } = await import('./rule-lists.mjs');
+  const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8', env: gitFreeEnv() }); return r.status === 0 ? r.stdout : null; }; // round 1 fix p1#4: a hook-set GIT_DIR cannot point it elsewhere
   return labels.map((label) => {
     const running = live.lanes.filter((l) => l.label === label);
     const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';

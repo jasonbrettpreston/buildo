@@ -299,3 +299,16 @@ describe('task-498 SP3: Spec 137 7.2, 7.5 and practice 4', () => {
     expect(text().split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a'))).toContain('(4) the orchestrator runs the station suite');
   });
 });
+
+// task-498 round 1 fix out-code-review-p1#7 (LOW, grounder Pine-Rule-K4): a valueless --dir is refused, never read as "no folder given"
+describe('task-498 round 1: backlog-brief --grounder --dir needs a folder', () => {
+  it('GF5: --grounder out --dir with no value exits non-zero naming --dir; with the folder it prints the form', () => {
+    const { d, plan } = fixture();
+    const dir = laneFolder(d, plan);
+    const r = brief(d, plan, ['--grounder', 'out', '--dir']);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('--dir needs a folder');
+    const ok = brief(d, plan, ['--grounder', 'out', '--dir', dir]);
+    expect(ok.status, ok.stderr).toBe(0);
+  });
+});
