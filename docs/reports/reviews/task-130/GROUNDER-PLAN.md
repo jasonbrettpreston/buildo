@@ -158,4 +158,4 @@ regression#11 REJECTED docs/specs/01-pipeline/133_bylaw_handbook.md:1695 "each i
 regression#12 REJECTED src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts:81 "the house type carries none of the houseplex rows (no detached_house cell moves)" Kept as a pass note: the detached_house pin does not move.
 regression#13 REJECTED src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts:201 "validateCatalogue rejects a renamed fact, a deleted switchboard row, a 6 ratio and a fact named fsi" Kept as a pass note: 373 times 5 is 1,865, under 1,870.
 
-Plan: task-130 sha256:89ca999db54f
+Plan: task-130 sha256:44bf140efddb
