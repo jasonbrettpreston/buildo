@@ -1651,7 +1651,7 @@ Rows that cite no by-law clause: process, method and cross-cutting rulings.
   Status: RULED 2026-11-12 · Enforced by: the night tooling (gstor-final.zsh, pgsize.mjs, scratch) and the G-STOR record… · +10 dated notes
 
 - **m.520** The fitted house has seven catalogue rows, not four: the rear distance, the fitted storeys under the main walls and their height join the four of FD-6 (a). Text home: Spec 78 P5 dated note 2026-12-01.
-  Status: RULED 2026-12-01 · OWED · Enforced by: OWED -> MB-113: the three rows, the increment-5 fixture fitted-walls-rear.json and the increment-5…
+  Status: RULED 2026-12-01 · OWED · Enforced by: OWED -> MB-113: the three rows, the increment-5 fixture fitted-walls-rear.json and the increment-5… · +1 dated note
 
 - **lc.15** The step is born V3, with McBylaws Airtight inputs.
   Status: RULED · OWED · Enforced by: Spec 78 P5.11 V3 plan: step-validate V3, admin-step-registration.logic, step-validate-net-new.logic

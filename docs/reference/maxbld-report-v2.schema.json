@@ -115,6 +115,7 @@
               "attic_low_strip_b_m",
               "attic_outside_gfa_a_m2",
               "attic_outside_gfa_b_m2",
+              "attic_plate_m2",
               "attic_variant_block_a_m2",
               "attic_variant_block_b_m2",
               "attic_variant_noblock_a_m2",
@@ -125,11 +126,14 @@
               "buildable_width_m",
               "card_image",
               "depth_fit_m",
+              "depth_fit_pitched_m",
               "depth_room_m",
               "disclosure_texts",
               "display_label",
               "field_trust",
+              "floor_above_walls_fit_m2",
               "footprint_fit_m2",
+              "footprint_fit_pitched_m2",
               "footprint_max_m2",
               "front_rear_wall_width_m",
               "front_setback_used_m",
@@ -141,13 +145,16 @@
               "half_span_a_m",
               "half_span_b_m",
               "height_fit_m",
+              "height_fit_pitched_m",
               "height_max_m",
               "houseplex_bedrooms",
               "main_wall_height_fit_m",
+              "main_wall_height_fit_pitched_m",
               "mechanical_attic_outside_gfa_a_m2",
               "mechanical_attic_outside_gfa_b_m2",
               "permitted",
               "rear_yard_fit_m",
+              "rear_yard_fit_pitched_m",
               "reno_addition_gfa_m2",
               "reno_back_footprint_m2",
               "reno_back_gfa_m2",
@@ -169,6 +176,7 @@
               "reno_units_raw",
               "reno_up_gfa_m2",
               "reno_up_plate_m2",
+              "roof_allowance_pitched_m",
               "roof_assembly_depth_a_m",
               "roof_assembly_depth_b_m",
               "roof_pitch_a",
@@ -179,6 +187,7 @@
               "status_text",
               "storeys_above_wall",
               "storeys_fit",
+              "storeys_fit_pitched",
               "storeys_max",
               "total_floor_area_pitched_a_m2",
               "total_floor_area_pitched_b_m2",
@@ -192,7 +201,8 @@
               "units_pitched_b",
               "upper_storey_depth_fit_m",
               "wall_storeys",
-              "wall_storeys_fit"
+              "wall_storeys_fit",
+              "wall_storeys_fit_pitched"
             ],
             "properties": {
               "addon_cand_cov_a_m": {
@@ -937,6 +947,17 @@
                   "null"
                 ]
               },
+              "attic_plate_m2": {
+                "description": "floor above the main walls at the full footprint (pitched upper plate, not shown)",
+                "x-source": "catalogue:attic_plate_m2",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "attic_variant_block_a_m2": {
                 "description": "attic_variant_block_a_m2",
                 "x-source": "catalogue:attic_variant_block_a_m2",
@@ -1048,6 +1069,17 @@
                   "null"
                 ]
               },
+              "depth_fit_pitched_m": {
+                "description": "Building depth (fitted, pitched)",
+                "x-source": "catalogue:depth_fit_pitched_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "depth_room_m": {
                 "description": "depth_room_m",
                 "x-source": "catalogue:depth_room_m",
@@ -1127,9 +1159,31 @@
                 "x-status": "proposed",
                 "x-render": "payload_only"
               },
+              "floor_above_walls_fit_m2": {
+                "description": "Floor area above the main walls (fitted, pitched; partial storey and attic)",
+                "x-source": "catalogue:floor_above_walls_fit_m2",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "footprint_fit_m2": {
                 "description": "footprint_fit_m2",
                 "x-source": "catalogue:footprint_fit_m2",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "footprint_fit_pitched_m2": {
+                "description": "Footprint (fitted, pitched)",
+                "x-source": "catalogue:footprint_fit_pitched_m2",
                 "x-status": "planned",
                 "x-render": "rendered",
                 "x-unit": "m²",
@@ -1259,6 +1313,17 @@
                   "null"
                 ]
               },
+              "height_fit_pitched_m": {
+                "description": "Height to the peak (fitted, pitched)",
+                "x-source": "catalogue:height_fit_pitched_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "height_max_m": {
                 "description": "Height (max)",
                 "x-source": "catalogue:height_max_m",
@@ -1283,6 +1348,17 @@
               "main_wall_height_fit_m": {
                 "description": "Main wall height",
                 "x-source": "catalogue:main_wall_height_fit_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "main_wall_height_fit_pitched_m": {
+                "description": "Main wall height (fitted, pitched)",
+                "x-source": "catalogue:main_wall_height_fit_pitched_m",
                 "x-status": "planned",
                 "x-render": "rendered",
                 "x-unit": "m",
@@ -1326,6 +1402,17 @@
               "rear_yard_fit_m": {
                 "description": "Rear setback",
                 "x-source": "catalogue:rear_yard_fit_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rear_yard_fit_pitched_m": {
+                "description": "Rear setback (fitted, pitched)",
+                "x-source": "catalogue:rear_yard_fit_pitched_m",
                 "x-status": "planned",
                 "x-render": "rendered",
                 "x-unit": "m",
@@ -1558,6 +1645,17 @@
                   "null"
                 ]
               },
+              "roof_allowance_pitched_m": {
+                "description": "roof allowance (pitched, not shown)",
+                "x-source": "catalogue:roof_allowance_pitched_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "roof_assembly_depth_a_m": {
                 "description": "roof_assembly_depth_a_m",
                 "x-source": "catalogue:roof_assembly_depth_a_m",
@@ -1656,6 +1754,16 @@
               "storeys_fit": {
                 "description": "storeys_fit",
                 "x-source": "catalogue:storeys_fit",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "storeys_fit_pitched": {
+                "description": "Storeys (fitted, pitched, with the floor above the main walls)",
+                "x-source": "catalogue:storeys_fit_pitched",
                 "x-status": "planned",
                 "x-render": "rendered",
                 "type": [
@@ -1800,6 +1908,16 @@
               "wall_storeys_fit": {
                 "description": "Storeys below the main walls",
                 "x-source": "catalogue:wall_storeys_fit",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wall_storeys_fit_pitched": {
+                "description": "Storeys below the main walls (pitched)",
+                "x-source": "catalogue:wall_storeys_fit_pitched",
                 "x-status": "planned",
                 "x-render": "rendered",
                 "type": [

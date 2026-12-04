@@ -218,6 +218,8 @@ export type ReportV2Scenarios = {
     attic_outside_gfa_a_m2: number | null;
     /** attic_outside_gfa_b_m2 — catalogue:attic_outside_gfa_b_m2 (m²) */
     attic_outside_gfa_b_m2: number | null;
+    /** floor above the main walls at the full footprint (pitched upper plate, not shown) — catalogue:attic_plate_m2 (m²) */
+    attic_plate_m2: number | null;
     /** attic_variant_block_a_m2 — catalogue:attic_variant_block_a_m2 (m²) */
     attic_variant_block_a_m2: number | null;
     /** attic_variant_block_b_m2 — catalogue:attic_variant_block_b_m2 (m²) */
@@ -238,6 +240,8 @@ export type ReportV2Scenarios = {
     card_image: Array<Record<string, unknown>> | null;
     /** depth_fit_m — catalogue:depth_fit_m (m) */
     depth_fit_m: number | null;
+    /** Building depth (fitted, pitched) — catalogue:depth_fit_pitched_m (m) */
+    depth_fit_pitched_m: number | null;
     /** depth_room_m — catalogue:depth_room_m (m) */
     depth_room_m: number | null;
     disclosure_texts: Array<{
@@ -254,8 +258,12 @@ export type ReportV2Scenarios = {
     display_label: string | null;
     /** Per-field trust tier — content:field_trust */
     field_trust: unknown;
+    /** Floor area above the main walls (fitted, pitched; partial storey and attic) — catalogue:floor_above_walls_fit_m2 (m²) */
+    floor_above_walls_fit_m2: number | null;
     /** footprint_fit_m2 — catalogue:footprint_fit_m2 (m²) */
     footprint_fit_m2: number | null;
+    /** Footprint (fitted, pitched) — catalogue:footprint_fit_pitched_m2 (m²) */
+    footprint_fit_pitched_m2: number | null;
     /** footprint_max_m2 — catalogue:footprint_max_m2 (m²) */
     footprint_max_m2: number | null;
     /** front_rear_wall_width_m — catalogue:front_rear_wall_width_m (m) */
@@ -278,12 +286,16 @@ export type ReportV2Scenarios = {
     half_span_b_m: number | null;
     /** height_fit_m — catalogue:height_fit_m (m) */
     height_fit_m: number | null;
+    /** Height to the peak (fitted, pitched) — catalogue:height_fit_pitched_m (m) */
+    height_fit_pitched_m: number | null;
     /** Height (max) — catalogue:height_max_m (m) */
     height_max_m: number | null;
     /** houseplex_bedrooms — catalogue:houseplex_bedrooms */
     houseplex_bedrooms: number | null;
     /** Main wall height — catalogue:main_wall_height_fit_m (m) */
     main_wall_height_fit_m: number | null;
+    /** Main wall height (fitted, pitched) — catalogue:main_wall_height_fit_pitched_m (m) */
+    main_wall_height_fit_pitched_m: number | null;
     /** mechanical_attic_outside_gfa_a_m2 — catalogue:mechanical_attic_outside_gfa_a_m2 (m²) */
     mechanical_attic_outside_gfa_a_m2: number | null;
     /** mechanical_attic_outside_gfa_b_m2 — catalogue:mechanical_attic_outside_gfa_b_m2 (m²) */
@@ -292,6 +304,8 @@ export type ReportV2Scenarios = {
     permitted: string | null;
     /** Rear setback — catalogue:rear_yard_fit_m (m) */
     rear_yard_fit_m: number | null;
+    /** Rear setback (fitted, pitched) — catalogue:rear_yard_fit_pitched_m (m) */
+    rear_yard_fit_pitched_m: number | null;
     /** reno_addition_gfa_m2 — catalogue:reno_addition_gfa_m2 (m²) */
     reno_addition_gfa_m2: number | null;
     /** reno_back_footprint_m2 — catalogue:reno_back_footprint_m2 (m²) */
@@ -334,6 +348,8 @@ export type ReportV2Scenarios = {
     reno_up_gfa_m2: number | null;
     /** reno_up_plate_m2 — catalogue:reno_up_plate_m2 (m²) */
     reno_up_plate_m2: number | null;
+    /** roof allowance (pitched, not shown) — catalogue:roof_allowance_pitched_m (m) */
+    roof_allowance_pitched_m: number | null;
     /** roof_assembly_depth_a_m — catalogue:roof_assembly_depth_a_m (m) */
     roof_assembly_depth_a_m: number | null;
     /** roof_assembly_depth_b_m — catalogue:roof_assembly_depth_b_m (m) */
@@ -354,6 +370,8 @@ export type ReportV2Scenarios = {
     storeys_above_wall: number | null;
     /** storeys_fit — catalogue:storeys_fit */
     storeys_fit: number | null;
+    /** Storeys (fitted, pitched, with the floor above the main walls) — catalogue:storeys_fit_pitched */
+    storeys_fit_pitched: number | null;
     /** Storeys (max) — catalogue:storeys_max */
     storeys_max: number | null;
     /** total_floor_area_pitched_a_m2 — catalogue:total_floor_area_pitched_a_m2 (m²) */
@@ -382,6 +400,8 @@ export type ReportV2Scenarios = {
     wall_storeys: number | null;
     /** Storeys below the main walls — catalogue:wall_storeys_fit */
     wall_storeys_fit: number | null;
+    /** Storeys below the main walls (pitched) — catalogue:wall_storeys_fit_pitched */
+    wall_storeys_fit_pitched: number | null;
   }>;
   lot_disclosure_texts: Array<{
     /** Lot-level disclosure code — content:disclosure_texts */

@@ -1,0 +1,32 @@
+{
+  "task": "MB-116",
+  "item": "Engine card B (task-495): the pitched fitted house for Options 1, 3 and 4 as pitched members of the shared fitted family (fitted_family.pitched in layer3-catalogue.json): two per-run inputs (attic_plate_m2, roof_allowance_pitched_m), seven pitched members (five own closed forms under RR-0708 ruling 1, two copies) and floor_above_walls_fit_m2 on the three principal types; two reading rows, two refuse words, seven audit entries; the family lock and the report-line locks extended (R5: the roof pairing held as test constants, RR-0746 item 2). No engine code, no migration.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-04",
+  "head": "prereg 1 (round 238); the build commit lands on the prereg commit after the refused red attempt",
+  "cards": [
+    "Operator, verbatim (RR-0708): \"yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority as well as TASK B ...\"",
+    "Operator, verbatim (RR-0707): \"we need a fitted house for all the options and we still need the report to be calculated within 40 seconds\"",
+    "Operator, verbatim (RR-0740): \"1. raise the size 2. yes 3. i dont understand\"",
+    "Operator, verbatim (RR-0741): \"a now and c later\"",
+    "Operator, verbatim (RR-0746): \"1 yes 2. reco approved\""
+  ],
+  "plan": "The task-495 Implementation Plan (PLAN-495-v2: the section 19 folds of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-495/context-r1.md (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-495/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 7.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-04/mcengine495/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-496 (with task-504): the dev re-run (+30 rows per lot) and the O3 100-lot timing, after the rehearsal and the operator typed GO",
+    "task-503: Option 1 binds the pitched fitted rows; tasks 132 and 133: Options 3 and 4 bind the pitched set where the headline word names ridge a (task-132 stores the roof pairing, RR-0746 item 2)",
+    "the Option 5 pitched card (RR-0740 item 2) and the second roof direction card (RR-0741 c)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-04/mcengine495/",
+  "notes": []
+}

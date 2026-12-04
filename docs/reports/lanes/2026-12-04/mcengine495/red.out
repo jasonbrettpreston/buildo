@@ -1,0 +1,1775 @@
+GATE OK
+[step-churn-complexity] clean — no drift at window_end=b87f62d
+[generate-template-freeze] clean — no drift, R-E consistent, FREEZE-1 honest
+src-sql-ledger: fresh, 99 file(s) (67 static, 30 interpolated, 2 not_postgres), closed set holds, every column is in the catalog (uncatalogued, skipped: mv_monthly_permit_stats, parcel_lot_view, parcel_report_records, user_tracked_lots)
+STANDARDIZED: PASS (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13)
+OBSERVABLE: PASS (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13; snapshot_age_days 57)
+ACCURATE: FAIL (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13; findings 135 (ii 0 · iv unmapped 135); eval_mismatches_adjudicated 0; expert_rulings_against 0; agreement_rate n/a agreement≠correctness; code_linkage=declared-only)
+UNDERSTANDABLE: FAIL (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13)
+SCALABLE: PASS (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13)
+PHASE 1: NOT_DONE
+  report-only docs/reference/bylaw-code-findings.md STALE (never a blocker; --write refreshes it)
+  report-only twins: groups 106 · differ 52 (value 1 · label 51; 191 units) — never a blocker
+render docs/reference/bylaw-provisions.json sha256 34cc3f789d202679287ae84989dedbf8801d5add1a16f32921ed5b49cf05ec57
+render docs/reference/bylaw-provisions.md sha256 0dc9cf5a2674d9db69335cf883adf4b0b6434898b4388382a22922fccaa50178
+generate-ingest-batch: 11 ingestor batch values, 0 drifted
+generate-sharing-phase: 40 phase maps, 0 drifted
+✔ src/features/admin-controls/generated/logic-variable-groups.json is up to date
+✔ docs/reference/logic-variables-registry.md is up to date
+[generate-assert-schema-probe-lists] clean — no drift (337 declared names)
+[generate-assert-parcel-sanity-descriptor] clean — no drift (46 checks, 1 invariants, 8 plausibility, 38 logic_variables)
+[generate-assert-global-coverage-descriptor] clean — no drift (305 checks, 25 logic_variables, 25 read tables)
+[generate-assert-data-bounds-descriptor] clean — no drift (52 checks, 33 logic_variables, 16 read tables)
+[generate-last-measured] CHECK: 18 descriptor(s); changed 0, unsourced 0, skipped 0, missing 0
+[generate-last-measured] baseline (R-GQ): 0 listed stale entries (REFREEZE-BUNDLE-1), 0 problem(s)
+report-fields current (0 rendered fields); gates FAIL (report-only): RF-4, RF-7, RF-9
+[generate-conversion-roadmap] clean — no drift
+[generate-programme-backlog] clean — no drift
+[surface-registry] clean — no drift (182 rows, 182 descriptors)
+[step-handbook] docs/specs/01-pipeline/132_step_standard_handbook.md is up to date
+[bylaw-handbook] docs/specs/01-pipeline/133_bylaw_handbook.md is up to date (547 rules)
+[decision-log] clean — 137 log(s), 860 decision(s), 443 register row(s), 1446 citation(s), 0 owed by another lane, 16 no_ruling resting on an existing row; every approved decision has a register row or is owed, and every log matches its raw record
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS
+[bylaw-layer2-input] clean — docs/reference/bylaw-layer2-input.json current (table_version 7747ce26e7c3, 1937 input files)
+rule-lists: docs/reports/generated/rule-lists-by-kind.md is current
+[spec-split-check] clean — 43 move(s) verified, 11566 citations checked, 0 dangling, budgets held, 0 reader breaks, totality holds, every spec has a role.
+SELF-TEST PASSED — 7 known-bad fixtures fired, 1 negative control clean, 4 marker assertions.
+No drift — 533 field rows across 20 categories.
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcengine495
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 307ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  09:22:56
+   Duration  589ms (transform 39ms, setup 11ms, collect 10ms, tests 307ms, environment 0ms, prepare 24ms)
+
+PASS — 14 live doc(s)
+[step-validate] programme: blocks batching: 0 (scripts/steps/_schema/programme-items.json; npm run programme-backlog for the full table)
+[step-validate] #43 (commit) PASS OWNER-SPEC-DIFF: 0 file(s) appended to converted[] (index vs HEAD) — nothing to check
+[step-validate] --staged: no converted/pending step touched by this commit — nothing to validate, exiting clean.
+→ lint-staged could not find any staged files matching configured tasks.
+footgun[multi-transaction] (info): scripts/backfill-realtor-permit-trades.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/classify-lifecycle-phase.js has 6 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/classify-permits.js has 5 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/classify-scope.js has 3 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/close-stale-permits.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/compute-cost-estimates.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/compute-opportunity-scores.js has 9 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/compute-phase-calibration.js has 3 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/compute-storey-norms.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/compute-timing-calibration-v2.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/compute-trade-forecasts.js has 3 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/dispatch-notifications.js has 6 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/enrich-wsib.js has 3 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/link-coa.js has 7 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/load-permits.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/migrate-to-lead-id.js has 3 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+footgun[multi-transaction] (info): scripts/update-tracked-projects.js has 5 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+note: compute-purity: no declared set for scripts/lib/address-normalizers.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/address-points-csv-drift.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/address.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/archetypes.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/assert-data-bounds-fields.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/assert-global-coverage-fields.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/assert-parcel-sanity-fields.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/build-norms.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/bylaw-lot-row.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/bylaw-materialize.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/bylaw-resolution.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/coa-cost-model.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/coa-link-sql.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/coa-notices/aic-values.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/coa-notices/parse-values.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/coa-scope-classifier.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/coa-trade-classifier.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/assert-schema.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/catalogue.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/disclosures.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/layer2-cells.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/neighbour-facts.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/renovation.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/rows.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/split.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/compute/maxbld/two-structure.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/dead-tuple-ratio.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/lifecycle-phase.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/max-build.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/optimal-config-cols.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/optimal-config.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/parcel-cost-cols.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/parcel-cost.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/parcels-csv-drift.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/safe-math.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/tag-product-matrix.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/units.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/vocab-coverage.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/zoning-attr-drift.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for scripts/lib/zoning-precedence.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for src/features/leads/lib/archetype-cost-map.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+note: compute-purity: no declared set for src/features/leads/lib/cost-model-shared.js (no sibling descriptor, no DECLARED literal) — G2 skipped for this file
+footgun[step-shape] (info): 29/37 unconverted manifest step files violate the frozen shape (Spec 122 §5.1). This is the expected pre-conversion state and does NOT gate — see scripts/steps/_schema/converted.json.
+footgun[step-shape] (info): scripts/load-coa.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/quality/assert-coa-freshness.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/link-coa-to-parcels.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/enrich-coa-zoning.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/classify-coa-scope.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/classify-coa-trades.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/compute-coa-cost-estimates.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+footgun[step-shape] (info): scripts/load-coa-notices.js is shape-clean but NOT in scripts/steps/_schema/converted.json — if its conversion landed, add it there so the gate arms.
+✅ Step-shape gate clean (29 converted step file(s) enforced; 42 compute module(s) enforced against scripts/ast-grep-rules/compute-shape.yml; 1 compute-purity site(s), all ledger-allowed).
+✅ Footgun gate clean (silent-catch-fallback, env-default-in-lib, comment-rot, silent-row-drop, pool-boundary, direct-advisory-lock, bare-mutation, multi-transaction, sql-now, loop-query, unbounded-push-in-stream, step-shape)
+
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+
+
+> buildo@0.1.0 lint
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+
+./src/components/FreshnessTimeline.tsx
+493:42  Warning: The ref value 'optimisticTimerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'optimisticTimerRef.current' to a variable inside the effect, and use that variable in the cleanup function.  react-hooks/exhaustive-deps
+
+./src/components/search/FilterPanel.tsx
+114:6  Warning: React Hook useEffect has a missing dependency: 'updateFilter'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/features/admin-controls/components/ControlPanelShell.tsx
+44:52  Warning: React Hook useMemo has unnecessary dependencies: 'draftConfig' and 'productionConfig'. Either exclude them or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/features/leads/api/envelope.ts
+33:6  Warning: 'SuccessStatus' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/features/leads/api/types.ts
+8:15  Warning: 'LeadFeedQuery' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/builders/extract-contacts.ts
+49:7  Warning: 'PHONE_REJECT' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/classification/rules.ts
+53:7  Warning: 'TIER_2_RULES' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+80:7  Warning: 'STRUCTURE_TYPE_RULES' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+131:7  Warning: 'TIER_3_RULES' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/db/generated/schema.ts
+714:5  Warning: 'table' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+1986:5  Warning: 'table' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+2051:5  Warning: 'table' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+2183:5  Warning: 'table' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+2270:5  Warning: 'table' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+2947:5  Warning: 'table' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+
+./src/lib/db/ssl-config.ts
+79:5  Warning: Unused eslint-disable directive (no problems were reported from 'no-new').
+
+./src/lib/export/csv.ts
+5:10  Warning: 'getClient' is defined but never used.  @typescript-eslint/no-unused-vars
+6:10  Warning: 'logError' is defined but never used.  @typescript-eslint/no-unused-vars
+14:7  Warning: 'UTF8_BOM' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+80:10  Warning: 'buildFilterClauses' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/parcels/lot-size-entry.ts
+246:7  Warning: 'PAGE_FLAGS' is assigned a value but only used as a type.  @typescript-eslint/no-unused-vars
+
+./src/tests/aeh-write-plan.logic.test.ts
+44:7  Warning: 'CLOCK_MS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/api-leads-view.infra.test.ts
+266:27  Warning: '_r' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/assert-parcel-sanity.infra.test.ts
+25:7  Warning: 'audit' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/assert-schema-ledger-locks.logic.test.ts
+19:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+20:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+40:63  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+48:149  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/backlog/lane-claims.logic.test.ts
+23:13  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+54:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+62:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+87:62  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+90:41  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/coa-cumulative.logic.test.ts
+37:20  Warning: '_b' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+39:21  Warning: '_p' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/coa-key.logic.test.ts
+39:41  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+43:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+44:49  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+49:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+56:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/coa-round.logic.test.ts
+135:17  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+146:92  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+149:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+152:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+155:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+230:43  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+249:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+257:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/coa-scorecard.logic.test.ts
+40:11  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+41:52  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+48:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+65:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+78:45  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+86:41  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+105:41  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+108:61  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+120:61  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+125:43  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+126:38  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+128:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+131:61  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+140:41  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+142:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+151:61  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+177:25  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+178:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+180:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+181:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+181:84  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+185:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+189:45  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+193:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+194:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+198:53  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+201:81  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/compute-opportunity-scores.infra.test.ts
+572:11  Warning: 'matches' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/config-meta.logic.test.ts
+96:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+133:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/db/backfill-smeared-enriched-status.db.test.ts
+34:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+42:13  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+83:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/db/enrich-permits-centreline.db.test.ts
+72:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/db/enrich-permits-heritage.db.test.ts
+67:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/db/enrich-ravines.db.test.ts
+26:15  Warning: '__filename' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/db/flight-board-roundtrip.db.test.ts
+54:7  Warning: 'COLON_FORM_ARCHIVE_ID' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+57:7  Warning: 'CANONICAL_LEAD_KEY' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/db/refresh-snapshot-consolidation.db.test.ts
+31:13  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/diff-narrator.logic.test.ts
+16:21  Warning: 'beforeEach' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/fixtures/mcbylaws-gate/red-literals.mjs
+2:7  Warning: 'SIDE' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/gate-logic-version.infra.test.ts
+27:49  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/gate-mode-emits-type.infra.test.ts
+24:49  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+34:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+253:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+270:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/gate-registries.infra.test.ts
+37:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/gate-terminals-records-meta.infra.test.ts
+25:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+31:48  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+39:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/geocode-permits.infra.test.ts
+42:1  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+
+./src/tests/ingest-ckan-primary.logic.test.ts
+106:82  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-derived-target.logic.test.ts
+65:44  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+204:53  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-on-error-warn-row.logic.test.ts
+67:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+68:48  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0x-counters.logic.test.ts
+172:60  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+208:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+252:35  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+263:58  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+264:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0x-idempotency.logic.test.ts
+218:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+243:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+254:75  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+308:35  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+311:56  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+424:38  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0x-runner.logic.test.ts
+206:92  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+239:64  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+267:38  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+287:13  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+288:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+311:19  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+312:24  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+366:11  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+482:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+483:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+484:11  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+484:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+553:38  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+555:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0y-fullrun.logic.test.ts
+56:7  Warning: 'noopLog' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+170:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+186:62  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+429:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+430:15  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0y-gate.logic.test.ts
+166:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+182:62  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+368:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+763:44  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+910:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+911:64  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+1007:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+1052:107  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+1057:126  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+1070:55  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+1129:73  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0y-schema.logic.test.ts
+325:70  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+326:52  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+329:65  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+332:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+437:61  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+449:62  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+463:47  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+484:43  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+555:52  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+556:108  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+570:86  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+591:86  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+602:84  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-prereq-0z1-schema.logic.test.ts
+102:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+103:55  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+129:53  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+130:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+134:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+171:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+182:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+195:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+206:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+263:76  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+273:97  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+289:79  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+312:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+318:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/ingest-seen-touch.logic.test.ts
+130:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/inspections.logic.test.ts
+574:20  Warning: '_yearSeq' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+596:20  Warning: '_yearSeq' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+703:13  Warning: 'badUrl' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+816:9  Warning: 'routeSource' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/load-address-points.infra.test.ts
+169:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-floating-promises').
+
+./src/tests/materialize-rows.logic.test.ts
+31:43  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+257:43  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/maxbld-auth.logic.test.ts
+364:9  Warning: 'LINK' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcbylaws-citeparse.logic.test.ts
+19:54  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+27:20  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/mcbylaws-gate.logic.test.ts
+502:11  Warning: 'root' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcbylaws-loop-gate-context.logic.test.ts
+123:7  Warning: 'clone' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+249:7  Warning: 'PROMOTE_110' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+250:7  Warning: 'PROMOTE_110_113' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+264:7  Warning: 'ROUND_IDS_A' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+269:10  Warning: 'groupOf' is defined but never used.  @typescript-eslint/no-unused-vars
+426:16  Warning: 'boundPathsInRange' is defined but never used.  @typescript-eslint/no-unused-vars
+438:10  Warning: 'boundBlobsInRange' is defined but never used.  @typescript-eslint/no-unused-vars
+458:10  Warning: 'stageRound' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcbylaws-loop-gate-eval.logic.test.ts
+136:7  Warning: 'runCase' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcbylaws-loop-inc7-score-buildings.logic.test.ts
+21:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+22:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+70:26  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+105:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+105:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+105:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+106:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+106:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+106:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+108:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+108:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+108:63  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+113:24  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+113:45  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/mcbylaws-loop-inc7-score-panel.logic.test.ts
+22:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+23:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+70:24  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+70:45  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+72:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+72:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+72:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:63  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+74:24  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+112:7  Warning: 'CASE' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcbylaws-loop-inc7-score.logic.test.ts
+19:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+20:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+62:26  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+77:24  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+79:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+79:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+79:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+80:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+80:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+80:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+83:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+83:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+83:63  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+86:60  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+87:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+677:62  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+678:69  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+679:67  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+702:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/mcbylaws-loop-regression.logic.test.ts
+63:7  Warning: 'nx' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcbylaws-summarycollect.logic.test.ts
+69:19  Warning: 'a' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcproof-approval.logic.test.ts
+22:6  Warning: 'Vocab' is defined but never used.  @typescript-eslint/no-unused-vars
+136:10  Warning: 'assertSortedUnique' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcproof-prompts.logic.test.ts
+30:7  Warning: 'tmpDir' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/mcproof-records.logic.test.ts
+77:7  Warning: 'tmpDir' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+250:21  Warning: '_dropped' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+397:23  Warning: '_dropped' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/parcel-checkout.infra.test.ts
+95:78  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/pipeline-sdk.logic.test.ts
+2526:54  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+2526:64  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+2535:54  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+2535:64  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+2546:56  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+2546:66  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/producer-ratio-pin.logic.test.ts
+235:17  Warning: '_of' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/property/buildFrame.property.test.ts
+7:20  Warning: 'expect' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/sql-witness-harness.logic.test.ts
+24:1  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+435:12  Warning: 'forbiddenPool' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/sql-witness-trace.logic.test.ts
+118:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+374:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+389:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+
+./src/tests/step-library.logic.test.ts
+2983:9  Warning: 'os' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+6979:61  Warning: 'ctx' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+
+./src/tests/step-registry.logic.test.ts
+161:25  Warning: 'downstream' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/address_points/violations.test.ts
+39:7  Warning: 'NORMALIZER_REL' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+40:7  Warning: 'WRITE_REL' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/classify_coa_scope/ledger-locks.logic.test.ts
+10:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+12:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+14:25  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+17:104  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/classify_coa_trades/ledger-locks.logic.test.ts
+17:24  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+17:37  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+19:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+21:109  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+24:22  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+27:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+30:22  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+30:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+37:121  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+43:56  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/coa/dispatch.logic.test.ts
+239:60  Warning: '_drop' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+311:60  Warning: '_drop' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/coa/ledger-locks.logic.test.ts
+16:20  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+16:203  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+17:28  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+24:17  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+36:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+43:28  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/compute_coa_cost_estimates/ledger-locks.logic.test.ts
+12:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+15:45  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+35:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/compute_maxbld_scenarios/golden-25.logic.test.ts
+51:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+51:88  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+34:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+42:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/compute_maxbld_scenarios/increment3-worked-examples.logic.test.ts
+29:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+37:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
+44:7  Warning: 'setArea' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/enrich_parcels/major-street.logic.test.ts
+16:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+18:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+20:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+80:17  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+81:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+83:28  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+93:64  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+110:37  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+124:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/enrich_parcels/sixplex.logic.test.ts
+12:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+15:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+23:26  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+23:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+36:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+39:17  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+53:26  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+61:28  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+61:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+62:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+67:47  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+86:35  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+89:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+89:83  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+90:44  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+90:80  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+103:45  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+130:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+136:39  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+145:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+152:33  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+152:48  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+230:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+231:58  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+255:15  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+257:51  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+259:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+263:37  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+323:52  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+329:71  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+369:49  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+370:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+371:48  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+375:35  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+380:71  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+386:16  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+388:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/enrich_parcels/violations.test.ts
+217:10  Warning: 'stepSource' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/link_coa_to_parcels/ledger-locks.logic.test.ts
+13:22  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+18:22  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+22:23  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+22:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/link_parcel_addresses/violations.test.ts
+119:7  Warning: 'FORCE_FULL_ENV' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+153:7  Warning: 'WARN_FAIL_CHECK_IDS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+158:7  Warning: 'INFO_CHECK_IDS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+203:7  Warning: 'T6_DEFAULT' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+204:7  Warning: 'T7_DEFAULT' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+447:10  Warning: 'manifest' is defined but only used as a type.  @typescript-eslint/no-unused-vars
+1379:11  Warning: 'd' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/link_wsib/violations.test.ts
+100:7  Warning: 'WSIB_WRITE_COLUMNS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+101:7  Warning: 'ENTITIES_WRITE_COLUMNS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+108:7  Warning: 'FORCE_FULL_ENV' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+120:7  Warning: 'WARN_CHECK_IDS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+121:7  Warning: 'INFO_CHECK_IDS' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+151:7  Warning: 'T2_DEFAULT' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+152:7  Warning: 'T6_DEFAULT' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+168:7  Warning: 'currentWrite' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+365:10  Warning: 'checkById' is defined but never used.  @typescript-eslint/no-unused-vars
+401:10  Warning: 'manifest' is defined but only used as a type.  @typescript-eslint/no-unused-vars
+405:10  Warning: 'strings' is defined but never used.  @typescript-eslint/no-unused-vars
+544:86  Warning: 'v' is defined but never used. Allowed unused args must match /^_/u.  @typescript-eslint/no-unused-vars
+1240:11  Warning: 'd' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/load_bylaw_map_areas/violations.test.ts
+25:18  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+114:52  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+123:32  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+128:21  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+146:11  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+152:49  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+159:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+162:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+166:44  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+191:22  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+193:39  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+197:39  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+204:22  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+212:39  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+223:10  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+224:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+225:47  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+227:1  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+228:15  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+230:57  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+231:29  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+235:28  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+333:35  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+373:43  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+426:37  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+435:70  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+541:51  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/steps/load_centreline/violations.test.ts
+374:24  Warning: '_dropped' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/load_zoning/violations.test.ts
+1145:10  Warning: 'writeByTable' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/steps/refresh_snapshot/violations.test.ts
+172:10  Warning: 'git' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/surfaces/report-generator-fields.logic.test.ts
+219:189  Warning: '_note' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+221:84  Warning: '_note' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/surfaces/web-account.logic.test.ts
+342:23  Warning: '_drop' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/surfaces/web-subscribe.logic.test.ts
+89:24  Warning: '_drop' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/update-tracked-projects.infra.test.ts
+348:11  Warning: 'txEnd' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/write-class-disposition.infra.test.ts
+88:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+331:78  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/write-set-null-unless.logic.test.ts
+68:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcengine495
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (11 tests | 7 failed) 1104ms
+   × F: the fitted family is declared as data > F2 every copy is its base row after the declared substitutions only; the totals; C6 and C7 for copies 4ms
+     → expected [ Array(1) ] to deeply equal []
+   × F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > F4 one member per family row; five own members with reasons, two copied; the extra row and the two inputs rows exist 1ms
+     → expected undefined to deeply equal { roof_form: 'pitched' }
+   × F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > F4 plants: a changed token on a copied member, an undeclared pitched fitted row and a member dropped from copied each go red 1ms
+     → Cannot read properties of undefined (reading 'expression')
+   × F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > F4 the units isolation and the no-direct-read guard cover the pitched members (planted reds) 1ms
+     → expected [ Array(1) ] to include 'units_pitched_a: reads the copy store…'
+   × F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > R1, R2 and R2b on the pitched members (planted lines) 1ms
+     → expected [] to include 'R1: a part binds attic_plate_m2'
+   × R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants) > R5 holds on the golden 25 x 2: the area of the paired set is the headline; refused exactly A0166 and A0553 on both types 1ms
+     → expected [ …(3) ] to deeply equal []
+   × R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants) > R5 plants: the flat set under a ridge-a headline, a flat fallback where ridge b leads and an extra refusal each go red 0ms
+     → expected false to be true // Object.is equality
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (41 tests | 37 failed) 1232ms
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0175 detached_house 4ms
+     → expected [ 'A0175', 'detached_house', …(2) ] to deeply equal [ 'A0175', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0561 detached_house 0ms
+     → expected [ 'A0561', 'detached_house', …(2) ] to deeply equal [ 'A0561', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0170 detached_house 0ms
+     → expected [ 'A0170', 'detached_house', …(2) ] to deeply equal [ 'A0170', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0097 detached_house 0ms
+     → expected [ 'A0097', 'detached_house', …(2) ] to deeply equal [ 'A0097', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0179 detached_house 0ms
+     → expected [ 'A0179', 'detached_house', …(2) ] to deeply equal [ 'A0179', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0553 detached_house 0ms
+     → expected [ 'A0553', 'detached_house', …(2) ] to deeply equal [ 'A0553', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0375 detached_house 0ms
+     → expected [ 'A0375', 'detached_house', …(2) ] to deeply equal [ 'A0375', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0182 detached_house 0ms
+     → expected [ 'A0182', 'detached_house', …(2) ] to deeply equal [ 'A0182', 'detached_house', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0175 detached_houseplex 0ms
+     → expected [ 'A0175', 'detached_houseplex', …(2) ] to deeply equal [ 'A0175', 'detached_houseplex', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0097 detached_houseplex 0ms
+     → expected [ 'A0097', 'detached_houseplex', …(2) ] to deeply equal [ 'A0097', 'detached_houseplex', …(2) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0561 house_with_secondary_suite 0ms
+     → expected [ 'A0561', …(3) ] to deeply equal [ 'A0561', …(3) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0097 house_with_secondary_suite 0ms
+     → expected [ 'A0097', …(3) ] to deeply equal [ 'A0097', …(3) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0094 detached_houseplex 0ms
+     → expected [ 'A0094', 'detached_houseplex', …(3) ] to deeply equal [ 'A0094', 'detached_houseplex', …(3) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0553 detached_houseplex 0ms
+     → expected [ 'A0553', 'detached_houseplex', …(3) ] to deeply equal [ 'A0553', 'detached_houseplex', …(3) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0553 house_with_secondary_suite 0ms
+     → expected [ 'A0553', …(4) ] to deeply equal [ 'A0553', …(4) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0166 detached_house 0ms
+     → expected [ 'A0166', 'detached_house', …(3) ] to deeply equal [ 'A0166', 'detached_house', …(3) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0166 detached_houseplex 0ms
+     → expected [ 'A0166', 'detached_houseplex', …(3) ] to deeply equal [ 'A0166', 'detached_houseplex', …(3) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0166 house_with_secondary_suite 0ms
+     → expected [ 'A0166', …(4) ] to deeply equal [ 'A0166', …(4) ]
+   × P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > the planted vector: counted attic 0 with a plate above 0 still has a floor above the walls and one level above them 3ms
+     → runRow: unknown row floor_above_walls_fit_m2
+   × P2: the independent bounds first, then the identity, then the counts > the counts: 69 computed, 6 refused; floor above walls 35; above 3 storeys 19; pitch above 1 9; height not evaluated 6 0ms
+     → expected [ +0, 75 ] to deeply equal [ 69, 6 ]
+   × P2: the independent bounds first, then the identity, then the counts > the rafter-span case: all ten rows refuse no_cited_rafter_span, each row not evaluated 0ms
+     → expected [ 'attic_plate_m2', undefined, …(1) ] to deeply equal [ 'attic_plate_m2', …(2) ]
+   × P2: the independent bounds first, then the identity, then the counts > the ridge lock: where ridge b leads, all ten rows refuse fitted_ridge_runs_other_way and no pitched figure is emitted 0ms
+     → expected [ 'A0553|detached_houseplex', …(3) ] to deeply equal [ 'A0553|detached_houseplex', …(3) ]
+   × P2: the independent bounds first, then the identity, then the counts > planted: the guard deleted from an in-memory catalogue copy lets a ridge-a figure appear on A0553 and the ridge word is lost (red) 6ms
+     → expected false to be true // Object.is equality
+   × P2: the independent bounds first, then the identity, then the counts > planted: a pure token copy of the flat rows (221.511 against 153.252 on A0175) breaks the identity (red) 0ms
+     → expected false to be true // Object.is equality
+   × P3: uncapped lots (RR-0708 ruling 3) and A0166 > on the 47 uncapped cases every set is the maximum shape; no capped case is 0ms
+     → expected +0 to be 47 // Object.is equality
+   × P3: uncapped lots (RR-0708 ruling 3) and A0166 > A0166 refuses on each of the three types with the reason of footprint_max_m2 (no footprint; outside ruling 3) 0ms
+     → expected [ 'detached_house', …(3) ] to deeply equal [ 'detached_house', …(3) ]
+   × P4: the kept slope (RR-0708 ruling 1) > peak - walls = roof_pitch_a x half_span_a_m on every case with both figures 0ms
+     → expected +0 to be 63 // Object.is equality
+   × P4: the kept slope (RR-0708 ruling 1) > planted: the peak at the height limit (A0175: 5.976 -> 11) breaks it (red) 0ms
+     → expected false to be true // Object.is equality
+   × P5: the floor above the main walls at the fitted footprint (RR-0708 ruling 2) > planted: the floor above the walls taken at Fmax (A0175: 87.984 against 72.201) is red 0ms
+     → expected false to be true // Object.is equality
+   × P6a then P6: the audit counts > P6a the test counter counts the ridge refusal raised directly on wall_storeys_fit_pitched (2), and the inherited reason on depth_fit_pitched_m (2) 0ms
+     → expected +0 to be 2 // Object.is equality
+   × P6a then P6: the audit counts > P6 every pitched audit entry counts as declared; a wrong expected count is red 1ms
+     → expected [ …(7) ] to deeply equal []
+   × refusal plants: one vector per new refuse word and branch (never a clip) > fitted_attic_test_changes: the qualifying area at 47.89 (the attic 58.35 still counts at full size, 47.88 at F) refuses the floor above the walls and the storeys 6ms
+     → Cannot read properties of undefined (reading 'status')
+   × refusal plants: one vector per new refuse word and branch (never a clip) > fitted_height_above_max: an injected height limit of 5 m under the 5.976 m peak (the M-415 seam of card A) refuses 3ms
+     → runRow: unknown row height_fit_pitched_m
+   × refusal plants: one vector per new refuse word and branch (never a clip) > fitted_main_wall_above_max: wall storeys set above min(wall_storeys, storeys_max) refuse the main wall 2ms
+     → runRow: unknown row main_wall_height_fit_pitched_m
+   × refusal plants: one vector per new refuse word and branch (never a clip) > fitted_storeys_above_max: a pitched floor area above the full stack refuses the wall storeys 2ms
+     → runRow: unknown row wall_storeys_fit_pitched
+   × P7: tags, types, readings, switches, the exact ten ids and the parent hash > the ten rows: pitched tag, three principal types, increment 5, an on formula switch, a reading of the closed confidence list; validateCatalogue = [] 1ms
+     → expected [] to deeply equal [ 'attic_plate_m2', …(9) ]
+   × P7: tags, types, readings, switches, the exact ten ids and the parent hash > one parent hash over catalogue rows 0 to 139, switchboard rows 0 to 182 and the existing audit entries (the Option 5 why text on its own) 1ms
+     → expected [ 'expected', …(1) ] to deeply equal [ 'expected', …(1) ]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 44 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F: the fitted family is declared as data > F2 every copy is its base row after the declared substitutions only; the totals; C6 and C7 for copies
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "pitched: fitted_family declares no pitched block",
++ ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:196:43
+    194| 
+    195|   it('F2 every copy is its base row after the declared substitutions o…
+    196|     expect(familyViolations(CAT(), SW())).toEqual([]);
+       |                                           ^
+    197|   });
+    198| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > F4 one member per family row; five own members with reasons, two copied; the extra row and the two inputs rows exist
+AssertionError: expected undefined to deeply equal { roof_form: 'pitched' }
+
+- Expected: 
+Object {
+  "roof_form": "pitched",
+}
+
++ Received: 
+undefined
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:241:30
+    239|   it('F4 one member per family row; five own members with reasons, two…
+    240|     const p = CAT().fitted_family?.pitched as Json | undefined;
+    241|     expect(p?.design_option).toEqual({ roof_form: 'pitched' });
+       |                              ^
+    242|     expect(Object.keys(p?.members ?? {}).sort()).toEqual([...CAT().fit…
+    243|     expect(p?.copied).toEqual(['depth_fit_m', 'rear_yard_fit_m']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > F4 plants: a changed token on a copied member, an undeclared pitched fitted row and a member dropped from copied each go red
+TypeError: Cannot read properties of undefined (reading 'expression')
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:252:22
+    250|     const changed = CAT();
+    251|     const d = (changed.rows as Json[]).find((r) => r.id === 'depth_fit…
+    252|     d.expression = d.expression.replace('front_rear_wall_width_m', 'bu…
+       |                      ^
+    253|     expect(familyViolations(changed, SW())).toContain('depth_fit_pitch…
+    254|     const undeclared = CAT();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > F4 the units isolation and the no-direct-read guard cover the pitched members (planted reds)
+AssertionError: expected [ Array(1) ] to include 'units_pitched_a: reads the copy store…'
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:266:43
+    264|     const ua = (units.rows as Json[]).find((r) => r.id === 'units_pitc…
+    265|     ua.expression = `${ua.expression} + storeys_fit_pitched`;
+    266|     expect(familyViolations(units, SW())).toContain('units_pitched_a: …
+       |                                           ^
+    267|     const flat = CAT();
+    268|     const fp = (flat.rows as Json[]).find((r) => r.id === 'footprint_f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > R1, R2 and R2b on the pitched members (planted lines)
+AssertionError: expected [] to include 'R1: a part binds attic_plate_m2'
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:279:70
+    277|     const cat = CAT();
+    278|     const bt = BT();
+    279|     expect(lineViolations(planted('o1', 'attic_plate_m2'), cat, bt)).t…
+       |                                                                      ^
+    280|     expect(lineViolations(planted('o1', 'storeys_fit_pitched'), cat, b…
+    281|     expect(lineViolations(planted('o2', 'storeys_fit_pitched'), cat, b…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants) > R5 holds on the golden 25 x 2: the area of the paired set is the headline; refused exactly A0166 and A0553 on both types
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "R5: A0553|detached_houseplex shows a pitched set under headline:gfa_pitched_b_m2",
++   "R5: A0553|house_with_secondary_suite shows a pitched set under headline:gfa_pitched_b_m2",
++   "R5: refused A0097|detached_houseplex, A0097|house_with_secondary_suite, A0166|detached_houseplex, A0166|house_with_secondary_suite, A0175|detached_houseplex, A0175|house_with_secondary_suite, A0179|house_with_secondary_suite, A0182|detached_houseplex, A0193|detached_houseplex, A0193|house_with_secondary_suite, A0203|detached_houseplex, A0205|detached_houseplex, A0229|detached_houseplex, A0277|detached_houseplex, A0354|detached_houseplex, A0354|house_with_secondary_suite, A0388|detached_houseplex, A0388|house_with_secondary_suite, A0399|house_with_secondary_suite, A0553|detached_houseplex, A0553|house_with_secondary_suite, A0561|detached_houseplex, A0561|house_with_secondary_suite, A0578|detached_houseplex, A0578|house_with_secondary_suite",
++ ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:335:47
+    333|   it('R5 holds on the golden 25 x 2: the area of the paired set is the…
+    334|     expect(RES.size).toBe(50);
+    335|     expect(roofViolations(RES, ROOF_PAIRING)).toEqual([]);
+       |                                               ^
+    336|   });
+    337|   it('R5 plants: the flat set under a ridge-a headline, a flat fallbac…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants) > R5 plants: the flat set under a ridge-a headline, a flat fallback where ridge b leads and an extra refusal each go red
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:343:175
+    341|     const extra = new Map(RES);
+    342|     extra.set('A0175|detached_houseplex', { ...RES.get('A0175|detached…
+    343|     expect(roofViolations(extra, ROOF_PAIRING).some((v) => v.startsWit…
+       |                                                                                                                                                                               ^
+    344|   });
+    345| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0175 detached_house
+AssertionError: expected [ 'A0175', 'detached_house', …(2) ] to deeply equal [ 'A0175', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0175",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0561 detached_house
+AssertionError: expected [ 'A0561', 'detached_house', …(2) ] to deeply equal [ 'A0561', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0561",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0170 detached_house
+AssertionError: expected [ 'A0170', 'detached_house', …(2) ] to deeply equal [ 'A0170', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0170",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0097 detached_house
+AssertionError: expected [ 'A0097', 'detached_house', …(2) ] to deeply equal [ 'A0097', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0097",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0179 detached_house
+AssertionError: expected [ 'A0179', 'detached_house', …(2) ] to deeply equal [ 'A0179', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0179",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0553 detached_house
+AssertionError: expected [ 'A0553', 'detached_house', …(2) ] to deeply equal [ 'A0553', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0553",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0375 detached_house
+AssertionError: expected [ 'A0375', 'detached_house', …(2) ] to deeply equal [ 'A0375', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0375",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0182 detached_house
+AssertionError: expected [ 'A0182', 'detached_house', …(2) ] to deeply equal [ 'A0182', 'detached_house', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0182",
+    "detached_house",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0175 detached_houseplex
+AssertionError: expected [ 'A0175', 'detached_houseplex', …(2) ] to deeply equal [ 'A0175', 'detached_houseplex', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0175",
+    "detached_houseplex",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0097 detached_houseplex
+AssertionError: expected [ 'A0097', 'detached_houseplex', …(2) ] to deeply equal [ 'A0097', 'detached_houseplex', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0097",
+    "detached_houseplex",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0561 house_with_secondary_suite
+AssertionError: expected [ 'A0561', …(3) ] to deeply equal [ 'A0561', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0561",
+    "house_with_secondary_suite",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0097 house_with_secondary_suite
+AssertionError: expected [ 'A0097', …(3) ] to deeply equal [ 'A0097', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0097",
+    "house_with_secondary_suite",
+    "wall_storeys_fit_pitched",
+-   false,
++   true,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:111:54
+    109|     for (const f of [...SET, 'attic_plate_m2']) {
+    110|       const got = num(r[f]);
+    111|       expect([want.lot, want.type, f, got === null]).toEqual([want.lot…
+       |                                                      ^
+    112|       const tol = STOREYS.has(f) ? 0 : f.endsWith('_m2') ? FIX.toleran…
+    113|       expect([want.lot, want.type, f, Math.abs((got as number) - want[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0094 detached_houseplex
+AssertionError: expected [ 'A0094', 'detached_houseplex', …(3) ] to deeply equal [ 'A0094', 'detached_houseplex', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0094",
+    "detached_houseplex",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "no_cited_rafter_span",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:106:89
+    104|       const reason = want.reason === 'footprint_max_m2' ? r.footprint_…
+    105|       expect([want.lot, typeof reason === 'string' && reason !== '']).…
+    106|       for (const f of TEN) expect([want.lot, want.type, f, r[f]?.statu…
+       |                                                                                         ^
+    107|       return;
+    108|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0553 detached_houseplex
+AssertionError: expected [ 'A0553', 'detached_houseplex', …(3) ] to deeply equal [ 'A0553', 'detached_houseplex', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0553",
+    "detached_houseplex",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "fitted_ridge_runs_other_way",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:106:89
+    104|       const reason = want.reason === 'footprint_max_m2' ? r.footprint_…
+    105|       expect([want.lot, typeof reason === 'string' && reason !== '']).…
+    106|       for (const f of TEN) expect([want.lot, want.type, f, r[f]?.statu…
+       |                                                                                         ^
+    107|       return;
+    108|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0553 house_with_secondary_suite
+AssertionError: expected [ 'A0553', …(4) ] to deeply equal [ 'A0553', …(4) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0553",
+    "house_with_secondary_suite",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "fitted_ridge_runs_other_way",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:106:89
+    104|       const reason = want.reason === 'footprint_max_m2' ? r.footprint_…
+    105|       expect([want.lot, typeof reason === 'string' && reason !== '']).…
+    106|       for (const f of TEN) expect([want.lot, want.type, f, r[f]?.statu…
+       |                                                                                         ^
+    107|       return;
+    108|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0166 detached_house
+AssertionError: expected [ 'A0166', 'detached_house', …(3) ] to deeply equal [ 'A0166', 'detached_house', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0166",
+    "detached_house",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "unlimited_in_arithmetic",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:106:89
+    104|       const reason = want.reason === 'footprint_max_m2' ? r.footprint_…
+    105|       expect([want.lot, typeof reason === 'string' && reason !== '']).…
+    106|       for (const f of TEN) expect([want.lot, want.type, f, r[f]?.statu…
+       |                                                                                         ^
+    107|       return;
+    108|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0166 detached_houseplex
+AssertionError: expected [ 'A0166', 'detached_houseplex', …(3) ] to deeply equal [ 'A0166', 'detached_houseplex', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0166",
+    "detached_houseplex",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "unlimited_in_arithmetic",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:106:89
+    104|       const reason = want.reason === 'footprint_max_m2' ? r.footprint_…
+    105|       expect([want.lot, typeof reason === 'string' && reason !== '']).…
+    106|       for (const f of TEN) expect([want.lot, want.type, f, r[f]?.statu…
+       |                                                                                         ^
+    107|       return;
+    108|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > A0166 house_with_secondary_suite
+AssertionError: expected [ 'A0166', …(4) ] to deeply equal [ 'A0166', …(4) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0166",
+    "house_with_secondary_suite",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "unlimited_in_arithmetic",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:106:89
+    104|       const reason = want.reason === 'footprint_max_m2' ? r.footprint_…
+    105|       expect([want.lot, typeof reason === 'string' && reason !== '']).…
+    106|       for (const f of TEN) expect([want.lot, want.type, f, r[f]?.statu…
+       |                                                                                         ^
+    107|       return;
+    108|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots) > the planted vector: counted attic 0 with a plate above 0 still has a floor above the walls and one level above them
+Error: runRow: unknown row floor_above_walls_fit_m2
+ ❯ Object.runRow scripts/lib/compute/maxbld/rows.js:504:19
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:121:18
+    119|     const rows = Object.fromEntries(Object.entries(p.rows as Record<st…
+    120|     const input = { ...parcelInput(LOTS.get(p.lot) as Json, bt(s, p.ty…
+    121|     const up = R.runRow('floor_above_walls_fit_m2', input) as Json;
+       |                  ^
+    122|     expect([up.status, up.value]).toEqual(['computed', p.floor_above_w…
+    123|     const st = R.runRow('storeys_fit_pitched', { ...input, rows: { ...…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P2: the independent bounds first, then the identity, then the counts > the counts: 69 computed, 6 refused; floor above walls 35; above 3 storeys 19; pitch above 1 9; height not evaluated 6
+AssertionError: expected [ +0, 75 ] to deeply equal [ 69, 6 ]
+
+- Expected
++ Received
+
+  Array [
+-   69,
+-   6,
++   0,
++   75,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:152:53
+    150|     const all = [...RES.values()];
+    151|     const comp = all.filter(computed);
+    152|     expect([comp.length, all.length - comp.length]).toEqual([69, 6]);
+       |                                                     ^
+    153|     expect(comp.filter((r) => num(r.floor_above_walls_fit_m2)! > 0).le…
+    154|     expect(comp.filter((r) => num(r.storeys_fit_pitched)! > 3).length)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P2: the independent bounds first, then the identity, then the counts > the rafter-span case: all ten rows refuse no_cited_rafter_span, each row not evaluated
+AssertionError: expected [ 'attic_plate_m2', undefined, …(1) ] to deeply equal [ 'attic_plate_m2', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "no_cited_rafter_span",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:161:84
+    159|     const hit = [...RES.entries()].filter(([, r]) => r.gfa_pitched_a_m…
+    160|     expect(hit.map(([k]) => k)).toEqual(['A0094|detached_houseplex']);
+    161|     for (const f of TEN) expect([f, hit[0]![1][f]?.status, hit[0]![1][…
+       |                                                                                    ^
+    162|   });
+    163|   it('the ridge lock: where ridge b leads, all ten rows refuse fitted_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P2: the independent bounds first, then the identity, then the counts > the ridge lock: where ridge b leads, all ten rows refuse fitted_ridge_runs_other_way and no pitched figure is emitted
+AssertionError: expected [ 'A0553|detached_houseplex', …(3) ] to deeply equal [ 'A0553|detached_houseplex', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "A0553|detached_houseplex",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "fitted_ridge_runs_other_way",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:168:113
+    166|     const guarded = [...RES.entries()].filter(([, r]) => num(r.gfa_pit…
+    167|     expect(guarded).toEqual(bLeads);
+    168|     for (const k of bLeads) for (const f of TEN) expect([k, f, RES.get…
+       |                                                                                                                 ^
+    169|   });
+    170|   it('planted: the guard deleted from an in-memory catalogue copy lets…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P2: the independent bounds first, then the identity, then the counts > planted: the guard deleted from an in-memory catalogue copy lets a ridge-a figure appear on A0553 and the ridge word is lost (red)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:176:49
+    174|     }
+    175|     const r = rowsOf('A0553', 'detached_houseplex', undefined, s);
+    176|     expect(TEN.some((f) => num(r[f]) !== null)).toBe(true);
+       |                                                 ^
+    177|     expect(TEN.every((f) => r[f]?.reason === RIDGE)).toBe(false);
+    178|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P2: the independent bounds first, then the identity, then the counts > planted: a pure token copy of the flat rows (221.511 against 153.252 on A0175) breaks the identity (red)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:183:53
+    181|     const n = num(r.storeys_fit)!; const f = num(r.footprint_fit_m2)!;
+    182|     const up = num(r.attic_plate_m2)! * f / num(r.footprint_max_m2)!;
+    183|     expect(Math.abs(n * f + up - 221.511) <= 0.001).toBe(true);
+       |                                                     ^
+    184|     expect(identityHolds(n, f, up, num(r.gfa_pitched_m2)!)).toBe(false…
+    185|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P3: uncapped lots (RR-0708 ruling 3) and A0166 > on the 47 uncapped cases every set is the maximum shape; no capped case is
+AssertionError: expected +0 to be 47 // Object.is equality
+
+- Expected
++ Received
+
+- 47
++ 0
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:203:22
+    201|       expect([lot, type, atMax(r)]).toEqual([lot, type, isUncapped]);
+    202|     }
+    203|     expect(uncapped).toBe(47);
+       |                      ^
+    204|     // planted: A0175 (capped by FSI) is not the maximum shape
+    205|     expect(atMax(RES.get('A0175|detached_house') as Json)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P3: uncapped lots (RR-0708 ruling 3) and A0166 > A0166 refuses on each of the three types with the reason of footprint_max_m2 (no footprint; outside ruling 3)
+AssertionError: expected [ 'detached_house', …(3) ] to deeply equal [ 'detached_house', …(3) ]
+
+- Expected
++ Received
+
+  Array [
+    "detached_house",
+    "attic_plate_m2",
+-   "not_evaluated",
+-   "unlimited_in_arithmetic",
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:211:74
+    209|       const r = RES.get(`A0166|${type}`) as Json;
+    210|       expect([type, r.footprint_max_m2?.status]).toEqual([type, 'not_e…
+    211|       for (const f of TEN) expect([type, f, r[f]?.status, r[f]?.reason…
+       |                                                                          ^
+    212|     }
+    213|     expect(String(LOTS.get('A0166')!.e.footprint_max_m2?.reason ?? JSO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P4: the kept slope (RR-0708 ruling 1) > peak - walls = roof_pitch_a x half_span_a_m on every case with both figures
+AssertionError: expected +0 to be 63 // Object.is equality
+
+- Expected
++ Received
+
+- 63
++ 0
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:226:15
+    224|       expect([k, Math.abs(num(r.height_fit_pitched_m)! - num(r.main_wa…
+    225|     }
+    226|     expect(n).toBe(63);
+       |               ^
+    227|   });
+    228|   it('planted: the peak at the height limit (A0175: 5.976 -> 11) break…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P4: the kept slope (RR-0708 ruling 1) > planted: the peak at the height limit (A0175: 5.976 -> 11) breaks it (red)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:230:69
+    228|   it('planted: the peak at the height limit (A0175: 5.976 -> 11) break…
+    229|     const r = RES.get('A0175|detached_house') as Json;
+    230|     expect(Math.abs(num(r.height_fit_pitched_m)! - 5.976) <= 0.001).to…
+       |                                                                     ^
+    231|     expect(Math.abs(num(r.height_max_m)! - num(r.main_wall_height_fit_…
+    232|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P5: the floor above the main walls at the fitted footprint (RR-0708 ruling 2) > planted: the floor above the walls taken at Fmax (A0175: 87.984 against 72.201) is red
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:246:74
+    244|   it('planted: the floor above the walls taken at Fmax (A0175: 87.984 …
+    245|     const r = RES.get('A0175|detached_house') as Json;
+    246|     expect(Math.abs(num(r.floor_above_walls_fit_m2)! - 72.201) <= 0.00…
+       |                                                                          ^
+    247|     expect(Math.abs(num(r.attic_plate_m2)! - 87.984) <= 0.001).toBe(tr…
+    248|     expect(identityHolds(num(r.wall_storeys_fit_pitched)!, num(r.footp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P6a then P6: the audit counts > P6a the test counter counts the ridge refusal raised directly on wall_storeys_fit_pitched (2), and the inherited reason on depth_fit_pitched_m (2)
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:254:81
+    252| describe('P6a then P6: the audit counts', () => {
+    253|   it('P6a the test counter counts the ridge refusal raised directly on…
+    254|     expect(auditCount({ row: 'wall_storeys_fit_pitched', reason: RIDGE…
+       |                                                                                 ^
+    255|     expect(auditCount({ row: 'depth_fit_pitched_m', reason: RIDGE }, R…
+    256|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P6a then P6: the audit counts > P6 every pitched audit entry counts as declared; a wrong expected count is red
+AssertionError: expected [ …(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "pitched_fitted_ridge_runs_other_way: no audit entry",
++   "pitched_fitted_storeys_above_max: no audit entry",
++   "pitched_fitted_attic_test_changes: no audit entry",
++   "pitched_fitted_height_above_max: no audit entry",
++   "pitched_fitted_main_wall_above_max: no audit entry",
++   "pitched_fitted_storeys_above_three: no audit entry",
++   "pitched_fitted_roof_pitch_above_one: no audit entry",
++ ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:259:59
+    257|   it('P6 every pitched audit entry counts as declared; a wrong expecte…
+    258|     const entries = readJson('scripts/seeds/bylaw/layer3-catalogue.jso…
+    259|     expect(auditMismatches(entries, PITCHED_COUNTS, RES)).toEqual([]);
+       |                                                           ^
+    260|     expect(auditMismatches(entries, { ...PITCHED_COUNTS, pitched_fitte…
+    261|     const kinds = Object.fromEntries(entries.filter((a) => a.key in PI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > refusal plants: one vector per new refuse word and branch (never a clip) > fitted_attic_test_changes: the qualifying area at 47.89 (the attic 58.35 still counts at full size, 47.88 at F) refuses the floor above the walls and the storeys
+TypeError: Cannot read properties of undefined (reading 'status')
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:279:90
+    277|     const r = Object.fromEntries((S.buildParcelRows({ ...input, l2, l2…
+    278|     expect(num(r.attic_counted_a_m2)! > 47.89).toBe(true);
+    279|     for (const f of ['floor_above_walls_fit_m2', 'storeys_fit_pitched'…
+       |                                                                                          ^
+    280|   });
+    281|   it('fitted_height_above_max: an injected height limit of 5 m under t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > refusal plants: one vector per new refuse word and branch (never a clip) > fitted_height_above_max: an injected height limit of 5 m under the 5.976 m peak (the M-415 seam of card A) refuses
+Error: runRow: unknown row height_fit_pitched_m
+ ❯ Object.runRow scripts/lib/compute/maxbld/rows.js:504:19
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:283:17
+    281|   it('fitted_height_above_max: an injected height limit of 5 m under t…
+    282|     const { s, input } = base();
+    283|     const h = R.runRow('height_fit_pitched_m', { ...input, seeds: s, r…
+       |                 ^
+    284|     expect([h.status, h.reason, h.value]).toEqual(['not_evaluated', 'f…
+    285|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > refusal plants: one vector per new refuse word and branch (never a clip) > fitted_main_wall_above_max: wall storeys set above min(wall_storeys, storeys_max) refuse the main wall
+Error: runRow: unknown row main_wall_height_fit_pitched_m
+ ❯ Object.runRow scripts/lib/compute/maxbld/rows.js:504:19
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:288:17
+    286|   it('fitted_main_wall_above_max: wall storeys set above min(wall_stor…
+    287|     const { s, input } = base();
+    288|     const m = R.runRow('main_wall_height_fit_pitched_m', { ...input, s…
+       |                 ^
+    289|     expect([m.status, m.reason, m.value]).toEqual(['not_evaluated', 'f…
+    290|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > refusal plants: one vector per new refuse word and branch (never a clip) > fitted_storeys_above_max: a pitched floor area above the full stack refuses the wall storeys
+Error: runRow: unknown row wall_storeys_fit_pitched
+ ❯ Object.runRow scripts/lib/compute/maxbld/rows.js:504:19
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:293:17
+    291|   it('fitted_storeys_above_max: a pitched floor area above the full st…
+    292|     const { s, input } = base();
+    293|     const w = R.runRow('wall_storeys_fit_pitched', { ...input, seeds: …
+       |                 ^
+    294|     expect([w.status, w.reason, w.value]).toEqual(['not_evaluated', 'f…
+    295|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P7: tags, types, readings, switches, the exact ten ids and the parent hash > the ten rows: pitched tag, three principal types, increment 5, an on formula switch, a reading of the closed confidence list; validateCatalogue = []
+AssertionError: expected [] to deeply equal [ 'attic_plate_m2', …(9) ]
+
+- Expected
++ Received
+
+- Array [
+-   "attic_plate_m2",
+-   "depth_fit_pitched_m",
+-   "floor_above_walls_fit_m2",
+-   "footprint_fit_pitched_m2",
+-   "height_fit_pitched_m",
+-   "main_wall_height_fit_pitched_m",
+-   "rear_yard_fit_pitched_m",
+-   "roof_allowance_pitched_m",
+-   "storeys_fit_pitched",
+-   "wall_storeys_fit_pitched",
+- ]
++ Array []
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:305:27
+    303|     const sw = board().rows as Json[];
+    304|     const tagged = rows.filter((r) => r.increment === '5' && r.design_…
+    305|     expect(tagged.sort()).toEqual([...TEN].sort());
+       |                           ^
+    306|     for (const id of TEN) {
+    307|       const r = rows.find((x) => x.id === id) as Json;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/44]⎯
+
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts > P7: tags, types, readings, switches, the exact ten ids and the parent hash > one parent hash over catalogue rows 0 to 139, switchboard rows 0 to 182 and the existing audit entries (the Option 5 why text on its own)
+AssertionError: expected [ 'expected', …(1) ] to deeply equal [ 'expected', …(1) ]
+
+- Expected
++ Received
+
+  Array [
+    "expected",
+-   "expected until the Option 5 pitched card (RR-0740 item 2): the flat copy refuses where the pitched form leads, 25 of 66 golden cases; the page shows no flat house under a pitched-led total",
++   "expected until card B (MB-116): the flat copy refuses where the pitched form leads, 25 of 66 golden cases; the page shows no flat house under a pitched-led total",
+  ]
+
+ ❯ src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:323:31
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/44]⎯
+
+ Test Files  2 failed (2)
+      Tests  44 failed | 8 passed (52)
+   Start at  09:23:06
+   Duration  4.28s (transform 3ms, setup 11ms, collect 7ms, tests 2.34s, environment 0ms, prepare 40ms)
+

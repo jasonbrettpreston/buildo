@@ -8,13 +8,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-217 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+227 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
 | `bylaw_resolution_lots` | 1 |
-| `catalogue` | 140 |
+| `catalogue` | 150 |
 | `content` | 35 |
 | `parcels` | 35 |
 | `user_input` | 2 |
@@ -232,6 +232,16 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | addon main wall height fit m (full-depth copy, not shown) | `scenarios.cards[].addon_main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:addon_main_wall_height_fit_m` |  |
 | addon total gfa a m2 (full-depth copy, not shown) | `scenarios.cards[].addon_total_gfa_a_m2` | number | m² | planned | rendered | `catalogue:addon_total_gfa_a_m2` |  |
 | addon total gfa b m2 (full-depth copy, not shown) | `scenarios.cards[].addon_total_gfa_b_m2` | number | m² | planned | rendered | `catalogue:addon_total_gfa_b_m2` |  |
+| floor above the main walls at the full footprint (pitched upper plate, not shown) | `scenarios.cards[].attic_plate_m2` | number | m² | planned | rendered | `catalogue:attic_plate_m2` |  |
+| roof allowance (pitched, not shown) | `scenarios.cards[].roof_allowance_pitched_m` | number | m | planned | rendered | `catalogue:roof_allowance_pitched_m` |  |
+| Storeys below the main walls (pitched) | `scenarios.cards[].wall_storeys_fit_pitched` | number |  | planned | rendered | `catalogue:wall_storeys_fit_pitched` |  |
+| Footprint (fitted, pitched) | `scenarios.cards[].footprint_fit_pitched_m2` | number | m² | planned | rendered | `catalogue:footprint_fit_pitched_m2` |  |
+| Floor area above the main walls (fitted, pitched; partial storey and attic) | `scenarios.cards[].floor_above_walls_fit_m2` | number | m² | planned | rendered | `catalogue:floor_above_walls_fit_m2` |  |
+| Storeys (fitted, pitched, with the floor above the main walls) | `scenarios.cards[].storeys_fit_pitched` | number |  | planned | rendered | `catalogue:storeys_fit_pitched` |  |
+| Building depth (fitted, pitched) | `scenarios.cards[].depth_fit_pitched_m` | number | m | planned | rendered | `catalogue:depth_fit_pitched_m` |  |
+| Height to the peak (fitted, pitched) | `scenarios.cards[].height_fit_pitched_m` | number | m | planned | rendered | `catalogue:height_fit_pitched_m` |  |
+| Rear setback (fitted, pitched) | `scenarios.cards[].rear_yard_fit_pitched_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_pitched_m` |  |
+| Main wall height (fitted, pitched) | `scenarios.cards[].main_wall_height_fit_pitched_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_pitched_m` |  |
 | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
 | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
 | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |
