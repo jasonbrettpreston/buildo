@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:23:00Z'
+updated_date: '2026-12-04T18:27:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -550,4 +550,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0758 · task-508 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0768 · task-508 · Backlog; operator, verbatim: "yes. I believe the animation card for semi")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0769 · task-508 · Backlog; operator, verbatim: "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it")
+
+Dated note 2026-12-04 (orchestrator, from the grounder's re-read of plan v4 at 6ba91d2a1; Board-Rule-B3; binding on the lane): (1) The operator answered the houseplex garden-suite question: RR-0769 section 2, yes (decision-349). Every place in the Description and the plan that reads RR-0765 as open is settled by it: the yes arm is the plan; section 2.5 (the no arm) is history and is not built. (2) Case (h) gains one assertion for the houseplex garden-suite type: the gain row (lc.33) for that type is stated and asserted at the planted below-2 fixture, or the test states with its cite that the gain comparison reads the base type's rows and is unaffected. (3) At commit C, before the revision exists, add a red-first test that parses the exact floor expression text with the Layer 3 parser and runs the row unit check against the real seed-derived units, asserting zero errors, and validates an in-memory catalogue copy that carries the revision; so cases (f) and (k) are red at C on behaviour and green at D. The grounder read the parser and unit check and expects them to pass (best_of passes over a not-evaluated candidate, evaluate-l3.mjs:175-184); it did not run them. If the parser or the unit check refuses the expression, the lane stops and reports; no function is invented.
 <!-- SECTION:NOTES:END -->

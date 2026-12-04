@@ -142,3 +142,5 @@ milestone: m-4 engine lane, dependency task-495 folded. No claim of the M-344 ca
 exploit: the switch is a safe row rollback, but with the descriptor declared and 339 not applied, both the step and live report compute refuse (integration#4, #5), so 339 must be applied first or with the deploy. The floor fails closed on a not-evaluated unit_count against m.169 (p1#2). Rolling back by increment_2 off does nothing while increment_3 is on (p2#1). A house headline that is not_buildable from zero would cite 800.50(181) (inc-3#1).
 red-green: cases (e), (f), (h) and (j) can be red at C. (g) and (i) are green-both and need that stated, with a baseline of seeds without the revision plus the golden-25 key (regression#12, s7-s11#5). The four increment_2-off pins and the catalogue hash re-pin are named. The forecast of bt_units edits should be the 11 files listed in integration#9. All goldens hold at 4 or are already not evaluated.
 
+
+Plan: task-508 sha256:b8b5ae30c59c
