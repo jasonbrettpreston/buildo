@@ -4,10 +4,11 @@ title: >-
   McEngine: houseplex with fewer than 2 units is not buildable, the floor on the
   headline floor area behind its own switch, with the stored minimum
   houseplex_min_units = 2 and migration 339 (cut from task-130, RR-0763)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:35:00Z'
+updated_date: '2026-12-04T18:38:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -31,6 +32,17 @@ references:
   - docs/reports/reviews/task-508/seat-integration-1.md
   - docs/reports/reviews/task-508/seat-reality-check-1.md
   - docs/reports/reviews/task-508/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-3 backlog/docs/increments/doc-5 - Increment-3-requirements.md
+  - >-
+    compliance:ms-3 backlog/milestones/m-4 -
+    increment-3-detached-houseplex-(2-4-units)-[3].md
 priority: high
 type: build
 ordinal: 2006
@@ -554,4 +566,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0769 · task-508 · Backlog; o
 Dated note 2026-12-04 (orchestrator, from the grounder's re-read of plan v4 at 6ba91d2a1; Board-Rule-B3; binding on the lane): (1) The operator answered the houseplex garden-suite question: RR-0769 section 2, yes (decision-349). Every place in the Description and the plan that reads RR-0765 as open is settled by it: the yes arm is the plan; section 2.5 (the no arm) is history and is not built. (2) Case (h) gains one assertion for the houseplex garden-suite type: the gain row (lc.33) for that type is stated and asserted at the planted below-2 fixture, or the test states with its cite that the gain comparison reads the base type's rows and is unaffected. (3) At commit C, before the revision exists, add a red-first test that parses the exact floor expression text with the Layer 3 parser and runs the row unit check against the real seed-derived units, asserting zero errors, and validates an in-memory catalogue copy that carries the revision; so cases (f) and (k) are red at C on behaviour and green at D. The grounder read the parser and unit check and expects them to pass (best_of passes over a not-evaluated candidate, evaluate-l3.mjs:175-184); it did not run them. If the parser or the unit check refuses the expression, the lane stops and reports; no function is invented.
 
 Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end handbook lens at 6b36eec46; Board-Rule-B3; binding on the lane): (4) A stored headline stamped under the old formula stops being served after this card: stored rows carry the catalogue, switchboard and settings hashes, all three move here, so a stored record's stamp differs and it is recomputed (handbook fe.39). The report-record tests already on the kept-green list are the lock for this; no new test is needed. Say so in the section 2.2 text of the lane report. (5) The MF-118 queue row already exists in the McFrontend queue and its id is claimed in the id ledger; the Description and section 7 wording that calls MF-118 the next free id is out of date and is read as: the row exists, the claims are made.
+
+2026-12-04 taken on the board at lane launch (lane mcengine508, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine508, branch wf2/mcengine508), RR-0240
 <!-- SECTION:NOTES:END -->
