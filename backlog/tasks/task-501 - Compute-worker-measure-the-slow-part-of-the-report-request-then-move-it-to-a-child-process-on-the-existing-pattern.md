@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T14:56:00Z'
+updated_date: '2026-12-04T15:10:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -311,4 +311,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; o
 2026-12-04 lane mcapp501 commit 2 (green): A1 phases (report-compute.ts, report-record.ts, lookup-flow.ts, route.ts compute_phases) and A2 (useParcelLookup.ts sends x-client-sent-at; lookup-flow.ts readClientSentAt; route.ts client_sent_at), the re-pins (report-record.infra.test.ts, parcels-lookup-page.logic.test.ts); the gate mock's phases null and the eight phone re-pins landed with the red set in the same files. Phone set green under jest: 93 of 93 over useParcelLookup, useAnswerParcelLookup, reportChecked, semiQuestionPage, apiClient; phone typecheck clean.
 
 2026-12-04 lane mcapp501 commit 3 (M): measure-core.mts, measure-child.cjs and measure.out under docs/reports/lanes/2026-12-04/mcapp501/, no database. measure.out (run 3, load average 5.7 at start): max core time over the 25 golden lots 2,468 ms (lot 258388, median of 3); median 1,523 ms; one child round trip max 3,146 ms, its cost over the child's own core 70 ms median (87 max), and against the warm in-process core +375 ms median (+678 max: a fresh process has no warm JIT); stdin about 124 KB, stdout about 0.51 to 0.58 MB; child peak memory 132 to 269 MB. Beside it: the walk figure 21,879 ms (whole compute, before task-82) and the derived 1,271-pool figure 3,256 ms. Run-to-run spread, recorded: run 1 under a 15-minute load average of about 13.5 gave a max of 4,535 ms (lot 153191); runs 2 and 3 gave 2,321 and 2,468 ms. The Spec 100 section 2 item 8 dated note names compute_phases, client_sent_at and x-client-sent-at.
+
+2026-12-04 lane mcapp501 station 1 on 44405a720 FAIL (before any review input): fix-tune.logic.test.ts D15 and search-reports-left.logic.test.ts A.6 (e) read the line of useParcelEntitlement in mobile/src/hooks/useParcelLookup.ts against the entitlement contract's call-site cite (:321); the two comment lines of commit 2 moved it to :323. Fix: the A2 comment rides on the fetch line itself, so the hook keeps its line count and no descriptor or census file is touched.
 <!-- SECTION:NOTES:END -->
