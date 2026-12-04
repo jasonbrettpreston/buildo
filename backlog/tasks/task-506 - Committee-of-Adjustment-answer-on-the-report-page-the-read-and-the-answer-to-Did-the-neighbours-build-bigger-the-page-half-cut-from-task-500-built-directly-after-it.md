@@ -4,10 +4,11 @@ title: >-
   Committee of Adjustment answer on the report page: the read and the answer to
   Did the neighbours build bigger (the page half cut from task-500, built
   directly after it)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport506'
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T16:30:00Z'
+updated_date: '2026-12-04T16:33:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -20,6 +21,14 @@ references:
   - docs/reports/reviews/task-506/seat-integration-1.md
   - docs/reports/reviews/task-506/seat-reality-check-1.md
   - docs/reports/reviews/task-506/seat-regression-1.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 911
@@ -715,4 +724,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0762 · task-506 · Backlog; o
 Dated note 2026-12-04 (M-246; task-506 plan review round 1, the grounder's re-read at 43d3ccb27, Birch-Rule-N6): (a) the since slot directly after the reach complies with Spec 126 item 12 (docs/specs/02-web-admin/126_maxbld_surface_standard.md:1204, the reach and any date window is always printed; no position is set). (b) The plan's UNVERIFIED line on the read's time limit is settled: no caller can hand the read one client and one transaction (src/lib/report-projection/read-stored.ts:20 Queryable holds only query; src/lib/parcels/report-page.ts:64 and src/lib/parcels/report-compute.ts:98 pass the shared pool), so the read takes its own client in the form of src/lib/parcels/report-record.ts:174-175 (withTransaction, src/lib/db/client.ts:129), and the fake-pool tests need matchers for the BEGIN and set_config statements. (c) One gap for the lane to settle at commit 1 and report: the admin preview (src/lib/admin/report-preview-live/stored-page.ts:70) receives only a Queryable, so say there whether that one read goes through the pool or runs without the time limit. Six verdict cites were re-issued after today's folds; verdicts unchanged.
 
 Dated note 2026-12-04 (M-246; task-506 plan review round 1, the handbook compliance lens re-made against the handbook as it stands after the task-500 fold (rule fe.65 added), ruled again by the same separate grounder, Birch-Rule-N6, at dd74952c8): eight findings, three confirmed and all three already carried by this plan, five rejected. fe.65 is met by the plan. Two stale wordings for the lane to read correctly, no behaviour change: section 2 does not quote fe.65 (docs/specs/02-web-admin/136_mcfrontend_handbook.md:226), and sections 2 and 14 still say FE-65 is ruled once task-500 folds and is on its branch; task-500 is folded (ad3a173bd) and FE-65 is on the board.
+
+2026-12-04 taken on the board at lane launch (lane mcreport506, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport506, branch wf2/mcreport506), RR-0240
 <!-- SECTION:NOTES:END -->
