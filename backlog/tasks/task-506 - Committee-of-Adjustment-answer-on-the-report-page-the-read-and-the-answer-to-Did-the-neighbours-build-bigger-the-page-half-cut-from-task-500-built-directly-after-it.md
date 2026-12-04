@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport506'
 created_date: '2026-12-04T14:42:00Z'
-updated_date: '2026-12-04T16:33:00Z'
+updated_date: '2026-12-04T16:35:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -726,4 +726,6 @@ Dated note 2026-12-04 (M-246; task-506 plan review round 1, the grounder's re-re
 Dated note 2026-12-04 (M-246; task-506 plan review round 1, the handbook compliance lens re-made against the handbook as it stands after the task-500 fold (rule fe.65 added), ruled again by the same separate grounder, Birch-Rule-N6, at dd74952c8): eight findings, three confirmed and all three already carried by this plan, five rejected. fe.65 is met by the plan. Two stale wordings for the lane to read correctly, no behaviour change: section 2 does not quote fe.65 (docs/specs/02-web-admin/136_mcfrontend_handbook.md:226), and sections 2 and 14 still say FE-65 is ruled once task-500 folds and is on its branch; task-500 is folded (ad3a173bd) and FE-65 is on the board.
 
 2026-12-04 taken on the board at lane launch (lane mcreport506, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport506, branch wf2/mcreport506), RR-0240
+
+2026-12-04 session 1 (lane mcreport506): commit 0 is prereg-MF-110-3.json (round 241, claimed in ~/Buildo-scratch/ids/round-241) alone with this card file. Rules FE-05, FE-06, FE-18, FE-31, FE-34, FE-54 and FE-65 (FE-65 RULED on the board since the task-500 fold ad3a173bd). Every CoA total is copied from prereg-MF-110-2.json (round 240). The three dated notes of 2026-12-04 were read before commit 1.
 <!-- SECTION:NOTES:END -->
