@@ -3,10 +3,11 @@ id: TASK-499
 title: >-
   McApp card: the loading animation playing in the app, the story, the wiring
   and the cover, changed to answer the mock review (second half of task-492)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T19:03:00Z'
+updated_date: '2026-12-04T19:08:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -19,6 +20,17 @@ references:
   - docs/reports/reviews/task-499/seat-integration-1.md
   - docs/reports/reviews/task-499/seat-reality-check-1.md
   - docs/reports/reviews/task-499/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 3000
@@ -610,4 +622,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0770 · task-499 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0773 · task-499 · Backlog; operator, verbatim: "1. recommendation 2. recommendation")
 
 Dated note 2026-12-04 (orchestrator, from the grounder's second re-read at 9290a9417; Board-Rule-K7; binding on the lane): (1) The 1 percent stop line of plan section 8 is measured against all parcels: the figure is the number of parcels for which readLotForm returns null over the number of all parcels. The lane runs no database read; the orchestrator takes the count read-only on the test stack before step M and gives it to the lane, and the lane quotes it in fps.out. Over 1 percent the lane stops and the operator decides. (2) The review range stop is lowered to 150,000 characters: between 150,000 and 160,000 the lane stops before making review inputs and reports the measured size, it does not start a third part.
+
+2026-12-04 taken on the board at lane launch (lane mcapp499, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp499, branch wf2/mcapp499), RR-0240
 <!-- SECTION:NOTES:END -->
