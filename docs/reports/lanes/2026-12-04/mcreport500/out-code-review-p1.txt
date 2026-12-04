@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T15:47:49.608Z file_sha256=b9b157edf42c9f199137269af76479650fee81fd3b1b795547a436971599f8bb prompt_sha256=f39e667738c52c051f67127fcfde1ca28b8efcc37c431c1c07c0e02f415fecb1
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport500/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+REJECT — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-2.json "\"RR-0706 (MD:3639, ...): the both-units reach by reading only; it rests on FE-44 and the queue note at .cursor/MCFRONTEND-QUEUE.md:794\"" — the queue-note line reads :794 while Spec 126 item 17 and the Implementation Note both cite :799 — correct as-is because the prereg is frozen at commit 0 before the board edit moved the note, and the :794 to :799 move is recorded as a deviation, not back-edited.
+
+REJECT — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-2.json "\"expected_unchanged\": \"...; the decl and the reference schema docs; read-stored.ts and project.ts; ...\"" — the decl is listed unchanged while the Implementation Note records its provenance hash moving (seed-report-v2.mjs --write) — correct as a pre-registration prediction made at commit 0, with the one-line decl provenance move recorded later as the documented deviation rather than an edit to the frozen prereg.
+
+VERDICT: PASS on code correctness
+
+Note: the executable files of this change (src/lib/report-projection/neighbours.ts, scripts/analysis/report-schema.mjs, the lock/property tests) are not in this chunk; only docs and JSON are visible, so their conditions, types and error handling cannot be seen here.
+
+---
+⏱  44678ms (44.7s)
+📊 Tokens — total: 34128, input: 23991, output: 10137, reasoning: 9811

@@ -7,6 +7,9 @@
 // items 1 and 2, RR-0657; the operator's answers of 2026-12-02: Option 7's family (RR-0685 Q1), the since date as a number and cards_max bounded
 // (RR-0686 Q2), the houseplex and secondary-suite families for the neighbours only (RR-0685 and RR-0686 Q3), Not Approved and Disapproved are refusals
 // (RR-0685 and RR-0686 Q4), up to 10 cards (RR-0685 and RR-0686 Q5). Test (i), the key names and bounds against the seed, lands in A3.
+// Dated note 2026-12-04 (MF-110 · task-500 commit 2, prior text kept): the secondary-suite family also takes 2 Unit - Semi-detached and a linked
+// permit whose work is Second Suite (New) (RR-0690, RR-0691); the permit_work cases, the Converted House case, the no-permits case and the
+// malformed pattern case are added.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
@@ -25,10 +28,14 @@ const REFUSED = 'refus|disapprov|not\\s+approv';
 // RR-0685 Q3 ("Houseplex is 3 or 4 Units ... the two 2 unit detached should be classified as a detached house iwth a secondary suite") and RR-0686 Q3
 // ("yes neighbors only"): houseplex is 3+ Unit - Detached (the classifier's 3 or 4 units; 5 or more is Multiple Unit Building); secondary_suite is
 // the secondary-suite tag OR 2 Unit - Detached. RR-0685 Q1 ("Q1 y"): Option 7 is the addition tag on a residential application, any project_type.
+// Dated note 2026-12-04 (task-500 commit 2, prior text kept): RR-0691 ("Yes - 2 unit - semi detached but not converted house should join the
+// secondary suite neighbours.") and RR-0690 (the permit's Second Suite (New) work type): secondary_suite is the tag OR 2 Unit - Detached OR
+// 2 Unit - Semi-detached (scripts/lib/coa-scope-classifier.js:277) OR a linked permit's work Second Suite (New) (src/lib/classification/scope.ts:401).
+// Converted House is not a way in; no exclude is ruled, so a Converted House row tagged secondary-suite joins by the tag.
 const FAM = {
   detached: { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 },
   houseplex: { id: 'houseplex', include: [{ field: 'structure_type', anyOf: ['3+ Unit - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 1000 },
-  secondary_suite: { id: 'secondary_suite', include: [], includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached'] }], exclude: [], reach_m: 400 },
+  secondary_suite: { id: 'secondary_suite', include: [], includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached', '2 Unit - Semi-detached'] }, { field: 'permit_work', anyOf: ['Second Suite (New)'] }], exclude: [], reach_m: 400 },
   rear_suite: { id: 'rear_suite', include: [{ field: 'structure_type', anyOf: ['Laneway / Rear Yard Suite'] }], exclude: [], reach_m: 750 },
   renovation_expand: { id: 'renovation_expand', include: [{ field: 'scope_tags', anyOf: ['addition'] }, { field: 'coa_type_class', anyOf: ['residential'] }], exclude: [], reach_m: 400 },
 } satisfies Record<string, NeighbourFamily>;
@@ -151,6 +158,55 @@ describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', ()
     expect(fam(res, 'secondary_suite').approved).toBe(2);
     expect(fam(res, 'houseplex').approved).toBe(0);
     expect(fam(res, 'detached').approved).toBe(0);
+  });
+
+  it('RR-0691: a 2 Unit - Semi-detached row counts under secondary_suite only; a single semi (SFD - Semi-Detached) does not', () => {
+    const rows = [row({ structure_type: '2 Unit - Semi-detached', scope_tags: null }), row({ structure_type: 'SFD - Semi-Detached', scope_tags: [] })];
+    const res = selectNeighbours(input(rows));
+    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
+    for (const id of ['detached', 'houseplex', 'rear_suite']) expect(fam(res, id).approved + fam(res, id).refused).toBe(0);
+  });
+
+  it('RR-0690: a linked permit whose work is Second Suite (New) puts the row under secondary_suite, whatever its other permits; another work does not', () => {
+    const rows = [
+      row({ structure_type: null, scope_tags: [], permits: [{ permit_num: 'P1', residential_sqm: 90, work: 'Interior Alterations' }, { permit_num: 'P2', residential_sqm: null, work: 'Second Suite (New)' }] }),
+      row({ structure_type: null, scope_tags: [], permits: [{ permit_num: 'P3', residential_sqm: 90, work: 'Interior Alterations' }] }),
+    ];
+    const res = selectNeighbours(input(rows));
+    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
+    for (const id of ['detached', 'houseplex', 'rear_suite', 'renovation_expand']) expect(fam(res, id).approved + fam(res, id).refused, id).toBe(0);
+  });
+
+  it('RR-0691: a Converted House row with no secondary-suite tag and no Second Suite (New) permit counts nowhere; tagged, it joins by the tag', () => {
+    const plain = [row({ structure_type: 'Converted House', scope_tags: [], permits: [{ permit_num: 'P5', residential_sqm: 80, work: 'Interior Alterations' }] })];
+    const res = selectNeighbours(input(plain));
+    for (const id of Object.keys(FAM)) expect(fam(res, id).approved + fam(res, id).refused, id).toBe(0);
+    const tagged = [row({ structure_type: 'Converted House', scope_tags: ['secondary-suite'] })];
+    expect(fam(selectNeighbours(input(tagged)), 'secondary_suite').approved).toBe(1);
+  });
+
+  it('a row with no permits array, and a permit whose work is null or missing, match no permit_work condition and never throw', () => {
+    const noArray = { ...row({ structure_type: null, scope_tags: [] }), permits: undefined } as unknown as NeighbourRow;
+    const nullArray = { ...row({ structure_type: null, scope_tags: [] }), permits: null } as unknown as NeighbourRow;
+    const nullWork = row({ structure_type: null, scope_tags: [], permits: [{ permit_num: 'P6', residential_sqm: 70, work: null }, { permit_num: 'P7', residential_sqm: 70 }] });
+    const joined = { ...row({ structure_type: '2 Unit - Detached', scope_tags: [] }), permits: undefined } as unknown as NeighbourRow;
+    const all = [noArray, nullArray, nullWork, joined];
+    expect(() => selectNeighbours(input(all))).not.toThrow();
+    const res = selectNeighbours(input(all));
+    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([joined.application_number]);
+    expect(fam(res, 'secondary_suite').cards[0]?.floor_area_sqm).toBeNull();
+    for (const id of ['detached', 'houseplex', 'rear_suite', 'renovation_expand']) expect(fam(res, id).approved + fam(res, id).refused, id).toBe(0);
+  });
+
+  it('a malformed pattern returns bad for every family and never throws; a non-integer cardsMax gives bad', () => {
+    const rows = [row()];
+    expect(() => selectNeighbours(input(rows, { approved: 'approv(' }))).not.toThrow();
+    const a = selectNeighbours(input(rows, { approved: 'approv(' }));
+    for (const id of Object.keys(FAM)) expect(a[id], id).toEqual({ bad: ['approved'] });
+    const r = selectNeighbours(input(rows, { refused: '[refus' }));
+    for (const id of Object.keys(FAM)) expect(r[id], id).toEqual({ bad: ['refused'] });
+    expect(selectNeighbours(input(rows, { approved: '(', refused: ')' })).detached).toEqual({ bad: ['approved', 'refused'] });
+    expect(selectNeighbours(input(rows, { cardsMax: 2.5 })).detached).toEqual({ bad: ['cards_max'] });
   });
 
   it('Q3: houseplex is 3+ Unit - Detached (3 or 4 units) only; a Multiple Unit Building row is in no family; a tagged 3+ Unit row is a secondary suite', () => {

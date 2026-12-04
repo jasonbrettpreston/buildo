@@ -9,6 +9,9 @@
 // The patterns are matched case-insensitively and the refused pattern is tested first, so a refused pattern that names Not Approved and Disapproved
 // classes them refused (RR-0686 Q4, "Q4 approved"); the module adds no negation guard of its own (F8). A family may hold includeAny (at least one
 // condition matches), so an OR across fields stays data (RR-0685 and RR-0686 Q3: the secondary-suite family is the tag OR 2 Unit - Detached).
+// Dated note 2026-12-04 (MF-110 · task-500 commit 2, prior text kept; RR-0690, RR-0691): the secondary-suite family is also 2 Unit - Semi-detached
+// or a linked permit's work Second Suite (New); a condition on permit_work matches the work of any linked permit, and a row with no permits array,
+// or a permit with no work, gives no value. Converted House is not a way in. A pattern that does not compile gives bad, never a throw.
 // The report's citywide count uses a different, narrower definition of decided (src/lib/parcels/what-we-checked.ts DECIDED_COA_PATTERN), which this
 // module does not import (F15). It imports nothing and writes nothing (the report-projection fence, customer-report-read.logic.test.ts T6).
 // A2b: the seven setting key names, their bounds (F11, mirroring the seed rows that migration 338 inserts) and neighbourSettings, the bounds check.
@@ -45,10 +48,11 @@ export interface NeighbourVariance {
 }
 
 /** One permits row reached through coa_applications.linked_permit_num (permits.residential_sqm: new-build total / addition delta). */
-export interface NeighbourPermit { permit_num: string; residential_sqm: number | null }
+export interface NeighbourPermit { permit_num: string; residential_sqm: number | null; work?: string | null }
 
-/** The row fields a family filter may test; a list field (scope_tags) matches when any of its entries is in the list. */
-export type NeighbourFilterField = 'structure_type' | 'scope_tags' | 'project_type' | 'coa_type_class';
+/** The row fields a family filter may test; a list field (scope_tags) matches when any of its entries is in the list. permit_work is the work
+ *  of the linked permits (permits.work), one value per permit. */
+export type NeighbourFilterField = 'structure_type' | 'scope_tags' | 'project_type' | 'coa_type_class' | 'permit_work';
 export interface NeighbourCondition { field: NeighbourFilterField; anyOf: string[] }
 
 /** One family (data): a row belongs when every `include` condition matches, at least one `includeAny` condition matches (when it holds any) and
@@ -85,7 +89,13 @@ export type NeighbourResult = Record<string, NeighbourFamilyResult | { bad: stri
 /** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary). */
 const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions'] } as const;
 
+/** The linked permits, or none when the row carries no permits array. */
+function permitsOf(row: NeighbourRow): NeighbourPermit[] {
+  return Array.isArray(row.permits) ? row.permits : [];
+}
+
 function fieldValues(row: NeighbourRow, field: NeighbourFilterField): string[] {
+  if (field === 'permit_work') return permitsOf(row).flatMap((p) => (typeof p.work === 'string' ? [p.work] : []));
   const v = row[field];
   if (v === null || v === undefined) return [];
   return Array.isArray(v) ? v : [v];
@@ -130,7 +140,7 @@ function keptVariances(row: NeighbourRow): NeighbourCard['variances'] {
 /** The floor area of the linked City permit, or null: never estimated (RR-0657). The read hands the permit rows newest revision first; the first
  *  with residential_sqm above 0 is used. */
 function floorArea(row: NeighbourRow): number | null {
-  const p = row.permits.find((x) => x.residential_sqm !== null && Number.isFinite(x.residential_sqm) && x.residential_sqm > 0);
+  const p = permitsOf(row).find((x) => x.residential_sqm !== null && Number.isFinite(x.residential_sqm) && x.residential_sqm > 0);
   return p ? (p.residential_sqm as number) : null;
 }
 
@@ -138,12 +148,24 @@ function floorArea(row: NeighbourRow): number | null {
  * Per family: the decided rows of that family within its reach, not the subject lot's own and not before `since`, one per application_number;
  * approved and refused are counted over those rows and the cards are the newest `cardsMax` of the same rows (so a count can exceed the cards).
  * A missing or non-finite reach returns `bad` for that family; a bad cardsMax returns `bad` for every family. Never throws.
+ * A pattern that does not compile returns `bad` naming it (approved, refused) for every family.
  */
 export function selectNeighbours(input: NeighbourInput): NeighbourResult {
   const { rows, families, approved, refused, since, cardsMax, subjectId } = input;
   const out: NeighbourResult = {};
-  const approvedRe = new RegExp(approved, 'i');
-  const refusedRe = new RegExp(refused, 'i');
+  // A discriminated result: the pattern that does not compile is named back as bad, never swallowed.
+  const compile = (name: string, src: string): { re: RegExp } | { bad: string } => {
+    try { return { re: new RegExp(src, 'i') }; } catch { return { bad: name }; }
+  };
+  const a = compile('approved', approved);
+  const r = compile('refused', refused);
+  if ('bad' in a || 'bad' in r) {
+    const patternBad = [a, r].flatMap((x) => ('bad' in x ? [x.bad] : []));
+    for (const f of families) out[f.id] = { bad: [...patternBad] };
+    return out;
+  }
+  const approvedRe = a.re;
+  const refusedRe = r.re;
   const classOf = (d: string | null): NeighbourClass | null => {
     if (d === null) return null;
     if (refusedRe.test(d)) return 'refused';

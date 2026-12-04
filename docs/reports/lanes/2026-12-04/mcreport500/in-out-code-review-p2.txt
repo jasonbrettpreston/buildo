@@ -1,0 +1,720 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e79ed50afe2e1d3758d8ad27489680fc070744ca49aa6da90c30f8ca1e32e27b part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/report-schema.mjs","scripts/surfaces/_schema/binding-sources.json","scripts/surfaces/_schema/coa-neighbours-contract.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/report-projection/neighbours.ts","src/tests/property/report-neighbours.property.test.ts","src/tests/report-neighbours.logic.test.ts","src/tests/report-schema.logic.test.ts","src/tests/surfaces/report-binding.logic.test.ts","src/tests/surfaces/report-neighbours-source.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/report-schema.mjs b/scripts/analysis/report-schema.mjs
+index 09749feb0dcd53c2cdd404208d404cfea2076c90..4d3f4ce296bda7e009c4754b07683c56bd3991d5 100644
+--- a/scripts/analysis/report-schema.mjs
++++ b/scripts/analysis/report-schema.mjs
+@@ -59,6 +59,12 @@ const readInputContract = (root, bindingSources) => {
+   return file ? readJson(root, file) : null;
+ };
+ 
++// task-500 (MF-110): the coa_neighbours contract (binding-sources.json coa_neighbours.file); a coa_neighbours member must be one of its members.
++const readNeighboursContract = (root, bindingSources) => {
++  const file = bindingSources.sources?.coa_neighbours?.file;
++  return file ? readJson(root, file) : null;
++};
++
+ /** Every input as plain JSON (structured-clonable), so tests mutate a copy and re-evaluate. */
+ export function loadInputs(root) {
+   const decl = readJson(root, DECL_PATH);
+@@ -77,6 +83,7 @@ export function loadInputs(root) {
+     bindingSources: readJson(root, decl.inputs.binding_sources),
+     adContract: readAdContract(root, readJson(root, decl.inputs.binding_sources)),
+     inputContract: readInputContract(root, readJson(root, decl.inputs.binding_sources)),
++    neighboursContract: readNeighboursContract(root, readJson(root, decl.inputs.binding_sources)),
+     catalogue: readJson(root, decl.inputs.catalogue),
+     spec78: readText(root, decl.inputs.spec78),
+     consumer: {
+@@ -160,6 +167,7 @@ export function evaluate(inputs) {
+     if (src.resolver === 'contract_projection') { bad1.push(`${where}: ${role} ${kind}:${ref} — the contract binding kind is not ruled for REPORT fields (FE-32 binds SURFACE goldens)`); return null; }
+     if (src.resolver === 'contract_id' && kind === 'ad_slot' && !(inputs.adContract?.slots ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a slot id in the ad contract`);
+     if (src.resolver === 'contract_id' && kind === 'user_input' && !(inputs.inputContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the input contract`);
++    if (src.resolver === 'contract_id' && kind === 'coa_neighbours' && !(inputs.neighboursContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the coa_neighbours contract`);
+     if (src.resolver === 'registry_key' && getPath(presentation, ref) === undefined) bad1.push(`${where}: ${role} ${kind}:${ref} is not in the content registry`);
+     if (src.resolver === 'migration_column' && !src.table && !pcols.has(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a parcels migration column`);
+     // task-484 (MF-106, FE-64): a migration_column source with its own `table` resolves against that table's migration columns.
+diff --git a/scripts/surfaces/_schema/binding-sources.json b/scripts/surfaces/_schema/binding-sources.json
+index 2b195cd3fee66422684421565f8ea52da29e61b7..856a09a95b7748a7e4ebd06282b5511424d279c2 100644
+--- a/scripts/surfaces/_schema/binding-sources.json
++++ b/scripts/surfaces/_schema/binding-sources.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "THE closed binding set of the report schema (Spec 126 11a.1; Spec 128 Rule 20; Spec 135 FE-18, FE-21, FE-23, FE-27). Every displayed field's `source` is `<kind>:<member>` with <kind> a key of `sources` below; any other kind fails RS-1. A member must resolve through its source's resolver; a source whose contract file has not landed (`file: null`) has no member yet (the ad contract landed with MF-20), so a field naming it fails until the contract lands. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; FE-18 names user_input): the user_input contract lands, scripts/surfaces/_schema/lot-size-entry-contract.json (members lot_area and entered_at; the prior value of file was null); no source or member kind is added. Dated note 2026-12-01 (MF-106, task-484, the footer date commit; RR-0661 Q2, operator, verbatim: \"2. Yes approve it\"; RR-0664, operator, verbatim: \"why is this protected? What are you talking about. approved\"; register row FE-64): the kind bylaw_resolution_lots joins the set (the report footer's Data as of date, the lot's by-law results row, bylaw_resolution_lots.resolved_at); its resolver is migration_column like parcels, and its `table` names the table whose migration columns a member must be (a source with no `table` reads parcels); no other kind or member kind is added. PROTECTED: adding a source or a member needs a Spec 135 register row and a panel (MB-67 owner sign-off on the protected-paths edit). Read by scripts/analysis/report-schema.mjs and src/tests/surfaces/report-binding.logic.test.ts.",
++  "$comment": "THE closed binding set of the report schema (Spec 126 11a.1; Spec 128 Rule 20; Spec 135 FE-18, FE-21, FE-23, FE-27). Every displayed field's `source` is `<kind>:<member>` with <kind> a key of `sources` below; any other kind fails RS-1. A member must resolve through its source's resolver; a source whose contract file has not landed (`file: null`) has no member yet (the ad contract landed with MF-20), so a field naming it fails until the contract lands. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; FE-18 names user_input): the user_input contract lands, scripts/surfaces/_schema/lot-size-entry-contract.json (members lot_area and entered_at; the prior value of file was null); no source or member kind is added. Dated note 2026-12-01 (MF-106, task-484, the footer date commit; RR-0661 Q2, operator, verbatim: \"2. Yes approve it\"; RR-0664, operator, verbatim: \"why is this protected? What are you talking about. approved\"; register row FE-64): the kind bylaw_resolution_lots joins the set (the report footer's Data as of date, the lot's by-law results row, bylaw_resolution_lots.resolved_at); its resolver is migration_column like parcels, and its `table` names the table whose migration columns a member must be (a source with no `table` reads parcels); no other kind or member kind is added. Dated note 2026-12-04 (MF-110, task-500 commit 3; RR-0667, operator, verbatim: \"ASK 1 approved.\"; register row FE-65): the kind coa_neighbours joins the set (the neighbours answer of \"Did the neighbours build bigger?\"); its resolver is contract_id and its file scripts/surfaces/_schema/coa-neighbours-contract.json, whose members a coa_neighbours member must be one of; no report field binds it yet (the page answer is task-506); no other kind or member kind is added. PROTECTED: adding a source or a member needs a Spec 135 register row and a panel (MB-67 owner sign-off on the protected-paths edit). Read by scripts/analysis/report-schema.mjs and src/tests/surfaces/report-binding.logic.test.ts.",
+   "version": 1,
+   "sources": {
+     "catalogue": {
+@@ -50,6 +50,12 @@
+       "resolver": "migration_column",
+       "table": "bylaw_resolution_lots",
+       "file": "migrations"
++    },
++    "coa_neighbours": {
++      "register": "FE-65",
++      "member": "an id in the coa_neighbours contract (the neighbours answer per option: the five families, the patterns, the template keys and the setting key names are data in the contract)",
++      "resolver": "contract_id",
++      "file": "scripts/surfaces/_schema/coa-neighbours-contract.json"
+     }
+   }
+ }
+diff --git a/scripts/surfaces/_schema/coa-neighbours-contract.json b/scripts/surfaces/_schema/coa-neighbours-contract.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..68cc7c056801b2a607503778bc5f1d55c1cc48da
+--- /dev/null
++++ b/scripts/surfaces/_schema/coa-neighbours-contract.json
+@@ -0,0 +1,91 @@
++{
++  "$comment": "The coa_neighbours contract (Spec 126 items 9, 12 and 13 with the dated note of 2026-12-04, items 14 to 18; binding-sources.json names this file for the source coa_neighbours; the Spec 135 register row for the source is its lock, src/tests/surfaces/report-neighbours-source.logic.test.ts). MF-110 (task-500 commit 3; RR-0667, operator, verbatim: \"ASK 1 approved.\", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418). members: the ids a report field may name as coa_neighbours:<member> (RS-1, scripts/analysis/report-schema.mjs). rules: each format rule and the one source it pairs with. families: the five neighbour families, one entry per id in the classifier spelling (scripts/lib/coa-scope-classifier.js:277 and :285; src/lib/classification/scope.ts:401), data for src/lib/report-projection/neighbours.ts selectNeighbours, which holds no family literal; each family names the setting key of its reach. options: the report option each family answers (Options 6 and 8 have none, the PLAN-487-v1 Q6 default approved by RR-0667 DEFAULTS). patterns: approved and refused, matched case-insensitively, refused tested first (RR-0686 Q4). templates: the page-text keys of the answer; their texts land in page-text.json with the page answer (task-506). settings: the seven setting key names (migration 338; neighbours.ts NEIGHBOUR_SETTING_KEYS). No report field binds to this source yet.",
++  "version": 1,
++  "members": ["answer"],
++  "rules": {
++    "neighbours_answer": "coa_neighbours"
++  },
++  "families": [
++    {
++      "id": "detached",
++      "include": [
++        { "field": "structure_type", "anyOf": ["SFD - Detached"] }
++      ],
++      "exclude": [
++        { "field": "scope_tags", "anyOf": ["secondary-suite"] }
++      ],
++      "reach_key": "nearby_coa_reach_m_detached",
++      "text": "structure_type SFD - Detached, not tagged secondary-suite"
++    },
++    {
++      "id": "houseplex",
++      "include": [
++        { "field": "structure_type", "anyOf": ["3+ Unit - Detached"] }
++      ],
++      "exclude": [
++        { "field": "scope_tags", "anyOf": ["secondary-suite"] }
++      ],
++      "reach_key": "nearby_coa_reach_m_houseplex",
++      "text": "structure_type 3+ Unit - Detached (3 or 4 units), not tagged secondary-suite"
++    },
++    {
++      "id": "secondary_suite",
++      "include": [],
++      "includeAny": [
++        { "field": "scope_tags", "anyOf": ["secondary-suite"] },
++        { "field": "structure_type", "anyOf": ["2 Unit - Detached", "2 Unit - Semi-detached"] },
++        { "field": "permit_work", "anyOf": ["Second Suite (New)"] }
++      ],
++      "exclude": [],
++      "reach_key": "nearby_coa_reach_m_secondary_suite",
++      "text": "scope_tags holds secondary-suite, or structure_type 2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New); Converted House is not included"
++    },
++    {
++      "id": "rear_suite",
++      "include": [
++        { "field": "structure_type", "anyOf": ["Laneway / Rear Yard Suite"] }
++      ],
++      "exclude": [],
++      "reach_key": "nearby_coa_reach_m_rear_suite",
++      "text": "structure_type Laneway / Rear Yard Suite"
++    },
++    {
++      "id": "renovation_expand",
++      "include": [
++        { "field": "scope_tags", "anyOf": ["addition"] },
++        { "field": "coa_type_class", "anyOf": ["residential"] }
++      ],
++      "exclude": [],
++      "reach_key": "nearby_coa_reach_m_renovation_expand",
++      "text": "scope_tags holds addition on a residential application"
++    }
++  ],
++  "options": {
++    "o1": "detached",
++    "o2": "detached",
++    "o3": "houseplex",
++    "o4": "secondary_suite",
++    "o5": "rear_suite",
++    "o7": "renovation_expand"
++  },
++  "patterns": {
++    "approved": "approv|conditional|condition|modified",
++    "refused": "refus|disapprov|not\\s+approv"
++  },
++  "templates": [
++    "nbr.answer.some",
++    "nbr.answer.none_approved",
++    "nbr.answer.zero",
++    "nbr.since",
++    "nbr.family.<id>"
++  ],
++  "settings": {
++    "reachDetached": "nearby_coa_reach_m_detached",
++    "reachSecondarySuite": "nearby_coa_reach_m_secondary_suite",
++    "reachRearSuite": "nearby_coa_reach_m_rear_suite",
++    "reachHouseplex": "nearby_coa_reach_m_houseplex",
++    "reachRenovationExpand": "nearby_coa_reach_m_renovation_expand",
++    "sinceDate": "nearby_coa_since_date",
++    "cardsMax": "nearby_coa_cards_max"
++  }
++}
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index de1ded2c5c4eb9761a2995aa23fa527f3868f780..64bd1a0f512d828993292bb61f5f53684d6aaca6 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "64ae80f14657afc0"
++    "inputs_sha256_16": "50628d520455714b"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/_schema/surface-rule-map.json b/scripts/surfaces/_schema/surface-rule-map.json
+index 07e650ece57962d3a333613175f33ce3b9d10e36..0fa9e1059c5dd461a71b55d3a008d417367ad5cb 100644
+--- a/scripts/surfaces/_schema/surface-rule-map.json
++++ b/scripts/surfaces/_schema/surface-rule-map.json
+@@ -283,6 +283,10 @@
+     {
+       "id": "fe.64",
+       "section": "rules"
++    },
++    {
++      "id": "fe.65",
++      "section": "rules"
+     }
+   ],
+   "rules": [
+@@ -989,6 +993,17 @@
+         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+         "anchor": "FE-64"
+       }
++    },
++    {
++      "id": "FE-65",
++      "kind": "fe-row",
++      "status": "active",
++      "handbook_line": "fe.65",
++      "source": {
++        "register": true,
++        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
++        "anchor": "FE-65"
++      }
+     }
+   ]
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index e18b3edb39c46817fbdb19328a38dac9884767c4..37e131e42986a0080a8f5f83d9d178fc7059ff0a 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -5772,10 +5772,10 @@
+     "response_fixture": "9ea552cb6ddf4098",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+-      "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
++      "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
+       "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "7f67de8f419367fa",
++      "scripts/surfaces/_schema/report-v2.decl.json": "b7bbec80cbcff6a8",
+       "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+diff --git a/src/lib/report-projection/neighbours.ts b/src/lib/report-projection/neighbours.ts
+index ffe28af63a89391999427a6b7b17bca5d1e429b3..e85de1c9f5dd466e8f2213f8c9d5dd8d8c56da51 100644
+--- a/src/lib/report-projection/neighbours.ts
++++ b/src/lib/report-projection/neighbours.ts
+@@ -9,6 +9,9 @@
+ // The patterns are matched case-insensitively and the refused pattern is tested first, so a refused pattern that names Not Approved and Disapproved
+ // classes them refused (RR-0686 Q4, "Q4 approved"); the module adds no negation guard of its own (F8). A family may hold includeAny (at least one
+ // condition matches), so an OR across fields stays data (RR-0685 and RR-0686 Q3: the secondary-suite family is the tag OR 2 Unit - Detached).
++// Dated note 2026-12-04 (MF-110 · task-500 commit 2, prior text kept; RR-0690, RR-0691): the secondary-suite family is also 2 Unit - Semi-detached
++// or a linked permit's work Second Suite (New); a condition on permit_work matches the work of any linked permit, and a row with no permits array,
++// or a permit with no work, gives no value. Converted House is not a way in. A pattern that does not compile gives bad, never a throw.
+ // The report's citywide count uses a different, narrower definition of decided (src/lib/parcels/what-we-checked.ts DECIDED_COA_PATTERN), which this
+ // module does not import (F15). It imports nothing and writes nothing (the report-projection fence, customer-report-read.logic.test.ts T6).
+ // A2b: the seven setting key names, their bounds (F11, mirroring the seed rows that migration 338 inserts) and neighbourSettings, the bounds check.
+@@ -45,10 +48,11 @@ export interface NeighbourVariance {
+ }
+ 
+ /** One permits row reached through coa_applications.linked_permit_num (permits.residential_sqm: new-build total / addition delta). */
+-export interface NeighbourPermit { permit_num: string; residential_sqm: number | null }
++export interface NeighbourPermit { permit_num: string; residential_sqm: number | null; work?: string | null }
+ 
+-/** The row fields a family filter may test; a list field (scope_tags) matches when any of its entries is in the list. */
+-export type NeighbourFilterField = 'structure_type' | 'scope_tags' | 'project_type' | 'coa_type_class';
++/** The row fields a family filter may test; a list field (scope_tags) matches when any of its entries is in the list. permit_work is the work
++ *  of the linked permits (permits.work), one value per permit. */
++export type NeighbourFilterField = 'structure_type' | 'scope_tags' | 'project_type' | 'coa_type_class' | 'permit_work';
+ export interface NeighbourCondition { field: NeighbourFilterField; anyOf: string[] }
+ 
+ /** One family (data): a row belongs when every `include` condition matches, at least one `includeAny` condition matches (when it holds any) and
+@@ -85,7 +89,13 @@ export type NeighbourResult = Record<string, NeighbourFamilyResult | { bad: stri
+ /** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary). */
+ const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions'] } as const;
+ 
++/** The linked permits, or none when the row carries no permits array. */
++function permitsOf(row: NeighbourRow): NeighbourPermit[] {
++  return Array.isArray(row.permits) ? row.permits : [];
++}
++
+ function fieldValues(row: NeighbourRow, field: NeighbourFilterField): string[] {
++  if (field === 'permit_work') return permitsOf(row).flatMap((p) => (typeof p.work === 'string' ? [p.work] : []));
+   const v = row[field];
+   if (v === null || v === undefined) return [];
+   return Array.isArray(v) ? v : [v];
+@@ -130,7 +140,7 @@ function keptVariances(row: NeighbourRow): NeighbourCard['variances'] {
+ /** The floor area of the linked City permit, or null: never estimated (RR-0657). The read hands the permit rows newest revision first; the first
+  *  with residential_sqm above 0 is used. */
+ function floorArea(row: NeighbourRow): number | null {
+-  const p = row.permits.find((x) => x.residential_sqm !== null && Number.isFinite(x.residential_sqm) && x.residential_sqm > 0);
++  const p = permitsOf(row).find((x) => x.residential_sqm !== null && Number.isFinite(x.residential_sqm) && x.residential_sqm > 0);
+   return p ? (p.residential_sqm as number) : null;
+ }
+ 
+@@ -138,12 +148,24 @@ function floorArea(row: NeighbourRow): number | null {
+  * Per family: the decided rows of that family within its reach, not the subject lot's own and not before `since`, one per application_number;
+  * approved and refused are counted over those rows and the cards are the newest `cardsMax` of the same rows (so a count can exceed the cards).
+  * A missing or non-finite reach returns `bad` for that family; a bad cardsMax returns `bad` for every family. Never throws.
++ * A pattern that does not compile returns `bad` naming it (approved, refused) for every family.
+  */
+ export function selectNeighbours(input: NeighbourInput): NeighbourResult {
+   const { rows, families, approved, refused, since, cardsMax, subjectId } = input;
+   const out: NeighbourResult = {};
+-  const approvedRe = new RegExp(approved, 'i');
+-  const refusedRe = new RegExp(refused, 'i');
++  // A discriminated result: the pattern that does not compile is named back as bad, never swallowed.
++  const compile = (name: string, src: string): { re: RegExp } | { bad: string } => {
++    try { return { re: new RegExp(src, 'i') }; } catch { return { bad: name }; }
++  };
++  const a = compile('approved', approved);
++  const r = compile('refused', refused);
++  if ('bad' in a || 'bad' in r) {
++    const patternBad = [a, r].flatMap((x) => ('bad' in x ? [x.bad] : []));
++    for (const f of families) out[f.id] = { bad: [...patternBad] };
++    return out;
++  }
++  const approvedRe = a.re;
++  const refusedRe = r.re;
+   const classOf = (d: string | null): NeighbourClass | null => {
+     if (d === null) return null;
+     if (refusedRe.test(d)) return 'refused';
+diff --git a/src/tests/property/report-neighbours.property.test.ts b/src/tests/property/report-neighbours.property.test.ts
+index 45e0187c03c0d9d9970c5a222d125b6ab9aa961d..5462a9ad8a58a3710fe68d6749885d359e457929 100644
+--- a/src/tests/property/report-neighbours.property.test.ts
++++ b/src/tests/property/report-neighbours.property.test.ts
+@@ -3,16 +3,30 @@
+ //
+ // MF-110 (task-487, Phase A part A2a; A2b: the refused pattern of RR-0686 Q4): over random planted rows, approved + refused = the decided kept rows; the cards are a subset of the rows; the
+ // card count is min(kept rows, cardsMax); the cards are newest first; no application_number appears twice. Rules are planted data (S126 item 12 patterns).
++// Dated note 2026-12-04 (MF-110 · task-500 commit 2, prior text kept; RR-0690, RR-0691): the invariants are unchanged. The structure_type generator
++// gains 2 Unit - Semi-detached and Converted House, a permit-work generator gives permits with work Second Suite (New), another work, null, no
++// work, or no permits array, and the secondary_suite family joins the run with its own oracle line.
+ import { describe, it, expect } from 'vitest';
+ import fc from 'fast-check';
+-import { selectNeighbours, type NeighbourFamily, type NeighbourRow } from '@/lib/report-projection/neighbours';
++import { selectNeighbours, type NeighbourFamily, type NeighbourPermit, type NeighbourRow } from '@/lib/report-projection/neighbours';
+ 
+ const APPROVED = 'approv|conditional|condition|modified';
+ // RR-0686 Q4 ("Q4 approved"; RR-0685 Q4): a decision reading Not Approved or Disapproved is a refusal; the refused pattern is tested first.
+ const REFUSED = 'refus|disapprov|not\\s+approv';
+ const FAMILY: NeighbourFamily = { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 };
++// RR-0685 and RR-0686 Q3, RR-0690, RR-0691: the tag, either 2 Unit type, or a linked permit's work Second Suite (New).
++const SUITE: NeighbourFamily = {
++  id: 'secondary_suite', include: [], exclude: [], reach_m: 400,
++  includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached', '2 Unit - Semi-detached'] }, { field: 'permit_work', anyOf: ['Second Suite (New)'] }],
++};
+ 
+ const dateArb = fc.option(fc.integer({ min: 0, max: 3650 }).map((d) => new Date(Date.UTC(2016, 0, 1) + d * 86_400_000).toISOString().slice(0, 10)), { nil: null });
++const permitArb: fc.Arbitrary<NeighbourPermit> = fc.oneof(
++  fc.record({ permit_num: fc.constant('P1'), residential_sqm: fc.constant(null), work: fc.constantFrom<string | null>('Second Suite (New)', 'Interior Alterations', null) }),
++  fc.constant({ permit_num: 'P2', residential_sqm: null }),
++);
++// A row's permits: an array of permits, or no array at all (null or missing), which must match no permit_work condition.
++const permitsArb = fc.oneof(fc.array(permitArb, { maxLength: 3 }), fc.constantFrom(null, undefined)) as fc.Arbitrary<NeighbourPermit[]>;
+ const rowArb: fc.Arbitrary<NeighbourRow> = fc.record({
+   application_number: fc.integer({ min: 1, max: 40 }).map((i) => `A${i}`),
+   address: fc.constant('1 Planted St'),
+@@ -20,38 +34,48 @@ const rowArb: fc.Arbitrary<NeighbourRow> = fc.record({
+   decision: fc.constantFrom('Approved', 'Approved with conditions', 'Refused', 'Deferred', 'Withdrawn', null, 'Modified', 'Not Approved', 'Disapproved'),
+   decision_date: dateArb,
+   hearing_date: dateArb,
+-  structure_type: fc.constantFrom('SFD - Detached', '2 Unit - Detached', null),
++  structure_type: fc.constantFrom('SFD - Detached', '2 Unit - Detached', '2 Unit - Semi-detached', 'Converted House', null),
+   scope_tags: fc.constantFrom<string[] | null>([], ['secondary-suite'], null, ['addition']),
+   project_type: fc.constant(null),
+   coa_type_class: fc.constant('residential'),
+   zoning_dominant_parcel_id: fc.integer({ min: 1, max: 5 }),
+   distance_m: fc.option(fc.double({ min: 0, max: 800, noNaN: true }), { nil: null }),
+   variances: fc.constant([]),
+-  permits: fc.constant([]),
++  permits: permitsArb,
+ });
+ 
+ const DECIDED = new RegExp(`${APPROVED}|${REFUSED}`, 'i');
+ 
++// The oracle of each family, written out by hand from the rulings (not from the module's own matcher).
++const ORACLE: Record<string, (x: NeighbourRow) => boolean> = {
++  detached: (x) => x.structure_type === 'SFD - Detached' && !(x.scope_tags ?? []).includes('secondary-suite'),
++  secondary_suite: (x) => (x.scope_tags ?? []).includes('secondary-suite') || x.structure_type === '2 Unit - Detached' || x.structure_type === '2 Unit - Semi-detached'
++    || (Array.isArray(x.permits) && x.permits.some((p) => p.work === 'Second Suite (New)')),
++};
++
+ describe('MF-110 selectNeighbours (property, task-487 A2a)', () => {
+   it('counts equal the decided kept rows; cards are a newest-first subset of min(rows, cardsMax), one per application_number', () => {
+     fc.assert(fc.property(fc.array(rowArb, { maxLength: 30 }), fc.integer({ min: 1, max: 10 }), (rows, cardsMax) => {
+-      const res = selectNeighbours({ rows, families: [FAMILY], approved: APPROVED, refused: REFUSED, since: null, cardsMax, subjectId: 1 });
+-      const r = res.detached;
+-      if (!r || 'bad' in r) throw new Error('unexpected bad');
+-      const kept = rows.filter((x) => x.structure_type === 'SFD - Detached' && !(x.scope_tags ?? []).includes('secondary-suite')
+-        && x.distance_m !== null && x.distance_m <= 400 && x.zoning_dominant_parcel_id !== 1 && x.decision !== null && DECIDED.test(x.decision));
+-      const keptIds = new Set(kept.map((x) => x.application_number));
+-      expect(r.approved + r.refused).toBe(keptIds.size);
+-      expect(r.cards.length).toBe(Math.min(keptIds.size, cardsMax));
+-      const cardIds = r.cards.map((c) => c.application_number);
+-      expect(new Set(cardIds).size).toBe(cardIds.length);
+-      for (const id of cardIds) expect(keptIds.has(id)).toBe(true);
+-      const dates = r.cards.map((c) => c.decision_date);
+-      for (let i = 1; i < dates.length; i++) {
+-        const a = dates[i - 1] ?? null;
+-        const b = dates[i] ?? null;
+-        if (a === null) expect(b).toBeNull();
+-        else if (b !== null) expect(a >= b).toBe(true);
++      const res = selectNeighbours({ rows, families: [FAMILY, SUITE], approved: APPROVED, refused: REFUSED, since: null, cardsMax, subjectId: 1 });
++      for (const id of ['detached', 'secondary_suite']) {
++        const r = res[id];
++        const inFam = ORACLE[id];
++        if (!r || 'bad' in r || !inFam) throw new Error(`unexpected bad ${id}`);
++        const kept = rows.filter((x) => inFam(x)
++          && x.distance_m !== null && x.distance_m <= 400 && x.zoning_dominant_parcel_id !== 1 && x.decision !== null && DECIDED.test(x.decision));
++        const keptIds = new Set(kept.map((x) => x.application_number));
++        expect(r.approved + r.refused).toBe(keptIds.size);
++        expect(r.cards.length).toBe(Math.min(keptIds.size, cardsMax));
++        const cardIds = r.cards.map((c) => c.application_number);
++        expect(new Set(cardIds).size).toBe(cardIds.length);
++        for (const cid of cardIds) expect(keptIds.has(cid)).toBe(true);
++        const dates = r.cards.map((c) => c.decision_date);
++        for (let i = 1; i < dates.length; i++) {
++          const a = dates[i - 1] ?? null;
++          const b = dates[i] ?? null;
++          if (a === null) expect(b).toBeNull();
++          else if (b !== null) expect(a >= b).toBe(true);
++        }
+       }
+     }));
+   });
+diff --git a/src/tests/report-neighbours.logic.test.ts b/src/tests/report-neighbours.logic.test.ts
+index e500a75bff03b13d680b5bc500680054fc73bcbc..becd8314eeb65cb7aa26c5dd49e2cd28b0c02168 100644
+--- a/src/tests/report-neighbours.logic.test.ts
++++ b/src/tests/report-neighbours.logic.test.ts
+@@ -7,6 +7,9 @@
+ // items 1 and 2, RR-0657; the operator's answers of 2026-12-02: Option 7's family (RR-0685 Q1), the since date as a number and cards_max bounded
+ // (RR-0686 Q2), the houseplex and secondary-suite families for the neighbours only (RR-0685 and RR-0686 Q3), Not Approved and Disapproved are refusals
+ // (RR-0685 and RR-0686 Q4), up to 10 cards (RR-0685 and RR-0686 Q5). Test (i), the key names and bounds against the seed, lands in A3.
++// Dated note 2026-12-04 (MF-110 · task-500 commit 2, prior text kept): the secondary-suite family also takes 2 Unit - Semi-detached and a linked
++// permit whose work is Second Suite (New) (RR-0690, RR-0691); the permit_work cases, the Converted House case, the no-permits case and the
++// malformed pattern case are added.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { describe, it, expect } from 'vitest';
+@@ -25,10 +28,14 @@ const REFUSED = 'refus|disapprov|not\\s+approv';
+ // RR-0685 Q3 ("Houseplex is 3 or 4 Units ... the two 2 unit detached should be classified as a detached house iwth a secondary suite") and RR-0686 Q3
+ // ("yes neighbors only"): houseplex is 3+ Unit - Detached (the classifier's 3 or 4 units; 5 or more is Multiple Unit Building); secondary_suite is
+ // the secondary-suite tag OR 2 Unit - Detached. RR-0685 Q1 ("Q1 y"): Option 7 is the addition tag on a residential application, any project_type.
++// Dated note 2026-12-04 (task-500 commit 2, prior text kept): RR-0691 ("Yes - 2 unit - semi detached but not converted house should join the
++// secondary suite neighbours.") and RR-0690 (the permit's Second Suite (New) work type): secondary_suite is the tag OR 2 Unit - Detached OR
++// 2 Unit - Semi-detached (scripts/lib/coa-scope-classifier.js:277) OR a linked permit's work Second Suite (New) (src/lib/classification/scope.ts:401).
++// Converted House is not a way in; no exclude is ruled, so a Converted House row tagged secondary-suite joins by the tag.
+ const FAM = {
+   detached: { id: 'detached', include: [{ field: 'structure_type', anyOf: ['SFD - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 400 },
+   houseplex: { id: 'houseplex', include: [{ field: 'structure_type', anyOf: ['3+ Unit - Detached'] }], exclude: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }], reach_m: 1000 },
+-  secondary_suite: { id: 'secondary_suite', include: [], includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached'] }], exclude: [], reach_m: 400 },
++  secondary_suite: { id: 'secondary_suite', include: [], includeAny: [{ field: 'scope_tags', anyOf: ['secondary-suite'] }, { field: 'structure_type', anyOf: ['2 Unit - Detached', '2 Unit - Semi-detached'] }, { field: 'permit_work', anyOf: ['Second Suite (New)'] }], exclude: [], reach_m: 400 },
+   rear_suite: { id: 'rear_suite', include: [{ field: 'structure_type', anyOf: ['Laneway / Rear Yard Suite'] }], exclude: [], reach_m: 750 },
+   renovation_expand: { id: 'renovation_expand', include: [{ field: 'scope_tags', anyOf: ['addition'] }, { field: 'coa_type_class', anyOf: ['residential'] }], exclude: [], reach_m: 400 },
+ } satisfies Record<string, NeighbourFamily>;
+@@ -153,6 +160,55 @@ describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', ()
+     expect(fam(res, 'detached').approved).toBe(0);
+   });
+ 
++  it('RR-0691: a 2 Unit - Semi-detached row counts under secondary_suite only; a single semi (SFD - Semi-Detached) does not', () => {
++    const rows = [row({ structure_type: '2 Unit - Semi-detached', scope_tags: null }), row({ structure_type: 'SFD - Semi-Detached', scope_tags: [] })];
++    const res = selectNeighbours(input(rows));
++    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
++    for (const id of ['detached', 'houseplex', 'rear_suite']) expect(fam(res, id).approved + fam(res, id).refused).toBe(0);
++  });
++
++  it('RR-0690: a linked permit whose work is Second Suite (New) puts the row under secondary_suite, whatever its other permits; another work does not', () => {
++    const rows = [
++      row({ structure_type: null, scope_tags: [], permits: [{ permit_num: 'P1', residential_sqm: 90, work: 'Interior Alterations' }, { permit_num: 'P2', residential_sqm: null, work: 'Second Suite (New)' }] }),
++      row({ structure_type: null, scope_tags: [], permits: [{ permit_num: 'P3', residential_sqm: 90, work: 'Interior Alterations' }] }),
++    ];
++    const res = selectNeighbours(input(rows));
++    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([rows[0]?.application_number]);
++    for (const id of ['detached', 'houseplex', 'rear_suite', 'renovation_expand']) expect(fam(res, id).approved + fam(res, id).refused, id).toBe(0);
++  });
++
++  it('RR-0691: a Converted House row with no secondary-suite tag and no Second Suite (New) permit counts nowhere; tagged, it joins by the tag', () => {
++    const plain = [row({ structure_type: 'Converted House', scope_tags: [], permits: [{ permit_num: 'P5', residential_sqm: 80, work: 'Interior Alterations' }] })];
++    const res = selectNeighbours(input(plain));
++    for (const id of Object.keys(FAM)) expect(fam(res, id).approved + fam(res, id).refused, id).toBe(0);
++    const tagged = [row({ structure_type: 'Converted House', scope_tags: ['secondary-suite'] })];
++    expect(fam(selectNeighbours(input(tagged)), 'secondary_suite').approved).toBe(1);
++  });
++
++  it('a row with no permits array, and a permit whose work is null or missing, match no permit_work condition and never throw', () => {
++    const noArray = { ...row({ structure_type: null, scope_tags: [] }), permits: undefined } as unknown as NeighbourRow;
++    const nullArray = { ...row({ structure_type: null, scope_tags: [] }), permits: null } as unknown as NeighbourRow;
++    const nullWork = row({ structure_type: null, scope_tags: [], permits: [{ permit_num: 'P6', residential_sqm: 70, work: null }, { permit_num: 'P7', residential_sqm: 70 }] });
++    const joined = { ...row({ structure_type: '2 Unit - Detached', scope_tags: [] }), permits: undefined } as unknown as NeighbourRow;
++    const all = [noArray, nullArray, nullWork, joined];
++    expect(() => selectNeighbours(input(all))).not.toThrow();
++    const res = selectNeighbours(input(all));
++    expect(fam(res, 'secondary_suite').cards.map((c) => c.application_number)).toEqual([joined.application_number]);
++    expect(fam(res, 'secondary_suite').cards[0]?.floor_area_sqm).toBeNull();
++    for (const id of ['detached', 'houseplex', 'rear_suite', 'renovation_expand']) expect(fam(res, id).approved + fam(res, id).refused, id).toBe(0);
++  });
++
++  it('a malformed pattern returns bad for every family and never throws; a non-integer cardsMax gives bad', () => {
++    const rows = [row()];
++    expect(() => selectNeighbours(input(rows, { approved: 'approv(' }))).not.toThrow();
++    const a = selectNeighbours(input(rows, { approved: 'approv(' }));
++    for (const id of Object.keys(FAM)) expect(a[id], id).toEqual({ bad: ['approved'] });
++    const r = selectNeighbours(input(rows, { refused: '[refus' }));
++    for (const id of Object.keys(FAM)) expect(r[id], id).toEqual({ bad: ['refused'] });
++    expect(selectNeighbours(input(rows, { approved: '(', refused: ')' })).detached).toEqual({ bad: ['approved', 'refused'] });
++    expect(selectNeighbours(input(rows, { cardsMax: 2.5 })).detached).toEqual({ bad: ['cards_max'] });
++  });
++
+   it('Q3: houseplex is 3+ Unit - Detached (3 or 4 units) only; a Multiple Unit Building row is in no family; a tagged 3+ Unit row is a secondary suite', () => {
+     const rows = [row({ structure_type: '3+ Unit - Detached' }), row({ structure_type: 'Multiple Unit Building' }), row({ structure_type: '3+ Unit - Detached', scope_tags: ['secondary-suite'] })];
+     const res = selectNeighbours(input(rows));
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 867b3ae0196765cad0b3c925e3a917b0c6f495d6..2417e563ef9a7a2198896888ddc4d6d3593a0273 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -66,6 +66,23 @@ describe('RS-1 closed binding set and members', () => {
+     field(inp, 'scenarios.cards[].gfa_flat_m2').unit = 'm';
+     expect(gate(inp, 'RS-1').failing.join('\n')).toContain('gfa_flat_m2');
+   });
++  // task-500 (MF-110 commit 3; RR-0667 "ASK 1 approved."): the coa_neighbours source resolves its members in its contract file.
++  it('accepts coa_neighbours:answer and FAILs two planted members the coa_neighbours contract does not list', () => {
++    const plant = (member: string): Json => {
++      const inp = fresh();
++      const f = allFields(inp).find((x) => String(x.source).startsWith('content:'));
++      if (!f) throw new Error('no content field');
++      f.source = `coa_neighbours:${member}`;
++      delete f.via;
++      return gate(inp, 'RS-1');
++    };
++    expect(plant('answer').failing).toEqual([]);
++    for (const m of ['answer_count', 'cards']) {
++      const g = plant(m);
++      expect(g.state).toBe('FAIL');
++      expect(g.failing.join('\n')).toContain(`coa_neighbours:${m} is not a member of the coa_neighbours contract`);
++    }
++  });
+   it('FAILs when the payload key renames the catalogue row id', () => {
+     const inp = fresh();
+     const f = field(inp, 'scenarios.cards[].gfa_flat_m2');
+diff --git a/src/tests/surfaces/report-binding.logic.test.ts b/src/tests/surfaces/report-binding.logic.test.ts
+index 8883014853295b57ae88ec6b4d0d99eda3fb7f50..bfc96df2e6f03df849e6c0962cfcf89957077142 100644
+--- a/src/tests/surfaces/report-binding.logic.test.ts
++++ b/src/tests/surfaces/report-binding.logic.test.ts
+@@ -47,10 +47,12 @@ const SEED_SIDE = [
+ describe('FE-18 / Rule 20: the closed binding set (binding-sources.json)', () => {
+   // task-484 (MF-106, the footer date commit, dated 2026-12-01; RR-0661 Q2, RR-0664; register row FE-64): bylaw_resolution_lots joins (the footer's Data as of
+   // date); prior pin: the seven sources below without it.
+-  it('names exactly the eight sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
++  // task-500 (MF-110 commit 3, dated 2026-12-04; RR-0667 "ASK 1 approved."): coa_neighbours joins (the neighbours answer; its contract
++  // coa-neighbours-contract.json, lock report-neighbours-source.logic.test.ts); prior pin: the eight sources below without it.
++  it('names exactly the nine sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
+     const bs = readJson(BINDING);
+     // MF-37 (FE-32): contract joins the set; RS-1 refuses it for REPORT fields (contract-binding.logic.test.ts).
+-    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
++    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'coa_neighbours', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
+   });
+   it('the committed declaration binds every field and card to a source in the set, and RS-1 is green', () => {
+     expect(RS.importError).toBeUndefined();
+diff --git a/src/tests/surfaces/report-neighbours-source.logic.test.ts b/src/tests/surfaces/report-neighbours-source.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..adc8733855164c7686a91477bab51eb1e2f4730e
+--- /dev/null
++++ b/src/tests/surfaces/report-neighbours-source.logic.test.ts
+@@ -0,0 +1,175 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the coa_neighbours source row; FE-18, the closed binding set);
++//            docs/specs/02-web-admin/126_maxbld_surface_standard.md items 9, 12 and 13 and the dated note of 2026-12-04 (items 14 to 18: the
++//            five families, the settings, the refused pattern); scripts/surfaces/_schema/binding-sources.json (coa_neighbours) and
++//            scripts/surfaces/_schema/coa-neighbours-contract.json.
++//
++// MF-110 (task-500 commit 3; RR-0667, operator, verbatim: "ASK 1 approved.", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418).
++// The lock of the coa_neighbours source: the source names the contract file; RS-1 refuses a coa_neighbours member the contract does not list;
++// the contract's families, options, rules, patterns and setting key names agree with the selection code and the seed, and a family, option or
++// member that is listed twice, unknown or missing is refused. Every check is proven red on a planted copy of the live files (changed in
++// memory) and green on the committed tree. No DB, no network.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, selectNeighbours, type NeighbourFamily } from '@/lib/report-projection/neighbours';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped JSON and .mjs module surface
++const ROOT = process.cwd();
++const GEN = 'scripts/analysis/report-schema.mjs';
++const BINDING = 'scripts/surfaces/_schema/binding-sources.json';
++const CONTRACT = 'scripts/surfaces/_schema/coa-neighbours-contract.json';
++const RS: Json = await import(pathToFileURL(path.join(ROOT, GEN)).href).catch((err: unknown) => ({ importError: String(err) }));
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++const readJson = (rel: string): Json => JSON.parse(read(rel));
++
++const fresh = (): Json => structuredClone(RS.loadInputs(ROOT));
++const rs1 = (inputs: Json): Json => {
++  const g = RS.evaluate(inputs).gates.find((x: Json) => x.id === 'RS-1');
++  if (!g) throw new Error('no gate RS-1');
++  return g;
++};
++/** A copy of the live inputs with one field bound to coa_neighbours:<member> (no field binds it on the committed tree). */
++const withMember = (inputs: Json, member: string): Json => {
++  const f = inputs.decl.sections.flatMap((s: Json) => s.fields).find((x: Json) => String(x.source).startsWith('content:'));
++  if (!f) throw new Error('no content field to plant on');
++  f.source = `coa_neighbours:${member}`;
++  delete f.via;
++  return inputs;
++};
++
++const FAMILY_FIELDS = new Set(['structure_type', 'scope_tags', 'project_type', 'coa_type_class', 'permit_work']);
++const dupes = (xs: string[]): string[] => xs.filter((x, i) => xs.indexOf(x) !== i);
++
++/** Every problem of a contract, as text; an empty list is a good contract. An includes check alone would pass a duplicate, so duplicates are named. */
++export function contractProblems(c: Json): string[] {
++  const out: string[] = [];
++  const members: string[] = Array.isArray(c.members) ? c.members : [];
++  if (members.length === 0) out.push('no members');
++  for (const d of dupes(members)) out.push(`member ${d} listed twice`);
++  const fams: Json[] = Array.isArray(c.families) ? c.families : [];
++  const ids = fams.map((f) => String(f.id));
++  for (const d of dupes(ids)) out.push(`family ${d} listed twice`);
++  const want = Object.keys(NEIGHBOUR_REACH_KEYS).sort();
++  if (JSON.stringify([...new Set(ids)].sort()) !== JSON.stringify(want)) out.push(`families ${ids.join(',')} are not ${want.join(',')}`);
++  for (const f of fams) {
++    if (f.reach_key !== NEIGHBOUR_REACH_KEYS[f.id]) out.push(`family ${f.id}: reach_key ${f.reach_key} is not ${NEIGHBOUR_REACH_KEYS[f.id]}`);
++    for (const part of ['include', 'includeAny', 'exclude']) {
++      for (const cond of (f[part] ?? []) as Json[]) if (!FAMILY_FIELDS.has(cond.field)) out.push(`family ${f.id}: ${part} field ${cond.field} is not a filter field`);
++    }
++  }
++  const opts = Object.entries((c.options ?? {}) as Record<string, string>);
++  for (const [o, id] of opts) {
++    if (!/^o[1-8]$/.test(o)) out.push(`option ${o} is not o1 to o8`);
++    if (!ids.includes(id)) out.push(`option ${o}: family ${id} is not in the contract`);
++  }
++  for (const id of ids) if (!opts.some(([, v]) => v === id)) out.push(`family ${id} answers no option`);
++  const rules = Object.entries((c.rules ?? {}) as Record<string, string>);
++  if (JSON.stringify(rules) !== JSON.stringify([['neighbours_answer', 'coa_neighbours']])) out.push(`rules ${JSON.stringify(rules)} are not neighbours_answer with coa_neighbours only`);
++  if (JSON.stringify(c.settings) !== JSON.stringify(NEIGHBOUR_SETTING_KEYS)) out.push('settings are not NEIGHBOUR_SETTING_KEYS');
++  return out;
++}
++
++/** The APPROVED and REFUSED constants of the selection test, read from its source (report-neighbours.logic.test.ts :21 and :23). */
++function testPatterns(): { approved: string; refused: string } {
++  const src = read('src/tests/report-neighbours.logic.test.ts');
++  const a = /^const APPROVED = '([^']+)';$/m.exec(src);
++  const r = /^const REFUSED = '([^']+)';$/m.exec(src);
++  if (!a?.[1] || !r?.[1]) throw new Error('APPROVED or REFUSED not found');
++  return { approved: a[1], refused: r[1].replace(/\\\\/g, '\\') };
++}
++
++describe('MF-110 coa_neighbours: the source and its contract (task-500 commit 3)', () => {
++  it('binding-sources.json names coa_neighbours: resolver contract_id, the contract file, register id in the source row', () => {
++    const src = readJson(BINDING).sources.coa_neighbours;
++    expect(src).toMatchObject({ resolver: 'contract_id', file: CONTRACT });
++    expect(String(src.register)).toMatch(/^FE-\d+$/);
++    expect(fs.existsSync(path.join(ROOT, CONTRACT))).toBe(true);
++  });
++
++  it('the live contract has no problem, and loadInputs reads it from the file binding-sources.json names', () => {
++    expect(contractProblems(readJson(CONTRACT))).toEqual([]);
++    expect(RS.importError).toBeUndefined();
++    expect(fresh().neighboursContract).toEqual(readJson(CONTRACT));
++  });
++
++  it('RS-1: coa_neighbours:answer passes; a member not in the contract fails', () => {
++    expect(rs1(fresh()).failing).toEqual([]);
++    expect(rs1(withMember(fresh(), 'answer')).failing).toEqual([]);
++    const g = rs1(withMember(fresh(), 'answers'));
++    expect(g.state).toBe('FAIL');
++    expect(g.failing.join('\n')).toContain('coa_neighbours:answers is not a member of the coa_neighbours contract');
++  });
++
++  it('RED: a family or an option not in the contract fails; a family with no option, or an unknown filter field, fails', () => {
++    const plant = (f: (c: Json) => void): string[] => { const c = readJson(CONTRACT); f(c); return contractProblems(c); };
++    expect(plant((c) => { c.families.push({ id: 'sixplex', include: [], exclude: [], reach_key: 'x' }); })).not.toEqual([]);
++    expect(plant((c) => { c.families = c.families.filter((f: Json) => f.id !== 'rear_suite'); })).not.toEqual([]);
++    expect(plant((c) => { c.options.o6 = 'sixplex'; })).toContain('option o6: family sixplex is not in the contract');
++    expect(plant((c) => { c.options.o9 = 'detached'; })).toContain('option o9 is not o1 to o8');
++    expect(plant((c) => { delete c.options.o5; })).toContain('family rear_suite answers no option');
++    expect(plant((c) => { c.families[0].include[0].field = 'structure'; })).toContain('family detached: include field structure is not a filter field');
++    expect(plant((c) => { c.families[0].reach_key = 'nearby_coa_reach_m_houseplex'; })).not.toEqual([]);
++  });
++
++  it('RED: a family or a member listed twice is refused (an includes check alone accepts duplicates)', () => {
++    const c1 = readJson(CONTRACT);
++    c1.families.push(structuredClone(c1.families[0]));
++    expect(contractProblems(c1)).toContain('family detached listed twice');
++    const c2 = readJson(CONTRACT);
++    c2.members.push('answer');
++    expect(contractProblems(c2)).toContain('member answer listed twice');
++  });
++
++  it('the rule neighbours_answer is named with coa_neighbours only; another source or a second rule is refused', () => {
++    expect(readJson(CONTRACT).rules).toEqual({ neighbours_answer: 'coa_neighbours' });
++    const c = readJson(CONTRACT);
++    c.rules.neighbours_answer = 'parcels';
++    expect(contractProblems(c).join('\n')).toContain('neighbours_answer with coa_neighbours only');
++    const d = readJson(CONTRACT);
++    d.rules.data_date = 'coa_neighbours';
++    expect(contractProblems(d).join('\n')).toContain('neighbours_answer with coa_neighbours only');
++  });
++
++  it('the setting key names equal NEIGHBOUR_SETTING_KEYS and the family ids equal the keys of NEIGHBOUR_REACH_KEYS', () => {
++    const c = readJson(CONTRACT);
++    expect(c.settings).toEqual(NEIGHBOUR_SETTING_KEYS);
++    expect(c.families.map((f: Json) => f.id).sort()).toEqual(Object.keys(NEIGHBOUR_REACH_KEYS).sort());
++    const bad = readJson(CONTRACT);
++    bad.settings.cardsMax = 'nearby_coa_card_max';
++    expect(contractProblems(bad)).toContain('settings are not NEIGHBOUR_SETTING_KEYS');
++  });
++
++  it('the patterns equal the APPROVED and REFUSED constants of report-neighbours.logic.test.ts', () => {
++    expect(readJson(CONTRACT).patterns).toEqual(testPatterns());
++  });
++
++  it('the secondary_suite family text holds the seed text (scripts/seeds/logic_variables.json, nearby_coa_reach_m_secondary_suite)', () => {
++    const SEED_TEXT = '2 Unit - Detached (a duplex) or 2 Unit - Semi-detached, or the permit work type Second Suite (New)';
++    const seed = readJson('scripts/seeds/logic_variables.json');
++    expect(seed.nearby_coa_reach_m_secondary_suite?.description).toContain(SEED_TEXT);
++    const fam = readJson(CONTRACT).families.find((f: Json) => f.id === 'secondary_suite');
++    expect(fam?.text).toContain(SEED_TEXT);
++    expect(fam?.text).toContain('Converted House is not included');
++  });
++
++  it('the contract families run through selectNeighbours: a 2 Unit - Semi-detached row and a Second Suite (New) permit row are secondary suites, a Converted House row is in no family', () => {
++    const c = readJson(CONTRACT);
++    const families: NeighbourFamily[] = c.families.map((f: Json) => ({ id: f.id, include: f.include, includeAny: f.includeAny, exclude: f.exclude, reach_m: 400 }));
++    const base = { address: null, description: null, decision: 'Approved', decision_date: '2025-01-01', hearing_date: null, scope_tags: [], project_type: null, coa_type_class: 'residential', zoning_dominant_parcel_id: 2, distance_m: 10, variances: [] };
++    const rows = [
++      { ...base, application_number: 'A1', structure_type: '2 Unit - Semi-detached', permits: [] },
++      { ...base, application_number: 'A2', structure_type: null, permits: [{ permit_num: 'P1', residential_sqm: null, work: 'Second Suite (New)' }] },
++      { ...base, application_number: 'A3', structure_type: 'Converted House', permits: [] },
++    ];
++    const res = selectNeighbours({ rows, families, approved: c.patterns.approved, refused: c.patterns.refused, since: null, cardsMax: 10, subjectId: 1 });
++    const suite = res.secondary_suite;
++    if (!suite || 'bad' in suite) throw new Error('secondary_suite is bad');
++    expect(suite.cards.map((x) => x.application_number).sort()).toEqual(['A1', 'A2']);
++    for (const f of families.filter((x) => x.id !== 'secondary_suite')) {
++      const r = res[f.id];
++      if (!r || 'bad' in r) throw new Error(`${f.id} is bad`);
++      expect(r.approved + r.refused, f.id).toBe(0);
++    }
++  });
++});
+

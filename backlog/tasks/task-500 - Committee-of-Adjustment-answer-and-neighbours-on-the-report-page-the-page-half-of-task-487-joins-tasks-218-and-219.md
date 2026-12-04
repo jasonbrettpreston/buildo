@@ -3,11 +3,11 @@ id: TASK-500
 title: >-
   Committee of Adjustment answer and neighbours on the report page (the page
   half of task-487; joins tasks 218 and 219)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport500'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:16:00Z'
+updated_date: '2026-12-04T15:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcreport500/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcreport500/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcreport500/TRIAGE.md
 priority: high
 type: build
 ordinal: 910
@@ -91,7 +94,7 @@ Not in scope:
 
 Depends on: task-487 (BUILT). Tasks 489 and 142 are folded (af56aba22, e579854ed). Task-495 is running and also regenerates the goldens and the landing sample and holds the decl, a fingerprint input, so whichever card folds second re-runs the list of plan section 6 step 8.
 
-Files: backlog/tasks/task-500 - Committee-of-Adjustment-answer-and-neighbours-on-the-report-page-the-page-half-of-task-487-joins-tasks-218-and-219.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-2.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/lib/report-projection/neighbours.ts, src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts, scripts/surfaces/_schema/binding-sources.json, scripts/surfaces/_schema/coa-neighbours-contract.json, scripts/analysis/report-schema.mjs, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, docs/specs/00-architecture/00_system_map.md, docs/reports/panels/MF-110.json, docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt, docs/reports/policy/policy-ledger.json, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/fixtures/surfaces/report/, src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+Files: backlog/tasks/task-500 - Committee-of-Adjustment-answer-and-neighbours-on-the-report-page-the-page-half-of-task-487-joins-tasks-218-and-219.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-110-2.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/lib/report-projection/neighbours.ts, src/tests/report-neighbours.logic.test.ts, src/tests/property/report-neighbours.property.test.ts, scripts/surfaces/_schema/binding-sources.json, scripts/surfaces/_schema/coa-neighbours-contract.json, scripts/analysis/report-schema.mjs, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, docs/specs/00-architecture/00_system_map.md, docs/reports/panels/MF-110.json, docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt, docs/reports/policy/policy-ledger.json, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/fixtures/surfaces/report/, src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/_schema/report-v2.decl.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -552,4 +555,24 @@ regression#5 MED folded A secondary_suite fa
 2026-12-04 taken on the board at lane launch (lane mcreport500, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport500, branch wf2/mcreport500), RR-0240
 
 2026-12-04 session 1 (lane mcreport500): commit 0, prereg-MF-110-2.json (round 240, claimed in ~/Buildo-scratch/ids/round-240) alone with this card file; no by-law path moves, so the CoA totals are copied from prereg-MF-106-2.json (round 239, the newest prereg on this tip); prereg-MF-110-1.json is not edited.
+
+2026-12-04 session 1 (lane mcreport500): commit 1, the Spec 126 dated note beside items 9, 12 and 13 (items 14 to 18: the five families in the classifier spelling, the fifth reach key, since as YYYYMMDD with 0 for all years, cards_max 1 to 10 default 10, the widened refused pattern, the reach in both units, the none-approved sentence verbatim); prior text kept. Deviation: the queue note on both units is now at .cursor/MCFRONTEND-QUEUE.md:799 (the plan cited :794; the board edits moved it), so the note cites :799.
+
+2026-12-04 session 1 (lane mcreport500): commit 2, the widened secondary_suite family (2 Unit - Semi-detached; a linked permit whose work is Second Suite (New)) in neighbours.ts, T1 and T2 red at the parent (the attempt with the tests and this file staged alone is refused), green at the commit. Deviation in words: T1's malformed-pattern case needs selectNeighbours to catch a pattern that does not compile (it threw before); it now returns bad naming approved or refused for every family (plan section 10, 'A bad pattern ... returns bad and never throws'). floorArea also reads permits ?? [] so a row with no permits array never throws.
+
+2026-12-04 session 1 (lane mcreport500): commit 3, the coa_neighbours source (binding-sources.json, nine sources; contract scripts/surfaces/_schema/coa-neighbours-contract.json: members answer, the five families as an array of entries with id (so a duplicate id is visible after parsing), options o1 to o5 and o7, the rule neighbours_answer with coa_neighbours, the patterns, the template keys, the seven setting key names); report-schema.mjs reads the contract and RS-1 checks a coa_neighbours member against its members; Spec 135 gains the source row (RULED, lock src/tests/surfaces/report-neighbours-source.logic.test.ts) and Next free id moves by one; the policy ledger gains one chk3-binding-source row (MD:2026-12-01:3418, "ASK 1 approved."); panel record docs/reports/panels/MF-110.json. T3, T4, T5 red at the parent (refused attempt, lane red3.out; evidence docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt), green at the commit. Generated: Spec 136 and surface-rule-map.json, the system map, the 72 report goldens, the 32 page goldens and the landing sample (each moves the binding-sources.json fingerprint line only, 105 files, 1 line each, checked by git diff). Checked unchanged: rule-lists-by-kind.md (rule-lists page --write wrote no change; the plan expected its header line, it did not move), report-schema --write (the schema docs), report-page-capture --check, generate-surface-registry --check (182 rows), target-files.
+
+2026-12-04 session 1 (lane mcreport500), deviation in commit 3: the C3 pre-commit refused the first attempt with GEN-STALE scripts/surfaces/_schema/report-v2.decl.json (report-schema.logic.test.ts, the seed-report-v2 --check case): the decl's provenance.inputs_sha256_16 hashes binding-sources.json among its inputs (scripts/surfaces/_schema/seed-report-v2.mjs:567, fs.readFileSync(bindPath)). The remedy the hook names is the regeneration, so seed-report-v2.mjs --write moved that one line of the decl (no field, card or text moves). The decl is a fingerprint input (report-checks.mjs:27), so every report golden, page golden and the landing sample now moves two fingerprint lines (binding-sources.json and report-v2.decl.json), not one; checked by git diff: 105 files, 2 lines each, no other line. Per plan section 6 step 6 (a path that moves joins the Files line by dated note) and the close check's remedy (declare it on the task), the Files line gains scripts/surfaces/_schema/report-v2.decl.json, appended through backlog task edit --description (whole Description, only that path appended). The acceptance lines 'the decl ... untouched' and 'moves the binding-sources fingerprint line only' read against this note: the decl content is untouched, its provenance hash moves. task-495 also holds the decl, so the second fold re-runs seed-report-v2.mjs --write before section 6 step 8.
+
+2026-12-04 session 1 (lane mcreport500): size stop after commit 3 (99c440350): check-lane-close --review-diff task-500 measures 113,363 characters (MEASURED; under the 160,000 stop, two review parts at 80,000). Word check of the added lines (usage, entitlement, @/lib/admin, @/lib/auth, the capitalised write verbs): no hit. The launch context file docs/reports/reviews/task-500/context-r2.md is committed with the work, before the station suite.
+
+2026-12-04 session 1 (lane mcreport500): station suite PASS on 5ddf16d56 before the output review (RR-0751 item 1; ~/Buildo-scratch/push-station/pass/5ddf16d5634c9f140a9eea4305b4353ce8dc76ab.pass). Output review round 1: code-review lens on the whole diff (113,363 characters) in two parts (inputs d6e52f588); p1 0 findings, p2 4 findings (1 MED, 3 LOW), both VERDICT PASS on code correctness; FINDINGS.md lists them untriaged. Grounder owed: the task stays RUNNING.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed (commits 0 to 3, the cut after commit 3, RR-0748): 1c4827147 prereg-MF-110-2 (round 240); 89e571f96 the Spec 126 note, items 14 to 18; 75ea6b114 the secondary-suite family widened to 2 Unit - Semi-detached and a linked permit whose work is Second Suite (New), never throwing on a missing permits array, a null work or a bad pattern (T1, T2 red then green); 99c440350 the coa_neighbours binding source, its contract file, the RS-1 member check, the Spec 135 source row with its lock, the ledger row, the panel record and the regenerated files (T3, T4, T5 red then green; red evidence docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt). Every commit through the real hooks. Station PASS on 5ddf16d56 before the output review (RR-0751). Deviation acknowledged by the grounder: each golden and the landing sample moved two fingerprint lines (binding-sources.json and the decl), the decl's provenance line the only decl change; the Files line gained the decl. No page change. Carried to task-506: NITs out-code-review-p2#1 and p2#2, and the second fold re-runs seed-report-v2 --write, report-schema --write and both captures.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-04/mcreport500/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcreport500/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
