@@ -1,33 +1,39 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.871Z file_sha256=5ffa49b97e1f3e63fb3cdf7496a4cbdeaf27f3485258376cad542521dc0e4b2e prompt_sha256=e9f5172aa1980adbc8ea8712b94be32ba2db99185e6b3198b7a06e8f4e4b86a5
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.117Z file_sha256=e82aa67e84722a3bbe2bfc5e7c7605928a5c65b80d1ca933add07863426e6fe5 prompt_sha256=ec312492a6b8dcdadf309ad637d73e3007a4072ed2a1ebd0a72d6d80dfe180a9
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — m.480 "the Layer 3 grammar gains three forms, refuse(<reason>), flag(<word>; <expr>) and best_of(<rows>; ceiling: <expr>)" — plan §2.1 "if(min(units_max; best_of(units_flat; units_pitched_a; units_pitched_b)) < lv(compute_maxbld_scenarios_houseplex_min_units); 0 units; min(units_max; best_of(units_flat; units_pitched_a; units_pitched_b)))" — best_of is written with no ceiling argument, a form the ratified grammar does not declare, so the expression as planned is not a legal Layer 3 formula — pass units_max as the ceiling (ceiling: units_max) or cite the ruling that admits an unceilinged best_of before lock.
+BUG severity=HIGH — Task card Implementation Notes, fold before GO-2 "If this card cannot fold before GO-2: STOP and ask the operator; no second arm." — PLAN-130-v3 §2.4 "It rides this card's fold before GO-2, so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash." — the STOP and no-second-arm guard is carried by no plan section and section 0's order (task-508, this card, task-507) sets no fold deadline against GO-2 — add the guard verbatim to section 2.4 and a section 0 precondition that the GO-2 dev pass waits for this fold.
 
-BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (08_agents.md:144) — NONE — no plan step declares write_scope or the brief front-matter for this card, while commit D rewrites the declaration group and 100+ report goldens — add the brief front-matter with write_scope set from the Files line at O1, before commit A.
+BUG severity=HIGH — lc.41 "The P5.10 table is generated from docs/reference/maxbld-field-lineage.json; every clause, unit, column and logic variable resolves." — PLAN-130-v3 §6 "maxbld-field-lineage.json | node scripts/analysis/bylaw/generate-maxbld-lineage.mjs --check" — four new report columns enter the product by this card while the lineage file is in neither the Files line nor a --write step, so the only lineage step is a --check that the new columns turn red — add generate-maxbld-lineage.mjs --write and docs/reference/maxbld-field-lineage.json to section 6 and the Files line.
 
-BUG severity=HIGH — task ruling "The floor of 2 units is already ruled: Spec 78:852; migration 286 (EVE.P3-Q8)" — plan §2.1 "Side effect: with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — the plan ships a second status word that no pasted ruling names and states the yes is outstanding — hold §2.1 until Q2 is answered, or scope the envelope change so the switch-off case keeps today's status.
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — PLAN-130-v3 §6 "seed-report-v2.mjs --write (four files: the decl, report-presentation.json and report-v2.rulings.json beside it, and catalogue-fields.json; +4 fields" — the four fields enter the registry this fold while §8 hands every reader to task-132 ("Option 4 must not bind the flat copies before task-132 binds the roof-matched copy."), so registry and rendered agree only if the regenerated captures carry them and no gate states that — name the capture assertion or the entry condition that holds the registry addition until task-132 binds.
 
-BUG severity=MED — m.62 "G-EVAL formula arm (red test: a branch with no vector fails)" — plan §5 "Hand check: A0175 pitched, using PLAN-495-v1 §4 figures that are UNVERIFIED until task-495 folds. F = 98.77, G = 384.294, so 0.85 × min(98.77; 0.45 × 483.064 = 217.379) = 83.955. The basement binds." — no vector is written for the 45 percent cap arm of the min, so one branch of suite_interior_sqm has no vector — add one lot where l2(suite_interior_share_pct) × host binds below the footprint and assert it in S1.
+DEFER severity=MED — m.0 "Every field, gate, file and mode names the mistake it prevents or the reader it serves; edge cases are not chased; each change says what it replaces." — PLAN-130-v3 §2.3 "If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)." — a conditional raise of a size gate is behaviour no pasted clause or ruling names and the why offered is growth alone — take a ruling before raising the cap, or hold the Spec 133 note so the generated spec measures at or under 140,000.
 
-BUG severity=MED — m.64 "Only permitted scenarios are shown; every other scenario is recorded, counted and never displayed." — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook (see report). If counting needs engine code, the lane STOPS and asks." — the recorded and counted arm has no mechanism, and the card's own scope bars engine code, so the plan can only halt — name the existing counter and the test that reads it, or take a ruling moving the count to a named card before lock.
+DEFER severity=MED — m.116 "table_version = <adoption_id>:<sha256 of the LF bylaw-provisions.json>, the same sha oracle C records." — PLAN-130-v3 §6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" — this card changes no bylaw-provisions.json and the plan gives no derivation for the edit, so the re-bind is either undefined or contradicts the pasted formula — state the derived value and its source, or drop the edit from section 6.
 
-DEFER severity=MED — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" (08_agents.md:465) — plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — S1's 25 lot values are absent from the plan, so the failing test is not reviewable at plan altitude and Q3 is unanswered — paste the oracle lines into §5 or record Q3's answer before plan-lock.
+DEFER severity=MED — Acceptance #3 "`write_scope` declared in the brief" — PLAN-130-v3 §7 "B: the MB prereg alone, with the task file." — no commit of the plan opens a brief with the write_scope front-matter, only the card's Files line — open the brief with write_scope naming the same file set at commit A or B.
 
-DEFER severity=MED — acceptance #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — plan §7 "A: MF prereg and panel record, with the task file." — the MF prereg is not committed alone, it shares commit A with the panel record and the task file, while commit B does honour the alone form — split A into the MF prereg alone, then the panel record.
+DEFER severity=LOW — Task card dated note "carry the register row id only (or the 69a note's own id) unless the pre-registration check accepts it, and say which at the pre-registration commit." — PLAN-130-v3 §2.1 "The ruling of the 0.85 share (item 7 of the MB-27 increment-6 decision list) is carried by the setting's own citation (layer3-catalogue.json:225), not as a rules[] token." — the instruction is answered by neither named route and commit B records no choice — add the share ruling's register row id to rules[] or state the accepted route in commit B.
 
-DEFER severity=LOW — m.451 "LV-7 and LV-8 are kept, tagged for increment 5 (garden suite)." — plan §2.2 "clauses ["150.10.40.40(1)"], rules M-199 and M-451" — M-451 governs two golden-case examples moved to the options increment, it does not bind the suite-size rows, so the prereg rules[] would carry a rule that does not support them — cite M-199 and the increment-5 card ruling only, or state why M-451 applies.
+DEFER severity=LOW — m.62 "Formula rows are keyed like law rows" — PLAN-130-v3 §5 "Hand-derived oracle lines are worked by hand from the approved keys, never from an engine run" — keyer provenance is present but no agreement record is named for the four new rows — name the second key or the adjudication record for the four rows, or say why G-AGREE does not reach formula rows.
 
-MET — m.1 — plan §6 "docs/reference/bylaw-layer2-input.json | generate-bylaw-layer2-input.mjs --write" — every generated JSON is written by its generator and re-checked, not hand-edited.
-MET — m.68 — plan §2.2 "lv(compute_maxbld_scenarios_suite_interior_gfa_share)" — the 0.85 share is an admin logic variable and the 0.45 comes from l2(suite_interior_share_pct), no inline literal in any new formula.
-MET — m.41 — plan §4 "unit_count reads stored Layer 2 cells and the setting through the run." — the new data dependency (migration 286 setting, fitted rows after the dev re-run) is named, not assumed.
-MET — m.371 — plan §2.2 "clauses ["150.10.40.40(1)"]" — the only zoning number in the suite rows is traced to a keyed clause.
-MET — m.0 — plan §10 "Carried from task-77, and what is dropped (each with its line)" — each joined item says what it replaces and where the dropped piece goes.
+MET — m.68 — PLAN-130-v3 §2.1 — "`lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))`" carries no numeric literal; both non-law numbers are lv and l2.
+
+MET — m.72 — PLAN-130-v3 §2.1 — l2(suite_interior_share_pct) × a m2 sum resolves to m2, and the pct variable declares its scale in its name.
+
+MET — m.61 — PLAN-130-v3 Description "They are computed as by-law catalogue rows from the fitted house." — the four fields are declared catalogue formulas, not page or test code.
+
+MET — m.117 — PLAN-130-v3 §5 "determinism.logic.test.ts:76-77 | count | 369 → 373" — the recursive determinism lock is re-pinned by name.
+
+MET — m.339 — PLAN-130-v3 §5 S4 (i) to (vi) — each reason the rows can emit (fitted_ridge_runs_other_way, the footprint reason, a Layer 2 cell reason, missing_input:absent_target, the lv reason) has a fixture that produces it.
+
+MET — m.1 — PLAN-130-v3 §6 — every generated JSON in the table is regenerated by its named generator and the table closes "Any drift outside this table: STOP."
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 14   Unmet: 8
-Rules met: m.0, m.1, m.41, m.68, m.371
+Clauses checked: 34   Unmet: 8
+Rules met: m.1, m.61, m.68, m.72, m.117, m.339
 
 ---
-⏱  81280ms (81.3s)
-📊 Tokens — total: 51968, input: 37051, output: 14917, reasoning: 13542
+⏱  102243ms (102.2s)
+📊 Tokens — total: 70626, input: 43520, output: 27106, reasoning: 25668
