@@ -4,3 +4,5 @@ task-499 step M record (PLAN-499-v4 section 8; RR-0771 C: the pass mark is 30 fr
    all parcels 496,536; parcels with no lot form row 0 (0 percent), under the 1 percent line. The lane does not stop on this count.
 
 2. The phone measurement: owed. It needs commit W first: at 88b8b03d4 no screen mounts BuildAnimation (git grep finds no reader in mobile/src/hooks, ReportPageHost.tsx or mobile/app), so a Release build cannot yet play the animation on a never-opened detached lot (plan section 8). The measured frame rate, the longest stall and the eye check of the filters and rim are added here after the operator's run.
+
+3. Status at commit N (2026-12-04): commit W (3b15c696e, fix a7ea6996d) wires the stage into the report screen, so a Release build can now play it. The phone measurement has NOT been run: step M is the operator's (the lane cannot run a phone). No frame rate, stall or look figure exists yet; none is estimated here. The operator's steps are in the lane folder (STEP-M-OPERATOR.md); his figures are added here when he reports them.
