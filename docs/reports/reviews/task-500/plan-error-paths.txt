@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-04T14:39:49.182Z file_sha256=ee65aa050a92be195537f36b92cbc46390a713cd3fe5fb4d131a085d73af9d56 prompt_sha256=922a3323db032dff938ab41da12218cabd9e154aef606b3cdbaa3c091b57a5c6
+🔍 Lens review of docs/reports/reviews/task-500/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/lib/report-projection/neighbours.ts "includeAny: scope_tags secondary-suite, OR structure_type 2 Unit - Detached or 2 Unit - Semi-detached (coa-scope-classifier.js:277), OR a linked permit's work "Second Suite (New)" (scope.ts:401; permits.work, 001_permits.sql:11). Converted House is out" — includeAny is a pure OR with no hard exclude, so a Converted House row that carries a Second Suite (New) permit joins secondary_suite, contradicting "Converted House is out" and inflating the count later rendered — Add a Converted House hard exclude checked before includeAny and a T1 case "a Converted House row with a Second Suite (New) permit counts nowhere".
+
+BUG severity=HIGH — "NeighbourFilterField (:51) gains permit_work, read in fieldValues (:88) from row.permits[].work." — reading row.permits[].work throws a TypeError when a row has no permits array or null permits, which breaks the stated "never throws" contract and returns no result instead of bad — Guard undefined/null permits with an empty-array default and add a T1 case for a row with no linked permits.
+
+DEFER severity=MED — "selectNeighbours returns bad and never throws (T1)." with "nbr.answer.zero" — the plan never states what the function returns for an all-valid empty input, nor that bad is distinct from a valid empty set, so the successor cannot tell "no qualifying neighbours" from "bad settings or pattern" and can render a wrong zero — Define a tagged result with separate bad and zero states and a T1 case asserting empty input yields zero, not bad.
+
+DEFER severity=MED — "Whether a second chk3-binding-source ledger row for the same item is refused (fallback in C3)." — the policy-ledger write has no named dedup key, so a re-run or rebase of C3 can append a duplicate chk3-binding-source row for binding-sources.json while the check still passes (lib.mjs:76-85) — Name the key (check plus item) and make the row add a no-op when present, or assert the fallback drops the second row.
+
+DEFER severity=LOW — "A non-integer cardsMax gives bad (neighbours.ts:153)." — only the non-integer case is tested at the selection layer; cards_max 0, negative, or above 10 is checked only in settings, so a stray 0 flows through as zero cards rather than bad — Add a T1 case for 0 and for out-of-range cardsMax expecting bad.
+
+DEFER severity=LOW — "report-schema.mjs: one contract_id line for RS-1 beside :161-162." — no failure path is stated for RS-1 when the contract file named by contract_id is missing or empty, so cannot see whether it fails closed or throws — Have RS-1 assert the contract file exists and parses, and fail the build with a named message when it does not.
+
+DEFER severity=NIT — "A family or option not in the contract fails." — no case rejects a duplicate family or option member inside the contract, so a copy-paste duplicate would count a family twice — Add a T3 case where the contract lists the same family twice and RS-1 refuses it.
+
+VERDICT: FAIL on error-path safety
+Paths walked: selectNeighbours bad pattern/family, non-integer cardsMax, empty/no-permit row, Converted-House-plus-Second-Suite conflict, zero-neighbour result, contract file missing/duplicate member, policy-ledger double row, generator double-run (idempotent, no counted event), retry/time-out (not applicable, generators have no network; page failure paths moved to successor)   Unguarded: 7
+
+---
+⏱  43266ms (43.3s)
+📊 Tokens — total: 34194, input: 26496, output: 7698, reasoning: 6867

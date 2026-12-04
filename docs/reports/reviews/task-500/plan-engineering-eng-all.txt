@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T14:39:49.131Z file_sha256=c0241c7acf62dc81f3aeb5ed41312e874ae6fece0d360267ca4fdfbe51cb7ccc prompt_sha256=dcb49e958d16bd3ff1f5e324deaabd18689ca6e0f36e18fec4a74f53a3731e6a
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §11 Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests", plus the WF3 variant "list 3-5 sibling bugs that could share the same root cause" — pasted plan §5 "After C3 (the lane's order of work): 1. The full station suite on a clean, quiet worktree" and §9 "Questions for the operator" — neither the 5-10 item self-skeptical checklist nor the WF3 3-5 sibling-bug walk appears anywhere in the plan, and the lane order goes straight from C3 to the full station suite — add both lists to §5 (walked against the diff, PASS/FAIL printed) before step 1.
+
+DEFER severity=MED — §11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files" and "If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts`" — pasted plan C1 "cards_max 1 to 10, default 10" and "the reach in both units (RR-0706; question 6)" — new thresholds are written as literals into the S126 note and the new contract file with no `_contracts.json` key and no `contracts.infra.test.ts` row, so drift has no CI failure — name the `_contracts.json` key(s) and add the mapping row in C3.
+
+DEFER severity=MED — §2.3 "Before accessing nested object properties, explicitly check for `null` or `undefined`." — pasted plan C2 "NeighbourFilterField (:51) gains permit_work, read in fieldValues (:88) from row.permits[].work." — the new nested read has no guard step and T1's case list ("A malformed pattern returns bad and never throws", "A non-integer cardsMax gives bad") has no row with an absent `permits` array or a permit whose `work` is null — add the `?.` guard and a T1 unhappy case asserting no match and no throw.
+
+DEFER severity=MED — §5.1 "Never write untyped inline mocks ... You MUST always import typed factories from `src/tests/factories.ts`." — pasted plan C2 "NeighbourPermit (:48) gains work." against §12 "factories.ts" listed under "Carried to the successor card" — C2 changes the permit shape and its tests (T1, T2 generator) with no factory step, so the new `work`-bearing permit rows have no typed factory source on this card — put factories.ts on C2 (or name the existing typed factory the rows come from).
+
+DEFER severity=MED — §5.5 "a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity" — pasted plan §0 "C2's family and C3's contract must match these words. The grounder checks that they do." — the five families and the refused pattern now live in migration 338, seeds/logic_variables.json, the S126 note and the new contract file, kept in sync only by a one-time grounder review ("a guideline eventually will" per §14), while T3 only pins "The contract's key names equal NEIGHBOUR_SETTING_KEYS (neighbours.ts:189)" — add a parity assertion tying the contract's family/option ids to the seed logic-var keys so divergence fails a test.
+
+MET — §5.3 — pasted plan §4 "Tests first (red at the parent, then green)" with "Red: NeighbourFilterField (neighbours.ts:51) lacks permit_work, and NeighbourPermit (:48) lacks work." — a demonstrated failing test per code commit precedes implementation.
+
+MET — §12.12 — pasted plan §4 "T2 report-neighbours.property.test.ts: the invariants are unchanged, with permit rows added to the generator." — fast-check coverage kept for the changed pure module.
+
+MET — §5.2 — pasted plan §4 "T1 report-neighbours.logic.test.ts (C2)" — the pure selection logic is tested in the mandated `.logic.test.ts` layer.
+
+REJECT — §10.2 — modifying `scripts/surfaces/_schema/coa-neighbours-contract.json` and `scripts/analysis/report-schema.mjs` from an MF card — the plan states "Domain: Cross-Domain (selection code, binding set, register and generated files; no page, read or renderer code)", so the frontend-WF ban on `scripts/` does not attach here.
+
+REJECT — §7.1/§7.2 — not mirroring the family change into `scripts/classify-permits.js` and `scripts/classify-scope.js` — the plan only cites "coa-scope-classifier.js:277" and "scope.ts:401" as value references; no tag matrix, tier rule or threshold is modified, so the dual-path sync duty is not triggered.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 5
+
+---
+⏱  73049ms (73.0s)
+📊 Tokens — total: 35594, input: 22519, output: 13075, reasoning: 11901

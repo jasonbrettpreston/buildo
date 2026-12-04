@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:39:49.133Z file_sha256=3ef1cd78cb901fe31fafbbdfb14890b0f2b879828cc978c74be16cdb297b86e0 prompt_sha256=3242bad2655bc0dd389809b655baef248978443e5814df6830b64d1f819dcbe0
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §4 item 3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — PLAN-500-v2 §5 "After C3 (the lane's order of work): ... 5. The two-commit close. 6. The fold as a merge commit with the board as first parent" — no advance push review names the two close pushes and the fold merge with contents, suite, gates, trailers, ids and the operator tty step, and the tty step appears nowhere in the plan — add a push-review subsection listing each push with all six elements, dated before launch.
+DEFER severity=MED — plan-protocol §5 item 1 "one DB job at a time (Spec 137 rule 9), one recapture per increment" — PLAN-500-v2 §0 "Task-495 is running and also regenerates the goldens and the landing sample, so whichever card folds second re-runs the captures" — mcreport500 and MF-115 each capture the same 73 report goldens, 32 page goldens and landing sample, so this increment gets a second recapture after task-495's — fold the two capture runs into one, or record task-495's run as the single recapture and verify only the fingerprint line here.
+DEFER severity=MED — card "Tasks 218 and 219 (dead) join here. Task-124's neighbours words are named beside it." — PLAN-500-v2 §11 "Not built here: C4 ... The project cards strip, Swipe/Scroll, o2's pointer, the How? steps and the McTest row." — tasks 218, 219 and task-124 are named nowhere in the plan, so the join the card declares is unaccounted for in C0 to C3 or in §12 — add one line per joined task saying which commit carries its content or that it moved to the successor.
+DEFER severity=MED — card "the dated note that task-487 left owed: the five neighbour families, the wider refused pattern, the reach printed in both units and the none-approved sentence" and plan-protocol §0 "Every new task carries its SOURCE ... A task with no source is not added" — PLAN-500-v2 §5 C1 "It carries: the fifth reach key; cards_max 1 to 10, default 10;" — two items written into the Spec 126 note carry no ruling or file:line in the C1 list and sit outside the card's four named items — cite the ruling line for the fifth reach key and for cards_max, or drop them from the note.
+MET — RR-0748 (cut after commit 3) — PLAN-500-v2 §12 "Carried to the successor card" — C0 to C3 only, C4 and its read/page work are out of scope.
+MET — RR-0751 item 1 — PLAN-500-v2 §5 "This runs BEFORE the output review inputs are made (RR-0751 item 1, 'yes to both')." — the full station suite precedes the output review.
+MET — RR-0691 — PLAN-500-v2 §3 "structure_type 2 Unit - Detached or 2 Unit - Semi-detached (coa-scope-classifier.js:277)" — semi-detached joins and Converted House is excluded, with T1 "A Converted House row counts nowhere."
+MET — RR-0690 — PLAN-500-v2 C2 "NeighbourFilterField (:51) gains permit_work, read in fieldValues (:88) from row.permits[].work" — the Second Suite (New) signal is built and validated by T1.
+MET — RR-0667 ASK 1 — PLAN-500-v2 C3 "a $comment dated note quoting RR-0667 'ASK 1 approved.'" — the approved source is the one added, and C1 carries the DEFAULTS none-approved sentence.
+MET — RR-0706 — PLAN-500-v2 C1 "the reach in both units (RR-0706; question 6)" — the both-units reach is recorded in the Spec 126 note.
+MET — plan-protocol §5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-500-v2 §8 "Size (GUESS; basis: per-file diffs of 8bfca734b MEASURED today at 1f0f963fc)" — every commit carries a labelled estimate with its basis.
+MET — card "No report field binds to it yet" — PLAN-500-v2 §6 "no field binds coa_neighbours yet" — the source is added with page, read and projection untouched.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 4
+Rules met: none
+
+---
+⏱  108040ms (108.0s)
+📊 Tokens — total: 32803, input: 12948, output: 19855, reasoning: 18796

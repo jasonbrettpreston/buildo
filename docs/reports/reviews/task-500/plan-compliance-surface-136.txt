@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:39:49.075Z file_sha256=e6617b07cc9cb12904661a40802673651d82ceeae00e9efacf84e9d99aae6abe prompt_sha256=4f39e8ac459c14267efc51f46fdbf83c50ac70962360744df9b4632b83af0c58
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.18 "The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json." — card Description "One new binding source, coa_neighbours, joins the closed set. It comes with its contract file, its register row in Spec 135 and a lock test." — a seventh member of the protected closed set rests on RR-0667, whose pasted words are "ASK 1 approved. ... DEFAULTS APPROVED" and name neither coa_neighbours nor any source, so the ruling the plan says it has cannot be checked here, and the plan's own basis list pairs it with "HB fe.46 (:169; here RR-0667 ASK 1)" — paste ASK 1's full text with its MD line into the card and the contract $comment before C3, or hold C3 until a ruling names the source.
+
+BUG severity=HIGH — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria." — card "## Acceptance criteria" (present and empty) and plan §12 "Acceptance lines:" which names no canary and belongs to the successor card — the plan carries no acceptance criteria for C0 to C3, so canaries a-f are absent — add the acceptance criteria block with canaries a-f and their planted-defect runs.
+
+DEFER severity=MED — fe.32 "a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails." — plan §5 C3 "- resolver contract_id" and §6 step 6 "Checks, each expected to show no change:" including "generate-surface-registry --check" — the source resolves through a contract descriptor that no step declares in the surface registry, so the successor's first binding has nothing declared to point at — state which declared CONTRACT descriptor holds coa_neighbours and let the registry check move, or record why the new contract file is that descriptor.
+
+DEFER severity=MED — fe.03 "declarations checked against live contracts and the catalogue" — plan §10 "A contract that differs from migration 338's words: the grounder refuses it (section 0)." and RR-0690 "just validate that these will work" — the new declaration is validated against a prose description only; no step checks that permits.work actually carries "Second Suite (New)" or that the structure-type values exist — add one check of the real work-type and structure-type values on the test stack, or assign RR-0690's validation to the successor with a line.
+
+DEFER severity=MED — fe.47 "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" — plan §5 C1 "cards_max 1 to 10, default 10;" and §4 T3 "The contract's key names equal NEIGHBOUR_SETTING_KEYS (neighbours.ts:189)." — the bounds are written as a spec-note number and the keys are pinned to a code constant, with no step registering cards_max or an on_invalid posture as logic variables — name the logic_variables rows for cards_max and each reach key, with bounds and on_invalid, before C1 is written.
+
+DEFER severity=MED — fe.39 "Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5)." — plan §5 C1 "the fifth reach key;" — the pasted clause rules four reaches and RR-0685/RR-0686 are cited, not quoted, so the fifth key and its metres value cannot be verified — name the fifth key, its value and the ruling line in C1, or keep the note to the four ruled reaches.
+
+DEFER severity=LOW — RR-0691 "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours." — plan §3 "structure_type 2 Unit - Detached or 2 Unit - Semi-detached" — the plan brings 2 Unit - Detached into the secondary_suite family while the ruling and the card Description name semi-detached only — mark it as pre-existing (coa-scope-classifier.js:277) in the contract, or drop it from the widening.
+
+MET — fe.01 — plan §5 C1 ("an S126 dated note beside items 9, 12 and 13") — the Status line the lock reads is not touched, so Phase 1 and Phase 2 stay named.
+MET — fe.08 — card Files line "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md" and "docs/specs/02-web-admin/136_mcfrontend_handbook.md" — the register row goes in 135 and 136 is regenerated, not hand edited.
+MET — fe.09 — plan §5 C3 "the FE-65 row, RULED, with lock T3 and its red evidence" — the Lock column resolves to a lock file created and proven red in the same commit.
+MET — fe.10 — plan §6 step 1 "node scripts/surfaces/generate-surface-handbook.mjs --write" — the handbook is produced by the generator that lives in Spec 126.
+MET — fe.56 — plan §4 T3 "A coa_neighbours member not in the contract fails RS-1." with "docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt" — the new lock is proven red on a planted member that does not exist before it goes green.
+
+REJECT — fe.44 — that C1's both-units reach rewrites item 13's "{reach} m" against the units rule — fe.44 itself requires "each number pre-formatted in both units" with "the default is imperial", and "within 1,312 ft (400 m)" follows it, so writing it is compliant.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 64   Unmet: 6
+Rules met: fe.01, fe.05, fe.06, fe.07, fe.08, fe.09, fe.10, fe.11, fe.13, fe.14, fe.16, fe.24, fe.28, fe.29, fe.30, fe.34, fe.44, fe.54, fe.56, fe.64
+
+---
+⏱  148206ms (148.2s)
+📊 Tokens — total: 48020, input: 19975, output: 28045, reasoning: 26587

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:39:49.137Z file_sha256=df5484ddbfa143a66c54224a82cdf6f7ba0622f023e20224ce5cf953a3432222 prompt_sha256=4bc8d0bcf8a4c848460c207bda5ae75c7bd1a167977e547060cfa4bff28ce5c8
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Increment objective "Detached house (Option 1 pitched roof, Option 2 flat roof)" (~/Buildo-scratch/lanes-20261117/req-elements/elements-by-inc.json:3) — PLAN "The answer on web and phone, o1 to o5 and o7." — the plan commits the customer-facing neighbours answer to o3, o4, o5 and o7 while the only pasted statement of what the customer sees names Option 1 and Option 2, and no pasted ruling makes o3 to o7 customer-visible — cite the ruling that shows o3 to o7 to the customer, or restrict the successor answer to Options 1 and 2.
+DEFER severity=MED — RR-0691 "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours." — PLAN "includeAny: scope_tags secondary-suite, OR structure_type 2 Unit - Detached or 2 Unit - Semi-detached (coa-scope-classifier.js:277)" — 2 Unit - Detached joins secondary_suite on no pasted ruling; RR-0691 names semi-detached only, RR-0690 names only the Second Suite (New) work type — paste the ruling that admits 2 Unit - Detached or drop it from includeAny.
+DEFER severity=MED — Increment objective "Detached house, core numbers only" (origin:.cursor/MCBYLAWS-QUEUE.md:87) — PLAN "the widened secondary-suite family in the selection code" — the plan nowhere places the Spec 126 note, the family widening and the new source in increment 1 (core numbers plus the named shared-slice pieces) or in increment 2 (clause-required refinements), so the increment placement is unstated — add one line in section 0 naming the increment and citing the clause that admits this work.
+DEFER severity=MED — RR-0751 "yes to both - how do we resolve the sixth issue  A comment word tripped a lock after review" — PLAN "No M-n, LC-n, R-XX, INV-n, BOOT-1, MB-94 or MF-71 token." — the token ban covers commit messages only, and no C1 to C3 step addresses a comment word tripping a lock, which is the sixth issue the operator asked how to resolve — add a pre-run grep of the comments in the files C1 to C3 edit for lock-tripping tokens.
+DEFER severity=LOW — RR-0706 "They all get the same treatment even the About the Lot" — PLAN "the reach in both units (RR-0706; question 6)" and "The lane builds yes by default." — the pasted ruling speaks to equal treatment, not to printing both units, and the plan's Q6 is closed by its own default with no operator answer — get Q6 answered or cite the ruling that names both units before the Spec 126 note is written.
+DEFER severity=LOW — "RR-0685 (:3533) and RR-0686 (:3539): the families, the patterns and cards_max." — PLAN "cards_max 1 to 10, default 10." — the pasted context carries no family list, no pattern text and no cards_max value, so the o3 houseplex, o5 rear_suite and o7 renovation_expand rules and the 1 to 10 range cannot be checked: cannot see — paste RR-0685 and RR-0686 verbatim so the family and pattern clauses can be judged.
+DEFER severity=LOW — "we need one plan - we can only execute one plan" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) — PLAN "The next cut would close on C0 to C2 and carry C3 to the successor card." — the plan reserves a fallback that hands C3 to a card it calls "not yet created", so execution can continue on work no plan covers — state that C3 stays in this plan, or that the successor card and its plan exist before any further cut.
+MET — Increment objective "The shared slice pieces are built once with this first slice ... the CoA mechanism, the check" — PLAN "binding-sources.json gains coa_neighbours" — the CoA mechanism, its contract, its register row and its lock test are built once with this slice.
+MET — RR-0748 "task 500 sure" — PLAN "cut after commit 3 (C0 to C3)" — C4 is removed from the card per the size ruling.
+MET — RR-0751 item 1 "the lane runs the full station suite before its output review" — PLAN "This runs BEFORE the output review inputs are made (RR-0751 item 1, "yes to both")" — the suite precedes the review.
+MET — RR-0690 "the permit's \"Second Suite (New)\" work type is the strongest signal" — PLAN "A permit_work condition matches the work of any linked permit." — the signal is implemented and validated by T1 and T2.
+MET — RR-0691 "but not converted house" — PLAN "Converted House is out (RR-0690, RR-0691; migration 338:21)" — converted house is excluded from secondary_suite.
+MET — RR-0667 "ASK 1 approved." — PLAN "a $comment dated note quoting RR-0667 \"ASK 1 approved.\"" — ASK 1 is the source added in C3.
+MET — RR-0731 "all tasks should have lane labels" — Task block "labels: LANE-REPORT, McFrontend, R04" — the lane label is present.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 7
+Rules met: none
+
+---
+⏱  92744ms (92.7s)
+📊 Tokens — total: 27722, input: 11182, output: 16540, reasoning: 15288

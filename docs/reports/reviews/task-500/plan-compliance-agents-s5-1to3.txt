@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:39:49.026Z file_sha256=924113a9346d0d3abc498ed6d42fce6e16e35ffa3b17cb1c2ec733928f140e09 prompt_sha256=c1e4761a65835f287369d3c880424c6eced73c504d2a7ec4624f08fe61b21f6b
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 5.1 HARD DEPENDENCY "Compliance is only meaningful if the spec is TRUE. Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction (manual §8.3)." — plan section 5 "After C3 (the lane's order of work): 1. The full station suite ... 2. `--review-diff task-500`, then the output review in parts at --max 80000. 3. The grounder." — the close order has no Ground-truth (§5.2) pass against the main tree and live DB before the compliance lens, and the grounder is the §5.3 round-2 pass on findings only — add a Ground-truth step before the review naming the S126 item 12/13, S135 FE-65 and migration 338 claims to re-verify in code and DB, with drift lines recorded.
+
+DEFER severity=MED — 5.3 "Rejected findings are written to the plan *with reasons* so they don't return every round (§8.8)." — plan section 5 "3. The grounder. Its brief carries the current form from the close check (RR-0751 item 2). 4. The review records, written once, last." — the plan names the grounder file but no step writes the REJECTED findings with reasons back to the plan or the records — add to step 4 that each CONFIRMED/REJECTED line with its file:line and reason is committed with the review records.
+
+DEFER severity=MED — card Description ruling set "The secondary-suite neighbours now also take in 2 Unit - Semi-detached and any linked permit whose work type is Second Suite (New)." — plan section 3 "o4 | secondary_suite | includeAny: scope_tags secondary-suite, OR structure_type 2 Unit - Detached or 2 Unit - Semi-detached (coa-scope-classifier.js:277), OR a linked permit's work "Second Suite (New)"" — structure_type 2 Unit - Detached joins the family on the strength of migration 338's words, which are not a pasted operator ruling (RR-0691 names semi-detached only, RR-0690 the permit work type only), and C2's change list ("NeighbourPermit (:48) gains work. NeighbourFilterField (:51) gains permit_work") never builds a structure_type addition — either drop 2 Unit - Detached from o4 or cite the pasted ruling for it and add the structure_type to C2.
+
+DEFER severity=LOW — RR-0731 "all tasks should have lane labels" — card front matter "labels: LANE-REPORT, McFrontend, R04" and plan section 5 "Before launch (orchestrator, board): The MF-110 queue row (section 13). A join note on MF-71. This plan and the Files line on the card. Claim round-240 and FE-65" — the before-launch list never names the lane label for task-500 or for the MF-110 row, so the ruling is met only if LANE-REPORT happens to be it — add the lane label (lane mcreport500 and its label id) to the before-launch list.
+
+DEFER severity=LOW — RR-0751 "yes to both - how do we resolve the sixth issue  A comment word tripped a lock after review, The biggest: a whole Running that scan before the review, in forcing a full round 2 on task-489" — plan section 5 "3. The grounder. Its brief carries the current form from the close check (RR-0751 item 2)." — the pasted ruling gives only item 1 as put ("the lane runs the full station suite before its output review") and no item-2 words naming the grounder brief, so this attribution cannot be checked against a pasted ruling — quote the item 2 question and answer, or drop the parenthetical.
+
+DEFER severity=LOW — 5.3 dated note 2026-11-21 "The default stays one compliance run per rule list, as the notes above say" — plan section 5 "2. `--review-diff task-500`, then the output review in parts at --max 80000." — the plan names no compliance lens form (the per-list default or the joined rules set) and no resolved rule-list count, so nothing in the plan stops a stage from holding both forms or the wrong one — name the form and the rule lists resolved for this Files line in the review step.
+
+MET — RR-0748 — plan section 12 — "Not yet created; the orchestrator creates it on the operator's word (RR-0693)" cuts C4 to the successor card, C0 to C3 only, per "task 500 sure" read as yes to the cut after commit 3.
+
+MET — RR-0691 — plan section 3 o4 — "2 Unit - Semi-detached ... Converted House is out (RR-0690, RR-0691; migration 338:21)" carries the include and the exclusion.
+
+MET — RR-0667 ASK 1 — plan section 5 C3 — "binding-sources.json gains coa_neighbours" with "a $comment dated note quoting RR-0667 "ASK 1 approved."".
+
+MET — RR-0667 DEFAULTS — plan section 5 C1 — "the none-approved sentence (RR-0667 DEFAULTS)".
+
+MET — RR-0706 — plan section 5 C1 — "the reach in both units (RR-0706; question 6)".
+
+MET — RR-0751 item 1 — plan section 5 step 1 — "This runs BEFORE the output review inputs are made (RR-0751 item 1, "yes to both")".
+
+MET — RR-0696 — plan section 0 — "C2's family and C3's contract must match these words", the migration 338 correction being folded at e579854ed.
+
+MET — 5.2 — plan section 0 — "Head: 1f0f963fcce3c39dea93257411de0ddc871d86f2 (wf2/board). Every cite below was re-read at this head." gives the spec claims a reality check before planning.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 0
+Rules met: 5.2
+
+---
+⏱  55050ms (55.0s)
+📊 Tokens — total: 25923, input: 15042, output: 10881, reasoning: 9479

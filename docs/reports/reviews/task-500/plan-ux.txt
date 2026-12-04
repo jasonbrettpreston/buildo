@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-04T14:39:49.028Z file_sha256=ee65aa050a92be195537f36b92cbc46390a713cd3fe5fb4d131a085d73af9d56 prompt_sha256=27afd238a17d3b0a3819391e88ba5b6124b1f968655cce354b6be8d7f27a367a
+🔍 Lens review of docs/reports/reviews/task-500/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §9 Q6 "The lane builds yes by default" vs design "item 13's "{reach}" m"" — the S126 note becomes the approved copy for the reach a person later reads, and the plan changes it to "within 1,312 ft (400 m)" with no operator answer, on RR-0706 "They all get the same treatment even the About the Lot", words that say nothing about units — keep item 13's "{reach} m" in the note until the operator answers Q6
+
+DEFER severity=MED — "This is the successor card, "not yet created; the orchestrator creates it on the operator's word (RR-0693)"" vs the card title "Committee of Adjustment answer and neighbours on the report page" — the one thing the person came for has no card of its own, so if the orchestrator does not create it the person never reaches an answered state — have the orchestrator create the successor card before this lane closes
+
+DEFER severity=MED — the card's "## Acceptance criteria" (empty) vs plan §12 "Acceptance lines: - The answer on web and phone, o1 to o5 and o7." — every acceptance line that touches a person lives in a card that does not exist, so nothing binds the person's states here — create the successor card carrying those lines so they cannot be lost
+
+DEFER severity=MED — C1 "the none-approved sentence (RR-0667 DEFAULTS)" vs the ruling as pasted "RR-0667 (:3418): "ASK 1 approved. ... DEFAULTS APPROVED"" — the sentence a person will read is elided in the ruling, so the lane writes that customer copy itself into the approved surface standard — quote the DEFAULTS sentence verbatim in the note before it enters S126
+
+DEFER severity=LOW — "The texts themselves go into page-text.json on the successor card." — nothing on this card fixes the words a person reads for each family (nbr.family.<id>), design silent — carry the five family words with the successor so the note and the page text cannot drift apart
+
+DEFER severity=LOW — "The page failure paths (no settings, no centroid, a read that throws) move to the successor card." — no state and no copy is fixed for a person whose neighbours cannot be read, design silent, and the successor is uncreated — name the failure copy in the successor card
+
+REJECT — "A Converted House row counts nowhere." — looks like a converted-house owner is left out of the neighbours answer — matches RR-0691 "Yes - 2 unit - semi detached but not converted house should join the secondary suite neighbours"
+
+REJECT — "Every report golden, page golden and the landing sample changes one fingerprint line only." — looks like a change on the page samples a person could open — that line is a fixture hash, not what a person reads, and matches "What a person sees: nothing."
+
+VERDICT: FAIL on the person's experience
+States checked: first view, loading, answered, error, empty, offline, back, repeat visit (none drawn by this card, page untouched per "Nothing on the report page changes with this card, on web or on the phone.")   Dead ends found: 0
+
+---
+⏱  35763ms (35.8s)
+📊 Tokens — total: 32320, input: 26495, output: 5825, reasoning: 5131

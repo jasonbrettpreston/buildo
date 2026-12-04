@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:39:49.077Z file_sha256=9536fce17cec5df5a207262209825df821c58b88066950aafdb0de59e806bbac prompt_sha256=000fa96eb1052f4fac20a3b9a483972fb1a9740f069301ce13aa78583df09fcb
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — spec element R+3 "Units switch (sq ft / m2 and ft / m), default imperial (page, every scenario) ... NOT BUILT" — PLAN-500-v2 C1 "the reach in both units (RR-0706; question 6)" and §9 "The lane builds yes by default" — the note writes a fixed dual-unit reach sentence into the governing spec while the pasted element makes the unit a user switch defaulting to imperial, and the pasted RR-0706 words say only "They all get the same treatment even the About the Lot", naming no units — hold the dual-unit sentence in C1 until Q6 is answered, or write the item 13 reach-in-metres form and record Q6 as open.
+
+DEFER severity=LOW — RR-0693 "Replaces (RR-0693): the page half of task-487, commits 0 to 3 only. Tasks 218 and 219 (dead) join here. Task-124's neighbours words are named beside it." — NONE — no line in sections 0 to 13 of the plan, and no line in the pasted card block, names task-124 or its neighbours words; the card title names only tasks 218 and 219 — add one dated line naming task-124's neighbours words beside the card record.
+
+DEFER severity=LOW — RR-0751 "yes to both - how do we resolve the sixth issue A comment word tripped a lock after review" — PLAN-500-v2 §5 "The grounder. Its brief carries the current form from the close check (RR-0751 item 2)." — item 2 as pasted is the comment word that tripped a lock after review, yet the plan maps item 2 to the grounder brief while C3 still adds a dated $comment note in binding-sources.json and a quoted ledger row with no stated guard — add one line stating how the new $comment and ledger quote are kept from tripping the check after review.
+
+DEFER severity=LOW — RR-0667 "ASK 1 approved. ... DEFAULTS APPROVED" — PLAN-500-v2 §3 "o6 and o8 have no family (the PLAN-487-v1 Q6 default, RR-0667)" — the pasted ruling elides the DEFAULTS words, and the plan gives RR-0667 three separate roles (ASK 1 source, none-approved sentence, o6/o8 no-family default), two of which cannot be read off the pasted text — cite PLAN-487-v1 Q6 for the o6/o8 default and quote the DEFAULTS text verbatim in C1.
+
+DEFER severity=LOW — RR-0686 "the families, the patterns and cards_max" — PLAN-500-v2 C1 "cards_max 1 to 10, default 10" and "since in the form YYYYMMDD, with 0 meaning all years (RR-0686 Q2, Q5)" — the pasted line carries no numbers, no pattern and no date format, so the C1 ranges and the widened refused pattern cannot be checked against the ruling in this run — paste RR-0686 Q2, Q4 and Q5 verbatim into the plan beside C1.
+
+MET — RR-0691 — PLAN-500-v2 §3 o4 row "structure_type 2 Unit - Detached or 2 Unit - Semi-detached ... Converted House is out" — semi-detached joins the secondary-suite family and Converted House stays out, as the operator ruled.
+MET — RR-0690 — PLAN-500-v2 C2 "NeighbourFilterField (:51) gains permit_work, read in fieldValues (:88) from row.permits[].work" — the permit work type is made a filter field with T1 coverage, which is the validation the ruling asked for.
+MET — RR-0751 — PLAN-500-v2 §5 after C3 step 1 "The full station suite ... runs BEFORE the output review inputs are made" — the suite precedes the output review, as ruled.
+MET — RR-0731 — pasted Task block "labels: LANE-REPORT, McFrontend, R04" and PLAN-500-v2 "Lane: mcreport500" — the task carries a lane label and the plan names its lane.
+MET — card clause "Spec 126 gets the dated note that task-487 left owed: the five neighbour families" — PLAN-500-v2 §3 family table — exactly five families are named (o1/o2 detached, o3 houseplex, o4 secondary_suite, o5 rear_suite, o7 renovation_expand).
+MET — card clause "Every report golden, page golden and the landing sample changes one fingerprint line only." — PLAN-500-v2 §6 step 7 "A diff review of every golden: only the binding-sources.json fingerprint line moves." — the single-line move is planned and is checked by a diff review, not merely asserted.
+MET — RR-0696 — PLAN-500-v2 §0 "migration 338 (:21) ... now describe the widened family in words" — the migration description correction is folded by task-142 and C2 and C3 must match its words, with a grounder check.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 0
+Rules met: none
+
+---
+⏱  85138ms (85.1s)
+📊 Tokens — total: 29905, input: 14932, output: 14973, reasoning: 13817

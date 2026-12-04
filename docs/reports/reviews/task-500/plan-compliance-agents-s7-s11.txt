@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:39:49.108Z file_sha256=43239609a8a9120f14a08316ab3e5bc92cf9e0a24d9750762a6b5ccc66e7d1b8 prompt_sha256=10bbed5c79d702dd8dffdac1ed6f6037dbdfa1a03562fd86b8587848f34415d4
+🔍 Lens review of docs/reports/reviews/task-500/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11.1 "A plan or fold may not contain a claim that COULD be executed but wasn't" — Implementation Plan "This was a read-only plan: nothing was written, run or tested." and UNVERIFIED "That report-schema --write, generate-surface-registry and target-files move nothing in C3." — three of those checks have read-only forms (`report-page-capture --check`, `generate-surface-registry --check`, `npm run target-files`) that were runnable at 1f0f963fc and are left unexecuted, which is the "approved on paper" state the clause forbids — run the read-only forms at the plan head and paste each output into section 6 before lock.
+
+BUG severity=HIGH — 5.3 note 2026-11-21 (task-375) "the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md" — Implementation Plan "Before launch (orchestrator, board): - The MF-110 queue row (section 13)." — the before-launch list names no plan grounder, no GROUNDER-PLAN.md Seat lines for Integration, Reality-Check and Regression (the Files line names src/lib/report-projection/neighbours.ts, a tracked path, so Regression is required too), and no FOLD-CHECK.md that the 2026-11-23 note and the launch gate require — the gate refuses the launch as written — add the plan-grounder step, its three Seat lines and the FOLD-CHECK.md record to the before-launch list.
+
+BUG severity=HIGH — TKT-1 "`Done-condition:` (the task's acceptance criteria)" and 2026-11-24 note "one separate read-only grounder that also validates the diff against the plan and each acceptance line" — pasted card "## Acceptance criteria" (empty) and Implementation Plan section 12 "Acceptance lines:" (successor card only) — the card and the plan carry no done-condition or acceptance line for C0 to C3, so the output grounder has nothing to validate the diff against — write the acceptance lines for C0 to C3 into the card and a Done-condition line into the plan header before lock.
+
+DEFER severity=MED — 2026-11-24 note (task-460) "the output review of a build or fix task is the code-review lens on the diff, the commit hook's checks and one separate read-only grounder" and "every rule list is off at output" — Implementation Plan "`--review-diff task-500`, then the output review in parts at --max 80000." — the plan stages a multi-part rule-list output review and never names the commit hook's checks, the form the note replaced — restate step 2 as one code-review lens run on the diff plus the commit hook checks.
+
+DEFER severity=MED — 2026-11-26 note (task-470) "the plan folds PLAN_FOLD (CRITICAL, HIGH, MED); others are TRIAGE-PLAN.md pile lines" and 2026-11-20 note "the task's Final Summary carries the round line and one line per CRITICAL, HIGH or MED finding" — Implementation Plan "3. The grounder. Its brief carries the current form from the close check (RR-0751 item 2). 4. The review records, written once, last. 5. The two-commit close." — no fold step, no TRIAGE-PLAN.md or TRIAGE.md outcome lines, no Final Summary round line — add the fold, the triage file and the Final Summary lines to the order of work.
+
+DEFER severity=MED — 5.3 note 2026-11-19 (task-308) "The lane close step copies the lane's REPORT.md (and its TRIAGE.md and the review output, when they exist) into `docs/reports/lanes/<date>/<lane>/` in the lane's last commit" — Implementation Plan Files line "docs/reports/panels/MF-110.json, docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt" — no docs/reports/lanes/ path sits on the Files line and the close step is bare "5. The two-commit close.", so the repo copy the clause requires is unplanned — add the docs/reports/lanes/<date>/mcreport500/ copy to the last commit and to the Files line.
+
+DEFER severity=MED — 11.4 "cases, fixtures, red/green expectations, invocation mode" — Implementation Plan "T4 report-binding.logic.test.ts:50-53: eight sources become nine." — T1 to T5 give cases and red expectations but no invocation command and no fixture for T3, so the tests cannot be reproduced at plan altitude as 11.4 requires — name the command and the fixture for each test in section 4.
+
+DEFER severity=LOW — TKT-1 "The first lines of every brief and prompt (after any front-matter block) are: `Ticket: MB-nn · lane X · stage N`" — Implementation Plan "#### PLAN-500-v2: task-500, cut after commit 3 (C0 to C3): the neighbours family" — the plan's first lines carry no Ticket, Rule, Scope or Done-condition header, so the plan and the generated lane brief disagree on the one form TKT-1 fixes — add the four-line header under the plan title.
+
+MET — 7.2 — Implementation Plan section 0 "C2's family and C3's contract must match these words. The grounder checks that they do." — reality (the folded migration 338 and seed words) is pinned before the code is judged against it.
+MET — MCINC-8 — Implementation Plan "Claim round-240 and FE-65 in ~/Buildo-scratch/ids. The lane makes neither id again (trap 11)." — each id is claimed once, in the ledger, before use.
+MET — 7.10 — Implementation Plan "It rests on RR-0706 (MD:3639) against S126:1205-1207." — the operator question carries its rule with file:line.
+MET — 5.3 note RR-0751 item 1 — Implementation Plan "This runs BEFORE the output review inputs are made" — the full station suite runs before the output review, as ruled.
+
+REJECT — 11.2 cross-read adversary — the plan runs no cross-read pass after its folds — the pass is no longer required after a fold by the 2026-11-21 note, and the agent stays optional.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 8
+Rules met: 7.2, MCINC-8
+
+---
+⏱  91849ms (91.8s)
+📊 Tokens — total: 41454, input: 24083, output: 17371, reasoning: 15883
