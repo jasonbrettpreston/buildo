@@ -15,6 +15,8 @@
 // refreshes the list; a failure leaves Track this lot with "We couldn't track this lot. Try again.".
 // MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart on each option frame, for a saved lot only, from useHeart (the
 // Track pattern: one press at a time, busy, the cache written on 200, haptics; no offline queue).
+// task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. The hook gets this phone's remembered semi answer (the story's form rule); the route
+// passes the story's signals into reportScreenState (always: storyDone and stageFailed, absent read as no story) and the stage to the host.
 import React, { useCallback, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
@@ -35,7 +37,7 @@ export default function ParcelReportScreen() {
   // lot reopened here is not asked again and its reads go out with semi=answered (the server holds an unsure lot's page without it).
   const remembered = useSemiAnswersStore((s) => (parcelId ? s.answers[parcelId] : undefined));
   const semiParam = semiFromRouteOrStore(typeof semi === 'string' ? semi : undefined, remembered);
-  const r = useReportScreen(parcelId, semiParam);
+  const r = useReportScreen(parcelId, semiParam, remembered);
   const { data, isFetching, error } = r;
   // task-452 SEARCHFIX.4: a refused lookup (limit, expired) shows the wall once the entitlement read has answered; while it is pending the loading
   // lifecycle shows, never the error one; a shown report is never replaced (the wall is drawn only while view is null).
@@ -50,6 +52,7 @@ export default function ParcelReportScreen() {
   const { view, lifecycle, screen } = reportScreenState({
     data: data && !ask ? { page: data.page ?? null } : undefined, checked: ask ? null : r.checked, isError: r.isError, elapsedMs: r.elapsedMs,
     gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull,
+    storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false,
   });
   const onBack = useGoBack();
   const trackedList = useTrackedLots();
@@ -73,6 +76,7 @@ export default function ParcelReportScreen() {
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
       track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart}
+      story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, onFailed: r.markStageFailed } : null}
     />
   );
 }

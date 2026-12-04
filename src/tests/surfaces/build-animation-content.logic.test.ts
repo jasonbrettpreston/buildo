@@ -1,0 +1,99 @@
+// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (dated note 2026-12-04, task-499 W: the story on the report screen),
+//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05, FE-35, FE-44 (the dated task-499 deviations),
+//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §0b item 8 (fe.48: the mock is a design input, never copied).
+//
+// task-499 W (MF-114; PLAN-499-v4 section 5 and section 6 W, BC1-BC9): the phone story's words are content of the report screen
+// (mobile_parcel_detail.content.json, regenerated into the phone slice); the option names and the report name are the report's own (RR-0772,
+// SW-NAMES-ROUTE built arm: copied and pinned equal here, so the second of task-506 / task-503 to fold re-pins them); the check list is fixed
+// content, the same for every lot (RR-0770). The phone files are read unchanged from their paths (the property test's form), never copied.
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/constants/buildAnimation', async () => import(`${process.cwd()}/mobile/src/constants/buildAnimation.ts`));
+vi.mock('@/lib/buildScene', async () => import(`${process.cwd()}/mobile/src/lib/buildScene.ts`));
+const PHONE = `${process.cwd()}/mobile/src/`;
+const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as {
+  BUILD_LIST: readonly { key: string; n?: number; t?: number }[]; BUILD_OPTION_KEYS: readonly string[];
+  BUILD_ROLLER: { sampleSqftPerM2: number }; BUILD_CARD_PAIRS: { roll: readonly { id: string; title: string }[]; settled: readonly { id: string; title: string }[] };
+  BUILD_LI_MARK: { viewBox: string; d: string; strokeWidth: number };
+};
+const card = (await import(`${process.cwd()}/src/lib/parcels/build-card.ts`)) as { BUILD_CARD_ROLL: unknown; BUILD_CARD_SETTLED: unknown };
+
+const REPO = process.cwd();
+const read = (p: string): string => fs.readFileSync(path.join(REPO, p), 'utf8');
+const rj = (p: string): Record<string, unknown> => JSON.parse(read(p)) as Record<string, unknown>;
+const CONTENT = rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>;
+const SLICE = rj('mobile/src/generated/surfaces/mobile_parcel_detail.json') as { content: Record<string, string> };
+const TEXT = rj('scripts/surfaces/_schema/report-v2-seed/page-text.json');
+/** A page text by key, wherever the seed file nests its text table. */
+const pageText = (k: string): string | undefined => {
+  const hit = Object.values(TEXT).find((v) => v !== null && typeof v === 'object' && k in (v as object)) as Record<string, string> | undefined;
+  return hit?.[k];
+};
+const BUILD = Object.fromEntries(Object.entries(CONTENT).filter(([k]) => k.startsWith('build.')));
+const OPT = rows.BUILD_OPTION_KEYS;
+const NAMED = new Set(OPT.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]));
+const CHECKS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'];
+
+describe('task-499 W the story content (BC1-BC9)', () => {
+  it('BC1 no build word holds a digit, except the ruled check word 3D concepts and the report\'s own option labels and names (BC5 pins those)', () => {
+    const digits = Object.entries(BUILD).filter(([k, v]) => /\d/.test(v) && !NAMED.has(k)).map(([k, v]) => `${k}=${v}`);
+    expect(digits).toEqual(['build.check.concepts=3D concepts']);
+  });
+  it('BC2 every key the stage reads is in the content and in the regenerated phone slice, with the same text', () => {
+    const want = ['build.max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated', 'build.wordmark', 'build.tm', 'build.report_name', 'build.a11y',
+      'build.count', 'build.option_done', 'build.check_on', 'build.check_done',
+      ...CHECKS.map((c) => `build.check.${c}`),
+      ...OPT.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
+      ...rows.BUILD_LIST.flatMap((r) => [`build.list.${r.key}.load`, `build.list.${r.key}.done`])];
+    expect(want.filter((k) => typeof CONTENT[k] !== 'string' || CONTENT[k] === '')).toEqual([]);
+    expect(Object.keys(BUILD).sort()).toEqual([...want].sort());
+    expect(want.filter((k) => SLICE.content[k] !== CONTENT[k])).toEqual([]);
+  });
+  it('BC3 the waiting words: Loading… while the report is out, Not yet evaluated with no number, Max Build: and Achieved, Building your report', () => {
+    expect([BUILD['build.loading'], BUILD['build.not_evaluated'], BUILD['build.max'], BUILD['build.achieved'], BUILD['build.a11y']])
+      .toEqual(['Loading…', 'Not yet evaluated', 'Max Build:', 'Achieved', 'Building your report']);
+  });
+  it('BC4 the cover\'s house icon is the Lot Intelligence house (staticIcons.tsx house), not a new drawing', () => {
+    const house = /house: \{ box: '([^']+)', width: (\d+), d: \['([^']+)'\]/.exec(read('src/components/surfaces/web/staticIcons.tsx'));
+    expect([rows.BUILD_LI_MARK.viewBox, rows.BUILD_LI_MARK.strokeWidth, rows.BUILD_LI_MARK.d]).toEqual([house?.[1], Number(house?.[2]), house?.[3]]);
+  });
+  it('BC5 the option labels and names, the report name and the ravine and heritage labels equal the report texts (RR-0772; page-text.json)', () => {
+    OPT.forEach((k, i) => {
+      expect([k, BUILD[`build.option.${k}.label`], BUILD[`build.option.${k}.title`]]).toEqual([k, pageText(`option.o${i + 1}.label`), pageText(`option.o${i + 1}.title`)]);
+    });
+    expect(BUILD['build.report_name']).toBe(pageText('page.title'));
+    expect(BUILD['build.list.ravine.done']).toBe(pageText('lot.ravine'));
+    expect(BUILD['build.list.heritage.done']).toBe(pageText('lot.heritage'));
+  });
+  it('BC6 the roller\'s sq ft factor equals the setting parcels_sqm_to_sqft (a dated FE-44 deviation; migration 262)', () => {
+    const m = /\('parcels_sqm_to_sqft', ([\d.]+),/.exec(read('migrations/262_parcels_unit_constants.sql'));
+    expect(rows.BUILD_ROLLER.sampleSqftPerM2).toBe(Number(m?.[1]));
+  });
+  it('BC7 the by-law card pairs equal build-card.ts', () => {
+    expect([rows.BUILD_CARD_PAIRS.roll, rows.BUILD_CARD_PAIRS.settled]).toEqual([card.BUILD_CARD_ROLL, card.BUILD_CARD_SETTLED]);
+  });
+  it('BC8 section one: the ten rows and their counts in the artifact\'s order (literals typed here; the mock template.html:341, :672, :673)', () => {
+    expect(rows.BUILD_LIST.map((r) => [r.key, r.n ?? null, r.t ?? null, CONTENT[`build.list.${r.key}.load`], CONTENT[`build.list.${r.key}.done`]])).toEqual([
+      ['lots', 496536, null, 'Loading the lot…', '{n} lots scanned'],
+      ['regulations', 4356, null, 'Pulling by-law results…', '{n} by-law rules searched'],
+      ['buildings', 427077, null, 'Measuring the building…', '{n} buildings measured'],
+      ['builds', 194110, null, 'Loading permits and applications…', '{n} builds examined'],
+      ['mapAreas', 27759, null, 'Loading zoning maps…', '{n} map areas checked'],
+      ['ravine', null, null, 'Loading ravine areas…', 'Ravine protection area'],
+      ['heritage', null, null, 'Loading heritage records…', 'Heritage'],
+      ['decisions', null, null, 'Matching nearby applications…', 'Committee of Adjustment decisions'],
+      ['lotArea', null, null, 'Measuring the lot…', 'Lot area'],
+      ['limits', 196, 8, 'Matching by-law limits…', '{n} by-law checks across {t} house types'],
+    ]);
+  });
+  it('BC9 the list reads no checked view and no lot value: listAt and its plan name neither (RR-0770)', () => {
+    const src = read('mobile/src/lib/buildFrame.ts');
+    const from = src.indexOf('function planOf(');
+    const to = src.indexOf('\n}\n', src.indexOf('export function listAt('));
+    expect(from).toBeGreaterThan(0);
+    const code = src.slice(from, to).split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n'); // the code lines, not the doc comment that names what it does not read
+    expect(code).not.toMatch(/checked|CheckedView|StoryRow|address/);
+  });
+});

@@ -36,7 +36,10 @@ import {
   shouldRetryParcelLookup,
   shouldRetryParcelSearch,
   ParcelLookupSchemaError,
+  storyDoneOf,
+  storyLatchOf,
 } from '@/hooks/useParcelLookup';
+import { marks } from '@/lib/buildScene';
 
 const mockFetch = fetchWithAuth as jest.MockedFunction<typeof fetchWithAuth>;
 // Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0749, MD:3887): fetchParcelLookup now passes a second argument,
@@ -349,5 +352,31 @@ describe('task-501 SEND1 the phone send time header', () => {
       expect(Date.parse(sent as string)).toBeLessThanOrEqual(after);
     }
     expect(mockFetch.mock.calls[0]![1]).not.toBe(mockFetch.mock.calls[1]![1]); // a fresh options object per call, never one shared stamp
+  });
+});
+
+// task-499 W (MF-114; PLAN-499-v4 section 4 W, section 6 W): the story gate of useReportScreen as two pure rules. storyLatchOf decides once, at the
+// settled Reduce Motion read with the fast read settled (an unsettled read decides nothing; a later flip does not change it); storyDoneOf ends the
+// story at STORY_MS from the pick mark (a remount resumes on the same mark), or at once on Try again (linesFull), an ending or a failed stage.
+describe('task-499 W the story gate', () => {
+  const S = marks().STORY_MS;
+  it('the latch: null until the Reduce Motion read and the fast read have settled; then plays and not Reduce Motion', () => {
+    expect(storyLatchOf({ plays: true, motionSettled: false, reduceMotion: false, fastDone: true })).toBeNull();
+    expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: false })).toBeNull();
+    expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: true })).toBe(true);
+    expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: true, fastDone: true })).toBe(false);
+    expect(storyLatchOf({ plays: false, motionSettled: true, reduceMotion: false, fastDone: true })).toBe(false);
+  });
+  it('storyDone: not a story is done; a story is done at STORY_MS from the mark, not before; resume reads the same mark', () => {
+    const q = { story: true, linesFull: false, ended: false, stageFailed: false };
+    expect(storyDoneOf({ ...q, story: false, elapsedMs: 0 })).toBe(true);
+    expect(storyDoneOf({ ...q, elapsedMs: S - 1 })).toBe(false);
+    expect(storyDoneOf({ ...q, elapsedMs: S })).toBe(true);
+  });
+  it('storyDone at once on Try again, an ending or a failed stage (stageFailed resets on Try again: the hook sets it false with linesFull true)', () => {
+    const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
+    expect(storyDoneOf({ ...q, linesFull: true })).toBe(true);
+    expect(storyDoneOf({ ...q, ended: true })).toBe(true);
+    expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
   });
 });

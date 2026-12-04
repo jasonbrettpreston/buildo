@@ -801,7 +801,8 @@ const MOBILE_PARTS = ['react-native', 'react-native-safe-area-context', 'react-n
 // MF-48 (dated 2026-11-11; D-3 a, Spec 126 §11b.4 dated note 2026-11-11): the C-8m HOST LIST. A listed host module's COMPONENTS table equals
 // mapping.mobile.<archetype>_HOST, and its values may also come from the packages listed for it here: the app's existing bottom sheet and the one
 // shared renderer. Any other package still fails, and no other module may take a part from them.
-export const MOBILE_HOSTS: Record<string, string[]> = { 'mobile/src/components/surfaces/ReportPageHost.tsx': ['@gorhom/bottom-sheet', '@/components/surfaces/SurfaceRenderer'] };
+// task-499 W (MF-114; PLAN-499-v4 section 4 W): + the stage, BuildAnimation (RR-0532 W8 A: the one animation component), drawn by the host for a story lot.
+export const MOBILE_HOSTS: Record<string, string[]> = { 'mobile/src/components/surfaces/ReportPageHost.tsx': ['@gorhom/bottom-sheet', '@/components/surfaces/SurfaceRenderer', '@/components/surfaces/BuildAnimation'] };
 const fromVendorOrParts = (spec: string, extra: string[] = []): boolean => spec.startsWith('@/vendor/rnr/') || MOBILE_PARTS.includes(spec) || extra.includes(spec);
 export const mobileMappingProblems = (text: string, file: string, allowed: string[], hostParts: string[] = []): string[] => {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -931,7 +932,8 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
       `C-8m h.tsx:${at}: COMPONENTS.BottomSheetView is not an imported library part`,
       `C-8m h.tsx:${at}: COMPONENTS.BottomSheetBackdrop is not an imported library part`,
     ]);
-    expect(mobileMappingProblems(real, 'h.tsx', allowed).filter((l) => l.includes('is not an imported library part')).length).toBe(4);
+    expect(mobileMappingProblems(real, 'h.tsx', allowed).filter((l) => l.includes('is not an imported library part')).length).toBe(5); // task-499 W: + BuildAnimation (prior: 4)
+    expect(allowed).toContain('BuildAnimation'); // task-499 W: REPORT_HOST names the stage
   });
   it('RED: a hand-built Row, an intrinsic <view>, a fragment, createElement, a table entry from a hand-built file, a table missing a mapped key', () => {
     const src = [

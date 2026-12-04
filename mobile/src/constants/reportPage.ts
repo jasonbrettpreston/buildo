@@ -73,6 +73,8 @@ export const REPORT_PAGE_LAYOUT = {
   checkDates: 'text-center text-[10px] leading-[14px] font-normal text-report-soft',
   checkEnd: 'gap-[6px] border-t border-report-line bg-report-page px-[20px] pt-[10px] pb-[12px]',
   checkReady: 'text-[16px] leading-[22px] font-semibold text-report-ink',
+  // task-499 W (MF-114): the report name at the head of the ready line on a story lot, branded in the report amber ink; the rest stays checkReady
+  checkReadyName: 'font-bold text-report-amber-ink',
   checkEndText: 'text-[16px] leading-[22px] font-semibold text-report-ink',
   open: 'min-h-[48px] items-center justify-center rounded-[12px] bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
   openText: 'text-[16px] leading-[24px] font-semibold text-report-ink',

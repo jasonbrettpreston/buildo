@@ -20,15 +20,22 @@
 // route passes its state and onTrack (the save_lot action); the host draws it on the page only, never on a loading, ending or wall screen.
 // MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart. The route passes the heart state and onHeart (useHeart: the
 // Track pattern) only for a saved lot; the host hands the state to reportProps and maps the closed `heart` action to onHeart. With none, no heart is drawn.
+// task-499 W (MF-114; PLAN-499-v4 section 4 W; RR-0532 W8 A): the loading story. The route passes `story` for a lot that plays it (the hook's signals); the
+// host draws the stage (BuildAnimation, through COMPONENTS; bindings.json REPORT_HOST) above the end area while the screen is checking, ready or holding,
+// and checkedProps(stage) then draws only the end area, never the server lines beside the stage. An ending removes the stage: an error or a give-up
+// draws the server lines as far as they got with the error end area, a miss the centred screen (SW-ENDING built arm). A failed stage draws the error
+// state with no lines (lifecycleProps('error'), RR-0769 (12)). The stage's words come from the screen content (storyWordsOf), its rows from the page's
+// summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
 import * as React from 'react';
 import { BackHandler, View } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyDataOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
-const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop };
+const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop, BuildAnimation };
 const NO_DATA = { contract: {}, derived: {} };
 
 /** The pure state changes of the host's UI (exported for the behaviour test). One panel open per option; the same opener closes it. */
@@ -41,7 +48,10 @@ export const REPORT_UI = {
 
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null }: {
+/** task-499 W: the story signals the route passes for a lot that plays the loading story (null or absent: none). */
+export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; onFailed: () => void };
+
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
@@ -49,6 +59,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   track?: { state: TrackState; onTrack: () => void } | null;
   /** MF-106: the favourite heart of a saved lot (null: no heart). */
   heart?: { state: HeartState; onHeart: (option: string) => void } | null;
+  /** task-499 W: the loading story of this lot (null: none). */
+  story?: StoryStage | null;
 }) {
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
@@ -58,6 +70,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const Sheet = COMPONENTS['BottomSheet'];
   const SheetBody = COMPONENTS['BottomSheetView'];
   const Backdrop = COMPONENTS['BottomSheetBackdrop'];
+  const Stage = COMPONENTS['BuildAnimation'];
+  const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
+  const storyRows = React.useMemo(() => storyRowsOf(story?.page), [story?.page]);
   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart'> = {
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
@@ -77,13 +92,21 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     return () => sub.remove();
   }, [sheetOpen, detailOpen]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
-  const screenData = { contract: {}, derived: { checked: checked ?? null, address } };
+  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null) as SurfaceTree} content={content} data={screenData} actions={actions} />;
   if (view === null) {
-    const loading = checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen) : lifecycleProps(lifecycle);
+    const failed = story?.stageFailed === true;
+    const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
+    const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
     return (
       <Box className={L.host} testID="report-host">
         {top}
+        {staged && story ? (
+          <Stage
+            key={story.key} startAt={story.startAt} reduceMotion={story.reduceMotion} options={storyWords.options} rows={storyRows}
+            texts={{ ...storyWords.texts, address: address ?? '' }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed}
+          />
+        ) : null}
         {wall ? (
           <Renderer tree={wall.tree} content={wall.content} data={wall.data} actions={wall.actions} />
         ) : (

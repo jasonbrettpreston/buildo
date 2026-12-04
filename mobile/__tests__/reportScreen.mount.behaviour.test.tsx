@@ -335,3 +335,35 @@ describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', 
     expect(mockTrack).not.toHaveBeenCalled();
   });
 });
+
+// task-499 W (MF-114; PLAN-499-v4 section 4 W, section 6 W M1-M4): the route mounts the stage for a story lot through the host and passes the hook's
+// story signals into reportScreenState.
+const CHECKED_W = rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as Json & { min_ms: number };
+const story = (o: Json = {}) => ({ checked: CHECKED_W, elapsedMs: 30000, lineElapsedMs: 30000, plays: true, story: true, stage: true, storyDone: false, stageFailed: false, startAt: 0, reduceMotion: false, markStageFailed: jest.fn(), ...o });
+describe('task-499 W the route and the story', () => {
+  it('M1 a story lot draws the stage (one image node labelled build.a11y) and no server lines', () => {
+    mockHook = { data: hit(null), isError: false, retry: jest.fn(), answeredThisVisit: false, ...story() };
+    render(<Screen />);
+    expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+  });
+  it('M2 the lines done and the page in, but the story not done: no View report (storyDone reaches reportScreenState)', () => {
+    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story() };
+    render(<Screen />);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+  });
+  it('M3 a failed stage: the error state with Try again and no lines, no stage', () => {
+    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story({ stageFailed: true, stage: false }) };
+    render(<Screen />);
+    expect(screen.getByTestId('report-error')).toBeTruthy();
+    expect(screen.getByTestId('report-retry')).toBeTruthy();
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.queryByTestId('report-checked-error')).toBeNull();
+  });
+  it('M4 the route always passes storyDone: a hook with no story signals reads as no story (the landed C1-C13 path)', () => {
+    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), checked: CHECKED_W, elapsedMs: CHECKED_W.min_ms, lineElapsedMs: CHECKED_W.min_ms };
+    render(<Screen />);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+  });
+});

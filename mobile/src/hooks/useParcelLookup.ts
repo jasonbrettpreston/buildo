@@ -18,7 +18,8 @@ import { fetchWithAuth } from '@/lib/apiClient';
 import { AccountDeletedError, ApiError, RateLimitError } from '@/lib/errors';
 import { useAuthStore } from '@/store/authStore';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
-import type { SemiAnswer } from '@/lib/lotForm';
+import { playsStory, type SemiAnswer } from '@/lib/lotForm';
+import { marks } from '@/lib/buildScene';
 import { boundedWait, SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import searchSlice from '@/generated/surfaces/mobile_parcel_search.json';
 import { sliceNumber } from '@/lib/sliceConfig';
@@ -173,8 +174,14 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean, s
  * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read only after the fast read settles
  * with no page (or fails). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
+ * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this
+ * phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later
+ * flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at STORY_MS from the pick mark (a remount
+ * resumes on the same mark), on Try again (linesFull), an ending or a failed stage. View report needs storyDone as well as the lines (RR-0176), and the
+ * clock runs until both are done; the ready summary is announced for every story lot (RR-0771 A). stage: the host draws the stage while it plays,
+ * not after Try again and not after it failed (markStageFailed, reset by Try again). REPORT_GIVE_UP_MS is unchanged (39,790 is under 60,000).
  */
-export function useReportScreen(parcelId: string | undefined, semi?: string) {
+export function useReportScreen(parcelId: string | undefined, semi?: string, remembered?: SemiAnswer) {
   const queryClient = useQueryClient();
   const id = parcelId ?? '';
   const [mountAt] = useState(() => Date.now());
@@ -195,14 +202,21 @@ export function useReportScreen(parcelId: string | undefined, semi?: string) {
   const [kicked, setKicked] = useState(false);
   const [opened, setOpened] = useState(false);
   const [linesFull, setLinesFull] = useState(false);
-  const reduceMotion = useReduceMotion();
+  const [stageFailed, setStageFailed] = useState(false);
+  const { on: reduceMotion, settled: motionSettled } = useReduceMotionRead();
   const checked = checking.data?.whatWeChecked ?? null;
+  const plays = checked !== null && playsStory(checking.data?.lotForm, remembered);
+  const latchNow = storyLatchOf({ plays, motionSettled, reduceMotion, fastDone });
+  const [latched, setLatched] = useState<boolean | null>(null);
+  useEffect(() => { if (latched === null && latchNow !== null) setLatched(latchNow); }, [latched, latchNow]);
+  const story = latched ?? latchNow ?? plays;
   const pageIn = Boolean(report.data?.page);
   const answeredThisVisit = report.data !== undefined && report.dataUpdatedAt >= tryAt;
   const errorThisTry = report.isError && report.errorUpdatedAt >= tryAt;
   const linesDone = checked === null || linesFull || now - mark >= checked.min_ms;
   const ended = gaveUp || errorThisTry || (answeredThisVisit && !pageIn);
-  const running = !opened && !ended && !(pageIn && linesDone);
+  const storyDone = storyDoneOf({ story, linesFull, ended, stageFailed, elapsedMs: now - mark });
+  const running = !opened && !ended && !(pageIn && linesDone && storyDone);
   useEffect(() => {
     if (!running) return undefined;
     const t = setInterval(() => setNow(Date.now()), TICK_MS);
@@ -218,11 +232,12 @@ export function useReportScreen(parcelId: string | undefined, semi?: string) {
   useEffect(() => {
     if (!kicked && fastDone && reportData !== undefined && !reportData.page && reportAt < tryAt) { setKicked(true); void refetch(); }
   }, [kicked, fastDone, reportData, reportAt, tryAt, refetch]);
-  const ready = checked !== null && pageIn && linesDone && !opened && !gaveUp;
-  useEffect(() => { if (ready && reduceMotion && checked) AccessibilityInfo.announceForAccessibility(checked.summary); }, [ready, reduceMotion, checked]);
+  const ready = checked !== null && pageIn && linesDone && storyDone && !opened && !gaveUp;
+  useEffect(() => { if (ready && (reduceMotion || plays) && checked) AccessibilityInfo.announceForAccessibility(checked.summary); }, [ready, reduceMotion, plays, checked]);
   const retry = useCallback(() => {
     REPORT_GAVE_UP.delete(id);
     setGaveUp(false);
+    setStageFailed(false);
     if (queryClient.getQueryData<ConsumerParcelLookupResult>(['parcel-lookup', parcelId])?.page) { setOpened(true); return; } // a late page in the cache: no new compute
     const t = Date.now();
     setLinesFull(true);
@@ -232,26 +247,44 @@ export function useReportScreen(parcelId: string | undefined, semi?: string) {
     void refetch();
   }, [id, parcelId, queryClient, refetch]);
   const open = useCallback(() => setOpened(true), []);
+  const markStageFailed = useCallback(() => setStageFailed(true), []);
   // The wall reads the report read's refusal, or the fast read's only when it is a 403 (a stored lot at the limit); any other fast error is ignored.
   const fastRefusal = checking.error instanceof ApiError && checking.error.status === 403 ? checking.error : null;
   return {
     data: report.data, isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
     checked, elapsedMs: now - mark, lineElapsedMs: reduceMotion || linesFull ? Number.MAX_SAFE_INTEGER : now - mark,
     gaveUp, answeredThisVisit, opened, linesFull, open, retry,
+    plays, story, storyDone, stageFailed, markStageFailed, stage: plays && !linesFull && !stageFailed, startAt: mark, reduceMotion,
     address: report.data?.match?.address || checking.data?.match?.address || null,
   };
 }
 
 /** Reduce Motion (Spec 100 §4 MF-62): the lines show at once; read once and kept current. */
 export function useReduceMotion(): boolean {
-  const [on, setOn] = useState(false);
+  return useReduceMotionRead().on;
+}
+
+/** task-499 W: the Reduce Motion read with whether it has settled (the first answer or a change event), so the story gate can latch on a settled read. */
+export function useReduceMotionRead(): { on: boolean; settled: boolean } {
+  const [read, setRead] = useState({ on: false, settled: false });
   useEffect(() => {
     let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((v) => { if (live) setOn(v); });
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setOn);
+    void AccessibilityInfo.isReduceMotionEnabled().then((v) => { if (live) setRead({ on: v, settled: true }); });
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', (v: boolean) => setRead({ on: v, settled: true }));
     return () => { live = false; sub.remove(); };
   }, []);
-  return on;
+  return read;
+}
+
+/** task-499 W: whether the lot plays the story, decided once: null until the Reduce Motion read and the fast read have settled. */
+export function storyLatchOf(q: { plays: boolean; motionSettled: boolean; reduceMotion: boolean; fastDone: boolean }): boolean | null {
+  if (!q.motionSettled || !q.fastDone) return null;
+  return q.plays && !q.reduceMotion;
+}
+
+/** task-499 W: the story is done when there is none, at STORY_MS from the pick mark, on Try again (linesFull), an ending or a failed stage. */
+export function storyDoneOf(q: { story: boolean; linesFull: boolean; ended: boolean; stageFailed: boolean; elapsedMs: number }): boolean {
+  return !q.story || q.linesFull || q.ended || q.stageFailed || q.elapsedMs >= marks().STORY_MS;
 }
 
 /**
