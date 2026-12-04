@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:21:00Z'
+updated_date: '2026-12-04T16:22:00Z'
 labels:
   - LANE-RECORDS
   - tooling
 milestone: m-3
 dependencies:
   - TASK-493
+references:
+  - docs/reports/reviews/task-498/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-498/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-498/seat-integration-1.md
+  - docs/reports/reviews/task-498/seat-reality-check-1.md
+  - docs/reports/reviews/task-498/seat-regression-1.md
 priority: high
 type: build
 ordinal: 890
@@ -693,6 +699,45 @@ Known traps block:
 - That `rule-lists.mjs resolve` accepts the Files line (not run; the lane-tools and tests rows glob both new paths, rule-lists.json:173, :252).
 - That this v2 plan fits the plan review bound without a raise (RR-0710 lets the orchestrator raise it).
 STATUS: ready (every operator question of v1 is answered by RR-0762 or settled by rule, and the size by RR-0763; none remains; the lane asks only if a measure passes four review parts)
+
+Plan review round 1: 58 folded, 0 task, 5 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-498/GROUNDER-PLAN.md; triage docs/reports/reviews/task-498/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0763
+plan-compliance-agents-s5-1to3#3 MED folded As put, a yes was an
+plan-compliance-agents-s5-1to3#6 MED folded the 7.5 window sente
+plan-compliance-agents-s7-s11#1 HIGH folded The C4 cases, writte
+plan-compliance-agents-s7-s11#3 MED ruling RR-0763
+plan-compliance-agents-s7-s11#4 MED folded RR-0762 D1 moves tas
+plan-compliance-inc-1#1 MED folded The by-hand parenthe
+plan-compliance-inc-1#2 MED folded with RR-0704 items 4
+plan-compliance-ms-1#1 MED folded RR-0762 D1 strikes t
+plan-compliance-ms-1#2 MED folded Task-414's narrowed
+plan-compliance-ms-1#3 HIGH ruling RR-0763
+plan-compliance-plan-protocol#2 MED folded the successor card u
+plan-error-paths#1 HIGH folded On every failure aft
+plan-error-paths#2 MED folded It exits 1 naming ea
+plan-error-paths#3 MED folded <label>: no running
+plan-error-paths#4 MED folded R1 to R9 run and the
+plan-error-paths#6 MED folded The message names th
+integration#1 HIGH ruling RR-0762
+integration#2 MED folded A BUILT or DONE card
+integration#3 MED folded Round 2 files newer
+integration#5 MED folded R2 also refuses any
+integration#6 MED folded The command adds eve
+reality-check#1 MED folded The folded-quote tes
+reality-check#2 HIGH ruling RR-0763
+reality-check#3 MED folded the whole uncut card
+reality-check#5 MED folded C1 is raised to 35,0
+reality-check#6 MED folded C4 is unmeasured: ta
+regression#1 HIGH folded D12: the MERGE_HEAD
+regression#2 HIGH folded The board is proved
+regression#3 HIGH folded liveLanes(board) is
+regression#4 MED folded A plan folder (one h
+regression#5 MED folded Superseded round lin
+regression#6 MED folded VR1 is a source cana
+regression#7 MED folded L2 is retitled to fo
+regression#8 MED folded F21 (gate-watched pa
+regression#9 MED folded a slow hook is not a
+regression#11 MED folded Git runs in the boar
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
