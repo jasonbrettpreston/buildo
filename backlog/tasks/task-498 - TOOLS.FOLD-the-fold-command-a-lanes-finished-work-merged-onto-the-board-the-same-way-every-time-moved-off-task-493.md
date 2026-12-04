@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:26:00Z'
+updated_date: '2026-12-04T16:34:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -110,7 +110,7 @@ Scope on this card (the plan's commits C1, C2, C3, C3b, C4, C5, C6):
   - by `plan-prep review` when its lens run ends.
   Both use the close check's own function.
 
-Moved to the successor card, task-509 (RR-0762 D1; the orchestrator creates it from this plan, section 8; it directly follows task-498, RR-0763):
+Moved to the successor card, task-509 (RR-0762 D1; the orchestrator created it on 2026-12-04 from this plan, section 8; it directly follows task-498, RR-0763):
 - Task-414's narrowed round 2 (RR-0752's join, reversed).
 - The nine recorded findings left in plan section 7.
 - The 2026-12-03 note: the whole phone suite at commit, the Spec 135 short notes form, and the CLAUDE.md sentence (RR-0704 items 4, 5 and 6; RR-0544).
@@ -167,7 +167,7 @@ Test commands: the plan writes test runs as the repo's test package script with 
 - Between 2f67d14bd and ed895ea2e: task-500 folded at ad3a173bd, and decision-345 (RR-0762) and decision-346 (RR-0763) were added. The same `git diff --stat` over the cited folders (plus scripts/surfaces/report-checks.mjs and report-page-capture.ts) shows only docs/specs/00-architecture/00_system_map.md, which is not cited.
 - Between ee9de0d7b and 2f67d14bd (28 commits), `git diff --stat` over scripts/hooks, scripts/analysis, scripts/board, src/tests/backlog, docs/specs/00-architecture and .husky shows only four coa-expected JSON files under scripts/analysis/bylaw-validation. No cited code, test or spec file changed.
 - Every line cite below was re-read at 2f67d14bd, and none of the cited files moved by ed895ea2e.
-- The Files line is in the Description; this plan does not repeat it. Each commit below names the files it touches, all on that line. No new file is added: liveLanes lives in backlog-fold.mjs (C4).
+- The Files line is in the Description; this plan does not repeat it. Each commit below names the files it touches, all on that line. Two new files are added, both on the Files line: scripts/analysis/backlog-fold.mjs and its test src/tests/backlog/backlog-fold.logic.test.ts (C4). liveLanes lives in backlog-fold.mjs, so no other new file is added.
 
 ## 1. Rules quoted first
 - Spec 137 7.4 (137_mcqueue.md:218): "These rules are policy only until task-498's fold command lands; no tool checks them."
@@ -286,7 +286,7 @@ Red form (task-493 §4):
 - grounderErrors.
 - seatReportErrors(text), lifted from :223-224.
 - foldCheckErrors(fc, { form, line, laneName, assignees }), lifted unchanged from :827-846. It takes form and line as arguments, as the gate passes them per call.
-- lensCountErrors(files): lifted from :697-700 with the same message text. The close calls it, so one copy exists (orchestrator item 41, part i).
+- lensCountErrors(files): lifted from :697-700 with the same message text. It takes the lens files already filtered by its caller and filters nothing itself. The close call site keeps its plan-evidence filter at :696 (a plan-*.txt is left out when the plan evidence is on the board) and passes that filtered list, so the close's behaviour is unchanged. `--grounder` and plan-prep review pass the lens outputs of the folder they read. One copy exists (orchestrator item 41, part i).
 - The :525 comment names the successor card, task-509, not task-414. The :688 message and backlog-lane.mjs:200 name task-509 the same way.
 - backlog-lane.mjs builds the rules part of the :201 sentence from GROUNDER_RULES, and the :203 label list from VALIDATION_LABELS.join(', ').
 - backlog-lane.mjs adds "Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit."
@@ -451,6 +451,11 @@ Red form (task-493 §4):
 - On every failure after the merge began, INT and TERM included (RR-0762 D3 a), the command runs `git merge --abort` while its own MERGE_HEAD exists, so the board is left with no MERGE_HEAD, a clean status and HEAD unchanged. Failures here are a writer or check failure, a refused commit, or the step 3 check.
 - INT and TERM handlers wait for a running git child, then abort only when HEAD did not move. If HEAD moved, the commit landed and verifyParents runs.
 - If the abort itself fails, the command prints `git status --porcelain`, the MERGE_HEAD sha and the hand recovery (`git merge --abort` by the operator) and exits 1.
+- `git merge --abort` leaves untracked files behind. A writer can create a new output path before the fold's add, so the fold keeps a record of what it made.
+  - R2 proved the board clean, backlog/ included. After each writer runs, the fold reads `git status --porcelain --untracked-files=all` and records every untracked path that appeared since the merge began.
+  - On any abort, after `git merge --abort`, the fold removes only those recorded paths, file by file. It runs no git clean and touches no path it did not record.
+  - If a recorded path cannot be removed, the fold prints it with the abort state and exits 1.
+  - F20b and F22 pin it.
 - Message:
 - Subject: "Merge <branch> (<T>) into wf2/board: fold <task>, <title>, <STATUS>".
 - Body: the --body text (prose only; it never satisfies R8).
@@ -526,9 +531,9 @@ Red form (task-493 §4):
 | F18 | C's tree has no GROUNDER.md | refused |
 | F19 | a lane with an MF trailer; a lane with none | "station owed on <sha>" and the queue row line; then "no queue row owed"; no queue file changes |
 | F20 (report family) | lane and board both changed the stub report outputs, including the landing sample | the writers run in the order landing sample (board side), seed-report-v2, report-schema, report-capture, report-page-capture, each then --check (the log shows the order); every changed output is staged; the fold lands |
-| F20b | a stub --check that fails | exit 1, merge aborted, board clean |
+| F20b | a stub writer that creates a new untracked output, then a stub --check that fails | exit 1, merge aborted, the new output removed, `git status --porcelain --untracked-files=all` empty, HEAD unchanged |
 | F21 (gate-watched path) | the lane touches scripts/steps/x.mjs with its N-A line, and the fixture's pre-commit runs a policy stub that refuses | the fold reports the hook's refusal lines, exit 1, the abort leaves the board clean; the same policy stub refuses on a prereg-first step |
-| F22 | SIGINT and SIGTERM sent while a writer stub sleeps | exit non-zero, no MERGE_HEAD, clean status, HEAD unchanged |
+| F22 | SIGINT and SIGTERM sent while a writer stub sleeps after creating a new untracked output | exit non-zero, no MERGE_HEAD, no untracked path left (status with --untracked-files=all empty), HEAD unchanged |
 | F23 | a pre-commit stub that sleeps 3 s and passes | exit 0 (a slow hook is not a failure) |
 | LV1 | liveLanes with lane folders on disk | stages building, output review, grounded and fold owed; out-code-review-r2.txt newer than GROUNDER.md reads output review; BUILT with its tip in the board is not live; @lane-BL-Foo maps to wf2/foo |
 | PK1 | a live lane with an unfolded scripts/ commit; a lane at stage building | `--push-check` exits 3 naming each with its stage (wide). Controls: a lane whose tip is in the board, a records-only branch, a dead branch with no worktree |
@@ -664,7 +669,7 @@ Known traps block:
 3: applies, section 4 red form: refusals are named in words in messages; no M-, LC-, R-XX, INV- or BOOT token
 4: applies, section 0: every cite re-read at 2f67d14bd and unchanged at ed895ea2e; no running or waiting lane card names these paths (section 2, last line)
 5: not applicable, the card changes no page table, response fixture, page golden or landing sample; the fold only runs their writers
-6: not applicable, no new file lies under a chk3 component glob; the one new file is under scripts/analysis with its test under src/tests/backlog
+6: not applicable, no new file lies under a chk3 component glob; the two new files are scripts/analysis/backlog-fold.mjs and its test under src/tests/backlog
 7: applies, C1 (BR1, T7, L2, practice pins, O1-O6, KT2, V1, V2), C5 (operator test, launch-gate tests, LG1), C6 (SP1 re-pinned, SP2, spec-notes-1b)
 8: applies, C2 (SUITE.lock, read at save time), C4 (worktree list, lane folders and file times on disk), C5 (card files, worktrees, board HEAD evidence)
 9: not applicable, the card has no golden capture and no member carried over unchanged
@@ -676,17 +681,19 @@ Known traps block:
 
 ## 9. Questions: every v1 question, settled (no question remains)
 - Record search (quoted): `grep -n -E '^## RR-(0762|0725|0688|0752|0704|0544|0744|0751|0753|0754|0716|0727|0672|0690|0721|0694|0745|0513)\b|Orchestrator item 41|Orchestrator item 40' ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`. It found RR-0762 at :3968, RR-0763's verbatim line at :3975 (read later; Ruled at :3977), RR-0725 at :3735, RR-0688 at :3546, RR-0752 at :3904, RR-0704 at :3630, RR-0544 at :2808, RR-0745 at :3862, RR-0721 at :3715, and orchestrator item 41 at :3934.
-- **Q1. Size and the cut.** Ruled: RR-0762 D1 yes (MD:3971). RR-0762 D1 moves task-414 and the RR-0752 join (MD:3907), with RR-0704 items 4 to 6 (:3632) and RR-0544 (:2809) moving with it. As put, a yes was an explicit reversal of the RR-0752 join. The size of the card as cut is ruled by RR-0763 (MD:3977): four review parts, the card's one size ruling; section 3 holds the hard stop above four parts. Rule: 137_mcqueue.md:209.
+- **Q1. Size and the cut.** Ruled: RR-0762 D1 yes (MD:3971). RR-0762 D1 moves task-414 and the RR-0752 join (MD:3907), with RR-0704 items 4 to 6 (:3632) and RR-0544 (:2809) moving with it. As put, a yes was an explicit reversal of the RR-0752 join. The size of the card as cut is ruled by RR-0763 (MD:3977): four review parts, the card's one size ruling; section 3 holds the hard stop above four parts. Rule: 137_mcqueue.md:209. Record search: the decisions-file header search found RR-0762 at MD:3968, with its Ruled line at MD:3971 (D1 yes), and RR-0763's verbatim line at MD:3975, with its Ruled line at MD:3977.
 - **Q2. The auto-commit skip.** Settled by rule: board-commit.zsh:4 "Never pushes, never merges", and GROUNDER-PLAN.md:51 (plan-error-paths#1), so the skip is built unconditionally (C4 D12). Record search: none of RR-0762 D1 to D4 names it.
 - **Q3. merge --abort.** Ruled: RR-0762 D3 (a) yes (MD:3971). The board is proved clean first, backlog/ included (R2). Rule: 137_mcqueue.md:215 lists no merge or merge --abort among the refused git steps.
 - **Q4. A before-close fold.** Ruled: RR-0762 D3 (b) no (MD:3971). Q4 rule: 137_mcqueue.md:218 "Close first, then fold".
 - **Q5. A6.** Ruled: RR-0762 D4 (a) yes (MD:3971). It is built in C3b.
 - **Q6. Queue rows.** Settled by rule. Q6 rule: the card Not in scope line and 137_mcqueue.md:209 "queue rows are written by the orchestrator on the board (RR-0690 decision 4)". Record search: RR-0690 at :3560 (decision 4 as put). The fold prints the row or "no queue row owed".
-- **Q7. Push check width.** Ruled: RR-0762 D2 wide (MD:3971), which settles conflict integration#1. Meaning: RR-0725 Asked and Reading lines (MD:3737-3738), any live lane with an unfolded build commit. It widens RR-0688 item 2 (MD:3548-3549). C6 rewrites 7.5 to match.
-- **Q8. The station line.** Ruled: RR-0762 D4 (b) yes (MD:3971). The line and its place are in C4. The orchestrator makes it.
+- **Q7. Push check width.** Ruled: RR-0762 D2 wide (MD:3971), which settles conflict integration#1. Meaning: RR-0725 Asked and Reading lines (MD:3737-3738), any live lane with an unfolded build commit. It widens RR-0688 item 2 (MD:3548-3549). C6 rewrites 7.5 to match. Record search: the decisions-file header search found RR-0725 at MD:3735, RR-0688 at MD:3546 and RR-0762 at MD:3968; only RR-0762 D2 (MD:3971) rules the width.
+- **Q8. The station line.** Ruled: RR-0762 D4 (b) yes (MD:3971). The line and its place are in C4. The orchestrator makes it. Record search: the decisions-file header search found RR-0762 at MD:3968, and its D4 (b) at MD:3971 is the only ruling on the push station line; the line itself is the card's one call line, given in C4 and in the Description's Not in scope list.
 - **Q9. docs/reports cites.** Settled by rule: keep the close's :430 rule. DoD #8 (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988): no rule the card or ruling did not name. Record search: RR-0744 (MD:3857) names no wider rule.
-- **Q10. Reviewed plan.** Settled by rule: RR-0745 (MD:3865), "the plan gate passes". "Reviewed" means planGateAt returns no error (backlog-lane.mjs:89-108).
-- **Q11. One successor card.** Ruled: RR-0762 D1 (MD:3971-3972, created by this fold under RR-0693). It is task-509, which directly follows task-498 with the right labels, context and dependency (RR-0763, MD:3977-3978). Rule: 137_mcqueue.md:209 "a new card replaces part of a running card".
+- **Q10. Reviewed plan.** Settled by rule: RR-0745 (MD:3865), "the plan gate passes". "Reviewed" means planGateAt returns no error (backlog-lane.mjs:89-108). Record search: the decisions-file header search found RR-0745 at MD:3862 (Ruled at MD:3865) and RR-0754 at MD:3916; neither defines a reviewed plan in any other way.
+- **Q11. One successor card.** Ruled: RR-0762 D1 (MD:3971-3972). The orchestrator created it on 2026-12-04 under RR-0693. It is task-509, which directly follows task-498 with the right labels, context and dependency (RR-0763, MD:3977-3978). Rule: 137_mcqueue.md:209 "a new card replaces part of a running card".
+  - What moves to task-509: task-414's narrowed round 2, so the RR-0752 join (MD:3905) is reversed; RR-0704 items 4 to 6 (MD:3632: the phone suite at commit, the Spec 135 short notes form and the CLAUDE.md sentence); the larger-cards note RR-0544 (MD:2809); and the nine recorded findings of section 7.
+  - Record search: the decisions-file header search found RR-0762 at MD:3968 (D1 and its Reading at MD:3971-3972), RR-0752 at MD:3904, RR-0704 at MD:3630, RR-0544 at MD:2808, and RR-0763 at MD:3975-3978.
 
 ## 10. UNVERIFIED
 - The orchestrator's account of today's eight refused cites, the post refusals and the refused Spec-diff fold. No record was read.

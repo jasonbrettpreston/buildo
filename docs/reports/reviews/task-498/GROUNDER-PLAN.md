@@ -105,4 +105,4 @@ regression#16 REJECTED scripts/board/board-ff.zsh:14 "WARN index.lock present; m
 regression#17 REJECTED src/tests/backlog/board-jobs.logic.test.ts:22 "const p = pair(), before = head(p.local);" pass note kept: J1 is a new case and leaves the existing commit-job test untouched.
 regression#18 REJECTED src/tests/backlog/check-lane-close.logic.test.ts:1894 "V2: validationRequiredFor fails closed: a failed ls-tree or a failed show is required" pass note kept: only closeErrors' handling of an undefined field changes, so the V2 pins stay green.
 
-Plan: task-498 sha256:fb9a21659937
+Plan: task-498 sha256:37671f3b50e1

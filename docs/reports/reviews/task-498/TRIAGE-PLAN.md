@@ -20,7 +20,7 @@ plan-compliance-ms-1#7 folded:"A6 is its own commit, C3b, so C3 has one version 
 plan-compliance-ms-1#8 folded:"runs R1 to R9 and prints the merges, the message and the writers"
 plan-compliance-plan-protocol#1 folded:"The output lens set is code-review plus the compliance lens per list"
 plan-compliance-plan-protocol#2 folded:"the successor card updates them when it builds the narrowed round 2"
-plan-compliance-plan-protocol#3 folded:"Record search (quoted):"
+plan-compliance-plan-protocol#3 folded:"Record search: the decisions-file header search found RR-0762 at MD:3968, with its Ruled line at MD:3971"
 plan-compliance-plan-protocol#5 folded:"Each commit lists its exact command and PASS line."
 plan-compliance-plan-protocol#6 folded:"Source of the successor card:"
 plan-error-paths#1 folded:"On every failure after the merge began, INT and TERM included (RR-0762 D3 a)"
