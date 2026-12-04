@@ -1,0 +1,744 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c040aaa261bbca3a8c6265bde7ff305b0c19b1dcf6dce7f67dd65530794229c9 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","mobile/__tests__/useAnswerParcelLookup.hook.test.tsx","mobile/__tests__/useParcelLookup.test.ts","mobile/src/hooks/useParcelLookup.ts","src/app/api/parcels/lookup/route.ts","src/lib/parcels/lookup-flow.ts","src/lib/parcels/report-compute.ts","src/lib/parcels/report-record.ts","src/tests/parcel-lookup-gate.infra.test.ts","src/tests/parcels-lookup-page.logic.test.ts","src/tests/report-compute-phases.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+index 475c2707c6aef9c764e82058e7bd50da30cf6c96..560656fb7dfb54b1583b87c77c7df26572a6e612 100644
+--- a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
++++ b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+@@ -50,6 +50,7 @@
+    Dated 2026-11-25 (task-454 SEARCHFIX.6; operator, verbatim, 2026-11-20: "yes follow the rules register them." (MORNING-DECISIONS.md:1494); Spec 128 Rule 3; prior text kept): the 10 of "`candidates` (≤10)" is now the registered setting `maxbld_page_candidate_cap` (default 10, bounds 10 to 50, on_invalid fail), read by the server at every lookup (`readSearchSettings`, src/lib/admin/parcel-lookup.ts) and by the phone from its generated slice; the phone takes a change at the next app build. The lookup's rate limits (60 and 30 a minute) and the `duration_ms > 500` WARN mark of item 8 are registered settings too (`parcel_lookup_search_per_min`, `parcel_lookup_detail_per_min`, `parcel_lookup_slow_query_ms`); the values are unchanged.
+ 7. **Server-side subscription gate (a deliberate first for a consumer route — §5).** The proprietary cost model is gated in the handler: `ctx.subscription_status ∉ {trial, active, past_due, admin_managed}` (i.e. expired / cancelled_pending_deletion / null / unknown) → **403**. This is an exception to the mobile client-gate pattern, justified by the value of the cost payload; see §5.
+ 8. **Observability with log-hygiene (Spec 89 §2.6, adapted).** Every request logs `{uid, outcome, parcelId, matchType, duration_ms}` — and **never the raw search text `q`** (the admin tool logs `q`; the consumer route must not). `duration_ms > 500` additionally logs a WARN.
++   > Dated note 2026-12-04 (M-246, prior text kept; task-501 Part A · MF-116 · lane mcapp501; RR-0696 item 12, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:3589, operator, verbatim: "1y 2y 3y 4y 5y 6y 7y 8 - please explain 9 y 10 please explain this - it seems imporant 11. y 12 y" (item 12 read at :3590 as: measure first, then move the slow part to a child process); RR-0749, MD:3887, operator, verbatim: "Recommendation approved - 501A and then 501B (or new number) ensure the new task is properly labelled with prirority engine lane, optimization etc."; RR-0685 Q2, MD:3533 "Q2 y"): the lookup log line gains two fields. `compute_phases`: where a computed report's time went, in whole ms, under seven keys (`read_ms`, `config_ms`, `lookups_ms`, `batch_sql_ms`, `core_ms`, `child_ms`, `project_ms`; `child_ms` is null until task-505's child process), null unless the page was computed (a stored page, a held lot, the q form and a compute that ends in a miss log null); it is logged, never sent. `client_sent_at`: the phone's send time, from the `x-client-sent-at` request header the app now sends on every lookup (an ISO time built in `fetchParcelLookup`), read after the handler's first stamp and kept only in the strict ISO form (`YYYY-MM-DDTHH:MM:SS[.mmm]Z` that `Date.parse` reads), else null; the header's own text is never logged. The phone and server clocks differ, so `client_sent_at` serves same-device ordering and a coarse clock check only; no wait or queueing delay is derived from it. Both are times only: no `q`, address or ref. The header leaves the response contract (`src/app/api/parcels/lookup/types.ts`) unchanged. The core's time on the 25 golden lots and one child round trip, measured with no database, are at `docs/reports/lanes/2026-12-04/mcapp501/measure.out`. `compute_phases` holds a value only in a build with the web live switch on (the compute's gate); `client_sent_at` is null from an older phone build.
+ 9. **Toronto scoping is data-inherent, not enforced by the client (§6).** The corpus IS Toronto; the client's `isInsideToronto` hint is UX, not a security boundary.
+ 
+ ## 3. API
+diff --git a/mobile/__tests__/useAnswerParcelLookup.hook.test.tsx b/mobile/__tests__/useAnswerParcelLookup.hook.test.tsx
+index 95440cd19a9fe3d8416e6e3a1a384799e3b1cd06..f69ab1624c6c9ce9edd4fce15f2f5ce98c2722c5 100644
+--- a/mobile/__tests__/useAnswerParcelLookup.hook.test.tsx
++++ b/mobile/__tests__/useAnswerParcelLookup.hook.test.tsx
+@@ -33,7 +33,9 @@ describe('useAnswerParcelLookup under a real QueryClient', () => {
+     expect(runs[0]!.options.networkMode).toBe('always');
+     expect(runs[0]!.options.mutationFn).toBe(answeredParcelLookup);
+     // task-480 (item 14; RR-0532 W6 B): the answered lookup is the fast answered read (prior pin: ...&semi=answered, no fast=1).
+-    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']]);
++    // Dated 2026-12-04 (task-501 A2, PLAN-501-v3 section 4; RR-0685 Q2; RR-0749): the fetch also carries the x-client-sent-at header (an ISO time), so the
++    // pin gains its second argument. Prior pin: [['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']].
++    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', expect.objectContaining({ headers: expect.objectContaining({ 'x-client-sent-at': expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/) }) })]]);
+   });
+ });
+ 
+diff --git a/mobile/__tests__/useParcelLookup.test.ts b/mobile/__tests__/useParcelLookup.test.ts
+index da71800177f998a38a7b40d30496577838d5369b..024d4e6a53db5c63ddaa431d6594ece32a77ef04 100644
+--- a/mobile/__tests__/useParcelLookup.test.ts
++++ b/mobile/__tests__/useParcelLookup.test.ts
+@@ -39,6 +39,12 @@ import {
+ } from '@/hooks/useParcelLookup';
+ 
+ const mockFetch = fetchWithAuth as jest.MockedFunction<typeof fetchWithAuth>;
++// Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0749, MD:3887): fetchParcelLookup now passes a second argument,
++// the x-client-sent-at request header (the phone's send time, an ISO string built on every call), so each exact-argument pin of the lookup fetch below is
++// re-pinned with SENT (expect.objectContaining on that header). Prior pins: the URL alone, e.g. toHaveBeenLastCalledWith('/api/parcels/lookup?q=26%20Hurlingham').
++const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
++/** task-501 A2: the second argument of every lookup fetch: the phone's send time header, an ISO time. */
++const SENT = expect.objectContaining({ headers: expect.objectContaining({ 'x-client-sent-at': expect.stringMatching(ISO_RE) }) });
+ 
+ // A server-shaped whitelist payload (mirrors src/app/api/parcels/lookup/types.ts).
+ const parcelPayload = {
+@@ -108,22 +114,22 @@ describe('fetchParcelLookup — Zod boundary', () => {
+   it('builds the q vs parcelId query string correctly', async () => {
+     mockFetch.mockResolvedValue({ data: hitResponse });
+     await fetchParcelLookup({ q: '26 Hurlingham' });
+-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?q=26%20Hurlingham');
++    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?q=26%20Hurlingham', SENT);
+     await fetchParcelLookup({ parcelId: 'PIN-777' });
+-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777');
++    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777', SENT);
+   });
+ 
+   it('SRCH.SEMI (task-319): the optional semi flag is appended to the parcelId form only', async () => {
+     mockFetch.mockResolvedValue({ data: hitResponse });
+     await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered' });
+-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered');
++    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered', SENT);
+   });
+ 
+   // task-480 commit 2 (item 14; RR-0532 W6 B): the fast read may carry the semi answer, so the semi page's tap plays the check lines before the report.
+   it('task-480: the fast flag and the semi flag go together on the parcelId form (semi first, then fast)', async () => {
+     mockFetch.mockResolvedValue({ data: hitResponse });
+     await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered', fast: '1' });
+-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1');
++    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', SENT);
+   });
+ 
+   // task-267 LOAD.2 (PLAN-267-v2 step 4): the fast read is the parcelId form with fast=1; its checked view parses (href null) and an older server's
+@@ -132,7 +138,7 @@ describe('fetchParcelLookup — Zod boundary', () => {
+     const checked = { summary: 's', groups: [{ key: 'lot', lines: [{ key: 'area', text: 'Lot: 1', verb: 'v', delay_ms: 0, done_ms: 10 }] }], skip: { text: 'Skip', after_ms: 0 }, ready: { text: 'r', at_ms: 20 }, open: { text: 'View report' }, min_ms: 30, paced: true, href: null };
+     mockFetch.mockResolvedValue({ data: { ...hitResponse, page: null, whatWeChecked: checked } });
+     const r = await fetchParcelLookup({ parcelId: 'PIN-777', fast: '1' });
+-    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&fast=1');
++    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&fast=1', SENT);
+     expect(r.whatWeChecked).toEqual(checked);
+     mockFetch.mockResolvedValue({ data: { ...hitResponse, whatWeChecked: null } });
+     expect((await fetchParcelLookup({ parcelId: 'PIN-777' })).whatWeChecked).toBeNull();
+@@ -200,7 +206,7 @@ describe('CROSS-CONTRACT LOCK — search-emitted parcelId pipes into lookup (Spe
+     // 2. That server-emitted id drives the LOOKUP path — no id transformation between the two.
+     mockFetch.mockResolvedValueOnce({ data: { ...hitResponse, match: { ...hitResponse.match, parcelId: emittedId } } });
+     const detail = await fetchParcelLookup({ parcelId: emittedId });
+-    expect(mockFetch).toHaveBeenLastCalledWith(`/api/parcels/lookup?parcelId=${encodeURIComponent(emittedId)}`);
++    expect(mockFetch).toHaveBeenLastCalledWith(`/api/parcels/lookup?parcelId=${encodeURIComponent(emittedId)}`, SENT);
+     expect(detail.match?.parcelId).toBe(emittedId);
+     expect(detail.parcel).not.toBeNull();
+   });
+@@ -246,7 +252,7 @@ describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup
+   it('sends the fast answered lookup (semi=answered and fast=1) and returns the parsed result', async () => {
+     mockFetch.mockResolvedValueOnce({ data: hitResponse });
+     const out = await answeredParcelLookup('PIN-777');
+-    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']]);
++    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', SENT]]);
+     expect(out).toEqual(ConsumerParcelLookupResultSchema.parse(hitResponse));
+   });
+ 
+@@ -322,3 +328,26 @@ describe('task-480 storeAnsweredLookup', () => {
+     expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('yes');
+   });
+ });
++
++// task-501 A2 (PLAN-501-v3 section 3 A2; RR-0685 Q2, MD:3533 "Q2 y", read at :3534 as: the worker card also logs the phone's send time): the lookup fetch
++// carries x-client-sent-at, the phone's own clock at the send, built inside fetchParcelLookup on every call (so a query retry sends its own time). The server
++// keeps it only in the strict ISO form; it is for same-device ordering and a coarse clock check only, never a wait (the two clocks differ).
++describe('task-501 SEND1 the phone send time header', () => {
++  beforeEach(() => mockFetch.mockReset());
++  it('fetchParcelLookup sends x-client-sent-at as an ISO time on the q and the parcelId forms, built on each call', async () => {
++    mockFetch.mockResolvedValue({ data: hitResponse });
++    const before = Date.now();
++    await fetchParcelLookup({ q: '26 Hurlingham' });
++    await fetchParcelLookup({ parcelId: 'PIN-777', fast: '1' });
++    const after = Date.now();
++    expect(mockFetch).toHaveBeenCalledTimes(2);
++    for (const call of mockFetch.mock.calls) {
++      const sent = (call[1] as { headers: Record<string, string> } | undefined)?.headers?.['x-client-sent-at'];
++      expect(sent).toMatch(ISO_RE);
++      expect(new Date(sent as string).toISOString()).toBe(sent);
++      expect(Date.parse(sent as string)).toBeGreaterThanOrEqual(before);
++      expect(Date.parse(sent as string)).toBeLessThanOrEqual(after);
++    }
++    expect(mockFetch.mock.calls[0]![1]).not.toBe(mockFetch.mock.calls[1]![1]); // a fresh options object per call, never one shared stamp
++  });
++});
+diff --git a/mobile/src/hooks/useParcelLookup.ts b/mobile/src/hooks/useParcelLookup.ts
+index 378dd4942fbd5ebf686c5b1cd5d8cab621b1710d..3068029f14a8afc418102ede2ce6dcd4c018c573 100644
+--- a/mobile/src/hooks/useParcelLookup.ts
++++ b/mobile/src/hooks/useParcelLookup.ts
+@@ -49,7 +49,7 @@ export async function fetchParcelLookup(
+   const qs = 'q' in params
+     ? `q=${encodeURIComponent(params.q)}`
+     : `parcelId=${encodeURIComponent(params.parcelId)}${params.semi ? `&semi=${params.semi}` : ''}${params.fast ? `&fast=${params.fast}` : ''}`;
+-  const raw = await fetchWithAuth<{ data: unknown }>(`/api/parcels/lookup?${qs}`);
++  const raw = await fetchWithAuth<{ data: unknown }>(`/api/parcels/lookup?${qs}`, { headers: { 'x-client-sent-at': new Date().toISOString() } }); // task-501 A2 (RR-0685 Q2): the send time, built on every call (a 401 retry re-sends it); logged as client_sent_at, ordering and a coarse clock check only. One line: the census and descriptor line cites below stay put.
+   const parsed = ConsumerParcelLookupResultSchema.safeParse(raw.data);
+   if (!parsed.success) {
+     Sentry.captureException(parsed.error, { extra: { context: 'useParcelLookup Zod parse' } });
+diff --git a/src/app/api/parcels/lookup/route.ts b/src/app/api/parcels/lookup/route.ts
+index 631ef1dee421d8f39b9309fc00608d976c747621..353a3227bae4e67a25a231af8b238cc81f3db07a 100644
+--- a/src/app/api/parcels/lookup/route.ts
++++ b/src/app/api/parcels/lookup/route.ts
+@@ -62,7 +62,7 @@ import {
+ import { openReport } from '@/lib/entitlements';
+ import { logInfo, logWarn } from '@/lib/logger';
+ import { hasEvaluatedOption } from '@/lib/parcels/consumer-lookup';
+-import { readSearchSettings, runLookupFlow } from '@/lib/parcels/lookup-flow';
++import { readClientSentAt, readSearchSettings, runLookupFlow } from '@/lib/parcels/lookup-flow';
+ import { writeLotRecord, type RecordWrite } from '@/lib/parcels/report-record';
+ import { parcelToolAccess } from '@/lib/parcels/tool-gate';
+ import { ConsumerParcelLookupQuerySchema } from './types';
+@@ -114,7 +114,7 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+   const t0 = Date.now();
+   try {
+     // The flow (resolve, map, lot row, page, response, boundary parse) lives in src/lib/parcels/lookup-flow.ts (Standard 10.3); the meter and the log stay here (RR-0331).
+-    const { response, body, parcelRef, pageSource, computeMs, checkedProblem, pendingRecord } = await runLookupFlow({ q, parcelId, semi, candidateCap: settings.candidate_cap, fast: fast === '1' ? { db: pool } : undefined });
++    const { response, body, parcelRef, pageSource, computeMs, computePhases, checkedProblem, pendingRecord } = await runLookupFlow({ q, parcelId, semi, candidateCap: settings.candidate_cap, fast: fast === '1' ? { db: pool } : undefined });
+ 
+     // Meter (MF-45; RR-0278 2026-11-19): only a hit whose report is produced (`page` sent) on the parcel_tool path counts. Candidates, a miss, a
+     // map or a dangling id show no report and count nothing; nor does an unsure lot before its semi question (SEMI-B, the app asks it before the
+@@ -164,6 +164,10 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+       checked: response.whatWeChecked !== null, // task-267: whether the checked view was sent (never its content)
+       pre_ms: Math.max(0, t0 - tArrive), // task-481 A1: auth, access, the query parse, the settings read and the rate limit, in ms (a time only)
+       started_at: new Date(tArrive).toISOString(), // task-481 A1: the handler's first stamp, to line up with another lot's compute line (a time only)
++      compute_phases: computePhases, // task-501 A1 (RR-0696 item 12; RR-0749): where the compute's time went, whole ms; null unless computed (times only)
++      // task-501 A2 (RR-0685 Q2): the phone's x-client-sent-at, read after tArrive, kept only in the strict ISO form, else null (never the header text).
++      // The two clocks differ: same-device ordering and a coarse clock check only, never a wait.
++      client_sent_at: readClientSentAt(request.headers.get('x-client-sent-at')),
+     });
+     // task-267: a checked view the fast read could not build is logged here (the flow imports no logger); the lookup still answers, with no lines.
+     if (checkedProblem !== null) logWarn(TAG, 'fast read: checked view unusable; no lines', { parcelId: parcelRef, error: checkedProblem });
+diff --git a/src/lib/parcels/lookup-flow.ts b/src/lib/parcels/lookup-flow.ts
+index 115c37971a85be68401642ebac1ec95299fd5b76..fffb719056a0a85879420dacd4b2e42bd819d670 100644
+--- a/src/lib/parcels/lookup-flow.ts
++++ b/src/lib/parcels/lookup-flow.ts
+@@ -35,6 +35,24 @@ import { reportCtx } from '@/lib/surfaces/report/data';
+ import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
+ 
+ const MOBILE_TARGET = 'mobile';
++/** task-501 A1: the compute phases as readOrComputeLot answers them (the type through the record writer, so report-compute.ts keeps its one importer and
++ *  the import lines stay as pinned: customer-report-compute C6, parcels-lookup-page T-B3). */
++type ComputePhasesOrNull = Awaited<ReturnType<typeof readOrComputeLot>>['phases'];
++
++/** task-501 A2: the one form of the phone's send time the log keeps (an ISO UTC time, whole seconds or milliseconds). */
++const CLIENT_SENT_AT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
++
++/**
++ * task-501 A2 (PLAN-501-v3 section 3 A2; RR-0685 Q2, MORNING-DECISIONS.md:3533 "Q2 y", read at :3534 as: the worker card also logs the phone's send
++ * time): the x-client-sent-at request header as the lookup log keeps it. Only the strict ISO form that Date.parse reads is kept, in the one ISO form;
++ * anything else (no header, another form, an impossible date, an email, a raw q) is null, so the log never holds the header's own text. The phone and
++ * server clocks differ: the value serves same-device ordering and a coarse clock check only, never a wait or a queueing delay.
++ */
++export function readClientSentAt(raw: string | null): string | null {
++  if (raw === null || !CLIENT_SENT_AT_FORM.test(raw)) return null;
++  const at = Date.parse(raw);
++  return Number.isNaN(at) ? null : new Date(at).toISOString();
++}
+ 
+ /**
+  * task-267 LOAD.2 (PLAN-267-v2 step 2; X-4 a): the What we checked view of one lot for the fast read. readWhatWeChecked (MF-62) gives the paced lines or null;
+@@ -64,6 +82,8 @@ export interface LookupFlowResult {
+   pageSource: 'stored' | 'computed' | 'none';
+   /** LOAD.1: the compute entry's time when it ran (a compute that ends in a miss is timed too), null when W served the page or the lot was held. */
+   computeMs: number | null;
++  /** task-501 A1: where the compute's time went (logged as compute_phases, never sent); null unless the page was computed. */
++  computePhases: ComputePhasesOrNull;
+   /** task-267: the fast read's checked-view problem (an error name, never content), for the route's log; null when none. */
+   checkedProblem: string | null;
+   /** ST.P1: the computed lot's record, written by the route only after the meter answers counted, already_counted or unmetered; null when nothing was computed. */
+@@ -107,6 +127,7 @@ export async function runLookupFlow(input: {
+   let parcelRef: string | null = null;
+   let pageSource: 'stored' | 'computed' | 'none' = 'none';
+   let computeMs: number | null = null;
++  let computePhases: ComputePhasesOrNull = null;
+   let checkedProblem: string | null = null;
+   let pendingRecord: PendingRecord | null = null;
+   if (resolved.match) {
+@@ -134,6 +155,7 @@ export async function runLookupFlow(input: {
+         const lot = await readOrComputeLot(parcelRef, { compute: fast === undefined });
+         pageSource = lot.source;
+         computeMs = lot.computeMs;
++        computePhases = lot.phases;
+         pendingRecord = lot.pending;
+         pageResponse = lot.response;
+       }
+@@ -159,5 +181,5 @@ export async function runLookupFlow(input: {
+   // Boundary validation of OUR OWN assembled shape — the .strict() parse rejects any Tier-3 leak. It runs BEFORE the meter (the route's), so a response
+   // that fails it charges nothing (MF-45 fold 3).
+   const body = ConsumerParcelLookupResponseSchema.parse(response);
+-  return { response, body, parcelRef, pageSource, computeMs, checkedProblem, pendingRecord };
++  return { response, body, parcelRef, pageSource, computeMs, computePhases, checkedProblem, pendingRecord };
+ }
+diff --git a/src/lib/parcels/report-compute.ts b/src/lib/parcels/report-compute.ts
+index 9a7a028f0575518a62f96a292739443d98d6a4ca..7a660a112c7f4665bd28691f96ba019b469388f9 100644
+--- a/src/lib/parcels/report-compute.ts
++++ b/src/lib/parcels/report-compute.ts
+@@ -20,6 +20,9 @@
+ // and writes it after the meter (the route). This file still writes nothing. Before the compute it reads the DB clock and the lot's active owner entry
+ // stamp (readRecordInputs): the clock is the record's computed_at (the compute's start), the stamp the owner input the numbers are stamped with.
+ // Prior text: the entry was computeCustomerPageResponse and answered the page response only.
++// task-501 Part A (PLAN-501-v3 section 3 A1; RR-0696 item 12, MORNING-DECISIONS.md:3589 "12 y", read at :3590 as "measure first"; RR-0749, MD:3887): the
++// entry also returns where its time went (phases, whole ms; the lookup route logs them as compute_phases). The clocks start after the gate. Times only:
++// no ref, q or address. core_ms is the core call alone; child_ms is null here (task-505, the child process, fills it). A miss returns null, as before.
+ import { pool } from '@/lib/db/client';
+ import { pageForVerdict } from '@/lib/parcels/report-page';
+ import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
+@@ -72,8 +75,18 @@ function toStoredRow(r: Json): StoredRow {
+   };
+ }
+ 
+-/** One lot computed: the page response (null when the miss rule refuses it), the lot's integer id, its Layer 2 stamp, the core's rows and the inputs read before the compute. */
+-export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs }
++/**
++ * task-501 A1: where one compute's time went, in whole ms. read_ms the lot facts and the record inputs; config_ms the step modules' import (their cost is
++ * on the first call), the config read and the batch statement build; lookups_ms the two lookup reads; batch_sql_ms the batch statement; core_ms the core
++ * call alone; child_ms the spawn and JSON round trip of a child process (null: no child yet, task-505); project_ms the projection and the miss rule.
++ */
++export interface ComputePhases { read_ms: number; config_ms: number; lookups_ms: number; batch_sql_ms: number; core_ms: number; child_ms: number | null; project_ms: number }
++
++/** One lot computed: the page response (null when the miss rule refuses it), the lot's integer id, its Layer 2 stamp, the core's rows, the inputs read before the compute and (task-501) its phases. */
++export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs; phases?: ComputePhases }
++
++/** The whole ms from one clock read to the next (never below 0: a wall clock may step back). */
++const spanMs = (from: number, to: number): number => Math.max(0, Math.round(to - from));
+ 
+ /**
+  * The customer page for a lot the stored read missed, computed now, with the rows it was built from. `parcelRef` is parcels.parcel_id. Null = a miss (see
+@@ -81,9 +94,11 @@ export interface ComputedLot { response: Json | null; parcel_pk: number; stamp:
+  */
+ export async function computeLot(parcelRef: string): Promise<ComputedLot | null> {
+   if (!MAXBLD_WEB_LIVE) return null;
++  const tRead = Date.now();
+   const lot = await readLotFacts(pool, parcelRef);
+   if (lot === null) return null;
+   const inputs = await readRecordInputs(pool, lot.id);
++  const tConfig = Date.now();
+   const core = await import('../../../scripts/lib/compute/compute-maxbld-scenarios.js');
+   const configReader = await import('../../../scripts/lib/step/config.js');
+   const descriptorModule = await import('../../../scripts/compute-maxbld-scenarios.descriptor.json');
+@@ -95,17 +110,27 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
+ 
+   const plan = buildSourceSql(descriptor, { ...config, [POPULATION_SETTING]: [String(lot.id)] }, {});
+   if (plan.batch_binds.join() !== 'last_key,batch_size') throw new Error('report-compute: the core batch statement no longer binds last_key and batch_size');
++  const tLookups = Date.now();
+   const lookups = {
+     bylaw_resolution_units: (await pool.query<Json>(UNITS_SQL)).rows,
+     bylaw_resolution_texts: (await pool.query<Json>(TEXTS_SQL)).rows,
+   };
++  const tBatch = Date.now();
+   const row = (await pool.query<Json>(plan.batch_sql, [lot.id - 1, 1])).rows[0];
+   if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss
+ 
++  const tCore = Date.now();
+   const out = materializeRows([row], { config, lookups });
++  const tProject = Date.now();
+   const raw = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
+   const stamp: LotStamp = { lot_gate: raw.lot_gate ?? null, table_version: raw.table_version ?? null, evaluator_version: raw.evaluator_version ?? null };
+   const rows = out.rows.e1.map(toStoredRow);
+   const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS });
+-  return { response: pageForVerdict(stored), parcel_pk: lot.id, stamp, rows, inputs };
++  const response = pageForVerdict(stored);
++  const tEnd = Date.now();
++  const phases: ComputePhases = {
++    read_ms: spanMs(tRead, tConfig), config_ms: spanMs(tConfig, tLookups), lookups_ms: spanMs(tLookups, tBatch), batch_sql_ms: spanMs(tBatch, tCore),
++    core_ms: spanMs(tCore, tProject), child_ms: null, project_ms: spanMs(tProject, tEnd),
++  };
++  return { response, parcel_pk: lot.id, stamp, rows, inputs, phases };
+ }
+diff --git a/src/lib/parcels/report-record.ts b/src/lib/parcels/report-record.ts
+index b507ae63d25ee0b152479e4ddc9191a6d557b714..481eac1add8c58dbe87e9cb5b3139d1198f785d7 100644
+--- a/src/lib/parcels/report-record.ts
++++ b/src/lib/parcels/report-record.ts
+@@ -23,7 +23,7 @@
+ // Every statement is static text. No meter, entitlement, usage or auth import; no user id in the record.
+ import { withTransaction } from '@/lib/db/client';
+ import { logError } from '@/lib/logger';
+-import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
++import { computeLot, type ComputedLot, type ComputePhases } from '@/lib/parcels/report-compute';
+ import { pageForVerdict, readCustomerRecord } from '@/lib/parcels/report-page';
+ import { RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES } from '@/lib/report-projection/project';
+ import type { Queryable, RecordEntry } from '@/lib/report-projection/read-stored';
+@@ -80,9 +80,13 @@ export type RecordWrite = 'written' | 'unchanged' | 'failed';
+ export type RecordOutcome = RecordWrite | 'current' | 'none';
+ export type RecordTrigger = 'track' | 'owner_input';
+ 
+-/** One lot through the store: the page response (null = no page), where it came from, the compute's time and the pending record (null = nothing to write). */
+-export interface LotOutcome { response: Json | null; source: 'stored' | 'computed' | 'none'; computeMs: number | null; pending: PendingRecord | null }
+-const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null }) as LotOutcome;
++/**
++ * One lot through the store: the page response (null = no page), where it came from, the compute's time, the pending record (null = nothing to write)
++ * and (task-501 A1, PLAN-501-v3; RR-0696 item 12, RR-0749) the compute's phases: non-null exactly when source is computed, null for NOTHING, a stored
++ * page and a compute that ends in a miss (no compute ran to a page).
++ */
++export interface LotOutcome { response: Json | null; source: 'stored' | 'computed' | 'none'; computeMs: number | null; pending: PendingRecord | null; phases: ComputePhases | null }
++const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null, phases: null }) as LotOutcome;
+ 
+ /**
+  * The record of a computed lot (pure): per stored type in page order, its stored entries in field order, the stamp the core put on its rows plus the lot's
+@@ -143,14 +147,14 @@ export async function readOrComputeLot(parcelRef: string, opts: { compute: boole
+   const stored = await readCustomerRecord(parcelRef);
+   if (stored === null) return NOTHING;
+   const served = pageForVerdict(stored);
+-  if (served !== null) return { response: served, source: 'stored', computeMs: null, pending: null };
++  if (served !== null) return { response: served, source: 'stored', computeMs: null, pending: null, phases: null };
+   const { verdict, not_stored_reason } = stored.lineage.freshness;
+   if (!opts.compute || (verdict === 'not_stored' && not_stored_reason === 'no_layer2_stamp')) return NOTHING;
+   const c0 = Date.now();
+   const computed = await computeLot(parcelRef);
+   const computeMs = Date.now() - c0; // the time of a compute that ends in a miss is logged too
+   if (computed === null || computed.response === null) return { ...NOTHING, computeMs };
+-  return { response: computed.response, source: 'computed', computeMs, pending: buildPendingRecord(computed) };
++  return { response: computed.response, source: 'computed', computeMs, pending: buildPendingRecord(computed), phases: computed.phases ?? null };
+ }
+ 
+ /** The record transaction's time limit in ms: the existing setting, fail closed (missing, not an integer, outside the seed bounds). */
+diff --git a/src/tests/parcel-lookup-gate.infra.test.ts b/src/tests/parcel-lookup-gate.infra.test.ts
+index b00bd8e68375ca375414198130e71b1e7036e1a1..baabc13cd4ed84c9e3be30e1c550c0f17e6425ef 100644
+--- a/src/tests/parcel-lookup-gate.infra.test.ts
++++ b/src/tests/parcel-lookup-gate.infra.test.ts
+@@ -26,6 +26,9 @@
+ //   Dated 2026-12-02 (task-481 A1, MF-109; RR-0667 item 1, MD:3418 "Why would the animation have a 10 second delay?"; RR-0668 Q1, MD:3423 "Q1. approved"):
+ //   L1-a to L1-c pin the lookup log's two new time fields: pre_ms (the time inside the handler before t0, a whole number of ms, never below 0) and
+ //   started_at (the handler's first stamp as an ISO time); the line still carries no q, address or email.
++//   Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0696 item 12, MD:3589 "12 y"; RR-0749, MD:3887): L1-d to L1-h pin
++//   client_sent_at (the phone's x-client-sent-at header, kept only in the strict ISO form, else null, never its raw text) and that tArrive stays the first
++//   statement; L1-i pins compute_phases (the flow's phases, never in the body). The readOrComputeLot mock's returns carry phases null.
+ 
+ import { describe, it, expect, beforeEach, vi } from 'vitest';
+ import type { NextRequest } from 'next/server';
+@@ -70,12 +73,13 @@ vi.mock('@/lib/parcels/report-record', async (orig) => {
+     ...a,
+     writeLotRecord: vi.fn(async () => 'written'),
+     readOrComputeLot: vi.fn(async (ref: string, opts: { compute: boolean }) => {
+-      const none = { response: null, source: 'none', computeMs: null, pending: null };
++      // task-501 A1 (PLAN-501-v3 section 4, dated 2026-12-04): every return carries phases null (LotOutcome.phases is required); L1-i sets its own.
++      const none = { response: null, source: 'none', computeMs: null, pending: null, phases: null };
+       const stored = (await producers.stored(ref)) as Record<string, unknown> | null;
+-      if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null };
++      if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null, phases: null };
+       if (!opts.compute) return none;
+       const computed = (await producers.computed(ref)) as Record<string, unknown> | null;
+-      return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { parcel_pk: 45, computed_at: '2026-11-29T12:00:00.000Z', options: [] } };
++      return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { parcel_pk: 45, computed_at: '2026-11-29T12:00:00.000Z', options: [] }, phases: null };
+     }),
+   };
+ });
+@@ -93,7 +97,7 @@ import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
+ import { assembleConsumerPayload } from '@/lib/parcels/consumer-lookup';
+ import { resolveLotMap } from '@/lib/parcels/lot-map';
+ import { readLotForm } from '@/lib/parcels/lot-form';
+-import { writeLotRecord } from '@/lib/parcels/report-record';
++import { readOrComputeLot, writeLotRecord } from '@/lib/parcels/report-record';
+ import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -986,3 +990,65 @@ describe('task-481 A1 L1: the lookup log carries the handler stamps (RR-0667 ite
+     expect(text).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
+   });
+ });
++
++describe('task-501 A1/A2 L1: the lookup log carries the phone send time and the compute phases (RR-0685 Q2; RR-0696 item 12; RR-0749)', () => {
++  beforeEach(() => { ctx(null); parcelTool('active'); });
++  const lookupLog = (): Record<string, unknown> | undefined =>
++    logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Record<string, unknown> | undefined;
++  /** The request stub with one header set (every other header reads null, as req() does). */
++  const callWith = async (sent: string | null, qs = 'parcelId=P-45'): Promise<number> => {
++    const r = { url: `https://x.test/api/parcels/lookup?${qs}`, nextUrl: { pathname: '/api/parcels/lookup' }, headers: { get: (k: string) => (k.toLowerCase() === 'x-client-sent-at' ? sent : null) } } as unknown as NextRequest;
++    return (await GET(r)).status;
++  };
++  it('L1-d an ISO header logs client_sent_at in the one ISO form', async () => {
++    expect(await callWith('2026-12-04T14:00:00.250Z')).toBe(200);
++    expect(lookupLog()?.client_sent_at).toBe('2026-12-04T14:00:00.250Z');
++    logInfo.mockClear();
++    await callWith('2026-12-04T14:00:00Z');
++    expect(lookupLog()?.client_sent_at).toBe('2026-12-04T14:00:00.000Z');
++  });
++  it('L1-e no header (an older phone build) logs client_sent_at null', async () => {
++    expect(await callWith(null)).toBe(200);
++    const log = lookupLog();
++    expect(log).toHaveProperty('client_sent_at');
++    expect(log?.client_sent_at).toBeNull();
++  });
++  it('L1-f a malformed header and an over-long header log null', async () => {
++    await callWith('yesterday at noon');
++    expect(lookupLog()?.client_sent_at).toBeNull();
++    logInfo.mockClear();
++    await callWith(`2026-12-04T14:00:00.000Z${'9'.repeat(4096)}`);
++    expect(lookupLog()?.client_sent_at).toBeNull();
++    expect(JSON.stringify(logInfo.mock.calls)).not.toContain('9'.repeat(64));
++  });
++  it('L1-g a header holding an email or the raw q logs null, and its text is absent from the log (the L1-c pattern)', async () => {
++    await callWith('someone@example.com');
++    await callWith(RAW_Q, `q=${encodeURIComponent(RAW_Q)}`);
++    const text = JSON.stringify(logInfo.mock.calls).toLowerCase();
++    expect(text).not.toContain(RAW_Q);
++    expect(text).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
++    for (const c of logInfo.mock.calls.filter((x) => x[1] === 'consumer parcel lookup')) expect((c[2] as Record<string, unknown>).client_sent_at).toBeNull();
++  });
++  it('L1-h tArrive stays the first statement of the handler and the header is read after it (481 F20)', () => {
++    const src = fs.readFileSync(path.resolve(__dirname, '..', 'app/api/parcels/lookup/route.ts'), 'utf8');
++    const body = src.slice(src.indexOf('export const GET'));
++    expect(body).toMatch(/^export const GET = withApiEnvelope\(async function GET\(request: NextRequest\) \{\s*(\/\/[^\n]*\n\s*)*const tArrive = Date\.now\(\);/);
++    expect(body.indexOf("'x-client-sent-at'")).toBeGreaterThan(body.indexOf('const tArrive = Date.now();'));
++  });
++  it('L1-i the log carries compute_phases from the flow (a computed open), null on a stored page, and never in the body', async () => {
++    const phases = { read_ms: 3, config_ms: 40, lookups_ms: 5, batch_sql_ms: 7, core_ms: 1900, child_ms: null, project_ms: 12 };
++    producers.stored.mockResolvedValue(null);
++    producers.computed.mockResolvedValue(GOLDEN.response_fixture);
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: GOLDEN.response_fixture, source: 'computed', computeMs: 1967, pending: null, phases });
++    const res = await GET(req('parcelId=P-45'));
++    expect(res.status).toBe(200);
++    expect(lookupLog()?.compute_phases).toEqual(phases);
++    expect(JSON.stringify(await res.json())).not.toContain('core_ms');
++    logInfo.mockClear();
++    producers.stored.mockResolvedValue(GOLDEN.response_fixture);
++    await call();
++    const log = lookupLog();
++    expect(log).toHaveProperty('compute_phases');
++    expect(log?.compute_phases).toBeNull();
++  });
++});
+diff --git a/src/tests/parcels-lookup-page.logic.test.ts b/src/tests/parcels-lookup-page.logic.test.ts
+index f3b47c41ce683b1db96cd61f64acebd3d294038a..2acc5b8fcf71073140aab602bb28ef40051a5c14 100644
+--- a/src/tests/parcels-lookup-page.logic.test.ts
++++ b/src/tests/parcels-lookup-page.logic.test.ts
+@@ -54,7 +54,8 @@ import { GET } from '@/app/api/parcels/lookup/route';
+ 
+ type Json = Record<string, unknown>;
+ /** readOrComputeLot's answer for a stored page (nothing to write). */
+-const served = (response: Json): LotOutcome => ({ response, source: 'stored', computeMs: null, pending: null });
++// Dated 2026-12-04 (task-501 A1, PLAN-501-v3 section 4; RR-0696 item 12; RR-0749): LotOutcome gains phases (null for a stored page). Prior: no phases key.
++const served = (response: Json): LotOutcome => ({ response, source: 'stored', computeMs: null, pending: null, phases: null });
+ const ROOT = path.resolve(__dirname, '..', '..');
+ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
+ const GOLDEN = JSON.parse(read('src/tests/fixtures/report-page/props/page_v21.mobile.json')) as { response_fixture: Json; view: Json };
+diff --git a/src/tests/report-compute-phases.logic.test.ts b/src/tests/report-compute-phases.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..11b8289c20c81344cb721ca86055ae742cc209f1
+--- /dev/null
++++ b/src/tests/report-compute-phases.logic.test.ts
+@@ -0,0 +1,175 @@
++// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §2.8 (the lookup log: times and codes, never the raw q) and §3.2 (the nullable `page`);
++//            docs/specs/00_engineering_standards.md section 5 (tests first, red then green).
++//
++// task-501 Part A (PLAN-501-v3 section 4; RR-0696 item 12 "12 y", MORNING-DECISIONS.md:3589, read at :3590 as "measure first"; RR-0749, MD:3887 "501A and
++// then 501B") · where one report compute's time goes, and the phone's send time. Red first (Spec 08 08_agents.md:490, RR-0225). No database: the pool is the
++// scripted fake of customer-report-compute.logic.test.ts, and the core is the step's own (the same vi.mock pass-through that test uses).
++//   P1 phases     computeLot returns phases under the seven keys, each a whole number of ms at least 0, and child_ms null (task-505 fills it)
++//   P2 null       NOTHING (the switch off), a stored page and a compute that ends in a miss give phases null (no compute ran to a page)
++//   P3 computed   source computed gives non-null phases (the pair with P2: phases is non-null exactly when source is computed)
++//   P4 the flow   runLookupFlow passes the phases on beside computeMs (computePhases), for the route's log
++//   P5 send time  readClientSentAt keeps a strict ISO time and logs it in the one ISO form; no header is null
++//   P6 refused    a malformed, an impossible, an over-long, an email or a raw q header is null, and the answer never holds the header text
++// The route's own log line (compute_phases and client_sent_at) is pinned where the route harness lives: parcel-lookup-gate.infra.test.ts L1-d to L1-i.
++import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
++import path from 'node:path';
++import fs from 'node:fs';
++import { goldenBatch } from './steps/compute_maxbld_scenarios/golden25-harness';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped CommonJS module surface
++const ROOT = path.resolve(__dirname, '..', '..');
++const readJson = (p: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
++
++const h = vi.hoisted(() => ({ live: { on: true }, cfg: { values: {} as Record<string, unknown> } }));
++vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
++  ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
++  get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
++}));
++const poolQuery = vi.fn();
++vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a) }, withTransaction: vi.fn() }));
++vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
++vi.mock('../../scripts/lib/step/config.js', () => ({ resolveConfig: async () => ({ values: h.cfg.values }) }));
++vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
++  const { createRequire: cr } = await import('node:module');
++  const m = cr(`${process.cwd()}/package.json`)(`${process.cwd()}/scripts/lib/compute/compute-maxbld-scenarios.js`) as Record<string, unknown>;
++  return { ...m, default: m };
++});
++vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
++  ...(await orig<typeof import('@/lib/admin/parcel-lookup')>()),
++  resolveAddress: vi.fn(),
++  fetchParcelById: vi.fn(),
++  fetchCoaProjects: vi.fn(async () => []),
++}));
++vi.mock('@/lib/parcels/lot-form', async (orig) => ({
++  ...(await orig<typeof import('@/lib/parcels/lot-form')>()),
++  readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
++}));
++
++import { computeLot } from '@/lib/parcels/report-compute';
++import { buildPendingRecord, readOrComputeLot, type PendingOption } from '@/lib/parcels/report-record';
++import { readClientSentAt, runLookupFlow } from '@/lib/parcels/lookup-flow';
++import { fetchParcelById } from '@/lib/admin/parcel-lookup';
++
++const REF = 'P-501';
++const LOT_ID = 428050; // the cheap golden lot of customer-report-compute.logic.test.ts
++const SLOW = 120_000;
++const KEYS = ['batch_sql_ms', 'child_ms', 'config_ms', 'core_ms', 'lookups_ms', 'project_ms', 'read_ms'];
++
++let ROW: Json;
++let RAW: Json;
++
++const seedConfig = (): Json => {
++  const lv = readJson('scripts/seeds/logic_variables.json');
++  const out: Json = {};
++  for (const d of readJson('scripts/compute-maxbld-scenarios.descriptor.json').config.logic_variables as Json[]) out[d.name] = lv[d.name].default;
++  return out;
++};
++const parcelRow = (row: Json): Json => ({
++  id: row.id, parcel_id: REF, zoning_zn_string: 'R', address: '1 Test St', lot_size_sqm: String(row.parcel.lot_size_sqm), is_corner_lot: row.parcel.is_corner_lot === true,
++  is_heritage_designated: null, is_in_ravine_protection_area: null,
++});
++/** The scripted pool of customer-report-compute.logic.test.ts: the parcels read, the two lookups, the batch statement, the stamp, input-stamp and record reads. */
++const use = (batch: Json[], stored: PendingOption[] = []): void => {
++  poolQuery.mockImplementation(async (text: string) => {
++    if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }] };
++    if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored };
++    if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: [parcelRow(ROW)] };
++    if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
++    if (/FROM bylaw_resolution_texts/.test(text)) return { rows: RAW.bylaw_resolution_texts };
++    if (/WITH page AS/.test(text)) return { rows: batch };
++    if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: [{ lot_gate: ROW.lot.lot_gate, table_version: ROW.lot.table_version, evaluator_version: ROW.lot.evaluator_version }] };
++    throw new Error(`unexpected pool query: ${text}`);
++  });
++};
++const expectPhases = (p: unknown): void => {
++  expect(p).not.toBeNull();
++  const ph = p as Record<string, unknown>;
++  expect(Object.keys(ph).sort()).toEqual(KEYS);
++  for (const k of KEYS.filter((x) => x !== 'child_ms')) {
++    expect(Number.isInteger(ph[k]), k).toBe(true);
++    expect(ph[k] as number, k).toBeGreaterThanOrEqual(0);
++  }
++  expect(ph.child_ms).toBeNull();
++};
++
++beforeAll(() => {
++  const g = goldenBatch();
++  RAW = g.raw;
++  ROW = g.rows.find((r) => r.id === LOT_ID) as Json;
++  h.cfg.values = seedConfig();
++}, SLOW);
++
++beforeEach(() => {
++  poolQuery.mockReset();
++  h.live.on = true;
++});
++
++describe('P1 computeLot returns where its time went', () => {
++  it('phases under the seven keys, each a whole number of ms at least 0; child_ms is null (no child on this card)', async () => {
++    use([ROW]);
++    const lot = await computeLot(REF);
++    expect(lot).not.toBeNull();
++    expectPhases(lot?.phases);
++  }, SLOW);
++});
++
++describe('P2 and P3 the one nullability rule: phases is non-null exactly when source is computed', () => {
++  it('P2 the switch off (NOTHING), a stored page and a compute that ends in a miss: phases null', async () => {
++    h.live.on = false;
++    const off = await readOrComputeLot(REF, { compute: true });
++    expect(off.source).toBe('none');
++    expect(off.phases).toBeNull();
++    h.live.on = true;
++    use([]);
++    const miss = await readOrComputeLot(REF, { compute: true });
++    expect(miss.source).toBe('none');
++    expect(miss.computeMs).not.toBeNull(); // the compute ran and ended in a miss
++    expect(miss.phases).toBeNull();
++    use([ROW]);
++    const lot = await computeLot(REF);
++    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
++    use([ROW], pending?.options ?? []);
++    const stored = await readOrComputeLot(REF, { compute: true });
++    expect(stored.source).toBe('stored');
++    expect(stored.phases).toBeNull();
++  }, SLOW);
++  it('P3 source computed: phases non-null, under the seven keys', async () => {
++    use([ROW]);
++    const o = await readOrComputeLot(REF, { compute: true });
++    expect(o.source).toBe('computed');
++    expectPhases(o.phases);
++  }, SLOW);
++});
++
++describe('P4 the flow passes the phases on', () => {
++  it('runLookupFlow on the parcelId form hands the computed lot\'s phases to the route beside computeMs', async () => {
++    vi.mocked(fetchParcelById).mockResolvedValue({ parcel_id: REF, lot_size_sqm: 400, neighbourhood_id: null, __display_address: '1 Test St' } as never);
++    use([ROW]);
++    const flow = await runLookupFlow({ parcelId: REF, candidateCap: 10 });
++    expect(flow.pageSource).toBe('computed');
++    expect(flow.computeMs).not.toBeNull();
++    expectPhases(flow.computePhases);
++    expect(JSON.stringify(flow.body)).not.toContain('read_ms'); // the phases never enter the response body
++  }, SLOW);
++});
++
++describe('P5 and P6 the phone send time header (x-client-sent-at)', () => {
++  it('P5 a strict ISO time is kept in the one ISO form; no header is null', () => {
++    expect(readClientSentAt('2026-12-04T14:00:00.123Z')).toBe('2026-12-04T14:00:00.123Z');
++    expect(readClientSentAt('2026-12-04T14:00:00Z')).toBe('2026-12-04T14:00:00.000Z');
++    expect(readClientSentAt(null)).toBeNull();
++  });
++  it.each([
++    ['malformed', '04/12/2026 14:00'],
++    ['an offset form', '2026-12-04T14:00:00+01:00'],
++    ['an impossible date', '2026-13-45T99:99:99Z'],
++    ['over-long', `2026-12-04T14:00:00.000Z${'x'.repeat(5000)}`],
++    ['an email', 'someone@example.com'],
++    ['a raw q', '5 elm st secret-typed-text'],
++    ['empty', ''],
++  ])('P6 %s is null and its text is never returned', (_n, raw) => {
++    const out = readClientSentAt(raw);
++    expect(out).toBeNull();
++    expect(JSON.stringify({ out })).not.toContain(raw.slice(0, 12) || 'never-empty');
++  });
++});
+diff --git a/src/tests/report-record.infra.test.ts b/src/tests/report-record.infra.test.ts
+index 0d71e427370dcb13a4fc944f5020c70bff93f4eb..bd4db2cf36d36232b10a90b139fc5e711128f09a 100644
+--- a/src/tests/report-record.infra.test.ts
++++ b/src/tests/report-record.infra.test.ts
+@@ -307,7 +307,8 @@ describe('O the switch off', () => {
+   it('readOrComputeLot answers nothing with no query of any kind; ensureLotRecord answers none', async () => {
+     live.on = false;
+     world.records = CURRENT();
+-    expect(await readOrComputeLot(REF, { compute: true })).toEqual({ response: null, source: 'none', computeMs: null, pending: null });
++    // Dated 2026-12-04 (task-501 A1, PLAN-501-v3 section 4; RR-0696 item 12; RR-0749): NOTHING gains phases null. Prior pin: no phases key.
++    expect(await readOrComputeLot(REF, { compute: true })).toEqual({ response: null, source: 'none', computeMs: null, pending: null, phases: null });
+     expect(await ensureLotRecord(REF, 'track')).toBe('none');
+     expect(poolQuery).not.toHaveBeenCalled();
+     expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+diff --git a/src/tests/report-record.logic.test.ts b/src/tests/report-record.logic.test.ts
+index daabd0b12c790250cb515e3b94f163b64eafcead..d1b9b61f993ce070f3bd80ed2c84baeed32564f6 100644
+--- a/src/tests/report-record.logic.test.ts
++++ b/src/tests/report-record.logic.test.ts
+@@ -8,9 +8,22 @@
+ //   P2 builder  the pending record stores only the two drawn types and, per type, permitted plus the bound fields; the core's own status word; no trace;
+ //               a null stamp part stores nothing; the content sha is the same for the same rows and moves when a row moves
+ //   P3 shape    the stored field set is the page table's own (RECORD_TYPES, RECORD_FIELDS), and its sha is stable
+-import { describe, it, expect } from 'vitest';
+-import { buildPendingRecord } from '@/lib/parcels/report-record';
+-import type { ComputedLot } from '@/lib/parcels/report-compute';
++//   P4 phases   task-501 A1: readOrComputeLot passes computeLot's phases on for a computed page and gives phases null for NOTHING, a stored page and a miss
++// Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0696 item 12, MD:3589 "12 y"; RR-0749, MD:3887): P4 needs the switch, the record read and
++// the one-lot compute mocked, so this file now mocks those three modules (P1 to P3 call no mocked function). Prior text: "No database, no mocks."
++import { describe, it, expect, vi } from 'vitest';
++
++const live = vi.hoisted(() => ({ on: true }));
++vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
++  ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
++  get MAXBLD_WEB_LIVE(): boolean { return live.on; },
++}));
++vi.mock('@/lib/parcels/report-compute', () => ({ computeLot: vi.fn(async () => null) }));
++vi.mock('@/lib/parcels/report-page', async (orig) => ({ ...(await orig<typeof import('@/lib/parcels/report-page')>()), readCustomerRecord: vi.fn(async () => null) }));
++
++import { buildPendingRecord, readOrComputeLot } from '@/lib/parcels/report-record';
++import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
++import { readCustomerRecord } from '@/lib/parcels/report-page';
+ import { projectStoredPage, recordMoved, RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES, type RecordCheck, type StoredRow } from '@/lib/report-projection/project';
+ import { recordStampsOf, recordStoredRows, type RecordRow } from '@/lib/report-projection/read-stored';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+@@ -123,3 +136,37 @@ describe('P3 the stored set is the page table\'s own', () => {
+     expect(RECORD_SHAPE_SHA).toMatch(/^[0-9a-f]{64}$/);
+   });
+ });
++
++describe('P4 task-501 A1: readOrComputeLot passes the compute phases on, and only for a computed page', () => {
++  const PHASES = { read_ms: 4, config_ms: 30, lookups_ms: 6, batch_sql_ms: 9, core_ms: 2100, child_ms: null, project_ms: 15 };
++  const record = (current: RecordCheck['current']) => ({
++    ...projectStoredPage({ lot: LOT, stamp: STAMP, rows: recordStoredRows([currentRecord()]), current: CURRENT_SEED_SHAS, record: { stamps: recordStampsOf([currentRecord()]), current } }),
++    parcel_pk: 7,
++  });
++  const computed: ComputedLot = {
++    response: { page: 'v21' }, parcel_pk: 7, stamp: STAMP, rows: [makeStoredScenarioRow()], inputs: { read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }, phases: PHASES,
++  };
++  it('a computed page: source computed and phases are computeLot\'s own', async () => {
++    live.on = true;
++    vi.mocked(readCustomerRecord).mockResolvedValueOnce(record({ ...CUR, settings_sha: 'S-NEW' }) as never); // stale: never served, recomputed
++    vi.mocked(computeLot).mockResolvedValueOnce(computed);
++    const o = await readOrComputeLot('P-7', { compute: true });
++    expect(o.source).toBe('computed');
++    expect(o.phases).toEqual(PHASES);
++  });
++  it('NOTHING (the switch off), a stored page and a compute that ends in a miss: phases null', async () => {
++    live.on = false;
++    expect((await readOrComputeLot('P-7', { compute: true })).phases).toBeNull();
++    live.on = true;
++    vi.mocked(readCustomerRecord).mockResolvedValueOnce(record(CUR) as never);
++    const stored = await readOrComputeLot('P-7', { compute: true });
++    expect(stored.source).toBe('stored');
++    expect(stored.phases).toBeNull();
++    vi.mocked(readCustomerRecord).mockResolvedValueOnce(record({ ...CUR, settings_sha: 'S-NEW' }) as never);
++    vi.mocked(computeLot).mockResolvedValueOnce(null);
++    const miss = await readOrComputeLot('P-7', { compute: true });
++    expect(miss.source).toBe('none');
++    expect(miss.computeMs).not.toBeNull();
++    expect(miss.phases).toBeNull();
++  });
++});
+

@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp501'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T15:10:00Z'
+updated_date: '2026-12-04T15:37:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -313,4 +313,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0749 · task-501 · Backlog; o
 2026-12-04 lane mcapp501 commit 3 (M): measure-core.mts, measure-child.cjs and measure.out under docs/reports/lanes/2026-12-04/mcapp501/, no database. measure.out (run 3, load average 5.7 at start): max core time over the 25 golden lots 2,468 ms (lot 258388, median of 3); median 1,523 ms; one child round trip max 3,146 ms, its cost over the child's own core 70 ms median (87 max), and against the warm in-process core +375 ms median (+678 max: a fresh process has no warm JIT); stdin about 124 KB, stdout about 0.51 to 0.58 MB; child peak memory 132 to 269 MB. Beside it: the walk figure 21,879 ms (whole compute, before task-82) and the derived 1,271-pool figure 3,256 ms. Run-to-run spread, recorded: run 1 under a 15-minute load average of about 13.5 gave a max of 4,535 ms (lot 153191); runs 2 and 3 gave 2,321 and 2,468 ms. The Spec 100 section 2 item 8 dated note names compute_phases, client_sent_at and x-client-sent-at.
 
 2026-12-04 lane mcapp501 station 1 on 44405a720 FAIL (before any review input): fix-tune.logic.test.ts D15 and search-reports-left.logic.test.ts A.6 (e) read the line of useParcelEntitlement in mobile/src/hooks/useParcelLookup.ts against the entitlement contract's call-site cite (:321); the two comment lines of commit 2 moved it to :323. Fix: the A2 comment rides on the fetch line itself, so the hook keeps its line count and no descriptor or census file is touched.
+
+2026-12-04 lane mcapp501 output review round 1: station PASS on d0c5ee4e0 (~/Buildo-scratch/push-station/pass/d0c5ee4e074ffa1dc0ed1f9b1cf70c6dff599a5c.pass) before any review input; context-r3.md written by backlog-brief.mjs; one part (review diff 54,773 chars); lens code-review out-code-review-p1.txt, 5 findings (3 LOW, 2 NIT, 0 MED or above), listed in FINDINGS.md. Grounder owed (a separate seat); the lane rules no finding.
+
+2026-12-04 lane mcapp501 output review round 1 rerun: the first lens run lacked --context and the five --section flags, so its prompt hash did not bind the committed context (the close check refused it, check-lane-close.mjs:91); re-run with context-r3.md and the sections: 4 findings (2 LOW, 2 NIT).
 <!-- SECTION:NOTES:END -->
