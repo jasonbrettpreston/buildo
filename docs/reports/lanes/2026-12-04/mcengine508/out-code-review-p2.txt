@@ -1,21 +1,22 @@
 ◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T16:46:44.819Z file_sha256=3a77c9d3763415aa329ab71c02a20d9b53c49b074a1e8437255403c51aa6ff00 prompt_sha256=31626f0bbf0213dfa0841613397c91e6b52525193d92f35737dfe451c99afe2a
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T18:55:03.548Z file_sha256=3a77c9d3763415aa329ab71c02a20d9b53c49b074a1e8437255403c51aa6ff00 prompt_sha256=d17154bee890b6f194a3eede4f190c522b08ee5eaaa23be1aa5c54431c149392
 🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine508/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — docs/reports/storage-gates/MB-27L2-G-STOR.json:29 "table_version": "158d360a602bf14d23d26e507db390d9f478ca4d55f3acdd7adbcf35ee90420b" — the table version is re-pinned to the version the 2026-12-04 seeds produced while "measured": "2026-11-16", parent_sha "b1bdee67..." and the measured counts (rows_out_of_line 153929, toast_payload_bytes 96159950) are left from the 624,325-row table, so the record pairs a new hash with numbers never measured against it — either re-measure and move measured/parent_sha/counts with the hash, or leave the old hash until the gate is re-run.
+DEFER severity=LOW — docs/reports/storage-gates/MB-27L2-G-STOR.json "table_version": "158d360a602bf14d23d26e507db390d9f478ca4d55f3acdd7adbcf35ee90420b" — the version was bumped but its siblings `"measured": "2026-11-16"` and `"parent_sha": "b1bdee676018dd7738b90b2cd41db18eef6d00f4"` were left on the old build, so the record now pairs a new table version with a stale measurement date and commit — re-measure and set measured/parent_sha to the commit that produced 158d360a, or leave the version unchanged if no re-measure happened.
 
-DEFER severity=LOW — docs/specs/01-pipeline/133_bylaw_handbook.md:1759 "  Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED) · landed: settings-drift.logic, control-panel.logic" — this is the file's only hunk and it adds 53 bytes, so the recorded end size "Spec 133 (139,896 -> 139,988 bytes, under the 140,000 cap, no cap raise)" does not follow from the diff (139,896 + 53 = 139,949); headroom to the 140,000 cap is only tens of bytes, recheck the number before the cap check is trusted.
+REJECT — docs/reports/golden/compute_maxbld_scenarios/post/standalone.json "retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units" ... "has no logic_variables row" — looks like the new setting is still flagged retired while `"houseplex_min_units": 2` is active — correct, the retired key is the prefixed `compute_maxbld_scenarios_houseplex_min_units`, a different name from the new unprefixed `houseplex_min_units` setting.
 
-REJECT — docs/reports/golden/compute_maxbld_scenarios/post/standalone.json "retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units" — this looks like the new pinned setting colliding with a retired-name check — the audit check names the prefixed retired key compute_maxbld_scenarios_houseplex_min_units, while the new setting and the added config key are the unprefixed houseplex_min_units, so the two names do not collide and both can hold.
+REJECT — docs/specs/01-pipeline/131_lot_configuration_policy.md "landed: settings-drift.logic, control-panel.logic" beside "RULED 2026-10-22 (operator); build OWED" — looks self-contradictory — correct, build#2 keeps lc.65 OWED in the register until the MB-79 generator reads the clearing note; "landed" records the pin tests, not register enforcement.
 
-REJECT — docs/reports/golden/compute_maxbld_scenarios/recapture.json:6 "172,890 new rows; 624,325 to 797,215 rows on 1,921 lots, 325 to 415 a lot" — the three counts look too neat to be independent — 90 x 1,921 = 172,890, 325 x 1,921 = 624,325 and 415 x 1,921 = 797,215, and 172,890 + 624,325 = 797,215, so the why, the summary and the table_state row_count all agree.
+REJECT — docs/reports/golden/compute_maxbld_scenarios/post/standalone.json "records_new": 172890, and "rows_emitted": 797215, with "records_updated": 624325, — the totals look like they might not reconcile — correct, 172890 + 624325 = 797215, and 90 new keys x 1921 lots = 172890, matching the recapture "325 to 415 a lot".
+
+REJECT — docs/reports/golden/compute_maxbld_scenarios/post/standalone.json run2 "rows_written": 797215, beside "reason": "zero writes on 1 table(s)" — looks like a rerun-zero proof that reports 797215 rows written — correct, `rows_written` is the after_write table row count (equal to rows_emitted), the zero-write claim is asserted in `reason`, and both runs have carried the same value in prior captures.
 
 VERDICT: PASS on code correctness
+
 Top 3 defects (if FAIL):
-- none at CRIT or HIGH in this chunk (generated golden, witness, panel and spec records only)
-- MED: storage gate re-pins table_version without re-measuring or moving measured/parent_sha/counts
-- LOW: Spec 133 end size in the note does not match the 53-byte diff hunk
+- none (no CRIT/HIGH); only a LOW storage-gate record inconsistency to defer.
 
 ---
-⏱  90060ms (90.1s)
-📊 Tokens — total: 57602, input: 36657, output: 20945, reasoning: 20260
+⏱  56105ms (56.1s)
+📊 Tokens — total: 50595, input: 37408, output: 13187, reasoning: 12545
