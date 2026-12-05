@@ -132,6 +132,37 @@ describe('pre-commit refuses a staged blob over 50 MB', () => {
   });
 });
 
+// task-509 C4 (plan section 3; the card's gap lines of 2026-12-05): git prints a staged name holding a non-ASCII character quoted
+// ("task-1\302\267B.md") unless core.quotepath is false, so the size read failed ('(size unreadable)', a refusal) and the partial-staging
+// read matched nothing (a pass). Both reads now run with core.quotepath=false (the form of check-task-files.mjs); the child env has no
+// global git config, so git's default (quotepath on) is what these cases meet.
+describe('task-509 C4: a staged name with a non-ASCII character', () => {
+  const NAME = 'task-1·B.md';
+  it('P1: a staged 1 KB task-1·B.md passes (it was refused as size unreadable)', () => {
+    git('reset', '-q');
+    write(NAME, 'x'.repeat(1024));
+    git('add', NAME);
+    const r = runCheck();
+    expect(r.status, r.stdout).toBe(0);
+    expect(r.stdout).not.toContain('size unreadable');
+    git('reset', '-q');
+    fs.rmSync(path.join(repo, NAME), { force: true });
+  });
+
+  it('P2: a staged task-1·B.md with unstaged edits is blocked, named intact (it passed)', () => {
+    git('reset', '-q');
+    write(NAME, 'staged\n');
+    git('add', NAME);
+    write(NAME, 'staged\nand-unstaged\n');
+    const r = runCheck();
+    expect(r.status, r.stdout).toBe(1);
+    expect(r.stdout).toContain('BLOCKED');
+    expect(r.stdout).toContain(`  ${NAME}`);
+    git('reset', '-q');
+    fs.rmSync(path.join(repo, NAME), { force: true });
+  });
+});
+
 // WF2 hygiene H6 — husky's own install unconditionally runs
 // `git config core.hooksPath .husky/_`, which REVERTS the tracked-`.husky`
 // setup (`node scripts/hooks/install-hooks.mjs`, run by `prepare` and
