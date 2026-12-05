@@ -112,3 +112,4 @@ regression#5 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-fitte
 regression#6 REJECTED scripts/seeds/bylaw/layer3-catalogue.json:228 "MB-115 (task-494; RR-0708 item 4, RR-0716; Spec 78:1226 FD): the fitted family as data" Pass note: no other copy of the sentence and no test pinning the comment; the plan already updates the one sentence, and the older Spec notes are history.
 regression#7 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts:309 "if (kind === 'refuse') {" NIT: fold one sentence in section 5 saying the new ridge rule covers only a pitched pairing meeting a ridge-refused set and is not a general guard; every other refusal is caught by the exact R5_REFUSED set on the golden lots.
 =====GROUNDER END=====
+Plan: task-130 sha256:8ccdc1bc16d7
