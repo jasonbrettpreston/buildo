@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T16:46:44.903Z file_sha256=49a8d098088e1f7b4eef0b8051fc318ab5f39cc54430a4799279cb48a8fdc501 prompt_sha256=54d05f31139a80621d5aac02f216ccc4cdda8f4ee0195ec828774cde904a997b
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine508/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/r-de-vocabulary.logic.test.ts:97 "const file = fs.readdirSync(path.join(process.cwd(), 'scripts')).find((f) => f.endsWith('-scenarios.descriptor.json')) as string;" — the new block imports node:fs inline with `const fs = await import('node:fs');` but no `path` import is added anywhere in this diff, so if the file's top-level imports do not already bind `path` the new test dies with ReferenceError before its first assertion — add `import path from 'node:path'` (or one `await import('node:path')` beside the fs one) so the test carries its own dependency.
+
+DEFER severity=MED — scripts/seeds/bylaw/layer3-catalogue.json "\"example_ids\":[\"MB118-E0\",\"MB118-E1\"]" — the increment-3 revision cites two example ids that no examples fixture in this diff defines (the worked-examples fixture is declared untouched, and no examples file is on the task Files line), so the ids are dangling unless increment3-units-branches.logic.test.ts registers MB118-E0/E1 itself (that file is in another chunk, cannot see) — name in the lane report where MB118-E0/E1 are defined, or drop example_ids from the revision.
+
+DEFER severity=LOW — src/tests/r-de-vocabulary.logic.test.ts:97 ".find((f) => f.endsWith('-scenarios.descriptor.json')) as string" — the unchecked `as string` casts a possible `undefined`; if the descriptor is ever renamed the test fails with a node "The 'path' argument must be of type string" TypeError instead of a readable assertion — assert `file` first (`expect(file).toBeTruthy()`) and narrow, or throw a named error when no match is found.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts:65 "expect(row.revisions).toHaveLength(2);" — the replaced line was `toHaveLength(id === 'buildable_width_m' ? 2 : 1)`, so the loop tolerated at least one single-revision row; the constant now requires every iterated id to carry two revisions (the loop's id list is not in this chunk, cannot see) — confirm the loop is exactly gfa_max_m2 and buildable_width_m, or keep the length scoped per id so a future single-revision row fails for the right reason.
+
+DEFER severity=NIT — src/tests/migration-339-houseplex-min-units.infra.test.ts:68 "expect(migrationProblems(read(MIGRATION).replace(/\s+ON CONFLICT \(variable_key\) DO NOTHING;/, ';')).length).toBeGreaterThan(0);" — the two RED plants assert only that some problem exists, so an unrelated check tripping (for example the transaction check) makes the RED pass for the wrong reason — assert the specific message, `toContain('no INSERT ... ON CONFLICT (variable_key) DO NOTHING')` and `toContain('expected exactly one INSERT, found 2')`.
+
+DEFER severity=NIT — scripts/analysis/gates/closed-bounds.mjs:83 "// MB-118 (task-508, RR-0758 A): houseplex_min_units is the name Spec 131 LC-65 gave and RR-0758 ruled; the slug-form name is the retired key of migration 286 (deleted by migration 313), so it is grandfathered here by name like its two houseplex siblings." — the new note is inserted above the existing MB-31 note, so it is separated from the compute_maxbld_scenarios entry it annotates and reads as part of the MB-31 block — move it directly below the MB-31 comment, immediately above the entry whose list it explains.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  106499ms (106.5s)
+📊 Tokens — total: 62824, input: 37935, output: 24889, reasoning: 24036

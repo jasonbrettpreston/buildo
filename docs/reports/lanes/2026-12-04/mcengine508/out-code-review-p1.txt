@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T16:46:44.735Z file_sha256=b479efc711e44f6356ea168c949427f649cc9e85b4865d6578dd1bd9404c6c3e prompt_sha256=93f404ce8a4476d6e8346425259ba3211cea603257d8dba84dffc4f2f74f4e3b
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine508/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "Nothing else on the line moved (same database, user and floor)." — the entry claims the floor is unchanged, but the same why quotes "cap.out:8 \"migrations=314 (floor 0)\"" while the removed inc-6 entry quoted "migrations=308 (floor 223)", so the floor value did move and the "nothing else moved" statement is false — fix by dropping "and floor" (or by naming the floor change as an unexplained second field on that line) so the entry does not assert an equality the quoted capture contradicts.
+DEFER severity=LOW — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "      \"key\": \"pipeline_runs[].records_meta.audit_table.rows[].value\"," — the key is coarsened from the leaf used before ("value.bylaw_resolution_results") to the whole row object, while the why explains exactly one leaf ("The audit row rows_written (the one row of the audit table whose value moved)"), so the entry no longer identifies which row moved and cannot be matched leaf-for-leaf against the measured diff path — fix by keeping the leaf suffix (value.rows_written) so the key names the measured path.
+NIT severity=NIT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "which the seeds changed by MB-113, MB-115, MB-116 and MB-118 (MB-114 changed no seed) move" — doubled verb makes the sentence ungrammatical in an evidence file a reviewer must read literally — fix by deleting the trailing "move" (or rewriting as "hashes, which the MB-113, MB-115, MB-116 and MB-118 seed changes move").
+REJECT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "records_updated is the run's rewritten-row count" (removed entry, no replacement) — the disappearance of both records_updated entries looks like dropped coverage of a field that must have moved, since every one of the 624,325 old rows' content_sha moved — it is correct to omit them: the capture line quoted in the new entries, "first_run=1921|172890|624325", gives updated = 624,325, exactly the value the increment-6 capture already recorded, so the field did not move and no diff entry is owed.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  37249ms (37.2s)
+📊 Tokens — total: 41839, input: 33326, output: 8513, reasoning: 7960

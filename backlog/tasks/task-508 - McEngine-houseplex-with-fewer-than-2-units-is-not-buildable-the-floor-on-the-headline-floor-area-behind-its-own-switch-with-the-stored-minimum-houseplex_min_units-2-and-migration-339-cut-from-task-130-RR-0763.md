@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T16:46:00Z'
+updated_date: '2026-12-05T16:48:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -584,4 +584,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end
 DATED NOTE 2026-12-05 (lane mcengine508, session 7; D-91, pre-approved, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:509-512; precedents 3b60c8470 (task-269) and 5ff4923c5 (task-487); grounder ruling of 2026-12-05: LANE FIX COMPLIANT): the Files line in the Description gains the 29 step scorecard reports under docs/reports (the same 29 paths task-269 and task-487 refreshed), nothing else on it changed. Why: the station on 7cdc9f5e9 failed on 29 stale Rule 13 scorecard blocks (src/tests/step-conformance.infra.test.ts:2616); row 1 of every scorecard reads the migrations count (scripts/analysis/step-validate.mjs:1719), which migration 339 moves 320 -> 321. Each report was run alone with node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (no --all, no database); numstat 1/1 in all 29, row 1 only. 17 runs exited 2 after writing, on the data-validator step that refuses with no explicit database target (no connection made).
 
 2026-12-05 (lane mcengine508, session 7): station PASS on 354274f68 (~/Buildo-scratch/push-station/pass/354274f684b3fb7b44d5a66bab7e4ee522df8554.pass), after the P7 named re-pin (8bc532fef) and the 29 scorecard refresh (354274f68). Output review round 1 inputs: context-r6.md (backlog-brief.mjs --stage 1), the whole-change diff from check-lane-close.mjs --review-diff task-508 (265,845 chars, 71 files) split by lens-input into 4 chunks, in-out-code-review-p1..p4.txt; lens-code-review once per part; no compliance lens (every list is output_off).
+
+2026-12-05 (lane mcengine508, session 7): output review round 1 lens outputs out-code-review-p1..p4.txt and FINDINGS.md committed (15 findings: 0 CRITICAL, 0 HIGH, 6 MED, 6 LOW, 3 NIT). The lane rules on none of them; grounder owed. Task stays RUNNING.
 <!-- SECTION:NOTES:END -->

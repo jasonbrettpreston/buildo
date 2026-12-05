@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T16:46:45.006Z file_sha256=4542c267b76acd60301195d4b9c5a1ed29de493b255d9982577942772e7a7cdd prompt_sha256=a8f98c7aa1af3992cbb17b402cd41a5ae3ab4ebcde8de1e54c33c337cabcbdd0
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine508/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — `increment3-units-branches.logic.test.ts` "(h) the stated clause move" — `"expect([...on.clauses].sort()).toEqual(['800.50(181)', 'fsi-c']);"` — this pins that a detached_house headline which is not_buildable from a zero value now cites the houseplex unit clause 800.50(181) in place of 10.20.40.40(1), because the selected revision's clause list replaces the increment-2 clause list for every type, not only where the floor fires — if that citation move is not intended for house and suite rows, scope the revision's clause (or keep the else-branch clause) so 800.50(181) appears only when the floor actually holds.
+
+DEFER severity=MED — `increment3-units-branches.logic.test.ts` "const FLOOR_EXPR" — `"if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) − unit_count; 0 units) > 0 units; ..."` — the guard reads the bt_units fact before unit_count, so gfa_max_m2 now depends on a fact the row never consulted and, as case "(h) no bt_units fact" asserts, `"expect([one.status, one.reason]).toEqual(['not_evaluated', 'missing_input:bt_units']);"` any input that omits bt_units loses the headline as not_evaluated whenever the computed unit count is below the minimum, on every building type — make a missing bt_units read as the floor not holding (as m.169 does for an unevaluated unit count), or guard the revision on the building type.
+
+DEFER severity=LOW — `increment3-units-branches.logic.test.ts` (g) baseline builder — `"row.revisions = row.revisions.filter((v: Json) => v.switch !== FLOOR);"` — the "today" clone strips only the catalogue revision and leaves the new switchboard row formula:unit_count:increment_3 in place, so the comparison target is a seed state that never existed before this change; also remove the switch row from `t.switchboard` (or assert the engine tolerates an unconsumed switch row) so (g) really compares against today.
+
+DEFER severity=LOW — `increment3-units-branches.logic.test.ts` "const all" — `"const all = (i: Json): Map<string, Json> => new Map(R.runAllRows(i).map((r: Json) => [r.row, r]));"` — the callback returns `(string | Json)[]`, not the tuple `[string, Json]` Map's constructor parameter wants (same at the two `new Map<string, Json>(... .map((r: Json) => [r.row, r]))` sites in (g) and (i)), which fails type checking if these test files are covered by tsc; annotate the callback return, `(r: Json): [string, Json] => [r.row, r]`.
+
+DEFER severity=NIT — `increment3-units-branches.logic.test.ts` "(h) the guard holds on exactly the two houseplex types" — `"expect(SEEDS.buildingTypes.rows.filter((r: Json) => r.units > min).map((r: Json) => r.id).sort()).toEqual(['detached_houseplex', 'detached_houseplex_garden_suite']);"` — the title claims the bt_units fact is above the minimum, but the assertion reads the type table's `units` field, so it pins building-types.json, not the input fact the floor condition consults; retitle to the type table or assert the derived bt_units.
+
+REJECT — `increment3-units-branches.logic.test.ts` "const ELSE_OF" — `"const ELSE_OF = (expr: string): string => expr.slice(expr.indexOf('best_of(gfa_flat_m2'), -1);"` — the `-1` end index looks like an off-by-one that drops a character from the else branch — it drops exactly the wrapper if-expression's closing paren, leaving the else branch as revisions[0] holds it, and a wrong offset would fail the `toBe` loudly rather than pass.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  119710ms (119.7s)
+📊 Tokens — total: 46956, input: 20505, output: 26451, reasoning: 25480
