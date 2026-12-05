@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool509'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T20:05:00Z'
+updated_date: '2026-12-05T20:24:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -466,4 +466,6 @@ Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 fai
 2026-12-05 C3 landed 7976f4a26. C4 (plan section 3): both staged-name reads of scripts/hooks/check-partial-staging.sh run with core.quotepath=false; tests P1, P2. Closes this card's two gap lines of 2026-12-05 on that hook.
 
 2026-12-05 C4 landed b6cd1fbcc. C5 (plan section 4): GROUNDER_RULES (9) in scripts/hooks/check-lane-close.mjs states that the severity is the first word of the reason, the fallback to the lens or seat severity (CRITICAL with none), and that pile or wontfix closes only a LOW or NIT; test FW3.
+
+2026-12-05 C5 landed 7955a7ee2. Station PASS on 7955a7ee2 (STATION.pass, commit f08ffec32). Output review round 1: review diff 63,746 characters, 12 paths, one part; out-code-review-p1.txt, five findings (two LOW, three NIT), committed d88bc29fc. Grounder owed. Item 6 (plan section 6, C6 and C7) not built: no dated note with the operator's answer is on the card. Item 1(d) not decided here.
 <!-- SECTION:NOTES:END -->
