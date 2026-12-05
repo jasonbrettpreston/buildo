@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-05T15:41:59.870Z file_sha256=0ce3bcb6c7e01b973afac45556944ec1f71f6478c4d69fff1d252f2da0470da5 prompt_sha256=80888b15737d5288867abaf5227680ce18ee7bd9bfde57b8fb14bc7ad959a845
+🔍 Lens review of docs/reports/reviews/task-513/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/mcbylaws-frontend.logic.test.ts:425 "spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8' })" — the plan names no status or error guard on this call and records that ":452 and :457 pass on either list.", so once the tree passes the new 64 MiB limit the same ENOBUFS returns with a cut list (the measured cut today is "status null and a cut-off list ... stdout 1,114,072" of 1,120,098 chars) and the dead-glob assertion at :444 can pass on a glob whose only matches lie past the cut, a silent fail-open — add `expect(r.status).toBe(0)` beside this call on a follow-up card, since acceptance criterion 1 allows only the maxBuffer line here.
+
+DEFER severity=LOW — src/tests/surfaces/register-locks-resolve.infra.test.ts:88 "spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })" — nothing in the file pins the list as non-empty, so a git that exits 0 with zero paths (wrong cwd, a worktree with no index) leaves trackedSet() empty and the both-directions lock assertions pass vacuously, a fail-open empty path — add a floor such as `expect(TRACKED.size).toBeGreaterThan(10000)` in the same file, on a follow-up card.
+
+DEFER severity=LOW — src/tests/surfaces/register-locks-resolve.infra.test.ts:88 "spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })" — the options carry no timeout, so a git that blocks (stale index.lock, unreachable mount) hangs the run at module load through "TRACKED = trackedSet()" with no bound and no message naming the call — either add `timeout: 120000` on the same line or record the unbounded hang as a known gap, because this plan adds no bound.
+
+DEFER severity=LOW — src/tests/mcbylaws-frontend.logic.test.ts:425 "spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8' })" — the limit is a literal repeated at five call sites instead of one helper, so the next time the tree outgrows it the ENOBUFS returns in five places with five fixes — fold the five sites into one `listTrackedFiles()` helper with the limit and the status check in one place.
+
+REJECT — src/tests/mcbylaws-frontend.logic.test.ts:425 "spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8' })" — the edit looks like it could be re-applied or duplicated on re-run — the call is a pure read and the added option is a constant, so a second application is a no-op and there is no write or counted event to key.
+
+REJECT — src/tests/surfaces/register-locks-resolve.infra.test.ts:89 "expect(r.status).toBe(0) fails at :89" — lifting the buffer makes an entire file that previously errored at collection run all its tests, including ones never run on the board tip — the failure is loud, not silent, and the plan bounds it with "Survive-the-fix: every other test in the two files is green both ways" and "Stop if anything else is red".
+
+VERDICT: PASS on error-path safety
+Paths walked: error (ENOBUFS at :88), error (ENOBUFS at :425), empty list, retry, time-out, double-submit, degrade-safety, idempotency/dedup   Unguarded: 3
+
+---
+⏱  28470ms (28.5s)
+📊 Tokens — total: 27527, input: 21630, output: 5897, reasoning: 5054

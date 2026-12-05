@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane-BL-LOOSE'
 created_date: '2026-11-19T20:30:00Z'
-updated_date: '2026-11-28T13:15:00Z'
+updated_date: '2026-12-05T15:47:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -167,4 +167,6 @@ McFixV2 addition 2026-11-25 (operator phone walk; rulings RR-0483, RR-0485, RR-0
 2026-11-25 (task-267 round 2 grounder Cairn-Ground-O267b, p1#3 and p1#4, both LOW, corrections owed outside the task-267 lane range): (1) docs/reports/panels/MF-99.json RR-0497 entry should read: Operator, verbatim (RR-0497, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2588): "Saving the lot is the same functionality (Mcapp) (2) We will not move the database to the cloud until the increments are complete. As per the 3 questions 2. A - whatever the existing animation does - I assume this is the checklines 3. a 1 a" (the three plan questions answered A). (2) .cursor/MCFRONTEND-QUEUE.md MF-99 row next text is stale (work and station are done); move it after the push.
 
 2026-11-28 (task-471, plan step 12; output review out-code-review#1 ruled LOW by grounder Cairn-Ground-O471, docs/reports/lanes/2026-11-28/BL-MCFIX471/GROUNDER.md): two loose ends from the fix of the three whole-history step tests. (1) Five more step test files carry the same git helper with the default 1 MB output limit: src/tests/steps/compute_centroids, enrich_parcels, link_parcel_addresses, link_wsib and refresh_snapshot violations.test.ts; none reads the whole repo history today (largest read about 41 KB), so none fails; they were left out by RR-0539 (the three one-line changes). (2) The helper's silent catch that returns an empty string hides an overflow or a timeout as an empty read, so a future overflow past 64 MB would show as 0 peel commits (a red test with the wrong reason, never a false green); at about 12 KB a day the ceiling is about 15 years away.
+
+Line of 2026-12-05 from task-513's plan review round 1 (plan grounder Wren-Rule-G5; findings plan-error-paths#1, plan-error-paths#3, plan-error-paths#4 and regression#1 of task-513): src/tests/mcbylaws-frontend.logic.test.ts:425 and src/tests/surfaces/register-locks-resolve.infra.test.ts:88 whole-tree git ls-files calls carry no timeout; the :425 call has no status check; the 64 MiB limit is a literal repeated at each whole-tree call instead of one helper; left out of task-513 by RR-0539's one-line changes.
 <!-- SECTION:NOTES:END -->

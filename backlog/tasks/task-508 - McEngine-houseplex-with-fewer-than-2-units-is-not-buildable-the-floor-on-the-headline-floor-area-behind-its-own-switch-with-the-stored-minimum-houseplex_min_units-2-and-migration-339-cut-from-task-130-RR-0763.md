@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T19:34:00Z'
+updated_date: '2026-12-05T15:36:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -572,4 +572,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end
 Dated note 2026-12-04 (M-246, prior text kept; RR-0775 · task-508 · Backlog; operator, verbatim: "re-capture once on the test stack; no dev write now")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-508 · Backlog; operator, verbatim: "all approved")
+
+Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-508 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
 <!-- SECTION:NOTES:END -->

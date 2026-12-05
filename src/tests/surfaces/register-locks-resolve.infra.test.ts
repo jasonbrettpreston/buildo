@@ -85,7 +85,7 @@ function registerLockProblems(text: string, tracked: ReadonlySet<string>, flipPe
 
 function trackedSet(): Set<string> {
   // The whole tracked tree: rule 5 puts no directory limit on a RULED lock (an OWED lock is held to src/tests/surfaces by OWED_LOCK_RE).
-  const r = spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   expect(r.status).toBe(0);
   return new Set(r.stdout.split('\n').filter(Boolean));
 }

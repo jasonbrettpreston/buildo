@@ -422,7 +422,7 @@ describe('gate CLI identity: MB commits and MB-only ranges', () => {
 
 describe('C2, the policy flip on the REAL policy (Spec 128 §4.11 item 6; D-2 b, D-4 a): both directions', () => {
   const real = JSON.parse(fs.readFileSync(path.join(REAL_ROOT, 'mcbylaws/protected-paths.json'), 'utf8'));
-  const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
+  const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter(Boolean);
   it('the surface globs are frontend, never layer23; by-law code is never frontend', () => {
     expect(validatePolicy(real).ok).toBe(true);
     for (const p of [SURF, 'src/lib/surfaces/generated/x.ts', 'src/tests/surfaces/mcfrontend-status.infra.test.ts']) {
