@@ -33,4 +33,4 @@ Nothing is added to the card that the round 1 ruling did not name beyond the Pla
 
 Verdict: PASS
 
-Plan: task-509 sha256:d30d977e051d
+Plan: task-509 sha256:efa3d983605c

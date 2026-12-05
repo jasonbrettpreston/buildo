@@ -183,4 +183,4 @@ FOR THE OPERATOR
 4. RR-0810 (MD:4268) asks for 'one change, not four: a single run every late check now step'. Heron's grounding (GROUNDING-509-gaps-Heron.md, part B(c)) found no single check covers the class, and the plan builds the four gaps separately. Does the four-gap slice satisfy your (1), or do you want only the single step (not planned yet)? A single-step answer stops items 1 to 4 here.
 5. The fold tool checks conflicts for the lane tip only, not per planned step (GROUNDER-FOLD-Otter.md section 6; it failed on two closed lanes; scripts/analysis/backlog-fold.mjs:226-246 plans the steps). Is that a line for this card under RR-0694 (137_mcqueue.md:209 'A gap becomes a line on an existing card') or does it wait? It would add scripts/analysis/backlog-fold.mjs and src/tests/backlog/backlog-fold.logic.test.ts to the Files line, about 3,000 to 5,000 characters, so all six items stay at about 55,000 to 71,000, one part. Not added by this ruling.
 
-Plan: task-509 sha256:fd40bb72f44d
+Plan: task-509 sha256:efa3d983605c
