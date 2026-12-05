@@ -1,0 +1,839 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:f91591768b0bd6a92a8820c631a2eaa5daa3e92847df2a0cb97a21d64a3efccc part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/01-pipeline/78_optimal_lot_configuration.md","migrations/339_layer3_houseplex_min_units.sql","scripts/analysis/bylaw-validation/coa-expected/expected-172.json","scripts/analysis/bylaw-validation/coa-expected/expected-4d.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-2.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-118-1.json","scripts/analysis/gates/closed-bounds.mjs","scripts/analysis/rule-lists.json","scripts/compute-maxbld-scenarios.descriptor.json","scripts/seeds/bylaw/layer3-catalogue.json","scripts/seeds/bylaw/switchboard.json","scripts/seeds/logic_variables.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/tests/bylaw-switchboard-confidence.logic.test.ts","src/tests/control-panel.logic.test.ts","src/tests/migration-339-houseplex-min-units.infra.test.ts","src/tests/r-de-vocabulary.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/01-pipeline/78_optimal_lot_configuration.md b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+index b460b85f43cc929bbd5d0a9e540623dc2ac858f6..02bc5094222d8a5138a9623ab2da0b8975522c05 100644
+--- a/docs/specs/01-pipeline/78_optimal_lot_configuration.md
++++ b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+@@ -1233,6 +1233,8 @@ CHECKs:
+ 
+ > *Dated note 2026-12-04 (M-246, prior text kept; task-495 · MB-116 · McBylaws queue · lane mcengine495 · stage 1; Spec 69a M-520, M-461, M-464, M-477, M-481; RR-0708, operator, verbatim: "yes to all.  Ensure TASK A/CARD A - go to the right lane as a high priority as well as TASK B - ensure the right high prioirty and the standard protocl for McLane is followed and the calculations are accurate and properly correspeond with the optin - Reality check will be key but also a double check on which report line is reading it.  As per the error.  We are lmiting new Tasks but these two are approved and do not ride n other Cards - ensure to use the study as well with the plan" (MD:3649); RR-0707, operator, verbatim: "I do approve it - but let's look forward we need a fitted house for all the options and we still need the report to be calculated within 40 seconds. ..." (MD:3644); MD = `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`):* **The pitched fitted house: pitched members of the fitted family on the three principal types (FD-2 (a) and C7 amended for the pitched rows).** RR-0708 rulings 1 to 3, as asked (MD:3650) and ruled ("Ruled: yes to 1 to 4.", MD:3651): (1) a smaller pitched house keeps its stored roof slope and lowers its peak; (2) at the fitted footprint the attic is counted by the same By-law 569-2013 10.5.40.40(1) rows as today, and storeys show as wall storeys plus the attic when it counts; (3) on lots with no floor-area limit the maximum pitched shape is itself the fitted house. These amend FD-2 (a) and condition C7 of 2026-11-12 for the pitched members only; C7 as quoted in the 2026-12-01 note above (Spec 78:1230) read "pitched keeps its shape, so there is no pitched fitted row", and the flat fitted rows keep it unchanged. Ten catalogue rows join `fitted_family.pitched` (design option roof_form pitched; detached_house, detached_houseplex, house_with_secondary_suite; increment 5): two per-run inputs, `attic_plate_m2` (the whole floor above the main walls at the full footprint: the partial storey plus the counted attic; the pitched counterpart of `setback_plate_m2`) and `roof_allowance_pitched_m` (the roof rise to the peak at the kept slope; the pitched counterpart of the parapet), both never shown; seven members, five own closed forms under ruling 1 (`wall_storeys_fit_pitched`, `storeys_fit_pitched`, `footprint_fit_pitched_m2`, `height_fit_pitched_m` to the peak, `main_wall_height_fit_pitched_m`) and two copies of the flat rows after the declared inputs and members (`depth_fit_pitched_m`, `rear_yard_fit_pitched_m`); and `floor_above_walls_fit_m2`, the floor above the main walls recounted at the fitted footprint (the upper plate scaled to the fitted footprint, not the by-law attic alone). Closed form: n = max(ceil((G - plate) / Fmax), 1) wall storeys, F = G / (n + plate / Fmax), the floor above the walls = plate x F / Fmax, storeys = n plus the level above the walls when that floor counts, walls = the main wall limit less the storeys not built, peak = walls + roof_pitch_a x half_span_a_m. On uncapped lots this is the maximum shape (ruling 3; 47 of 47 golden cases; no extra row). A0166 (no footprint, an unbounded side setback) is outside ruling 3 and is not evaluated on all three types. Readings (M-481): `reading:pitched_fit_kept_slope` (medium; height and main wall, and the roof allowance) and `reading:pitched_fit_attic_recount` (medium-low; footprint, depth, rear, the floor above the walls and the upper plate); the wall storeys and storeys rest on `reading:fitted_house_storey_rule`. Two refuse words: `fitted_attic_test_changes` (an attic counted at the full footprint that would fall under the qualifying area at the fitted footprint; asserted, 0 golden cases) and `fitted_ridge_runs_other_way`. RR-0741, operator, verbatim: "a now and c later" (MD:3841): (a) on lots whose ridge runs the other way (ridge b leads the pitched best-of) the pitched fitted figures read not available under `fitted_ridge_runs_other_way` and are counted, 2 of 75 golden cases (A0553, parcel 428050, as detached_houseplex and as house_with_secondary_suite); (c) the second roof direction is worked out on a later card. RR-0740, operator, verbatim: "1. raise the size 2. yes 3. i dont understand" (MD:3836): item 1 raises this card's size limit; item 2 puts Option 5's pitched copy on its own later card, so the 25 Option 5 refusals (`addon_fitted_storeys_above_max`, 25 of 66 golden cases) persist until that card, and that audit entry now names that card in place of card B. RR-0746, operator, verbatim: "1 yes 2. reco approved" (MD:3869): item 2, the pairing of which pitched fitted figures go with the roof that won (Options 3 and 4, by the headline word on gfa_max_m2) stays a check in the tests on task-495 and is stored as data when the houseplex pages are built (task-132). Option 1 keeps Not yet available until task-503 binds the rows after the dev re-run (RR-0730). Locks: src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (the answer key fitted-pitched.json, bounds, the identity, the counts) and increment5-fitted-family.logic.test.ts (F4, R5).
+ 
++> *Dated note 2026-12-04 (M-246, prior text kept; task-508 · MB-118 · McBylaws queue · lane mcengine508 · stage 1; Spec 131 LC-65; Spec 69a M-476, M-496; Spec 133 m.169; RR-0758, operator, verbatim: "TASK 130 - why doe we need to know the minimum units in a houseplex? we don't have a spot in a database table - we do need it - A. If we need it the answer is yes B. Yes" (MD:3945); RR-0763, operator, verbatim: "yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures ... yess to all" (MD:3975); RR-0769, operator, verbatim: "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it" (MD:4020); MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):* **The houseplex unit floor on the headline floor area.** (1) The floor of :852 ("Fewer makes the row `not_buildable:800.50(181)`") is built as the second revision of the principal envelope field gfa_max_m2, increment 3, behind its own switch formula:unit_count:increment_3: `if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) − unit_count; 0 units) > 0 units; 0 m2; <the increment-2 expression verbatim>)`, clauses 800.50(181). A houseplex whose unit count is computed below 2 reads gfa_max_m2 not_buildable with clauses exactly 800.50(181), so the headline is hidden; unit_area_m2 reads not_buildable too (no division by zero). The unit_count row is unchanged. (2) A unit count that cannot be evaluated drops out of best_of, so the floor is taken as not holding (Spec 133 m.169): the headline keeps its increment-2 value and unit_count shows its own not-evaluated reason. (3) The guard bt_units > houseplex_min_units holds on exactly the two houseplex types (bt_units 4); the house, suite and renovation types never read unit_count. The houseplex garden-suite engine type carries the floor (RR-0769 item 2): below 2 units its gfa_max_m2 and addon_main_gfa_m2 read not_buildable 800.50(181); no report option shows that type. Option 5 (the garden suite with a detached house, detached_house_garden_suite) does not move. (4) A house or suite headline that is not_buildable from a zero value now cites 800.50(181) from the revision instead of 10.20.40.40(1) while the switch is on. (5) The rollback switch of the floor is formula:unit_count:increment_3: off restores today's rows (the one consulted switch entry differs). While it is on, formula:gfa_max_m2:increment_2 off does not revert to the increment 1 formula, because the latest switched-on revision is read (the copied increment-2 expression). Do not set increment_2 off with increment_3 on and the three candidate-row switches (formula:gfa_flat_m2, formula:gfa_pitched_a_m2, formula:gfa_pitched_b_m2) off: that one combination leaves the headline with no candidate to read (grounder build ruling build#1, task-508). (6) The minimum is the stored setting houseplex_min_units = 2 (pinned, min = max = 2, on_invalid fail; seed row with its admin declaration, the step descriptor, the step's vocabulary grandfather list, the catalogue setting) and migration 339, written and not applied. The step, the web report compute and the cloud pre-dispatch refuse on a database without it, so migration 339 is applied before or with the deploy of this code (task-143; one typed GO may cover migrations 338 and 339, RR-0763 (3)). The slug-form key of migration 286 stays retired (migration 313). (7) The count of hidden scenarios is task-507's; the scenario-level hide on the page is task-132's.
++
+ ### P5.10a The CoA tier and the recent-CoA context (O-18; reuses §6.4, M-65)
+ 
+ Operator 2026-10-18: *"we do [need] CoA fields for the report — CoA recent projects etc, max build CoA for each of the new scenarios"*. **Nothing here is redesigned:** the method, the form map, the bounds, the re-fit audit and the drift gate are §6.4 (Spec 69 M-65, ratified 2026-10-07). This section only maps them onto the §Phase-5 scenarios.
+diff --git a/migrations/339_layer3_houseplex_min_units.sql b/migrations/339_layer3_houseplex_min_units.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..03d5ded50bee146571ad95ed10daaeb80e887616
+--- /dev/null
++++ b/migrations/339_layer3_houseplex_min_units.sql
+@@ -0,0 +1,27 @@
++-- 339: houseplex_min_units = 2, the stored houseplex minimum (MB-118, task-508; ledger claim ~/Buildo-scratch/ids/mig-339).
++-- Spec 131 LC-65: "houseplex_min_units = 2 is a pinned logic variable"; RR-0758 A (MORNING-DECISIONS.md:3945, :3947): a new stored setting under a
++-- non-retired key, with its migration, seed row and admin declaration; RR-0763 (MORNING-DECISIONS.md:3975): the floor and its migration are their own
++-- card, and one typed GO may cover migration 338 and this one. The old slug-form key of migration 286 stays retired (migration 313 deleted it); this
++-- migration does not name it.
++-- Mirrors the scripts/seeds/logic_variables.json entry; the description is byte-identical to the seed (the seed is the test truth,
++-- src/tests/migration-339-houseplex-min-units.infra.test.ts). A number row: variable_value_json NULL (the 338 form).
++-- Idempotent: ON CONFLICT (variable_key) DO NOTHING keeps any operator-set value. No table or column changes; schema.ts does not move.
++-- WRITTEN, NOT APPLIED here: the database card task-143 rehearses it on the test stack with the real hooks, then the operator's typed GO on dev,
++-- before or with the deploy of the code that declares the setting (the step, the web report compute and the cloud pre-dispatch refuse without it).
++--
++-- SPEC LINK: docs/specs/01-pipeline/131_lot_configuration_policy.md LC-65
++-- SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10
++
++-- UP
++BEGIN;
++
++INSERT INTO logic_variables (variable_key, variable_value, variable_value_json, description) VALUES
++  ('houseplex_min_units', 2, NULL, 'MB-118 (task-508; Spec 131 LC-65, "houseplex_min_units = 2 is a pinned logic variable"; RR-0758 A, a new stored setting under a non-retired key with its migration, seed row and admin declaration): the fewest dwelling units a detached houseplex may hold, from the houseplex definition 800.50(181) and (181)(D) ("A houseplex needs at least 2 units", Spec 78:852). Pinned at 2 (min = max = 2, on_invalid fail). Read by the catalogue setting houseplex_min_units through lv() in the increment 3 revision of the headline floor area gfa_max_m2, behind formula:unit_count:increment_3: a houseplex type whose unit count is computed below 2 reads not_buildable 800.50(181). Inserted by migration 339. CONSUMED by the Layer 3 compute_maxbld_scenarios catalogue.')
++ON CONFLICT (variable_key) DO NOTHING;
++
++COMMIT;
++
++-- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path.
++-- BEGIN;
++--   DELETE FROM logic_variables WHERE variable_key = 'houseplex_min_units';
++-- COMMIT;
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/expected-172.json b/scripts/analysis/bylaw-validation/coa-expected/expected-172.json
+index 2b85233ac391e419fe9e13b35a16e682dce454d1..8418d20c22d101694265a391b6b278787e9f1c64 100644
+--- a/scripts/analysis/bylaw-validation/coa-expected/expected-172.json
++++ b/scripts/analysis/bylaw-validation/coa-expected/expected-172.json
+@@ -14,7 +14,7 @@
+   "BY-LAW CHANGED": 4
+  },
+  "inputs": {
+-  "table_version": "f2b03e75662145162c402ad4eefc2f18f0929e85d2d84e48998de754ec9c9be9",
++  "table_version": "158d360a602bf14d23d26e507db390d9f478ca4d55f3acdd7adbcf35ee90420b",
+   "evaluator_version": "1c29ca3f7e131f077cff6502089324454411a46148bbdc39a2c1f359676d2586",
+   "scorer_sha": "35a51e208e2cf945"
+  },
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json b/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json
+index 057a3963e8db21742dcd810f547d67fd068a29ae..acdff65b3d179adecf8871ecb386b018fe1a0f9a 100644
+--- a/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json
++++ b/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json
+@@ -14,7 +14,7 @@
+   "BY-LAW CHANGED": 4
+  },
+  "inputs": {
+-  "table_version": "f2b03e75662145162c402ad4eefc2f18f0929e85d2d84e48998de754ec9c9be9",
++  "table_version": "158d360a602bf14d23d26e507db390d9f478ca4d55f3acdd7adbcf35ee90420b",
+   "evaluator_version": "1c29ca3f7e131f077cff6502089324454411a46148bbdc39a2c1f359676d2586",
+   "scorer_sha": "35a51e208e2cf945"
+  },
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..447ab26045acaa1207d6a11aa76c3778d5aa2ca2
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-1.json
+@@ -0,0 +1,150 @@
++{
++ "$comment": "Pre-registration, task MB-118 (task-508, the houseplex unit floor on the headline floor area behind its own switch and the stored minimum houseplex_min_units = 2 with migration 339, cut from task-130 (RR-0763); lane mcengine508), prereg 1, round 244 (claimed in ~/Buildo-scratch/ids/round-244), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds. increment \"1\", the revert-round increment of R-LZ as prereg-MB-116-1.json carries it. Pre-registered by-law moves: none. One revision (increment 3) on the headline gfa_max_m2 behind formula:unit_count:increment_3, one catalogue setting, one switchboard formula row, one settings seed row and migration 339 (written, not applied); no catalogue row is added and no existing value moves on any golden lot or CoA row, so every CoA total equals prereg-MB-116-1.json (round 238), copied, not typed. expected_value_changes holds only the oracle-door entries for the one re-pinned oracle line of src/tests/bylaw-switchboard-confidence.logic.test.ts, in the prereg-MB-116-1.json form; the plain-text changes are in expected_value_changes_notes.",
++ "schema": "coa-round-prereg-v1",
++ "round": 244,
++ "task": "MB-118",
++ "increment": "1",
++ "rules": [
++  "M-72",
++  "M-169",
++  "M-202",
++  "M-246",
++  "M-476",
++  "M-481",
++  "M-496",
++  "LC-65",
++  "R-MA"
++ ],
++ "rulings": [
++  "RR-0758 (MD:3945, \"we do need it - A. If we need it the answer is yes B. Yes\"; ruled MD:3947): A the minimum of 2 units is a new stored setting under a non-retired key, with its migration, seed row and admin declaration; B the count is dropped, this card only hides the row",
++  "RR-0763 (MD:3975, \"yess to all\"): the houseplex floor and its migration are their own card, cut from task-130; one typed GO may cover migration 338 and the new migration (decision-346)",
++  "RR-0769 (MD:4020, \"1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it\"): item 2, the houseplex garden-suite engine type is hidden too below 2 units (decision-349)"
++ ],
++ "plan_ref": "backlog task-508 Implementation Plan (PLAN-508-v4, folds of plan review round 1, the binding notes of 2026-12-04 and the build ruling of the grounder Board-Rule-B3 at 91fcbc2ef); docs/reports/reviews/task-508/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "rows": {
++  "gfa_max_m2": "revision increment 3 behind formula:unit_count:increment_3: if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) - unit_count; 0 units) > 0 units; 0 m2; <the increment-2 expression verbatim>); clauses 800.50(181); a houseplex type whose unit count is computed below 2 reads not_buildable 800.50(181); a unit count that is not evaluated drops out of best_of, so the floor does not hold (M-169)",
++  "houseplex_min_units": "catalogue setting, units, pinned 2 (seed min = max = default = 2, descriptor on_invalid fail); stored by migration 339 (written, not applied)"
++ },
++ "oracle": {
++  "file": "src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts (cases (e) to (k), hand-derived on planted fixtures; settings circulation share 0.10, minimum unit 30 m2 net)",
++  "lines": [
++   "(e) planted 0-unit fixture, detached_houseplex, F = 30 m2, 2 wall storeys, nothing above, basement at F: floor(0.9 x 30 / 30) = 0 per floor and in the basement, unit_count computed 0; switch on: gfa_max_m2 not_buildable, reason null, clauses [800.50(181)], value null; unit_area_m2 not_buildable [800.50(181)]; switch off: gfa_max_m2 the increment-2 value, unit_area_m2 not_evaluated division_by_zero",
++   "(e) planted 1-unit fixture (units_max injected 1): switch on, the same not_buildable [800.50(181)] on gfa_max_m2 and unit_area_m2; unit_count computed 1",
++   "(e) 2 units (units_max injected 2): gfa_max_m2 equals the same input with the switch off (2 - 2 = 0, the floor does not hold)",
++   "(f) units_flat, units_pitched_a, units_pitched_b injected not_evaluated with one reason R: unit_count not_evaluated R; switch on: gfa_max_m2 equals its switch-off value in status, value, flags and clauses (best_of drops the not-evaluated candidate, 0 > 0 is false; M-169)",
++   "(i) golden 25 (expected.jsonl): detached_houseplex unit_count computed 4 on 24 lots; A0166 not evaluated in units and gfa; no golden houseplex gfa_max_m2 changes status, value or reason with the switch on"
++  ]
++ },
++ "expected_tests": [
++  "src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts (red first: (e) exact status, reason and clauses; (f) the not-evaluated unit count; (g) switch off equals today on the golden houseplex lots and the planted fixture, the one consulted entry; (h) the type guard: house and suite types unchanged, the house-type zero-value clause move 10.20.40.40(1) -> 800.50(181), the houseplex garden-suite type carries the floor (RR-0769 item 2) and has no gain row, Option 5 unchanged; (i) the golden units; (j) the else branch verbatim and the parse and unit check of the exact floor text; (k) the rollback limit)",
++  "src/tests/migration-339-houseplex-min-units.infra.test.ts (new, red first: migration 339 read as text)",
++  "src/tests/r-de-vocabulary.logic.test.ts (red first: the descriptor's houseplex_min_units raises no R-DE (v) violation; a planted new name outside the form still does)",
++  "named re-pins: increment2-revisions (gfa_max_m2 revisions 1 -> 2; the REG-11 increment_2-off case + formula:unit_count:increment_3 off), footprint-switch, option-runs and bylaw-switchboard-confidence (the increment_2-off cases + formula:unit_count:increment_3 off), increment2-worked-examples (the runner constant HEADLINE_ON + formula:unit_count:increment_3 off; examples.json untouched; grounder build#1), layer3-catalogue (two seed shas), switchboard (195 -> 196), settings-drift (+ houseplex_min_units 2 in the pinned list), control-panel (+ houseplex_min_units in the expected keys)"
++ ],
++ "expected_repin": [
++  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
++  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
++  "report-v2.decl.json by hash, the three reference schema files, the 104 report golden fingerprints and web_landing.sample.json (MF-118)",
++  "logic-variables-registry.md and the report field inventory regenerated",
++  "Spec 133 regenerated (lc.65 stays OWED, grounder build#2)",
++  "the test re-pins listed in expected_tests"
++ ],
++ "expected_before_totals_source": "prereg-MB-116-1.json (round 238, the newest MB prereg on the tip carrying totals)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value on all twelve building types (status, value, reason, flags, clauses); Option 5 (detached_house_garden_suite) rows; the unit_count, houseplex_bedrooms and basement rows",
++ "expected_value_changes": [
++  {
++   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
++   "case": "bylaw-switchboard-confidence: MB-118 named re-pin (the R3 case switches the increment 2 headline off to read the increment 1 formula; the new increment 3 floor revision formula:unit_count:increment_3 is switched off beside it, as the revision rule reads the latest switched-on revision; M-476)",
++   "ruling": "M-476",
++   "ruling_ref": "CHAT-225.MCPROOF-6",
++   "old": "const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off' } }));",
++   "new": null
++  },
++  {
++   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
++   "case": "bylaw-switchboard-confidence: MB-118 named re-pin (the R3 case switches the increment 2 headline off to read the increment 1 formula; the new increment 3 floor revision formula:unit_count:increment_3 is switched off beside it, as the revision rule reads the latest switched-on revision; M-476)",
++   "ruling": "M-476",
++   "ruling_ref": "CHAT-225.MCPROOF-6",
++   "old": null,
++   "new": "const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } })); // MB-118 (task-508, RR-0758, named re-pin): the increment 3 floor revision is the latest switched-on formula, so it is off here too and the increment 1 formula is read"
++  }
++ ],
++ "expected_value_changes_notes": [
++  "dev re-run (after migration 339 is rehearsed on the test stack and applied on dev with the operator typed GO, task-143; not run by this lane): 0 existing values move on the population at today's unit counts unless a houseplex computes fewer than 2 units; the stored settings hash, catalogue_sha and switchboard_sha move on every row, so stored rows are recomputed (fe.39)",
++  "the switch-on gfa_max_m2 lists formula:unit_count:increment_3 among its switches and, on the houseplex, the two readings unit_count rests on; its trace gains the bt_units fact and the setting reads"
++ ]
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c962354696d8982fd363696bc4107ca78656bacd
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-118-2.json
+@@ -0,0 +1,150 @@
++{
++ "$comment": "Pre-registration, task MB-118 (task-508, the houseplex unit floor on the headline floor area behind its own switch and the stored minimum houseplex_min_units = 2 with migration 339, cut from task-130 (RR-0763); lane mcengine508), prereg 2, round 248 (claimed in ~/Buildo-scratch/ids/round-248). Prereg 1 (round 244) was landed before the build, alone with the task file (ed18c3ea3). The capture-row commit of RR-0791 (9617ed84d) then became HEAD, so the loop gate, which joins a new loop record only to the pre-registration the HEAD commit adds (loop-gate-context.mjs headPreregTask), refused the build commit D (prereg_task_unknown:commit and five failures that follow from it). Prereg 2 is that remedy (remedy (a), ruled compliant by the grounder on 2026-12-05; precedent prereg-MB-115-2.json): it is written with the build code already staged and committed alone with the task file directly below the build commit. Prereg 1 is not edited. Every key below $comment and round is copied unchanged from prereg-MB-118-1.json (increment \"1\", rules, rulings, oracle lines, expected_tests, expected_moves [], every total and the oracle-door entries in expected_value_changes), so nothing pre-registered moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 248,
++ "task": "MB-118",
++ "increment": "1",
++ "rules": [
++  "M-72",
++  "M-169",
++  "M-202",
++  "M-246",
++  "M-476",
++  "M-481",
++  "M-496",
++  "LC-65",
++  "R-MA"
++ ],
++ "rulings": [
++  "RR-0758 (MD:3945, \"we do need it - A. If we need it the answer is yes B. Yes\"; ruled MD:3947): A the minimum of 2 units is a new stored setting under a non-retired key, with its migration, seed row and admin declaration; B the count is dropped, this card only hides the row",
++  "RR-0763 (MD:3975, \"yess to all\"): the houseplex floor and its migration are their own card, cut from task-130; one typed GO may cover migration 338 and the new migration (decision-346)",
++  "RR-0769 (MD:4020, \"1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it\"): item 2, the houseplex garden-suite engine type is hidden too below 2 units (decision-349)"
++ ],
++ "plan_ref": "backlog task-508 Implementation Plan (PLAN-508-v4, folds of plan review round 1, the binding notes of 2026-12-04 and the build ruling of the grounder Board-Rule-B3 at 91fcbc2ef); docs/reports/reviews/task-508/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "rows": {
++  "gfa_max_m2": "revision increment 3 behind formula:unit_count:increment_3: if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) - unit_count; 0 units) > 0 units; 0 m2; <the increment-2 expression verbatim>); clauses 800.50(181); a houseplex type whose unit count is computed below 2 reads not_buildable 800.50(181); a unit count that is not evaluated drops out of best_of, so the floor does not hold (M-169)",
++  "houseplex_min_units": "catalogue setting, units, pinned 2 (seed min = max = default = 2, descriptor on_invalid fail); stored by migration 339 (written, not applied)"
++ },
++ "oracle": {
++  "file": "src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts (cases (e) to (k), hand-derived on planted fixtures; settings circulation share 0.10, minimum unit 30 m2 net)",
++  "lines": [
++   "(e) planted 0-unit fixture, detached_houseplex, F = 30 m2, 2 wall storeys, nothing above, basement at F: floor(0.9 x 30 / 30) = 0 per floor and in the basement, unit_count computed 0; switch on: gfa_max_m2 not_buildable, reason null, clauses [800.50(181)], value null; unit_area_m2 not_buildable [800.50(181)]; switch off: gfa_max_m2 the increment-2 value, unit_area_m2 not_evaluated division_by_zero",
++   "(e) planted 1-unit fixture (units_max injected 1): switch on, the same not_buildable [800.50(181)] on gfa_max_m2 and unit_area_m2; unit_count computed 1",
++   "(e) 2 units (units_max injected 2): gfa_max_m2 equals the same input with the switch off (2 - 2 = 0, the floor does not hold)",
++   "(f) units_flat, units_pitched_a, units_pitched_b injected not_evaluated with one reason R: unit_count not_evaluated R; switch on: gfa_max_m2 equals its switch-off value in status, value, flags and clauses (best_of drops the not-evaluated candidate, 0 > 0 is false; M-169)",
++   "(i) golden 25 (expected.jsonl): detached_houseplex unit_count computed 4 on 24 lots; A0166 not evaluated in units and gfa; no golden houseplex gfa_max_m2 changes status, value or reason with the switch on"
++  ]
++ },
++ "expected_tests": [
++  "src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts (red first: (e) exact status, reason and clauses; (f) the not-evaluated unit count; (g) switch off equals today on the golden houseplex lots and the planted fixture, the one consulted entry; (h) the type guard: house and suite types unchanged, the house-type zero-value clause move 10.20.40.40(1) -> 800.50(181), the houseplex garden-suite type carries the floor (RR-0769 item 2) and has no gain row, Option 5 unchanged; (i) the golden units; (j) the else branch verbatim and the parse and unit check of the exact floor text; (k) the rollback limit)",
++  "src/tests/migration-339-houseplex-min-units.infra.test.ts (new, red first: migration 339 read as text)",
++  "src/tests/r-de-vocabulary.logic.test.ts (red first: the descriptor's houseplex_min_units raises no R-DE (v) violation; a planted new name outside the form still does)",
++  "named re-pins: increment2-revisions (gfa_max_m2 revisions 1 -> 2; the REG-11 increment_2-off case + formula:unit_count:increment_3 off), footprint-switch, option-runs and bylaw-switchboard-confidence (the increment_2-off cases + formula:unit_count:increment_3 off), increment2-worked-examples (the runner constant HEADLINE_ON + formula:unit_count:increment_3 off; examples.json untouched; grounder build#1), layer3-catalogue (two seed shas), switchboard (195 -> 196), settings-drift (+ houseplex_min_units 2 in the pinned list), control-panel (+ houseplex_min_units in the expected keys)"
++ ],
++ "expected_repin": [
++  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
++  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
++  "report-v2.decl.json by hash, the three reference schema files, the 104 report golden fingerprints and web_landing.sample.json (MF-118)",
++  "logic-variables-registry.md and the report field inventory regenerated",
++  "Spec 133 regenerated (lc.65 stays OWED, grounder build#2)",
++  "the test re-pins listed in expected_tests"
++ ],
++ "expected_before_totals_source": "prereg-MB-116-1.json (round 238, the newest MB prereg on the tip carrying totals)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value on all twelve building types (status, value, reason, flags, clauses); Option 5 (detached_house_garden_suite) rows; the unit_count, houseplex_bedrooms and basement rows",
++ "expected_value_changes": [
++  {
++   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
++   "case": "bylaw-switchboard-confidence: MB-118 named re-pin (the R3 case switches the increment 2 headline off to read the increment 1 formula; the new increment 3 floor revision formula:unit_count:increment_3 is switched off beside it, as the revision rule reads the latest switched-on revision; M-476)",
++   "ruling": "M-476",
++   "ruling_ref": "CHAT-225.MCPROOF-6",
++   "old": "const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off' } }));",
++   "new": null
++  },
++  {
++   "path": "src/tests/bylaw-switchboard-confidence.logic.test.ts",
++   "case": "bylaw-switchboard-confidence: MB-118 named re-pin (the R3 case switches the increment 2 headline off to read the increment 1 formula; the new increment 3 floor revision formula:unit_count:increment_3 is switched off beside it, as the revision rule reads the latest switched-on revision; M-476)",
++   "ruling": "M-476",
++   "ruling_ref": "CHAT-225.MCPROOF-6",
++   "old": null,
++   "new": "const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } })); // MB-118 (task-508, RR-0758, named re-pin): the increment 3 floor revision is the latest switched-on formula, so it is off here too and the increment 1 formula is read"
++  }
++ ],
++ "expected_value_changes_notes": [
++  "dev re-run (after migration 339 is rehearsed on the test stack and applied on dev with the operator typed GO, task-143; not run by this lane): 0 existing values move on the population at today's unit counts unless a houseplex computes fewer than 2 units; the stored settings hash, catalogue_sha and switchboard_sha move on every row, so stored rows are recomputed (fe.39)",
++  "the switch-on gfa_max_m2 lists formula:unit_count:increment_3 among its switches and, on the houseplex, the two readings unit_count rests on; its trace gains the bt_units fact and the setting reads"
++ ]
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-118-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-118-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..776487b9dfb82089c0ec31bd89f2aef07469244a
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-118-1.json
+@@ -0,0 +1,100 @@
++{
++ "$comment": "Pre-registration, task MF-118 (task-508, the houseplex unit floor and the stored minimum houseplex_min_units = 2 with migration 339, cut from task-130 (RR-0763); lane mcengine508), prereg 1, round 245 (assigned to this lane by its brief), committed in the MF-118 records commit (commit A) before any surface path of task-508 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-118-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed and no field is added: the report declaration moves by hash only (seed-report-v2.mjs hashes the raw catalogue and switchboard text), catalogue-fields.json is expected byte-equal (no catalogue row is added), the reference schema files follow their generator, and the 104 report golden fingerprints and the web landing sample re-read the declaration sha. Every CoA total is copied from prereg-MB-116-1.json (round 238), not typed. rules[] holds RULED Spec 135 rows only, as prereg-MF-115-1.json: FE-05, FE-06, FE-18, FE-24, FE-30.",
++ "schema": "coa-round-prereg-v1",
++ "round": 245,
++ "task": "MF-118",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-24",
++  "FE-30"
++ ],
++ "rulings": [
++  "RR-0763 (MD:3975, \"yess to all\"): the houseplex floor and its migration are their own card, cut from task-130; one typed GO may cover migration 338 and the new migration (decision-346)",
++  "RR-0758 (MD:3945, \"we do need it - A. If we need it the answer is yes B. Yes\"): A the minimum of 2 units is a new stored setting with its migration, seed row and admin declaration; B the count is dropped, this card only hides the row",
++  "RR-0769 (MD:4020, \"1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it\"): item 2, the houseplex garden-suite engine type is hidden too below 2 units (decision-349)"
++ ],
++ "plan_ref": "backlog task-508 Implementation Plan (PLAN-508-v4, folds of plan review round 1); docs/reports/reviews/task-508/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "expected_tests": [
++  "E (commit D, carries McFrontend-Task: MF-118): report-v2.decl.json moves by its catalogue and switchboard hashes only (seed-report-v2.mjs --write, --check clean); catalogue-fields.json byte-equal (no catalogue row added; the presentation and rulings files byte-equal); report-schema.mjs --write, --check clean; the 104 report golden fingerprints and web_landing.sample.json re-captured (report-capture.ts, report-page-capture.ts, --check clean) (FE-24, FE-30)"
++ ],
++ "expected_other_moves": [
++  "the declaration hash and the fixtures' declaration sha only; no field added or removed; no page part binds anything new; on a houseplex below 2 units gfa_max_m2 and unit_area_m2 read not_buildable 800.50(181), which the existing hidden list already hides (report-presentation.json, states.hidden; seed-report-v2.mjs not_buildable); no value on any golden lot moves on any report target; the scenario-level hide is task-132's"
++ ],
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/analysis/gates/closed-bounds.mjs b/scripts/analysis/gates/closed-bounds.mjs
+index 1cfe67fac7b8855bf74ab9808fe6a8a4f920809c..e1332f4eb66ed43656b8cddc3ffee62ea1b5af38 100644
+--- a/scripts/analysis/gates/closed-bounds.mjs
++++ b/scripts/analysis/gates/closed-bounds.mjs
+@@ -80,8 +80,9 @@ export const LOGIC_VARIABLE_GRANDFATHER = Object.freeze({
+   assert_engine_health: Object.freeze(['engine_health_dead_tuple_min_rows', 'engine_health_dead_tuple_ratio_warn_max', 'engine_health_insp_dead_tuple_fail_pct', 'engine_health_insp_update_insert_fail_ratio', 'engine_health_ping_pong_ratio_warn_max', 'engine_health_seq_scan_min_rows', 'engine_health_seq_scan_ratio_warn_max', 'pipeline_timezone']),
+   assert_global_coverage: Object.freeze(['coa_neighbourhood_coverage_pass_pct', 'coa_neighbourhood_coverage_warn_pct', 'coa_structure_type_coverage_pass_pct', 'coa_structure_type_coverage_warn_pct', 'cost_coverage_pass_pct', 'cost_coverage_warn_pct', 'external_coverage_pass_pct', 'external_coverage_warn_pct', 'parcel_cost_menu_coverage_pass_pct', 'parcel_cost_menu_coverage_warn_pct', 'pipeline_timezone', 'profiling_coverage_pass_pct', 'profiling_coverage_warn_pct', 'vocab_coverage_pass_pct', 'vocab_coverage_statement_timeout_minutes', 'vocab_coverage_warn_pct', 'zoning_class_coverage_pass_pct', 'zoning_class_coverage_warn_pct']),
+   assert_parcel_sanity: Object.freeze(['max_build_min_dimension_m', 'mislink_footprint_lot_tol', 'parcel_sanity_bylaw_fsi_max', 'parcel_sanity_coa_fsi_max', 'parcel_sanity_comp_fsi_p50_max', 'parcel_sanity_comp_fsi_p50_min', 'parcel_sanity_cost_addition_max_cad', 'parcel_sanity_cost_coherence_tolerance_cad', 'parcel_sanity_dim_lot_tolerance_m', 'parcel_sanity_distribution_median_floor', 'parcel_sanity_distribution_median_multiplier', 'parcel_sanity_distribution_percentile', 'parcel_sanity_footprint_coverage_max_ratio', 'parcel_sanity_gfa_coherence_tolerance_sqm', 'parcel_sanity_greenspace_tolerance_sqm', 'parcel_sanity_height_per_storey_max_m', 'parcel_sanity_height_per_storey_min_m', 'parcel_sanity_lot_geom_tolerance_ratio', 'parcel_sanity_lot_size_max_sqm', 'parcel_sanity_lot_size_min_sqm', 'parcel_sanity_lowrise_bylaw_fsi_max', 'parcel_sanity_lowrise_bylaw_height_max_m', 'parcel_sanity_lowrise_cost_fb_max_cad', 'parcel_sanity_lowrise_coverage_max_pct', 'parcel_sanity_lowrise_maxbuild_height_max_m', 'parcel_sanity_lowrise_maxbuild_stories_max', 'parcel_sanity_lowrise_opt_aor_gfa_max_sqm', 'parcel_sanity_max_build_fsi_max', 'parcel_sanity_max_build_length_max_m', 'parcel_sanity_max_build_width_max_m', 'parcel_sanity_newbuild_cost_per_sqm_max', 'parcel_sanity_newbuild_cost_per_sqm_min', 'parcel_sanity_nonlowrise_opt_aor_gfa_max_sqm', 'parcel_sanity_opt_storeys_max', 'parcel_sanity_priced_newbuild_min_gfa_sqm', 'parcel_sanity_rd_maxbuild_stories_max', 'parcel_sanity_realized_fsi_p90_max', 'parcel_sanity_realized_fsi_p90_min']),
++  // MB-118 (task-508, RR-0758 A): houseplex_min_units is the name Spec 131 LC-65 gave and RR-0758 ruled; the slug-form name is the retired key of migration 286 (deleted by migration 313), so it is grandfathered here by name like its two houseplex siblings.
+   // MB-31 (operator answer CARD-mb31-inc1-stepgates, decision A1, 2026-11-02): the Layer 3 catalogue's settings keep the ids the rulings gave them (S-1 M-404, S-2, G-1, FS-SB1 M-245, FS-SB2 M-256, FS-SB2a); closed here by name, never widened.
+-  compute_maxbld_scenarios: Object.freeze(['fya_porch_allowance_m', 'fya_placeholder_street_radius_m', 'fya_placeholder_street_min_n', 'fya_placeholder_zone_radius_m', 'fya_placeholder_zone_min_n', 'fya_placeholder_ring_depth', 'fya_placeholder_ring_min_n', 'fya_est_min_m', 'fya_est_max_m', 's1_ceiling_min_m', 's1_floor_assembly_m', 's1_parapet_m', 's2_first_floor_above_grade_m', 'footprint_shape_factor', 'houseplex_circulation_share', 'houseplex_unit_min_net_m2']),
++  compute_maxbld_scenarios: Object.freeze(['fya_porch_allowance_m', 'fya_placeholder_street_radius_m', 'fya_placeholder_street_min_n', 'fya_placeholder_zone_radius_m', 'fya_placeholder_zone_min_n', 'fya_placeholder_ring_depth', 'fya_placeholder_ring_min_n', 'fya_est_min_m', 'fya_est_max_m', 's1_ceiling_min_m', 's1_floor_assembly_m', 's1_parapet_m', 's2_first_floor_above_grade_m', 'footprint_shape_factor', 'houseplex_circulation_share', 'houseplex_unit_min_net_m2', 'houseplex_min_units']),
+   compute_parcel_cost_estimates: Object.freeze(['compute_parcel_cost_adjustment_factor_default', 'compute_parcel_cost_batch_size', 'compute_parcel_cost_empty_menu_max_pct', 'compute_parcel_cost_engine_error_max', 'compute_parcel_cost_escalation_fallback_multiplier', 'compute_parcel_cost_escalation_min_multiplier', 'compute_parcel_cost_fsi_max_plausible', 'compute_parcel_cost_heartbeat_minutes', 'compute_parcel_cost_line_total_max_cad', 'compute_parcel_cost_lock_timeout_ms', 'compute_parcel_cost_menu_coverage_min_pct', 'compute_parcel_cost_min_population', 'compute_parcel_cost_min_priceable_area_sqm', 'compute_parcel_cost_phase_timeout_minutes', 'compute_parcel_cost_premium_default', 'compute_parcel_cost_stream_batch_size', 'cost_escalation_index', 'cost_index_stale_months', 'cost_rates_stale_months', 'product_scope_max_existing_gfa_sqm']),
+   enrich_parcels: Object.freeze(['accessory_max_coverage_pct', 'car_footprint_sqm', 'garage_max_gfa_sqm', 'garage_min_footprint_sqm', 'garage_min_lot_sqm', 'garden_suite_max_gfa_sqm', 'garden_suite_min_lot_sqm', 'garden_suite_min_rear_yard_m', 'garden_suite_storeys', 'laneway_suite_max_gfa_sqm', 'laneway_suite_min_lot_sqm', 'laneway_suite_min_rear_yard_m', 'laneway_suite_storeys', 'max_build_lot_max_sqm', 'max_build_lot_min_sqm', 'max_build_min_dimension_m', 'min_soft_landscaping_pct', 'mislink_footprint_lot_tol', 'parcels_dead_tuple_ratio_warn_max', 'parcels_maintenance_timeout_minutes', 'reno_bath_gfa_pct', 'reno_coa_uplift_pct', 'reno_kitchen_gfa_pct', 'road_overlay_distance_m', 'step_post_check_statement_timeout_minutes', 'storey_height_m']),
+   link_massing: Object.freeze(['massing_garage_max_sqm', 'massing_nearest_max_distance_m', 'massing_shed_threshold_sqm']),
+diff --git a/scripts/analysis/rule-lists.json b/scripts/analysis/rule-lists.json
+index 434a7efec5d80beee35817cdf2f5f9c85b15b847..03a6e9fd6eaccf8b2663c7cc17a7acb67c1fb512 100644
+--- a/scripts/analysis/rule-lists.json
++++ b/scripts/analysis/rule-lists.json
+@@ -221,6 +221,12 @@
+       "lists": [],
+       "why": "task-486 (RR-0666 item 2, 2026-12-01; operator, verbatim: \"Approved - 9 sessions is absurd to close a task approved 1. ... 2. The rule-list row for the loop records folder (docs/reports/loop-records/, and docs/reports/red-evidence/ if used). Still open; recommendation (UNVERIFIED): approve.\"; record ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3414): the McBylaws loop round records (docs/reports/loop-records/<increment>/round-N.json, written by scripts/analysis/mcbylaws-loop/loop-gate.mjs run --write through loop-record.mjs) and the red-run evidence files (docs/reports/red-evidence/) matched no row, so a Files line naming one was refused at launch. They are records written by a tool or a gate, like the storage-gate and decision records (gate-and-decision-records row), the panel records and pre-registrations (panel-records row) and the queue records (queue-records row), which attach no list since task-448 (RR-0418, RR-0421 item 4 a, decision-205). So this row attaches no list (the every-task, increment and milestone lists still apply); it only lets a Files line name these records"
+     },
++    {
++      "id": "golden-and-witness-captures",
++      "globs": ["docs/reports/golden/**", "docs/reports/witness/**"],
++      "lists": [],
++      "why": "task-508 (RR-0791, 2026-12-04; operator, verbatim: \"capture row yes\"; record ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4152): the step golden captures (docs/reports/golden/<step>/, e.g. post/standalone.json, explained-diffs.json and recapture.json, written by the golden capture step) and the witness traces (docs/reports/witness/<step>/, e.g. post/standalone.trace.json) matched no row, so a Files line naming one was refused at launch and a commit staging one was refused by the Files-line check. Ruled: a records row with no rule list attached, like the loop and red-evidence records (loop-and-red-evidence-records row), the storage-gate and decision records (gate-and-decision-records row) and the panel records (panel-records row), which attach no list since task-448 (RR-0418, RR-0421 item 4 a, decision-205). So this row attaches no list (the every-task, increment and milestone lists still apply); it only lets a Files line name these records. Not exempt: the captures stay in the review material"
++    },
+     {
+       "id": "review-followups",
+       "globs": ["docs/reports/review_followups.md"],
+diff --git a/scripts/compute-maxbld-scenarios.descriptor.json b/scripts/compute-maxbld-scenarios.descriptor.json
+index 5bcb3fccadfdb138a286fff28616c0c6cf0cc25d..7aad933ac1383ff78816bb60795613cd10175b2f 100644
+--- a/scripts/compute-maxbld-scenarios.descriptor.json
++++ b/scripts/compute-maxbld-scenarios.descriptor.json
+@@ -337,6 +337,7 @@
+       { "name": "fya_est_max_m", "min": 5, "max": 200, "on_invalid": "fail" },
+       { "name": "houseplex_circulation_share", "min": 0.1, "max": 0.1, "on_invalid": "fail" },
+       { "name": "houseplex_unit_min_net_m2", "min": 30, "max": 30, "on_invalid": "fail" },
++      { "name": "houseplex_min_units", "min": 2, "max": 2, "on_invalid": "fail" },
+       { "name": "s1_ceiling_min_m", "min": 2.3, "max": 2.3, "on_invalid": "fail" },
+       { "name": "s1_floor_assembly_m", "min": 0.212, "max": 0.212, "on_invalid": "fail" },
+       { "name": "s1_parapet_m", "min": 0.3, "max": 0.3, "on_invalid": "fail" },
+diff --git a/scripts/seeds/bylaw/layer3-catalogue.json b/scripts/seeds/bylaw/layer3-catalogue.json
+index a54b32c15e76fa8f989e56425242e12329fc0f74..0d0705c262b691f0dd22305bd9e90fef7a19809f 100644
+--- a/scripts/seeds/bylaw/layer3-catalogue.json
++++ b/scripts/seeds/bylaw/layer3-catalogue.json
+@@ -208,6 +208,7 @@
+     {"id":"s2_first_floor_above_grade_m","unit":"m","citation":"M-405 (S-2 = 0, disclosed)","rules":["M-405"]},
+     {"id":"houseplex_circulation_share","unit":"ratio","citation":"M-496 (Q9-1 a): operator value, not a cited OBC figure (confidence low)","rules":["M-496"],"switch":"reading:circulation_share_operator_value"},
+     {"id":"houseplex_unit_min_net_m2","unit":"m2","citation":"M-496 (Q9-2 a): operator value, 30 m2 net, checked against 8 CoA houseplex plans","rules":["M-496"],"switch":"reading:minimum_unit_size_operator_value"},
++    {"id":"houseplex_min_units","unit":"units","citation":"800.50(181), (181)(D); Spec 78:852; LC-65; RR-0758; migration 339; pinned 2","rules":["LC-65"]},
+     {"id":"footprint_shape_factor","unit":"ratio","citation":"LC-69 (131:119)","rules":["LC-69","M-392"],"switch":"reading:shape_calibration","flags_off":["shape_box_assumed"],"flags_on":["shape_calibrated"],"provenance_required_when_on":true},
+     {"id":"compute_maxbld_scenarios_rafter_span_1_m","unit":"m","citation":"OBC 2024 Table 9.23.4.2.-F (SPF No.1/No.2, 400 mm o.c., 1.5 kPa), Table 9.23.16.7.-A, Table 9.29.5.3 (M-462)","rules":["M-462"]},
+     {"id":"compute_maxbld_scenarios_roof_assembly_depth_1_m","unit":"m","citation":"OBC 2024 Table 9.23.4.2.-F (SPF No.1/No.2, 400 mm o.c., 1.5 kPa), Table 9.23.16.7.-A, Table 9.29.5.3 (M-462)","rules":["M-462"]},
+@@ -235,7 +236,7 @@
+     {"id":"footprint_max_m2","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"m2","envelope":true,"expression":"min(buildable_width_m × buildable_depth_m; l2(lot_coverage_pct) × lot_area_m2) × lv(footprint_shape_factor)","clauses":["10.20.30.40(1)","10.20.40.70(1)"],"rules":["G-1","LC-69","M-72","M-385","M-386","M-392"],"example_ids":["FOOT-1","FOOT-2","FOOT-3","FOOT-4","FOOT-5","FOOT-6","FOOT-7","FOOT-8","FOOT-9","FOOT-10","FOOT-11","FOOT-12","FOOT-13","FOOT-14","FOOT-15","FOOT-16","FOOT-17","FOOT-18"],"switch":"formula:footprint_max_m2","status_map":{"setting_not_fitted:footprint_shape_factor":"shape_factor_not_fitted"}},
+     {"id":"height_max_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"m","envelope":false,"expression":"l2(height_m)","clauses":["10.20.40.10(1)"],"rules":["M-61"],"example_ids":["HT-1","HT-2","HT-3"],"switch":"formula:height_max_m"},
+     {"id":"storeys_max","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"storeys","envelope":true,"expression":"if(regulated(height_storeys); l2(height_storeys); floor((l2(height_m) − lv(s2_first_floor_above_grade_m) − (lv(s1_floor_assembly_m) + lv(s1_parapet_m))) ÷ (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m))))","clauses":["10.20.40.10(3)"],"rules":["M-391","M-399","M-404","M-405","M-419","R3-08"],"example_ids":["ST-1","ST-2","ST-3","ST-4","ST-5","ST-6","ST-7","ST-8","ST-9","ST-10"],"switch":"formula:storeys_max","terminal":"refuse","input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"],"lv(s1_parapet_m)":["storeys_from_minimum_ceiling"]}},
+-    {"id":"gfa_max_m2","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"m2","envelope":true,"expression":"min(footprint_max_m2 × storeys_max; l2(fsi) × lot_area_m2; l2(gfa_m2))","clauses":["10.20.40.40(1)"],"rules":["M-72","M-385","M-419","M-420"],"example_ids":["GFA-1","GFA-2","GFA-3","GFA-4","GFA-5","GFA-6","GFA-7","GFA-8","GFA-9"],"switch":"formula:gfa_max_m2","optional_targets":["gfa_m2"],"revisions":[{"increment":"2","switch":"formula:gfa_max_m2:increment_2","expression":"best_of(gfa_flat_m2; gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling: min(storeys_max × footprint_max_m2; l2(fsi) × lot_area_m2; l2(gfa_m2)))","clauses":["10.20.40.40(1)"],"rules":["M-184","M-397","M-467","M-468","M-470","M-471","M-476","L3-F1","L3-F3","S78 item 9","M-476"],"example_ids":["ROOF-7","ROOF-8","ROOF-9","ROOF-10","ROOF-11","ROOF-12","ROOF-13","ROOF-14","ROOF-15","ROOF-16","RAFT-10","REG-1","REG-2","REG-3","REG-4","REG-6","REG-7","REG-8","REG-11"]}]},
++    {"id":"gfa_max_m2","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"m2","envelope":true,"expression":"min(footprint_max_m2 × storeys_max; l2(fsi) × lot_area_m2; l2(gfa_m2))","clauses":["10.20.40.40(1)"],"rules":["M-72","M-385","M-419","M-420"],"example_ids":["GFA-1","GFA-2","GFA-3","GFA-4","GFA-5","GFA-6","GFA-7","GFA-8","GFA-9"],"switch":"formula:gfa_max_m2","optional_targets":["gfa_m2"],"revisions":[{"increment":"2","switch":"formula:gfa_max_m2:increment_2","expression":"best_of(gfa_flat_m2; gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling: min(storeys_max × footprint_max_m2; l2(fsi) × lot_area_m2; l2(gfa_m2)))","clauses":["10.20.40.40(1)"],"rules":["M-184","M-397","M-467","M-468","M-470","M-471","M-476","L3-F1","L3-F3","S78 item 9","M-476"],"example_ids":["ROOF-7","ROOF-8","ROOF-9","ROOF-10","ROOF-11","ROOF-12","ROOF-13","ROOF-14","ROOF-15","ROOF-16","RAFT-10","REG-1","REG-2","REG-3","REG-4","REG-6","REG-7","REG-8","REG-11"]},{"increment":"3","switch":"formula:unit_count:increment_3","expression":"if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) − unit_count; 0 units) > 0 units; 0 m2; best_of(gfa_flat_m2; gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling: min(storeys_max × footprint_max_m2; l2(fsi) × lot_area_m2; l2(gfa_m2))))","clauses":["800.50(181)"],"rules":["LC-65","M-476"],"example_ids":["MB118-E0","MB118-E1"]}]},
+     {"id":"units_max","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"units","envelope":false,"expression":"min(bt_units; l2(dwelling_units_max))","clauses":["M-202(3) as stored"],"rules":["M-202","M-72"],"example_ids":["UN-1","UN-2","UN-3","UN-4"],"switch":"formula:units_max","revisions":[{"increment":"4","switch":"formula:units_max:increment_4","expression":"if(regulated(dwelling_units_max) and l2(dwelling_units_max) < bt_units_floor; refuse(units_differ_from_phase2); min(bt_units; l2(dwelling_units_max)))","clauses":["M-202(3) as stored"],"rules":["M-202","M-72","M-344","M-476"]}]},
+     {"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"2","form":"expr","switch":"formula:front_rear_wall_width_m","id":"front_rear_wall_width_m","unit":"m","envelope":true,"expression":"footprint_max_m2 ÷ buildable_depth_m","clauses":["10.20.40.10(4)(B)","10.10.40.10(11)"],"rules":["M-460","M-200","M-176(1)"],"example_ids":["FLAT-2","FLAT-4","FLAT-8"]},
+     {"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"2","form":"expr","switch":"formula:wall_storeys","id":"wall_storeys","unit":"storeys","envelope":true,"expression":"floor((l2(main_wall_height_m) − lv(s1_floor_assembly_m)) ÷ (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)))","clauses":["10.10.40.10(2)","10.20.40.10(2)","10.20.40.10(4)(A)","10.40.40.10(2)","10.80.40.10(2)"],"rules":["M-459","M-404","M-425","M-176(2)","M-465","M-385"],"example_ids":["MW-11","MW-12","MW-13","MW-14","MW-15","MW-16","MW-17","MW-18","MW-19","MW-20","MW-21","MW-22","MW-23","MW-24","MW-25","MW-26","MW-27","MW-28","MW-31","MW-32","MW-33","REG-9","REG-10"],"input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"]},"revisions":[{"increment":"3","switch":"reading:rm_houseplex_no_main_wall_limit","expression":"if(regulated(main_wall_height_m); floor((l2(main_wall_height_m) − lv(s1_floor_assembly_m)) ÷ (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m))); storeys_max)","clauses":["10.80.40.10(2)"],"rules":["M-190","M-481"]}]},
+diff --git a/scripts/seeds/bylaw/switchboard.json b/scripts/seeds/bylaw/switchboard.json
+index 1e331f1810ee1be83cecd5f8fd75151efdf4dbd2..b3faa1e75fe1c4b894756ae1668d913616eac5f6 100644
+--- a/scripts/seeds/bylaw/switchboard.json
++++ b/scripts/seeds/bylaw/switchboard.json
+@@ -80,6 +80,7 @@
+     {"id":"formula:units_pitched_a","kind":"formula","state":"on","ruling":"M-378; M-496","reason":"increment 3 row units_pitched_a"},
+     {"id":"formula:units_pitched_b","kind":"formula","state":"on","ruling":"M-378; M-496","reason":"increment 3 row units_pitched_b"},
+     {"id":"formula:unit_count","kind":"formula","state":"on","ruling":"M-378; M-496","reason":"increment 3 row unit_count"},
++    {"id":"formula:unit_count:increment_3","kind":"formula","state":"on","ruling":"M-378; M-476; LC-65; RR-0758","reason":"increment 3 revision of row gfa_max_m2, the houseplex unit floor (800.50(181)): a houseplex type whose unit count is below houseplex_min_units reads not_buildable; the rollback switch of the floor (off restores today's rows); while it is on, formula:gfa_max_m2:increment_2 off does not revert to the increment 1 formula (the latest switched-on revision is read)"},
+     {"id":"formula:houseplex_bedrooms","kind":"formula","state":"on","ruling":"M-378; M-496","reason":"increment 3 row houseplex_bedrooms"},
+     {"id":"formula:unit_area_m2","kind":"formula","state":"on","ruling":"M-378; M-496","reason":"increment 3 row unit_area_m2"},
+     {"id":"reading:fitted_house_storey_rule","kind":"reading","state":"on","ruling":"FIT-a; FD-1 (a); FD-4 (a); AR-7 (b); M-481","reason":"the fitted house: the fewest whole storeys on the flat stack (our shape choice, 800.50(820)) and the least height for them under the S-1 / S-2 storey rule","confidence":"medium","evidence":"FITTED-MEASURE FD-4 / ADDON-ALL-ROWS AR-7 (2026-11-12): the storey rule rests on M-404 (OBC minimum ceiling and assembly) and M-405 (S-2 = 0, an assumption); the FD-4 review condition places the medium confidence on this reading row; strengthen with plan facts (storey heights on CoA drawings)"},
+diff --git a/scripts/seeds/logic_variables.json b/scripts/seeds/logic_variables.json
+index ca499fd0255d6f89680b86181d5903e117fd36ac..56b5ca8eee56654fbbf688a7353fa2912e6144b7 100644
+--- a/scripts/seeds/logic_variables.json
++++ b/scripts/seeds/logic_variables.json
+@@ -15,6 +15,14 @@
+     "description": "Spec 69a M-496 (operator \"Q9-2 a\", 2026-11-04; `2026-11-06-batch-bc#CHAT-230.Q9-2`; built by MB-27 inc3 lane E, E8): the minimum livable (net, after the circulation share) area of one dwelling unit in a houseplex, in m2. Operator value, cited against the CoA houseplex plan facts (8 plans, tightest A0226/26EYK at 40 m2 max); the OBC 13.5 m2 combined-space floor is reference only. Confidence medium in the confidence register (Q-CONF a). Feeds the area-based unit count per floor; the 2-4 cap clamp is unchanged. Read by the catalogue setting houseplex_unit_min_net_m2 (rows basement_unit_capacity and the units row) through lv(). CONSUMED by the Layer 3 compute_maxbld_scenarios catalogue.",
+     "admin": { "hidden": "internal" }
+   },
++  "houseplex_min_units": {
++    "default": 2,
++    "type": "number",
++    "min": 2,
++    "max": 2,
++    "description": "MB-118 (task-508; Spec 131 LC-65, \"houseplex_min_units = 2 is a pinned logic variable\"; RR-0758 A, a new stored setting under a non-retired key with its migration, seed row and admin declaration): the fewest dwelling units a detached houseplex may hold, from the houseplex definition 800.50(181) and (181)(D) (\"A houseplex needs at least 2 units\", Spec 78:852). Pinned at 2 (min = max = 2, on_invalid fail). Read by the catalogue setting houseplex_min_units through lv() in the increment 3 revision of the headline floor area gfa_max_m2, behind formula:unit_count:increment_3: a houseplex type whose unit count is computed below 2 reads not_buildable 800.50(181). Inserted by migration 339. CONSUMED by the Layer 3 compute_maxbld_scenarios catalogue.",
++    "admin": { "hidden": "internal" }
++  },
+   "centreline_propagation_coverage_min": {
+     "default": 0.9,
+     "type": "number",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 924c67f7853c1cbd6c2e24f3e0be8119461cfb8f..25d103161a9856beffdef669eb2f61ee02d17e61 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "db3a95952bb07371"
++    "inputs_sha256_16": "9810648eebb686dc"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 4e129dfcbbdfcd89686442839354363e2271d4bc..70510e415082c6b45488882615a29ba430c4cb46 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -5775,7 +5775,7 @@
+       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
+       "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "b582cb8aeb7b4745",
++      "scripts/surfaces/_schema/report-v2.decl.json": "78b927fab38fae60",
+       "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+diff --git a/src/tests/bylaw-switchboard-confidence.logic.test.ts b/src/tests/bylaw-switchboard-confidence.logic.test.ts
+index 5d6b841cdd497af61feb2891d5ccf7da023a3d20..929409d6173384b8fc04d7468af487cda551f156 100644
+--- a/src/tests/bylaw-switchboard-confidence.logic.test.ts
++++ b/src/tests/bylaw-switchboard-confidence.logic.test.ts
+@@ -137,7 +137,7 @@ describe('Q-CONF a every result shows confidence beside each reading it rests on
+ 
+   it('R3 a row that reads footprint_max_m2 rests on the same reading and lists it once (gfa_max_m2)', () => {
+     // the increment-1 formula under test, pinned off: the fixture carries increment-1 inputs only (operator D-5, the switch-on list)
+-    const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off' } }));
++    const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } })); // MB-118 (task-508, RR-0758, named re-pin): the increment 3 floor revision is the latest switched-on formula, so it is off here too and the increment 1 formula is read
+     expect(out.status).toBe('computed');
+     expect(readingsOf(out).map((s: Json) => [s.id, s.state, s.confidence])).toEqual([[SHAPE, 'off', swRow(SHAPE).confidence]]);
+   });
+diff --git a/src/tests/control-panel.logic.test.ts b/src/tests/control-panel.logic.test.ts
+index ccce6b5cd3a5627a86ef411ab42e1c2fa7b896fa..dc309388913bf9edd8e3aa181b458cb3f60a5fd3 100644
+--- a/src/tests/control-panel.logic.test.ts
++++ b/src/tests/control-panel.logic.test.ts
+@@ -203,6 +203,8 @@ const EXPECTED_LOGIC_VAR_KEYS = [
+   // MB-27 inc3 E8 (operator 2026-11-08 E8 5a: the circulation share 0.10 and the minimum unit size 30 m2 net registered now, DB mirror in the held migration, DL-10): +2 keys
+   'houseplex_circulation_share',
+   'houseplex_unit_min_net_m2',
++  // MB-118 (task-508, RR-0758 A; LC-65): the pinned houseplex minimum, DB row by migration 339 (written, not applied): +1 key
++  'houseplex_min_units',
+   's1_floor_assembly_m',
+   's1_parapet_m',
+   's2_first_floor_above_grade_m',
+diff --git a/src/tests/migration-339-houseplex-min-units.infra.test.ts b/src/tests/migration-339-houseplex-min-units.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..355893033216dbc8b95c1a094b061771c53b7417
+--- /dev/null
++++ b/src/tests/migration-339-houseplex-min-units.infra.test.ts
+@@ -0,0 +1,81 @@
++// SPEC LINK: docs/specs/01-pipeline/131_lot_configuration_policy.md LC-65 ("houseplex_min_units = 2 is a pinned logic variable");
++//            docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10 (the houseplex unit floor, 800.50(181)); docs/specs/00_engineering_standards.md (new migrations)
++//
++// MB-118 (task-508, RR-0758 A: a new stored setting under a non-retired key, with its migration, seed row and admin declaration; RR-0763) · reads
++// migrations/339_layer3_houseplex_min_units.sql as text (no DB; the migration is written, not applied: the test-stack rehearsal and the operator's
++// typed GO on dev belong to the database card task-143). Checks: exactly one INSERT with the four columns and the one key; the value is the seed
++// default; the description is byte-identical to the seed; variable_value_json NULL; ON CONFLICT (variable_key) DO NOTHING; no UPDATE; one
++// transaction; a comment-only DOWN; the retired key of migration 286 (deleted by migration 313) is never named. Each RED plant is an in-memory
++// copy of the text, never a file edit.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const ROOT = process.cwd();
++const MIGRATION = 'migrations/339_layer3_houseplex_min_units.sql';
++const KEY = 'houseplex_min_units';
++const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
++const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
++const SEED = JSON.parse(read('scripts/seeds/logic_variables.json')) as Record<string, { default: number; type: string; min: number; max: number; description: string; admin?: { hidden?: string } }>;
++const sql = (t: string): string => t.replace(/'/g, "''");
++// the retired key is the step slug, an underscore, then the key (migration 286; migration 313 deletes it); built here, never written whole
++const RETIRED = ['compute', 'maxbld', 'scenarios', KEY].join('_');
++
++export const migrationProblems = (s: string): string[] => {
++  const up = upOf(s);
++  const out: string[] = [];
++  const inserts = up.match(/INSERT INTO/g) ?? [];
++  if (inserts.length !== 1) out.push(`expected exactly one INSERT, found ${inserts.length}`);
++  const m = /INSERT INTO logic_variables \(variable_key, variable_value, variable_value_json, description\) VALUES\s+([\s\S]*?)\s+ON CONFLICT \(variable_key\) DO NOTHING;/.exec(up);
++  if (!m) { out.push('no INSERT ... ON CONFLICT (variable_key) DO NOTHING'); return out; }
++  const rows = [...(m[1] ?? '').matchAll(/\('([a-z_]+)', (-?\d+(?:\.\d+)?), NULL, '((?:[^']|'')*)'\)/g)];
++  const keys = rows.map((r) => r[1]);
++  if (JSON.stringify(keys) !== JSON.stringify([KEY])) out.push(`keys ${keys.join(',')} are not the one key ${KEY}`);
++  for (const r of rows) {
++    const k = r[1] as string;
++    const s0 = SEED[k];
++    if (!s0) { out.push(`${k}: not in the seed`); continue; }
++    if (Number(r[2]) !== s0.default) out.push(`${k}: the value is not the seed default`);
++    if (r[3] !== sql(s0.description)) out.push(`${k}: the description is not byte-identical to the seed`);
++  }
++  if (/\bUPDATE\b/i.test(up)) out.push('an UPDATE');
++  if (/ALTER TABLE|DROP |DELETE FROM/i.test(up)) out.push('a table altered or rows deleted');
++  if (!up.trim().startsWith('BEGIN;') || !up.trim().endsWith('COMMIT;')) out.push('not one transaction');
++  if (s.includes(RETIRED)) out.push('the retired key is named');
++  const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);
++  if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');
++  return out;
++};
++
++describe('migration 339: houseplex_min_units = 2, the stored houseplex minimum (data, not code)', () => {
++  it('the seed holds the pinned row: default 2, min = max = 2, number, hidden internal (RR-0758 A; LC-65)', () => {
++    expect(SEED[KEY]).toMatchObject({ default: 2, type: 'number', min: 2, max: 2, admin: { hidden: 'internal' } });
++    expect(SEED[KEY]?.description).toContain('800.50(181)');
++    expect(SEED[KEY]?.description).toContain('migration 339');
++    expect(Object.keys(SEED)).not.toContain(RETIRED);
++  });
++  it('the committed migration is clean and written, not applied', () => {
++    const text = read(MIGRATION);
++    expect(migrationProblems(text)).toEqual([]);
++    expect(text).toContain('WRITTEN, NOT APPLIED');
++  });
++  it('RED: a value that differs from the seed', () => {
++    expect(migrationProblems(read(MIGRATION).replace(`('${KEY}', 2,`, `('${KEY}', 3,`))).toContain(`${KEY}: the value is not the seed default`);
++  });
++  it('RED: a description that drifts from the seed', () => {
++    expect(migrationProblems(read(MIGRATION).replace(`('${KEY}', 2, NULL, '`, `('${KEY}', 2, NULL, 'x`))).toContain(`${KEY}: the description is not byte-identical to the seed`);
++  });
++  it('RED: the insert without ON CONFLICT DO NOTHING', () => {
++    expect(migrationProblems(read(MIGRATION).replace(/\s+ON CONFLICT \(variable_key\) DO NOTHING;/, ';')).length).toBeGreaterThan(0);
++  });
++  it('RED: an UPDATE, a second INSERT, the retired key or a second key', () => {
++    const t = read(MIGRATION);
++    expect(migrationProblems(t.replace('COMMIT;', `UPDATE logic_variables SET variable_value = 1 WHERE variable_key = '${KEY}';\nCOMMIT;`))).toContain('an UPDATE');
++    expect(migrationProblems(t.replace('COMMIT;', "INSERT INTO logic_variables (variable_key) VALUES ('x');\nCOMMIT;")).length).toBeGreaterThan(0);
++    expect(migrationProblems(`${t}\n-- ${RETIRED}\n`)).toContain('the retired key is named');
++    expect(migrationProblems(t.replace(`('${KEY}', 2,`, "('other_key', 2,")).length).toBeGreaterThan(0);
++  });
++  it('RED: an uncommented DOWN line', () => {
++    expect(migrationProblems(`${read(MIGRATION)}\nDELETE FROM logic_variables WHERE variable_key = '${KEY}';\n`).length).toBeGreaterThan(0);
++  });
++});
+diff --git a/src/tests/r-de-vocabulary.logic.test.ts b/src/tests/r-de-vocabulary.logic.test.ts
+index bd36a2ff53399b0b8e261583b18208c330bb73a0..e9401902a76e11e47a2553e5089754382a970899 100644
+--- a/src/tests/r-de-vocabulary.logic.test.ts
++++ b/src/tests/r-de-vocabulary.logic.test.ts
+@@ -90,6 +90,19 @@ describe('R-DE cross-step vocabulary locks (McDonald\'s Airtight V3)', () => {
+     expect(items({ config: { logic_variables: [{ name: 'floor_pct' }] } })).toContain('vocab.config.logic_variables.floor_pct');
+   });
+ 
++  // MB-118 (task-508, RR-0758 A): houseplex_min_units is the name Spec 131 LC-65 gave and RR-0758 ruled (the slug-form name is the retired key of
++  // migration 286, deleted by migration 313), so it joins the Layer 3 step's grandfather list by name; a new name outside the form is still RED
++  it('(v) MB-118: the step descriptor declares houseplex_min_units (pinned 2, on_invalid fail) and it raises no R-DE (v) violation; a planted new name still does', async () => {
++    const fs = await import('node:fs');
++    const file = fs.readdirSync(path.join(process.cwd(), 'scripts')).find((f) => f.endsWith('-scenarios.descriptor.json')) as string;
++    const d = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts', file), 'utf8')) as { identity: { name: string }; config: { logic_variables: Array<{ name: string; min?: number; max?: number; on_invalid?: string }> } };
++    expect(d.config.logic_variables.find((v) => v.name === 'houseplex_min_units')).toEqual({ name: 'houseplex_min_units', min: 2, max: 2, on_invalid: 'fail' });
++    const step = d.identity.name;
++    const named = (name: string) => CB.vocabularyViolations(desc({ identity: { name: step, archetype: 'LINK', spec: '43' }, config: { logic_variables: [{ name }] } }), ctx).map((v) => v.item);
++    expect(named('houseplex_min_units')).not.toContain('vocab.config.logic_variables.houseplex_min_units');
++    expect(named('houseplex_max_units'), 'a planted new name outside the form is RED').toContain('vocab.config.logic_variables.houseplex_max_units');
++  });
++
+   // rule-map: R-FE — the register row for W4A-R3 (integrate-12): the shared arm is a closed list with listed consumers
+   it('(v) shared arm (W4A-R3 + Q-C3, operator y 2026-10-18): a name read by two or more steps keeps its name only on the closed SHARED_LOGIC_VARIABLES list, and only for a listed consumer', () => {
+     const shared = (CB as unknown as { SHARED_LOGIC_VARIABLES: Record<string, { consumers: string[]; owner: string }> }).SHARED_LOGIC_VARIABLES;
+diff --git a/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
+index cecc59b7f27e9b300f7605abe1def3a295bd3236..e7320142607a695fbb5be2cdfd35cbaaa62780bf 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
+@@ -112,7 +112,7 @@ describe('MB-31 footprint shape switch, LC-69 / M-392 (waits B5)', () => {
+   it('R3-02: gfa_max_m2 carries the box assumption and takes min(198 x 3, 0.6 x 600) = 360', () => {
+     const inp = base();
+     inp.l2 = { ...baseL2(), height_storeys: cell(3), height_m: cell(10), fsi: cell(0.6) };
+-    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form)
++    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form); named re-pin (MB-118, task-508): the increment 3 floor revision is off too
+     const out = R.runRow('gfa_max_m2', inp);
+     expect(out.status).toBe('computed');
+     expect(out.value).toBeCloseTo(360, 6);
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+index 9633d482744a440903988964ddfde17fb9fe59c2..4d65e48e7f09da0c3a54892769ce1c7b9363a96c 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+@@ -62,7 +62,9 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
+       const row = SEEDS.catalogue.rows.find((r: Json) => r.id === id);
+       expect(row.increment).toBe('1');
+       // MB-27 increment 5 Part B (named re-pin, lane B5B-4, narrow lot): buildable_width_m carries a second revision, increment 5, behind formula:buildable_width_m:increment_5
+-      expect(row.revisions).toHaveLength(id === 'buildable_width_m' ? 2 : 1);
++      // MB-118 (task-508, RR-0758, named re-pin): gfa_max_m2 carries a second revision, increment 3, behind formula:unit_count:increment_3 (the houseplex unit floor)
++      expect(row.revisions).toHaveLength(2);
++      if (id === 'gfa_max_m2') expect([row.revisions[1].increment, row.revisions[1].switch]).toEqual(['3', 'formula:unit_count:increment_3']);
+       expect(row.revisions[0].increment).toBe('2');
+       expect(row.revisions[0].switch).toBe(`formula:${id}:increment_2`);
+       expect(SEEDS.switchboard.rows.map((s: Json) => s.id)).toContain(row.revisions[0].switch);
+@@ -121,7 +123,7 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
+   it('REG-11 (M-476) gfa_max_m2 with its increment-2 switch off is the increment-1 value 3 × 79.1505 = 237.4515, the switch listed as off', () => {
+     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+     const l2 = { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: '10.80.40.40(1)#(1)(B)' } };
+-    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off' } });
++    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } }); // named re-pin (MB-118, task-508): the increment 3 floor revision is the latest switched-on formula, so it is off too and the increment 1 formula is read
+     expect(out.status).toBe('computed');
+     expect(out.value).toBeCloseTo(237.4515, 9);
+     expect(out.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'off' });
+@@ -211,7 +213,8 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
+     expect(off).toEqual(['reading:shape_calibration']);
+   });
+ 
+-  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-2 headline (equal to the four switches set on), and the three GFA form rows are shown', () => {
++  // named re-pin (MB-118, task-508)
++  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-3 headline as seeded (equal to the four switches set on), and the three GFA form rows are shown', () => {
+     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+     const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
+     const out = R.runAllRows(base);
+@@ -220,10 +223,20 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
+     const pm = out.find((r: Json) => r.row === 'gfa_pitched_m2');
+     expect(String(pm && pm.reason)).not.toMatch(/^switched_off:/);
+     const head = out.find((r: Json) => r.row === 'gfa_max_m2');
+-    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
++    expect(head.switches).toContainEqual({ id: 'formula:unit_count:increment_3', state: 'on' });
+     const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
+     expect(head).toEqual(R.runAllRows({ ...base, switches: ON }).find((r: Json) => r.row === 'gfa_max_m2'));
+   });
++
++  // named re-pin (MB-118, task-508)
++  it('QD-2b with the floor switch off, gfa_max_m2 is the increment-2 headline (equal to the four switches set on and the floor switch off)', () => {
++    const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
++    const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
++    const head = R.runAllRows({ ...base, switches: { 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2');
++    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
++    const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
++    expect(head).toEqual(R.runAllRows({ ...base, switches: { ...ON, 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2'));
++  });
+ });
+ 
+ describe('MB-27 slot 61 (operator "Q-T61 (a)"): the pitched form is offered where the threshold is unregulated or not_applicable', () => {
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+index a5a406a750af7db32031a9d87e2807cc68f978c1..4405fcb69d13736e46cf17d9f1e503e375d94dd5 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+@@ -20,7 +20,9 @@ const req = createRequire(path.join(ROOT, 'package.json'));
+ const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+ const FIXTURE = 'src/tests/fixtures/layer3/increment-2/examples.json';
+ // operator "Q-default a": these four default OFF; the examples are the increment-2 key, so they run with them on
+-const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
++// named re-pin (MB-118, task-508; grounder build ruling build#1 at 91fcbc2ef): the increment 3 floor revision is off in this runner, so an example that switches
++// the increment-2 headline off (REG-11) still reads the increment-1 formula; no example, key or tolerance changes (examples.json untouched)
++const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on', 'formula:unit_count:increment_3': 'off' };
+ 
+ const loadSeeds = (): Json => ({
+   catalogue: readJson('scripts/seeds/bylaw/layer3-catalogue.json'),
+

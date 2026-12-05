@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T16:34:00Z'
+updated_date: '2026-12-05T16:46:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -582,4 +582,6 @@ Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end
 2026-12-05 (lane mcengine508, session 7; grounder ruling of 2026-12-05: LANE FIX COMPLIANT): named re-pin of P7 in src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (PARENT_SHA). Commit D edits the gfa_max_m2 catalogue row (its second revision) and inserts the switch row formula:unit_count:increment_3 inside switchboard rows 0 to 182, both inside the hashed ranges, so the parent hash moves 094b2d0918a1... -> 6fc25d7a4f5b... The new value was computed read-only with the test's own sha() over the same inputs on the commit D bytes, and its first 12 hex equal the value the station printed (6fc25d7a4f5b). The test file is not an input of loop record round-90, so the record is not re-written.
 
 DATED NOTE 2026-12-05 (lane mcengine508, session 7; D-91, pre-approved, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:509-512; precedents 3b60c8470 (task-269) and 5ff4923c5 (task-487); grounder ruling of 2026-12-05: LANE FIX COMPLIANT): the Files line in the Description gains the 29 step scorecard reports under docs/reports (the same 29 paths task-269 and task-487 refreshed), nothing else on it changed. Why: the station on 7cdc9f5e9 failed on 29 stale Rule 13 scorecard blocks (src/tests/step-conformance.infra.test.ts:2616); row 1 of every scorecard reads the migrations count (scripts/analysis/step-validate.mjs:1719), which migration 339 moves 320 -> 321. Each report was run alone with node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (no --all, no database); numstat 1/1 in all 29, row 1 only. 17 runs exited 2 after writing, on the data-validator step that refuses with no explicit database target (no connection made).
+
+2026-12-05 (lane mcengine508, session 7): station PASS on 354274f68 (~/Buildo-scratch/push-station/pass/354274f684b3fb7b44d5a66bab7e4ee522df8554.pass), after the P7 named re-pin (8bc532fef) and the 29 scorecard refresh (354274f68). Output review round 1 inputs: context-r6.md (backlog-brief.mjs --stage 1), the whole-change diff from check-lane-close.mjs --review-diff task-508 (265,845 chars, 71 files) split by lens-input into 4 chunks, in-out-code-review-p1..p4.txt; lens-code-review once per part; no compliance lens (every list is output_off).
 <!-- SECTION:NOTES:END -->
