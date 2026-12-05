@@ -57,7 +57,7 @@ import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
 const PLACEHOLDER_CONTEXT = '(no pasted context provided)';
-const git = (a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }); return { status: r.status ?? 1, stdout: r.stdout ?? '' }; };
+const git = (a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }); return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' }; };
 // task-483 item 2: the close's one reader of a repo file (the index first, then HEAD), at module level so the close and --outcomes call the same function
 const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
 const fail = (lines) => { for (const l of lines) process.stderr.write(`check-lane-close: ${l}\n`); return 1; };
@@ -85,7 +85,8 @@ export const GROUNDER_RULES = [
   '(6) the quote holds no double quote, no backtick and no asterisk (a double quote ends the quote, and backticks and asterisks are stripped from the whole line, so the quote is then not found on its line)',
   '(7) every quote is unique across all verdict lines',
   '(8) the full text of the cited line occurs at most 3 times in its file',
-  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold',
+  // task-509 C5 (the card's gap line (4) of 2026-12-05): (9) says where the severity is read, as reasonSev and outcomeErrors read it (the first word only, S5 of task-453)
+  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; the severity is the FIRST word of the reason ("LOW because ..."), a severity word later in the reason (severity=LOW) is not read; a CONFIRMED or CONFLICT verdict with no severity word first takes the severity of the lens or seat finding (CRITICAL if it has none); and pile or wontfix closes only a LOW or NIT',
   '(10) the Grounder and Lane header lines, and a Ruled line for every output',
   '(11) a fold does not decide a question left for the operator; it may build the recommended default only if it says pending that item and what a no changes',
   '(12) a ruling is cited only for what its verbatim text holds; a Reading line or an orchestrator item is named as that, never as a ruling, and a number no ruling gives is called derived or put as a question',
@@ -950,6 +951,57 @@ export function pureStatusMove({ headText, stagedText, finished }) {
   } catch { return false; }
 }
 
+const TABLE_PATH = 'scripts/analysis/rule-lists.json';
+/** task-509 C3: 'present' (git show-ref --verify exits 0), 'absent' (exit 1 and git for-each-ref lists nothing and warns nothing), else 'error' (a broken or unreadable ref). */
+function refState(ref) {
+  const sr = git(['show-ref', '--verify', '--quiet', ref]);
+  if (sr.status === 0) return 'present';
+  if (sr.status !== 1) return 'error';
+  const fe = git(['for-each-ref', '--format=%(refname)', ref]);
+  return fe.status === 0 && fe.stdout.trim() === '' && fe.stderr.trim() === '' ? 'absent' : 'error';
+}
+/**
+ * task-509 C3 (Spec 137 7.4; the card's gap line (2) of 2026-12-05): a lane commit that stages the rule table (A, M or D) is refused at commit time when the launch Files line of
+ * its task does not name the table, because the close reads the table from the range base unless the launch card names it (ownsTable, below): the refusal used to come only at the close.
+ * Passes: a commit on the board branch itself; a repo with neither board ref; a commit with no Task: trailer (check-backlog-task refuses that for scripts paths); a task whose board copy
+ * is absent or holds no @lane- assignee (no launch to read); a merge whose staged table is the merged branch's own blob (the first MERGE_HEAD line). Fails closed on every failed read.
+ */
+export function tableLaunchErrors({ message, staged, inMerge }) {
+  if (!staged.includes(TABLE_PATH)) return [];
+  if (message === null) return [`the commit message file cannot be read, so the Task: trailers of a commit that edits ${TABLE_PATH} cannot be judged (fail closed)`];
+  const head = git(['symbolic-ref', '-q', 'HEAD']);
+  if (head.status === 0 && head.stdout.trim() === BOARD_REFS[0]) return [];
+  const states = BOARD_REFS.map((r) => ({ r, s: refState(r) }));
+  const broken = states.find((x) => x.s === 'error');
+  if (broken) return [`the board ref ${broken.r} cannot be read (git show-ref and git for-each-ref give no clean answer), so whether the launch Files line of this commit's task names ${TABLE_PATH} cannot be decided (fail closed)`];
+  const boardRef = states.find((x) => x.s === 'present')?.r;
+  if (!boardRef) return [];
+  if (inMerge) {
+    const mh = git(['rev-parse', `MERGE_HEAD:${TABLE_PATH}`]); const ix = git(['rev-parse', `:${TABLE_PATH}`]);
+    if (mh.status === 0 && ix.status === 0 && mh.stdout.trim() === ix.stdout.trim()) return [];
+  }
+  const ids = [...new Set([...String(message ?? '').matchAll(/^Task:\s*(task-\d+)\s*$/gim)].map((m) => m[1].toLowerCase()))];
+  const errors = [];
+  for (const id of ids) {
+    const num = id.replace(/^task-0*/, '');
+    const ls = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']);
+    if (ls.status !== 0) { errors.push(`${id}: git ls-tree ${boardRef} backlog/tasks/ failed, so the board copy of the task cannot be read (fail closed)`); continue; }
+    const boardFile = ls.stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
+    if (!boardFile) continue;
+    const bx = git(['show', `${boardRef}:${boardFile}`]);
+    if (bx.status !== 0) { errors.push(`${id}: git show ${boardRef}:${boardFile} failed, so the board copy of the task cannot be read (fail closed)`); continue; }
+    const laneAssign = asList(parseFM(bx.stdout).fm.assignee).map(String).find((a) => /^@lane-/.test(a));
+    if (!laneAssign) continue;
+    const L = launchCommitOf({ ref: boardRef, laneAssign, file: boardFile });
+    if (!L) { errors.push(noLaunchLine(id, boardRef, laneAssign, boardFile)); continue; }
+    if (git(['merge-base', '--is-ancestor', L, 'HEAD']).status !== 0) { errors.push(`${id}: the launch commit ${L.slice(0, 9)} is not an ancestor of HEAD: this branch was not cut from the task's launch`); continue; }
+    const lx = git(['show', `${L}:${boardFile}`]);
+    if (lx.status !== 0) { errors.push(`${id}: git show ${L.slice(0, 9)}:${boardFile} failed, so the card at the launch commit cannot be read (fail closed)`); continue; }
+    if (!coveredBy(filesEntries(lx.stdout) ?? [], TABLE_PATH)) errors.push(`${id}: this commit edits ${TABLE_PATH}, but the task's launch Files line (at ${L.slice(0, 9)}) does not name it, so the close would judge the task by the range base's table and refuse it then; a lane's own row applies only when its launch Files line names ${TABLE_PATH}: land the row on the board under its ruling (a board commit, the form of b0338f0d2), then merge that named board commit into the lane (the form of 80ef23f5a)`);
+  }
+  return errors;
+}
+
 function check(msgFile) {
   if (!msgFile) return fail(['usage: check-lane-close.mjs <commit-msg-file>']);
   const top = git(['rev-parse', '--show-toplevel']).stdout.trim() || process.cwd();
@@ -991,6 +1043,8 @@ function check(msgFile) {
     if (was.status === 0 && staged.every((p) => p.startsWith('backlog/')) && boardRef && git(['merge-base', '--is-ancestor', 'HEAD', boardRef]).status === 0 && pureStatusMove({ headText: was.stdout, stagedText: now.stdout, finished })) continue;
     moves.push({ f, now: now.stdout, fm, headFm, status, headText: was.status === 0 ? was.stdout : '' });
   }
+  // task-509 C3: a lane commit that stages the rule table is refused when its task's launch Files line does not name it (tableLaunchErrors)
+  { let message = null; try { message = fs.readFileSync(msgFile, 'utf8'); } catch { message = null; } const te = tableLaunchErrors({ message, staged, inMerge }); if (te.length) return fail(te); }
   // task-470 piece A (RR-0513 A): a commit that moves no task has the form of its staged lane out files checked (never in a merge: those were checked on their own branches); removing this call is the switch off
   if (moves.length === 0) return inMerge ? 0 : recordsFormErrors(boardRef);
   if (!boardTable) return fail([`the board ref ${BOARD_REFS[0]} or its scripts/analysis/rule-lists.json cannot be read: a task close needs the board, because the keys that decide what is checked and the task's launch commit come from it (fail closed)`]);

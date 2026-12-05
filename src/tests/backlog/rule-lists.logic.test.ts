@@ -401,6 +401,14 @@ describe('V2.LIST: every task gets the five words, the plan protocol and its mil
     expect(ctl.stderr).toContain('matched by no row of scripts/analysis/rule-lists.json');
     expect(ctl.stderr).toContain('scripts/ai-env-check.mjs');
   });
+  // task-509 C3 (plan section 2(b)): the unmatched-path refusal says a lane's own row applies only when its launch Files line names the table, and still begins "(add a row"
+  // (the check-tasks parser, rule-lists.mjs, reads the path list up to that text)
+  it('RL1: the matched-by-no-row refusal names the launch Files rule and keeps the "(add a row" text the check-tasks parser reads', () => {
+    const r = script(CLI, ['resolve', '--files', 'scripts/ai-env-check.mjs', '--type', 'fix', '--letter', 'S']);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain("a lane's own row applies only when its launch Files line names scripts/analysis/rule-lists.json: land the row on the board under its ruling and merge that named board commit");
+    expect(/matched by no row[^:]*: (.*?) \(add a row/.exec(r.stderr)?.[1]).toBe('scripts/ai-env-check.mjs');
+  });
   it('verifyResolved (what validate and check-tasks run): a resolved set that lacks an every_task list or the milestone list is named; the real resolution passes', async () => {
     const { verifyResolved } = await mod();
     const t = real();

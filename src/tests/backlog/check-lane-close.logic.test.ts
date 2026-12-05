@@ -1659,6 +1659,72 @@ describe('task-470 T3b: the ROUND2 switch (roundSkip, pure)', () => {
   });
 });
 
+// task-509 C3 (plan section 2; the card's gap line (2) of 2026-12-05): a lane commit that stages the rule table is refused at commit time when the launch Files line of its task
+// does not name the table (the close reads the table from the range base unless the launch card names it, ownsTable); before, the refusal came only at the close (9617ed84d)
+describe('task-509 C3: the rule table edited in a lane whose launch Files line does not name it', () => {
+  const TP = 'scripts/analysis/rule-lists.json';
+  const NAMED = "a lane's own row applies only when its launch Files line names";
+  type TO = { files?: string; assignee?: boolean; trailer?: string | false; onBoard?: boolean; noBoard?: boolean; corruptRef?: boolean; del?: boolean; merge?: 'same' | 'resolve';
+    noLaunch?: boolean; cutBeforeLaunch?: boolean };
+  function tl(o: TO = {}) {
+    const d = tmp('tl');
+    const g = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: d });
+    const w = (f: string, t: string) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); };
+    const card = (assignees: string[]) => taskText({ status: 'RUNNING', files: o.files ?? 'src/a.ts', assignees });
+    g('init', '-q', '.');
+    w(TP, JSON.stringify(TABLE));
+    w('src/a.ts', AFILE);
+    const withLane = o.assignee === false ? [] : ['@lane-BL-COMPLY2'];
+    const late = Boolean(o.cutBeforeLaunch);
+    w(TASK, card(late ? [] : withLane));
+    g('add', '-A'); g('commit', '-qm', 'launch');
+    const main = g('symbolic-ref', '--short', 'HEAD').stdout.trim();
+    g('branch', 'wf2/board');
+    // the pickaxe the launch search runs (git log -S) shows no diff for a root commit when log.showRoot is false: the card holds the assignee, the search returns nothing
+    if (o.noLaunch) g('config', 'log.showRoot', 'false');
+    if (o.cutBeforeLaunch) { // the take lands on the board after the lane branch was cut
+      g('symbolic-ref', 'HEAD', 'refs/heads/wf2/board'); g('reset', '-q', '--hard'); w(TASK, card(withLane)); g('add', '-A'); g('commit', '-qm', 'take');
+      g('symbolic-ref', 'HEAD', `refs/heads/${main}`); g('reset', '-q', '--hard');
+    }
+    if (o.onBoard) { g('symbolic-ref', 'HEAD', 'refs/heads/wf2/board'); g('reset', '-q', '--hard'); }
+    if (o.noBoard) g('branch', '-D', 'wf2/board');
+    if (o.corruptRef) fs.writeFileSync(path.join(d, '.git/refs/heads/wf2/board'), 'not an object name\n');
+    const edited = JSON.stringify({ ...TABLE, rows: [{ ...TABLE.rows[0], why: 'src, a row ruled after launch' }] });
+    if (o.merge) { // a merge in progress: MERGE_HEAD names a commit whose table is the edited one
+      w(TP, edited); g('add', TP);
+      const side = g('commit-tree', g('write-tree').stdout.trim(), '-p', 'HEAD', '-m', 'board row').stdout.trim();
+      if (o.merge === 'resolve') { w(TP, JSON.stringify({ ...TABLE, rows: [{ ...TABLE.rows[0], why: 'src, hand-resolved in the merge' }] })); g('add', TP); }
+      fs.writeFileSync(path.join(d, '.git/MERGE_HEAD'), `${side}\n`);
+    } else if (o.del) g('rm', '-q', '--cached', TP); // a staged deletion; the working copy stays so the table read before the check succeeds
+    else { w(TP, edited); g('add', TP); }
+    const msg = path.join(d, '.git/MSG');
+    fs.writeFileSync(msg, `fix(137_mcqueue): a late row\n\n${o.trailer === false ? '' : (o.trailer ?? 'Task: task-7')}\n`);
+    return script('scripts/hooks/check-lane-close.mjs', [msg], { cwd: d });
+  }
+  const ok = (r: { status: number | null; stderr: string }) => expect(r.status, r.stderr).toBe(0);
+  const no = (r: { status: number | null; stderr: string }, re: RegExp | string) => { expect(r.status, r.stderr).toBe(1); expect(r.stderr).toMatch(re); };
+  it('T2a: a RUNNING lane stages the table and its launch Files line does not name it: refused with the remedy (it passed before)', () => {
+    const r = tl();
+    no(r, NAMED);
+    expect(r.stderr).toContain('b0338f0d2');
+    expect(r.stderr).toContain('80ef23f5a');
+  });
+  it('T2b: the launch Files line names the table: exit 0', () => ok(tl({ files: `src/a.ts, ${TP}` })));
+  it('T2c: a merge whose staged table is the merged branch blob: exit 0', () => ok(tl({ merge: 'same' })));
+  it('T2d: a commit on the board branch itself: exit 0', () => ok(tl({ onBoard: true })));
+  it('T2e: no board ref at all: exit 0', () => ok(tl({ noBoard: true })));
+  it('T2f: a staged deletion of the table is an edit: refused without the Files entry, exit 0 with it', () => {
+    no(tl({ del: true }), NAMED);
+    ok(tl({ del: true, files: `src/a.ts, ${TP}` }));
+  });
+  it('T2g: no Task: trailer: exit 0 (check-backlog-task refuses that commit for scripts paths)', () => ok(tl({ trailer: false })));
+  it('T2h: the board copy has no @lane- assignee (no launch to read): exit 0', () => ok(tl({ assignee: false })));
+  it('T2i: an assignee with no launch commit on the board first-parent chain: refused with the close line', () => no(tl({ noLaunch: true }), /no launch commit found/));
+  it('T2j: the launch commit is not an ancestor of HEAD: refused', () => no(tl({ cutBeforeLaunch: true }), /is not an ancestor of HEAD/));
+  it('T2k: a board ref that cannot be read is refused, not passed', () => no(tl({ corruptRef: true }), /the board ref refs\/heads\/wf2\/board cannot be read/));
+  it('T2l: a merge that hand-resolves the table (equal to neither parent) is refused when the launch Files line does not name it', () => no(tl({ merge: 'resolve' }), NAMED));
+});
+
 describe('task-470 T4 (piece A, RR-0513 A): the review file form is checked at the records commit', () => {
   const LENS: Opts = { ...SPLIT, split: { max: 4000, lens: true } };
   const badP1 = (l: Lane): Lane => ({ ...l, 'out-code-review-p1.txt': String(l['out-code-review-p1.txt']).replace(/prompt_sha256=[0-9a-f]{64}/, `prompt_sha256=${'b'.repeat(64)}`) });

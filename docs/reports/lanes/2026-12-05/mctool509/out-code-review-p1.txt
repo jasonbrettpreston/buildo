@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T20:19:26.964Z file_sha256=3b9fcd8335dfc0d496e8c1c926194df4a68e5edfe86ab89ff394b1cb77f23ccf prompt_sha256=37eb8f0ff8b6ff4e70eecd5c771886bfc7a555b61aa4977a3ee9e11ab98983f0
+🔍 Lens review of docs/reports/lanes/2026-12-05/mctool509/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13935 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 28888 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 42384 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 55244 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 68421 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 81385 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 94269 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 107391 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 119535 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 132942 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 145735 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 158664 chars, answer 0 chars, 180s
+[deepseek-review] deepseek-reasoner working… reasoning 171080 chars, answer 0 chars, 195s
+[deepseek-review] deepseek-reasoner working… reasoning 183891 chars, answer 0 chars, 210s
+[deepseek-review] deepseek-reasoner working… reasoning 196876 chars, answer 0 chars, 225s
+DEFER severity=LOW — scripts/analysis/mcbylaws/gate.mjs "return [...(common ?? [])].sort().map((p) => ({ status: 'M', score: null, path: p, oldPath: null }));" — every combined path is handed to judgeCommit as M with oldPath null and the read uses --no-renames, while the range mode builds entries from `-M` with real statuses; a merge that adds a file no parent holds, deletes one both parents hold, or moves a governed file is judged from different input at commit time than at the station, and M1 to M9 cover no rename case — take `--name-status` against HEAD and set A (absent from every parent), D (absent from the index) or M, keeping oldPath for renames, or reuse mergeArms over the index
+
+DEFER severity=LOW — src/tests/mcbylaws-gate.logic.test.ts "const outcome = seen === 'present' ? 'committed' : 'refused';" — M4b derives the expected result from what the hook observed and asserts only that outcome and record agree, so it passes whether the automatic `git merge --no-ff -m` commits or is refused, and cannot catch a regression in the behaviour the card's note records (MERGE_HEAD present at commit-msg) — assert `expect(h.recorded()).toBe('present')` and `expect(m.status, out).toBe(0)`, and drop the console.log
+
+DEFER severity=NIT — scripts/hooks/check-lane-close.mjs "try { message = fs.readFileSync(msgFile, 'utf8'); } catch { message = null; }" — the catch reassigns the value `let message = null` already gave it, so the assignment is dead; an empty catch with the initialiser, or a single helper that returns null, is clearer
+
+DEFER severity=NIT — scripts/hooks/check-lane-close.mjs "const ids = [...new Set([...String(message ?? '').matchAll(/^Task:\s*(task-\d+)\s*$/gim)].map((m) => m[1].toLowerCase()))];" — `message === null` already returned two statements earlier, so the `?? ''` guard can never fire and reads as if a null path still exists; use `message` directly
+
+DEFER severity=NIT — src/tests/backlog/backlog-brief.logic.test.ts "expect(pile('the guard only renames a local variable, severity=LOW', 'MED').join('\n')).toContain('pile is not allowed for a MED BUG finding');" — FW3 pins the CONFIRMED severity fallback but not the CONFLICT clause the same GROUNDER_RULES[8] text prints ("a CONFIRMED or CONFLICT verdict with no severity word first ... CRITICAL if it has none"), so the CRITICAL-with-none branch of the new form is unverified by any case — add a CONFLICT verdict with no lens severity and expect the CRITICAL refusal
+
+VERDICT: PASS on code correctness
+
+---
+⏱  232559ms (232.6s)
+📊 Tokens — total: 81907, input: 26449, output: 55458, reasoning: 54786

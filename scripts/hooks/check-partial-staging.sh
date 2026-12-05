@@ -10,7 +10,11 @@
 # Second block (WF2 hygiene H2): the same preamble refuses a staged blob over
 # 50 MB — GitHub warns at 50 MB and rejects at 100 MB, and history is never
 # rewritten, so a big blob that lands is permanent.
-PARTIAL="$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+# task-509 C4: both staged-name reads run with core.quotepath=false (the form of check-task-files.mjs), so a name
+# holding a non-ASCII character (task-1·B.md) is printed raw, not quoted: the size read no longer fails on it and the
+# partial-staging read no longer matches nothing. A name holding a tab, newline, double quote or backslash is still
+# printed quoted (none is tracked).
+PARTIAL="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
   git diff --quiet -- "$f" || printf '%s\n' "$f"
 done)"
 if [ -n "$PARTIAL" ]; then
@@ -20,7 +24,7 @@ if [ -n "$PARTIAL" ]; then
   exit 1
 fi
 MAX_BYTES=52428800  # 50 MB: GitHub warns at 50 MB and rejects at 100 MB
-BIG="$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+BIG="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
   # --diff-filter=ACMR guarantees every listed path HAS an index entry, so the
   # unreadable arm fires only on real corruption — and it fails CLOSED (blocked).
   if s="$(git cat-file -s ":$f" 2>/dev/null)"; then

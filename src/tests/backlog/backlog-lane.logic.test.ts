@@ -27,6 +27,20 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
   git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'plan evidence: seat quotes');
 }
 
+// task-509 C1 (plan section 5, the card's gap line of 2026-12-05): every fixture board copy goes through copyBoard
+type CopyFn = (src: string, dest: string) => void;
+const cpBoard: CopyFn = (src, dest) => fs.cpSync(src, dest, { recursive: true, verbatimSymlinks: true });
+// the card's own remedy ('the copy needs a retry'): a file that vanishes during the copy (ENOENT), whatever removes it, is met by the next
+// attempt; the partial destination is removed first; at most 3 attempts in all, then the last error is thrown; any other error at once
+const COPY_ATTEMPTS = 3;
+function copyBoard(src: string, dest: string, cp: CopyFn = cpBoard): void {
+  for (let attempt = 1; ; attempt += 1) {
+    try { cp(src, dest); return; } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT' || attempt >= COPY_ATTEMPTS) throw e;
+      fs.rmSync(dest, { recursive: true, force: true });
+    }
+  }
+}
 type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
 // speed fix after the station FAIL (task-498, RR-0751): the board of each option set is built ONCE (git init, backlog init, the card, the plan evidence) and copied per case
 // (fs.cpSync); every case still gets its own board, base, worktree path and panel-tools folder, so no case sees another one's writes
@@ -54,7 +68,7 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
     FIXTURE_BOARDS.set(k, t);
   }
   const board = path.join(tmp('lane-board'), 'board');
-  fs.cpSync(t.dir, board, { recursive: true, verbatimSymlinks: true });
+  copyBoard(t.dir, board);
   return { board, task: t.task };
 }
 function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
@@ -72,6 +86,38 @@ function fixture(opts: { status?: string; hook?: boolean; files?: string | null;
 const lane = (f: Fx, extra: string[] = []) => run('node', [SCRIPT, ...f.args, ...extra], { env: ID });
 const statusOf = (f: Fx) => /^Status: .*?(\w+)$/m.exec(backlog(f.board, ['task', 'view', f.task, '--plain']).stdout)?.[1];
 const refused = (r: { status: number | null; stdout: string; stderr: string }, re: RegExp) => { expect(r.status, r.stdout + r.stderr).toBe(3); const lines = r.stderr.trim().split('\n'); expect(lines).toHaveLength(1); expect(lines[0]).toMatch(re); };
+
+// task-509 C1 (plan section 5): two station runs threw ENOENT on .git/objects inside the first copy of a just-built fixture board;
+// the copy is retried on ENOENT (3 attempts in all, the partial destination removed between them) and any other error is rethrown at once
+describe('copyBoard: the fixture board copy retries a vanished file (task-509 C1)', () => {
+  const errOf = (code: string) => Object.assign(new Error(`${code}: copy failed`), { code });
+  const srcBoard = () => { const s = path.join(tmp('cb-src'), 'board'); fs.mkdirSync(path.join(s, '.git/objects'), { recursive: true }); fs.writeFileSync(path.join(s, '.git/config'), 'x\n'); return s; };
+  it('R1: ENOENT once, then the copy succeeds: copyBoard returns and the destination holds the files', () => {
+    const src = srcBoard(); const dest = path.join(tmp('cb-dest'), 'board');
+    let calls = 0;
+    copyBoard(src, dest, (s, d) => { calls += 1; if (calls === 1) { fs.mkdirSync(d, { recursive: true }); throw errOf('ENOENT'); } cpBoard(s, d); });
+    expect(calls).toBe(2);
+    expect(fs.readFileSync(path.join(dest, '.git/config'), 'utf8')).toBe('x\n');
+  });
+  it('R2: ENOENT three times: the third error is thrown after 3 calls and the destination was removed between calls', () => {
+    const src = srcBoard(); const dest = path.join(tmp('cb-dest'), 'board');
+    const seen: boolean[] = [];
+    const errs: Error[] = [];
+    const cp: CopyFn = (_s, d) => { seen.push(fs.existsSync(d)); fs.mkdirSync(d, { recursive: true }); const e = errOf('ENOENT'); errs.push(e); throw e; };
+    let thrown: unknown;
+    try { copyBoard(src, dest, cp); } catch (e) { thrown = e; }
+    expect(errs).toHaveLength(3);
+    expect(thrown).toBe(errs[2]);
+    expect(seen).toEqual([false, false, false]);
+  });
+  it('R3: EACCES once: rethrown at once after 1 call', () => {
+    const src = srcBoard(); const dest = path.join(tmp('cb-dest'), 'board');
+    let calls = 0;
+    const e1 = errOf('EACCES');
+    expect(() => copyBoard(src, dest, () => { calls += 1; throw e1; })).toThrow(e1);
+    expect(calls).toBe(1);
+  });
+});
 
 describe('backlog-lane refusals (AC #2): exit 3, one line, nothing written', () => {
   for (const s of ['RUNNING', 'BUILT', 'DONE']) {
@@ -356,6 +402,13 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
       expect(e).toContain('run the station after each large commit, not once at the end');
     }
+  });
+  // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
+  it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
+    const spec = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
+    const sentence = /A merge of a named board commit into a lane, whoever makes it,[^\n]*/.exec(spec)?.[0] ?? '';
+    expect(sentence).toContain('git merge --no-ff --no-commit <commit>, then git commit');
+    for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) expect(e).toContain(sentence);
   });
   // task-498 C1 (RR-0751, "yes to both"): lane practice 4, the station suite on the last work commit before the review inputs, said in build and fix briefs only
   it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
@@ -663,7 +716,7 @@ function prepFixture(opts: { type?: string; files?: string | null; status?: stri
   // speed fix after the station FAIL (task-498, RR-0751): the prepared board of each option set is made once; a later case still builds its base fixture (its own paths) and then replaces that board with a copy of the prepared one (round 2 fix out-code-review-p3#2: a speed cost only)
   const k = JSON.stringify(opts);
   const t = PREP_BOARDS.get(k);
-  if (t) { fs.rmSync(f.board, { recursive: true, force: true }); fs.cpSync(t, f.board, { recursive: true, verbatimSymlinks: true }); return { ...f, rev: path.join(f.base, 'rev') }; }
+  if (t) { fs.rmSync(f.board, { recursive: true, force: true }); copyBoard(t, f.board); return { ...f, rev: path.join(f.base, 'rev') }; }
   git(f.board, 'config', 'user.name', 't'); git(f.board, 'config', 'user.email', 't@t'); // plan-prep runs git with a GIT_*-free environment: the identity comes from the repository
   if (!opts.evidence) {
     const rs = run('node', [RL, 'resolve', '--root', f.board, '--files', opts.files ?? 'scripts/analysis/thing.mjs', '--type', opts.type ?? 'build', '--letter', 'F']);
@@ -674,7 +727,7 @@ function prepFixture(opts: { type?: string; files?: string | null; status?: stri
   }
   if (opts.status) backlog(f.board, ['task', 'edit', f.task, '-s', opts.status]);
   const tpl = path.join(tmp('prep-template'), 'board');
-  fs.cpSync(f.board, tpl, { recursive: true, verbatimSymlinks: true });
+  copyBoard(f.board, tpl);
   PREP_BOARDS.set(k, tpl);
   return { ...f, rev: path.join(f.base, 'rev') };
 }

@@ -226,14 +226,44 @@ function literalLines({ root, cwd, rev, files, policy, allowOwnerRev }) {
   return res.flatMap((v) => v.verdicts);
 }
 
-function commitMsg(cwd, msgFile) {
+const OBJECT_NAME = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
+// task-509 C2 (Spec 137 7.4): the remedy printed after each FAIL line of a Merge message committed with no merge in progress
+const MERGE_REMEDY = 'remedy: no merge is in progress (no MERGE_HEAD), so this Merge message is judged as an ordinary commit; make the merge with git merge --no-ff --no-commit <commit>, then git commit';
+
+/**
+ * task-509 C2: the merge heads of a merge in progress, read as loop-gate-context.mjs does (`git rev-parse --git-path
+ * MERGE_HEAD`, resolved against `cwd`). `[]` only when the file is absent; `null` (cannot decide) when the read of the path
+ * fails, when the file exists and cannot be read, or when it holds no line or a line that is not a full object name.
+ */
+function mergeHeads(cwd) {
+  const printed = git(cwd, ['rev-parse', '--git-path', 'MERGE_HEAD']);
+  if (printed.status !== 0 || printed.stdout.trim() === '') return null;
+  const file = path.resolve(cwd, printed.stdout.trim());
   let text;
-  try { text = fs.readFileSync(msgFile, 'utf8'); } catch { return [CANNOT]; }
-  if (/^(Merge|Revert) /.test(text)) return [];
-  const raw = git(cwd, ['diff', '--cached', '--name-status', '-z', '-M']);
-  if (raw.status !== 0) return [CANNOT];
-  const entries = parseNameStatusZ(raw.stdout);
-  if (entries === null) return [CANNOT];
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return e && e.code === 'ENOENT' ? [] : null; }
+  const heads = text.split('\n').map((s) => s.trim()).filter(Boolean);
+  if (heads.length === 0 || heads.some((h) => !OBJECT_NAME.test(h))) return null;
+  return heads;
+}
+
+/**
+ * task-509 C2: the merge's own change at commit time, the index judged as mergeArms judges a committed merge: the paths
+ * whose index copy differs from HEAD AND from every merge head (`git diff --cached` against each parent, intersected),
+ * each entered as status M. `null` (cannot decide) when any read exits non-zero; never an empty set on a failed read.
+ */
+function stagedCombined(cwd, heads) {
+  let common = null;
+  for (const rev of ['HEAD', ...heads]) {
+    const raw = git(cwd, ['diff', '--cached', '--name-only', '-z', '--no-renames', rev]);
+    if (raw.status !== 0) return null;
+    const set = new Set(raw.stdout.split('\0').filter(Boolean));
+    common = common === null ? set : new Set([...common].filter((p) => set.has(p)));
+  }
+  return [...(common ?? [])].sort().map((p) => ({ status: 'M', score: null, path: p, oldPath: null }));
+}
+
+/** Arms H, C and P over one commit's `entries` against HEAD (the parent) and the index. */
+function judgeCommit(cwd, text, entries) {
   const res = resolvePolicy(cwd, 'HEAD', { ownRev: '', entries });
   if (!res.ok) return ['FAIL:H:cannot-decide'];
   // MB-79 (n) both-reads rule (fold 5; R-LF): arm C runs on the PARENT register (HEAD) and on the INDEX (''); the commit fails if
@@ -250,6 +280,33 @@ function commitMsg(cwd, msgFile) {
     ...cite,
     ...panelForCommit({ cwd, policy: res.policy, entries, message: text, ownRev: '' }),
   ];
+}
+
+/**
+ * The commit-msg mode. A message that begins `Revert ` is skipped. task-509 C2: with a merge in progress (MERGE_HEAD, any
+ * subject) the merge is judged by its combined change (stagedCombined), as the range modes judge it (mergeArms), and an
+ * empty combined change passes; with no merge in progress every other message is judged against HEAD, and a message that
+ * begins `Merge ` gets the remedy line after each FAIL line (it was skipped before, and a merge made that way reached the
+ * station unjudged).
+ */
+function commitMsg(cwd, msgFile) {
+  let text;
+  try { text = fs.readFileSync(msgFile, 'utf8'); } catch { return [CANNOT]; }
+  if (/^Revert /.test(text)) return [];
+  const heads = mergeHeads(cwd);
+  if (heads === null) return [CANNOT];
+  if (heads.length > 0) {
+    const combined = stagedCombined(cwd, heads);
+    if (combined === null) return [CANNOT];
+    return combined.length === 0 ? [] : judgeCommit(cwd, text, combined);
+  }
+  const raw = git(cwd, ['diff', '--cached', '--name-status', '-z', '-M']);
+  if (raw.status !== 0) return [CANNOT];
+  const entries = parseNameStatusZ(raw.stdout);
+  if (entries === null) return [CANNOT];
+  const lines = judgeCommit(cwd, text, entries);
+  if (!/^Merge /.test(text)) return lines;
+  return lines.flatMap((l) => (String(l).startsWith('FAIL:') ? [l, MERGE_REMEDY] : [l]));
 }
 
 function staged(cwd) {
