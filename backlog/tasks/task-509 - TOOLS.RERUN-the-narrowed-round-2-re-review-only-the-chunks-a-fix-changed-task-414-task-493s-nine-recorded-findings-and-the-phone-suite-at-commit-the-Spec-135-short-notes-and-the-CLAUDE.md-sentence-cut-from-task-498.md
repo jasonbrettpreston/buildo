@@ -4,11 +4,11 @@ title: >-
   TOOLS.RERUN: the narrowed round 2 (re-review only the chunks a fix changed,
   task-414), task-493's nine recorded findings, and the phone suite at commit,
   the Spec 135 short notes and the CLAUDE.md sentence, cut from task-498
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool509'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T20:24:00Z'
+updated_date: '2026-12-05T20:32:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -29,6 +29,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-05/mctool509/REPORT.md
+  - docs/reports/lanes/2026-12-05/mctool509/GROUNDER.md
+  - docs/reports/lanes/2026-12-05/mctool509/TRIAGE.md
 priority: high
 type: build
 ordinal: 891
@@ -94,16 +97,16 @@ Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -468,4 +471,14 @@ Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 fai
 2026-12-05 C4 landed b6cd1fbcc. C5 (plan section 4): GROUNDER_RULES (9) in scripts/hooks/check-lane-close.mjs states that the severity is the first word of the reason, the fallback to the lens or seat severity (CRITICAL with none), and that pile or wontfix closes only a LOW or NIT; test FW3.
 
 2026-12-05 C5 landed 7955a7ee2. Station PASS on 7955a7ee2 (STATION.pass, commit f08ffec32). Output review round 1: review diff 63,746 characters, 12 paths, one part; out-code-review-p1.txt, five findings (two LOW, three NIT), committed d88bc29fc. Grounder owed. Item 6 (plan section 6, C6 and C7) not built: no dated note with the operator's answer is on the card. Item 1(d) not decided here.
+
+2026-12-05 close (lane mctool509, session 2). The card has no acceptance criteria (No acceptance criteria defined); Definition of Done 1 to 10 checked for what C1 to C5 deliver, with evidence: #1 rules quoted with file:line in plan section 0 (RR-0809 MD:4260, RR-0810 :4266, RR-0812 :4278, RR-0813 :4284, RR-0814 :4290) and in each plan section. #2 each commit red first then green through the pre-commit related run: red-C1.out to red-C5.out and red-C2b.out, green-C1.out to green-C5.out (green-C3-attempt1.out kept), in docs/reports/lanes/2026-12-05/mctool509/. #3 C1 c84f9d228, C2 3d41d1bb6, C3 7976f4a26, C4 b6cd1fbcc, C5 7955a7ee2, all through the real hooks, none bypassed. #4 station suite PASS on 7955a7ee2 (STATION.pass, f08ffec32). #5 the rulings the work rests on are decision-log rows of MORNING-DECISIONS.md with the operator's verbatim words (RR-0809, RR-0810, RR-0812, RR-0813, RR-0814), quoted in plan section 0. #6 every work commit carries Task: task-509 with this card in the same diff (check-backlog-task.mjs). #7 shas, tests and hook results as above and in the lane report. #8 C1 is the card's gap line of 2026-12-05 (its named remedy, a retry), C2 to C5 are the four gaps RR-0809 put on this card; nothing else was added (grounder Finch-Rule-O509 Independent read: no defect, item 6 and the frozen paths untouched). #9 principles served: accuracy (the commit-time gate judges a merge by the same combined set as the station; the table refusal lands at commit, not at the close), observability (each refusal names its remedy), standardization (one input at commit and at station; one quotepath form shared with check-task-files.mjs), understandability (grounder rule 9 states where the severity is read). #10 the close-out report ends with one STATUS line. Output review round 1: grounder Finch-Rule-O509, p1#1 REJECTED, p1#2 LOW and p1#3 to p1#5 NIT CONFIRMED and piled (TRIAGE.md); no fix round, so no round 2. LEFT ON THE CARD (it closes on C1 to C5 only, PLAN-509-v2 section 6): item 6 (C6 and C7, the narrowed round 2 to RR-0814) not built, pending the operator's answer to FOR THE OPERATOR 2; item 1(d) (who makes a board merge into a lane) not decided, FOR THE OPERATOR 1; frozen under RR-0810 item 2 (plan section 8): the nine task-493 findings, the phone suite at commit, the Spec 135 short-notes form and its test, the dated CLAUDE.md sentence, the scripts/CLAUDE.md lane-tools row, the lens-count refusal in scripts/deepseek-review.js, Lines A, B and C of RR-0799, the three owed lines of 2026-12-05 (save-report round 2, Spec 08 line 497, the stamp-only re-stamp), the two lines from task-513 (the ls-files calls, the pre-commit related run), the fifteenth planner trap and the CAPTURE OWED line (RR-0786 e). Plan section 5 note: the same fixture-copy pattern at src/tests/backlog/backlog-fold.logic.test.ts:45 is unchanged; if it fails at a station, that file joins the Files line.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+C1 to C5 of PLAN-509-v2 landed, each red then green through the real hooks: C1 c84f9d228 (fixture board copy retry), C2 3d41d1bb6 (commit-time gate judges a merge by its combined change; Spec 137 7.4 merge sentence and the brief line), C3 7976f4a26 (rule-table edit refused at commit when the launch Files line does not name it), C4 b6cd1fbcc (partial-staging hook reads non-ASCII names raw), C5 7955a7ee2 (grounder rule 9 severity clause). Station PASS on 7955a7ee2 (STATION.pass, f08ffec32). Output review round 1 (d88bc29fc): code-review lens, one part, 5 findings; grounder Finch-Rule-O509: 1 REJECTED, 4 CONFIRMED (1 LOW, 3 NIT), all piled; no fix round, no round 2. NOT DONE, left on the card: item 6 (C6, C7: the narrowed round 2 to RR-0814) pending the operator's answer; item 1(d) (who makes a board merge) not decided; the frozen lines of plan section 8 (task-493's nine findings, the phone suite at commit, the Spec 135 short notes and test, the CLAUDE.md sentence, the scripts/CLAUDE.md row, the deepseek-review.js lens-count refusal, RR-0799 Lines A to C, the three owed lines of 2026-12-05, the two task-513 lines, the fifteenth planner trap and CAPTURE OWED); and the backlog-fold.logic.test.ts:45 copy note (plan section 5).
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-12-05/mctool509/GROUNDER.md; triage docs/reports/lanes/2026-12-05/mctool509/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
