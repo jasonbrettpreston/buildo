@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:41:00Z'
+updated_date: '2026-12-05T15:47:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -23,7 +23,7 @@ ordinal: 890
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Opened on the operator's ruling RR-0805 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4237, verbatim 'I believe we do have a small fix for items that dont invlove compliance etc. outside frontend or backend. This quick fix you mentioned doesnt seem like protocol'), by the small-fix path he ruled in RR-0539 (:2783, 'A small fix card through a lane: the three one-line changes, the full suite') and that task-471 ran on 2026-11-28. Every station run on the board tip fails: two tests list every tracked file with spawnSync git ls-files through Node's default 1 MiB output limit, and the list is now 1,120,098 characters (18,504 paths), so the call returns ENOBUFS, status null and a cut-off list (measured on the board 2026-12-05: default buffer status null, stdout 1,114,072; with maxBuffer 64 MiB status 0, 18,504 paths). The two calls: src/tests/surfaces/register-locks-resolve.infra.test.ts:88 (expect(r.status).toBe(0) fails at :89) and src/tests/mcbylaws-frontend.logic.test.ts:425 (dead-glob at :444 and stale-pending at :454 read the cut-off list). Red evidence: ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (lane mcapp499, 2 of 30,697 tests). The fix: each of the two calls passes a larger maxBuffer, as task-471 did for the three history-read tests (commit 96746d68d, the 64 MB limit); nothing else in the two files changes. Of the other seventeen one-line git ls-files calls in src/tests, three already pass maxBuffer 64 MiB (spec124-register-locks.logic.test.ts:26, mcbylaws-literal-real-scope.logic.test.ts:16, surfaces/scope-fence.logic.test.ts:106) and fourteen are limited to a folder or glob; none is touched.
+Opened on the operator's ruling RR-0805 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4237, verbatim 'I believe we do have a small fix for items that dont invlove compliance etc. outside frontend or backend. This quick fix you mentioned doesnt seem like protocol'), by the small-fix path he ruled in RR-0539 (:2783, 'A small fix card through a lane: the three one-line changes, the full suite') and that task-471 ran on 2026-11-28. Every station run on the board tip fails: two tests list every tracked file with spawnSync git ls-files through Node's default 1 MiB output limit, and the list is now about 1.12 million characters (18.5 thousand paths), so the call returns ENOBUFS, status null and a cut-off list (measured on the board 2026-12-05: default buffer status null, stdout 1,114,072 (the -z call; the plain call gives 1,114,112); with maxBuffer 64 MiB status 0, 18,504 paths). The two calls: src/tests/surfaces/register-locks-resolve.infra.test.ts:88 (expect(r.status).toBe(0) fails at :89) and src/tests/mcbylaws-frontend.logic.test.ts:425 (dead-glob at :444 and stale-pending at :454 read the cut-off list). Red evidence: ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (lane mcapp499, 2 of 30,697 tests). The fix: each of the two calls passes a larger maxBuffer, as task-471 did for the three history-read tests (commit 96746d68d, the 64 MB limit); nothing else in the two files changes. Of the other git ls-files calls in src/tests, four whole-tree calls already pass maxBuffer 64 MiB (spec124-register-locks.logic.test.ts:26, mcbylaws-literal-real-scope.logic.test.ts:16, surfaces/scope-fence.logic.test.ts:106, surfaces/nav-tab-switch.logic.test.ts:107 through the git helper at :103) and the rest are limited to a folder or glob; none is touched.
 Files: src/tests/surfaces/register-locks-resolve.infra.test.ts, src/tests/mcbylaws-frontend.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -52,7 +52,7 @@ Files: src/tests/surfaces/register-locks-resolve.infra.test.ts, src/tests/mcbyla
 
 <!-- SECTION:PLAN:BEGIN -->
 Planner: Tern-Plan-513
-Plan id: PLAN-513-v1
+Plan id: PLAN-513-v2 (v1 with the round 1 fold, each change in the plan grounder's own wording)
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettpreston_macmini/Buildo-wt-board). Read-only. I wrote no files and ran no tests, hooks or generators. I ran read-only git, `rule-lists.mjs resolve`, one in-memory `node -e` that reads the length of `git ls-files`, and one in-memory `node -e` that read the rules[] of two prereg files.
@@ -64,7 +64,7 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 - **Spec 124a**, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:992: "no change adds a tool, field or rule its card or ruling did not name".
 
 ## 2. What the code does today
-- **Measured on 779161e8e (node, in memory):** `spawnSync('git',['ls-files'],{encoding:'utf8'})` gives status `null`, error `ENOBUFS` and stdout 1,114,112 characters, which is cut off at the default 1 MiB.
+- **Measured on 779161e8e (node, in memory):** `spawnSync('git',['ls-files'],{encoding:'utf8'})` gives status `null`, error `ENOBUFS` and a cut-off stdout of 1,114,112 characters for the plain call (register-locks-resolve :88) and 1,114,072 for the -z call (mcbylaws-frontend :425), each cut at the default 1 MiB; the full lists are about 1.12 million characters and 18.5 thousand paths (1,120,789 plain and 1,120,436 -z, 18,506 paths, measured on the board at 26a0598f).
 - **Call 1:** src/tests/surfaces/register-locks-resolve.infra.test.ts:88 `spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })`.
 - It runs at module load through `TRACKED = trackedSet()` (:94).
 - `expect(r.status).toBe(0)` fails at :89. The whole file errors at collection, so none of its tests run.
@@ -80,7 +80,7 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 - **The form for the limit:**
 - 96746d68d added `maxBuffer: 64 * 1024 * 1024` as the last option of the call.
 - The same value is already on three whole-tree `ls-files` calls in src/tests: spec124-register-locks.logic.test.ts:26, mcbylaws-literal-real-scope.logic.test.ts:16 and surfaces/scope-fence.logic.test.ts:106.
-- **Census:** grep finds 19 one-line `ls-files` calls in src/tests. Two are this card's. Three already carry the 64 MB limit. Fourteen are limited to a folder or a glob and are not touched.
+- **Census:** the whole-tree `ls-files` calls are six; two are this card's, four already carry the 64 MB limit (spec124-register-locks.logic.test.ts:26, mcbylaws-literal-real-scope.logic.test.ts:16, surfaces/scope-fence.logic.test.ts:106, surfaces/nav-tab-switch.logic.test.ts:107 through the git helper at :103); the others are limited to a folder or glob and are not touched. The count of 19 is not relied on.
 
 ## 3. The change (one line in each file)
 - register-locks-resolve.infra.test.ts:88:
@@ -98,7 +98,7 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 - arm H: mcbylaws/APPROVED in the parent tree. It is tracked at 779161e8e.
 - arm C: a `McFrontend-Task: MF-n` trailer, whose newest prereg-MF-n-k.json is in the PARENT tree with every rule RULED (cite-arms.mjs:147-171).
 - arm P: docs/reports/panels/MF-n.json in the commit's own tree (panel.mjs:70-85).
-- This is the open question in the notes. Recommended: reuse MF-98, as the suite repair b5286d4e5 reused its lane's MF-93.
+- Ruled (plan grounder round 1): reuse MF-98, as the suite repair b5286d4e5 reused MF-93 on this same file; no fresh id and no operator word needed.
   - MF-98 is the last MF id on this file (task-367: 9f47c3454, d5e3695b9).
   - prereg-MF-98-1.json rules are FE-09, FE-10, FE-16 and FE-36, all RULED in Spec 135.
   - docs/reports/panels/MF-98.json exists.
@@ -109,20 +109,18 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 
 ## 5. Tests
 - **No new test.** No count or pin moves.
-- **Red (before any edit, in the lane worktree):** `npm run test -- src/tests/surfaces/register-locks-resolve.infra.test.ts src/tests/mcbylaws-frontend.logic.test.ts`. Expect the same as the fail file:
-- register-locks: file-level error "expected null to be +0" at :89;
-- mcbylaws-frontend: 2 failures, the C2 tests at :444 and :454.
-- Stop if anything else is red.
-- **Green:** the same command after the edit, 0 failures.
+- **Red, test level:** the station fail file ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (tip 7fec3208e, lane mcapp499 worktree, built on the board tip): mcbylaws-frontend.logic.test.ts failed=2 (the two C2 tests, :444 and :454) and register-locks-resolve.infra.test.ts a file-level error 'expected null to be +0' (:89). The lane does not run the test files: lane-guard B6 refused that form on task-471 (docs/reports/lanes/2026-11-28/BL-MCFIX471/REPORT.md:7).
+- **Red, call level, on the lane base:** a read-only in-memory node run of the two calls, each with the default buffer and with maxBuffer 67108864. Expect, default: status null, error ENOBUFS, stdout cut at 1,114,112 (plain) and 1,114,072 (-z); 64 MiB: status 0 and the full list. Stop if the default call returns status 0 (the tree is under 1 MiB and the card is moot).
+- **Green:** the pre-commit related run on the work commit over the two files, 0 failures; then `bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>`; then the station suite on the board tip (step 8) is acceptance #3.
 - **Survive-the-fix:** every other test in the two files is green both ways.
 
 ## 6. Order of work
 1. Record the plan with the backlog CLI. Launch: `node scripts/analysis/backlog-lane.mjs --task task-513 --lane mcfix513`.
-2. Red (section 5). Keep the output for the card.
-3. Make the two edits (section 3). Confirm green. `git diff --stat` shows 2 files, 2 insertions, 2 deletions.
+2. Red (section 5): run the in-memory node check of the two calls with the default and the 64 MiB buffer and keep its output for the card; cite the station fail file as the test-level red. Do not run the test files.
+3. Make the two edits (section 3). Confirm in memory that each call with the 64 MiB buffer returns status 0 and the full list; green at test level is the pre-commit related run at step 4 and the station at step 5. `git diff --stat` shows 2 files, 2 insertions, 2 deletions.
 4. Add the red and green evidence to the card with the backlog CLI. Make one commit of the two files and the task file through the real hooks:
  - Subject: `fix(135_mcfrontend_decisions_register): the two whole-tree file-list tests take the 64 MB output limit`
- - Trailers: `Task: task-513`, and `McFrontend-Task: MF-98` as section 4 recommends (or as the grounder rules).
+ - Trailers: `Task: task-513`, and `McFrontend-Task: MF-98` (grounder ruling, round 1: reuse is compliant).
  - Scope: 135 owns register-locks (its SPEC LINK and its last two commits). It has also been used once on mcbylaws-frontend (scope history there: 8× 128, 1× 133, 1× 135).
  - Body: names no FE-, M-, R- or INV- id.
 5. Station suite on the lane tip: `bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>`.
@@ -143,7 +141,8 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 - The fourteen folder-limited `ls-files` calls.
 - The three calls that already have the limit.
 - Any other option, test or file.
-- A new MF id, prereg or panel record, unless the grounder rules otherwise (notes).
+- A new MF id, prereg or panel record.
+- Out of scope: a status or timeout check on either call, recorded as one line on task-343.
 
 ## Known traps
 1: not applicable, no test is added or removed and no count or pin moves in either file
