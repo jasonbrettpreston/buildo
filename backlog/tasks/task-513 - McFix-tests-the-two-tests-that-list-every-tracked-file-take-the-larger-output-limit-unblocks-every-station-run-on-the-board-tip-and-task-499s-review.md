@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix513'
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:56:00Z'
+updated_date: '2026-12-05T16:32:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -185,4 +185,6 @@ Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-513 · Backlog; o
 2026-12-05 taken on the board at lane launch (lane mcfix513, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix513, branch wf2/mcfix513), RR-0240
 
 2026-12-05 lane mcfix513 red (call level, in-memory node on base 70e20d9ba): git ls-files default buffer status=null ENOBUFS stdout 1,114,112 (18,350 paths, cut); -z default status=null ENOBUFS stdout 1,114,072 (cut); with maxBuffer 64 MiB both status=0, 18,519 paths. Test-level red: station fail file ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (mcbylaws-frontend failed=2; register-locks-resolve file-level error expected null to be +0). Fix: maxBuffer 64 * 1024 * 1024 added at register-locks-resolve.infra.test.ts:88 and mcbylaws-frontend.logic.test.ts:425 (2 files, 2 insertions, 2 deletions). Green: the pre-commit related run on the work commit, then the station suite.
+
+Stage 2 (2026-12-05): station re-run on b6652bbfd PASS (~/Buildo-scratch/push-station/pass/b6652bbfdcd45a70b3e244c3d40c97f0306dde28.pass); run 1 FAIL was backlog-lane.logic.test.ts B2 ENOENT only. Output review round 1: code-review lens unsplit on the whole diff, 2 findings (1 MED, 1 NIT) in docs/reports/lanes/2026-12-05/mcfix513/FINDINGS.md; grounder owed.
 <!-- SECTION:NOTES:END -->
