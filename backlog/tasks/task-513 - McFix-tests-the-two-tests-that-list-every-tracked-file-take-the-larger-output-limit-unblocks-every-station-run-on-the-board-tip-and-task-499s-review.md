@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix513'
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:54:00Z'
+updated_date: '2026-12-05T15:56:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -183,4 +183,6 @@ reality-check#1 MED folded cite the station fai
 Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-513 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
 
 2026-12-05 taken on the board at lane launch (lane mcfix513, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix513, branch wf2/mcfix513), RR-0240
+
+2026-12-05 lane mcfix513 red (call level, in-memory node on base 70e20d9ba): git ls-files default buffer status=null ENOBUFS stdout 1,114,112 (18,350 paths, cut); -z default status=null ENOBUFS stdout 1,114,072 (cut); with maxBuffer 64 MiB both status=0, 18,519 paths. Test-level red: station fail file ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (mcbylaws-frontend failed=2; register-locks-resolve file-level error expected null to be +0). Fix: maxBuffer 64 * 1024 * 1024 added at register-locks-resolve.infra.test.ts:88 and mcbylaws-frontend.logic.test.ts:425 (2 files, 2 insertions, 2 deletions). Green: the pre-commit related run on the work commit, then the station suite.
 <!-- SECTION:NOTES:END -->
