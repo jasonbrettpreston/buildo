@@ -7,7 +7,7 @@ status: BUILT
 assignee:
   - '@lane-mcfix513'
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T16:37:00Z'
+updated_date: '2026-12-05T16:59:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -47,7 +47,7 @@ Files: src/tests/surfaces/register-locks-resolve.infra.test.ts, src/tests/mcbyla
 <!-- AC:BEGIN -->
 - [x] #1 Each of the two named calls passes the larger output limit, in the form task-471 used, and nothing else in the two files changes
 - [x] #2 Red is shown on the board tip before the change (the two test files fail as in the station fail file) and green after it
-- [ ] #3 The push station suite passes on the board tip that holds this fix
+- [x] #3 The push station suite passes on the board tip that holds this fix
 <!-- AC:END -->
 
 ## Definition of Done
@@ -192,6 +192,8 @@ Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-513 · Backlog; o
 Stage 2 (2026-12-05): station re-run on b6652bbfd PASS (~/Buildo-scratch/push-station/pass/b6652bbfdcd45a70b3e244c3d40c97f0306dde28.pass); run 1 FAIL was backlog-lane.logic.test.ts B2 ENOENT only. Output review round 1: code-review lens unsplit on the whole diff, 2 findings (1 MED, 1 NIT) in docs/reports/lanes/2026-12-05/mcfix513/FINDINGS.md; grounder owed.
 
 Stage 3 close (2026-12-05): AC1 evidence: work commit b6652bbfd changes exactly register-locks-resolve.infra.test.ts:88 and mcbylaws-frontend.logic.test.ts:425 (maxBuffer 64 MiB, the task-471 form), confirmed in the grounder Validation section. AC2 evidence: red = red-call-level.out on base 70e20d9ba (default buffer status null ENOBUFS) and ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (the two files failing on the board tip, lane mcapp499); green = station run 2 PASS ~/Buildo-scratch/push-station/pass/b6652bbfdcd45a70b3e244c3d40c97f0306dde28.pass; station run 1 (lane copy ~/Buildo-scratch/lanes-20261205/mcfix513/STATION-1.fail) failed only backlog-lane.logic.test.ts B2 (temp fixture ENOENT, unrelated), accepted by the grounder under lane practice 4. AC3 stays open: the station on the board tip that holds this fix belongs to the orchestrator after the fold. Findings out-code-review#1 (LOW) and #2 (NIT) piled; a line naming them and the B2 ENOENT is owed on task-509 (orchestrator).
+
+2026-12-05 acceptance criterion 3: the push station suite PASSED on the board tip 712777a37 (the fold of this card), pass file ~/Buildo-scratch/push-station/pass/712777a37dcc3bd3a98ff8cd57f48fef240d17f9.pass; run by the orchestrator after the fold. The MF-98 queue row carries its dated note for the reused id.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

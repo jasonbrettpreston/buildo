@@ -23,7 +23,7 @@ references:
   - docs/reports/reviews/task-512/seat-regression-1.md
 priority: high
 type: build
-ordinal: 199210
+ordinal: 3003
 ---
 
 ## Description
