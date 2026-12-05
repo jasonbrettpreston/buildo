@@ -1,8 +1,116 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:2a3c7ac3aad312024f508ea970509e1e1b1032228131705a22358643192702dc part 1 of 1 chunk 4 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ac69d377e7c29dee0cafb99bee8361af9d501bfbfca4e6053b1b398685c1951e part 1 of 1 chunk 4 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/r-de-vocabulary.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/r-de-vocabulary.logic.test.ts b/src/tests/r-de-vocabulary.logic.test.ts
+index bd36a2ff53399b0b8e261583b18208c330bb73a0..e9401902a76e11e47a2553e5089754382a970899 100644
+--- a/src/tests/r-de-vocabulary.logic.test.ts
++++ b/src/tests/r-de-vocabulary.logic.test.ts
+@@ -90,6 +90,19 @@ describe('R-DE cross-step vocabulary locks (McDonald\'s Airtight V3)', () => {
+     expect(items({ config: { logic_variables: [{ name: 'floor_pct' }] } })).toContain('vocab.config.logic_variables.floor_pct');
+   });
+ 
++  // MB-118 (task-508, RR-0758 A): houseplex_min_units is the name Spec 131 LC-65 gave and RR-0758 ruled (the slug-form name is the retired key of
++  // migration 286, deleted by migration 313), so it joins the Layer 3 step's grandfather list by name; a new name outside the form is still RED
++  it('(v) MB-118: the step descriptor declares houseplex_min_units (pinned 2, on_invalid fail) and it raises no R-DE (v) violation; a planted new name still does', async () => {
++    const fs = await import('node:fs');
++    const file = fs.readdirSync(path.join(process.cwd(), 'scripts')).find((f) => f.endsWith('-scenarios.descriptor.json')) as string;
++    const d = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts', file), 'utf8')) as { identity: { name: string }; config: { logic_variables: Array<{ name: string; min?: number; max?: number; on_invalid?: string }> } };
++    expect(d.config.logic_variables.find((v) => v.name === 'houseplex_min_units')).toEqual({ name: 'houseplex_min_units', min: 2, max: 2, on_invalid: 'fail' });
++    const step = d.identity.name;
++    const named = (name: string) => CB.vocabularyViolations(desc({ identity: { name: step, archetype: 'LINK', spec: '43' }, config: { logic_variables: [{ name }] } }), ctx).map((v) => v.item);
++    expect(named('houseplex_min_units')).not.toContain('vocab.config.logic_variables.houseplex_min_units');
++    expect(named('houseplex_max_units'), 'a planted new name outside the form is RED').toContain('vocab.config.logic_variables.houseplex_max_units');
++  });
++
+   // rule-map: R-FE — the register row for W4A-R3 (integrate-12): the shared arm is a closed list with listed consumers
+   it('(v) shared arm (W4A-R3 + Q-C3, operator y 2026-10-18): a name read by two or more steps keeps its name only on the closed SHARED_LOGIC_VARIABLES list, and only for a listed consumer', () => {
+     const shared = (CB as unknown as { SHARED_LOGIC_VARIABLES: Record<string, { consumers: string[]; owner: string }> }).SHARED_LOGIC_VARIABLES;
+diff --git a/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
+index cecc59b7f27e9b300f7605abe1def3a295bd3236..e7320142607a695fbb5be2cdfd35cbaaa62780bf 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
+@@ -112,7 +112,7 @@ describe('MB-31 footprint shape switch, LC-69 / M-392 (waits B5)', () => {
+   it('R3-02: gfa_max_m2 carries the box assumption and takes min(198 x 3, 0.6 x 600) = 360', () => {
+     const inp = base();
+     inp.l2 = { ...baseL2(), height_storeys: cell(3), height_m: cell(10), fsi: cell(0.6) };
+-    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form)
++    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form); named re-pin (MB-118, task-508): the increment 3 floor revision is off too
+     const out = R.runRow('gfa_max_m2', inp);
+     expect(out.status).toBe('computed');
+     expect(out.value).toBeCloseTo(360, 6);
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+index 9633d482744a440903988964ddfde17fb9fe59c2..4d65e48e7f09da0c3a54892769ce1c7b9363a96c 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+@@ -62,7 +62,9 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
+       const row = SEEDS.catalogue.rows.find((r: Json) => r.id === id);
+       expect(row.increment).toBe('1');
+       // MB-27 increment 5 Part B (named re-pin, lane B5B-4, narrow lot): buildable_width_m carries a second revision, increment 5, behind formula:buildable_width_m:increment_5
+-      expect(row.revisions).toHaveLength(id === 'buildable_width_m' ? 2 : 1);
++      // MB-118 (task-508, RR-0758, named re-pin): gfa_max_m2 carries a second revision, increment 3, behind formula:unit_count:increment_3 (the houseplex unit floor)
++      expect(row.revisions).toHaveLength(2);
++      if (id === 'gfa_max_m2') expect([row.revisions[1].increment, row.revisions[1].switch]).toEqual(['3', 'formula:unit_count:increment_3']);
+       expect(row.revisions[0].increment).toBe('2');
+       expect(row.revisions[0].switch).toBe(`formula:${id}:increment_2`);
+       expect(SEEDS.switchboard.rows.map((s: Json) => s.id)).toContain(row.revisions[0].switch);
+@@ -121,7 +123,7 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
+   it('REG-11 (M-476) gfa_max_m2 with its increment-2 switch off is the increment-1 value 3 × 79.1505 = 237.4515, the switch listed as off', () => {
+     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+     const l2 = { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: '10.80.40.40(1)#(1)(B)' } };
+-    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off' } });
++    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } }); // named re-pin (MB-118, task-508): the increment 3 floor revision is the latest switched-on formula, so it is off too and the increment 1 formula is read
+     expect(out.status).toBe('computed');
+     expect(out.value).toBeCloseTo(237.4515, 9);
+     expect(out.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'off' });
+@@ -211,7 +213,8 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
+     expect(off).toEqual(['reading:shape_calibration']);
+   });
+ 
+-  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-2 headline (equal to the four switches set on), and the three GFA form rows are shown', () => {
++  // named re-pin (MB-118, task-508)
++  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-3 headline as seeded (equal to the four switches set on), and the three GFA form rows are shown', () => {
+     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+     const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
+     const out = R.runAllRows(base);
+@@ -220,10 +223,20 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
+     const pm = out.find((r: Json) => r.row === 'gfa_pitched_m2');
+     expect(String(pm && pm.reason)).not.toMatch(/^switched_off:/);
+     const head = out.find((r: Json) => r.row === 'gfa_max_m2');
+-    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
++    expect(head.switches).toContainEqual({ id: 'formula:unit_count:increment_3', state: 'on' });
+     const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
+     expect(head).toEqual(R.runAllRows({ ...base, switches: ON }).find((r: Json) => r.row === 'gfa_max_m2'));
+   });
++
++  // named re-pin (MB-118, task-508)
++  it('QD-2b with the floor switch off, gfa_max_m2 is the increment-2 headline (equal to the four switches set on and the floor switch off)', () => {
++    const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
++    const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
++    const head = R.runAllRows({ ...base, switches: { 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2');
++    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
++    const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
++    expect(head).toEqual(R.runAllRows({ ...base, switches: { ...ON, 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2'));
++  });
+ });
+ 
+ describe('MB-27 slot 61 (operator "Q-T61 (a)"): the pitched form is offered where the threshold is unregulated or not_applicable', () => {
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+index a5a406a750af7db32031a9d87e2807cc68f978c1..4405fcb69d13736e46cf17d9f1e503e375d94dd5 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+@@ -20,7 +20,9 @@ const req = createRequire(path.join(ROOT, 'package.json'));
+ const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+ const FIXTURE = 'src/tests/fixtures/layer3/increment-2/examples.json';
+ // operator "Q-default a": these four default OFF; the examples are the increment-2 key, so they run with them on
+-const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
++// named re-pin (MB-118, task-508; grounder build ruling build#1 at 91fcbc2ef): the increment 3 floor revision is off in this runner, so an example that switches
++// the increment-2 headline off (REG-11) still reads the increment-1 formula; no example, key or tolerance changes (examples.json untouched)
++const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on', 'formula:unit_count:increment_3': 'off' };
+ 
+ const loadSeeds = (): Json => ({
+   catalogue: readJson('scripts/seeds/bylaw/layer3-catalogue.json'),
 diff --git a/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts
 index f2c0efe203a07adb8356bde5c71a6eb79f196e89..1dbc734040dcc0094463a977e74441facdc3849d 100644
 --- a/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts
@@ -231,6 +339,30 @@ index f2c0efe203a07adb8356bde5c71a6eb79f196e89..1dbc734040dcc0094463a977e74441fa
 +    expect([both.status, both.value]).toEqual(['computed', 300]);
 +  });
 +});
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
+index 57638d5ecf29c9ba5c3170b4a97168bba2582c08..5e84e8fac8b5039d81a215ad85591d103b262697 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
+@@ -15,6 +15,7 @@
+ import { beforeAll, describe, expect, it } from 'vitest';
+ import path from 'node:path';
+ import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
++import { NEIGHBOURS_RULE } from '@/lib/report-projection/format';
+ 
+ const CAT = (): Json => readJson('scripts/seeds/bylaw/layer3-catalogue.json');
+ const SW = (): Json => readJson('scripts/seeds/bylaw/switchboard.json');
+@@ -149,8 +150,9 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
+     for (const p of boundIn(s)) {
+       const f = p.field as string;
+       if (scenario === null) {
+-        // R4: an option section with no scenario (o5 to o8) binds only a split output
+-        if (!allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
++        // R4: an option section with no scenario (o5 to o8) binds only a split output. task-506 (MF-110 stage 2), dated 2026-12-04, prior rule: every
++        // bound part judged. The neighbours answer (rule neighbours_answer, the coa_neighbours source, never a stored engine row) is not a split output and is left to its own lock.
++        if (p.rule !== NEIGHBOURS_RULE && !allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
+       } else if (!scenario.includes('/')) {
+         // R2b: a best-of section (o3, o4) binds no family row, no copy and no units_flat (one named allow-list entry)
+         if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(s.id === UNITS_FLAT_ALLOW.section && p.key === UNITS_FLAT_ALLOW.key))) out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
 diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
 index 2189844ff29a5f3839ce473e846e475ef7514b84..3136672d8882dc043660281c0c01d9756c6547f7 100644
 --- a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts

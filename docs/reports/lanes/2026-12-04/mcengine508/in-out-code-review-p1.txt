@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0251ab725c79a60fb45eec0ad90e36129acb6343bccced47980c8d8fcc4e7ae2 part 1 of 1 chunk 1 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/bylaw-layer2-input.json","docs/reference/logic-variables-registry.md","docs/reference/maxbld-amendment-index.json","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:de35c1079abc81c0b2c1c446eb3e892ce6290e94ecad66fb1e71195f1feba0c3 part 1 of 1 chunk 1 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/bylaw-layer2-input.json","docs/reference/logic-variables-registry.md","docs/reference/maxbld-amendment-index.json","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -88,6 +88,87 @@ index 12024c3aca99617ef9e1bd7102cc40b2fe44b37c..7840278ee745481266a9d66152717cb5
 +- `scripts/seeds/logic_variables.json` sha256 `0c0ffa83171bb945`
  - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
  - `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 408b95d1c50550dddf6da676a83d1ec6e5ec7473..9957e9e1c7d33ecdc21357d68c04aaec80ea19f5 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -8,13 +8,14 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ ## Totals
+ 
+-234 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
++235 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+ 
+ | Source | Fields |
+ |---|---|
+ | `ad_slot` | 4 |
+ | `bylaw_resolution_lots` | 1 |
+ | `catalogue` | 150 |
++| `coa_neighbours` | 1 |
+ | `content` | 35 |
+ | `parcels` | 42 |
+ | `user_input` | 2 |
+@@ -262,6 +263,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ | Label | Path | Type | Unit | Status | Render | Source | Note |
+ |---|---|---|---|---|---|---|---|
++| Did the neighbours build bigger | `scenarios.cards[].coa.nbr_answer` | text |  | live | rendered | `coa_neighbours:answer` | MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available |
+ 
+ ## Disclosures, gates and trust (text, not only codes) (`disclosures`)
+ 
+diff --git a/docs/reference/maxbld-report-v2.schema.json b/docs/reference/maxbld-report-v2.schema.json
+index a7540e8dee709b7340653c77a992802a11a8be62..9ae4764c06aae85f60cbf675e1e8528f2b51f4fc 100644
+--- a/docs/reference/maxbld-report-v2.schema.json
++++ b/docs/reference/maxbld-report-v2.schema.json
+@@ -125,6 +125,7 @@
+               "buildable_depth_m",
+               "buildable_width_m",
+               "card_image",
++              "coa",
+               "depth_fit_m",
+               "depth_fit_pitched_m",
+               "depth_room_m",
+@@ -1058,6 +1059,25 @@
+                   "type": "object"
+                 }
+               },
++              "coa": {
++                "type": "object",
++                "additionalProperties": false,
++                "required": [
++                  "nbr_answer"
++                ],
++                "properties": {
++                  "nbr_answer": {
++                    "description": "Did the neighbours build bigger",
++                    "x-source": "coa_neighbours:answer",
++                    "x-status": "live",
++                    "x-render": "rendered",
++                    "type": [
++                      "string",
++                      "null"
++                    ]
++                  }
++                }
++              },
+               "depth_fit_m": {
+                 "description": "depth_fit_m",
+                 "x-source": "catalogue:depth_fit_m",
+diff --git a/docs/reference/maxbld-report-v2.types.ts b/docs/reference/maxbld-report-v2.types.ts
+index ec251905444c7bb6c929826549a898540710e9f4..aa1978b19170caa9e3e45209ea227d33ccb4428d 100644
+--- a/docs/reference/maxbld-report-v2.types.ts
++++ b/docs/reference/maxbld-report-v2.types.ts
+@@ -238,6 +238,10 @@ export type ReportV2Scenarios = {
+     buildable_width_m: number | null;
+     /** Illustration — content:illustrations */
+     card_image: Array<Record<string, unknown>> | null;
++    coa: {
++      /** Did the neighbours build bigger — coa_neighbours:answer */
++      nbr_answer: string | null;
++    };
+     /** depth_fit_m — catalogue:depth_fit_m (m) */
+     depth_fit_m: number | null;
+     /** Building depth (fitted, pitched) — catalogue:depth_fit_pitched_m (m) */
 diff --git a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
 index b557e807ef95a013838660455670056493be6729..529a9d8a1095f2a792533a6a82f5cc63a6c7de68 100644
 --- a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
