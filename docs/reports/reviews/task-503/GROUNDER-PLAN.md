@@ -94,4 +94,4 @@ regression#12 REJECTED docs/reports/reviews/task-503/context-r1.md:311 "cites re
 
 Validation: confirmed=15 rejected=57 conflict=1 (73 findings: 46 lens, 27 seat). Each re-issued quote was checked with grep -F against the cited line in the working tree, and each cited line occurs once in its file.
 
-Plan: task-503 sha256:828763be24b4
+Plan: task-503 sha256:b64700e56a09
