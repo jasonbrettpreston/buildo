@@ -574,6 +574,8 @@ if (isLoading || profile == null || profile.subscription_status == null) {
 **Current violations being remediated** (do not soften this rule because the live code violates it — these are tracked):
 - _Previously-tracked §6.5 violations all resolved_: line 202 broad gate removed by §9.4a (✅ DONE); line 216 narrow `expired` carve-out permitted by 2026-05-05 amendment above (now an enumerated exception).
 
+> Dated note 2026-12-04 (M-246, prior text kept; MF-114 · task-499 commit N · lane mcapp499; plan PLAN-499-v4 section 4 N): the report screen's loading story is a derived render gate with stable signals, no store. useReportScreen (mobile/src/hooks/useParcelLookup.ts) derives plays from the fast read's settled data, latches story once at the settled Reduce Motion read, and ends it by the pick-mark clock (storyDone); View report needs storyDone, and no gate reads isFetching (reportScreen.gateStability.behaviour). The stage is animation, client-side by Spec 128 Rule 2, and never drives routing. This note touches nothing in sections 3, 4 or 5.
+
 ### 6.6 Object-valued store fields MUST be deep-compared before set
 
 > **§9.14 update (2026-05-04):** the original `notificationPrefs` JSONB blob — the canonical example for this rule — was flattened to 5 sibling primitive fields on `userProfileStore` (migration 117 + Phase B). Primitives compare via `Object.is` for free (Zustand's own equality), so deep-equal is no longer needed for that field. **Field-by-field comparison is the preferred shape going forward** (see Rules below); deep-equal remains required only for the few legitimately composite fields like `filterStore.homeBaseLocation` (`{lat, lng}` always travels together).

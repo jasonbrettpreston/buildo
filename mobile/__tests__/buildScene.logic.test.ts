@@ -9,33 +9,51 @@
 // the frame measured at the current angle); S5-S7 the counter's roll (RR-0580; a target present for the whole turn, F5); S8 the same t gives the
 // same paths; S9 the engine types no number of the timing table; S10 the stops equal the current data rows (N5: a change after the operator's look
 // at the mock updates the rows and S10 together).
+// task-499 D (MF-114; PLAN-499-v4 section 6 D; the approved Mock 10, RR-0757): S3 re-pinned, the turn reaches each stop 3,050 ms into the option
+// and holds (C7); the RR-0667 item 4 fall-only pin is retired by RR-0714 (3) ("we need more rotation of the plate both forward and backwards");
+// S4 re-pinned and S4b, the plate's centre held on the stage (RR-0726); S9 the typed decimals as an explicit list; S10 the new stops and scales;
+// S11 the first new block and the title times (L1); S13 no sort cycle (Z1); S14 the eight samples (R2); S15 no fade between options (RR-0732 2);
+// S16 the lot tint fade (P5).
+// task-499 F (PLAN-499-v4 section 6 F): S2 the five marks (the hold, RR-0750 (2): the list's last tick at 35,000 ms, the story 39,790 ms); S5 and S7
+// re-pinned: the counter rolls by a quartic ease-out to its target, or with none to the option's sample (R2), never above it and never back down
+// (RR-0769 (6) "retirn the roll back"; RR-0580's roll-back is retired by the dated note in Spec 100).
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  BUILD_CAMERA,
   BUILD_OPTION_KEYS,
   BUILD_SEQUENCES,
+  BUILD_STAGE,
   BUILD_STOPS,
   BUILD_TIMING,
 } from '@/constants/buildAnimation';
 import {
   camAt,
   cityLayer,
-  fitScale,
+  dzAt,
+  firstInAt,
   landAt,
+  lotFillAt,
   marks,
   modelSVG,
-  optFrame,
+  PHONE_VIEW,
   piecesAt,
   rollerAt,
+  sampleOf,
+  sortCycleCount,
   thetaAt,
   thumbSVG,
   turnStart,
-  type Frame,
 } from '@/lib/buildScene';
+import { frameOf } from '@/lib/buildFrame';
 
 const STEP = 16;
 const EACH = BUILD_TIMING.options.each;
 const range = (a: number, b: number, step = STEP): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
+
+// the typed decimals in buildScene.ts that equal a table value: geometry and easing, not timing (the light, the projection, the easing midpoint,
+// the highlight radius, the turntable ellipse; 0.22 is the drop's fade-in share in piecesAt, landed, not the tint's fadeTo), pinned by count
+const TYPED = [0.5, 0.5, 0.5, 0.55, 0.22, 0.5];
 
 describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts)', () => {
   it('S1 eight options in the ruled order, both houseplexes among them (options 3 and 8)', () => {
@@ -45,54 +63,52 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     expect(BUILD_SEQUENCES).toHaveLength(BUILD_OPTION_KEYS.length + 1);
   });
 
-  it('S2 the marks are 34,600, 35,850 and 38,770 ms, computed from the table', () => {
-    expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, STORY_MS: 38770 });
+  it('S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table', () => {
+    expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, HOLD_AT: 34280, HOLD_MS: 1020, STORY_MS: 39790 });
   });
 
-  const neverRises = (stops: readonly number[]): boolean => {
-    const { T_FOLD } = marks();
-    let prev = thetaAt(BUILD_TIMING.options.start, stops);
-    for (const t of range(BUILD_TIMING.options.start, T_FOLD + STEP)) { const th = thetaAt(t, stops); if (th > prev + 1e-9) return false; prev = th; }
+  const MOVE = EACH - BUILD_CAMERA.holdMs;
+  const restsAt = (stops: readonly number[]): boolean => {
+    for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+      const end = k < BUILD_OPTION_KEYS.length ? turnStart(k + 1) : marks().T_FOLD;
+      for (const t of range(turnStart(k) + MOVE, end)) if (Math.abs(thetaAt(t) - (stops[k - 1] ?? NaN)) > 1e-9) return false;
+    }
     return true;
   };
-  it('S3 the turntable angle never rises from 7,000 ms to the fold (sampled every 16 ms)', () => {
-    expect(neverRises(BUILD_STOPS)).toBe(true);
+  it('S3 each option reaches its stop 3,050 ms into its turn and holds it to the next option (RR-0730, RR-0732 3)', () => {
+    expect(MOVE).toBe(3050);
+    expect(restsAt(BUILD_STOPS)).toBe(true);
+    expect(thetaAt(turnStart(1) + MOVE / 2)).not.toBe(BUILD_STOPS[0]);
   });
-  it('S3 lock, the other way: a planted copy of the demo stops (DEMO:334, 100 then 114) fails', () => {
-    expect(neverRises([118, 108, 100, 114, 86, 64, 40, 40])).toBe(false);
+  it('S3 lock, the other way: the landed stops (RR-0667 item 4, retired by RR-0714 (3)) are not where the turn rests', () => {
+    expect(restsAt([118, 108, 100, 92, 80, 68, 56, 44])).toBe(false);
   });
 
   const oneWay = (xs: number[]): boolean => {
     const d = xs.slice(1).map((x, i) => x - (xs[i] ?? x)).filter((v) => Math.abs(v) > 1e-9);
     return d.every((v) => v > 0) || d.every((v) => v < 0);
   };
-  it('S4 in each option\'s turn the camera scale moves one way only', () => {
+  it('S4 in each option\'s turn the camera scale moves one way only and rests on the operator\'s scale (RR-0728 (4), RR-0739)', () => {
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
       expect({ k, oneWay: oneWay(range(turnStart(k), turnStart(k) + EACH).map((t) => camAt(t).s)) }).toEqual({ k, oneWay: true });
+      expect(camAt(turnStart(k) + MOVE).s).toBeCloseTo(BUILD_CAMERA.restScales[k - 1] ?? NaN, 9);
     }
+    expect(oneWay([6.5, 7, 6.8])).toBe(false);
   });
-  it('S4 option 6 never zooms in: across its turn the scale never rises (at the phone view it holds the zoomed-out scale of option 5)', () => {
-    const v = range(turnStart(6), turnStart(6) + EACH).map((t) => camAt(t).s);
-    expect(v.slice(1).every((x, i) => x <= (v[i] ?? x) + 1e-9)).toBe(true);
-    expect(camAt(turnStart(7) - 1).s).toBeLessThan(camAt(turnStart(5)).s);
-  });
-  it('S4 lock, the other way: the demo frame, measured at the current angle (DEMO:713-718), does not move one way in every turn', () => {
-    const lerpF = (a: Frame, b: Frame, m: number): Frame => ({ cx: a.cx + (b.cx - a.cx) * m, cy: a.cy + (b.cy - a.cy) * m, bw: a.bw + (b.bw - a.bw) * m, bh: a.bh + (b.bh - a.bh) * m, cap: a.cap + (b.cap - a.cap) * m, fy: a.fy + (b.fy - a.fy) * m });
-    const ease = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-    const demoScale = (t: number, k: number): number => {
-      const th = thetaAt(t);
-      const m = ease(Math.min(1, Math.max(0, (t - turnStart(k)) / BUILD_TIMING.options.frameDur)));
-      return fitScale(lerpF(optFrame(k - 1, th), optFrame(k, th), m));
-    };
-    const turns = [];
-    for (let k = 2; k <= BUILD_OPTION_KEYS.length; k++) turns.push(oneWay(range(turnStart(k), turnStart(k) + EACH).map((t) => demoScale(t, k))));
-    expect(turns.every(Boolean)).toBe(false);
+  const pinOf = (t: number): [number, number] => { const c = camAt(t); return [c.ts[0] - 0, c.ts[1] + dzAt(t) + c.fy]; };
+  it('S4b from the options on, the plate\'s centre stays at one point of the stage (RR-0726 "the plate should not appear to move")', () => {
+    const t0 = BUILD_TIMING.options.start - BUILD_TIMING.options.reframeLead + BUILD_TIMING.options.reframeDur;
+    const pin = (BUILD_CAMERA.pinY * BUILD_CAMERA.stageH) / PHONE_VIEW.H;
+    for (const t of range(t0, marks().T_FOLD)) expect(pinOf(t)).toEqual([0, pin]);
+    // the other way: before the hand-over the target is the lot framing, not the plate
+    expect(pinOf(5000)).not.toEqual([0, pin]);
   });
 
-  it('S5 with no target the counter never repeats within a turn and never rests', () => {
+  it('S5 with no target the counter rolls to the option\'s sample, never down, and lands on it with the last block (R2)', () => {
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
       const v = range(turnStart(k), turnStart(k) + EACH).map((t) => rollerAt(t, k, null));
-      expect(v.slice(1).every((x, i) => x > (v[i] ?? x))).toBe(true);
+      expect({ k, up: v.slice(1).every((x, i) => x >= (v[i] ?? x)), max: Math.max(...v) }).toEqual({ k, up: true, max: sampleOf(k) });
+      expect(rollerAt(turnStart(k) + landAt(k), k, null)).toBe(sampleOf(k));
     }
   });
   it('S6 with a target it lands exactly on the target as the turn\'s last piece lands, and stays there', () => {
@@ -100,17 +116,21 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
       const land = turnStart(k) + landAt(k);
       expect(rollerAt(land, k, 4137)).toBe(4137);
       expect(rollerAt(turnStart(k) + EACH - 1, k, 4137)).toBe(4137);
-      expect(rollerAt(land - STEP, k, 4137)).not.toBe(4137);
+      // task-499 D, a named re-pin (grounder ruling build#1): the approved Mock 10 counter slows near the end (RR-0728 (4)(b), RR-0757), so its tail
+      // rounds onto the figure some 210 to 250 ms before the landing; 400 ms (about 25 frames) before it, the digits are still below the figure
+      // under both the landed eased tail and F's quartic rise ((400/2500)^4 x 4137 = 2.7, above the 0.5 rounding line, for the longest build)
+      expect(rollerAt(land - 400, k, 4137)).not.toBe(4137);
+      const v = range(turnStart(k), land + 1).map((t) => rollerAt(t, k, 4137));
+      expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
     }
   });
-  it('S7 when it has passed the target it rolls back down to it', () => {
+  it('S7 a small target is never passed: no roll-back (RR-0769 (6)); the roll waits for the name and rises by a quartic ease-out', () => {
     const k = 3, target = 120;
     const v = range(turnStart(k), turnStart(k) + landAt(k) + STEP).map((t) => rollerAt(t, k, target));
-    const peak = Math.max(...v);
-    expect(peak).toBeGreaterThan(target);
-    const after = v.slice(v.indexOf(peak));
-    expect(after.slice(1).every((x, i) => x <= (after[i] ?? x))).toBe(true);
+    expect(Math.max(...v)).toBe(target);
+    expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
     expect(v[v.length - 1]).toBe(target);
+    expect(rollerAt(turnStart(k) + BUILD_STAGE.label.swapAt, k, 4137)).toBe(0); // Option 3's name comes in at 400 ms, the roll 120 ms after it
   });
 
   it('S8 the same t gives the same paths', () => {
@@ -132,12 +152,73 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8');
     // geometry, not timing, that happens to equal a table decimal, the same as the web scene (sampleScene.ts:113 light, :119 projection,
     // :127 easing midpoint, :278 highlight radius, :385 turntable ellipse); pinned by count, so one more 0.5 or 0.55 fails too
-    expect(typedIn(src)).toEqual([0.5, 0.5, 0.5, 0.55, 0.5]);
+    expect(typedIn(src)).toEqual(TYPED);
     // the guard catches a typed table decimal: planted in a copy of the source, never in the file
-    expect(typedIn(`${src}\nconst h = 4.6, k = 0.45;`)).toEqual([0.5, 0.5, 0.5, 0.55, 0.5, 4.6, 0.45]);
+    expect(typedIn(`${src}\nconst h = 4.6, k = 0.22;`)).toEqual([...TYPED, 4.6, 0.22]);
   });
 
-  it('S10 the stops equal the current data rows', () => {
-    expect(BUILD_STOPS).toEqual([118, 108, 100, 92, 80, 68, 56, 44]);
+  it('S10 the stops and the resting scales equal the operator\'s (RR-0726, RR-0728 (3) and (4), RR-0739)', () => {
+    expect(BUILD_STOPS).toEqual([116, 130, 90, 70, 40, 10, 0, 100]);
+    expect(BUILD_CAMERA.restScales).toEqual([6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]);
+  });
+
+  const titles = (first: (k: number) => number): number[] => BUILD_OPTION_KEYS.map((_, i) => turnStart(i + 1) + Math.max(BUILD_STAGE.label.swapAt, first(i + 1)));
+  it('S11 each option\'s first new block, and its name comes in with it (L1): 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88, 31.39 s', () => {
+    expect(BUILD_OPTION_KEYS.map((_, i) => firstInAt(i + 1))).toEqual([240, 600, 400, 500, 560, 520, 0, 240]);
+    expect(titles(firstInAt)).toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
+    // the other way: a planted wrong first block (Option 3 at 160, the landed row) moves its title
+    expect(titles((k) => (k === 3 ? 160 : firstInAt(k)))).not.toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
+  });
+
+  // S12 (grounder ruling build#2): two blocks inside each other were the glitches the mock review fixed in Options 3 to 7 (RR-0714 (4b), RR-0728,
+  // RR-0732 O4, RR-0739 (3); rows G1-G6, D2-D5). Options 1, 2 and 8 are the approved Mock 10's own rows (RR-0757) and are pinned to their
+  // measured overlap, so a changed approved row shows.
+  type Run = { max: number; from: number; to: number };
+  const overlapRun = (k: number, end: number, step = STEP): Run => {
+    const r: Run = { max: 0, from: Infinity, to: -Infinity };
+    for (const t of range(turnStart(k), turnStart(k) + end + 1, step)) {
+      const ps = piecesAt(t).filter((p) => p.op > 0.05);
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i]?.b, b = ps[j]?.b; if (!a || !b) continue;
+        const d = [0, 2, 4].map((n) => Math.min(a[n + 1] ?? 0, b[n + 1] ?? 0) - Math.max(a[n] ?? 0, b[n] ?? 0));
+        const v = d.every((x) => x > 0.05) ? (d[0] ?? 0) * (d[1] ?? 0) * (d[2] ?? 0) : 0;
+        if (v > 0.5) { const tl = t - turnStart(k); r.max = Math.max(r.max, v); r.from = Math.min(r.from, tl); r.to = Math.max(r.to, tl); }
+      }
+    }
+    return r;
+  };
+  it('S12 in Options 3 to 7 no two blocks are ever inside each other by more than 0.5 m3 (every 16 ms frame to the last landing)', () => {
+    for (const k of [3, 4, 5, 6, 7]) expect({ k, max: overlapRun(k, landAt(k)).max }).toEqual({ k, max: 0 });
+  });
+  it('S12 Options 1, 2 and 8 keep the approved rows\' measured overlap (109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms)', () => {
+    const rec: Record<number, Run> = { 1: { max: 109.5, from: 260, to: 400 }, 2: { max: 12, from: 1370, to: 1430 }, 8: { max: 156.8, from: 250, to: 470 } };
+    for (const k of [1, 2, 8]) {
+      // read on the 10 ms grid the figures were measured on (at 16 ms frames the same rows show 256, 1366 and 474 ms and 158.5 m3)
+      const r = overlapRun(k, EACH, 10), w = rec[k];
+      expect({ k, inside: !!w && r.max > 0 && r.from < Infinity && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });
+    }
+  });
+
+  it('S13 the depth sort meets no cycle on any frame from the lift to past the fold (Z1)', () => {
+    const c0 = sortCycleCount();
+    for (const t of range(4000, marks().T_FOLD + 1500, 20)) modelSVG(thetaAt(t), { g: 4.95, dz: 4, disc: 1, plinth: 1, lot: 1 }, piecesAt(t));
+    expect(sortCycleCount() - c0).toBe(0);
+  });
+
+  it('S14 the eight sample sizes, worked out from the rows (sq ft; RR-0728 counter (a))', () => {
+    expect(BUILD_OPTION_KEYS.map((_, i) => sampleOf(i + 1))).toEqual([3184, 3184, 2198, 3184, 2476, 2847, 2045, 3484]);
+  });
+
+  const holdsOne = (ops: number[]): boolean => ops.every((o) => o === 1);
+  it('S15 the model is never faded between options: its opacity is 1 from 7,000 ms to the fold (RR-0732 "2. No fade")', () => {
+    expect(holdsOne(range(BUILD_TIMING.options.start, marks().T_FOLD, 50).map((t) => frameOf(t, { roll: 14, settled: 4 }).model.opacity))).toBe(true);
+    // the other way: a planted fade at an option change fails
+    expect(holdsOne([1, 1, 0.6, 1])).toBe(false);
+  });
+
+  it('S16 the lot tint is full at 6,800 ms and 0.22 from 7,700 ms (P5)', () => {
+    expect(lotFillAt(6800)).toBe(1);
+    expect(lotFillAt(7700)).toBeCloseTo(BUILD_TIMING.lotTint.fadeTo, 9);
+    expect(BUILD_TIMING.lotTint.fadeTo).toBe(0.22);
   });
 });

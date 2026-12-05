@@ -4,26 +4,43 @@
 //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the counter rests on the server's text)
 //
 // task-492 C1 (MF-111; PLAN-492-v1 section 4 C1 with folds F6 and F17): the pure frame of the phone's loading animation (mobile/src/lib/buildFrame.ts).
-// F1 elapsedAt never below 0 and clamped to STORY_MS (F17); F2 the option up is optionAt; F3 the label swaps inside each turn; F4 no target: the counter
-// never rests and rises; F5 a target present all turn lands on the server text verbatim (RR-0704 item 2); F6 a target after the landing: no landing
-// (RR-0669); F7 a passed target rolls down (RR-0580); F8 a pending-free non-figure text never rests; F9 the by-law card rolls the roll rows and ticks the
-// settled ones (RR-0579); F10 the file types no number of the timing table; F11 each engine string has one svg root (F6); F12 unreadable figure texts
-// (F17's F11); F13 a number arriving between the peak and the landing; F14 a number arriving after the landing inside the turn; F15 the story ends
-// before the hook's give-up (F17's F14). Numbering: fold F6 named its case F11 and fold F17 named its cases F11 to F14, so F17's run on as F12 to F15.
+// F1 elapsedAt never below 0 and clamped to STORY_MS (F17); F2 the option up is optionAt; F9 the by-law card rolls the roll rows and ticks the settled
+// ones; F10 the file types no number of the timing table; F11 each engine string has one svg root (F6); F15 the story ends before the hook's give-up.
+// task-499 F (MF-114; PLAN-499-v4 section 6 F; the approved Mock 10, RR-0757): re-pins and new cases. The counter rolls by a quartic ease-out, never
+// above its target and never back down (RR-0769 (6) "retirn the roll back", retiring RR-0580's roll-back): F4-F8, F12-F14 re-pinned to alertOf (no
+// figure: roll to the sample, then Achieved, R2; the form fixed at the landing). F3 the swap at the first new block (L1); F16 the hold; F17-F22 the
+// fixed check list (RR-0770, RR-0750 (3), RR-0756 (1) (2)); F20 the alert forms and pulses; F23 glow, flip and growth; F24 the list window; F25 the
+// ready line's parts.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { landAt, marks, optionAt, rollerAt, turnStart } from '@/lib/buildScene';
+import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
-import { cityXmlOf, counterAt, coverCellsOf, elapsedAt, figureOf, frameOf, groupDigits, markXmlOf, STILL_FRAME, storyOver, thumbXmlOf, type StoryRow } from '@/lib/buildFrame';
+import {
+  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, stageGrowOf, STILL_FRAME,
+  storyOver, thumbXmls, wordmarkParts, type AlertView, type ListWords, type StoryRow,
+} from '@/lib/buildFrame';
 
-const { STORY_MS, T_FOLD } = marks();
+const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
 const CARD = { roll: 14, settled: 4 };
+const NOPT = BUILD_OPTION_KEYS.length;
 const row = (value: string | null, pending = false): StoryRow => ({ value, unit: 'sq ft', pending });
 const landing = (k: number): number => turnStart(k) + landAt(k);
-const digitsOf = (v: ReturnType<typeof counterAt>): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
+const digitsOf = (v: AlertView): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
+const formOf = (v: AlertView): string => (v.kind === 'achieved' ? v.form : v.kind);
+const range = (a: number, b: number, step = 16): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
+const nonDecreasing = (xs: number[]): boolean => xs.slice(1).every((x, i) => x >= (xs[i] ?? x));
+// the list's words as the content will give them (illustrative; the content file and its keys land in commit W)
+const WORDS: ListWords = {
+  load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, `Loading ${r.key}…`])),
+  done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, r.t !== undefined ? '{n} checks across {t} types' : r.n !== undefined ? `{n} ${r.key}` : r.key])),
+  count: '{k} of {total} · {name}', optionDone: 'Option {k} · {name}', checkOn: '{check}… {j} of {m}', checkDone: '{check} · {j} of {m}',
+  checks: ['Height', 'Setbacks', 'Lot coverage', 'Building depth', 'Best build fit', '3D concepts', 'Blueprints'],
+  names: BUILD_OPTION_KEYS.map((k) => `Name ${k}`),
+};
+const rowAt = (t: number, key: string) => listAt(t, WORDS).find((r) => r.key === key);
 
-describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
+describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
   it('F1 elapsedAt is now - mark, never below 0 and never past STORY_MS', () => {
     expect(elapsedAt(1_000_500, 1_000_000)).toBe(500);
     expect(elapsedAt(999_000, 1_000_000)).toBe(0);
@@ -40,54 +57,57 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
     });
   });
 
-  it('F3 the label swaps inside each turn: the last option until swapAt, then this one fully in', () => {
+  it('F3 the label swaps with the option\'s first new block (L1): the last option until titleAt, then this one fully in', () => {
     const L = BUILD_STAGE.label;
-    for (let k = 2; k <= BUILD_OPTION_KEYS.length; k++) {
-      expect(frameOf(turnStart(k) + L.swapAt - 1, CARD).label?.turn).toBe(k - 1);
-      const inF = frameOf(turnStart(k) + L.swapAt + L.swapIn, CARD).label;
+    for (let k = 2; k <= NOPT; k++) {
+      expect(frameOf(turnStart(k) + titleAt(k) - 1, CARD).label?.turn).toBe(k - 1);
+      const inF = frameOf(turnStart(k) + titleAt(k) + L.swapIn, CARD).label;
       expect([inF?.turn, inF?.textOpacity, inF?.textY]).toEqual([k, 1, 0]);
     }
-    expect(frameOf(T_FOLD + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull(); // faded out at the fold: not drawn
+    // the other way: Option 3's name waits for its first block at 400 ms, not the landed 180
+    expect(frameOf(turnStart(3) + L.swapAt + 1, CARD).label?.turn).toBe(2);
+    expect(frameOf(T_FOLD + HOLD_MS + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull();
   });
 
-  it('F4 with no number the counter never rests and rises through the turn', () => {
-    for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
-      let last = -1;
-      for (let t = turnStart(k); t < turnStart(k) + BUILD_TIMING.options.each; t += 50) {
-        const v = counterAt(t, k, null, null);
-        expect(v.kind).toBe('rolling');
-        expect(digitsOf(v)).toBeGreaterThan(last);
-        last = digitsOf(v);
-      }
+  it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then Achieved in the late form', () => {
+    for (let k = 1; k <= NOPT; k++) {
+      const v = range(turnStart(k), landing(k)).map((t) => alertOf(t, k, null, null));
+      expect(v.every((x) => x.kind === 'rolling')).toBe(true);
+      const d = v.map(digitsOf);
+      expect({ k, up: nonDecreasing(d), max: Math.max(...d) <= sampleOf(k) }).toEqual({ k, up: true, max: true });
+      expect(formOf(alertOf(landing(k), k, null, null))).toBe('late');
     }
   });
 
-  it('F5 a number present all turn rolls, then rests on the server text verbatim at the landing', () => {
+  it('F5 a number present all turn rolls up to it and shows the server text verbatim with Achieved at the landing', () => {
     const k = 3;
-    expect(counterAt(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
-    expect(counterAt(landing(k), k, row('2,670'), 0)).toEqual({ kind: 'rest', text: '2,670', unit: 'sq ft' });
-    expect(counterAt(landing(k) + 900, k, row('2,670'), 0)).toEqual({ kind: 'rest', text: '2,670', unit: 'sq ft' });
+    expect(alertOf(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
+    const v = alertOf(landing(k), k, row('2,670'), 0);
+    expect(v.kind === 'achieved' ? [v.form, v.text, v.unit] : null).toEqual(['number', '2,670', 'sq ft']);
+    expect(formOf(alertOf(landing(k) + 900, k, row('2,670'), 0))).toBe('number');
   });
 
-  it('F6 a number arriving after the turn ends does not land (hand-off)', () => {
+  it('F6 a number arriving after the landing leaves the alert in the late form (fixed at the landing)', () => {
     const k = 2, end = turnStart(k) + BUILD_TIMING.options.each;
-    expect(counterAt(end - 1, k, row('2,670'), end).kind).toBe('rolling');
-    expect(counterAt(end + 10, k, row('2,670'), end).kind).toBe('rolling');
+    expect(formOf(alertOf(end - 1, k, row('2,670'), end - 2))).toBe('late');
+    expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('late');
   });
 
-  it('F7 a number below the free roll rolls back down to it', () => {
-    const k = 4, a = digitsOf(counterAt(landing(k) - 300, k, row('300'), 0)), b = digitsOf(counterAt(landing(k) - 20, k, row('300'), 0));
-    expect(a).toBeGreaterThan(b);
-    expect(b).toBeGreaterThanOrEqual(300);
-    expect(counterAt(landing(k), k, row('300'), 0)).toEqual({ kind: 'rest', text: '300', unit: 'sq ft' });
+  it('F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))', () => {
+    const k = 4, d = range(turnStart(k), landing(k)).map((t) => digitsOf(alertOf(t, k, row('300'), 0)));
+    expect(Math.max(...d)).toBeLessThanOrEqual(300);
+    expect(nonDecreasing(d)).toBe(true);
+    const v = alertOf(landing(k), k, row('300'), 0);
+    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '300']);
   });
 
-  it('F8 a text that is not a figure gives no target: the counter never rests; a pending option reads Not yet evaluated at its landing', () => {
+  it('F8 a pending option or a text that is not a figure takes the no-number form; the cover reads Loading…, the value or Not yet evaluated', () => {
     expect(figureOf('Not yet available')).toBeNull();
-    expect(counterAt(landing(1) + 100, 1, row('Not yet available'), 0).kind).toBe('rolling');
-    expect(counterAt(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
-    expect(counterAt(landing(1), 1, row(null, true), 0)).toEqual({ kind: 'notEvaluated' });
-    expect(coverCellsOf(null).every((c) => c.kind === 'finding')).toBe(true);
+    expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('none');
+    expect(alertOf(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
+    expect(digitsOf(alertOf(landing(1) - 1, 1, row(null, true), 0))).toBeLessThanOrEqual(sampleOf(1));
+    expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('none');
+    expect(coverCellsOf(null).every((c) => c.kind === 'loading')).toBe(true);
     expect(coverCellsOf(BUILD_OPTION_KEYS.map((_, i) => (i === 0 ? row('1,650') : row(null, true))))[0]).toEqual({ kind: 'value', text: '1,650', unit: 'sq ft' });
     expect(coverCellsOf(BUILD_OPTION_KEYS.map(() => row(null, true)))[7]).toEqual({ kind: 'notEvaluated' });
   });
@@ -99,6 +119,7 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
     expect(frameOf(B.check - 1, CARD).bylaw.ticks.map((x) => x.opacity)).toEqual([0, 0, 0, 0]);
     expect(frameOf(B.check + 3 * B.checkStep + B.checkDur, CARD).bylaw.ticks.map((x) => x.opacity)).toEqual([1, 1, 1, 1]);
     expect(frameOf(B.out + B.outDur, CARD).bylaw.opacity).toBe(0);
+    expect(frameOf(B.roll).bylaw.ticks).toHaveLength(4); // the card's counts are data (BUILD_CARD_PAIRS)
   });
 
   it('F10 buildFrame.ts types no number of the timing table (the S9 form)', () => {
@@ -108,12 +129,15 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
     walk(BUILD_STAGE);
     const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
     const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
-    // the easing midpoint 0.5 (the engine's own eInOut, buildScene.ts:79) equals BUILD_STAGE.bylaw.tickFrom by chance; pinned by count
-    expect(typedIn(src)).toEqual([0.5]);
-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 3450, 0.97]);
+    // equal to a table value by chance, not timing: the easing midpoint 0.5 (eInOut, buildScene.ts) and the flip's stage centre share 0.5 (both equal
+    // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
+    // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
+    // equal a table value by chance (prior pin [0.5, 0.5, 0.35]).
+    expect(typedIn(src)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7]);
+    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7, 3450, 0.97]);
   });
 
-  it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers', () => {
+  it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
     const xml = frameOf(BUILD_TIMING.lift.start + BUILD_TIMING.lift.dur, CARD).model.xml;
     expect(xml.startsWith('<svg viewBox=')).toBe(true);
     expect(xml.endsWith('</svg>')).toBe(true);
@@ -124,36 +148,195 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
     expect(xml).toContain('<g opacity="1">');    // the plinth group
     expect(cityXmlOf()).toBe(cityXmlOf());
     expect(cityXmlOf().match(/<svg/g)).toHaveLength(1);
-    expect(thumbXmlOf(8).startsWith('<svg viewBox=')).toBe(true);
-    expect(markXmlOf()).toContain('<rect');
+    expect(thumbXmls()[7]?.startsWith('<svg viewBox=')).toBe(true);
+    expect(markXmlOf()).toContain('d="M7 20V12l7-5 7 5v8"');
+    expect(markXmlOf().match(/<svg/g)).toHaveLength(1);
   });
 
-  it('F12 unreadable figure texts give no target and never rest', () => {
+  it('F12 unreadable figure texts give no target: the roll goes to the sample and the alert takes the no-number form', () => {
     for (const s of ['', ',', '2 670', '2,670 sq ft', '2.5', '-30', '1,2345']) {
       expect([s, figureOf(s)]).toEqual([s, null]);
-      expect(counterAt(landing(2) + 50, 2, row(s), 0).kind).toBe('rolling');
+      expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'none']);
     }
     expect(figureOf(null)).toBeNull();
     expect(figureOf('870')).toBe(870);
     expect(groupDigits(1234567)).toBe('1,234,567');
   });
 
-  it('F13 a number arriving between the peak and the landing still lands on the server text (the digits may jump)', () => {
-    const k = 5, peak = turnStart(k) + landAt(k) * 0.75 + 10;
-    expect(counterAt(peak - 20, k, row('3,000'), peak).kind).toBe('rolling');
-    expect(counterAt(landing(k), k, row('3,000'), peak)).toEqual({ kind: 'rest', text: '3,000', unit: 'sq ft' });
+  it('F13 a number arriving mid-roll still lands on the server text (the digits may jump to the new target)', () => {
+    const k = 5, mid = turnStart(k) + landAt(k) * 0.75;
+    expect(alertOf(mid - 20, k, row('3,000'), mid).kind).toBe('rolling');
+    expect(digitsOf(alertOf(mid + 20, k, row('3,000'), mid))).toBeLessThanOrEqual(3000);
+    const v = alertOf(landing(k), k, row('3,000'), mid);
+    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '3,000']);
   });
 
-  it('F14 a number arriving after the landing inside the turn does not land (accepted motion: it rolls on)', () => {
-    const k = 6, late = landing(k) + 100;
-    expect(counterAt(late + 50, k, row('3,000'), late).kind).toBe('rolling');
-    expect(digitsOf(counterAt(late + 50, k, row('3,000'), late))).toBe(rollerAt(late + 50, k, null));
+  it('F14 a number arriving after the landing inside the turn keeps the late form, with no number on the alert', () => {
+    const k = 6, late = landing(k) + 100, v = alertOf(late + 50, k, row('3,000'), late);
+    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['late', null]);
   });
 
-  it('F15 the story ends before the hook gives up', () => {
+  it('F15 the story ends before the hook gives up (39,790 ms below 60,000)', () => {
+    expect(STORY_MS).toBe(39790);
     expect(STORY_MS).toBeLessThan(SEMI_CONTINUE_WAIT_MS);
     expect(STILL_FRAME.cover.opacity).toBe(1);
     expect(STILL_FRAME.label).toBeNull();
     expect(STILL_FRAME.model.opacity).toBe(0);
+  });
+
+  it('F16 the build\'s last frame holds from 34,280 to 35,300 ms while the list finishes (RR-0750 (2))', () => {
+    expect([HOLD_AT, HOLD_MS]).toEqual([34280, 1020]);
+    const a = frameOf(HOLD_AT, CARD), b = frameOf(HOLD_AT + HOLD_MS - 1, CARD);
+    expect([b.viewBox, b.model.xml, b.label, b.wordmark]).toEqual([a.viewBox, a.model.xml, a.label, a.wordmark]);
+    expect(sceneAt(HOLD_AT + HOLD_MS + 100)).toBe(HOLD_AT + 100);
+    expect(frameOf(HOLD_AT + HOLD_MS + BUILD_TIMING.fold.clear, CARD).model.xml).not.toBe(a.model.xml); // the neighbours have faded
+  });
+
+  it('F17 section one: the ten rows at their landed times scaled to end one beat before Option 1\'s name (RR-0756 (2))', () => {
+    const starts = [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63];
+    const ticks = [648.24, 1220.22, 1792.20, 2364.18, 2936.15, 4308.90, 4728.35, 5147.80, 6062.97, 6940.00];
+    BUILD_LIST.forEach((r, i) => {
+      const a = starts[i] ?? NaN, tk = ticks[i] ?? NaN, key = `s1-${r.key}`;
+      if (a > 0) expect([key, rowAt(a - 0.5, key)]).toEqual([key, undefined]);
+      expect([key, rowAt(a + 0.5, key)?.on]).toEqual([key, true]);
+      expect([key, rowAt(tk - 0.5, key)?.on, rowAt(tk + 0.5, key)?.on]).toEqual([key, true, false]);
+    });
+    // each option's section starts with its name (titleAt); the mock's 0.06 s is its 320 ms fade crossing half opacity
+    expect(turnStart(1) + titleAt(1)).toBe(7240);
+  });
+
+  it('F18 each option\'s section: the count row and one check row whose last tick is one beat before the next name; the last at 35,000 ms', () => {
+    for (let k = 1; k <= NOPT; k++) {
+      const a = turnStart(k) + titleAt(k), e = k < NOPT ? turnStart(k + 1) + titleAt(k + 1) : HOLD_AT + HOLD_MS;
+      const tk = e - BUILD_TIMING.list.beat;
+      expect([k, rowAt(a + 0.5, `h${k}`)?.text]).toEqual([k, `${k} of ${NOPT} · Name ${BUILD_OPTION_KEYS[k - 1]}`]);
+      expect([k, rowAt(tk - 0.5, `c${k}`)?.on, rowAt(tk + 0.5, `c${k}`)?.text]).toEqual([k, true, 'Blueprints · 7 of 7']);
+      expect([k, rowAt(tk + 0.5, `h${k}`)?.text]).toEqual([k, `Option ${k} · Name ${BUILD_OPTION_KEYS[k - 1]}`]);
+      if (k < NOPT) expect([k, rowAt(e + BUILD_TIMING.factScroll, `c${k}`)]).toEqual([k, undefined]);
+    }
+    expect(rowAt(35000.5, 'c8')?.on).toBe(false);
+    expect(rowAt(34999.5, 'c8')?.on).toBe(true);
+    // the zone row names the by-law alone (RR-0770): no lot zone, no colon
+    expect(rowAt(turnStart(2) + titleAt(2) + 0.5, 'c2')?.text).toBe('Zoning By-law 569-2013…');
+  });
+
+  it('F19 the list follows the build: each section starts on the frame the option\'s name comes in (drift 200 ms at most)', () => {
+    for (let k = 1; k <= NOPT; k++) {
+      const a = turnStart(k) + titleAt(k);
+      const shown = range(a - 200, a + 200, 1).find((t) => rowAt(t, `h${k}`) !== undefined) ?? NaN;
+      const named = range(a - 200, a + 200, 1).find((t) => frameOf(t, CARD).label?.turn === k) ?? NaN;
+      expect([k, Math.abs(shown - named) <= 200]).toEqual([k, true]);
+    }
+  });
+
+  it('F20 the alert forms: the tick pops, Achieved fades in, then calm pulses down to low, then steady', () => {
+    const k = 1, L = landing(k), A = BUILD_STAGE.alert, pop = BUILD_TIMING.bylaw.checkDur;
+    const at = (dt: number): AlertView => alertOf(L + dt, k, row('2,670'), 0);
+    const v0 = at(0), v1 = at(pop);
+    expect(v0.kind === 'achieved' ? [v0.tick.opacity, v0.word, v0.opacity] : null).toEqual([0, 0, 1]);
+    expect(v1.kind === 'achieved' ? [v1.tick.opacity, v1.word] : null).toEqual([1, 1]);
+    expect(at(pop + A.period / 2).opacity).toBeCloseTo(A.low, 2);
+    expect(at(pop + A.roomPulses * A.period + 1).opacity).toBe(1);
+    expect([formOf(alertOf(L, k, row('2,670'), 0)), formOf(alertOf(L, k, null, null)), formOf(alertOf(L, k, row(null, true), 0))]).toEqual(['number', 'late', 'none']);
+  });
+
+  it('F21 Reduce Motion: the still list has 19 rows, every one ticked (section one, eight count rows and Option 8\'s check row)', () => {
+    const s = listAt(0, WORDS, true);
+    expect(s).toHaveLength(19);
+    expect(s.every((r) => !r.on && r.opacity === 1)).toBe(true);
+    expect(s[s.length - 1]?.text).toBe('Blueprints · 7 of 7');
+  });
+
+  it('F22 the list is the same for every lot: it reads only the data rows and the words (RR-0770)', () => {
+    for (const t of [500, 5000, 9000, 20000, 34990]) expect(listAt(t, WORDS)).toEqual(listAt(t, { ...WORDS }));
+    expect(listAt.length).toBe(2); // t and the words; the still flag defaults: no lot or checked value is a parameter
+    expect(rowAt(7000, 's1-lots')?.text).toBe('496,536 lots');
+  });
+
+  it('F23 the block outline, the fold\'s flip and the stage growing over the list window', () => {
+    expect([blockGlowOf(0), blockGlowOf(1500), blockGlowOf(3000)]).toEqual([0, 1, 0]);
+    expect(flipOf(T_FOLD, 358, 440, 0.5)).toEqual({ x: 0, y: 0, scale: 1 });
+    const end = flipOf(T_FOLD + BUILD_TIMING.fold.flip + BUILD_TIMING.fold.flipDur, 358, 440, 0.5);
+    expect(end.scale).toBe(BUILD_STAGE.cover.live.scale);
+    expect(stageGrowOf(HOLD_AT - 1).listH).toBe(BUILD_STAGE.listWin.height);
+    expect(stageGrowOf(HOLD_AT + BUILD_STAGE.stageGrow.dur)).toEqual({ share: 1, listH: 0, listOpacity: 0, stageExtra: BUILD_STAGE.listWin.height });
+    expect(frameOf(HOLD_AT + HOLD_MS - 1, CARD).grow.listH).toBe(BUILD_STAGE.listWin.height); // the window stays through the hold
+    expect(frameOf(HOLD_AT + HOLD_MS + BUILD_STAGE.stageGrow.dur, CARD).grow.listH).toBe(0);
+  });
+
+  it('F24 the list window: 6 rows of 28 pt in 186 pt, clipped at 168; once the scroll to a new row settles, no shown row sits below the window', () => {
+    const W = BUILD_STAGE.listWin;
+    expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([6, 28, 186, 168, 26]);
+    const keys = (t: number): string => listAt(t, WORDS).map((r) => r.key).join();
+    for (const t of range(0, HOLD_AT + HOLD_MS, 50)) {
+      if (keys(t - BUILD_TIMING.factScroll - 1) !== keys(t)) continue; // in motion only: a new row is below the window while the list scrolls to it (as the mock)
+      const low = listAt(t, WORDS).filter((r) => r.opacity > 0.01).map((r) => r.y);
+      expect([t, low.every((y) => y <= (W.rows - 1) * W.rowH + 0.01)]).toEqual([t, true]);
+    }
+  });
+
+  it('F25 the ready line in two parts, the report name and the rest; the MAXBLD mark in two parts', () => {
+    expect(readyParts('The Building Possibilities Report™ for 306 Cranbrooke Ave is ready.', 'The Building Possibilities Report™'))
+      .toEqual({ name: 'The Building Possibilities Report™', rest: ' for 306 Cranbrooke Ave is ready.' });
+    expect(readyParts('Your report is ready.', 'The Building Possibilities Report™')).toEqual({ name: '', rest: 'Your report is ready.' });
+    expect(wordmarkParts('MaxBLD')).toEqual({ lead: 'Max', tail: 'BLD' });
+  });
+});
+
+// task-499 lines (RR-0787 "every image has really thick permiter lines"; RR-0789: Mock 10 is the final animation): the mock keeps every stage path at a
+// constant screen width (~/Buildo-scratch/lanes-20261204/mock-animation-v10/loading-animation-mock-v10.html:116, `.stage svg path { vector-effect:
+// non-scaling-stroke }`; the cover cells are inside the stage, so their paths too); circles and ellipses scale (the disc edge, the tree crowns).
+// The phone draws the same widths in points: each path's width is the mock's width over the frame's points per model unit. F26-F28 check the
+// drawn width (attribute x points per unit) at the lot scale and at the largest option rest scale, at two stage sizes, within 1 percent.
+describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28)', () => {
+  const LN = BUILD_STAGE.lines;
+  const width = (xml: string, re: RegExp): number => { const m = re.exec(xml); if (!m) throw new Error(`no match ${re}`); return Number(m[1]); };
+  const EDGE = /<g stroke="rgba\(104,86,58,\.26\)" stroke-width="([\d.]+)"/;
+  const LOT = /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/;
+  const GLOW = /fill="none" stroke="#e08a00"[^>]*stroke-width="([\d.]+)"/;
+  const RIM = new RegExp(`stroke="${BUILD_STAGE.rim.stroke}" stroke-width="([\\d.]+)"`);
+  const TRUNK = /stroke="#c9bfad" stroke-width="([\d.]+)"/;
+  const DISC = /fill="#efede8" stroke="rgba\(110,92,64,\.18\)" stroke-width="([\d.]+)"/;
+  const CROWN = /<circle [^>]*stroke-width="([\d.]+)"/;
+  const near = (got: number, want: number): void => expect(Math.abs(got - want) / want).toBeLessThan(0.01);
+  const lotT = BUILD_TIMING.reframe.start + BUILD_TIMING.reframe.dur + 200; // the camera framed on the lot, before the options
+  const bigT = turnStart(2) + 3200;                                          // Option 2 held at its rest scale 9, the largest
+  const glowT = BUILD_TIMING.blockGlow.in + 600;                               // the block outline on, during the approach
+  const sizes = [{ w: 358, h: 440 }, { w: 320, h: 320 * 440 / 358 }];
+  it('F26 the model paths: edges, lot outline, rim and tree trunks at the lot scale and the largest rest scale; the disc edge and tree crowns scale', () => {
+    const scales: number[] = [];
+    for (const size of sizes) for (const t of [lotT, bigT]) {
+      const s = camAt(sceneAt(t)).s, ppu = (s * size.w) / 358;
+      scales.push(s);
+      const xml = frameOf(t, CARD, size).model.xml;
+      near(width(xml, EDGE) * ppu, LN.edge);
+      near(width(xml, LOT) * ppu, LN.lot);
+      near(width(xml, RIM) * ppu, BUILD_STAGE.rim.width);
+      near(width(xml, TRUNK) * ppu, LN.trunk);
+      expect([width(xml, DISC), width(xml, CROWN)]).toEqual([0.6, 0.5]); // in model units: they grow with the camera, as the mock's do
+    }
+    expect(Math.min(...scales)).toBeLessThan(5);
+    expect(Math.max(...scales)).toBeCloseTo(9, 6);
+  });
+  it('F27 the block outline during the approach and the city lines keep their screen width', () => {
+    for (const size of sizes) {
+      const s = camAt(sceneAt(glowT)).s, ppu = (s * size.w) / 358;
+      const f = frameOf(glowT, CARD, size);
+      near(width(f.model.xml, GLOW) * ppu, LN.glow);
+      near(f.city.stroke * ppu, LN.city);
+    }
+    expect(cityXmlOf()).not.toMatch(/stroke-width="\.5" stroke-linejoin/); // the city's width is the root prop, not a fixed attribute
+  });
+  it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
+    for (const size of sizes) {
+      const f = frameOf(marks().STORY_MS - 100, CARD, size);
+      const C = BUILD_STAGE.cover.thumb;
+      const ppu = ((size.w - C.pad) * C.share - C.inset) / ISO_VB[2];
+      near(f.cover.thumbScale, ppu);
+      const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
+      near(width(xml, EDGE) * ppu, LN.edge);
+      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
+      near(width(xml, TRUNK) * ppu, LN.trunk);
+    }
   });
 });

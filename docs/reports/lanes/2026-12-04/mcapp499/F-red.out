@@ -1,0 +1,108 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildScene.logic.test.ts __tests__/buildFrame.logic.test.ts __tests__/buildAnimation.behaviour.test.tsx
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● Test suite failed to run
+
+    TypeError: Cannot read properties of undefined (reading 'map')
+
+      33 | // the list's words as the content will give them (illustrative; the content file and its keys land in commit W)
+      34 | const WORDS: ListWords = {
+    > 35 |   load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, `Loading ${r.key}…`])),
+         |                                       ^
+      36 |   done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, r.t !== undefined ? '{n} checks across {t} types' : r.n !== undefined ? `{n} ${r.key}` : r.key])),
+      37 |   count: '{k} of {total} · {name}', optionDone: 'Option {k} · {name}', checkOn: '{check}… {j} of {m}', checkDone: '{check} · {j} of {m}',
+      38 |   checks: ['Height', 'Setbacks', 'Lot coverage', 'Building depth', 'Best build fit', '3D concepts', 'Blueprints'],
+
+      at Object.map (__tests__/buildFrame.logic.test.ts:35:39)
+
+FAIL __tests__/buildAnimation.behaviour.test.tsx
+  ● Test suite failed to run
+
+    TypeError: Cannot read properties of undefined (reading 'map')
+
+      36 | const TEXTS = { title: 'The Building Possibilities Report', tm: '™', wordmark: 'MaxBLD', address: '306 Cranbrooke Ave', max: 'Max Build:', achieved: 'Achieved', unit: 'sq ft', loading: 'Loading…', notEvaluated: 'Not yet evaluated' };
+      37 | const WORDS: frameLib.ListWords = {
+    > 38 |   load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, `Loading ${r.key}…`])),
+         |                                       ^
+      39 |   done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, r.n !== undefined ? `{n} ${r.key}` : r.key])),
+      40 |   count: '{k} of {total} · {name}', optionDone: 'Option {k} · {name}', checkOn: '{check}… {j} of {m}', checkDone: '{check} · {j} of {m}',
+      41 |   checks: ['Height', 'Setbacks', 'Lot coverage', 'Building depth', 'Best build fit', '3D concepts', 'Blueprints'],
+
+      at Object.map (__tests__/buildAnimation.behaviour.test.tsx:38:39)
+
+FAIL __tests__/buildScene.logic.test.ts
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+      Object {
+    -   "HOLD_AT": 34280,
+    -   "HOLD_MS": 1020,
+    -   "STORY_MS": 39790,
+    +   "STORY_MS": 38770,
+        "T_FOLD": 34600,
+        "T_READY": 35850,
+      }
+
+      65 |
+      66 |   it('S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table', () => {
+    > 67 |     expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, HOLD_AT: 34280, HOLD_MS: 1020, STORY_MS: 39790 });
+         |                     ^
+      68 |   });
+      69 |
+      70 |   const MOVE = EACH - BUILD_CAMERA.holdMs;
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:67:21)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S5 with no target the counter rolls to the option's sample, never down, and lands on it with the last block (R2)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "k": 1,
+    -   "max": 3184,
+    +   "max": 1651,
+        "up": true,
+      }
+
+      108 |     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+      109 |       const v = range(turnStart(k), turnStart(k) + EACH).map((t) => rollerAt(t, k, null));
+    > 110 |       expect({ k, up: v.slice(1).every((x, i) => x >= (v[i] ?? x)), max: Math.max(...v) }).toEqual({ k, up: true, max: sampleOf(k) });
+          |                                                                                            ^
+      111 |       expect(rollerAt(turnStart(k) + landAt(k), k, null)).toBe(sampleOf(k));
+      112 |     }
+      113 |   });
+
+      at toEqual (__tests__/buildScene.logic.test.ts:110:92)
+      at Object._loop (__tests__/buildScene.logic.test.ts:108:55)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S7 a small target is never passed: no roll-back (RR-0769 (6)); the roll waits for the name and rises by a quartic ease-out
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 120
+    Received: 936
+
+      128 |     const k = 3, target = 120;
+      129 |     const v = range(turnStart(k), turnStart(k) + landAt(k) + STEP).map((t) => rollerAt(t, k, target));
+    > 130 |     expect(Math.max(...v)).toBe(target);
+          |                            ^
+      131 |     expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
+      132 |     expect(v[v.length - 1]).toBe(target);
+      133 |     expect(rollerAt(turnStart(k) + BUILD_STAGE.label.swapAt, k, 4137)).toBe(0); // Option 3's name comes in at 400 ms, the roll 120 ms after it
+
+      at Object.toBe (__tests__/buildScene.logic.test.ts:130:28)
+
+Test Suites: 3 failed, 3 total
+Tests:       3 failed, 16 passed, 19 total
+Snapshots:   0 total
+Time:        1.028 s, estimated 2 s
+Ran all test suites matching __tests__/buildScene.logic.test.ts|__tests__/buildFrame.logic.test.ts|__tests__/buildAnimation.behaviour.test.tsx.

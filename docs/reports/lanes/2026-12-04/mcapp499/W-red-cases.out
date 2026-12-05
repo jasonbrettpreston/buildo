@@ -1,0 +1,1303 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/lotForm.test.ts __tests__/reportChecked.behaviour.test.tsx __tests__/reportScreen.mount.behaviour.test.tsx __tests__/reportScreen.gateStability.behaviour.test.tsx __tests__/useParcelLookup.test.ts
+
+FAIL __tests__/lotForm.test.ts
+  ● task-481 A4 playsStory (the form rule only) › PS5 no lotForm does not play (task-499 W re-pin of the F9 default)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      131 |   // the step M precondition count: 0 of 496,536 parcels have no lot form, docs/reports/lanes/2026-12-04/mcapp499/fps.out). Prior: no lotForm plays.
+      132 |   it('PS5 no lotForm does not play (task-499 W re-pin of the F9 default)', () => {
+    > 133 |     expect(playsStory(null, undefined)).toBe(false);
+          |                                         ^
+      134 |     expect(playsStory(undefined, 'yes')).toBe(false);
+      135 |   });
+      136 |   it('PS6 the result equals the answerToOverride form for every detected form and answer', () => {
+
+      at Object.toBe (__tests__/lotForm.test.ts:133:41)
+
+FAIL __tests__/useParcelLookup.test.ts
+  ● task-499 W the story gate › the latch: null until the Reduce Motion read and the fast read have settled; then plays and not Reduce Motion
+
+    TypeError: (0 , _useParcelLookup.storyLatchOf) is not a function
+
+      362 |   const S = marks().STORY_MS;
+      363 |   it('the latch: null until the Reduce Motion read and the fast read have settled; then plays and not Reduce Motion', () => {
+    > 364 |     expect(storyLatchOf({ plays: true, motionSettled: false, reduceMotion: false, fastDone: true })).toBeNull();
+          |                        ^
+      365 |     expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: false })).toBeNull();
+      366 |     expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: true })).toBe(true);
+      367 |     expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: true, fastDone: true })).toBe(false);
+
+      at Object.<anonymous> (__tests__/useParcelLookup.test.ts:364:24)
+
+  ● task-499 W the story gate › storyDone: not a story is done; a story is done at STORY_MS from the mark, not before; resume reads the same mark
+
+    TypeError: (0 , _useParcelLookup.storyDoneOf) is not a function
+
+      370 |   it('storyDone: not a story is done; a story is done at STORY_MS from the mark, not before; resume reads the same mark', () => {
+      371 |     const q = { story: true, linesFull: false, ended: false, stageFailed: false };
+    > 372 |     expect(storyDoneOf({ ...q, story: false, elapsedMs: 0 })).toBe(true);
+          |                       ^
+      373 |     expect(storyDoneOf({ ...q, elapsedMs: S - 1 })).toBe(false);
+      374 |     expect(storyDoneOf({ ...q, elapsedMs: S })).toBe(true);
+      375 |   });
+
+      at Object.<anonymous> (__tests__/useParcelLookup.test.ts:372:23)
+
+  ● task-499 W the story gate › storyDone at once on Try again, an ending or a failed stage (stageFailed resets on Try again: the hook sets it false with linesFull true)
+
+    TypeError: (0 , _useParcelLookup.storyDoneOf) is not a function
+
+      376 |   it('storyDone at once on Try again, an ending or a failed stage (stageFailed resets on Try again: the hook sets it false with linesFull true)', () => {
+      377 |     const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
+    > 378 |     expect(storyDoneOf({ ...q, linesFull: true })).toBe(true);
+          |                       ^
+      379 |     expect(storyDoneOf({ ...q, ended: true })).toBe(true);
+      380 |     expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
+      381 |   });
+
+      at Object.<anonymous> (__tests__/useParcelLookup.test.ts:378:23)
+
+FAIL __tests__/reportScreen.mount.behaviour.test.tsx
+  ● task-499 W the route and the story › M1 a story lot draws the stage (one image node labelled build.a11y) and no server lines
+
+    Unable to find an element with testID: build-animation
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-holding"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m496,536 lots scanned[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-regulations"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m4,356 by-law rules searched[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-buildings"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m427,077 buildings measured[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-builds"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m194,110 builds examined[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-map_areas"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m27,759 map areas checked[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-area"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mLot: 246 m²[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-limits"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m163 by-law checks across 5 house types[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-ravine_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot in a ravine area[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-heritage_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot heritage designated[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-decisions"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m12 decisions nearby[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"report-holding"[39m
+        [36m>[39m
+          [36m<ActivityIndicator[39m
+            [33mtestID[39m=[32m"report-spinner"[39m
+          [36m/>[39m
+          [36m<Text[39m
+            [33maccessibilityRole[39m=[32m"text"[39m
+          [36m>[39m
+            [0mLoading the report…[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      345 |     mockHook = { data: hit(null), isError: false, retry: jest.fn(), answeredThisVisit: false, ...story() };
+      346 |     render(<Screen />);
+    > 347 |     expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
+          |                   ^
+      348 |     expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+      349 |   });
+      350 |   it('M2 the lines done and the page in, but the story not done: no View report (storyDone reaches reportScreenState)', () => {
+
+      at Object.getByTestId (__tests__/reportScreen.mount.behaviour.test.tsx:347:19)
+
+  ● task-499 W the route and the story › M2 the lines done and the page in, but the story not done: no View report (storyDone reaches reportScreenState)
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796417587561, "alternate": null, "child": [FiberNode], "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "View", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 1572865, "tag": 5, "treeBaseDuration": 0, "type": "View", "updateQueue": null}}
+
+      351 |     mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story() };
+      352 |     render(<Screen />);
+    > 353 |     expect(screen.queryByTestId('report-open')).toBeNull();
+          |                                                 ^
+      354 |   });
+      355 |   it('M3 a failed stage: the error state with Try again and no lines, no stage', () => {
+      356 |     mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story({ stageFailed: true, stage: false }) };
+
+      at Object.toBeNull (__tests__/reportScreen.mount.behaviour.test.tsx:353:49)
+
+  ● task-499 W the route and the story › M3 a failed stage: the error state with Try again and no lines, no stage
+
+    Unable to find an element with testID: report-error
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-ready"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m496,536 lots scanned[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-regulations"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m4,356 by-law rules searched[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-buildings"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m427,077 buildings measured[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-builds"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m194,110 builds examined[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-map_areas"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m27,759 map areas checked[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-area"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mLot: 246 m²[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-limits"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m163 by-law checks across 5 house types[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-ravine_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot in a ravine area[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-heritage_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot heritage designated[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-decisions"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m12 decisions nearby[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"report-ready"[39m
+        [36m>[39m
+          [36m<Text[39m
+            [33maccessibilityRole[39m=[32m"text"[39m
+          [36m>[39m
+            [0mThe Building Possibilities Report for 100 Example Ave is ready.[0m
+          [36m</Text>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-open"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mView report[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text>[39m
+            [0mBy-law results dated 2026-11-10. Zoning maps 2026-02-20. Permits to 2026-10-25. Decisions to 2026-10-23.[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      356 |     mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story({ stageFailed: true, stage: false }) };
+      357 |     render(<Screen />);
+    > 358 |     expect(screen.getByTestId('report-error')).toBeTruthy();
+          |                   ^
+      359 |     expect(screen.getByTestId('report-retry')).toBeTruthy();
+      360 |     expect(screen.queryByTestId('build-animation')).toBeNull();
+      361 |     expect(screen.queryByTestId('report-checked-error')).toBeNull();
+
+      at Object.getByTestId (__tests__/reportScreen.mount.behaviour.test.tsx:358:19)
+
+FAIL __tests__/reportChecked.behaviour.test.tsx (5.71 s)
+  ● Console
+
+    console.error
+      An update to ParcelReportScreen inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      79 |       },
+      80 |       reset: () => {
+    > 81 |         set({ answers: {} });
+         |         ^
+      82 |       },
+      83 |     }),
+      84 |     {
+
+      at ../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at forceStoreRerender (../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5703:24)
+      at ../../Buildo-wt-board/mobile/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5688:11
+      at ../../Buildo-wt-board/mobile/node_modules/zustand/vanilla.js:11:39
+          at Set.forEach (<anonymous>)
+      at setState (../../Buildo-wt-board/mobile/node_modules/zustand/vanilla.js:11:17)
+      at ../../Buildo-wt-board/mobile/node_modules/zustand/middleware.js:372:7
+      at Object.set [as reset] (src/store/semiAnswersStore.ts:81:9)
+      at Object.reset (__tests__/reportChecked.behaviour.test.tsx:397:36)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)
+
+    Unable to find an element with testID: build-animation
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mrole[39m=[32m"heading"[39m
+            [33mtestID[39m=[32m"report-title"[39m
+          [36m>[39m
+            [0m48 Larchmere Avenue[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-checking"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<ActivityIndicator />[39m
+                  [36m<Text>[39m
+                    [0mLoading the lot…[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      418 |     mount();
+      419 |     await tick(500);
+    > 420 |     expect(screen.getByTestId('build-animation')).toBeTruthy();
+          |                   ^
+      421 |     expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+      422 |     expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
+      423 |     await tick(CHECKED.min_ms + 1000);
+
+      at Object.getByTestId (__tests__/reportChecked.behaviour.test.tsx:420:19)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W2 page during the cover (37 s): View report at 39.79 s and not before
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796417589819, "alternate": null, "child": [FiberNode], "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "View", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 1572865, "tag": 5, "treeBaseDuration": 0, "type": "View", "updateQueue": null}}
+
+      439 |     mount();
+      440 |     await tick(38000);
+    > 441 |     expect(screen.queryByTestId('report-open')).toBeNull();
+          |                                                 ^
+      442 |     await tick(STORY_MS - 38000 + 500);
+      443 |     expect(screen.getByTestId('report-open')).toBeTruthy();
+      444 |   });
+
+      at Object.toBeNull (__tests__/reportChecked.behaviour.test.tsx:441:49)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival
+
+    Unable to find an element with testID: build-animation
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mrole[39m=[32m"heading"[39m
+            [33mtestID[39m=[32m"report-title"[39m
+          [36m>[39m
+            [0m48 Larchmere Avenue[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-holding"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m496,536 lots scanned[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-regulations"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m4,356 by-law rules searched[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-buildings"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m427,077 buildings measured[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-builds"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m194,110 builds examined[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-map_areas"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m27,759 map areas checked[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-area"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mLot: 246 m²[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-limits"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m163 by-law checks across 5 house types[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-ravine_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot in a ravine area[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-heritage_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot heritage designated[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-decisions"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m12 decisions nearby[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"report-holding"[39m
+        [36m>[39m
+          [36m<ActivityIndicator[39m
+            [33mtestID[39m=[32m"report-spinner"[39m
+          [36m/>[39m
+          [36m<Text[39m
+            [33maccessibilityRole[39m=[32m"text"[39m
+          [36m>[39m
+            [0mLoading the report…[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      448 |     await tick(STORY_MS + 500);
+      449 |     expect(screen.getByTestId('report-holding')).toBeTruthy();
+    > 450 |     expect(screen.getByTestId('build-animation')).toBeTruthy();
+          |                   ^
+      451 |     expect(screen.queryByTestId('report-open')).toBeNull();
+      452 |     await tick(45500 - STORY_MS);
+      453 |     expect(screen.getByTestId('report-open')).toBeTruthy();
+
+      at Object.getByTestId (__tests__/reportChecked.behaviour.test.tsx:450:19)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W4 the stage rows are the page summary items: the number text, the unit, and a pending option as pending
+
+    TypeError: (0 , _ReportBinding.storyRowsOf) is not a function
+
+      454 |   });
+      455 |   it('W4 the stage rows are the page summary items: the number text, the unit, and a pending option as pending', () => {
+    > 456 |     const rows = storyRowsOf(VIEW as never);
+          |                             ^
+      457 |     expect(rows).toHaveLength(8);
+      458 |     expect(rows?.[0]).toEqual({ value: '2,670', unit: 'sq ft', pending: false });
+      459 |     expect(storyRowsOf(null)).toBeNull();
+
+      at Object.<anonymous> (__tests__/reportChecked.behaviour.test.tsx:456:29)
+
+  ● task-499 W the story on the report screen › W14 a miss mid-story: the stage unmounts and the centred no-report screen shows
+
+    Unable to find an element with testID: build-animation
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mrole[39m=[32m"heading"[39m
+            [33mtestID[39m=[32m"report-title"[39m
+          [36m>[39m
+            [0m48 Larchmere Avenue[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-checking"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<ActivityIndicator />[39m
+                  [36m<Text>[39m
+                    [0mLoading the lot…[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      486 |     mount();
+      487 |     await tick(1000);
+    > 488 |     expect(screen.getByTestId('build-animation')).toBeTruthy();
+          |                   ^
+      489 |     await tick(2500);
+      490 |     expect(screen.queryByTestId('build-animation')).toBeNull();
+      491 |     expect(screen.getByTestId('report-miss')).toBeTruthy();
+
+      at Object.getByTestId (__tests__/reportChecked.behaviour.test.tsx:488:19)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W16 a frame throw at 12 s: report-error with no stage and no lines; Try again (RR-0769 (12))
+
+    Unable to find an element with testID: build-animation
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mrole[39m=[32m"heading"[39m
+            [33mtestID[39m=[32m"report-title"[39m
+          [36m>[39m
+            [0m48 Larchmere Avenue[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-checking"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m496,536 lots scanned[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-regulations"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m4,356 by-law rules searched[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-buildings"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m427,077 buildings measured[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-builds"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m194,110 builds examined[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-map_areas"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m27,759 map areas checked[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-area"[39m
+                [36m>[39m
+                  [36m<ActivityIndicator />[39m
+                  [36m<Text>[39m
+                    [0mLoading the lot size…[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      508 |     mount();
+      509 |     await tick(11500);
+    > 510 |     expect(screen.getByTestId('build-animation')).toBeTruthy();
+          |                   ^
+      511 |     await tick(1000);
+      512 |     expect(screen.queryByTestId('build-animation')).toBeNull();
+      513 |     expect(screen.getByTestId('report-error')).toBeTruthy();
+
+      at Object.getByTestId (__tests__/reportChecked.behaviour.test.tsx:510:19)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W17 Reduce Motion: the still cover and the still list, no server lines beside them, View report at min_ms
+
+    Unable to find an element with testID: build-cover
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mrole[39m=[32m"heading"[39m
+            [33mtestID[39m=[32m"report-title"[39m
+          [36m>[39m
+            [0m48 Larchmere Avenue[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-checking"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m496,536 lots scanned[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-regulations"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m4,356 by-law rules searched[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-buildings"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m427,077 buildings measured[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-builds"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m194,110 builds examined[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-map_areas"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m27,759 map areas checked[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-area"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mLot: 246 m²[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-limits"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m163 by-law checks across 5 house types[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-ravine_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot in a ravine area[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-heritage_out"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0mNot heritage designated[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-lot-decisions"[39m
+                [36m>[39m
+                  [36m<RNSVGSvgView>[39m
+                    [36m<RNSVGGroup>[39m
+                      [36m<RNSVGLine />[39m
+                      [36m<RNSVGLine />[39m
+                    [36m</RNSVGGroup>[39m
+                  [36m</RNSVGSvgView>[39m
+                  [36m<Text>[39m
+                    [0m12 decisions nearby[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      524 |     mount();
+      525 |     await tick(500);
+    > 526 |     expect(screen.getByTestId('build-cover')).toBeTruthy();
+          |                   ^
+      527 |     expect(screen.getByTestId('build-still-list')).toBeTruthy();
+      528 |     expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
+      529 |     await tick(CHECKED.min_ms - 500 - 1000);
+
+      at Object.getByTestId (__tests__/reportChecked.behaviour.test.tsx:526:19)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796417591352, "alternate": null, "child": [FiberNode], "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "View", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 1572865, "tag": 5, "treeBaseDuration": 0, "type": "View", "updateQueue": null}}
+
+      540 |     await act(async () => { flip?.(true); });
+      541 |     await tick(CHECKED.min_ms);
+    > 542 |     expect(screen.queryByTestId('report-open')).toBeNull();
+          |                                                 ^
+      543 |     await tick(STORY_MS - CHECKED.min_ms - 5000 + 500);
+      544 |     expect(screen.getByTestId('report-open')).toBeTruthy();
+      545 |   });
+
+      at Object.toBeNull (__tests__/reportChecked.behaviour.test.tsx:542:49)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● task-499 W the story on the report screen › W18 the ready sentence is announced once at ready for a story lot (RR-0771 A); the drawing carries the one label build.a11y
+
+    Unable to find an element with testID: build-animation
+
+    [36m<View[39m
+      [33mtestID[39m=[32m"report-host"[39m
+    [36m>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mrole[39m=[32m"button"[39m
+            [33mtestID[39m=[32m"report-back"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mBack[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mrole[39m=[32m"heading"[39m
+            [33mtestID[39m=[32m"report-title"[39m
+          [36m>[39m
+            [0m48 Larchmere Avenue[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</RNCSafeAreaView>[39m
+      [36m<View[39m
+        [33mtestID[39m=[32m"report-checked-checking"[39m
+      [36m>[39m
+        [36m<RCTScrollView[39m
+          [33mtestID[39m=[32m"checked-scroll"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33mrole[39m=[32m"heading"[39m
+              [36m>[39m
+                [0mChecks for this lot[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"report-line-citywide-lots"[39m
+                [36m>[39m
+                  [36m<ActivityIndicator />[39m
+                  [36m<Text>[39m
+                    [0mLoading the lot…[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RCTScrollView>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      549 |     mount();
+      550 |     await tick(1000);
+    > 551 |     expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
+          |                   ^
+      552 |     await tick(STORY_MS);
+      553 |     expect(announce.mock.calls).toEqual([[CHECKED.summary]]);
+      554 |   });
+
+      at Object.getByTestId (__tests__/reportChecked.behaviour.test.tsx:551:19)
+      at asyncGeneratorStep (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../Buildo-wt-board/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+Test Suites: 4 failed, 1 passed, 5 total
+Tests:       16 failed, 115 passed, 131 total
+Snapshots:   0 total
+Time:        6.373 s, estimated 7 s
+Ran all test suites matching __tests__/lotForm.test.ts|__tests__/reportChecked.behaviour.test.tsx|__tests__/reportScreen.mount.behaviour.test.tsx|__tests__/reportScreen.gateStability.behaviour.test.tsx|__tests__/useParcelLookup.test.ts.

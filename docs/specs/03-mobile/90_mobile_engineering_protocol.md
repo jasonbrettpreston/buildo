@@ -107,6 +107,8 @@ We do not npm-install generic UI components. We use **React Native Reusables** (
 * **Cache Management:** Configure TanStack Query with strict timeouts. Recommended: `gcTime: 86400000` (24h) and `staleTime: 300000` (5m) for the main feed. The MMKV persister requires `@tanstack/query-async-storage-persister`.
 * **Bundle Optimization:** `react-native-maps` adds ~15MB. Use Expo's `metro.config.js` to exclude Apple Maps bundles from Android builds.
 
+> Dated note 2026-12-04 (M-246, prior text kept; MF-114 · task-499 commit N · lane mcapp499; RR-0771, operator, verbatim: "A yes B yes C 30"): the loading story (BuildAnimation, a JavaScript-driven SvgXml stage) has a frame-rate pass mark: 30 frames a second with no stall over 100 ms, measured on a Release build on a phone, on a never-opened detached lot (task-499 plan section 8, step M). The measured figure is owed: step M is the operator's and had not been run when this note was written; it is recorded in docs/reports/lanes/2026-12-04/mcapp499/fps.out when it is.
+
 ## 13. Best-in-Class: Bug Prevention
 * **EAS Update (Over-The-Air Patches):** The ultimate bug prevention. JavaScript bundle fixes will bypass App Store review via Expo Application Services (EAS), allowing us to fix logical bugs in production in minutes.
 * **The Zod Boundary:** Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift.

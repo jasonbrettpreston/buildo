@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T17:15:16.226Z file_sha256=5c0069bcf232e34a83620618f7c67fa32f9a91e7cc5844e8524cb8bca55f82ab prompt_sha256=a0ad7525c88ee2279bec0049be8739f82e0db0ea7d8973f80cb80a01345de480
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcapp499/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13799 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 28454 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 42909 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 57011 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 71800 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 86388 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 100600 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 118069 chars, answer 0 chars, 120s
+DEFER severity=MED — src/tests/surfaces/build-animation-content.logic.test.ts:94 "const to = src.indexOf('\n}\n', src.indexOf('export function listAt('));" — if listAt is not declared as "export function" or sits before planOf, the inner indexOf gives -1 or a value below from, src.slice(from, to) is "", and the BC9 not.toMatch passes while checking no line at all — assert the inner index is greater than from and the sliced code is non-empty before the regex.
+
+DEFER severity=LOW — src/tests/property/buildFrame.property.test.ts "fc.assert(fc.property(fc.integer({ min: 1, max: 7 })" — the test titled "each option's stop and resting scale" never samples k=8 even though the next line pins "expect(BUILD_STOPS).toHaveLength(8)", so option 8's stop (100) and rest scale go unverified — widen the generator to 8 with option 8's own hold window, or rename the case to options 1 to 7.
+
+DEFER severity=NIT — src/tests/surfaces/build-animation-content.logic.test.ts:14 "vi.mock('@/lib/buildScene', async () => import(`${process.cwd()}/mobile/src/lib/buildScene.ts`));" — this file reads buildFrame.ts with fs and imports buildAnimation.ts and build-card.ts by absolute path, so neither '@/constants/buildAnimation' nor '@/lib/buildScene' is resolved through a loaded module and both mocks appear unused, carried over from the property test — drop them or name the module that needs them.
+
+REJECT — src/tests/property/buildFrame.property.test.ts "(BUILD_STOPS[k - 1] ?? NaN)" — the NaN fallback reads like a check that silently skips itself — Math.abs(x - NaN) < 1e-9 is false, so a missing stop fails the property loudly, the guard is correct.
+
+REJECT — src/tests/surfaces/build-animation-content.logic.test.ts:72 "expect(rows.BUILD_ROLLER.sampleSqftPerM2).toBe(Number(m?.[1]));" — a failed regex looks like it compares against a silent NaN — toBe uses Object.is, so NaN only matches NaN and the real numeric constant fails it, the pin is sound.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  126050ms (126.0s)
+📊 Tokens — total: 63553, input: 29656, output: 33897, reasoning: 33380

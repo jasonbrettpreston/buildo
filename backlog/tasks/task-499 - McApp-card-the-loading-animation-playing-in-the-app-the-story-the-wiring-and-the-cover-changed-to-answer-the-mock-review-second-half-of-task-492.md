@@ -3,11 +3,11 @@ id: TASK-499
 title: >-
   McApp card: the loading animation playing in the app, the story, the wiring
   and the cover, changed to answer the mock review (second half of task-492)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T21:00:00Z'
+updated_date: '2026-12-05T17:39:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mcapp499/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcapp499/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcapp499/TRIAGE.md
 priority: high
 type: build
 ordinal: 3000
@@ -137,15 +140,15 @@ Commit 0 stages exactly two paths: the card file (the first path above) and scri
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -625,5 +628,40 @@ Dated note 2026-12-04 (orchestrator, from the grounder's second re-read at 9290a
 
 2026-12-04 taken on the board at lane launch (lane mcapp499, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp499, branch wf2/mcapp499), RR-0240
 
+2026-12-04 session 1 (lane mcapp499): commit 0, prereg-MF-114-1.json (round 246, claimed in ~/Buildo-scratch/ids/round-246) alone with this card; then D, F in plan order.
+
+Dated lane note 2026-12-04 (lane mcapp499, grounder Board-Rule-K7 build ruling at 59a0675ff, build#1 and build#2): plan section 6 S12 is read with this scope: Options 3 to 7, every 16 ms frame from the turn start to landAt, pieces with opacity above 0.05, no two boxes intersect by more than 0.5 m3 (0.05 m edge tolerance), red on the landed rows; plus a recorded-overlap pin for the approved rows of Options 1, 2 and 8 (109.5, 12, 156.8 m3 within 260-400, 1370-1430, 250-470 ms, read on the 10 ms grid they were measured on). S6 is a named re-pin in D: rollerAt(land - 400, k, 4137) is not 4137 and the counter never falls on 16 ms steps to the landing; F makes no S6 change. The plan text is not rewritten.
+
+Dated lane note 2026-12-04 (lane mcapp499, session 2, commit F): F built to plan sections 4 F and 6 F. Red on the parent: docs/reports/lanes/2026-12-04/mcapp499/F-red.out (the parent code whole: the three suites fail to load) and F-red-cases.out (the parent engine and frame with the new data rows: 42 failed, 19 passed; green at red: S1-S4b, S8-S16 (D's), F1, F2 (landed, unchanged) and BA7 (its own planted prop)). Choices made in the build, not ruled, for the grounder: (1) counterAt is replaced by alertOf (the plan's alertOf; F4-F8, F12-F14 re-pinned to it); (2) the cover's live cell target (BUILD_STAGE.cover.live x 0.75, y 0.8, scale 0.4) is a derived approximation of the mock's measured DOM position, UNVERIFIED on a phone; (3) BA10 to BA15 are named in the test file, as the v3 text was not to hand; (4) the stage grows over the list window as a band of the stage colour under the stage (stageExtra) while the window shrinks by the same points; (5) BUILD_ROLLER loses risePerSec and peakShare (no reader after R1); the task-492 roller property is retired with the peak share.
+
+Dated lane note 2026-12-04 (lane mcapp499, commit F fix): the station on 571b98b61 failed two root tests the plan lists as staying green (docs/reports/lanes/2026-12-04/mcapp499/F-station-fail.txt): report-colours.logic MF-83 1b counts the card shadow class name in reportPage.ts and F's class-table comment named it (a third count); surface-conformance C-8m forbids JSX fragments and F's alertNode used three. Fixed in F's follow-up commit: the comment reworded, each alert line is one View of the table. No pin changed.
+
+Dated note 2026-12-04 (RR-0784, operator, verbatim "1 yes"; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4109; with the task-498 precedent RR-0763 item 1): task-499 stays one card and its output review runs in four parts. The orchestrator's reading, recorded with the ruling: the 150,000 review-range stop of the dated note of 2026-12-04 item 2 is replaced for this card by a hard stop at 270,000 characters; if the measured range would pass 270,000 the lane stops and reports. Measured after F and its fix (88b8b03d4): 183,689. Step M order (lane): W is built before M, because at 88b8b03d4 no screen mounts the stage, so plan section 8's Release build on a never-opened detached lot needs W's wiring; plan section 7 already lists fps.out inside W's commit. Null-form count for M (orchestrator, read-only, test stack, 15:44): 0 of 496,536 parcels, recorded in fps.out.
+
+Dated lane note 2026-12-04 (lane mcapp499, session 3, commit W): W built to plan sections 4 W, 5 and 6 W. Phone red on the parent code with the new tests: docs/reports/lanes/2026-12-04/mcapp499/W-red.out (the story suite fails to load: no build content) and W-red-cases.out (content in, code not: 16 failed, 115 passed; green at red: W9, W12, W13, W15, M4 and the two gate-stability story rows, which guard the landed path and the endings). Root red: W-red-root.txt (read from the parent with git show: 0 build.* content keys, REPORT_HOST without BuildAnimation, so BC2, BC5 and the REPORT_HOST case fail there); not shown by a refused commit, because the hook's related run reads the working tree. Green: W-green.out (192 passed over eight phone files). Choices made in the build, not ruled, for the grounder: (1) the hook returns a stage signal, plays and not after Try again (linesFull) and not after a failed stage, so Try again shows the server lines in full with no stage (plan C7 text; task-492 W6 had the still cover); (2) before the Reduce Motion read settles a playing lot holds the gate (story = latched, else the latch decision, else plays); (3) the stage draws still when Reduce Motion is on now or the latched story is off (a mid-story flip stills the drawing while the latched gate keeps View report at 39.79 s); (4) BC1 exempts the eight option labels and names as well as 3D concepts, because the report's own texts hold digits (Option 1, Houseplex (6 Units)); (5) the option labels are copied content like the names (pinned by BC5), not a template; (6) the ready line is a Text holding the branded name (content build.report_name, class checkReadyName) and the rest (data.derived.story.ready.rest, readyParts in the binding); (7) the hook's gate is two exported pure rules, storyLatchOf and storyDoneOf, tested in useParcelLookup.test (the plan's gate, resume, Reduce Motion, unsettled read and reset cases); (8) the story cases draw the real stage with one frame per 250 ms of the fake clock (requestAnimationFrame stubbed onto the redraw tick) so the file runs in seconds; BA1-BA15 keep the 16 ms frame; (9) reportScreens.golden is unedited: no golden draws the stage, so no content-ref pin moved. The entitlement call-site cite is re-pinned :321 to :354 (descriptor :364, :368, :404 and the census twins); the older :34 cites into the same file were already stale at the parent and are not touched.
+
+Dated lane note 2026-12-04 (lane mcapp499, commit W fix): the station on 3b15c696e failed one root test the plan lists as staying green (docs/reports/lanes/2026-12-04/mcapp499/W-station-fail.txt): report-failure.logic loads ReportBinding.tsx with only @/constants/reportPage and the slice mocked, and W's binding imported two more phone modules (@/constants/buildAnimation, @/lib/buildFrame). Fixed without editing that test: the binding now imports types only from the frame library, writes the option and list keys as data (pinned to buildAnimation.ts by BC2 and to the slice by reportPage.behaviour), and storyDataOf (the readyParts split) moves to the host. No pin changed.
+
+Dated note 2026-12-04 (RR-0790, operator, verbatim "a"; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4146; his answer to option A as put: "Raise the stop to 320,000 and review in five parts (recommended)"): the task-499 review-range stop is 320,000 characters (replacing the 270,000 of RR-0784 for this card) and its output review runs in five parts; no scope cut, the bindings.json dated note stays. Measured after W and its fix (a7ea6996d): 301,770. Step M (the phone) is still the operator to run.
+
+Dated note 2026-12-04 (RR-0792, operator, verbatim "approved 2. The task-499 stop: I recommend 400,000 characters in up to seven parts."; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4159): the task-499 review-range stop is 400,000 characters and the output review runs in up to seven parts, replacing RR-0790 (320,000, five parts).
+
+Dated lane note 2026-12-04 (lane mcapp499, commit L, the line weights; RR-0787, operator, verbatim "every image has really thick permiter lines" (MORNING-DECISIONS.md:4129); RR-0789 (:4135-4140, Mock 10 is the final animation); Mock 10 ~/Buildo-scratch/lanes-20261204/mock-animation-v10/loading-animation-mock-v10.html:116 ".stage svg path { vector-effect:non-scaling-stroke }"): the stage paths now keep the mock screen widths in points at any camera scale (BUILD_STAGE.lines: edges 0.7, lot outline 1.5, cover lot outline 1.3, block outline 1.5, trunks 1.2, city 0.5; rim 1.6): modelSVG writes each width as the screen width over the frame points per model unit (c.s x stage width / 358); the city width is the svg root prop strokeWidth (one string, parsed once; react-native-svg Svg.tsx passes it to the root G); the cover pictures are drawn at the cell points per unit (BUILD_STAGE.cover.thumb from the cover classes), rebuilt only when the stage is laid out again. The disc edge (an ellipse) and the tree crowns (circles) keep model-unit widths, as the mock lets them scale. Way chosen: the division, not vector-effect: the installed react-native-svg 15.16.0 does carry vector-effect from SvgXml (src/xml.tsx:476 camelCase, src/lib/extract/extractStroke.ts:18-24 and :87-88, apple/RNSVGRenderable.mm:522-525, android RenderableView.java:68-72), but its effect on a device is unproven here and no test can see it; the division is plain SVG, proven by F26-F28. Per frame it adds one multiply and divide for the scale and one divide per line class (seven). Red: L-red.out (no data rows), L-red-cases.out (rows in, code not: 3 failed, edges 3.6 pt at scale 9 against 0.7). Green: L-green.out (197 passed). Re-pins: F10 (BUILD_STAGE.lines.edge 0.7 equals the caption shares 0.7 by chance), BA7 (the pictures at the drawn scale). Not covered: the fold flip scales the live model by a transform (to 0.4), which scales its lines too; what the mock does there is UNVERIFIED.
+
+Correction to the lane note above (commit L): RR-0789 is at MORNING-DECISIONS.md:4140-4144 (heading :4140, the verbatim line :4141), not :4135-4140.
+
 Dated note 2026-12-04 (M-246, prior text kept; RR-0785 · task-499 · Backlog; operator, verbatim: "All of these are approved")
+
+Session 5 (2026-12-05): station suite on 929b6a7e2 (merge of board 712777a37, the task-513 fix) PASS (~/Buildo-scratch/push-station/pass/929b6a7e2b5416996699ed209ff0dccbb804e0b1.pass, tip d3ca67d6c). Output review round 1: code-review lens on the whole diff (34 files, 367,681 characters, under the RR-0792 stop of 400,000), cut by lens-input into 5 parts, one bare call per part, context-r5. 21 findings (1 HIGH, 7 MED, 9 LOW, 4 NIT) in docs/reports/lanes/2026-12-04/mcapp499/FINDINGS.md; grounder owed. Step M (phone frame rate) still owed by the operator; no figure.
+
+Lane note (session 6, 2026-12-05, review round 1 fix): the separate output grounder Finch-Rule-O499 ruled all 21 round 1 findings: 14 CONFIRMED (1 MED, 9 LOW, 4 NIT), 7 REJECTED. The one fix is out-code-review-p2#2 (MED, test-only): the S12 case for Options 1, 2 and 8 in mobile/__tests__/buildScene.logic.test.ts now also requires r.max > 0 and r.from < Infinity, so a run with no overlap (the start value of overlapRun) can no longer pass it. The other 13 CONFIRMED ids are LOW or NIT and are piled in TRIAGE.md with their reasons. The HIGH, out-code-review-p3#1 (the route passing r.stage and r.stageFailed into StoryStage), was REJECTED by the grounder: StoryStage requires two booleans (ReportPageHost.tsx:58) and the hook returns non-optional booleans (useParcelLookup.ts:205, :257), so the types match under strict mode, and the station run at 929b6a7e2 passed with the phone typecheck step. No app code changes in this round; review round 2 is skipped as a test-only fix with a later station pass (08_agents.md:366).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcapp499: 59a0675ff commit 0; 62a00a4cc D; 571b98b61 F and 88b8b03d4 its fix; 5293c39f2 RR-0784 note; 3b15c696e W (the report screen mounts the loading animation) and a7ea6996d its fix; 259b41cd1 N (spec notes, Spec 136 regenerated); 754b094da L (stage line widths); f0a1fec9b output review round 1 records (code-review lens, 5 parts, 21 findings); 3ba533625 the test-only fix of out-code-review-p2#2; 87ffe1561 STATION.pass of 3ba533625. Every commit through the real hooks (GATE OK, POLICY CHECKS OK). Red then green: D, F, W and L red/green files in docs/reports/lanes/2026-12-04/mcapp499/. Station PASS on 3ba533625 (every step rc=0; mobile-tests 84 suites, 1397 tests); only records changed after it. Grounder Finch-Rule-O499 (separate): 14 CONFIRMED, 7 REJECTED (the HIGH p3#1 rejected, reason on the card); outcomes pre-check rc=0, 14 ids. Review round 2 skipped: test-only fix with a later station pass (08_agents.md:366; check-lane-close.mjs:606-617). DoD 1 plan section 1; 2 and 3 the red/green files and hook tails; 4 station PASS; 5 dated rulings in the notes; 7 these shas; 9 plan Principles line. OPEN: Step M, the frame rate on the operator's iPhone (RR-0771 C, 30 frames a second), is the operator's own step; fps.out says not run; no figure invented.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 13 pile; grounder docs/reports/lanes/2026-12-04/mcapp499/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcapp499/TRIAGE.md
+out-code-review-p2#2 MED fixed 3ba5336
+<!-- SECTION:FINAL_SUMMARY:END -->

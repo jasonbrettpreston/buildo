@@ -127,15 +127,20 @@ describe('task-481 A4 playsStory (the form rule only)', () => {
   it('PS4 a remembered "yes" on a detached-detected lot does not play', () => {
     expect(playsStory(form(true, 'detached'), 'yes')).toBe(false);
   });
-  it('PS5 no lotForm plays (the explicit no-lotForm branch; planner default, F9)', () => {
-    expect(playsStory(null, undefined)).toBe(true);
-    expect(playsStory(undefined, 'yes')).toBe(true);
+  // task-499 W (PLAN-499-v4 section 4 W, section 6 W): PS5 re-pinned. No lotForm, no story (the F9 planner default revisited when the story is wired;
+  // the step M precondition count: 0 of 496,536 parcels have no lot form, docs/reports/lanes/2026-12-04/mcapp499/fps.out). Prior: no lotForm plays.
+  it('PS5 no lotForm does not play (task-499 W re-pin of the F9 default)', () => {
+    expect(playsStory(null, undefined)).toBe(false);
+    expect(playsStory(undefined, 'yes')).toBe(false);
   });
   it('PS6 the result equals the answerToOverride form for every detected form and answer', () => {
     for (const detected of ['semi_half', 'detached'] as const) for (const r of [undefined, ...SEMI_ANSWERS]) {
       const eff = lotFormEffective(detected, r === undefined ? null : answerToOverride(r));
       expect([detected, r, playsStory(form(true, detected), r)]).toEqual([detected, r, eff !== 'semi_half']);
     }
+  });
+  it('PS8 a detached lotForm plays (task-499 W)', () => {
+    expect(playsStory(form(false, 'detached'), undefined)).toBe(true);
   });
   it('PS7 a lot detected detached and marked unsure, with no remembered answer, plays (the form rule alone; N4)', () => {
     expect(playsStory(form(true, 'detached'), undefined)).toBe(true);

@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T17:09:51.021Z file_sha256=62ed543b8ae973d0772fa9abaa9284ec7b3f84e1c246ef31065a5df9016ccb1f prompt_sha256=cbe0fa107fe82cade253723e006e9444a7038d7758728755181af38bf4582c81
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcapp499/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11099 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 23831 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 36143 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 48332 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 60356 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 72122 chars, answer 0 chars, 90s
+```
+DEFER severity=MED — mobile/__tests__/reportChecked.behaviour.test.tsx "const serverLine = (g: number, l: number) => `report-line-${CHECKED.groups[g]!.key}-${line(g, l).key}`;" — the id builder is only ever used in negative assertions (W1, W16, W17: expect(queryByTestId(serverLine(0, 0))).toBeNull()), so if the id is wrong every "no server lines" check passes vacuously, and the `!` hides a possibly missing group — assert one positive `getByTestId(serverLine(0, 0))` in W12 or W15 before relying on the null elsewhere, and drop the `!` for an explicit guard
+DEFER severity=MED — mobile/__tests__/buildScene.logic.test.ts "expect({ k, inside: !!w && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });" — the recorded-overlap pin only bounds above: a run that finds no overlap yields r.max = 0, r.from = Infinity, r.to = -Infinity and still passes, so the case cannot show a row whose overlap vanished — add a lower bound such as r.max > 0 (or r.from < Infinity) to `inside`
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "await tick(45500 - STORY_MS);" — the clock has already been taken to STORY_MS + 500 by the previous tick, so this lands at 46,000 ms, not the 45,000/45,500 the case name and comment name, and the "View report on arrival" boundary at 45,000 is never tested — tick `45500 - (STORY_MS + 500)` and assert null just before it
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "const NAME = OWN['build.report_name']!;" — the non-null assertion lets a missing content key reach "const REST = CHECKED.ready.text.slice(NAME.length);" as a TypeError on undefined.length instead of a readable failure — assert NAME is a string (or toBeTruthy) before slicing
+DEFER severity=LOW — mobile/__tests__/buildAnimation.behaviour.test.tsx "Object.defineProperty(AppState, 'currentState', { value: was, configurable: true });" — the restore writes a value-only descriptor, so currentState is left non-writable and non-enumerable for every later case in the file (a later assignment to AppState.currentState silently fails or throws) — capture the original descriptor with getOwnPropertyDescriptor and restore it whole
+DEFER severity=NIT — mobile/__tests__/buildScene.logic.test.ts "return [c.ts[0] - 0, c.ts[1] + dzAt(t) + c.fy];" — subtracting 0 from -0 still yields -0, so the expression is a no-op that reads like a sign normalization — if -0 must be stripped write `c.ts[0] + 0` (the only arithmetic that turns -0 into +0)
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "const rows = storyRowsOf(VIEW as never);" — the cast to never switches off parameter checking entirely, so a change to storyRowsOf's argument shape would still compile and the row expectation would read whatever the object happens to be — cast to the real page/summary prop type or read it through the fixture's typed accessor
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking
+```
+
+---
+⏱  104316ms (104.3s)
+📊 Tokens — total: 62269, input: 36543, output: 25726, reasoning: 24908

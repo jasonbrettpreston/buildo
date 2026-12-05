@@ -65,6 +65,9 @@ describe('task-267: the loading screen states hold under an isFetching toggle to
     ['holding (the lines done, no report)', undefined, { checked: CHECKED, elapsedMs: 30000, lineElapsedMs: 30000 }],
     ['the failure with the lines (the give-up)', undefined, { checked: CHECKED, elapsedMs: 60000, lineElapsedMs: 60000, gaveUp: true }],
     ['no report with the lines', hit(null), { checked: CHECKED, elapsedMs: 100, lineElapsedMs: 100 }],
+    // task-499 W (PLAN-499-v4 section 6 W): an isFetching toggle never flips plays or storyDone; the stage is drawn the same either way.
+    ['the story playing (task-499 W)', hit(VIEW), { checked: CHECKED, elapsedMs: 30000, lineElapsedMs: 30000, plays: true, story: true, stage: true, storyDone: false, stageFailed: false, startAt: 0, reduceMotion: false, markStageFailed: jest.fn() }],
+    ['the story done, the report in (task-499 W)', hit(VIEW), { checked: CHECKED, elapsedMs: 40000, lineElapsedMs: 40000, plays: true, story: true, stage: true, storyDone: true, stageFailed: false, startAt: 0, reduceMotion: false, markStageFailed: jest.fn() }],
   ])('%s: the same tree with isFetching true and false', (_name, data, extra) => {
     mockExtra = extra;
     mockHook = { data, isError: false, isFetching: true, refetch: jest.fn() };

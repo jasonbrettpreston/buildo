@@ -25,6 +25,8 @@
 // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
 import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
+// task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
+import type { ListWords, StoryRow } from '@/lib/buildFrame';
 
 /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
 export const REPORT_SLICE = slice;
@@ -497,11 +499,14 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
 /** task-480 commit 7 (dated 2026-12-01; items 12 and 13; prior shape kept as text: one View holding the label, the lines, the dates line once its delay came,
  *  then the end area): a miss draws the centred no-report screen (missProps, no lines). Otherwise the label and the lines scroll and the end area is pinned
  *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
-export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>): PropsNode {
+/** task-499 W (MF-114; PLAN-499-v4 section 4 W): with `stage` (a story lot, the host passes the hook's stage signal), the stage draws the drawing and its
+ *  fixed list (BuildAnimation), so this tree draws only the end area: no label and no server lines beside the stage; the ready line is the report name
+ *  (content build.report_name, branded) and then the rest of the server's sentence (data.derived.story.ready.rest, split by the host with readyParts). */
+export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>, stage = false): PropsNode {
   if (screen === 'miss') return missProps();
   const lines: PropsNode[] = [];
   checked.groups.forEach((g, gi) => g.lines.forEach((l, li) => {
-    if (lineElapsedMs < l.delay_ms) return;
+    if (stage || lineElapsedMs < l.delay_ms) return;
     const at = `checked.groups.${gi}.lines.${li}`;
     const done = lineElapsedMs >= l.done_ms;
     lines.push(node('View', { key: `line-${g.key}-${l.key}`, testID: `report-line-${g.key}-${l.key}`, className: L.checkLine }, done
@@ -511,7 +516,9 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
   const dates = checked.dates ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];
   const end: PropsNode[] = screen === 'ready'
     ? [node('View', { key: 'end', testID: 'report-ready', className: L.checkEnd }, [
-        node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, [{ derived: 'checked.ready.text' }]),
+        node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, stage
+          ? [node('Text', { key: 'ready-name', className: L.checkReadyName }, [{ content: 'build.report_name' }]), { derived: 'story.ready.rest' }]
+          : [{ derived: 'checked.ready.text' }]),
         // submit is the existing optional action (SurfaceRenderer); here it opens the report (View report; RR-0176: no auto-open)
         node('Button', { key: 'open', testID: 'report-open', className: L.open, accessibilityRole: 'button', onPress: { action: 'submit' } }, [
           node('Text', { key: 'open-label', className: L.openText }, [{ derived: 'checked.open.text' }]),
@@ -529,6 +536,7 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
             retryButton(),
           ])]
         : [];
+  if (stage) return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.checkHost }, end);
   return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.checkHost }, [
     node('ScrollView', { key: 'checked-scroll', testID: 'checked-scroll', className: L.checkScroll }, [
       node('View', { key: 'checked-body', className: L.check }, [
@@ -568,11 +576,56 @@ export function backProps(title = false, track: TrackState | null = null): Props
   ]);
 }
 
+/** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
+ *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
+ *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
+// The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
+// value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
+const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
+const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
+const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
+const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated' } as const;
+const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
+export const STORY_CONTENT_KEYS: string[] = [
+  ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
+  ...STORY_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
+  ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
+];
+export type StoryWords = {
+  options: { label: string; title: string }[]; texts: { [K in keyof typeof STORY_TEXT_KEYS]: string }; a11y: string; words: ListWords;
+};
+/** The stage's words from the screen content (a lookup of the keys above; a missing key reads as empty). */
+export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWords {
+  const c = (k: string): string => content[k] ?? '';
+  const options = STORY_OPTION_KEYS.map((k) => ({ label: c(`build.option.${k}.label`), title: c(`build.option.${k}.title`) }));
+  const texts = Object.fromEntries(Object.entries(STORY_TEXT_KEYS).map(([n, k]) => [n, c(k)])) as StoryWords['texts'];
+  const words: ListWords = {
+    load: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.load`)])),
+    done: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.done`)])),
+    count: c(STORY_WORD_KEYS.count), optionDone: c(STORY_WORD_KEYS.optionDone), checkOn: c(STORY_WORD_KEYS.checkOn), checkDone: c(STORY_WORD_KEYS.checkDone),
+    checks: STORY_CHECK_KEYS.map((k) => c(`build.check.${k}`)), names: options.map((o) => o.title),
+  };
+  return { options, texts, a11y: c('build.a11y'), words };
+}
+/** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items, in the summary's order: the
+ *  value part's text (null when it is pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). */
+export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
+  const s = page?.sections.find((x) => x.kind === 'summary');
+  if (!s) return null;
+  const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
+  return ids.map((o) => {
+    const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
+    const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
+    const pending = v === undefined || isPending(v);
+    return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
+  });
+}
+
 /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS)
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
@@ -580,6 +633,8 @@ export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.t
 export type ScreenSignals = {
   data: { page?: PageView | null } | undefined; checked: CheckedView | null; isError: boolean; elapsedMs: number; gaveUp: boolean;
   answeredThisVisit: boolean; opened: boolean; linesFull: boolean;
+  /** task-499 W: the story is done (absent: no story), and the stage failed (absent: it did not). */
+  storyDone?: boolean; stageFailed?: boolean;
 };
 
 /** MF-48 Stage B (D-6; Spec 99 §6.5: loading is a gate state, not data). task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 5; dated 2026-11-25, prior
@@ -588,11 +643,14 @@ export type ScreenSignals = {
  * once with no lines (a cached or stored page, or no checked view), else after the lines are done and View report is pressed (RR-0176): checking while the
  * lines play, ready when they are done. With no page and no ending: checking while the lines play, then holding. `lifecycle` is the state of the
  * no-lines screen (lifecycleProps) and of the wall branch. A page that stays in the cache from an earlier visit is a page; a miss from one is not an answer. */
+/** task-499 W (PLAN-499-v4 section 4 W): View report and holding also wait for storyDone (the story's end, RR-0176), and a failed stage is the error state
+ *  (RR-0769 (12)); the host then draws lifecycleProps('error') with no lines. */
 export function reportScreenState(q: ScreenSignals): { view: PageView | null; lifecycle: LifecycleState; screen: ReportScreen } {
   const page = q.data?.page ?? null;
-  const linesDone = q.checked === null || q.linesFull || q.elapsedMs >= q.checked.min_ms;
+  const linesDone = (q.checked === null || q.linesFull || q.elapsedMs >= q.checked.min_ms) && q.storyDone !== false;
   if (q.gaveUp) return { view: null, lifecycle: 'error', screen: 'error' };
   if (page && (q.checked === null || q.opened)) return { view: page, lifecycle: 'loading', screen: 'view' }; // the host ignores lifecycle when a view is given
+  if (q.stageFailed) return { view: null, lifecycle: 'error', screen: 'error' };
   if (page) return { view: null, lifecycle: 'loading', screen: linesDone ? 'ready' : 'checking' };
   if (q.isError) return { view: null, lifecycle: 'error', screen: 'error' };
   if (q.data && q.answeredThisVisit) return { view: null, lifecycle: 'miss', screen: 'miss' };

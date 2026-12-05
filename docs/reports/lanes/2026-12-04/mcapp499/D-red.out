@@ -1,0 +1,240 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildScene.logic.test.ts
+
+FAIL __tests__/buildScene.logic.test.ts
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S3 each option reaches its stop 3,050 ms into its turn and holds it to the next option (RR-0730, RR-0732 3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3050
+    Received: NaN
+
+      74 |   };
+      75 |   it('S3 each option reaches its stop 3,050 ms into its turn and holds it to the next option (RR-0730, RR-0732 3)', () => {
+    > 76 |     expect(MOVE).toBe(3050);
+         |                  ^
+      77 |     expect(restsAt(BUILD_STOPS)).toBe(true);
+      78 |     expect(thetaAt(turnStart(1) + MOVE / 2)).not.toBe(BUILD_STOPS[0]);
+      79 |   });
+
+      at Object.toBe (__tests__/buildScene.logic.test.ts:76:18)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S3 lock, the other way: the landed stops (RR-0667 item 4, retired by RR-0714 (3)) are not where the turn rests
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      79 |   });
+      80 |   it('S3 lock, the other way: the landed stops (RR-0667 item 4, retired by RR-0714 (3)) are not where the turn rests', () => {
+    > 81 |     expect(restsAt([118, 108, 100, 92, 80, 68, 56, 44])).toBe(false);
+         |                                                          ^
+      82 |   });
+      83 |
+      84 |   const oneWay = (xs: number[]): boolean => {
+
+      at Object.toBe (__tests__/buildScene.logic.test.ts:81:58)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S4 in each option's turn the camera scale moves one way only and rests on the operator's scale (RR-0728 (4), RR-0739)
+
+    TypeError: Cannot read properties of undefined (reading '0')
+
+      89 |     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+      90 |       expect({ k, oneWay: oneWay(range(turnStart(k), turnStart(k) + EACH).map((t) => camAt(t).s)) }).toEqual({ k, oneWay: true });
+    > 91 |       expect(camAt(turnStart(k) + MOVE).s).toBeCloseTo(BUILD_CAMERA.restScales[k - 1] ?? NaN, 9);
+         |                                                                               ^
+      92 |     }
+      93 |     expect(oneWay([6.5, 7, 6.8])).toBe(false);
+      94 |   });
+
+      at Object.<anonymous> (__tests__/buildScene.logic.test.ts:91:79)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S4b from the options on, the plate's centre stays at one point of the stage (RR-0726 "the plate should not appear to move")
+
+    TypeError: (0 , _buildScene.dzAt) is not a function
+
+      93 |     expect(oneWay([6.5, 7, 6.8])).toBe(false);
+      94 |   });
+    > 95 |   const pinOf = (t: number): [number, number] => { const c = camAt(t); return [c.ts[0] - 0, c.ts[1] + dzAt(t) + c.fy]; };
+         |                                                                                                           ^
+      96 |   it('S4b from the options on, the plate\'s centre stays at one point of the stage (RR-0726 "the plate should not appear to move")', () => {
+      97 |     const t0 = BUILD_TIMING.options.start - BUILD_TIMING.options.reframeLead + BUILD_TIMING.options.reframeDur;
+      98 |     const pin = (BUILD_CAMERA.pinY * BUILD_CAMERA.stageH) / PHONE_VIEW.H;
+
+      at pinOf (__tests__/buildScene.logic.test.ts:95:107)
+      at Object.pinOf (__tests__/buildScene.logic.test.ts:99:55)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S9 buildScene.ts types no number of the timing table (every length is read from BUILD_TIMING)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        0.5,
+        0.5,
+        0.5,
+        0.55,
+    -   0.22,
+        0.5,
+      ]
+
+      150 |     // geometry, not timing, that happens to equal a table decimal, the same as the web scene (sampleScene.ts:113 light, :119 projection,
+      151 |     // :127 easing midpoint, :278 highlight radius, :385 turntable ellipse); pinned by count, so one more 0.5 or 0.55 fails too
+    > 152 |     expect(typedIn(src)).toEqual(TYPED);
+          |                          ^
+      153 |     // the guard catches a typed table decimal: planted in a copy of the source, never in the file
+      154 |     expect(typedIn(`${src}\nconst h = 4.6, k = 0.22;`)).toEqual([...TYPED, 4.6, 0.22]);
+      155 |   });
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:152:26)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S10 the stops and the resting scales equal the operator's (RR-0726, RR-0728 (3) and (4), RR-0739)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 7
+
+      Array [
+    -   116,
+    -   130,
+    -   90,
+    -   70,
+    -   40,
+    -   10,
+    -   0,
+    +   118,
+    +   108,
+        100,
+    +   92,
+    +   80,
+    +   68,
+    +   56,
+    +   44,
+      ]
+
+      156 |
+      157 |   it('S10 the stops and the resting scales equal the operator\'s (RR-0726, RR-0728 (3) and (4), RR-0739)', () => {
+    > 158 |     expect(BUILD_STOPS).toEqual([116, 130, 90, 70, 40, 10, 0, 100]);
+          |                         ^
+      159 |     expect(BUILD_CAMERA.restScales).toEqual([6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]);
+      160 |   });
+      161 |
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:158:25)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S11 each option's first new block, and its name comes in with it (L1): 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88, 31.39 s
+
+    TypeError: (0 , _buildScene.firstInAt) is not a function
+
+      162 |   const titles = (first: (k: number) => number): number[] => BUILD_OPTION_KEYS.map((_, i) => turnStart(i + 1) + Math.max(BUILD_STAGE.label.swapAt, first(i + 1)));
+      163 |   it('S11 each option\'s first new block, and its name comes in with it (L1): 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88, 31.39 s', () => {
+    > 164 |     expect(BUILD_OPTION_KEYS.map((_, i) => firstInAt(i + 1))).toEqual([240, 600, 400, 500, 560, 520, 0, 240]);
+          |                                                     ^
+      165 |     expect(titles(firstInAt)).toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
+      166 |     // the other way: a planted wrong first block (Option 3 at 160, the landed row) moves its title
+      167 |     expect(titles((k) => (k === 3 ? 160 : firstInAt(k)))).not.toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
+
+      at __tests__/buildScene.logic.test.ts:164:53
+          at Array.map (<anonymous>)
+      at Object.map (__tests__/buildScene.logic.test.ts:164:30)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S12 in Options 3 to 7 no two blocks are ever inside each other by more than 0.5 m3 (every 16 ms frame to the last landing)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "k": 3,
+    -   "max": 0,
+    +   "max": 10.983360265553022,
+      }
+
+      186 |   };
+      187 |   it('S12 in Options 3 to 7 no two blocks are ever inside each other by more than 0.5 m3 (every 16 ms frame to the last landing)', () => {
+    > 188 |     for (const k of [3, 4, 5, 6, 7]) expect({ k, max: overlapRun(k, landAt(k)).max }).toEqual({ k, max: 0 });
+          |                                                                                       ^
+      189 |   });
+      190 |   it('S12 Options 1, 2 and 8 keep the approved rows\' measured overlap (109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms)', () => {
+      191 |     const rec: Record<number, Run> = { 1: { max: 109.5, from: 260, to: 400 }, 2: { max: 12, from: 1370, to: 1430 }, 8: { max: 156.8, from: 250, to: 470 } };
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:188:87)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S12 Options 1, 2 and 8 keep the approved rows' measured overlap (109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "inside": true,
+    +   "inside": false,
+        "k": 1,
+      }
+
+      193 |       // read on the 10 ms grid the figures were measured on (at 16 ms frames the same rows show 256, 1366 and 474 ms and 158.5 m3)
+      194 |       const r = overlapRun(k, EACH, 10), w = rec[k];
+    > 195 |       expect({ k, inside: !!w && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });
+          |                                                                                               ^
+      196 |     }
+      197 |   });
+      198 |
+
+      at Object.toEqual (__tests__/buildScene.logic.test.ts:195:95)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S13 the depth sort meets no cycle on any frame from the lift to past the fold (Z1)
+
+    TypeError: (0 , _buildScene.sortCycleCount) is not a function
+
+      198 |
+      199 |   it('S13 the depth sort meets no cycle on any frame from the lift to past the fold (Z1)', () => {
+    > 200 |     const c0 = sortCycleCount();
+          |                              ^
+      201 |     for (const t of range(4000, marks().T_FOLD + 1500, 20)) modelSVG(thetaAt(t), { g: 4.95, dz: 4, disc: 1, plinth: 1, lot: 1 }, piecesAt(t));
+      202 |     expect(sortCycleCount() - c0).toBe(0);
+      203 |   });
+
+      at Object.<anonymous> (__tests__/buildScene.logic.test.ts:200:30)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S14 the eight sample sizes, worked out from the rows (sq ft; RR-0728 counter (a))
+
+    TypeError: (0 , _buildScene.sampleOf) is not a function
+
+      204 |
+      205 |   it('S14 the eight sample sizes, worked out from the rows (sq ft; RR-0728 counter (a))', () => {
+    > 206 |     expect(BUILD_OPTION_KEYS.map((_, i) => sampleOf(i + 1))).toEqual([3184, 3184, 2198, 3184, 2476, 2847, 2045, 3484]);
+          |                                                    ^
+      207 |   });
+      208 |
+      209 |   const holdsOne = (ops: number[]): boolean => ops.every((o) => o === 1);
+
+      at __tests__/buildScene.logic.test.ts:206:52
+          at Array.map (<anonymous>)
+      at Object.map (__tests__/buildScene.logic.test.ts:206:30)
+
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S16 the lot tint is full at 6,800 ms and 0.22 from 7,700 ms (P5)
+
+    TypeError: (0 , _buildScene.lotFillAt) is not a function
+
+      215 |
+      216 |   it('S16 the lot tint is full at 6,800 ms and 0.22 from 7,700 ms (P5)', () => {
+    > 217 |     expect(lotFillAt(6800)).toBe(1);
+          |                     ^
+      218 |     expect(lotFillAt(7700)).toBeCloseTo(BUILD_TIMING.lotTint.fadeTo, 9);
+      219 |     expect(BUILD_TIMING.lotTint.fadeTo).toBe(0.22);
+      220 |   });
+
+      at Object.<anonymous> (__tests__/buildScene.logic.test.ts:217:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       12 failed, 7 passed, 19 total
+Snapshots:   0 total
+Time:        0.278 s, estimated 1 s
+Ran all test suites matching __tests__/buildScene.logic.test.ts.

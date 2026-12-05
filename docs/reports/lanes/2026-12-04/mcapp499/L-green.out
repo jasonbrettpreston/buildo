@@ -1,0 +1,11 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildFrame.logic.test.ts __tests__/buildScene.logic.test.ts __tests__/buildAnimation.behaviour.test.tsx __tests__/reportChecked.behaviour.test.tsx __tests__/reportScreen.mount.behaviour.test.tsx __tests__/reportScreen.gateStability.behaviour.test.tsx __tests__/reportPage.behaviour.test.tsx __tests__/reportScreens.golden.test.ts
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 8 passed, 8 total
+Tests:       197 passed, 197 total
+Snapshots:   0 total
+Time:        10.083 s
+Ran all test suites matching __tests__/buildFrame.logic.test.ts|__tests__/buildScene.logic.test.ts|__tests__/buildAnimation.behaviour.test.tsx|__tests__/reportChecked.behaviour.test.tsx|__tests__/reportScreen.mount.behaviour.test.tsx|__tests__/reportScreen.gateStability.behaviour.test.tsx|__tests__/reportPage.behaviour.test.tsx|__tests__/reportScreens.golden.test.ts.

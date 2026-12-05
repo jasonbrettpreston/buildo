@@ -1,0 +1,64 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildFrame.logic.test.ts -t task-499 lines
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F26 the model paths: edges, lot outline, rim and tree trunks at the lot scale and the largest rest scale; the disc edge and tree crowns scale
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 0.01
+    Received:   3.5999999999999996
+
+      298 |   const DISC = /fill="#efede8" stroke="rgba\(110,92,64,\.18\)" stroke-width="([\d.]+)"/;
+      299 |   const CROWN = /<circle [^>]*stroke-width="([\d.]+)"/;
+    > 300 |   const near = (got: number, want: number): void => expect(Math.abs(got - want) / want).toBeLessThan(0.01);
+          |                                                                                         ^
+      301 |   const lotT = BUILD_TIMING.reframe.start + BUILD_TIMING.reframe.dur + 200; // the camera framed on the lot, before the options
+      302 |   const bigT = turnStart(2) + 3200;                                          // Option 2 held at its rest scale 9, the largest
+      303 |   const glowT = BUILD_TIMING.blockGlow.in + 600;                               // the block outline on, during the approach
+
+      at toBeLessThan (__tests__/buildFrame.logic.test.ts:300:89)
+      at Object.near (__tests__/buildFrame.logic.test.ts:311:7)
+
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F27 the block outline during the approach and the city lines keep their screen width
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 0.01
+    Received:   0.09720936386402397
+
+      298 |   const DISC = /fill="#efede8" stroke="rgba\(110,92,64,\.18\)" stroke-width="([\d.]+)"/;
+      299 |   const CROWN = /<circle [^>]*stroke-width="([\d.]+)"/;
+    > 300 |   const near = (got: number, want: number): void => expect(Math.abs(got - want) / want).toBeLessThan(0.01);
+          |                                                                                         ^
+      301 |   const lotT = BUILD_TIMING.reframe.start + BUILD_TIMING.reframe.dur + 200; // the camera framed on the lot, before the options
+      302 |   const bigT = turnStart(2) + 3200;                                          // Option 2 held at its rest scale 9, the largest
+      303 |   const glowT = BUILD_TIMING.blockGlow.in + 600;                               // the block outline on, during the approach
+
+      at toBeLessThan (__tests__/buildFrame.logic.test.ts:300:89)
+      at Object.near (__tests__/buildFrame.logic.test.ts:324:7)
+
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F28 the cover pictures: edges, lot outline and trunks at the mock's screen width for the cell's drawn width
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 0.01
+    Received:   NaN
+
+      298 |   const DISC = /fill="#efede8" stroke="rgba\(110,92,64,\.18\)" stroke-width="([\d.]+)"/;
+      299 |   const CROWN = /<circle [^>]*stroke-width="([\d.]+)"/;
+    > 300 |   const near = (got: number, want: number): void => expect(Math.abs(got - want) / want).toBeLessThan(0.01);
+          |                                                                                         ^
+      301 |   const lotT = BUILD_TIMING.reframe.start + BUILD_TIMING.reframe.dur + 200; // the camera framed on the lot, before the options
+      302 |   const bigT = turnStart(2) + 3200;                                          // Option 2 held at its rest scale 9, the largest
+      303 |   const glowT = BUILD_TIMING.blockGlow.in + 600;                               // the block outline on, during the approach
+
+      at toBeLessThan (__tests__/buildFrame.logic.test.ts:300:89)
+      at Object.near (__tests__/buildFrame.logic.test.ts:334:7)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 25 skipped, 28 total
+Snapshots:   0 total
+Time:        0.222 s, estimated 1 s
+Ran all test suites matching __tests__/buildFrame.logic.test.ts with tests matching "task-499 lines".

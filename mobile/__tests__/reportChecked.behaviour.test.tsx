@@ -38,6 +38,9 @@ import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, ReportLimitError } from '@/lib/errors';
 import { reportClock } from '@/hooks/useParcelLookup';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
+import { storyRowsOf } from '@/components/surfaces/ReportBinding';
+import { marks } from '@/lib/buildScene';
+import * as frameLib from '@/lib/buildFrame';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
@@ -392,5 +395,170 @@ describe('C13 an answered lot reopened from the phone\'s memory', () => {
     expect(screen.getByText(line(0, 0).text)).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
     useSemiAnswersStore.getState().reset();
+  });
+});
+
+// task-499 W (MF-114; PLAN-499-v4 section 4 W and section 6 W; task-492 W1-W11 re-timed to the story's 39,790 ms): a detached lot (the fast read's
+// lotForm) opened for the first time plays the loading story over the report screen; View report waits for the story (storyDone) as well as the
+// lines; an ending removes the stage (SW-ENDING built arm: an error or a give-up keeps the server lines as far as they got, RR-0492 item 2; a miss
+// is the centred screen); a frame throw shows the report screen's error state with no lines (RR-0769 (12)); Reduce Motion draws the still cover and
+// the still list, View report at min_ms (RR-0771 B, RR-0176); the ready sentence is announced for every story lot (RR-0771 A). C1-C13 keep their
+// lotForm-null fixture, which plays no story (PS5 re-pinned).
+const STORY_MS = marks().STORY_MS;
+const DETACHED = { detected: 'detached', basis: 'o4_not_met', unsure: false };
+const FAST_STORY = answer({ whatWeChecked: CHECKED, lotForm: DETACHED });
+const NAME = OWN['build.report_name']!;
+const REST = CHECKED.ready.text.slice(NAME.length);
+const serverLine = (g: number, l: number) => `report-line-${CHECKED.groups[g]!.key}-${line(g, l).key}`;
+
+describe('task-499 W the story on the report screen', () => {
+  jest.setTimeout(60000);
+  beforeEach(() => {
+    fast = () => Promise.resolve(FAST_STORY);
+    // the real stage draws its frames on the screen redraw tick here (one frame per 250 ms of the fake clock, not one per 16 ms), so the 39.79 s story
+    // runs in a test-sized time; the frame code itself is the real one (BA1-BA15 cover it at 16 ms)
+    jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => setTimeout(() => cb(Date.now()), STEP) as unknown as number);
+    jest.spyOn(global, 'cancelAnimationFrame').mockImplementation((h) => clearTimeout(h as unknown as ReturnType<typeof setTimeout>));
+  });
+  it('W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)', async () => {
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(500);
+    expect(screen.getByTestId('build-animation')).toBeTruthy();
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
+    await tick(CHECKED.min_ms + 1000);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(STORY_MS - 500 - CHECKED.min_ms - 1000 - 500);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(1000);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+    expect(screen.getByText(NAME)).toBeTruthy(); // the branded name, nested in the ready line
+    expect(screen.getByText(CHECKED.ready.text)).toBeTruthy(); // the whole line reads the server sentence
+    expect(NAME + REST).toBe(CHECKED.ready.text);
+    fireEvent.press(screen.getByTestId('report-open'));
+    await tick(0);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+  });
+  it('W2 page during the cover (37 s): View report at 39.79 s and not before', async () => {
+    report = () => after(37000, PAGE);
+    mount();
+    await tick(38000);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(STORY_MS - 38000 + 500);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  it('W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival', async () => {
+    report = () => after(45000, PAGE);
+    mount();
+    await tick(STORY_MS + 500);
+    expect(screen.getByTestId('report-holding')).toBeTruthy();
+    expect(screen.getByTestId('build-animation')).toBeTruthy();
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(45500 - STORY_MS);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  it('W4 the stage rows are the page summary items: the number text, the unit, and a pending option as pending', () => {
+    const rows = storyRowsOf(VIEW as never);
+    expect(rows).toHaveLength(8);
+    expect(rows?.[0]).toEqual({ value: '2,670', unit: 'sq ft', pending: false });
+    expect(storyRowsOf(null)).toBeNull();
+  });
+  it('W9 a semi lot (and a lot with no lotForm) gets no stage: the server lines play as landed', async () => {
+    fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: false } }));
+    mount();
+    await tick(line(0, 0).done_ms + STEP);
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
+  });
+  it('W12 an error mid-story: the stage goes; the server lines as far as they got, the error end area and Try again (SW-ENDING built arm)', async () => {
+    report = () => Promise.reject(new ApiError(500, 'boom'));
+    mount();
+    await tick(8000);
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.getByTestId('report-checked-error')).toBeTruthy();
+    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
+    expect(screen.getByTestId('report-retry')).toBeTruthy();
+  });
+  it('W13 the give-up at 60 s: the same ending, the stage gone and the lines kept', async () => {
+    mount();
+    await tick(60500);
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.getByTestId('report-checked-error')).toBeTruthy();
+    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
+  });
+  it('W14 a miss mid-story: the stage unmounts and the centred no-report screen shows', async () => {
+    report = () => after(2500, MISS);
+    mount();
+    await tick(1000);
+    expect(screen.getByTestId('build-animation')).toBeTruthy();
+    await tick(2500);
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.getByTestId('report-miss')).toBeTruthy();
+  });
+  it('W15 Try again after the give-up: the story is over, the server lines in full with holding, no stage', async () => {
+    mount();
+    await tick(61000);
+    fireEvent.press(screen.getByTestId('report-retry'));
+    await tick(0);
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.getByTestId('report-holding')).toBeTruthy();
+    const { g, l } = last();
+    expect(screen.getByText(line(g, l).text)).toBeTruthy();
+  });
+  it('W16 a frame throw at 12 s: report-error with no stage and no lines; Try again (RR-0769 (12))', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const real = frameLib.frameOf;
+    jest.spyOn(frameLib, 'frameOf').mockImplementation((t, ...rest) => { if (t >= 12000) throw new Error('planted'); return real(t, ...rest); });
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(11500);
+    expect(screen.getByTestId('build-animation')).toBeTruthy();
+    await tick(1000);
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+    expect(screen.getByTestId('report-error')).toBeTruthy();
+    expect(screen.queryByTestId('report-checked-error')).toBeNull();
+    expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
+    expect(screen.getByTestId('report-retry')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('report-retry'));
+    await tick(0);
+    expect(screen.getByTestId('report-page')).toBeTruthy(); // the page was in: Try again opens it, no new read
+  });
+  it('W17 Reduce Motion: the still cover and the still list, no server lines beside them, View report at min_ms', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    report = () => after(1000, PAGE);
+    mount();
+    await tick(500);
+    // the drawing is one image node: its parts are hidden from the screen reader, so the query includes hidden elements
+    expect(screen.getByTestId('build-cover', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('build-still-list', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
+    await tick(CHECKED.min_ms - 500 - 1000);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(1500);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  it('W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story', async () => {
+    let flip: ((on: boolean) => void) | null = null;
+    jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((_: string, h: (on: boolean) => void) => { flip = h; return { remove: jest.fn() }; }) as never);
+    report = () => after(1000, PAGE);
+    mount();
+    await tick(5000);
+    await act(async () => { flip?.(true); });
+    await tick(CHECKED.min_ms);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(STORY_MS - CHECKED.min_ms - 5000 + 500);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  it('W18 the ready sentence is announced once at ready for a story lot (RR-0771 A); the drawing carries the one label build.a11y', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+    announce.mockClear(); // the jest setup mock keeps the calls of earlier cases (W17, W17b announce too)
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(1000);
+    expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
+    await tick(STORY_MS);
+    expect(announce.mock.calls).toEqual([[CHECKED.summary]]);
   });
 });

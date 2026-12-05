@@ -1,0 +1,52 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/buildFrame.logic.test.ts -t task-499 lines
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F26 the model paths: edges, lot outline, rim and tree trunks at the lot scale and the largest rest scale; the disc edge and tree crowns scale
+
+    TypeError: Cannot read properties of undefined (reading 'edge')
+
+      309 |       scales.push(s);
+      310 |       const xml = frameOf(t, CARD, size).model.xml;
+    > 311 |       near(width(xml, EDGE) * ppu, LN.edge);
+          |                                       ^
+      312 |       near(width(xml, LOT) * ppu, LN.lot);
+      313 |       near(width(xml, RIM) * ppu, BUILD_STAGE.rim.width);
+      314 |       near(width(xml, TRUNK) * ppu, LN.trunk);
+
+      at Object.edge (__tests__/buildFrame.logic.test.ts:311:39)
+
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F27 the block outline during the approach and the city lines keep their screen width
+
+    TypeError: Cannot read properties of undefined (reading 'glow')
+
+      322 |       const s = camAt(sceneAt(glowT)).s, ppu = (s * size.w) / 358;
+      323 |       const f = frameOf(glowT, CARD, size);
+    > 324 |       near(width(f.model.xml, GLOW) * ppu, LN.glow);
+          |                                               ^
+      325 |       near(f.city.stroke * ppu, LN.city);
+      326 |     }
+      327 |     expect(cityXmlOf()).not.toMatch(/stroke-width="\.5" stroke-linejoin/); // the city's width is the root prop, not a fixed attribute
+
+      at Object.glow (__tests__/buildFrame.logic.test.ts:324:47)
+
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F28 the cover pictures: edges, lot outline and trunks at the mock's screen width for the cell's drawn width
+
+    TypeError: Cannot read properties of undefined (reading 'pad')
+
+      331 |       const f = frameOf(marks().STORY_MS - 100, CARD, size);
+      332 |       const C = BUILD_STAGE.cover.thumb;
+    > 333 |       const ppu = ((size.w - C.pad) * C.share - C.inset) / ISO_VB[2];
+          |                                ^
+      334 |       near(f.cover.thumbScale, ppu);
+      335 |       const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
+      336 |       near(width(xml, EDGE) * ppu, LN.edge);
+
+      at Object.pad (__tests__/buildFrame.logic.test.ts:333:32)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 25 skipped, 28 total
+Snapshots:   0 total
+Time:        0.373 s, estimated 2 s
+Ran all test suites matching __tests__/buildFrame.logic.test.ts with tests matching "task-499 lines".

@@ -1,0 +1,1180 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:41d6a29eef50e03417cc837d04595f0080dfd966781b19906ecd4cea45d9bd6e part 1 of 1 chunk 2 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/buildAnimation.behaviour.test.tsx","mobile/__tests__/buildFrame.logic.test.ts","mobile/__tests__/buildScene.logic.test.ts","mobile/__tests__/lotForm.test.ts","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/useParcelLookup.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/buildAnimation.behaviour.test.tsx b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+index 9b3d8d8f0e598d2beb73007a93fcaa380f421370..86bc39364a8936a25f57f1c5f94c3e57d0133f87 100644
+--- a/mobile/__tests__/buildAnimation.behaviour.test.tsx
++++ b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+@@ -3,17 +3,21 @@
+ //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the counter rests on the server's text), FE-54 (no blank failure)
+ //
+ // task-492 C2 (MF-111; PLAN-492-v1 section 4 C2 with folds F1, F3, F6, F17): the stage component BuildAnimation.tsx. BA1 the frame is cancelled on
+-// unmount; BA1b a throw inside the frame callback is logged and the stage draws nothing, with no failure card (F3); BA2 Reduce Motion requests no frame
+-// and draws the still cover with eight rows (RR-0668 Q7); BA2b Reduce Motion turning on after mount cancels the loop and draws the still cover (F1);
+-// BA3 the stage is one image with one label; BA4 the resting counter is the server's text verbatim (RR-0704 item 2); BA5 no frame in the background,
+-// t = now - mark on return; BA6 Not yet evaluated at a pending option's landing with the page in (RR-0669 A); BA7 every xml the stage draws comes from
+-// buildFrame, never from a prop (F6); BA8 no frame after the story's end, the cover drawn; BA9 five minutes in the background, the end frame on return.
++// unmount; BA2b Reduce Motion turning on after mount cancels the loop and draws the still cover (F1); BA3 the stage is one image with one label;
++// BA5 no frame in the background, t = now - mark on return; BA8 no frame after the story's end, the cover drawn.
++// task-499 F (MF-114; PLAN-499-v4 section 6 F; the approved Mock 10, RR-0757): BA1b a throw in the frame calls onFailed once and draws nothing
++// (RR-0769 (12)); BA2 Reduce Motion draws the still cover and the still list of 19 rows (RR-0771 B); BA4 the landed number is the server text with
++// Achieved; BA6 a pending option lands on Achieved with no number; BA7 the xml sites; BA9 the cover reads Loading… while the page is out; BA10 the
++// stage never draws a press (green at red); BA11 the list window under the stage holds only the fixed words (RR-0770); BA12 the MAXBLD mark at the
++// bottom left with no second mark; BA13 no frame while the app is in the background at mount; BA14 the cover's house icon and address; BA15 one
++// image node carries the label for the drawing and its list (RR-0771 A).
+ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { AppState } from 'react-native';
+ import { act, configure, render, screen } from '@testing-library/react-native';
++import { BUILD_LIST, BUILD_OPTION_KEYS } from '@/constants/buildAnimation';
+ import { landAt, marks, turnStart } from '@/lib/buildScene';
+ import * as frameLib from '@/lib/buildFrame';
+ import { BuildAnimation, type BuildAnimationProps } from '@/components/surfaces/BuildAnimation';
+@@ -23,16 +27,22 @@ jest.mock('react-native-safe-area-context', () => {
+   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+ });
+ 
+-// the drawing is hidden from the screen reader (BA3: the stage is one image), so the queries look inside hidden elements
++// the drawing is hidden from the screen reader (BA15: the stage is one image), so the queries look inside hidden elements
+ configure({ defaultIncludeHiddenElements: true });
+ const { STORY_MS, T_FOLD } = marks();
+ const START = 1_800_000_000_000;
+-const OPTIONS = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite', 'Laneway Suite', 'Renovation (Rear Addition)', 'Houseplex (6 Units)']
++const OPTIONS = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex', 'House with a Secondary Suite', 'Garden Suite + Detached house', 'Laneway Suite', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)']
+   .map((title, i) => ({ label: `Option ${i + 1}`, title }));
+-const BYLAWS = { roll: [{ id: '10.20.30.10', title: 'Lot Area' }, { id: '150.8.60.20', title: 'Setbacks' }], settled: [{ id: '10.20.40.10', title: 'Height' }] };
+-const TEXTS = { title: 'The Building Possibilities Report', tm: '™', wordmark: 'MaxBLD', address: '306 Cranbrooke Ave', max: 'Max build:', finding: 'Finding the max build…', notEvaluated: 'Not yet evaluated' };
++const TEXTS = { title: 'The Building Possibilities Report', tm: '™', wordmark: 'MaxBLD', address: '306 Cranbrooke Ave', max: 'Max Build:', achieved: 'Achieved', unit: 'sq ft', loading: 'Loading…', notEvaluated: 'Not yet evaluated' };
++const WORDS: frameLib.ListWords = {
++  load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, `Loading ${r.key}…`])),
++  done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, r.n !== undefined ? `{n} ${r.key}` : r.key])),
++  count: '{k} of {total} · {name}', optionDone: 'Option {k} · {name}', checkOn: '{check}… {j} of {m}', checkDone: '{check} · {j} of {m}',
++  checks: ['Height', 'Setbacks', 'Lot coverage', 'Building depth', 'Best build fit', '3D concepts', 'Blueprints'],
++  names: OPTIONS.map((o) => o.title),
++};
+ const ROWS = OPTIONS.map((_, i) => (i < 4 ? { value: '2,670', unit: 'sq ft', pending: false } : { value: null, unit: null, pending: true }));
+-const props = (over: Partial<BuildAnimationProps> = {}): BuildAnimationProps => ({ startAt: START, reduceMotion: false, options: OPTIONS, bylaws: BYLAWS, rows: ROWS, texts: TEXTS, a11yLabel: 'stage label', ...over });
++const props = (over: Partial<BuildAnimationProps> = {}): BuildAnimationProps => ({ startAt: START, reduceMotion: false, options: OPTIONS, rows: ROWS, texts: TEXTS, words: WORDS, a11yLabel: 'Building your report', ...over });
+ 
+ let appStateHandler: ((s: string) => void) | null = null;
+ let raf: jest.SpyInstance;
+@@ -52,7 +62,7 @@ afterEach(() => {
+ /** Move the clock to story time t and let one frame run. */
+ const at = (t: number): void => { act(() => { jest.setSystemTime(START + t); jest.advanceTimersByTime(20); }); };
+ 
+-describe('task-492 C2 BuildAnimation', () => {
++describe('task-492 C2 and task-499 F BuildAnimation', () => {
+   it('BA1 the frame is cancelled on unmount', () => {
+     const r = render(<BuildAnimation {...props()} />);
+     at(500);
+@@ -61,24 +71,29 @@ describe('task-492 C2 BuildAnimation', () => {
+     expect(caf).toHaveBeenCalled();
+   });
+ 
+-  it('BA1b a throw inside the frame callback is logged; the stage draws nothing and no failure card shows', () => {
++  it('BA1b a throw inside the frame is logged and calls onFailed once; the stage draws nothing and no failure card shows', () => {
+     const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     jest.spyOn(frameLib, 'frameOf').mockImplementation(() => { throw new Error('planted'); });
+-    render(<BuildAnimation {...props()} />);
++    const onFailed = jest.fn();
++    render(<BuildAnimation {...props({ onFailed })} />);
+     at(500);
++    at(600);
+     expect(err).toHaveBeenCalledWith('[BuildAnimation]', 'planted');
++    expect(onFailed).toHaveBeenCalledTimes(1);
+     expect(screen.queryByTestId('build-animation')).toBeNull();
+-    expect(screen.queryByText('Something went wrong')).toBeNull();
+     expect(screen.queryByText('planted')).toBeNull();
+   });
+ 
+-  it('BA2 Reduce Motion requests no frame and draws the still cover with all eight rows', () => {
++  it('BA2 Reduce Motion requests no frame and draws the still cover with eight cells and the still list of 19 ticked rows', () => {
+     render(<BuildAnimation {...props({ reduceMotion: true })} />);
+     at(500);
+     expect(raf).not.toHaveBeenCalled();
+     expect(screen.getByTestId('build-cover')).toBeTruthy();
+     expect(screen.getAllByTestId('build-cell')).toHaveLength(8);
+     expect(screen.queryByTestId('build-label')).toBeNull();
++    expect(screen.getByTestId('build-still-list')).toBeTruthy();
++    expect(screen.getAllByTestId('build-list-row')).toHaveLength(19);
++    expect(screen.queryByTestId('build-list')).toBeNull();
+   });
+ 
+   it('BA2b Reduce Motion turning on after mount cancels the loop and draws the still cover', () => {
+@@ -98,17 +113,17 @@ describe('task-492 C2 BuildAnimation', () => {
+     at(500);
+     const stage = screen.getByTestId('build-animation');
+     expect(stage.props.accessibilityRole).toBe('image');
+-    expect(stage.props.accessibilityLabel).toBe('stage label');
+-    expect(screen.getAllByLabelText('stage label')).toHaveLength(1);
++    expect(screen.getAllByLabelText('Building your report')).toHaveLength(1);
+   });
+ 
+-  it('BA4 the resting counter is the server text verbatim', () => {
++  it('BA4 the landed number is the server text verbatim, with Achieved', () => {
+     render(<BuildAnimation {...props()} />);
+     at(turnStart(3) + landAt(3) - 200);
+-    expect(screen.getByText('Finding the max build…')).toBeTruthy();
++    expect(screen.queryByText('Achieved')).toBeNull();
+     at(turnStart(3) + landAt(3) + 50);
+     expect(screen.getByText('2,670')).toBeTruthy();
+-    expect(screen.queryByText('Finding the max build…')).toBeNull();
++    expect(screen.getByText('Achieved')).toBeTruthy();
++    expect(screen.getByText('Max Build:')).toBeTruthy();
+   });
+ 
+   it('BA5 no frame is requested in the background; on return the frame draws at now - mark', () => {
+@@ -123,23 +138,24 @@ describe('task-492 C2 BuildAnimation', () => {
+     expect(screen.getByText('Detached House (Flat Roof)')).toBeTruthy();
+   });
+ 
+-  it('BA6 a pending option reads Not yet evaluated at its landing with the page in', () => {
++  it('BA6 a pending option lands on Achieved with no number (the no-number form)', () => {
+     render(<BuildAnimation {...props()} />);
+     at(turnStart(5) + landAt(5) + 50);
+-    expect(screen.getByText('Garden Suite')).toBeTruthy();
+-    expect(screen.getByText(/Not yet evaluated/)).toBeTruthy();
++    expect(screen.getByText('Garden Suite + Detached house')).toBeTruthy();
++    expect(screen.getByText('Achieved')).toBeTruthy();
++    expect(screen.queryByText('2,670')).toBeNull();
+   });
+ 
+   it('BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)', () => {
+     const src = fs.readFileSync(path.resolve(__dirname, '../src/components/surfaces/BuildAnimation.tsx'), 'utf8');
+-    const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML|thumbXmls\(\)\[i\] \?\? '')$/;
++    const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML|thumbXmls\(f\.cover\.thumbScale\)\[i\] \?\? '')$/; // task-499 lines re-pin: the pictures at the drawn scale (prior: thumbXmls())
+     const bad = (s: string): string[] => [...s.matchAll(/xml=\{([^}]*)\}/g)].map((m) => m[1] ?? '').filter((e) => !allowed.test(e));
+     expect([...src.matchAll(/xml=\{/g)]).toHaveLength(5);
+     expect(bad(src)).toEqual([]);
+     expect(bad(src.replace('xml={TICK_XML}', 'xml={texts.title}'))).toEqual(['texts.title']);
+   });
+ 
+-  it('BA8 no frame after the story ends; the cover is drawn', () => {
++  it('BA8 no frame after the story ends; the cover is drawn with the page\'s values', () => {
+     render(<BuildAnimation {...props()} />);
+     at(STORY_MS + 10);
+     const calls = raf.mock.calls.length;
+@@ -151,7 +167,7 @@ describe('task-492 C2 BuildAnimation', () => {
+     expect(T_FOLD).toBeLessThan(STORY_MS);
+   });
+ 
+-  it('BA9 five minutes in the background, then the end frame on return', () => {
++  it('BA9 five minutes in the background, then the end frame on return; the cover reads Loading… while the page is out', () => {
+     render(<BuildAnimation {...props({ rows: null })} />);
+     at(1000);
+     act(() => appStateHandler?.('background'));
+@@ -159,6 +175,59 @@ describe('task-492 C2 BuildAnimation', () => {
+     act(() => appStateHandler?.('active'));
+     at(300_010);
+     expect(screen.getByTestId('build-cover')).toBeTruthy();
+-    expect(screen.getAllByText('Finding the max build…')).toHaveLength(8);
++    expect(screen.getAllByText('Loading…')).toHaveLength(8);
++  });
++
++  it('BA10 the stage never draws a press: View report is the host\'s', () => {
++    render(<BuildAnimation {...props()} />);
++    at(STORY_MS);
++    expect(screen.queryByRole('button')).toBeNull();
++  });
++
++  it('BA11 the list window under the stage shows section one at 5 s from the fixed words only (RR-0770)', () => {
++    render(<BuildAnimation {...props()} />);
++    at(5000);
++    expect(screen.getByTestId('build-list')).toBeTruthy();
++    expect(screen.getByText('496,536 lots')).toBeTruthy();
++    expect(screen.queryByText(/2,670/)).toBeNull();
++  });
++
++  it('BA12 the MAXBLD mark sits at the bottom left, BLD in its own text; no second mark', () => {
++    render(<BuildAnimation {...props()} />);
++    at(9000);
++    expect(screen.getAllByTestId('build-wordmark')).toHaveLength(1);
++    expect(screen.getByText('BLD')).toBeTruthy();
++  });
++
++  it('BA13 with the app in the background at mount no frame is requested until it is active', () => {
++    const was = AppState.currentState;
++    Object.defineProperty(AppState, 'currentState', { value: 'background', configurable: true });
++    try {
++      render(<BuildAnimation {...props()} />);
++      at(500);
++      expect(raf).not.toHaveBeenCalled();
++      act(() => appStateHandler?.('active'));
++      at(600);
++      expect(raf).toHaveBeenCalled();
++    } finally {
++      Object.defineProperty(AppState, 'currentState', { value: was, configurable: true });
++    }
++  });
++
++  it('BA14 the cover shows the house icon, the report name and the address', () => {
++    render(<BuildAnimation {...props({ reduceMotion: true })} />);
++    expect(screen.getByTestId('build-cover-mark')).toBeTruthy();
++    expect(screen.getByText('306 Cranbrooke Ave')).toBeTruthy();
++    expect(screen.getAllByText(/The Building Possibilities Report/).length).toBeGreaterThan(0);
++  });
++
++  it('BA15 one image node carries the label for the drawing and its list (RR-0771 A)', () => {
++    render(<BuildAnimation {...props()} />);
++    at(5000);
++    const img = screen.getByTestId('build-animation');
++    expect(img.props.accessibilityLabel).toBe('Building your report');
++    expect(screen.getAllByRole('image')).toHaveLength(1);
++    expect(screen.getByTestId('build-list')).toBeTruthy();
++    expect(BUILD_OPTION_KEYS).toHaveLength(OPTIONS.length);
+   });
+ });
+diff --git a/mobile/__tests__/buildFrame.logic.test.ts b/mobile/__tests__/buildFrame.logic.test.ts
+index 011b3f9f33e148cd43f145eaf2a3ac206f4eb907..830870309b38c59913a6a6ae969e8be3281b23b6 100644
+--- a/mobile/__tests__/buildFrame.logic.test.ts
++++ b/mobile/__tests__/buildFrame.logic.test.ts
+@@ -4,26 +4,43 @@
+ //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the counter rests on the server's text)
+ //
+ // task-492 C1 (MF-111; PLAN-492-v1 section 4 C1 with folds F6 and F17): the pure frame of the phone's loading animation (mobile/src/lib/buildFrame.ts).
+-// F1 elapsedAt never below 0 and clamped to STORY_MS (F17); F2 the option up is optionAt; F3 the label swaps inside each turn; F4 no target: the counter
+-// never rests and rises; F5 a target present all turn lands on the server text verbatim (RR-0704 item 2); F6 a target after the landing: no landing
+-// (RR-0669); F7 a passed target rolls down (RR-0580); F8 a pending-free non-figure text never rests; F9 the by-law card rolls the roll rows and ticks the
+-// settled ones (RR-0579); F10 the file types no number of the timing table; F11 each engine string has one svg root (F6); F12 unreadable figure texts
+-// (F17's F11); F13 a number arriving between the peak and the landing; F14 a number arriving after the landing inside the turn; F15 the story ends
+-// before the hook's give-up (F17's F14). Numbering: fold F6 named its case F11 and fold F17 named its cases F11 to F14, so F17's run on as F12 to F15.
++// F1 elapsedAt never below 0 and clamped to STORY_MS (F17); F2 the option up is optionAt; F9 the by-law card rolls the roll rows and ticks the settled
++// ones; F10 the file types no number of the timing table; F11 each engine string has one svg root (F6); F15 the story ends before the hook's give-up.
++// task-499 F (MF-114; PLAN-499-v4 section 6 F; the approved Mock 10, RR-0757): re-pins and new cases. The counter rolls by a quartic ease-out, never
++// above its target and never back down (RR-0769 (6) "retirn the roll back", retiring RR-0580's roll-back): F4-F8, F12-F14 re-pinned to alertOf (no
++// figure: roll to the sample, then Achieved, R2; the form fixed at the landing). F3 the swap at the first new block (L1); F16 the hold; F17-F22 the
++// fixed check list (RR-0770, RR-0750 (3), RR-0756 (1) (2)); F20 the alert forms and pulses; F23 glow, flip and growth; F24 the list window; F25 the
++// ready line's parts.
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+-import { landAt, marks, optionAt, rollerAt, turnStart } from '@/lib/buildScene';
++import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
++import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
+ import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
+-import { cityXmlOf, counterAt, coverCellsOf, elapsedAt, figureOf, frameOf, groupDigits, markXmlOf, STILL_FRAME, storyOver, thumbXmlOf, type StoryRow } from '@/lib/buildFrame';
++import {
++  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, stageGrowOf, STILL_FRAME,
++  storyOver, thumbXmls, wordmarkParts, type AlertView, type ListWords, type StoryRow,
++} from '@/lib/buildFrame';
+ 
+-const { STORY_MS, T_FOLD } = marks();
++const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
+ const CARD = { roll: 14, settled: 4 };
++const NOPT = BUILD_OPTION_KEYS.length;
+ const row = (value: string | null, pending = false): StoryRow => ({ value, unit: 'sq ft', pending });
+ const landing = (k: number): number => turnStart(k) + landAt(k);
+-const digitsOf = (v: ReturnType<typeof counterAt>): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
++const digitsOf = (v: AlertView): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
++const formOf = (v: AlertView): string => (v.kind === 'achieved' ? v.form : v.kind);
++const range = (a: number, b: number, step = 16): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
++const nonDecreasing = (xs: number[]): boolean => xs.slice(1).every((x, i) => x >= (xs[i] ?? x));
++// the list's words as the content will give them (illustrative; the content file and its keys land in commit W)
++const WORDS: ListWords = {
++  load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, `Loading ${r.key}…`])),
++  done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, r.t !== undefined ? '{n} checks across {t} types' : r.n !== undefined ? `{n} ${r.key}` : r.key])),
++  count: '{k} of {total} · {name}', optionDone: 'Option {k} · {name}', checkOn: '{check}… {j} of {m}', checkDone: '{check} · {j} of {m}',
++  checks: ['Height', 'Setbacks', 'Lot coverage', 'Building depth', 'Best build fit', '3D concepts', 'Blueprints'],
++  names: BUILD_OPTION_KEYS.map((k) => `Name ${k}`),
++};
++const rowAt = (t: number, key: string) => listAt(t, WORDS).find((r) => r.key === key);
+ 
+-describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
++describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
+   it('F1 elapsedAt is now - mark, never below 0 and never past STORY_MS', () => {
+     expect(elapsedAt(1_000_500, 1_000_000)).toBe(500);
+     expect(elapsedAt(999_000, 1_000_000)).toBe(0);
+@@ -40,54 +57,57 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
+     });
+   });
+ 
+-  it('F3 the label swaps inside each turn: the last option until swapAt, then this one fully in', () => {
++  it('F3 the label swaps with the option\'s first new block (L1): the last option until titleAt, then this one fully in', () => {
+     const L = BUILD_STAGE.label;
+-    for (let k = 2; k <= BUILD_OPTION_KEYS.length; k++) {
+-      expect(frameOf(turnStart(k) + L.swapAt - 1, CARD).label?.turn).toBe(k - 1);
+-      const inF = frameOf(turnStart(k) + L.swapAt + L.swapIn, CARD).label;
++    for (let k = 2; k <= NOPT; k++) {
++      expect(frameOf(turnStart(k) + titleAt(k) - 1, CARD).label?.turn).toBe(k - 1);
++      const inF = frameOf(turnStart(k) + titleAt(k) + L.swapIn, CARD).label;
+       expect([inF?.turn, inF?.textOpacity, inF?.textY]).toEqual([k, 1, 0]);
+     }
+-    expect(frameOf(T_FOLD + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull(); // faded out at the fold: not drawn
+-  });
+-
+-  it('F4 with no number the counter never rests and rises through the turn', () => {
+-    for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+-      let last = -1;
+-      for (let t = turnStart(k); t < turnStart(k) + BUILD_TIMING.options.each; t += 50) {
+-        const v = counterAt(t, k, null, null);
+-        expect(v.kind).toBe('rolling');
+-        expect(digitsOf(v)).toBeGreaterThan(last);
+-        last = digitsOf(v);
+-      }
++    // the other way: Option 3's name waits for its first block at 400 ms, not the landed 180
++    expect(frameOf(turnStart(3) + L.swapAt + 1, CARD).label?.turn).toBe(2);
++    expect(frameOf(T_FOLD + HOLD_MS + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull();
++  });
++
++  it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then Achieved in the late form', () => {
++    for (let k = 1; k <= NOPT; k++) {
++      const v = range(turnStart(k), landing(k)).map((t) => alertOf(t, k, null, null));
++      expect(v.every((x) => x.kind === 'rolling')).toBe(true);
++      const d = v.map(digitsOf);
++      expect({ k, up: nonDecreasing(d), max: Math.max(...d) <= sampleOf(k) }).toEqual({ k, up: true, max: true });
++      expect(formOf(alertOf(landing(k), k, null, null))).toBe('late');
+     }
+   });
+ 
+-  it('F5 a number present all turn rolls, then rests on the server text verbatim at the landing', () => {
++  it('F5 a number present all turn rolls up to it and shows the server text verbatim with Achieved at the landing', () => {
+     const k = 3;
+-    expect(counterAt(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
+-    expect(counterAt(landing(k), k, row('2,670'), 0)).toEqual({ kind: 'rest', text: '2,670', unit: 'sq ft' });
+-    expect(counterAt(landing(k) + 900, k, row('2,670'), 0)).toEqual({ kind: 'rest', text: '2,670', unit: 'sq ft' });
++    expect(alertOf(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
++    const v = alertOf(landing(k), k, row('2,670'), 0);
++    expect(v.kind === 'achieved' ? [v.form, v.text, v.unit] : null).toEqual(['number', '2,670', 'sq ft']);
++    expect(formOf(alertOf(landing(k) + 900, k, row('2,670'), 0))).toBe('number');
+   });
+ 
+-  it('F6 a number arriving after the turn ends does not land (hand-off)', () => {
++  it('F6 a number arriving after the landing leaves the alert in the late form (fixed at the landing)', () => {
+     const k = 2, end = turnStart(k) + BUILD_TIMING.options.each;
+-    expect(counterAt(end - 1, k, row('2,670'), end).kind).toBe('rolling');
+-    expect(counterAt(end + 10, k, row('2,670'), end).kind).toBe('rolling');
++    expect(formOf(alertOf(end - 1, k, row('2,670'), end - 2))).toBe('late');
++    expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('late');
+   });
+ 
+-  it('F7 a number below the free roll rolls back down to it', () => {
+-    const k = 4, a = digitsOf(counterAt(landing(k) - 300, k, row('300'), 0)), b = digitsOf(counterAt(landing(k) - 20, k, row('300'), 0));
+-    expect(a).toBeGreaterThan(b);
+-    expect(b).toBeGreaterThanOrEqual(300);
+-    expect(counterAt(landing(k), k, row('300'), 0)).toEqual({ kind: 'rest', text: '300', unit: 'sq ft' });
++  it('F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))', () => {
++    const k = 4, d = range(turnStart(k), landing(k)).map((t) => digitsOf(alertOf(t, k, row('300'), 0)));
++    expect(Math.max(...d)).toBeLessThanOrEqual(300);
++    expect(nonDecreasing(d)).toBe(true);
++    const v = alertOf(landing(k), k, row('300'), 0);
++    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '300']);
+   });
+ 
+-  it('F8 a text that is not a figure gives no target: the counter never rests; a pending option reads Not yet evaluated at its landing', () => {
++  it('F8 a pending option or a text that is not a figure takes the no-number form; the cover reads Loading…, the value or Not yet evaluated', () => {
+     expect(figureOf('Not yet available')).toBeNull();
+-    expect(counterAt(landing(1) + 100, 1, row('Not yet available'), 0).kind).toBe('rolling');
+-    expect(counterAt(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
+-    expect(counterAt(landing(1), 1, row(null, true), 0)).toEqual({ kind: 'notEvaluated' });
+-    expect(coverCellsOf(null).every((c) => c.kind === 'finding')).toBe(true);
++    expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('none');
++    expect(alertOf(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
++    expect(digitsOf(alertOf(landing(1) - 1, 1, row(null, true), 0))).toBeLessThanOrEqual(sampleOf(1));
++    expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('none');
++    expect(coverCellsOf(null).every((c) => c.kind === 'loading')).toBe(true);
+     expect(coverCellsOf(BUILD_OPTION_KEYS.map((_, i) => (i === 0 ? row('1,650') : row(null, true))))[0]).toEqual({ kind: 'value', text: '1,650', unit: 'sq ft' });
+     expect(coverCellsOf(BUILD_OPTION_KEYS.map(() => row(null, true)))[7]).toEqual({ kind: 'notEvaluated' });
+   });
+@@ -99,6 +119,7 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
+     expect(frameOf(B.check - 1, CARD).bylaw.ticks.map((x) => x.opacity)).toEqual([0, 0, 0, 0]);
+     expect(frameOf(B.check + 3 * B.checkStep + B.checkDur, CARD).bylaw.ticks.map((x) => x.opacity)).toEqual([1, 1, 1, 1]);
+     expect(frameOf(B.out + B.outDur, CARD).bylaw.opacity).toBe(0);
++    expect(frameOf(B.roll).bylaw.ticks).toHaveLength(4); // the card's counts are data (BUILD_CARD_PAIRS)
+   });
+ 
+   it('F10 buildFrame.ts types no number of the timing table (the S9 form)', () => {
+@@ -108,12 +129,15 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
+     walk(BUILD_STAGE);
+     const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
+     const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
+-    // the easing midpoint 0.5 (the engine's own eInOut, buildScene.ts:79) equals BUILD_STAGE.bylaw.tickFrom by chance; pinned by count
+-    expect(typedIn(src)).toEqual([0.5]);
+-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 3450, 0.97]);
++    // equal to a table value by chance, not timing: the easing midpoint 0.5 (eInOut, buildScene.ts) and the flip's stage centre share 0.5 (both equal
++    // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
++    // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
++    // equal a table value by chance (prior pin [0.5, 0.5, 0.35]).
++    expect(typedIn(src)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7]);
++    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7, 3450, 0.97]);
+   });
+ 
+-  it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers', () => {
++  it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
+     const xml = frameOf(BUILD_TIMING.lift.start + BUILD_TIMING.lift.dur, CARD).model.xml;
+     expect(xml.startsWith('<svg viewBox=')).toBe(true);
+     expect(xml.endsWith('</svg>')).toBe(true);
+@@ -124,36 +148,195 @@ describe('task-492 C1 the stage frame (buildFrame.ts)', () => {
+     expect(xml).toContain('<g opacity="1">');    // the plinth group
+     expect(cityXmlOf()).toBe(cityXmlOf());
+     expect(cityXmlOf().match(/<svg/g)).toHaveLength(1);
+-    expect(thumbXmlOf(8).startsWith('<svg viewBox=')).toBe(true);
+-    expect(markXmlOf()).toContain('<rect');
++    expect(thumbXmls()[7]?.startsWith('<svg viewBox=')).toBe(true);
++    expect(markXmlOf()).toContain('d="M7 20V12l7-5 7 5v8"');
++    expect(markXmlOf().match(/<svg/g)).toHaveLength(1);
+   });
+ 
+-  it('F12 unreadable figure texts give no target and never rest', () => {
++  it('F12 unreadable figure texts give no target: the roll goes to the sample and the alert takes the no-number form', () => {
+     for (const s of ['', ',', '2 670', '2,670 sq ft', '2.5', '-30', '1,2345']) {
+       expect([s, figureOf(s)]).toEqual([s, null]);
+-      expect(counterAt(landing(2) + 50, 2, row(s), 0).kind).toBe('rolling');
++      expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'none']);
+     }
+     expect(figureOf(null)).toBeNull();
+     expect(figureOf('870')).toBe(870);
+     expect(groupDigits(1234567)).toBe('1,234,567');
+   });
+ 
+-  it('F13 a number arriving between the peak and the landing still lands on the server text (the digits may jump)', () => {
+-    const k = 5, peak = turnStart(k) + landAt(k) * 0.75 + 10;
+-    expect(counterAt(peak - 20, k, row('3,000'), peak).kind).toBe('rolling');
+-    expect(counterAt(landing(k), k, row('3,000'), peak)).toEqual({ kind: 'rest', text: '3,000', unit: 'sq ft' });
++  it('F13 a number arriving mid-roll still lands on the server text (the digits may jump to the new target)', () => {
++    const k = 5, mid = turnStart(k) + landAt(k) * 0.75;
++    expect(alertOf(mid - 20, k, row('3,000'), mid).kind).toBe('rolling');
++    expect(digitsOf(alertOf(mid + 20, k, row('3,000'), mid))).toBeLessThanOrEqual(3000);
++    const v = alertOf(landing(k), k, row('3,000'), mid);
++    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '3,000']);
+   });
+ 
+-  it('F14 a number arriving after the landing inside the turn does not land (accepted motion: it rolls on)', () => {
+-    const k = 6, late = landing(k) + 100;
+-    expect(counterAt(late + 50, k, row('3,000'), late).kind).toBe('rolling');
+-    expect(digitsOf(counterAt(late + 50, k, row('3,000'), late))).toBe(rollerAt(late + 50, k, null));
++  it('F14 a number arriving after the landing inside the turn keeps the late form, with no number on the alert', () => {
++    const k = 6, late = landing(k) + 100, v = alertOf(late + 50, k, row('3,000'), late);
++    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['late', null]);
+   });
+ 
+-  it('F15 the story ends before the hook gives up', () => {
++  it('F15 the story ends before the hook gives up (39,790 ms below 60,000)', () => {
++    expect(STORY_MS).toBe(39790);
+     expect(STORY_MS).toBeLessThan(SEMI_CONTINUE_WAIT_MS);
+     expect(STILL_FRAME.cover.opacity).toBe(1);
+     expect(STILL_FRAME.label).toBeNull();
+     expect(STILL_FRAME.model.opacity).toBe(0);
+   });
++
++  it('F16 the build\'s last frame holds from 34,280 to 35,300 ms while the list finishes (RR-0750 (2))', () => {
++    expect([HOLD_AT, HOLD_MS]).toEqual([34280, 1020]);
++    const a = frameOf(HOLD_AT, CARD), b = frameOf(HOLD_AT + HOLD_MS - 1, CARD);
++    expect([b.viewBox, b.model.xml, b.label, b.wordmark]).toEqual([a.viewBox, a.model.xml, a.label, a.wordmark]);
++    expect(sceneAt(HOLD_AT + HOLD_MS + 100)).toBe(HOLD_AT + 100);
++    expect(frameOf(HOLD_AT + HOLD_MS + BUILD_TIMING.fold.clear, CARD).model.xml).not.toBe(a.model.xml); // the neighbours have faded
++  });
++
++  it('F17 section one: the ten rows at their landed times scaled to end one beat before Option 1\'s name (RR-0756 (2))', () => {
++    const starts = [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63];
++    const ticks = [648.24, 1220.22, 1792.20, 2364.18, 2936.15, 4308.90, 4728.35, 5147.80, 6062.97, 6940.00];
++    BUILD_LIST.forEach((r, i) => {
++      const a = starts[i] ?? NaN, tk = ticks[i] ?? NaN, key = `s1-${r.key}`;
++      if (a > 0) expect([key, rowAt(a - 0.5, key)]).toEqual([key, undefined]);
++      expect([key, rowAt(a + 0.5, key)?.on]).toEqual([key, true]);
++      expect([key, rowAt(tk - 0.5, key)?.on, rowAt(tk + 0.5, key)?.on]).toEqual([key, true, false]);
++    });
++    // each option's section starts with its name (titleAt); the mock's 0.06 s is its 320 ms fade crossing half opacity
++    expect(turnStart(1) + titleAt(1)).toBe(7240);
++  });
++
++  it('F18 each option\'s section: the count row and one check row whose last tick is one beat before the next name; the last at 35,000 ms', () => {
++    for (let k = 1; k <= NOPT; k++) {
++      const a = turnStart(k) + titleAt(k), e = k < NOPT ? turnStart(k + 1) + titleAt(k + 1) : HOLD_AT + HOLD_MS;
++      const tk = e - BUILD_TIMING.list.beat;
++      expect([k, rowAt(a + 0.5, `h${k}`)?.text]).toEqual([k, `${k} of ${NOPT} · Name ${BUILD_OPTION_KEYS[k - 1]}`]);
++      expect([k, rowAt(tk - 0.5, `c${k}`)?.on, rowAt(tk + 0.5, `c${k}`)?.text]).toEqual([k, true, 'Blueprints · 7 of 7']);
++      expect([k, rowAt(tk + 0.5, `h${k}`)?.text]).toEqual([k, `Option ${k} · Name ${BUILD_OPTION_KEYS[k - 1]}`]);
++      if (k < NOPT) expect([k, rowAt(e + BUILD_TIMING.factScroll, `c${k}`)]).toEqual([k, undefined]);
++    }
++    expect(rowAt(35000.5, 'c8')?.on).toBe(false);
++    expect(rowAt(34999.5, 'c8')?.on).toBe(true);
++    // the zone row names the by-law alone (RR-0770): no lot zone, no colon
++    expect(rowAt(turnStart(2) + titleAt(2) + 0.5, 'c2')?.text).toBe('Zoning By-law 569-2013…');
++  });
++
++  it('F19 the list follows the build: each section starts on the frame the option\'s name comes in (drift 200 ms at most)', () => {
++    for (let k = 1; k <= NOPT; k++) {
++      const a = turnStart(k) + titleAt(k);
++      const shown = range(a - 200, a + 200, 1).find((t) => rowAt(t, `h${k}`) !== undefined) ?? NaN;
++      const named = range(a - 200, a + 200, 1).find((t) => frameOf(t, CARD).label?.turn === k) ?? NaN;
++      expect([k, Math.abs(shown - named) <= 200]).toEqual([k, true]);
++    }
++  });
++
++  it('F20 the alert forms: the tick pops, Achieved fades in, then calm pulses down to low, then steady', () => {
++    const k = 1, L = landing(k), A = BUILD_STAGE.alert, pop = BUILD_TIMING.bylaw.checkDur;
++    const at = (dt: number): AlertView => alertOf(L + dt, k, row('2,670'), 0);
++    const v0 = at(0), v1 = at(pop);
++    expect(v0.kind === 'achieved' ? [v0.tick.opacity, v0.word, v0.opacity] : null).toEqual([0, 0, 1]);
++    expect(v1.kind === 'achieved' ? [v1.tick.opacity, v1.word] : null).toEqual([1, 1]);
++    expect(at(pop + A.period / 2).opacity).toBeCloseTo(A.low, 2);
++    expect(at(pop + A.roomPulses * A.period + 1).opacity).toBe(1);
++    expect([formOf(alertOf(L, k, row('2,670'), 0)), formOf(alertOf(L, k, null, null)), formOf(alertOf(L, k, row(null, true), 0))]).toEqual(['number', 'late', 'none']);
++  });
++
++  it('F21 Reduce Motion: the still list has 19 rows, every one ticked (section one, eight count rows and Option 8\'s check row)', () => {
++    const s = listAt(0, WORDS, true);
++    expect(s).toHaveLength(19);
++    expect(s.every((r) => !r.on && r.opacity === 1)).toBe(true);
++    expect(s[s.length - 1]?.text).toBe('Blueprints · 7 of 7');
++  });
++
++  it('F22 the list is the same for every lot: it reads only the data rows and the words (RR-0770)', () => {
++    for (const t of [500, 5000, 9000, 20000, 34990]) expect(listAt(t, WORDS)).toEqual(listAt(t, { ...WORDS }));
++    expect(listAt.length).toBe(2); // t and the words; the still flag defaults: no lot or checked value is a parameter
++    expect(rowAt(7000, 's1-lots')?.text).toBe('496,536 lots');
++  });
++
++  it('F23 the block outline, the fold\'s flip and the stage growing over the list window', () => {
++    expect([blockGlowOf(0), blockGlowOf(1500), blockGlowOf(3000)]).toEqual([0, 1, 0]);
++    expect(flipOf(T_FOLD, 358, 440, 0.5)).toEqual({ x: 0, y: 0, scale: 1 });
++    const end = flipOf(T_FOLD + BUILD_TIMING.fold.flip + BUILD_TIMING.fold.flipDur, 358, 440, 0.5);
++    expect(end.scale).toBe(BUILD_STAGE.cover.live.scale);
++    expect(stageGrowOf(HOLD_AT - 1).listH).toBe(BUILD_STAGE.listWin.height);
++    expect(stageGrowOf(HOLD_AT + BUILD_STAGE.stageGrow.dur)).toEqual({ share: 1, listH: 0, listOpacity: 0, stageExtra: BUILD_STAGE.listWin.height });
++    expect(frameOf(HOLD_AT + HOLD_MS - 1, CARD).grow.listH).toBe(BUILD_STAGE.listWin.height); // the window stays through the hold
++    expect(frameOf(HOLD_AT + HOLD_MS + BUILD_STAGE.stageGrow.dur, CARD).grow.listH).toBe(0);
++  });
++
++  it('F24 the list window: 6 rows of 28 pt in 186 pt, clipped at 168; once the scroll to a new row settles, no shown row sits below the window', () => {
++    const W = BUILD_STAGE.listWin;
++    expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([6, 28, 186, 168, 26]);
++    const keys = (t: number): string => listAt(t, WORDS).map((r) => r.key).join();
++    for (const t of range(0, HOLD_AT + HOLD_MS, 50)) {
++      if (keys(t - BUILD_TIMING.factScroll - 1) !== keys(t)) continue; // in motion only: a new row is below the window while the list scrolls to it (as the mock)
++      const low = listAt(t, WORDS).filter((r) => r.opacity > 0.01).map((r) => r.y);
++      expect([t, low.every((y) => y <= (W.rows - 1) * W.rowH + 0.01)]).toEqual([t, true]);
++    }
++  });
++
++  it('F25 the ready line in two parts, the report name and the rest; the MAXBLD mark in two parts', () => {
++    expect(readyParts('The Building Possibilities Report™ for 306 Cranbrooke Ave is ready.', 'The Building Possibilities Report™'))
++      .toEqual({ name: 'The Building Possibilities Report™', rest: ' for 306 Cranbrooke Ave is ready.' });
++    expect(readyParts('Your report is ready.', 'The Building Possibilities Report™')).toEqual({ name: '', rest: 'Your report is ready.' });
++    expect(wordmarkParts('MaxBLD')).toEqual({ lead: 'Max', tail: 'BLD' });
++  });
++});
++
++// task-499 lines (RR-0787 "every image has really thick permiter lines"; RR-0789: Mock 10 is the final animation): the mock keeps every stage path at a
++// constant screen width (~/Buildo-scratch/lanes-20261204/mock-animation-v10/loading-animation-mock-v10.html:116, `.stage svg path { vector-effect:
++// non-scaling-stroke }`; the cover cells are inside the stage, so their paths too); circles and ellipses scale (the disc edge, the tree crowns).
++// The phone draws the same widths in points: each path's width is the mock's width over the frame's points per model unit. F26-F28 check the
++// drawn width (attribute x points per unit) at the lot scale and at the largest option rest scale, at two stage sizes, within 1 percent.
++describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28)', () => {
++  const LN = BUILD_STAGE.lines;
++  const width = (xml: string, re: RegExp): number => { const m = re.exec(xml); if (!m) throw new Error(`no match ${re}`); return Number(m[1]); };
++  const EDGE = /<g stroke="rgba\(104,86,58,\.26\)" stroke-width="([\d.]+)"/;
++  const LOT = /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/;
++  const GLOW = /fill="none" stroke="#e08a00"[^>]*stroke-width="([\d.]+)"/;
++  const RIM = new RegExp(`stroke="${BUILD_STAGE.rim.stroke}" stroke-width="([\\d.]+)"`);
++  const TRUNK = /stroke="#c9bfad" stroke-width="([\d.]+)"/;
++  const DISC = /fill="#efede8" stroke="rgba\(110,92,64,\.18\)" stroke-width="([\d.]+)"/;
++  const CROWN = /<circle [^>]*stroke-width="([\d.]+)"/;
++  const near = (got: number, want: number): void => expect(Math.abs(got - want) / want).toBeLessThan(0.01);
++  const lotT = BUILD_TIMING.reframe.start + BUILD_TIMING.reframe.dur + 200; // the camera framed on the lot, before the options
++  const bigT = turnStart(2) + 3200;                                          // Option 2 held at its rest scale 9, the largest
++  const glowT = BUILD_TIMING.blockGlow.in + 600;                               // the block outline on, during the approach
++  const sizes = [{ w: 358, h: 440 }, { w: 320, h: 320 * 440 / 358 }];
++  it('F26 the model paths: edges, lot outline, rim and tree trunks at the lot scale and the largest rest scale; the disc edge and tree crowns scale', () => {
++    const scales: number[] = [];
++    for (const size of sizes) for (const t of [lotT, bigT]) {
++      const s = camAt(sceneAt(t)).s, ppu = (s * size.w) / 358;
++      scales.push(s);
++      const xml = frameOf(t, CARD, size).model.xml;
++      near(width(xml, EDGE) * ppu, LN.edge);
++      near(width(xml, LOT) * ppu, LN.lot);
++      near(width(xml, RIM) * ppu, BUILD_STAGE.rim.width);
++      near(width(xml, TRUNK) * ppu, LN.trunk);
++      expect([width(xml, DISC), width(xml, CROWN)]).toEqual([0.6, 0.5]); // in model units: they grow with the camera, as the mock's do
++    }
++    expect(Math.min(...scales)).toBeLessThan(5);
++    expect(Math.max(...scales)).toBeCloseTo(9, 6);
++  });
++  it('F27 the block outline during the approach and the city lines keep their screen width', () => {
++    for (const size of sizes) {
++      const s = camAt(sceneAt(glowT)).s, ppu = (s * size.w) / 358;
++      const f = frameOf(glowT, CARD, size);
++      near(width(f.model.xml, GLOW) * ppu, LN.glow);
++      near(f.city.stroke * ppu, LN.city);
++    }
++    expect(cityXmlOf()).not.toMatch(/stroke-width="\.5" stroke-linejoin/); // the city's width is the root prop, not a fixed attribute
++  });
++  it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
++    for (const size of sizes) {
++      const f = frameOf(marks().STORY_MS - 100, CARD, size);
++      const C = BUILD_STAGE.cover.thumb;
++      const ppu = ((size.w - C.pad) * C.share - C.inset) / ISO_VB[2];
++      near(f.cover.thumbScale, ppu);
++      const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
++      near(width(xml, EDGE) * ppu, LN.edge);
++      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
++      near(width(xml, TRUNK) * ppu, LN.trunk);
++    }
++  });
+ });
+diff --git a/mobile/__tests__/buildScene.logic.test.ts b/mobile/__tests__/buildScene.logic.test.ts
+index aea0f2433c14a292bf044aa22e822898e7503dcc..2d2d548486b6814ea7ba42bed438bc9ee8202ffe 100644
+--- a/mobile/__tests__/buildScene.logic.test.ts
++++ b/mobile/__tests__/buildScene.logic.test.ts
+@@ -9,34 +9,52 @@
+ // the frame measured at the current angle); S5-S7 the counter's roll (RR-0580; a target present for the whole turn, F5); S8 the same t gives the
+ // same paths; S9 the engine types no number of the timing table; S10 the stops equal the current data rows (N5: a change after the operator's look
+ // at the mock updates the rows and S10 together).
++// task-499 D (MF-114; PLAN-499-v4 section 6 D; the approved Mock 10, RR-0757): S3 re-pinned, the turn reaches each stop 3,050 ms into the option
++// and holds (C7); the RR-0667 item 4 fall-only pin is retired by RR-0714 (3) ("we need more rotation of the plate both forward and backwards");
++// S4 re-pinned and S4b, the plate's centre held on the stage (RR-0726); S9 the typed decimals as an explicit list; S10 the new stops and scales;
++// S11 the first new block and the title times (L1); S13 no sort cycle (Z1); S14 the eight samples (R2); S15 no fade between options (RR-0732 2);
++// S16 the lot tint fade (P5).
++// task-499 F (PLAN-499-v4 section 6 F): S2 the five marks (the hold, RR-0750 (2): the list's last tick at 35,000 ms, the story 39,790 ms); S5 and S7
++// re-pinned: the counter rolls by a quartic ease-out to its target, or with none to the option's sample (R2), never above it and never back down
++// (RR-0769 (6) "retirn the roll back"; RR-0580's roll-back is retired by the dated note in Spec 100).
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import {
++  BUILD_CAMERA,
+   BUILD_OPTION_KEYS,
+   BUILD_SEQUENCES,
++  BUILD_STAGE,
+   BUILD_STOPS,
+   BUILD_TIMING,
+ } from '@/constants/buildAnimation';
+ import {
+   camAt,
+   cityLayer,
+-  fitScale,
++  dzAt,
++  firstInAt,
+   landAt,
++  lotFillAt,
+   marks,
+   modelSVG,
+-  optFrame,
++  PHONE_VIEW,
+   piecesAt,
+   rollerAt,
++  sampleOf,
++  sortCycleCount,
+   thetaAt,
+   thumbSVG,
+   turnStart,
+-  type Frame,
+ } from '@/lib/buildScene';
++import { frameOf } from '@/lib/buildFrame';
+ 
+ const STEP = 16;
+ const EACH = BUILD_TIMING.options.each;
+ const range = (a: number, b: number, step = STEP): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
+ 
++// the typed decimals in buildScene.ts that equal a table value: geometry and easing, not timing (the light, the projection, the easing midpoint,
++// the highlight radius, the turntable ellipse; 0.22 is the drop's fade-in share in piecesAt, landed, not the tint's fadeTo), pinned by count
++const TYPED = [0.5, 0.5, 0.5, 0.55, 0.22, 0.5];
++
+ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts)', () => {
+   it('S1 eight options in the ruled order, both houseplexes among them (options 3 and 8)', () => {
+     expect(BUILD_OPTION_KEYS).toEqual(['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6']);
+@@ -45,54 +63,52 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
+     expect(BUILD_SEQUENCES).toHaveLength(BUILD_OPTION_KEYS.length + 1);
+   });
+ 
+-  it('S2 the marks are 34,600, 35,850 and 38,770 ms, computed from the table', () => {
+-    expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, STORY_MS: 38770 });
++  it('S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table', () => {
++    expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, HOLD_AT: 34280, HOLD_MS: 1020, STORY_MS: 39790 });
+   });
+ 
+-  const neverRises = (stops: readonly number[]): boolean => {
+-    const { T_FOLD } = marks();
+-    let prev = thetaAt(BUILD_TIMING.options.start, stops);
+-    for (const t of range(BUILD_TIMING.options.start, T_FOLD + STEP)) { const th = thetaAt(t, stops); if (th > prev + 1e-9) return false; prev = th; }
++  const MOVE = EACH - BUILD_CAMERA.holdMs;
++  const restsAt = (stops: readonly number[]): boolean => {
++    for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
++      const end = k < BUILD_OPTION_KEYS.length ? turnStart(k + 1) : marks().T_FOLD;
++      for (const t of range(turnStart(k) + MOVE, end)) if (Math.abs(thetaAt(t) - (stops[k - 1] ?? NaN)) > 1e-9) return false;
++    }
+     return true;
+   };
+-  it('S3 the turntable angle never rises from 7,000 ms to the fold (sampled every 16 ms)', () => {
+-    expect(neverRises(BUILD_STOPS)).toBe(true);
++  it('S3 each option reaches its stop 3,050 ms into its turn and holds it to the next option (RR-0730, RR-0732 3)', () => {
++    expect(MOVE).toBe(3050);
++    expect(restsAt(BUILD_STOPS)).toBe(true);
++    expect(thetaAt(turnStart(1) + MOVE / 2)).not.toBe(BUILD_STOPS[0]);
+   });
+-  it('S3 lock, the other way: a planted copy of the demo stops (DEMO:334, 100 then 114) fails', () => {
+-    expect(neverRises([118, 108, 100, 114, 86, 64, 40, 40])).toBe(false);
++  it('S3 lock, the other way: the landed stops (RR-0667 item 4, retired by RR-0714 (3)) are not where the turn rests', () => {
++    expect(restsAt([118, 108, 100, 92, 80, 68, 56, 44])).toBe(false);
+   });
+ 
+   const oneWay = (xs: number[]): boolean => {
+     const d = xs.slice(1).map((x, i) => x - (xs[i] ?? x)).filter((v) => Math.abs(v) > 1e-9);
+     return d.every((v) => v > 0) || d.every((v) => v < 0);
+   };
+-  it('S4 in each option\'s turn the camera scale moves one way only', () => {
++  it('S4 in each option\'s turn the camera scale moves one way only and rests on the operator\'s scale (RR-0728 (4), RR-0739)', () => {
+     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+       expect({ k, oneWay: oneWay(range(turnStart(k), turnStart(k) + EACH).map((t) => camAt(t).s)) }).toEqual({ k, oneWay: true });
++      expect(camAt(turnStart(k) + MOVE).s).toBeCloseTo(BUILD_CAMERA.restScales[k - 1] ?? NaN, 9);
+     }
++    expect(oneWay([6.5, 7, 6.8])).toBe(false);
+   });
+-  it('S4 option 6 never zooms in: across its turn the scale never rises (at the phone view it holds the zoomed-out scale of option 5)', () => {
+-    const v = range(turnStart(6), turnStart(6) + EACH).map((t) => camAt(t).s);
+-    expect(v.slice(1).every((x, i) => x <= (v[i] ?? x) + 1e-9)).toBe(true);
+-    expect(camAt(turnStart(7) - 1).s).toBeLessThan(camAt(turnStart(5)).s);
+-  });
+-  it('S4 lock, the other way: the demo frame, measured at the current angle (DEMO:713-718), does not move one way in every turn', () => {
+-    const lerpF = (a: Frame, b: Frame, m: number): Frame => ({ cx: a.cx + (b.cx - a.cx) * m, cy: a.cy + (b.cy - a.cy) * m, bw: a.bw + (b.bw - a.bw) * m, bh: a.bh + (b.bh - a.bh) * m, cap: a.cap + (b.cap - a.cap) * m, fy: a.fy + (b.fy - a.fy) * m });
+-    const ease = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+-    const demoScale = (t: number, k: number): number => {
+-      const th = thetaAt(t);
+-      const m = ease(Math.min(1, Math.max(0, (t - turnStart(k)) / BUILD_TIMING.options.frameDur)));
+-      return fitScale(lerpF(optFrame(k - 1, th), optFrame(k, th), m));
+-    };
+-    const turns = [];
+-    for (let k = 2; k <= BUILD_OPTION_KEYS.length; k++) turns.push(oneWay(range(turnStart(k), turnStart(k) + EACH).map((t) => demoScale(t, k))));
+-    expect(turns.every(Boolean)).toBe(false);
+-  });
+-
+-  it('S5 with no target the counter never repeats within a turn and never rests', () => {
++  const pinOf = (t: number): [number, number] => { const c = camAt(t); return [c.ts[0] - 0, c.ts[1] + dzAt(t) + c.fy]; };
++  it('S4b from the options on, the plate\'s centre stays at one point of the stage (RR-0726 "the plate should not appear to move")', () => {
++    const t0 = BUILD_TIMING.options.start - BUILD_TIMING.options.reframeLead + BUILD_TIMING.options.reframeDur;
++    const pin = (BUILD_CAMERA.pinY * BUILD_CAMERA.stageH) / PHONE_VIEW.H;
++    for (const t of range(t0, marks().T_FOLD)) expect(pinOf(t)).toEqual([0, pin]);
++    // the other way: before the hand-over the target is the lot framing, not the plate
++    expect(pinOf(5000)).not.toEqual([0, pin]);
++  });
++
++  it('S5 with no target the counter rolls to the option\'s sample, never down, and lands on it with the last block (R2)', () => {
+     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
+       const v = range(turnStart(k), turnStart(k) + EACH).map((t) => rollerAt(t, k, null));
+-      expect(v.slice(1).every((x, i) => x > (v[i] ?? x))).toBe(true);
++      expect({ k, up: v.slice(1).every((x, i) => x >= (v[i] ?? x)), max: Math.max(...v) }).toEqual({ k, up: true, max: sampleOf(k) });
++      expect(rollerAt(turnStart(k) + landAt(k), k, null)).toBe(sampleOf(k));
+     }
+   });
+   it('S6 with a target it lands exactly on the target as the turn\'s last piece lands, and stays there', () => {
+@@ -100,17 +116,21 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
+       const land = turnStart(k) + landAt(k);
+       expect(rollerAt(land, k, 4137)).toBe(4137);
+       expect(rollerAt(turnStart(k) + EACH - 1, k, 4137)).toBe(4137);
+-      expect(rollerAt(land - STEP, k, 4137)).not.toBe(4137);
++      // task-499 D, a named re-pin (grounder ruling build#1): the approved Mock 10 counter slows near the end (RR-0728 (4)(b), RR-0757), so its tail
++      // rounds onto the figure some 210 to 250 ms before the landing; 400 ms (about 25 frames) before it, the digits are still below the figure
++      // under both the landed eased tail and F's quartic rise ((400/2500)^4 x 4137 = 2.7, above the 0.5 rounding line, for the longest build)
++      expect(rollerAt(land - 400, k, 4137)).not.toBe(4137);
++      const v = range(turnStart(k), land + 1).map((t) => rollerAt(t, k, 4137));
++      expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
+     }
+   });
+-  it('S7 when it has passed the target it rolls back down to it', () => {
++  it('S7 a small target is never passed: no roll-back (RR-0769 (6)); the roll waits for the name and rises by a quartic ease-out', () => {
+     const k = 3, target = 120;
+     const v = range(turnStart(k), turnStart(k) + landAt(k) + STEP).map((t) => rollerAt(t, k, target));
+-    const peak = Math.max(...v);
+-    expect(peak).toBeGreaterThan(target);
+-    const after = v.slice(v.indexOf(peak));
+-    expect(after.slice(1).every((x, i) => x <= (after[i] ?? x))).toBe(true);
++    expect(Math.max(...v)).toBe(target);
++    expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
+     expect(v[v.length - 1]).toBe(target);
++    expect(rollerAt(turnStart(k) + BUILD_STAGE.label.swapAt, k, 4137)).toBe(0); // Option 3's name comes in at 400 ms, the roll 120 ms after it
+   });
+ 
+   it('S8 the same t gives the same paths', () => {
+@@ -132,12 +152,73 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
+     const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8');
+     // geometry, not timing, that happens to equal a table decimal, the same as the web scene (sampleScene.ts:113 light, :119 projection,
+     // :127 easing midpoint, :278 highlight radius, :385 turntable ellipse); pinned by count, so one more 0.5 or 0.55 fails too
+-    expect(typedIn(src)).toEqual([0.5, 0.5, 0.5, 0.55, 0.5]);
++    expect(typedIn(src)).toEqual(TYPED);
+     // the guard catches a typed table decimal: planted in a copy of the source, never in the file
+-    expect(typedIn(`${src}\nconst h = 4.6, k = 0.45;`)).toEqual([0.5, 0.5, 0.5, 0.55, 0.5, 4.6, 0.45]);
++    expect(typedIn(`${src}\nconst h = 4.6, k = 0.22;`)).toEqual([...TYPED, 4.6, 0.22]);
++  });
++
++  it('S10 the stops and the resting scales equal the operator\'s (RR-0726, RR-0728 (3) and (4), RR-0739)', () => {
++    expect(BUILD_STOPS).toEqual([116, 130, 90, 70, 40, 10, 0, 100]);
++    expect(BUILD_CAMERA.restScales).toEqual([6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]);
++  });
++
++  const titles = (first: (k: number) => number): number[] => BUILD_OPTION_KEYS.map((_, i) => turnStart(i + 1) + Math.max(BUILD_STAGE.label.swapAt, first(i + 1)));
++  it('S11 each option\'s first new block, and its name comes in with it (L1): 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88, 31.39 s', () => {
++    expect(BUILD_OPTION_KEYS.map((_, i) => firstInAt(i + 1))).toEqual([240, 600, 400, 500, 560, 520, 0, 240]);
++    expect(titles(firstInAt)).toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
++    // the other way: a planted wrong first block (Option 3 at 160, the landed row) moves its title
++    expect(titles((k) => (k === 3 ? 160 : firstInAt(k)))).not.toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
++  });
++
++  // S12 (grounder ruling build#2): two blocks inside each other were the glitches the mock review fixed in Options 3 to 7 (RR-0714 (4b), RR-0728,
++  // RR-0732 O4, RR-0739 (3); rows G1-G6, D2-D5). Options 1, 2 and 8 are the approved Mock 10's own rows (RR-0757) and are pinned to their
++  // measured overlap, so a changed approved row shows.
++  type Run = { max: number; from: number; to: number };
++  const overlapRun = (k: number, end: number, step = STEP): Run => {
++    const r: Run = { max: 0, from: Infinity, to: -Infinity };
++    for (const t of range(turnStart(k), turnStart(k) + end + 1, step)) {
++      const ps = piecesAt(t).filter((p) => p.op > 0.05);
++      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
++        const a = ps[i]?.b, b = ps[j]?.b; if (!a || !b) continue;
++        const d = [0, 2, 4].map((n) => Math.min(a[n + 1] ?? 0, b[n + 1] ?? 0) - Math.max(a[n] ?? 0, b[n] ?? 0));
++        const v = d.every((x) => x > 0.05) ? (d[0] ?? 0) * (d[1] ?? 0) * (d[2] ?? 0) : 0;
++        if (v > 0.5) { const tl = t - turnStart(k); r.max = Math.max(r.max, v); r.from = Math.min(r.from, tl); r.to = Math.max(r.to, tl); }
++      }
++    }
++    return r;
++  };
++  it('S12 in Options 3 to 7 no two blocks are ever inside each other by more than 0.5 m3 (every 16 ms frame to the last landing)', () => {
++    for (const k of [3, 4, 5, 6, 7]) expect({ k, max: overlapRun(k, landAt(k)).max }).toEqual({ k, max: 0 });
++  });
++  it('S12 Options 1, 2 and 8 keep the approved rows\' measured overlap (109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms)', () => {
++    const rec: Record<number, Run> = { 1: { max: 109.5, from: 260, to: 400 }, 2: { max: 12, from: 1370, to: 1430 }, 8: { max: 156.8, from: 250, to: 470 } };
++    for (const k of [1, 2, 8]) {
++      // read on the 10 ms grid the figures were measured on (at 16 ms frames the same rows show 256, 1366 and 474 ms and 158.5 m3)
++      const r = overlapRun(k, EACH, 10), w = rec[k];
++      expect({ k, inside: !!w && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });
++    }
++  });
++
++  it('S13 the depth sort meets no cycle on any frame from the lift to past the fold (Z1)', () => {
++    const c0 = sortCycleCount();
++    for (const t of range(4000, marks().T_FOLD + 1500, 20)) modelSVG(thetaAt(t), { g: 4.95, dz: 4, disc: 1, plinth: 1, lot: 1 }, piecesAt(t));
++    expect(sortCycleCount() - c0).toBe(0);
++  });
++
++  it('S14 the eight sample sizes, worked out from the rows (sq ft; RR-0728 counter (a))', () => {
++    expect(BUILD_OPTION_KEYS.map((_, i) => sampleOf(i + 1))).toEqual([3184, 3184, 2198, 3184, 2476, 2847, 2045, 3484]);
++  });
++
++  const holdsOne = (ops: number[]): boolean => ops.every((o) => o === 1);
++  it('S15 the model is never faded between options: its opacity is 1 from 7,000 ms to the fold (RR-0732 "2. No fade")', () => {
++    expect(holdsOne(range(BUILD_TIMING.options.start, marks().T_FOLD, 50).map((t) => frameOf(t, { roll: 14, settled: 4 }).model.opacity))).toBe(true);
++    // the other way: a planted fade at an option change fails
++    expect(holdsOne([1, 1, 0.6, 1])).toBe(false);
+   });
+ 
+-  it('S10 the stops equal the current data rows', () => {
+-    expect(BUILD_STOPS).toEqual([118, 108, 100, 92, 80, 68, 56, 44]);
++  it('S16 the lot tint is full at 6,800 ms and 0.22 from 7,700 ms (P5)', () => {
++    expect(lotFillAt(6800)).toBe(1);
++    expect(lotFillAt(7700)).toBeCloseTo(BUILD_TIMING.lotTint.fadeTo, 9);
++    expect(BUILD_TIMING.lotTint.fadeTo).toBe(0.22);
+   });
+ });
+diff --git a/mobile/__tests__/lotForm.test.ts b/mobile/__tests__/lotForm.test.ts
+index 6d9c46975f0533ec3c808e2a8749a46a3ba21b18..c02b954632411d95d19e51036bd2e0c8c990c752 100644
+--- a/mobile/__tests__/lotForm.test.ts
++++ b/mobile/__tests__/lotForm.test.ts
+@@ -127,9 +127,11 @@ describe('task-481 A4 playsStory (the form rule only)', () => {
+   it('PS4 a remembered "yes" on a detached-detected lot does not play', () => {
+     expect(playsStory(form(true, 'detached'), 'yes')).toBe(false);
+   });
+-  it('PS5 no lotForm plays (the explicit no-lotForm branch; planner default, F9)', () => {
+-    expect(playsStory(null, undefined)).toBe(true);
+-    expect(playsStory(undefined, 'yes')).toBe(true);
++  // task-499 W (PLAN-499-v4 section 4 W, section 6 W): PS5 re-pinned. No lotForm, no story (the F9 planner default revisited when the story is wired;
++  // the step M precondition count: 0 of 496,536 parcels have no lot form, docs/reports/lanes/2026-12-04/mcapp499/fps.out). Prior: no lotForm plays.
++  it('PS5 no lotForm does not play (task-499 W re-pin of the F9 default)', () => {
++    expect(playsStory(null, undefined)).toBe(false);
++    expect(playsStory(undefined, 'yes')).toBe(false);
+   });
+   it('PS6 the result equals the answerToOverride form for every detected form and answer', () => {
+     for (const detected of ['semi_half', 'detached'] as const) for (const r of [undefined, ...SEMI_ANSWERS]) {
+@@ -137,6 +139,9 @@ describe('task-481 A4 playsStory (the form rule only)', () => {
+       expect([detected, r, playsStory(form(true, detected), r)]).toEqual([detected, r, eff !== 'semi_half']);
+     }
+   });
++  it('PS8 a detached lotForm plays (task-499 W)', () => {
++    expect(playsStory(form(false, 'detached'), undefined)).toBe(true);
++  });
+   it('PS7 a lot detected detached and marked unsure, with no remembered answer, plays (the form rule alone; N4)', () => {
+     expect(playsStory(form(true, 'detached'), undefined)).toBe(true);
+   });
+diff --git a/mobile/__tests__/reportChecked.behaviour.test.tsx b/mobile/__tests__/reportChecked.behaviour.test.tsx
+index 7687cf4baf3046af0ae97990f3b7c2fd81878e50..d2f658f3f225489f060c830255c000bfc096383f 100644
+--- a/mobile/__tests__/reportChecked.behaviour.test.tsx
++++ b/mobile/__tests__/reportChecked.behaviour.test.tsx
+@@ -38,6 +38,9 @@ import { fetchWithAuth } from '@/lib/apiClient';
+ import { ApiError, ReportLimitError } from '@/lib/errors';
+ import { reportClock } from '@/hooks/useParcelLookup';
+ import { useSemiAnswersStore } from '@/store/semiAnswersStore';
++import { storyRowsOf } from '@/components/surfaces/ReportBinding';
++import { marks } from '@/lib/buildScene';
++import * as frameLib from '@/lib/buildFrame';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+@@ -394,3 +397,168 @@ describe('C13 an answered lot reopened from the phone\'s memory', () => {
+     useSemiAnswersStore.getState().reset();
+   });
+ });
++
++// task-499 W (MF-114; PLAN-499-v4 section 4 W and section 6 W; task-492 W1-W11 re-timed to the story's 39,790 ms): a detached lot (the fast read's
++// lotForm) opened for the first time plays the loading story over the report screen; View report waits for the story (storyDone) as well as the
++// lines; an ending removes the stage (SW-ENDING built arm: an error or a give-up keeps the server lines as far as they got, RR-0492 item 2; a miss
++// is the centred screen); a frame throw shows the report screen's error state with no lines (RR-0769 (12)); Reduce Motion draws the still cover and
++// the still list, View report at min_ms (RR-0771 B, RR-0176); the ready sentence is announced for every story lot (RR-0771 A). C1-C13 keep their
++// lotForm-null fixture, which plays no story (PS5 re-pinned).
++const STORY_MS = marks().STORY_MS;
++const DETACHED = { detected: 'detached', basis: 'o4_not_met', unsure: false };
++const FAST_STORY = answer({ whatWeChecked: CHECKED, lotForm: DETACHED });
++const NAME = OWN['build.report_name']!;
++const REST = CHECKED.ready.text.slice(NAME.length);
++const serverLine = (g: number, l: number) => `report-line-${CHECKED.groups[g]!.key}-${line(g, l).key}`;
++
++describe('task-499 W the story on the report screen', () => {
++  jest.setTimeout(60000);
++  beforeEach(() => {
++    fast = () => Promise.resolve(FAST_STORY);
++    // the real stage draws its frames on the screen redraw tick here (one frame per 250 ms of the fake clock, not one per 16 ms), so the 39.79 s story
++    // runs in a test-sized time; the frame code itself is the real one (BA1-BA15 cover it at 16 ms)
++    jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => setTimeout(() => cb(Date.now()), STEP) as unknown as number);
++    jest.spyOn(global, 'cancelAnimationFrame').mockImplementation((h) => clearTimeout(h as unknown as ReturnType<typeof setTimeout>));
++  });
++  it('W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)', async () => {
++    report = () => after(5000, PAGE);
++    mount();
++    await tick(500);
++    expect(screen.getByTestId('build-animation')).toBeTruthy();
++    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
++    expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
++    await tick(CHECKED.min_ms + 1000);
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    await tick(STORY_MS - 500 - CHECKED.min_ms - 1000 - 500);
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    await tick(1000);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++    expect(screen.getByText(NAME)).toBeTruthy(); // the branded name, nested in the ready line
++    expect(screen.getByText(CHECKED.ready.text)).toBeTruthy(); // the whole line reads the server sentence
++    expect(NAME + REST).toBe(CHECKED.ready.text);
++    fireEvent.press(screen.getByTestId('report-open'));
++    await tick(0);
++    expect(screen.getByTestId('report-page')).toBeTruthy();
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++  });
++  it('W2 page during the cover (37 s): View report at 39.79 s and not before', async () => {
++    report = () => after(37000, PAGE);
++    mount();
++    await tick(38000);
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    await tick(STORY_MS - 38000 + 500);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++  });
++  it('W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival', async () => {
++    report = () => after(45000, PAGE);
++    mount();
++    await tick(STORY_MS + 500);
++    expect(screen.getByTestId('report-holding')).toBeTruthy();
++    expect(screen.getByTestId('build-animation')).toBeTruthy();
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    await tick(45500 - STORY_MS);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++  });
++  it('W4 the stage rows are the page summary items: the number text, the unit, and a pending option as pending', () => {
++    const rows = storyRowsOf(VIEW as never);
++    expect(rows).toHaveLength(8);
++    expect(rows?.[0]).toEqual({ value: '2,670', unit: 'sq ft', pending: false });
++    expect(storyRowsOf(null)).toBeNull();
++  });
++  it('W9 a semi lot (and a lot with no lotForm) gets no stage: the server lines play as landed', async () => {
++    fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: false } }));
++    mount();
++    await tick(line(0, 0).done_ms + STEP);
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
++  });
++  it('W12 an error mid-story: the stage goes; the server lines as far as they got, the error end area and Try again (SW-ENDING built arm)', async () => {
++    report = () => Promise.reject(new ApiError(500, 'boom'));
++    mount();
++    await tick(8000);
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.getByTestId('report-checked-error')).toBeTruthy();
++    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
++    expect(screen.getByTestId('report-retry')).toBeTruthy();
++  });
++  it('W13 the give-up at 60 s: the same ending, the stage gone and the lines kept', async () => {
++    mount();
++    await tick(60500);
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.getByTestId('report-checked-error')).toBeTruthy();
++    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
++  });
++  it('W14 a miss mid-story: the stage unmounts and the centred no-report screen shows', async () => {
++    report = () => after(2500, MISS);
++    mount();
++    await tick(1000);
++    expect(screen.getByTestId('build-animation')).toBeTruthy();
++    await tick(2500);
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.getByTestId('report-miss')).toBeTruthy();
++  });
++  it('W15 Try again after the give-up: the story is over, the server lines in full with holding, no stage', async () => {
++    mount();
++    await tick(61000);
++    fireEvent.press(screen.getByTestId('report-retry'));
++    await tick(0);
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.getByTestId('report-holding')).toBeTruthy();
++    const { g, l } = last();
++    expect(screen.getByText(line(g, l).text)).toBeTruthy();
++  });
++  it('W16 a frame throw at 12 s: report-error with no stage and no lines; Try again (RR-0769 (12))', async () => {
++    jest.spyOn(console, 'error').mockImplementation(() => undefined);
++    const real = frameLib.frameOf;
++    jest.spyOn(frameLib, 'frameOf').mockImplementation((t, ...rest) => { if (t >= 12000) throw new Error('planted'); return real(t, ...rest); });
++    report = () => after(5000, PAGE);
++    mount();
++    await tick(11500);
++    expect(screen.getByTestId('build-animation')).toBeTruthy();
++    await tick(1000);
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.getByTestId('report-error')).toBeTruthy();
++    expect(screen.queryByTestId('report-checked-error')).toBeNull();
++    expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
++    expect(screen.getByTestId('report-retry')).toBeTruthy();
++    fireEvent.press(screen.getByTestId('report-retry'));
++    await tick(0);
++    expect(screen.getByTestId('report-page')).toBeTruthy(); // the page was in: Try again opens it, no new read
++  });
++  it('W17 Reduce Motion: the still cover and the still list, no server lines beside them, View report at min_ms', async () => {
++    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
++    report = () => after(1000, PAGE);
++    mount();
++    await tick(500);
++    // the drawing is one image node: its parts are hidden from the screen reader, so the query includes hidden elements
++    expect(screen.getByTestId('build-cover', { includeHiddenElements: true })).toBeTruthy();
++    expect(screen.getByTestId('build-still-list', { includeHiddenElements: true })).toBeTruthy();
++    expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
++    await tick(CHECKED.min_ms - 500 - 1000);
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    await tick(1500);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++  });
++  it('W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story', async () => {
++    let flip: ((on: boolean) => void) | null = null;
++    jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((_: string, h: (on: boolean) => void) => { flip = h; return { remove: jest.fn() }; }) as never);
++    report = () => after(1000, PAGE);
++    mount();
++    await tick(5000);
++    await act(async () => { flip?.(true); });
++    await tick(CHECKED.min_ms);
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    await tick(STORY_MS - CHECKED.min_ms - 5000 + 500);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++  });
++  it('W18 the ready sentence is announced once at ready for a story lot (RR-0771 A); the drawing carries the one label build.a11y', async () => {
++    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
++    announce.mockClear(); // the jest setup mock keeps the calls of earlier cases (W17, W17b announce too)
++    report = () => after(5000, PAGE);
++    mount();
++    await tick(1000);
++    expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
++    await tick(STORY_MS);
++    expect(announce.mock.calls).toEqual([[CHECKED.summary]]);
++  });
++});
+diff --git a/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx b/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx
+index ef25ebc990807bd43f491dc4948e39152992201f..1b16f766d785f1168de996428249101fa8215888 100644
+--- a/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx
++++ b/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx
+@@ -65,6 +65,9 @@ describe('task-267: the loading screen states hold under an isFetching toggle to
+     ['holding (the lines done, no report)', undefined, { checked: CHECKED, elapsedMs: 30000, lineElapsedMs: 30000 }],
+     ['the failure with the lines (the give-up)', undefined, { checked: CHECKED, elapsedMs: 60000, lineElapsedMs: 60000, gaveUp: true }],
+     ['no report with the lines', hit(null), { checked: CHECKED, elapsedMs: 100, lineElapsedMs: 100 }],
++    // task-499 W (PLAN-499-v4 section 6 W): an isFetching toggle never flips plays or storyDone; the stage is drawn the same either way.
++    ['the story playing (task-499 W)', hit(VIEW), { checked: CHECKED, elapsedMs: 30000, lineElapsedMs: 30000, plays: true, story: true, stage: true, storyDone: false, stageFailed: false, startAt: 0, reduceMotion: false, markStageFailed: jest.fn() }],
++    ['the story done, the report in (task-499 W)', hit(VIEW), { checked: CHECKED, elapsedMs: 40000, lineElapsedMs: 40000, plays: true, story: true, stage: true, storyDone: true, stageFailed: false, startAt: 0, reduceMotion: false, markStageFailed: jest.fn() }],
+   ])('%s: the same tree with isFetching true and false', (_name, data, extra) => {
+     mockExtra = extra;
+     mockHook = { data, isError: false, isFetching: true, refetch: jest.fn() };
+diff --git a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+index 3467c705d82ad0a4e52dfe6b43a393f5f7360eda..3914f1987c4d1de04e7f5824296af233c22c2d92 100644
+--- a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
++++ b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+@@ -335,3 +335,35 @@ describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)',
+     expect(mockTrack).not.toHaveBeenCalled();
+   });
+ });
++
++// task-499 W (MF-114; PLAN-499-v4 section 4 W, section 6 W M1-M4): the route mounts the stage for a story lot through the host and passes the hook's
++// story signals into reportScreenState.
++const CHECKED_W = rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as Json & { min_ms: number };
++const story = (o: Json = {}) => ({ checked: CHECKED_W, elapsedMs: 30000, lineElapsedMs: 30000, plays: true, story: true, stage: true, storyDone: false, stageFailed: false, startAt: 0, reduceMotion: false, markStageFailed: jest.fn(), ...o });
++describe('task-499 W the route and the story', () => {
++  it('M1 a story lot draws the stage (one image node labelled build.a11y) and no server lines', () => {
++    mockHook = { data: hit(null), isError: false, retry: jest.fn(), answeredThisVisit: false, ...story() };
++    render(<Screen />);
++    expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
++    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
++  });
++  it('M2 the lines done and the page in, but the story not done: no View report (storyDone reaches reportScreenState)', () => {
++    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story() };
++    render(<Screen />);
++    expect(screen.queryByTestId('report-open')).toBeNull();
++  });
++  it('M3 a failed stage: the error state with Try again and no lines, no stage', () => {
++    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), ...story({ stageFailed: true, stage: false }) };
++    render(<Screen />);
++    expect(screen.getByTestId('report-error')).toBeTruthy();
++    expect(screen.getByTestId('report-retry')).toBeTruthy();
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++    expect(screen.queryByTestId('report-checked-error')).toBeNull();
++  });
++  it('M4 the route always passes storyDone: a hook with no story signals reads as no story (the landed C1-C13 path)', () => {
++    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), checked: CHECKED_W, elapsedMs: CHECKED_W.min_ms, lineElapsedMs: CHECKED_W.min_ms };
++    render(<Screen />);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++    expect(screen.queryByTestId('build-animation')).toBeNull();
++  });
++});
+diff --git a/mobile/__tests__/useParcelLookup.test.ts b/mobile/__tests__/useParcelLookup.test.ts
+index 024d4e6a53db5c63ddaa431d6594ece32a77ef04..4dd7909f670fc71a16a073a72ec41a8d44a3c50b 100644
+--- a/mobile/__tests__/useParcelLookup.test.ts
++++ b/mobile/__tests__/useParcelLookup.test.ts
+@@ -36,7 +36,10 @@ import {
+   shouldRetryParcelLookup,
+   shouldRetryParcelSearch,
+   ParcelLookupSchemaError,
++  storyDoneOf,
++  storyLatchOf,
+ } from '@/hooks/useParcelLookup';
++import { marks } from '@/lib/buildScene';
+ 
+ const mockFetch = fetchWithAuth as jest.MockedFunction<typeof fetchWithAuth>;
+ // Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0749, MD:3887): fetchParcelLookup now passes a second argument,
+@@ -351,3 +354,29 @@ describe('task-501 SEND1 the phone send time header', () => {
+     expect(mockFetch.mock.calls[0]![1]).not.toBe(mockFetch.mock.calls[1]![1]); // a fresh options object per call, never one shared stamp
+   });
+ });
++
++// task-499 W (MF-114; PLAN-499-v4 section 4 W, section 6 W): the story gate of useReportScreen as two pure rules. storyLatchOf decides once, at the
++// settled Reduce Motion read with the fast read settled (an unsettled read decides nothing; a later flip does not change it); storyDoneOf ends the
++// story at STORY_MS from the pick mark (a remount resumes on the same mark), or at once on Try again (linesFull), an ending or a failed stage.
++describe('task-499 W the story gate', () => {
++  const S = marks().STORY_MS;
++  it('the latch: null until the Reduce Motion read and the fast read have settled; then plays and not Reduce Motion', () => {
++    expect(storyLatchOf({ plays: true, motionSettled: false, reduceMotion: false, fastDone: true })).toBeNull();
++    expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: false })).toBeNull();
++    expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: true })).toBe(true);
++    expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: true, fastDone: true })).toBe(false);
++    expect(storyLatchOf({ plays: false, motionSettled: true, reduceMotion: false, fastDone: true })).toBe(false);
++  });
++  it('storyDone: not a story is done; a story is done at STORY_MS from the mark, not before; resume reads the same mark', () => {
++    const q = { story: true, linesFull: false, ended: false, stageFailed: false };
++    expect(storyDoneOf({ ...q, story: false, elapsedMs: 0 })).toBe(true);
++    expect(storyDoneOf({ ...q, elapsedMs: S - 1 })).toBe(false);
++    expect(storyDoneOf({ ...q, elapsedMs: S })).toBe(true);
++  });
++  it('storyDone at once on Try again, an ending or a failed stage (stageFailed resets on Try again: the hook sets it false with linesFull true)', () => {
++    const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
++    expect(storyDoneOf({ ...q, linesFull: true })).toBe(true);
++    expect(storyDoneOf({ ...q, ended: true })).toBe(true);
++    expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
++  });
++});
+

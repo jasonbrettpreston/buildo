@@ -1,0 +1,25 @@
+task: push-station suite
+RESULT: FAIL
+tip: 7fec3208e00721de3b2ff5a9e8889afee8bffbd1
+sha: 571b98b61a40541adf0f7e192b8ceeabf45d4b06
+run: /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/571b98b61-20261204-144946
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=1
+FILE /Users/brettpreston_macmini/Buildo-wt-mcapp499/src/tests/surfaces/report-colours.logic.test.ts failed=1
+  - MF-83 1b the Daylight B report colours (D-1 a, "the same result") the card shadow is one named key equal to the mock --sh-2, used by the option card and the lot-size box only; no shadow literal beside them; mobile carries the nearest single shadow under the same name: AssertionError: expected 3 to be 2 // Object.is equality
+FILE /Users/brettpreston_macmini/Buildo-wt-mcapp499/src/tests/surfaces/surface-conformance.logic.test.ts failed=1
+  - C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile) the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]

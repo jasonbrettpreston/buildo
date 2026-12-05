@@ -1,0 +1,953 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:acdddbc38b2a03d8d980d9ea27c5edaaf69582a85dda9c14cc47025d5228e328 part 1 of 1 chunk 3 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/app/(app)/parcel-tool/[parcelId].tsx","mobile/src/components/surfaces/BuildAnimation.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/constants/buildAnimation.ts","mobile/src/constants/reportPage.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/app/(app)/parcel-tool/[parcelId].tsx b/mobile/app/(app)/parcel-tool/[parcelId].tsx
+index bef811a1f816a534fa4c7408152d791f35f0cb75..12dacacad1e2c4c32099d303d4f64784bc7bbec6 100644
+--- a/mobile/app/(app)/parcel-tool/[parcelId].tsx
++++ b/mobile/app/(app)/parcel-tool/[parcelId].tsx
+@@ -15,6 +15,8 @@
+ // refreshes the list; a failure leaves Track this lot with "We couldn't track this lot. Try again.".
+ // MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart on each option frame, for a saved lot only, from useHeart (the
+ // Track pattern: one press at a time, busy, the cache written on 200, haptics; no offline queue).
++// task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. The hook gets this phone's remembered semi answer (the story's form rule); the route
++// passes the story's signals into reportScreenState (always: storyDone and stageFailed, absent read as no story) and the stage to the host.
+ import React, { useCallback, useRef, useState } from 'react';
+ import { useLocalSearchParams } from 'expo-router';
+ import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
+@@ -35,7 +37,7 @@ export default function ParcelReportScreen() {
+   // lot reopened here is not asked again and its reads go out with semi=answered (the server holds an unsure lot's page without it).
+   const remembered = useSemiAnswersStore((s) => (parcelId ? s.answers[parcelId] : undefined));
+   const semiParam = semiFromRouteOrStore(typeof semi === 'string' ? semi : undefined, remembered);
+-  const r = useReportScreen(parcelId, semiParam);
++  const r = useReportScreen(parcelId, semiParam, remembered);
+   const { data, isFetching, error } = r;
+   // task-452 SEARCHFIX.4: a refused lookup (limit, expired) shows the wall once the entitlement read has answered; while it is pending the loading
+   // lifecycle shows, never the error one; a shown report is never replaced (the wall is drawn only while view is null).
+@@ -50,6 +52,7 @@ export default function ParcelReportScreen() {
+   const { view, lifecycle, screen } = reportScreenState({
+     data: data && !ask ? { page: data.page ?? null } : undefined, checked: ask ? null : r.checked, isError: r.isError, elapsedMs: r.elapsedMs,
+     gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull,
++    storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false,
+   });
+   const onBack = useGoBack();
+   const trackedList = useTrackedLots();
+@@ -73,6 +76,7 @@ export default function ParcelReportScreen() {
+       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
+       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
+       track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart}
++      story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, onFailed: r.markStageFailed } : null}
+     />
+   );
+ }
+diff --git a/mobile/src/components/surfaces/BuildAnimation.tsx b/mobile/src/components/surfaces/BuildAnimation.tsx
+index 9755cddd20c940ea60b273e245845af89f26f050..0b961144f596b11737ce3581542549dc0047f245 100644
+--- a/mobile/src/components/surfaces/BuildAnimation.tsx
++++ b/mobile/src/components/surfaces/BuildAnimation.tsx
+@@ -10,8 +10,13 @@
+ // the words (Finding the max build, Not yet evaluated, the wordmark, the trade mark) are content. It never gates: View report is the hook's.
+ // The frame loop: requestAnimationFrame at t = elapsedAt(now, startAt); no frame in the background; none after the story's end; none under Reduce
+ // Motion, which draws the still cover (RR-0668 Q7). The frame body runs inside try/catch: a throw there is logged and the stage draws nothing (F3).
++// task-499 F (MF-114; PLAN-499-v4 section 4 F; the approved Mock 10, RR-0757): the stage draws the Max Build alert (A1/A2), the block outline, the
++// fold's flip, the stage growing over the list window, the bottom-left MAXBLD mark, the cover with the house icon (I1) and the fixed check list
++// (RR-0770), all through COMPONENTS; the drawing and its list are one image node labelled by the host (RR-0771 A); Reduce Motion draws the still
++// cover and the still list (RR-0771 B). The by-law card is data (BUILD_CARD_PAIRS); the server story member left the card. A frame throw calls
++// onFailed once, so the host shows its error state (RR-0769 (12)). The loop starts only when the app is not in the background (AppState.currentState).
+ import * as React from 'react';
+-import { ActivityIndicator, AppState, ScrollView, View } from 'react-native';
++import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+@@ -19,64 +24,98 @@ import { Input } from '@/vendor/rnr/components/ui/input';
+ import { Text } from '@/vendor/rnr/components/ui/text';
+ import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
+ import {
+-  cityXmlOf, counterAt, coverCellsOf, elapsedAt, frameOf, markXmlOf, STAGE_ASPECT, STILL_FRAME, storyOver, THUMB_ASPECT, thumbXmls, TICK_XML,
+-  type CounterView, type StageFrame, type StoryRow,
++  alertOf, CARD, cityXmlOf, coverCellsOf, elapsedAt, frameOf, listAt, markXmlOf, STAGE_ASPECT, STILL_FRAME, storyOver, THUMB_ASPECT, thumbXmls, TICK_XML,
++  wordmarkParts, type AlertView, type ListRow, type ListWords, type StageFrame, type StoryRow,
+ } from '@/lib/buildFrame';
++import { sceneAt } from '@/lib/buildScene';
+ 
+-// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text and SvgXml; ScrollView, Button, Input, ActivityIndicator, SafeAreaView,
++// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
+ // Svg, SvgPolygon and SvgLine are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
+ export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml };
+ const V = COMPONENTS['View'];
+ const T = COMPONENTS['Text'];
+ const X = COMPONENTS['SvgXml'];
++const Spin = COMPONENTS['ActivityIndicator'];
+ 
+ export type StoryOption = { label: string; title: string };
+-export type StoryPair = { id: string; title: string };
+-/** The stage's words, all from content or the page: the report name and its mark, the address, the Max build words, and the two waiting words. */
+-export type BuildAnimationTexts = { title: string; tm: string; wordmark: string; address: string; max: string; finding: string; notEvaluated: string };
++/** The stage's words, all content or the page: the report name and its mark, the address, the Max Build words, the unit, the waiting word. */
++export type BuildAnimationTexts = {
++  title: string; tm: string; wordmark: string; address: string; max: string; achieved: string; unit: string; loading: string; notEvaluated: string;
++};
+ export type BuildAnimationProps = {
+   /** The pick mark (ms since the epoch): the story's time zero. */
+   startAt: number;
+   reduceMotion: boolean;
++  /** The eight options' labels and names (the report's own names, RR-0772). */
+   options: readonly StoryOption[];
+-  bylaws: { roll: readonly StoryPair[]; settled: readonly StoryPair[] };
+   /** One row per option once the page is in; null while it is out. */
+   rows: readonly StoryRow[] | null;
+   texts: BuildAnimationTexts;
+-  /** The stage's one screen-reader label, given by the host (its wording is the host's, not this component's). */
++  /** The check list's words (content; the list is fixed, RR-0770). */
++  words: ListWords;
++  /** The one screen-reader label of the drawing and its list (build.a11y, RR-0771 A). */
+   a11yLabel?: string;
++  /** Called once when a frame throws: the host shows the report screen's error state (RR-0769 (12)). */
++  onFailed?: () => void;
+ };
+ 
+-type Drawn = { frame: StageFrame; counter: CounterView | null };
++type Drawn = { frame: StageFrame; alert: AlertView | null; list: ListRow[] };
+ const logFrameError = (err: unknown): void => {
+   // the message only, never the error object (the ErrorBoundary form: no lot data reaches the log)
+   console.error('[BuildAnimation]', err instanceof Error ? err.message : String(err));
+ };
+ 
+-/** The counter under the option label (a plain function, so every element still comes through the table). */
+-function counterOf(view: CounterView | null, texts: BuildAnimationTexts, unit: string | null): React.ReactNode {
++/** The tick of the alert or of a list row (a plain function, so every element still comes through the table). */
++function tickOf(cls: string, opacity: number, scale: number): React.ReactNode {
++  return <V className={cls} style={{ opacity, transform: [{ scale }] }}><X xml={TICK_XML} width="100%" height="100%" /></V>;
++}
++/** The Max Build alert under the option name: the rolling digits, or the tick and Achieved in the form fixed at the landing. */
++function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.ReactNode {
+   if (view === null) return null;
+-  if (view.kind === 'rest') return <T className={L.labelMax}>{texts.max} <T className={L.labelFigure}>{view.text}</T>{unit ? ` ${unit}` : ''}</T>;
+-  if (view.kind === 'notEvaluated') return <T className={L.labelMax}>{texts.max} {texts.notEvaluated}</T>;
++  let line: React.ReactNode;
++  if (view.kind === 'rolling') line = <V className={L.alertLine}><T className={L.alertNumber}>{view.digits}</T><T className={L.alertSmall}>{texts.unit}</T></V>;
++  else if (view.form === 'number') {
++    line = <V className={L.alertLine}><T className={L.alertNumber}>{view.text}</T><T className={L.alertSmall}>{view.unit ?? texts.unit}</T>
++      {tickOf(L.alertTick, view.tick.opacity, view.tick.scale)}<T className={L.alertSmall} style={{ opacity: view.word }}>{texts.achieved}</T></V>;
++  } else {
++    line = <V className={L.alertLine}>{tickOf(L.alertTickHd, view.tick.opacity, view.tick.scale)}<T className={view.form === 'late' ? L.alertLate : L.alertNone} style={{ opacity: view.word }}>{texts.achieved}</T></V>;
++  }
++  return (
++    <V testID="build-alert" className={L.alert} style={{ opacity: view.opacity, transform: [{ translateY: view.y }] }}>
++      <T className={L.alertLabel}>{texts.max}</T>
++      {line}
++    </V>
++  );
++}
++/** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. */
++function listRowOf(r: ListRow, still: boolean): React.ReactNode {
++  const icon = r.on ? <V className={r.sub ? L.listIconSub : L.listIcon}><Spin size="small" /></V> : tickOf(r.sub ? L.listIconSub : L.listIcon, 1, r.tick);
++  const cls = still ? (r.sub ? L.stillRowSub : L.stillRow) : r.sub ? L.listRowSub : L.listRow;
++  const style = still ? undefined : { top: r.y, opacity: r.opacity, transform: [{ translateY: r.shift }] };
+   return (
+-    <V className={L.labelText}>
+-      <T className={L.labelMax}>{texts.finding}</T>
+-      <T className={L.labelFigure}>{view.digits}</T>
++    <V key={r.key} testID="build-list-row" className={cls} style={style}>
++      {icon}
++      <T className={r.on ? L.listTextOn : L.listText} numberOfLines={1} adjustsFontSizeToFit>{r.text}</T>
+     </V>
+   );
+ }
+ 
+-export function BuildAnimation({ startAt, reduceMotion, options, bylaws, rows, texts, a11yLabel }: BuildAnimationProps) {
++export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed }: BuildAnimationProps) {
+   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
+   const [failed, setFailed] = React.useState(false);
+   const rowsRef = React.useRef(rows);
+   const arrivedRef = React.useRef<number | null>(null);
++  const sizeRef = React.useRef<{ w: number; h: number } | undefined>(undefined);
++  const failRef = React.useRef(onFailed);
++  failRef.current = onFailed;
+   React.useEffect(() => {
+     rowsRef.current = rows;
+     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
+   }, [rows, startAt]);
+-  const card = React.useMemo(() => ({ roll: bylaws.roll.length, settled: bylaws.settled.length }), [bylaws]);
+   const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
++  const still = React.useMemo(() => listAt(0, words, true), [words]);
++  const mark = React.useMemo(() => wordmarkParts(texts.wordmark), [texts.wordmark]);
++  const onLayout = React.useCallback((e: LayoutChangeEvent) => { sizeRef.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; }, []);
+ 
+   React.useEffect(() => {
+     if (reduceMotion || failed) return undefined;
+@@ -85,95 +124,111 @@ export function BuildAnimation({ startAt, reduceMotion, options, bylaws, rows, t
+       raf = 0;
+       try {
+         const t = elapsedAt(Date.now(), startAt);
+-        const frame = frameOf(t, card);
+-        const counter = frame.label ? counterAt(t, frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
+-        setDrawn({ frame, counter });
++        const frame = frameOf(t, undefined, sizeRef.current);
++        const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
++        setDrawn({ frame, alert, list: listAt(t, words) });
+         if (!storyOver(t)) raf = requestAnimationFrame(tick);
+       } catch (err) {
+         logFrameError(err);
+         setFailed(true);
++        failRef.current?.();
+       }
+     };
+     const start = (): void => { if (raf === 0) raf = requestAnimationFrame(tick); };
+     const stop = (): void => { if (raf !== 0) cancelAnimationFrame(raf); raf = 0; };
+-    start();
++    // the app may be in the background at mount: no frame until it is active
++    if (AppState.currentState !== 'background') start();
+     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
+     return () => { stop(); sub.remove(); };
+-  }, [reduceMotion, failed, startAt, card]);
++  }, [reduceMotion, failed, startAt, words]);
+ 
+   if (failed) return null;
+   const f = reduceMotion ? STILL_FRAME : drawn?.frame ?? null;
+   const label = f?.label ?? null;
+   const shown = label ? options[label.index] : undefined;
+-  const unit = label ? rows?.[label.index]?.unit ?? null : null;
++  const list = reduceMotion ? still : drawn?.list ?? [];
+   return (
+-    <V testID="build-animation" className={L.stage} style={{ aspectRatio: STAGE_ASPECT }} accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
+-      {f ? (
+-        <V className={L.layer} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+-          {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
+-          {f.model.opacity > 0 ? <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
+-          <T className={L.wordmark} style={{ opacity: f.wordmark }}>{texts.wordmark}</T>
+-          {f.bylaw.opacity > 0 ? (
+-            <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
+-              <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
+-              <V className={L.cardWindow}>
+-                <V style={{ transform: [{ translateY: f.bylaw.rollY }] }}>
+-                  {bylaws.roll.map((p, i) => (
+-                    <V key={`roll-${i}`} className={L.cardRow}><T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T></V>
+-                  ))}
+-                  {bylaws.settled.map((p, i) => (
+-                    <V key={`settled-${i}`} className={L.cardRow}>
+-                      <T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T>
+-                      <V className={L.cardTick} style={{ opacity: f.bylaw.ticks[i]?.opacity ?? 0, transform: [{ scale: f.bylaw.ticks[i]?.scale ?? 1 }] }}>
+-                        <X xml={TICK_XML} width="100%" height="100%" />
++    <V testID="build-animation" accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
++      <V className={L.stage} style={{ aspectRatio: STAGE_ASPECT }} onLayout={onLayout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
++        {f ? (
++          <V className={L.layer}>
++            {f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} strokeWidth={f.city.stroke} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
++            {f.model.opacity > 0 ? (
++              <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%"
++                style={{ position: 'absolute', transform: [{ translateX: f.model.flip.x }, { translateY: f.model.flip.y }, { scale: f.model.flip.scale }] }} />
++            ) : null}
++            <T testID="build-wordmark" className={L.wordmark} style={{ opacity: f.wordmark }}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T>
++            {f.bylaw.opacity > 0 ? (
++              <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
++                <V className={L.cardHead}><T className={L.cardHeadName}>{CARD.name}</T><T className={L.cardHeadPlace}>{CARD.place}</T></V>
++                <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
++                <V className={L.cardWindow}>
++                  <V style={{ transform: [{ translateY: f.bylaw.rollY }] }}>
++                    {CARD.roll.map((p, i) => (
++                      <V key={`roll-${i}`} className={L.cardRow}><T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T></V>
++                    ))}
++                    {CARD.settled.map((p, i) => (
++                      <V key={`settled-${i}`} className={L.cardRow}>
++                        <T className={L.cardId}>{p.id}</T><T className={L.cardTitle}>{p.title}</T>
++                        {tickOf(L.cardTick, f.bylaw.ticks[i]?.opacity ?? 0, f.bylaw.ticks[i]?.scale ?? 1)}
+                       </V>
+-                    </V>
+-                  ))}
++                    ))}
++                  </V>
+                 </V>
+               </V>
+-            </V>
+-          ) : null}
+-          {label && shown ? (
+-            <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
+-              <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
+-                <T className={L.labelOption}>{shown.label}</T>
+-                <T className={L.labelTitle}>{shown.title}</T>
+-                {counterOf(drawn?.counter ?? null, texts, unit)}
+-              </V>
+-            </V>
+-          ) : null}
+-          {f.cover.opacity > 0 ? (
+-            <V testID="build-cover" className={L.cover} style={{ opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
+-              <V style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
+-                <T className={L.coverWordmark}>{texts.wordmark}</T>
+-                <V className={L.coverHead}>
+-                  <V className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
+-                  <T className={L.coverTitle}>{texts.title}{texts.tm}</T>
++            ) : null}
++            {label && shown ? (
++              <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
++                <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
++                  <T className={L.labelOption}>{shown.label}</T>
++                  <T className={L.labelTitle}>{shown.title}</T>
++                  {alertNode(drawn?.alert ?? null, texts)}
+                 </V>
+-                <T className={L.coverAddress}>{texts.address}</T>
+               </V>
+-              <V className={L.cells}>
+-                {options.map((o, i) => {
+-                  const m = f.cover.cells[i];
+-                  const c = cells[i];
+-                  return (
+-                    <V key={`cell-${o.label}`} testID="build-cell" className={L.cell} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
+-                      <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls()[i] ?? ''} width="100%" height="100%" /></V>
+-                      <V style={{ opacity: m?.caption ?? 1 }}>
+-                        <T className={L.cellOption}>{o.label}</T>
+-                        <T className={L.cellTitle}>{o.title}</T>
+-                        {c?.kind === 'value' ? (
+-                          <T className={L.cellMax}>{texts.max} <T className={L.cellFigure}>{c.text}</T>{c.unit ? ` ${c.unit}` : ''}</T>
+-                        ) : (
+-                          <T className={L.cellPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.finding}</T>
+-                        )}
++            ) : null}
++            {f.cover.opacity > 0 ? (
++              <V testID="build-cover" className={L.cover} style={{ opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
++                <V style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
++                  <T className={L.coverWordmark}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T>
++                  <V className={L.coverHead}>
++                    <V testID="build-cover-mark" className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
++                    <T className={L.coverTitle}>{texts.title}{texts.tm}</T>
++                  </V>
++                  <T className={L.coverAddress}>{texts.address}</T>
++                </V>
++                <V className={L.cells}>
++                  {options.map((o, i) => {
++                    const m = f.cover.cells[i];
++                    const c = cells[i];
++                    return (
++                      <V key={`cell-${o.label}`} testID="build-cell" className={L.cell} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
++                        <V className={L.cellThumb} style={{ aspectRatio: THUMB_ASPECT }}><X xml={thumbXmls(f.cover.thumbScale)[i] ?? ''} width="100%" height="100%" /></V>
++                        <V style={{ opacity: m?.caption ?? 1 }}>
++                          <T className={L.cellOption}>{o.label}</T>
++                          <T className={L.cellTitle}>{o.title}</T>
++                          {c?.kind === 'value' ? (
++                            <T className={L.cellMax}>{texts.max} <T className={L.cellFigure}>{c.text}</T>{c.unit ? ` ${c.unit}` : ''}</T>
++                          ) : (
++                            <T className={L.cellPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>
++                          )}
++                        </V>
+                       </V>
+-                    </V>
+-                  );
+-                })}
++                    );
++                  })}
++                </V>
+               </V>
+-            </V>
+-          ) : null}
++            ) : null}
++          </V>
++        ) : null}
++      </V>
++      {f && f.grow.stageExtra > 0 && !reduceMotion ? <V testID="build-stage-grow" className={L.stageExtra} style={{ height: f.grow.stageExtra }} /> : null}
++      {reduceMotion ? (
++        <V testID="build-still-list" className={L.stillList} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
++          {still.map((r) => listRowOf(r, true))}
++        </V>
++      ) : f && f.grow.listH > 0 ? (
++        <V testID="build-list" className={L.listWin} style={{ height: f.grow.listH, opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
++          <V className={L.listClip}>{list.map((r) => listRowOf(r, false))}</V>
+         </V>
+       ) : null}
+     </V>
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index a6077c3055674a14636f3962c862a22e26c94108..8b19a0e1db49b69e2d07e2233f6cff90bda2de41 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -25,6 +25,8 @@
+ // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
+ import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+ import slice from '@/generated/surfaces/mobile_parcel_detail.json';
++// task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
++import type { ListWords, StoryRow } from '@/lib/buildFrame';
+ 
+ /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
+ export const REPORT_SLICE = slice;
+@@ -497,11 +499,14 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
+ /** task-480 commit 7 (dated 2026-12-01; items 12 and 13; prior shape kept as text: one View holding the label, the lines, the dates line once its delay came,
+  *  then the end area): a miss draws the centred no-report screen (missProps, no lines). Otherwise the label and the lines scroll and the end area is pinned
+  *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
+-export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>): PropsNode {
++/** task-499 W (MF-114; PLAN-499-v4 section 4 W): with `stage` (a story lot, the host passes the hook's stage signal), the stage draws the drawing and its
++ *  fixed list (BuildAnimation), so this tree draws only the end area: no label and no server lines beside the stage; the ready line is the report name
++ *  (content build.report_name, branded) and then the rest of the server's sentence (data.derived.story.ready.rest, split by the host with readyParts). */
++export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>, stage = false): PropsNode {
+   if (screen === 'miss') return missProps();
+   const lines: PropsNode[] = [];
+   checked.groups.forEach((g, gi) => g.lines.forEach((l, li) => {
+-    if (lineElapsedMs < l.delay_ms) return;
++    if (stage || lineElapsedMs < l.delay_ms) return;
+     const at = `checked.groups.${gi}.lines.${li}`;
+     const done = lineElapsedMs >= l.done_ms;
+     lines.push(node('View', { key: `line-${g.key}-${l.key}`, testID: `report-line-${g.key}-${l.key}`, className: L.checkLine }, done
+@@ -511,7 +516,9 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+   const dates = checked.dates ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];
+   const end: PropsNode[] = screen === 'ready'
+     ? [node('View', { key: 'end', testID: 'report-ready', className: L.checkEnd }, [
+-        node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, [{ derived: 'checked.ready.text' }]),
++        node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, stage
++          ? [node('Text', { key: 'ready-name', className: L.checkReadyName }, [{ content: 'build.report_name' }]), { derived: 'story.ready.rest' }]
++          : [{ derived: 'checked.ready.text' }]),
+         // submit is the existing optional action (SurfaceRenderer); here it opens the report (View report; RR-0176: no auto-open)
+         node('Button', { key: 'open', testID: 'report-open', className: L.open, accessibilityRole: 'button', onPress: { action: 'submit' } }, [
+           node('Text', { key: 'open-label', className: L.openText }, [{ derived: 'checked.open.text' }]),
+@@ -529,6 +536,7 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+             retryButton(),
+           ])]
+         : [];
++  if (stage) return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.checkHost }, end);
+   return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.checkHost }, [
+     node('ScrollView', { key: 'checked-scroll', testID: 'checked-scroll', className: L.checkScroll }, [
+       node('View', { key: 'checked-body', className: L.check }, [
+@@ -568,11 +576,56 @@ export function backProps(title = false, track: TrackState | null = null): Props
+   ]);
+ }
+ 
++/** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
++ *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
++ *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
++// The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
++// value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
++const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
++const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
++const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
++const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated' } as const;
++const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
++export const STORY_CONTENT_KEYS: string[] = [
++  ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
++  ...STORY_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
++  ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
++];
++export type StoryWords = {
++  options: { label: string; title: string }[]; texts: { [K in keyof typeof STORY_TEXT_KEYS]: string }; a11y: string; words: ListWords;
++};
++/** The stage's words from the screen content (a lookup of the keys above; a missing key reads as empty). */
++export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWords {
++  const c = (k: string): string => content[k] ?? '';
++  const options = STORY_OPTION_KEYS.map((k) => ({ label: c(`build.option.${k}.label`), title: c(`build.option.${k}.title`) }));
++  const texts = Object.fromEntries(Object.entries(STORY_TEXT_KEYS).map(([n, k]) => [n, c(k)])) as StoryWords['texts'];
++  const words: ListWords = {
++    load: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.load`)])),
++    done: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.done`)])),
++    count: c(STORY_WORD_KEYS.count), optionDone: c(STORY_WORD_KEYS.optionDone), checkOn: c(STORY_WORD_KEYS.checkOn), checkDone: c(STORY_WORD_KEYS.checkDone),
++    checks: STORY_CHECK_KEYS.map((k) => c(`build.check.${k}`)), names: options.map((o) => o.title),
++  };
++  return { options, texts, a11y: c('build.a11y'), words };
++}
++/** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items, in the summary's order: the
++ *  value part's text (null when it is pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). */
++export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
++  const s = page?.sections.find((x) => x.kind === 'summary');
++  if (!s) return null;
++  const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
++  return ids.map((o) => {
++    const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
++    const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
++    const pending = v === undefined || isPending(v);
++    return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
++  });
++}
++
+ /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106)
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS)
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+@@ -580,6 +633,8 @@ export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.t
+ export type ScreenSignals = {
+   data: { page?: PageView | null } | undefined; checked: CheckedView | null; isError: boolean; elapsedMs: number; gaveUp: boolean;
+   answeredThisVisit: boolean; opened: boolean; linesFull: boolean;
++  /** task-499 W: the story is done (absent: no story), and the stage failed (absent: it did not). */
++  storyDone?: boolean; stageFailed?: boolean;
+ };
+ 
+ /** MF-48 Stage B (D-6; Spec 99 §6.5: loading is a gate state, not data). task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 5; dated 2026-11-25, prior
+@@ -588,11 +643,14 @@ export type ScreenSignals = {
+  * once with no lines (a cached or stored page, or no checked view), else after the lines are done and View report is pressed (RR-0176): checking while the
+  * lines play, ready when they are done. With no page and no ending: checking while the lines play, then holding. `lifecycle` is the state of the
+  * no-lines screen (lifecycleProps) and of the wall branch. A page that stays in the cache from an earlier visit is a page; a miss from one is not an answer. */
++/** task-499 W (PLAN-499-v4 section 4 W): View report and holding also wait for storyDone (the story's end, RR-0176), and a failed stage is the error state
++ *  (RR-0769 (12)); the host then draws lifecycleProps('error') with no lines. */
+ export function reportScreenState(q: ScreenSignals): { view: PageView | null; lifecycle: LifecycleState; screen: ReportScreen } {
+   const page = q.data?.page ?? null;
+-  const linesDone = q.checked === null || q.linesFull || q.elapsedMs >= q.checked.min_ms;
++  const linesDone = (q.checked === null || q.linesFull || q.elapsedMs >= q.checked.min_ms) && q.storyDone !== false;
+   if (q.gaveUp) return { view: null, lifecycle: 'error', screen: 'error' };
+   if (page && (q.checked === null || q.opened)) return { view: page, lifecycle: 'loading', screen: 'view' }; // the host ignores lifecycle when a view is given
++  if (q.stageFailed) return { view: null, lifecycle: 'error', screen: 'error' };
+   if (page) return { view: null, lifecycle: 'loading', screen: linesDone ? 'ready' : 'checking' };
+   if (q.isError) return { view: null, lifecycle: 'error', screen: 'error' };
+   if (q.data && q.answeredThisVisit) return { view: null, lifecycle: 'miss', screen: 'miss' };
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index 65d59f0bc9c2611567fa1a6b403da4923546f52a..c05afdf09f0baa4e1278180ec18cb6e6b3b3871a 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -20,15 +20,23 @@
+ // route passes its state and onTrack (the save_lot action); the host draws it on the page only, never on a loading, ending or wall screen.
+ // MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart. The route passes the heart state and onHeart (useHeart: the
+ // Track pattern) only for a saved lot; the host hands the state to reportProps and maps the closed `heart` action to onHeart. With none, no heart is drawn.
++// task-499 W (MF-114; PLAN-499-v4 section 4 W; RR-0532 W8 A): the loading story. The route passes `story` for a lot that plays it (the hook's signals); the
++// host draws the stage (BuildAnimation, through COMPONENTS; bindings.json REPORT_HOST) above the end area while the screen is checking, ready or holding,
++// and checkedProps(stage) then draws only the end area, never the server lines beside the stage. An ending removes the stage: an error or a give-up
++// draws the server lines as far as they got with the error end area, a miss the centred screen (SW-ENDING built arm). A failed stage draws the error
++// state with no lines (lifecycleProps('error'), RR-0769 (12)). The stage's words come from the screen content (storyWordsOf), its rows from the page's
++// summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
+ import * as React from 'react';
+ import { BackHandler, View } from 'react-native';
+ import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
++import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
++import { readyParts } from '@/lib/buildFrame';
++import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+ import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+ import type { WallView } from '@/hooks/useWallState';
+ 
+-const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop };
++const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop, BuildAnimation };
+ const NO_DATA = { contract: {}, derived: {} };
+ 
+ /** The pure state changes of the host's UI (exported for the behaviour test). One panel open per option; the same opener closes it. */
+@@ -41,7 +49,15 @@ export const REPORT_UI = {
+ 
+ /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
+  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
+-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null }: {
++/** task-499 W: the data the story's end area reads (data.derived.story): the rest of the server's ready sentence after the report name (readyParts). */
++function storyDataOf(checked: CheckedView | null | undefined, content: Readonly<Record<string, string>>): { ready: { rest: string } } {
++  return { ready: { rest: checked ? readyParts(checked.ready.text, content['build.report_name'] ?? '').rest : '' } };
++}
++
++/** task-499 W: the story signals the route passes for a lot that plays the loading story (null or absent: none). */
++export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; onFailed: () => void };
++
++export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null }: {
+   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
+   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
+   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
+@@ -49,6 +65,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   track?: { state: TrackState; onTrack: () => void } | null;
+   /** MF-106: the favourite heart of a saved lot (null: no heart). */
+   heart?: { state: HeartState; onHeart: (option: string) => void } | null;
++  /** task-499 W: the loading story of this lot (null: none). */
++  story?: StoryStage | null;
+ }) {
+   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
+   const leaving = React.useRef(false);
+@@ -58,6 +76,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const Sheet = COMPONENTS['BottomSheet'];
+   const SheetBody = COMPONENTS['BottomSheetView'];
+   const Backdrop = COMPONENTS['BottomSheetBackdrop'];
++  const Stage = COMPONENTS['BuildAnimation'];
++  const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
++  const storyRows = React.useMemo(() => storyRowsOf(story?.page), [story?.page]);
+   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart'> = {
+     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
+     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
+@@ -77,13 +98,21 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     return () => sub.remove();
+   }, [sheetOpen, detailOpen]);
+   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
+-  const screenData = { contract: {}, derived: { checked: checked ?? null, address } };
++  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
+   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+   if (view === null) {
+-    const loading = checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen) : lifecycleProps(lifecycle);
++    const failed = story?.stageFailed === true;
++    const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
++    const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
+     return (
+       <Box className={L.host} testID="report-host">
+         {top}
++        {staged && story ? (
++          <Stage
++            key={story.key} startAt={story.startAt} reduceMotion={story.reduceMotion} options={storyWords.options} rows={storyRows}
++            texts={{ ...storyWords.texts, address: address ?? '' }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed}
++          />
++        ) : null}
+         {wall ? (
+           <Renderer tree={wall.tree} content={wall.content} data={wall.data} actions={wall.actions} />
+         ) : (
+diff --git a/mobile/src/constants/buildAnimation.ts b/mobile/src/constants/buildAnimation.ts
+index 5a929deb20d1c3f15e82e9310264dc700577822f..7905058e3bd3341d6eafcaabee2249762f268e5b 100644
+--- a/mobile/src/constants/buildAnimation.ts
++++ b/mobile/src/constants/buildAnimation.ts
+@@ -7,26 +7,37 @@
+ // houseplexes, RR-0518 MD:2689); the turntable stops fall option after option (RR-0667 item 4, MD:3418 "4. yes"). Every value here is illustrative
+ // motion and drawing: no figure about a lot. The engine (mobile/src/lib/buildScene.ts) types no number of this table. After task-481 A2 this file is
+ // the master of the timing table and the eight sequences (F22); the marks 34,600 / 35,850 / 38,770 ms are derived from it, never typed.
++// task-499 D (MF-114; PLAN-499-v4 section 3, the approved Mock 10, RR-0757; a reference, never copied, fe.48): the rows of the mock's table, final
++// values written in (each arrival delay doubled, never a leaving one): the pieces P1, P2, D1-D5, G1-G6; the camera C1, C4-C7 (the operator's
++// angles and scales, RR-0726, RR-0728 (4), RR-0739; the plate held still; one move per option and a 400 ms hold, RR-0730, RR-0732 3); the lot
++// tint fade P5; the soft shadows P4 and the rim P6; the depth sort Z1; the counter's sample rows (RR-0728 counter (a), RR-0601 to RR-0603).
++// task-499 F (MF-114; PLAN-499-v4 sections 3 and 4 F): the list's end and beat (F3: the last tick at 35,000 ms, the build's last frame held from
++// 34,280 to 35,300 ms, RR-0750 (2)); the alert, roll, list window and stage growth rows; the fixed check list (BUILD_LIST, RR-0770); the by-law
++// card's header and pairs as data (the server story member left the card, SW-NAMES-ROUTE built arm); the Lot Intelligence house icon (I1, I2).
++// The roll-back is retired (RR-0769 (6)): the counter's free rise and peak share leave BUILD_ROLLER.
+ 
+ /** The story's timing, in ms from the start (DEMO:303; options.each 3,450). Lengths are ms; height is metres; the shares are 0-1. */
+ export const BUILD_TIMING = {
+   approach: { end: 4300, slowAtStreet: 0.55 },
+   blockGlow: { in: 450, out: 2300, fade: 450 },
+-  lotTint: { in: 1900, fade: 550 },
++  // P5: the tint eases from full to fadeTo over fadeDur, starting fadeLead before the first option
++  lotTint: { in: 1900, fade: 550, fadeTo: 0.22, fadeLead: 200, fadeDur: 900 },
+   reframe: { start: 4500, dur: 900 },
+   cityOut: { start: 3900, dur: 600 },
+   lift: { start: 4150, dur: 900, height: 4.6 },
+   facts: [[0, 850], [1050, 550], [1800, 550], [2550, 550], [3300, 550], [5200, 450], [5750, 450], [6300, 450], [7500, 450], [8200, 900]] as ReadonlyArray<readonly [number, number]>,
+   factIn: 320, factPop: 280, count: 420, factScroll: 340,
+   bylaw: { in: 4900, inDur: 420, roll: 5000, rollDur: 900, check: 5900, checkStep: 60, checkDur: 240, out: 6720, outDur: 260 },
+-  // frameDur: the camera's move from one option's frame to the next (DEMO:714); driftTail: the last option drifts on past the fold (DEMO:726)
+-  options: { start: 7000, each: 3450, turn: 1100, turnDelay: 300, drift: 0.45, reframeDur: 800, reframeLead: 170, labelOut: 200, labelIn: 380, countFrom: 200, countDur: 1250, countStart: 0.5, frameDur: 900, driftTail: 700 },
++  // task-499 C7: the turn, its delay, the drift and the frame move are retired (one smootherstep move per option, BUILD_CAMERA.holdMs)
++  options: { start: 7000, each: 3450, reframeDur: 800, reframeLead: 170, labelOut: 200, labelIn: 380, countFrom: 200, countDur: 1250, countStart: 0.5 },
+   fold: { clear: 320, card: 60, cardDur: 560, head: 300, headDur: 360, flip: 120, flipDur: 640, discOut: 60, discDur: 360, deal: 480, dealStep: 60, dealDur: 520, labelOut: 220 },
+   readyAfterFold: 1250,
+   readyMove: 420,
+   readyIn: 320,
+   hold: 2500,
+   sheet: 560,
++  // task-499 F3: the list's last tick (RR-0750 (2) "List ends at 35s") and the beat after it before the list window starts to leave
++  list: { end: 35000, beat: 300 },
+ } as const;
+ 
+ /** The piece motions the sequences leave unsaid (sampleScene.ts piecesAt): a leaving piece lifts; an arriving piece morphs; a morph whose source is
+@@ -34,13 +45,17 @@ export const BUILD_TIMING = {
+ export const BUILD_PIECE_MOTION = {
+   outDefault: { lift: 6, d: 0, u: 360 },
+   inDefault: { d: 0, u: 600 },
+-  retimeDrop: { drop: 6, d: 120, step: 190, u: 520 },
++  retimeDrop: { drop: 6, d: 240, step: 380, u: 520 },
+ } as const;
+ 
+-/** The counter under each option (RR-0580, MD:2997: "it starts moving up slowly and keeps going until the number arrives like a roller on a pinball
+- *  machine and it may need to rool back down"): risePerSec is the roll in sq ft a second; peakShare is the share of the turn's build (to its last
+- *  piece) after which the roll eases to the target, up or back down. Illustrative motion only: the resting frame draws the server's text (Phase B). */
+-export const BUILD_ROLLER = { risePerSec: 480, peakShare: 0.75 } as const;
++/** The counter under each option (task-499 R1, the approved Mock 10, RR-0757): it rises from BUILD_STAGE.roll.lead after the option's name to its
++ *  target by a quartic ease-out, never above it, and lands with the last block (RR-0728 (4)(b) (c)); there is no roll-back (RR-0769 (6) "retirn the
++ *  roll back", retiring RR-0580's). Illustrative motion only: the resting frame draws the server's text. */
++export const BUILD_ROLLER = {
++  /* task-499 R2 (RR-0728 counter (a)): an option's sample size, from its own blocks: a stack's wall height over sampleStoreyM gives its storeys;
++     m2 to sq ft by sampleSqftPerM2 (the setting parcels_sqm_to_sqft, pinned by BC6; a dated FE-44 note in Spec 135). Illustrative only. */
++  sampleStoreyM: 3.0, sampleSqftPerM2: 10.7639,
++} as const;
+ 
+ /** The eight options in the operator's order (RR-0518, MD:2687; option 8 RR-0674, MD:3451): keys, not display text (Phase A adds no page text). */
+ export const BUILD_OPTION_KEYS = [
+@@ -55,25 +70,26 @@ export const BUILD_OPTION_KEYS = [
+ ] as const;
+ export type BuildOptionKey = (typeof BUILD_OPTION_KEYS)[number];
+ 
+-/** The turntable stop of each option, in degrees (index = option n - 1): they only fall, so the turn never reverses (RR-0667 item 4). */
+-export const BUILD_STOPS = [118, 108, 100, 92, 80, 68, 56, 44] as const;
++/** The turntable stop of each option, in degrees (index = option n - 1): the operator's angles (RR-0726, MD:3741; Option 8 at 100, RR-0728 (3)).
++ *  The turn goes both ways (RR-0714 (3)); the RR-0667 item 4 rule that the stops only fall is retired. */
++export const BUILD_STOPS = [116, 130, 90, 70, 40, 10, 0, 100] as const;
+ /** The city's angle before the first option turns (DEMO:333). */
+ export const BUILD_THETA_CITY = 128;
+ /** Each option's cover picture angle (sampleScene.ts ISO_TH; shared/iso-model.mjs). */
+ export const BUILD_THUMB_ANGLES = [116, 108, 100, 92, 80, 70, 96, 100] as const;
+ 
+-/** The camera (DEMO:703): the city and lot framings (target point in metres, scale) and the largest option scale. */
++/** The camera (DEMO:703): the city and lot framings (target point in metres, scale). task-499 C4-C7: from the options on, the camera target is
++ *  the plate's centre, held at one point of the stage (x the centre line, y pinY of stageH points from the top); each option makes one move of
++ *  (options.each - holdMs) ms, angle and scale together, from the last option's rest (stop, restScale) to its own, then holds for holdMs. */
+ export const BUILD_CAMERA = {
+   city: { T: [-30, -150, 0] as const, s: 0.5 },
+   lot: { T: [3.8, 21, 2] as const, s: 4.6 },
+-  opts: { s: 7.5 },
+   turntableRadius: 20,
+-  sideGutter: 28, discGutter: 16, heightShare: 0.72,
+-  fy: { start: 0.5, card: 0.3, options: 0.54 },
+-  houseCap: 1, accessoryCap: 0.85, accessoryFy: 0.04,
++  fy: { start: 0.5, card: 0.3 },
++  stops: BUILD_STOPS,
++  restScales: [6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7] as const,
++  pinY: 0.672, stageH: 424, holdMs: 400,
+ } as const;
+-/** The options whose frame is the pieces plus the house (spec.acc in the demo, DEMO:547, :552), not the whole lot. */
+-export const BUILD_ACCESSORY_OPTIONS = [5, 6] as const;
+ 
+ /** The city's fixed extents in metres (sampleScene.ts cityLayer): the lake, the waterfront and its edge; the blocks ran from i and j as below. */
+ export const BUILD_CITY = {
+@@ -112,13 +128,16 @@ export type BuildSequenceRow = { pieces: readonly BuildPieceRow[]; out?: Readonl
+ 
+ const box = (id: string, b: B6, m: BuildMaterial = 'neu', inn?: In): BuildPieceRow => (inn ? { id, k: 'box', b, m, in: inn } : { id, k: 'box', b, m });
+ const gab = (id: string, b: B6, ax: 'x' | 'y', m: BuildMaterial = 'neu', inn?: In): BuildPieceRow => (inn ? { id, k: 'gable', b, ax, m, in: inn } : { id, k: 'gable', b, ax, m });
+-const EXIST: readonly BuildPieceRow[] = [box('e1', [0.9, 6.7, 7, 18, 0, 3], 'ctx'), box('e2', [0.9, 6.7, 7, 18, 3, 6], 'ctx'), gab('eroof', [0.9, 6.7, 7, 18, 6, 8.4], 'y', 'ctx')];
++// D1: every front wall on one line, y 6.0 (the existing house and n2 moved from 7.0)
++const EXIST: readonly BuildPieceRow[] = [box('e1', [0.9, 6.7, 6, 17, 0, 3], 'ctx'), box('e2', [0.9, 6.7, 6, 17, 3, 6], 'ctx'), gab('eroof', [0.9, 6.7, 6, 17, 6, 8.4], 'y', 'ctx')];
++// D3: the house of Options 5 and 6, part of the build, slightly larger than the neighbours
++const HOUSE: readonly BuildPieceRow[] = [box('h1', [0.9, 6.7, 6, 20, 0, 3.5]), box('h2', [0.9, 6.7, 6, 20, 3.5, 7.0]), gab('hroof', [0.9, 6.7, 6, 20, 7.0, 9.4], 'y')];
+ 
+ /** The model's fixed context: the plinth, the two neighbours and the trees (DEMO:516-523). */
+ export const BUILD_PLINTH = [-6.8, 14.4, -6, 43] as const;
+ export const BUILD_NEIGHBOURS: readonly BuildPieceRow[] = [
+   box('n1', [-6.7, -0.9, 6, 19, 0, 6.2], 'ctx'), gab('n1r', [-6.7, -0.9, 6, 19, 6.2, 8.6], 'y', 'ctx'),
+-  box('n2', [8.5, 14.3, 7, 20, 0, 6.8], 'ctx'), gab('n2r', [8.5, 14.3, 7, 20, 6.8, 9.0], 'y', 'ctx'),
++  box('n2', [8.5, 14.3, 6, 19, 0, 6.8], 'ctx'), gab('n2r', [8.5, 14.3, 6, 19, 6.8, 9.0], 'y', 'ctx'),
+   box('n3', [9.6, 13.4, 31.2, 36.6, 0, 2.6], 'ctx'),
+ ];
+ export const BUILD_TREES = [[-3.8, -3.2, 2.5], [11.4, -3.2, 2.4], [-3.4, 31.5, 2.7], [11.9, 26.2, 2.1]] as const;
+@@ -126,64 +145,85 @@ export const BUILD_TREES = [[-3.8, -3.2, 2.5], [11.4, -3.2, 2.4], [-3.4, 31.5, 2
+ /** The nine rows: index 0 is the existing house; index n is option n (sampleScene.ts:322-365). */
+ export const BUILD_SEQUENCES: readonly BuildSequenceRow[] = [
+   { pieces: EXIST },
+-  // 1 · Detached house: the old house lifts away; floors slide in and stack, the roof drops on
+-  { pieces: [box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu', { slide: [0, -12], d: 120, u: 700 }), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { drop: 6, d: 420, u: 520 }),
+-    box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { drop: 6, d: 610, u: 520 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 820, u: 480 })],
++  // 1 · Detached house (P1): the old house lifts away; floors slide in and stack, the roof drops on
++  { pieces: [box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu', { slide: [0, -12], d: 240, u: 700 }), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { drop: 6, d: 840, u: 520 }),
++    box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { drop: 6, d: 1220, u: 520 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 1640, u: 480 })],
+     out: { eroof: { lift: 7, d: 0, u: 380 }, e2: { lift: 7, d: 80, u: 380 }, e1: { lift: 7, d: 160, u: 380 } } },
+-  // 2 · Detached house (flat roof): the pitched roof lifts away; a top storey grows up in its place and a flat lid drops on
+-  { pieces: [box('f1', [0.9, 6.7, 6, 23, 0, 2.8]), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6]), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4]),
+-    box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 320, u: 640 }), box('roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], 'neu', { drop: 5, d: 860, u: 440 })],
+-    out: { roofP: { lift: 6, d: 0, u: 340 } } },
+-  // 3 · Houseplex (4 units): the flat lid lifts; the floors shorten to a front block; a rear block grows; a new lid drops on
+-  { pieces: [box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 160, u: 640 }), box('f2', [0.9, 6.7, 6, 15.3, 3.1, 6.2], 'neu', { from: 'f2', d: 220, u: 640 }),
+-    box('f3', [0.9, 6.7, 6, 15.3, 6.2, 9.3], 'neu', { from: 'f3', d: 280, u: 640 }),
+-    box('b1', [0.9, 6.7, 15.7, 25.4, 0, 3.1], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 640, u: 620 }), box('b2', [0.9, 6.7, 15.7, 25.4, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 710, u: 620 }),
+-    box('b3', [0.9, 6.7, 15.7, 25.4, 6.2, 9.3], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 780, u: 620 }), box('roofF', [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], 'neu', { drop: 5, d: 1080, u: 440 })],
+-    out: { roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 60, u: 340 } } },
+-  // 4 · House with a secondary suite: back to one house; the ground floor slides out and the amber suite slides in under it
+-  { pieces: [box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { from: 'f2', d: 260, u: 600 }), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { from: 'f3', d: 300, u: 600 }),
+-    box('su', [0.9, 6.7, 6, 23, 0, 2.8], 'suite', { slide: [0, -14], d: 300, u: 640 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 1000, u: 460 })],
+-    out: { roofF: { lift: 6, d: 0, u: 340 }, b1: { into: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 120, u: 460 }, b2: { into: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 160, u: 460 }, b3: { into: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 200, u: 460 },
+-      f1: { slide: [0, 15], d: 300, u: 420 } } },
+-  // 5 · Garden suite: the house settles back to the existing house; a small two-storey suite assembles in the rear yard
+-  { pieces: [box('e1', [0.9, 6.7, 7, 18, 0, 3], 'ctx', { from: 'su', d: 280, u: 620 }), box('e2', [0.9, 6.7, 7, 18, 3, 6], 'ctx', { from: 'f2', d: 280, u: 620 }),
+-    gab('eroof', [0.9, 6.7, 7, 18, 6, 8.4], 'y', 'ctx', { drop: 4, d: 760, u: 460 }),
+-    box('g1', [1.2, 6.4, 25.5, 32.5, 0, 2.9], 'neu', { slide: [0, 9], d: 400, u: 620 }), box('g2', [1.2, 6.4, 25.5, 32.5, 2.9, 5.6], 'neu', { drop: 5, d: 640, u: 480 }),
+-    gab('groof', [1.2, 6.4, 25.5, 32.5, 5.6, 7.3], 'x', 'neu', { drop: 4, d: 860, u: 440 })],
+-    out: { roofP: { lift: 6, d: 0, u: 340 }, f3: { lift: 7, d: 110, u: 360 } } },
+-  // 6 · Laneway suite: the garden suite glides back to the lane and lengthens; its pitched roof swaps for a flat one
+-  { pieces: [...EXIST, box('l1', [0.9, 6.7, 27.6, 36.4, 0, 3], 'neu', { from: 'g1', d: 260, u: 760 }), box('l2', [0.9, 6.7, 27.6, 36.4, 3, 5.9], 'neu', { from: 'g2', d: 320, u: 760 }),
+-    box('lroof', [0.8, 6.8, 27.5, 36.5, 5.9, 6.3], 'neu', { drop: 4, d: 1000, u: 420 })],
++  // 2 · Detached house (flat roof) (P2): the roof and the two upper floors lift away; the floors drop back, a top storey grows, a flat lid drops on
++  { pieces: [box('f1', [0.9, 6.7, 6, 23, 0, 2.8]), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { drop: 6, d: 600, u: 520 }),
++    box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { drop: 6, d: 960, u: 520 }), box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 1360, u: 600 }),
++    box('roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], 'neu', { drop: 5, d: 1800, u: 440 })],
++    out: { roofP: { lift: 6, d: 0, u: 340 }, f3: { lift: 7, d: 60, u: 340 }, f2: { lift: 7, d: 120, u: 340 } } },
++  // 3 · Houseplex (4 units) (D2+G3): four storey blocks 6.7 m (RR-0739); the front pair shortens and rises in step, the rear pair grows in step, a lid drops on
++  { pieces: [box('f1', [0.9, 6.7, 6, 14.6, 0, 3.1], 'neu', { from: 'f1', d: 400, u: 640 }), box('f2', [0.9, 6.7, 6, 14.6, 3.1, 6.2], 'neu', { from: 'f2', d: 400, u: 640 }),
++    box('b1', [0.9, 6.7, 15, 24, 0, 3.1], 'neu', { grow: [0.9, 6.7, 14.6, 14.65, 0, 3.1], d: 1280, u: 620 }),
++    box('b2', [0.9, 6.7, 15, 24, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 14.6, 14.65, 3.1, 6.2], d: 1280, u: 620 }),
++    box('roofF', [0.7, 6.9, 5.8, 24.2, 6.2, 6.7], 'neu', { drop: 5, d: 2160, u: 440 })],
++    out: { roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 40, u: 340 }, f3: { lift: 6, d: 80, u: 340 } } },
++  // 4 · House with a secondary suite (G1): the rear pair closes into the wall in step; the front pair rises to the upper floors; the amber suite slides in under them
++  { pieces: [box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { from: 'f1', d: 500, u: 600 }), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { from: 'f2', d: 500, u: 600 }),
++    box('su', [0.9, 6.7, 6, 23, 0, 2.8], 'suite', { slide: [0, -14], d: 1100, u: 640 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 2000, u: 460 })],
++    out: { roofF: { lift: 6, d: 0, u: 340 }, b1: { into: [0.9, 6.7, 14.6, 14.65, 0, 3.1], d: 0, u: 460 }, b2: { into: [0.9, 6.7, 14.6, 14.65, 3.1, 6.2], d: 0, u: 460 } } },
++  // 5 · Garden suite + house (D3+G2+G5): the house settles into the built house; the suite grows storey by storey from the ground
++  { pieces: [box('h1', [0.9, 6.7, 6, 20, 0, 3.5], 'neu', { from: 'su', d: 560, u: 620 }), box('h2', [0.9, 6.7, 6, 20, 3.5, 7.0], 'neu', { from: 'f2', d: 560, u: 620 }),
++    gab('hroof', [0.9, 6.7, 6, 20, 7.0, 9.4], 'y', 'neu', { from: 'roofP', d: 560, u: 620 }),
++    box('g1', [1.2, 6.4, 26, 32.5, 0, 2.7], 'neu', { grow: [1.2, 6.4, 26, 32.5, 0, 0.05], d: 800, u: 560 }),
++    box('g2', [1.2, 6.4, 26, 32.5, 2.7, 4.9], 'neu', { grow: [1.2, 6.4, 26, 32.5, 2.7, 2.75], d: 1360, u: 400 }),
++    gab('groof', [1.2, 6.4, 26, 32.5, 4.9, 6.1], 'x', 'neu', { grow: [1.2, 6.4, 26, 32.5, 4.9, 4.95], d: 1760, u: 400 })],
++    out: { f3: { into: [0.9, 6.7, 6, 20, 7.0, 7.0], d: 560, u: 620 } } },
++  // 6 · Laneway suite + house (D4+G6): the same house kept; the suite moves to the lane in step and lengthens; its flat roof grows on
++  { pieces: [...HOUSE, box('l1', [0.9, 6.7, 27.6, 36.4, 0, 3], 'neu', { from: 'g1', d: 520, u: 760 }), box('l2', [0.9, 6.7, 27.6, 36.4, 3, 5.9], 'neu', { from: 'g2', d: 520, u: 760 }),
++    box('lroof', [0.8, 6.8, 27.5, 36.5, 5.9, 6.3], 'neu', { grow: [0.8, 6.8, 27.5, 36.5, 5.9, 5.95], d: 2000, u: 420 })],
+     out: { groof: { lift: 5, d: 0, u: 340 } } },
+-  // 7 · Renovation (addition): the suite lifts away; an addition extrudes from the back wall of the existing house
+-  { pieces: [...EXIST, box('a1', [1.2, 6.4, 18, 24, 0, 3], 'add', { grow: [1.2, 6.4, 17.9, 18, 0, 3], d: 300, u: 700 }), box('a2', [1.2, 6.4, 18, 24, 3, 5.7], 'add', { grow: [1.2, 6.4, 17.9, 18, 3, 5.7], d: 420, u: 700 }),
+-    box('aroof', [1.1, 6.5, 17.9, 24.1, 5.7, 6.1], 'add', { drop: 4, d: 900, u: 420 })],
++  // 7 · Renovation (D5): the house settles back to the existing house; an addition grows out of its back wall face (y 17)
++  { pieces: [box('e1', [0.9, 6.7, 6, 17, 0, 3], 'ctx', { from: 'h1', d: 0, u: 600 }), box('e2', [0.9, 6.7, 6, 17, 3, 6], 'ctx', { from: 'h2', d: 0, u: 600 }),
++    gab('eroof', [0.9, 6.7, 6, 17, 6, 8.4], 'y', 'ctx', { from: 'hroof', d: 0, u: 600 }),
++    box('a1', [1.2, 6.4, 17, 23, 0, 3], 'add', { grow: [1.2, 6.4, 17, 17.05, 0, 3], d: 600, u: 700 }), box('a2', [1.2, 6.4, 17, 23, 3, 5.7], 'add', { grow: [1.2, 6.4, 17, 17.05, 3, 5.7], d: 840, u: 700 }),
++    box('aroof', [1.1, 6.5, 17, 23.1, 5.7, 6.1], 'add', { drop: 4, d: 1800, u: 420 })],
+     out: { lroof: { lift: 5, d: 0, u: 320 }, l2: { lift: 6, d: 80, u: 360 }, l1: { lift: 6, d: 160, u: 360 } } },
+-  // 8 · Houseplex (6 units): the addition and the existing house lift; a front block and a rear block of three floors assemble; a flat lid drops on
+-  { pieces: [box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 160, u: 640 }), box('f2', [0.9, 6.7, 6, 15.3, 3.1, 6.2], 'neu', { from: 'f2', d: 220, u: 640 }),
+-    box('f3', [0.9, 6.7, 6, 15.3, 6.2, 9.3], 'neu', { from: 'f3', d: 280, u: 640 }),
+-    box('b1', [0.9, 6.7, 16.1, 25.4, 0, 3.1], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 640, u: 620 }), box('b2', [0.9, 6.7, 16.1, 25.4, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 710, u: 620 }),
+-    box('b3', [0.9, 6.7, 16.1, 25.4, 6.2, 9.3], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 780, u: 620 }), box('roofF', [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], 'neu', { drop: 5, d: 1080, u: 440 })],
++  // 8 · Houseplex (6 units) (P1): the addition and the existing house lift; a front block and a rear block of three floors assemble; a flat lid drops on
++  { pieces: [box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 320, u: 640 }), box('f2', [0.9, 6.7, 6, 15.3, 3.1, 6.2], 'neu', { from: 'f2', d: 440, u: 640 }),
++    box('f3', [0.9, 6.7, 6, 15.3, 6.2, 9.3], 'neu', { from: 'f3', d: 560, u: 640 }),
++    box('b1', [0.9, 6.7, 16.1, 25.4, 0, 3.1], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 1280, u: 620 }), box('b2', [0.9, 6.7, 16.1, 25.4, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 1420, u: 620 }),
++    box('b3', [0.9, 6.7, 16.1, 25.4, 6.2, 9.3], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 1560, u: 620 }), box('roofF', [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], 'neu', { drop: 5, d: 2160, u: 440 })],
+     out: { aroof: { lift: 5, d: 0, u: 320 }, a2: { lift: 6, d: 60, u: 340 }, a1: { lift: 6, d: 120, u: 340 }, eroof: { lift: 6, d: 0, u: 340 }, e2: { lift: 7, d: 80, u: 360 }, e1: { lift: 7, d: 160, u: 360 } } },
+ ];
+ 
+-/** The report mark on the cover (DEMO:286, the bpr-mark drawing), as data: a 32 by 32 view box and its paths, drawn as the demo draws them. */
+-export const BUILD_BPR_MARK = {
+-  viewBox: '0 0 32 32',
+-  rect: { x: 0.25, y: 0.25, w: 31.5, h: 31.5, rx: 7, fill: '#ffffff', stroke: '#e9e3d8', strokeWidth: 0.5 },
+-  paths: [
+-    { d: 'M3 21.5L16 29V30.7L3 23.2Z', fill: '#e6dfd2' },
+-    { d: 'M16 29L29 21.5V23.2L16 30.7Z', fill: '#d8d0c2' },
+-    { d: 'M3 21.5L16 14L29 21.5L16 29Z', fill: '#f8f6f1' },
+-    { d: 'M6.2 21.5L16 15.84L25.8 21.5L16 27.16Z', fill: '#f59e0b', fillOpacity: 0.22, stroke: '#d98a00', strokeWidth: 0.8 },
+-    { d: 'M16 25.6L22.93 21.6L27.2 22.4L20.4 26.4Z', fill: '#46321e', fillOpacity: 0.16 },
+-    { d: 'M9.94 22.1L16 25.6V18.6L12.97 12.35L9.94 15.1Z', fill: '#ffffff' },
+-    { d: 'M16 25.6L22.93 21.6V14.6L16 18.6Z', fill: '#ddd4c6' },
+-    { d: 'M12.97 12.35L19.9 8.35L22.93 14.6L16 18.6Z', fill: '#efe8dc' },
+-    { d: 'M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6', fill: 'none', stroke: '#8a8172', strokeOpacity: 0.55, strokeWidth: 0.55 },
+-  ],
++/** task-499 I1/I2: the cover's Lot Intelligence house icon (RR-0728 "the icon on the final screen needs to be updated to the lot intelligence icon";
++ *  RR-0769 (4) keeps it on the cover), the shape of src/components/surfaces/web/staticIcons.tsx:18 (the house) in the landing lockup's amber stroke
++ *  (~/Buildo-scratch/mcfrontend/landing-v11/src.html:417, a reference, never copied): a 28 by 28 view box, the rounded square and the house path. */
++export const BUILD_LI_MARK = {
++  viewBox: '0 0 28 28',
++  rect: { x: 1, y: 1, w: 26, h: 26, rx: 6 },
++  d: 'M7 20V12l7-5 7 5v8',
++  stroke: '#b45309', strokeWidth: 2,
+ } as const;
+ 
++/** task-499 F5 (the by-law card, PLAN-499-v4 section 3): its header, as data (the card names the city by-law, never a lot figure). */
++export const BUILD_CARD_HEADER = { name: 'Zoning By-law 569-2013', place: 'Toronto' } as const;
++type CardPair = { readonly id: string; readonly title: string };
++const cp = (id: string, title: string): CardPair => ({ id, title });
++/** task-499 (SW-NAMES-ROUTE built arm): the card's fourteen roll lines and four settled lines (DEMO:320-322), held on the phone and pinned equal to
++ *  src/lib/parcels/build-card.ts by BC7, so the card needs no server member. Article ids and titles only, the same for every lot. */
++export const BUILD_CARD_PAIRS: { readonly roll: readonly CardPair[]; readonly settled: readonly CardPair[] } = {
++  roll: [cp('10.20.30.10', 'Lot Area'), cp('150.8.60.20', 'Setbacks'), cp('10.20.40.20', 'Building Length'), cp('150.7.60.40', 'Height'),
++    cp('10.20.30.20', 'Lot Frontage'), cp('150.7.60.50', 'Floor Area'), cp('150.8.60.50', 'Floor Area'), cp('150.8.60.40', 'Height'),
++    cp('150.7.60.70', 'Lot Coverage'), cp('10.20.40.40', 'Floor Area'), cp('150.8.60.70', 'Lot Coverage'), cp('150.7.60.20', 'Setbacks'),
++    cp('10.20.30.40', 'Lot Coverage'), cp('10.20.40.20', 'Building Length')],
++  settled: [cp('10.20.40.10', 'Height'), cp('10.20.40.70', 'Setbacks'), cp('10.20.30.40', 'Lot Coverage'), cp('10.20.40.30', 'Building Depth')],
++};
++
++/** task-499 F2 (RR-0770 "The checklist on the animation no longer pulls any live infromation or search specific"; RR-0769 (8) "keep the ones in the
++ *  artifact - the order seemed fine"): section one of the check list, the same ten rows for every lot, in the artifact's order, each with its
++ *  illustrative counts (RR-0601 to RR-0603; the mock's STEPS, template.html:341, with done9's 8 house types, :672-673, a reference never copied).
++ *  The words are content (build.list.*); n fills {n} (counted up as the row ticks) and t fills {t}. The four lines with no count (ravine, heritage,
++ *  decisions, lotArea) are a plain tick and their label (RR-0757 (1)). */
++export type BuildListRow = { key: string; n?: number; t?: number };
++export const BUILD_LIST: readonly BuildListRow[] = [
++  { key: 'lots', n: 496536 }, { key: 'regulations', n: 4356 }, { key: 'buildings', n: 427077 }, { key: 'builds', n: 194110 }, { key: 'mapAreas', n: 27759 },
++  { key: 'ravine' }, { key: 'heritage' }, { key: 'decisions' }, { key: 'lotArea' }, { key: 'limits', n: 196, t: BUILD_OPTION_KEYS.length },
++];
++
+ /** task-492 C1 (MF-111): the stage's own drawing motion, the approved demo's constants the timing table does not hold (DEMO:807-913 as the playing
+  *  mock draws them; ~/Buildo-scratch/lanes-20261203/mock-animation, a reference, never copied). Lengths are ms; shifts are points; the rest are
+  *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
+@@ -192,5 +232,33 @@ export const BUILD_STAGE = {
+   city: { sink: 26, fadeTail: 450 },
+   model: { appear: 400, fadeFrom: 0.9 },
+   bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
+-  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300 },
++  /* task-499 P4: the soft shadows (DEMO:279-280): softer blurs the turntable's shadow, soft the pieces' shadows (not the cover pictures) */
++  blur: { soft: 0.45, softer: 2.2, box: [-0.3, 1.6] as const },
++  /* task-499 P6: the turntable's rim mark, an arc at r metres from the plate centre through the angles (degrees), stroke and width in points */
++  rim: { r: 18.5, angles: [-30, -24, -18] as const, stroke: '#b9ae9b', width: 1.6 },
++  /* task-499 lines (RR-0787, RR-0789; Mock 10 loading-animation-mock-v10.html:116, vector-effect non-scaling-stroke on every stage path): the
++     screen widths in points the paths keep whatever the camera scale (the mock's own widths): block edges, the lot outline (lotIso on the cover
++     pictures), the block outline during the approach, the tree trunks and the city lines; the rim's width is rim.width. The disc edge and the
++     tree crowns are not paths in the mock and keep their model-unit widths (they scale). */
++  lines: { edge: 0.7, lot: 1.5, lotIso: 1.3, glow: 1.5, trunk: 1.2, city: 0.5 },
++  /* task-499 Z1: the depth sort's footprint tolerance in metres */
++  sort: { eps: 0.05 },
++  /* task-499 A1/A2 (RR-0726, RR-0750 (1), RR-0756 (3)): the Achieved alert pulses every period ms down to low, roomPulses times when the label stays
++     long enough, else one fewer; the Max Build line follows the name by roll.lead ms, rising shift points (the mock's labM motion) */
++  alert: { period: 400, low: 0.35, roomPulses: 3, shift: 6 },
++  /* task-499 R1: the roll starts lead ms after the option's name */
++  roll: { lead: 120 },
++  /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
++     row 26 pt); a row fades in over factIn rising inShift points, its tick pops from iconFrom; a row that goes is gone goneLead ms before its
++     section ends; a row sliding under the window's top fades over underFade points */
++  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8 },
++  /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
++  stageGrow: { dur: 600 },
++  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300,
++    /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's cell, at share x, y of the stage, to scale; its
++       picture shows from showFrom of the flip; its caption comes in over caption ms after the flip */
++    live: { x: 0.75, y: 0.8, scale: 0.4, showFrom: 0.88, caption: 160 },
++    /* task-499 lines: a cover picture's drawn width in points is (stage width - pad) x share - inset, read from the cover classes (reportPage.ts
++       BUILD_STAGE_LAYOUT cover px-[14px] both sides, cell w-[48.5%], cell p-[6px] and a 1 pt border both sides), for its line widths */
++    thumb: { pad: 28, share: 0.485, inset: 14 } },
+ } as const;
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 026d23fca4c6b2b9c35fce3c186fb3fb30dd84f0..8d4b26c7759fa8b7ccf022f3abbf0bc4054df118 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -73,6 +73,8 @@ export const REPORT_PAGE_LAYOUT = {
+   checkDates: 'text-center text-[10px] leading-[14px] font-normal text-report-soft',
+   checkEnd: 'gap-[6px] border-t border-report-line bg-report-page px-[20px] pt-[10px] pb-[12px]',
+   checkReady: 'text-[16px] leading-[22px] font-semibold text-report-ink',
++  // task-499 W (MF-114): the report name at the head of the ready line on a story lot, branded in the report amber ink; the rest stays checkReady
++  checkReadyName: 'font-bold text-report-amber-ink',
+   checkEndText: 'text-[16px] leading-[22px] font-semibold text-report-ink',
+   open: 'min-h-[48px] items-center justify-center rounded-[12px] bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
+   openText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
+@@ -207,18 +209,34 @@ export const REPORT_PAGE_LAYOUT = {
+ 
+ /** task-492 C2 (MF-111; RR-0532 W8 A, the animation as one new component): the class table of the loading animation's stage (BuildAnimation.tsx), in the
+  *  Daylight report-* keys only, after the approved demo's stage, label, by-law card and cover (what-we-checked-demo.html:274-291, a reference, never
+- *  copied). The stage draws no press, so no 44 px class is needed here. Moving numbers (opacity, shift, scale, view box) come from buildFrame.ts. */
++ *  copied). The stage draws no press, so no 44 px class is needed here. Moving numbers (opacity, shift, scale, view box) come from buildFrame.ts.
++ *  task-499 F (MF-114; the approved Mock 10, RR-0757, a reference never copied): the MAXBLD mark at the bottom left with BLD in the report amber
++ *  (DEMO:125); the Max Build alert (label 15/20/600, number 24/30/700, unit and small Achieved 15/20/600, late Achieved 24/30/400, no-number
++ *  Achieved 22/28/400; the tick 18 pt, 20 pt beside a headline Achieved; RR-0739, RR-0750 (1), RR-0756 (3)); the by-law card's header; the list
++ *  window (186 pt, rows of 28 pt, the indented row 26 pt more) and the still list in flow for Reduce Motion; the stage's growth; the cover's
++ *  house icon (I2). No card shadow class and no second amber key. */
+ export const BUILD_STAGE_LAYOUT = {
+   stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
+   layer: 'absolute inset-0',
+-  wordmark: 'absolute left-[14px] top-[12px] text-[15px] leading-[20px] font-bold text-report-ink',
++  wordmark: 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink',
++  wordmarkTail: 'text-report-amber',
+   label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
+   labelText: 'items-center gap-[2px]',
+   labelOption: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label',
+   labelTitle: 'text-center text-[17px] leading-[22px] font-bold text-report-ink',
+-  labelMax: 'text-center text-[14px] leading-[20px] font-normal text-report-muted',
+-  labelFigure: 'text-center text-[14px] leading-[20px] font-bold text-report-ink tabular-nums',
++  alert: 'items-center',
++  alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
++  alertLine: 'flex-row items-center gap-[6px]',
++  alertNumber: 'text-[24px] leading-[30px] font-bold text-report-ink tabular-nums',
++  alertSmall: 'text-[15px] leading-[20px] font-semibold text-report-muted',
++  alertLate: 'text-[24px] leading-[30px] font-normal text-report-ink',
++  alertNone: 'text-[22px] leading-[28px] font-normal text-report-ink',
++  alertTick: 'h-[18px] w-[18px]',
++  alertTickHd: 'h-[20px] w-[20px]',
+   card: 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
++  cardHead: 'flex-row items-center justify-between',
++  cardHeadName: 'text-[13px] leading-[18px] font-semibold text-report-ink',
++  cardHeadPlace: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   cardTrack: 'h-[2px] flex-row overflow-hidden rounded-[1px] bg-report-line',
+   cardBar: 'h-[2px] bg-report-amber',
+   cardWindow: 'h-[104px] overflow-hidden',
+@@ -229,7 +247,7 @@ export const BUILD_STAGE_LAYOUT = {
+   cover: 'absolute inset-0 gap-[8px] bg-report-card px-[14px] pt-[12px]',
+   coverWordmark: 'text-[13px] leading-[18px] font-bold text-report-ink',
+   coverHead: 'flex-row items-center gap-[8px]',
+-  coverMark: 'h-[28px] w-[28px]',
++  coverMark: 'h-[18px] w-[18px]',
+   coverTitle: 'flex-1 text-[16px] leading-[20px] font-bold text-report-ink',
+   coverAddress: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   cells: 'flex-row flex-wrap justify-between gap-y-[6px]',
+@@ -240,4 +258,17 @@ export const BUILD_STAGE_LAYOUT = {
+   cellMax: 'text-[12px] leading-[16px] font-normal text-report-muted',
+   cellFigure: 'text-[12px] leading-[16px] font-bold text-report-ink tabular-nums',
+   cellPending: 'text-[12px] leading-[16px] font-normal text-report-quiet',
++  // the stage's growth over the list window, and the list window under the stage
++  stageExtra: 'w-full bg-report-stage',
++  listWin: 'mt-[12px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
++  listClip: 'relative h-[168px] overflow-hidden',
++  listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[30px]',
++  listRowSub: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[56px]',
++  listIcon: 'absolute left-0 top-[4px] h-[20px] w-[20px] items-center justify-center',
++  listIconSub: 'absolute left-[26px] top-[4px] h-[20px] w-[20px] items-center justify-center',
++  listText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
++  listTextOn: 'flex-1 text-[14px] leading-[20px] font-normal text-report-amber-ink',
++  stillList: 'mt-[12px] rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
++  stillRow: 'relative h-[28px] flex-row items-center pl-[30px]',
++  stillRowSub: 'relative h-[28px] flex-row items-center pl-[56px]',
+ } as const;
+
