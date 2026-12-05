@@ -14,6 +14,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-498
+references:
+  - docs/reports/reviews/task-509/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-509/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-509/seat-integration-1.md
+  - docs/reports/reviews/task-509/seat-reality-check-1.md
+  - docs/reports/reviews/task-509/seat-regression-1.md
 priority: high
 type: build
 ordinal: 891
@@ -371,6 +377,38 @@ UNVERIFIED:
 - Item 5's exact mechanism (the retry does not depend on it).
 - Whether 278,620 and the station's 278,799 differ only by framing.
 - Item 1(d) is not decided here; FOR THE OPERATOR 1.
+
+Plan review round 1: 49 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-509/GROUNDER-PLAN.md; triage docs/reports/reviews/task-509/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded cut by the tool at f
+plan-compliance-agents-s5-1to3#2 HIGH folded words the new traile
+plan-compliance-agents-s5-1to3#3 MED folded for what may skip, a
+plan-compliance-agents-s7-s11#2 MED folded C1 to C5 do not wait
+plan-compliance-agents-s7-s11#3 MED folded becomes { testOnlySk
+plan-compliance-agents-s7-s11#5 MED folded if he says no, nothi
+plan-compliance-inc-1#1 HIGH folded This plan changes ne
+plan-compliance-inc-1#3 MED folded on an ENOENT error i
+plan-compliance-inc-1#4 MED folded Lines A, B and C of
+plan-compliance-ms-1#5 HIGH folded Both are written and
+plan-compliance-ms-1#7 MED folded freeze of RR-0810 it
+plan-compliance-plan-protocol#1 HIGH folded The conflict is FOR
+plan-compliance-plan-protocol#2 MED folded C2 to C5 (items 1 to
+plan-compliance-plan-protocol#3 MED folded a fix round skips it
+plan-compliance-plan-protocol#4 MED folded If a later station e
+plan-compliance-plan-protocol#5 MED folded was never placed, so
+plan-error-paths#1 HIGH folded only a successful re
+plan-error-paths#2 MED folded or holds a line that
+plan-error-paths#3 MED folded any other failure of
+plan-error-paths#4 MED folded with an assignee, la
+regression#1 CRITICAL folded Who makes the merge
+regression#2 HIGH folded stays content whatev
+regression#3 MED folded M2 is built so it ca
+regression#4 MED folded with no severity wor
+integration#1 MED folded with merge heads (an
+integration#2 MED folded M5 is the test that
+integration#3 MED folded The staged set count
+reality-check#1 HIGH folded M4b: the same fixtur
+reality-check#2 MED folded R3: it throws EACCES
+reality-check#3 MED folded first-parent chain (
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
