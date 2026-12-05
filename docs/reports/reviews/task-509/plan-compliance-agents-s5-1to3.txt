@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-05T19:00:57.600Z file_sha256=eec100161b74f816e7da0f98a90beb13aa3599b61d024968abbf1773a42496f8 prompt_sha256=c1e99193c003e83a0fabeff3927a3e463d07e73c116d1277e42b69e625fabf25
+🔍 Lens review of docs/reports/reviews/task-509/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — agents-s5-1to3, 2026-11-20 task-410 note "into chunks at FILE boundaries, the tool and never by hand" and "requires that every file changed from L to HEAD that the Files line covers, minus the exempt paths, is in exactly one chunk whose text equals what `git diff` (the pinned flag set `DIFF_ARGS`) prints for it" — PLAN-509-v1 §7 "If the measured range is over 80,000, the natural split is part 1 = C1 to C5 and part 2 = C6 and C7. The operator decides." — a hand split at commit boundaries puts scripts/hooks/check-lane-close.mjs and src/tests/backlog/check-lane-close.logic.test.ts in both parts (C2 adds tableLaunchErrors, C6 edits ROUND2 and roundSkip), so those two files sit in no single chunk and the close check must refuse — let `rule-lists.mjs lens-input` chunk at file boundaries, or move every edit of a file into one part.
+
+DEFER severity=MED — card gap line (1) "Wanted: the commit-time gate judges a merge as the range run does, or a lane merge command writes the trailers as the fold does (scripts/analysis/backlog-fold.mjs:208-212, :246)." — PLAN-509-v1 §1(d) "NEEDS THE PLAN GROUNDER'S RULING before C1. Spec 137 §7.4 is policy (137:204), so the operator may also need to rule" — the card names a gate change or a trailers-writing merge command, not a change of who makes the merge, and the plan rewrites PRACTICE_LINES[0] and adds a dated 7.4 sentence on an unheld ruling — drop the 1(d) ownership text and the PRACTICE_LINES[0] tail change until the ruling is pasted.
+
+DEFER severity=MED — card "The source design (task-498 plan v2 section 8): ROUND2 gains `narrowed: true`" and "`--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R." — PLAN-509-v1 §6 "The v1 design is dropped: the r2 files, `--changed-since` and the lensOut stem." — the card's named source design is not built and the substitute (brought paths) rests on RR-0813 and RR-0814, which are not in the pasted context — paste RR-0813 and RR-0814 or build the design the card names.
+
+DEFER severity=MED — agents-s5-1to3, 2026-12-02 note "the review diff the lane brief gives and the set (2) demands come from one function, `scripts/hooks/check-lane-close.mjs` `coverageOf` with `launchCommitOf`" and "so the review sees exactly what the close demands." — PLAN-509-v1 §6 "If every fix path is compliance, the round-1 outputs stand at R." — after the change the review diff still prints every covered L..HEAD path while the close demands only the content ones, and the plan amends neither that note nor the chunk-equality demand for a brought path whose L..HEAD diff changed after R — amend that note in C7 and state how the chunk-coverage check passes for a post-R brought path.
+
+DEFER severity=MED — card gap line (2) "Wanted: the commit hook refuses, or warns with the remedy, when a lane commit edits the table and the launch card does not name it." — PLAN-509-v1 §2(a) "With no board ref it passes." — in a clone with neither board ref the new hook neither refuses nor warns, so the table edit is still accepted at commit and refused only at close, the harm the gap line names — warn with the remedy naming the board commit route when the board ref is absent.
+
+DEFER severity=MED — card "It also clears the test-hygiene findings left from task-493 and lands the three tooling items of 2026-12-03." — PLAN-509-v1 §8 "Left on the card, frozen (RR-0810 item 2): everything in v1 section 7." — none of the nine task-493 findings, the phone suite at commit, the Spec 135 short notes or the CLAUDE.md sentence appears in the six plan items or on the card's Files line, and RR-0810 item 2 is not in the pasted context — amend the card Description under a pasted ruling or place the items in a slice that the Files line covers.
+
+MET — card gap line (3) "The fix is the -z form or core.quotepath false in the hook." — PLAN-509-v1 §3 — both `git diff --cached` calls become `git -c core.quotepath=false diff`, with P1 and P2 red tests.
+MET — card gap line (1) "Wanted: the commit-time gate judges a merge as the range run does" — PLAN-509-v1 §1(b) — merge heads judged through the same three arms, with M1, M2, M3 red tests.
+MET — card gap line (4) "Wanted: backlog-brief.mjs --grounder out prints both forms." — PLAN-509-v1 §4 — the severity-first-word form goes into GROUNDER_RULES (9), read by both briefs.
+MET — agents-s5-1to3 5.2 "Run **Ground-truth (§5.2) FIRST**" — PLAN-509-v1 Summary — items 1 to 4 rest on Heron's grounding, "nothing under DISAGREE".
+MET — agents-s5-1to3 5.3 "Rejected findings are written to the plan *with reasons*" — PLAN-509-v1 §4 "Why the clause and not a more tolerant reasonSev" — the dropped QUOTE_FORM and the dropped tolerant read each carry their reason.
+MET — card "Unless you are forced to do something - you do not do it" — PLAN-509-v1 §6 "Not built unless he rules it" — the generated-set widening is left unbuilt.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 6
+Rules met: none
+
+---
+⏱  108343ms (108.3s)
+📊 Tokens — total: 44932, input: 18827, output: 26105, reasoning: 24715

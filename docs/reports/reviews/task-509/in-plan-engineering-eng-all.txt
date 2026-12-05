@@ -1,0 +1,811 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:fb74538d9527c175b03f0aee7fc92ae2106b9bdaa0987f18b780dd3a00a4469c part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: a fix round re-reviews only the chunks the fix changed, not the whole range. It also clears the test-hygiene findings left from task-493 and lands the three tooling items of 2026-12-03. These items were cut from task-498 by RR-0762 D1. RR-0763 then let task-498 run to four review parts, and ruled that this card carries the right labels, all the context and its dependency and runs directly after task-498.
+
+Source:
+- RR-0762 D1 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3969-3972).
+- Operator, verbatim: "Task 498 D1 yes".
+- As put (:3970): "D1 take the cut (task-414 narrowed round 2 and nine findings to a successor card; reverses the RR-0752 join)".
+- Reading (:3972): "The successor card of task-498 (task-414 narrowed round 2 and the nine findings) is created by the planner fold under this D1 (RR-0693)".
+- task-498 plan v2, section 8, and the task-498 Description list "Moved to the successor card".
+- Spec 137 7.1 (docs/specs/00-architecture/137_mcqueue.md:209): "a new card replaces part of a running card or is asked for (RR-0694)".
+- RR-0763 (MD:3975, decision-346), operator, verbatim: "yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures ... yess to all". Ruled (:3977) and Reading (:3978): the task-498 successor card directly follows task-498.
+
+Scope:
+1. Task-414's narrowed round 2. The joins and rulings that move here:
+ - task-414 (backlog/tasks/task-414, labelled dead; RR-0336 item 7; RR-0371);
+ - RR-0752 (MD:3905), "Agreed update this task with the current tooling card", now reversed by RR-0762 D1 for task-498;
+ - RR-0544 (MD:2809), "we also creating larger cards/tasks".
+ - The source design (task-498 plan v2 section 8):
+   - ROUND2 gains `narrowed: true` (scripts/hooks/check-lane-close.mjs:527).
+   - `--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R.
+   - roundSkip (:565) stands round-1 outputs bound at R when out-<lens>-r2[-pN].txt with its in- input covers exactly those paths at HEAD.
+   - The round 2 GROUNDER.md re-issues the round-1 verdicts.
+   - The :688 message, scripts/analysis/backlog-lane.mjs:200 and Spec 08 (docs/specs/00-architecture/08_agents.md:364, :366, "task-414 narrows") name the new form.
+   - Why: on task-489 a one-line comment fix after round 1 forced a whole-range round 2 (RR-0751, RR-0752).
+2. Task-493's nine recorded findings (docs/reports/lanes/2026-12-03/mctool493/FINDINGS.md and TRIAGE.md):
+ - round 1 p2#1 and round 2 p2#1 (the KT loader throws);
+ - round 1 p2#3 (rename R2b);
+ - round 1 p2#4 (T10 title);
+ - round 1 p2#6 (NR4e non-empty assert);
+ - round 2 p1#4 (Task: draft-N trailer);
+ - round 2 p1#6 (KT2 assert);
+ - round 2 p2#3 (lensBrief signature);
+ - round 2 p2#4 (W1 guard).
+3. The 2026-12-03 note of task-498 (RR-0704, MD:3632, operator verbatim "4,. y 5. y 6. y"; source ~/Buildo-scratch/lanes-20261202/OPT-LANE-PHONE-RECORDS.md RECORDS 5, from line 612):
+ - the whole phone suite at commit (item 5);
+ - the Spec 135 short notes form and its test (item 4);
+ - one dated CLAUDE.md sentence that pre-commit also runs the phone tests (item 6).
+4. Task-493 §16 item 10: a scripts/CLAUDE.md row for the lane tools.
+5. The lens-count refusal at the end of an output lens run (orchestrator item 41, MD:3935, not a ruling: "a lens output with leaked notes should be caught when the lens run ends, not at close").
+ - task-498 catches it at `backlog-brief.mjs --grounder` and at plan-prep review.
+ - This card adds it to scripts/deepseek-review.js, through the close check's exported lensCountErrors (task-498 C1).
+
+Files: scripts/analysis/mcbylaws/gate.mjs, src/tests/mcbylaws-gate.logic.test.ts, docs/specs/00-architecture/137_mcqueue.md, scripts/analysis/backlog-lane.mjs, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, scripts/hooks/check-lane-close.mjs, src/tests/backlog/check-lane-close.logic.test.ts, scripts/analysis/rule-lists.mjs, src/tests/backlog/rule-lists.logic.test.ts, scripts/hooks/check-partial-staging.sh, src/tests/hook-partial-staging.infra.test.ts, docs/specs/00-architecture/08_agents.md, docs/reports/reviews/task-509/, docs/reports/lanes/
+
+Size: GUESS about 67,000 to 79,000 characters of review range:
+- task-414 20,000 to 30,000;
+- the findings 8,000 to 10,000;
+- the 2026-12-03 items about 37,000 (task-493 §10);
+- deepseek-review about 2,000.
+That is one review part.
+
+Rulings, verbatim: RR-0762 (:3969) as above; RR-0763 (:3975) as above; RR-0752 (:3905); RR-0704 (:3631) "1 y 2. y 3. y 4,. y 5. y 6. y"; RR-0544 (:2809); RR-0672 (:3441) "1 yes as long as these dont circumvent the interntion of the rules".
+
+Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts). Nothing else joins this card from task-498.
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+Planner: Lark-Plan-509
+Plan id: PLAN-509-v1 (the first slice of this card: the five items verified by the separate grounder Heron-Rule-T509 under RR-0809, then the narrowed round 2 under RR-0813 and RR-0814; the planner's earlier draft was never placed)
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+Head read: wf2/board 46c502ba0f7987b52a2813a6e61c92253050a55a (/Users/brettpreston_macmini/Buildo-wt-board). Read-only. The planner wrote no files and ran no tests, hooks or generators.
+
+Summary:
+- Board head: 46c502ba0f7987b52a2813a6e61c92253050a55a. Its only change since b0338f0d2 is the task-509 card (`git diff --stat b0338f0d2 HEAD -- scripts src docs/specs` is empty), so every cite from v1 still holds at this head.
+- Source for items 1 to 4: Heron's grounding (~/Buildo-scratch/lanes-20261205/planners/GROUNDING-509-gaps-Heron.md), which stands; nothing under DISAGREE.
+- Item 5 has a probable cause, unproven, with a fix and a red test.
+- Item 6 is much smaller than v1. On task-508 the strict reading of RR-0814 saves nothing; a reading put to the operator saves the whole second review (figures in item 6).
+- Size guess for all six: 55,000 to 65,000 characters, one review part.
+- The live lanes mcapp499 and mcengine508 change no path on the Files line below.
+0. Rules, order, form
+- Rules quoted (DoD #1):
+- RR-0809 (MORNING-DECISIONS.md:4260): "they need to be grounded and verified".
+- RR-0810 item 2 (:4266): everything else on the card is frozen.
+- RR-0812 (:4278): "run 509 now".
+- RR-0813 (:4284): the narrowed round 2 is added; the freeze is lifted for that item only.
+- RR-0814 (:4290): "should only be shortened when you are trying to comply with the rules not an issue with the content".
+- The card's dated note of 2026-12-05 (card line 127): "Unless you are forced to do something - you do not do it".
+- Commits, in this order:
+- C1 item 1
+- C2 item 2
+- C3 item 3
+- C4 item 4
+- C5 item 5
+- C6 item 6
+- C7 the Spec 08 note of item 6
+Each commit goes through the real hooks, subject fix(137_mcqueue), trailer "Task: task-509". Test-only commits use test(137_mcqueue).
+- A choice for the plan grounder: C5 (the flake) could go first, because it protects this lane's own station runs. I kept the coordinator's order.
+- check-lane-close.mjs, rule-lists.mjs and .husky/* are table protected_paths, so their changes land before the close commit.
+- gate.mjs is McBylaws "protected", not layer23. It needs no McBylaws-Task line (precedent 775628461), and its push asks the operator's tty approval.
+
+1. Merge messages (C1)
+
+(a) M4 first, a red-or-proof test in src/tests/mcbylaws-gate.logic.test.ts. A fixture whose commit-msg hook records whether MERGE_HEAD exists runs a real `git merge --no-ff -m 'Merge side' side`, and the record shows it does.
+- check-task-files.mjs:43-44 already relies on this.
+- If M4 fails, the lane stops and reports.
+
+(b) The gate change. Kept from v1, as the grounder required: the index against every parent, not `diff --cached` against HEAD.
+- gate.mjs commitMsg (:229-251) gains mergeHeads(cwd): `git rev-parse --git-path MERGE_HEAD`, the same read as loop-gate-context.mjs:237-245. An unreadable file gives CANNOT.
+- It gains stagedCombined(cwd, heads): the intersection of `git diff --cached --name-only -z --no-renames <rev>` over HEAD and every merge head, each path entered as status M (mergeArms :307).
+- The skip at :232 becomes: with merge heads, judge the combined entries through the same three arms (an empty set passes). With none, only `Revert ` is skipped.
+- Red tests:
+- M1: an evil merge resolution, run --commit-msg, gives exit 1 and FAIL:H:no-approved. Red today: exit 0.
+- M2: a clean merge passes.
+- M3: parity with `--ci --base` on the committed merge, which shows the same verdict on its sha.
+- Pin moved once: H5 at mcbylaws-gate.logic.test.ts:98-108. A "Merge" message with no MERGE_HEAD is now judged (exit 1, FAIL:H:no-approved).
+- The guard H5 protected: commit time used to diff the whole merged-in side, not the merge's own change. stagedCombined now answers that.
+- The fold tests use stub hooks (backlog-fold.logic.test.ts:36) and do not move.
+
+(c) The written half the grounder found missing. One sentence at the end of Spec 137 §7.4 (137_mcqueue.md:218):
+"A lane's merge of a named board commit carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does."
+- The same sentence goes in the lane brief as a new line after PRACTICE_LINES (backlog-lane.mjs:167-171).
+
+(d) Who makes the merge. This is a conflict in the written rules.
+- Practice 1 (the 137 note at :154, and backlog-lane.mjs:168) says the orchestrator "makes the board merges into the lane".
+- 7.4 (:218) says "A running lane merges another lane's fold ... it merges a named board commit".
+- Proposed reading: the orchestrator names the board commit, as text; the lane makes the merge in its own worktree.
+- Why this reading:
+- Practice 1's own first clause (only the lane writes its card file after launch) is broken by any merge that resolves the card. e82e468e4 hand-resolved the task-508 card.
+- The lane's merge commit is the one that carries the lane's trailers through the lane's hooks.
+- Text: PRACTICE_LINES[0]'s tail changes from "and makes the board merges into the lane" to "and names the board commit the lane merges". 7.4 gains a dated sentence (M-246, prior text kept) saying it supersedes that clause of the 2026-12-02 note.
+- NEEDS THE PLAN GROUNDER'S RULING before C1. Spec 137 §7.4 is policy (137:204), so the operator may also need to rule; the grounder says which.
+
+Pins:
+- The 7.6 sha does not move. knownTraps hashes only the §7.6 text (rule-lists.mjs:77-85), and the edit is in 7.4.
+- The SP1/SP2 checks on 7.4 (backlog-brief.logic.test.ts:148-160) use toContain and stay green. A new SP4 there pins the sentence.
+- L2 (backlog-lane.logic.test.ts:353) pins only the prefix "after launch only the lane writes its card file", which is kept.
+- SP3 (backlog-brief.logic.test.ts:290-300) reads the 2026-12-02 note line, which is not edited.
+- A new L3 in backlog-lane.logic.test.ts pins the merge sentence in every brief.
+- The list queue-137 is the whole of Spec 137 (rule-lists.json). No card that is plan-reviewed but not yet launched carries a queue-137 input (checked by listing docs/reports/reviews/*/in-plan-compliance-*), so the launch gate refuses no one.
+
+Precedents:
+- Gate: 775628461.
+- Spec 137 and brief text: 58e2ef097 (task-498 C6, 7.4) and 5c4476dc9 (practice 4).
+- Merge forms the sentence names: aac43869d, 80ef23f5a. e82e468e4 is the refused form.
+
+2. Table row after launch (C2)
+
+(a) Kept from v1: the refusal at commit.
+- In check-lane-close.mjs check(), before `if (moves.length === 0) return ...` (:995), new tableLaunchErrors runs when staged (:973) holds scripts/analysis/rule-lists.json.
+- What it reads:
+- On HEAD refs/heads/wf2/board it passes (a board commit, the form of b0338f0d2).
+- With no board ref it passes.
+- Per Task: trailer: the board copy, its @lane- assignee, launchCommitOf (:171) with L an ancestor of HEAD, and baseTask = `git show L:<file>` (as :1045-1056).
+- In a merge, a table blob equal to MERGE_HEAD's passes (the S3 pattern, :984).
+- It refuses when !coveredBy(filesEntries(baseTask), table), which is :1098's ownsTable test. The refusal names the remedy: a board commit under its ruling (b0338f0d2), then merge that named board commit (80ef23f5a).
+- Red tests T2a to T2e, as in v1 (scenario :113):
+- T2a: RUNNING, staged table, launch Files without it: refused. Red today: exit 0.
+- T2b: launch Files names it: exit 0.
+- T2c: mergeHead 'same': exit 0.
+- T2d: on wf2/board: exit 0.
+- T2e: noBoard: exit 0.
+- Not moved: the T4 controls (:1680-1692) and the close cases (:584-588).
+
+(b) Added: the misleading text at rule-lists.mjs:362.
+- Today it says "(add a row to the table, or fix the Files line)".
+- It becomes "(add a row to the board's table (a lane's own row applies only when its launch Files line names scripts/analysis/rule-lists.json: land the row on the board under its ruling and merge that named board commit), or fix the Files line)".
+- The text must still start "(add a row": the check-tasks parser at rule-lists.mjs:620 matches `/matched by no row[^:]*: (.*?) \(add a row/`. :620 is unchanged.
+- Pins: rule-lists.logic.test.ts:401 and rule-lists-table.logic.test.ts:189, :356 match only "matched by no row" and do not move. The heading at rule-lists.mjs:1116 is not changed.
+- New red test RL1 in rule-lists.logic.test.ts, next to :401: the refusal contains "a lane's own row applies only when its launch Files line names".
+- This puts rule-lists.mjs and rule-lists.logic.test.ts on the Files line.
+- Precedent: 3c16befd9 (a check at the records commit); fbed4bac8 (rule-lists.mjs refusal text).
+
+3. check-partial-staging.sh (C3)
+
+Grounder's facts, re-read at head:
+- Loop 1 at :13-15 fails open: a quoted pathspec matches nothing, so `git diff --quiet` returns 0.
+- Loop 2 at :23-31 fails closed: "(size unreadable)".
+- There are 38 tracked non-ASCII names (`git -c core.quotepath=false ls-files`).
+- Under quotepath=false no tracked name is still quoted (count 0).
+
+Fix: both `git diff --cached --name-only --diff-filter=ACMR` become `git -c core.quotepath=false diff ...` (the form of check-task-files.mjs:20).
+
+Why quotepath and not -z:
+- The hook runs under bash from .husky/pre-commit:16, but its shebang is #!/bin/sh and its test runs it with `sh` (hook-partial-staging.infra.test.ts:47).
+- -z needs bash's `read -d ''`, so it would change the test's runner too.
+- quotepath is POSIX and fixes all 38 tracked names.
+- Residual, not built: a name holding a tab, newline, double quote or backslash (none tracked).
+
+Red tests:
+- P1: a staged 1 KB 'task-1·B.md' gives exit 0. Red: exit 1, "(size unreadable)".
+- P2: a staged 'task-1·B.md' with unstaged edits gives exit 1 naming "  task-1·B.md". Red: exit 0.
+- Not moved: tests :68-132; the first-line pin :89-92; hooks-composition :470-481.
+- Gap lines merged: the card's "Further gap line of 2026-12-05" for this hook is the same defect; this commit closes both lines.
+- Precedent: fbc88d30d, 50a472147.
+
+4. Grounder forms (C4): the severity clause only
+
+QUOTE_FORM is dropped. The verdict-quote rules (4), (5) and (6) have been printed since 5c4476dc9.
+
+GROUNDER_RULES (9) at check-lane-close.mjs:88 becomes:
+"(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; the severity is the FIRST word of the reason ("LOW because ..."), a severity word later in the reason (severity=LOW) is not read, and pile or wontfix closes only a LOW or NIT"
+
+Why the clause and not a more tolerant reasonSev:
+- reasonSev (:210-211) reads only the first word on purpose. S5 (task-453), in its comment: "a severity word later in the reason ('not a NIT') sets nothing". A tolerant read would bring that false match back.
+- The clause is one string, read by both briefs (GROUNDER_RULES_TEXT).
+
+Pins:
+- GF3 (backlog-lane.logic.test.ts:1109) count 13 is unchanged.
+- :1110 is built from the export.
+- BR1's phrase for (9), "a reason of 30 or more characters" (:1093-1095), is kept.
+- GF1 (backlog-brief.logic.test.ts:214) loops the export.
+
+Red test FW3 in backlog-brief.logic.test.ts:
+- GROUNDER_RULES[8] contains "FIRST word of the reason".
+- outcomeErrors agrees: a reason "LOW because ..." with pile passes; "... severity=LOW" on a lens MED with pile is refused.
+
+Precedent: 5c4476dc9.
+
+5. The fixture-copy flake (C5)
+
+Evidence:
+- Both station failures are the same throw at `fs.cpSync(t.dir, board, ...)` (backlog-lane.logic.test.ts:57): "ENOENT, No such file or directory '<T>/bl-lane-board-XXXX/board/.git/objects'". Runs b6652bbfd-20261205-105835/suite.log:1155, :3676 and 80ef23f5a-20261205-132953/suite.log:1358.
+- Each failing call was the FIRST use of its fixture key:
+- :801 `prepFixture({type:'fix', files:'src/lib/massing/geometry.ts'})`
+- :1028's `extraOf({type:'fix'|'build'})`
+So the template was built (makeProject, mk, git commit, then plantEvidence's two git commits) and copied milliseconds later. Copies from an already-cached template have never failed.
+- The partial destinations still exist. bl-lane-board-4VTsyb/board/.git holds only config and objects/ (9 fan-out dirs). bl-lane-board-92nAMj holds config and 45 dirs. The copy died inside the source's .git/objects.
+- No test cleans tmp dirs (helpers.ts:38-40 is mkdtemp only), and the sources (bl-proj-*) are still present. So no teardown and no other case removes the source.
+- Vitest forks do not share the module-level Map. The flake window opened with da7b13118 (2026-12-04, "fixture boards copied per case").
+
+Probable cause (UNVERIFIED as to the exact file):
+- git 2.56 ends every commit by starting `git maintenance run --auto --detach` in the background.
+- That run takes the lock file .git/objects/maintenance.lock and removes it when it exits.
+- So a copy of .git/objects begun just after the template's last commit lists that file, then finds it gone.
+- No pack exists in any sampled template, so no repack ran. Only the lock and auto-check fit.
+
+Fix:
+- In fixtureBoard, right after makeProject(): `git(board, 'config', 'maintenance.auto', 'false'); git(board, 'config', 'gc.auto', '0')`.
+- It is repo config, so plant-evidence.mjs's and backlog's own git children inherit it, and the copies carry it.
+- No retry is added.
+
+Proof, since the race cannot be made red on demand:
+- FB0 (mechanism, red-green): in a temp repo, a `git commit` run with GIT_TRACE2_EVENT=<file> shows a child "maintenance run --auto" with no setting, and none with maintenance.auto=false.
+If FB0 shows no such child, the hypothesis is wrong. The lane stops and reports, and falls back to a bounded retry only by plan v3.
+- FB1: every fixture board reads `git config maintenance.auto` = false (red today: unset).
+- Precedent: da7b13118.
+
+6. The narrowed round 2, re-designed to RR-0814 (C6, C7)
+
+Today's code already excludes records. fixPaths (check-lane-close.mjs:1076) drops backlog/ (the card) and the table's exempt paths: docs/reports/lanes/**, docs/reports/reviews/**, the surface goldens, the rules page and others. Card notes, lane report files and review records therefore never reach round 2. A commit message moves no path. None of this is rebuilt.
+
+What is left to class is each path p in fix = fixPathsOf(R) (covered by the Files line, not exempt, not backlog/). The tool decides from git alone. p is COMPLIANCE ("brought from the board") only when all three hold:
+- (a) No non-merge commit on the first-parent chain R..HEAD touches p: `git rev-list --first-parent --no-merges R..HEAD -- p` is empty.
+- (b) A merge M on that chain has a second parent B that is an ancestor of the board ref (a named board commit), and blob(HEAD:p) == blob(B:p).
+- (c) The lane side did not change p between merge-base(M^1, B) and M^1, so the merge dropped no reviewed lane change.
+
+Everything else is CONTENT: code, seed, test, generated files, any path made or resolved in a merge (the combined diff), and a lane's own table edit. Item 2 refuses such a table edit unless the launch card names the table, so a ruled row reaches a lane only as a brought board path.
+
+Rule:
+- If every fix path is compliance, the round-1 outputs stand at R. They need a STATION.pass on a commit at or after the last change (stationProblem :585-596, reused). The round line uses the existing summary.skipped path (:369-372).
+- If any content path is in fix, the whole-range round 2 stands as today.
+- The test-only skip (:606-620) is unchanged.
+- Mixed test plus brought paths is refused, not merged into one skip. That is the stricter choice, and the plan grounder can widen it.
+
+Why this is safe: a brought path is the board's own blob. It was not changed by the lane, and no lane change was dropped by (c). Its content was reviewed, or ruled, where it was made. The station still proves the merged tree.
+
+Code:
+- ROUND2 (:568) gains `brought: true`.
+- roundSkip (:606) gains a pure callback brought(p), default `() => false`, so T3b (:1642-1658) is unchanged. It returns skip when every fix path passes brought().
+- check() builds brought from the three git reads.
+- The :729 message names the content paths that kept the whole round.
+- The layout text (:659) and backlog-lane.mjs:189 replace "the narrowed round 2 is task-509" with the brought-path rule.
+- C7: a dated note after 08_agents.md:366 (M-246 form, the form of 3c16befd9).
+
+The v1 design is dropped: the r2 files, `--changed-since` and the lensOut stem. The lens-input naming question is moot and was not resolved.
+
+Red tests in check-lane-close.logic.test.ts:
+- N1: pure roundSkip.
+- N2: a scenario whose round-1 fix is a merge of a fixture board commit that changes a covered path the lane never touched, with STATION.pass: closes. Red: refused "needs the whole-range round 2".
+- N3: the same merge that also re-makes a covered file (combined diff), or that takes the board's side over a lane change (rule c): refused.
+
+Pins:
+- backlog-lane.logic.test.ts:318 ("the narrowed round 2 is task-509") is re-pinned once, in C6.
+- :327 "under the SAME names" is kept.
+- WR at :1616 and :1635 keep their prefix "needs the whole-range round 2 at HEAD".
+
+Cost of C7: the Spec 08 note changes list agents-s7-s11. task-130 (LATER) carries that plan input, so it must be re-made if task-130 launches after this fold.
+
+Worked example, task-508 (computed with the close's own coverageOf rules, ~/Buildo-wt-mcengine508):
+- Range: launch L = 8c2c017cd, R = 74d1c0e6f (round-1 inputs; 4dc3ee369 changed only the card), HEAD = 80ef23f5a.
+- Whole round 2 today: 75 paths, 278,620 characters. The station's figure is 278,799.
+- After R, 403 paths changed. 110 are covered: 104 are exempt goldens, and the card is backlog/.
+- That leaves 6 fix paths, 14,499 characters:
+- Brought (compliance), 4 paths, 5,706 characters: docs/reference/maxbld-report-v2-schema.md (1,423), maxbld-report-v2.schema.json (1,418), maxbld-report-v2.types.ts (776), src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (2,089).
+- Content, 2 paths, 8,793 characters: scripts/surfaces/_schema/report-v2.decl.json (1,407) and scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json (7,386). Both were re-made by their generators inside the merge, so they differ from both parents.
+- Strict RR-0814 result: content changed, so the whole round stands at 278,620. The saving is 0.
+- v1's narrowing would have reviewed 14,499.
+
+FOR THE OPERATOR, a cleaner line the code supports. Count also as compliance a merge-made path that is in the fold's generated set (backlog-fold.mjs generatedSet: outputs with a generator, re-made on the merged tree).
+- task-508 would then have needed no re-review (0 of 278,620).
+- The risk: a generated output combining both sides' content was never reviewed as combined (the landing sample, 7,386 characters).
+- Not built unless he rules it.
+
+7. Size (GUESS)
+- Raw changes: about 36,000 characters.
+- Item breakdown: 1 about 12,000; 2 about 8,000; 3 about 2,500; 4 about 1,500; 5 about 2,000; 6 about 10,000.
+- Context lines of the long check-lane-close.mjs lines add 20,000 to 30,000.
+- Total: 55,000 to 65,000. One part.
+- If the measured range is over 80,000, the natural split is part 1 = C1 to C5 and part 2 = C6 and C7. The operator decides.
+
+8. Left on the card, frozen (RR-0810 item 2): everything in v1 section 7.
+
+9. Commit messages: no R-XX, M-n, LC-n, INV-n or BOOT-1 token (no R-LF, R-MA, R-KP, M-246 in a message); rows are named in words; RR-NNNN appears only in Operator-Ruling lines.
+
+Known traps block:
+1: not applicable, no test count or exact-list pin is moved by two commits; each pin (H5, backlog-lane.logic.test.ts:318, GROUNDER_RULES text) is moved once in one commit
+2: not applicable, no generated output moves: no new file, no table row, no seed or golden; the 7.6 sha is unchanged because 7.4 is outside the hashed section
+3: applies, section 9 and the subject and trailer form in section 0
+4: applies, section 0: every cite re-read at 46c502ba0; the live lanes mcapp499 and mcengine508 change no path on the Files line
+5: not applicable, no page-table key is added or removed; no report surface, response fixture or landing sample is edited by this card
+6: not applicable, no new file is created in this slice; every test goes into an existing test file
+7: applies, the pin lists in sections 1 to 6, each found by grep (H5, L2, SP1 to SP3, :401, :189, :356, GF3, BR1, T3b, WR, :318)
+8: applies, section 1 (MERGE_HEAD during commit-msg, M4), section 2 (trailer, board ref, card at L), section 6 (git reads of R..HEAD, second parents, blobs; ROUND2 constant)
+9: not applicable, no golden or witness capture is made or carried over; no capture writer runs in this slice
+10: applies, the Files line is written once, in the Description (text above)
+11: applies, section 6: no new record kind; STATION.pass and the round line are written once, by the existing tools
+12: not applicable, no UI change: hooks, gate, lane tools, tests and two spec notes; no page or phone layout moves
+13: not applicable, no no-value or placeholder copy; the new strings are refusal and brief text taken from the code they describe
+14: applies, section 8: the task-498 section 8 items are item 6 here or frozen under RR-0810 item 2 and listed as left
+
+Critical files:
+- /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws/gate.mjs (:229-251, :297-325)
+- /Users/brettpreston_macmini/Buildo-wt-board/scripts/hooks/check-lane-close.mjs (:88, :568, :585-620, :659, :729, :973-995, :1076, :1098)
+- /Users/brettpreston_macmini/Buildo-wt-board/docs/specs/00-architecture/137_mcqueue.md (:154, :218)
+- /Users/brettpreston_macmini/Buildo-wt-board/src/tests/backlog/backlog-lane.logic.test.ts (:33-58, :318, :353, :1085-1112)
+- /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/rule-lists.mjs (:362, :620)
+
+UNVERIFIED:
+- M4: MERGE_HEAD present at commit-msg on an automatic merge. check-task-files.mjs:44 already assumes it.
+- Item 5's exact mechanism. FB0 decides it.
+- Whether 278,620 and the station's 278,799 differ only by framing.
+- Item 1(d) waits on the plan grounder's ruling.
+

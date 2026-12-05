@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-05T19:00:57.600Z file_sha256=acfeb5e7ddb8dc54c3df607cfa684af09e744845d96ae0c767cca74bf257327b prompt_sha256=88f6a2f3e4a54de6787093e4b01893a1b856d77bedbc2431c6c10e1ab54454e3
+🔍 Lens review of docs/reports/reviews/task-509/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card dated note 2026-12-05 "Unless you are forced to do something - you do not do it", and gaps note item 1 "Wanted: the commit-time gate judges a merge as the range run does, or a lane merge command writes the trailers as the fold does" — plan 1(d) "NEEDS THE PLAN GROUNDER'S RULING before C1" — the plan also rewrites Spec 137 7.4 with a dated supersession sentence, rewrites PRACTICE_LINES[0] ("names the board commit the lane merges") and adds a brief line, a merge-ownership policy no pasted note or ruling names, and admits the ruling it needs is not in hand — cut 1(c) and 1(d) out of C1 and build only the gate change 1(a)(b) the note names, reopening the text as its own ruled item.
+
+BUG severity=MED — task-508 gaps note item 4 "the output grounder brief does not print the outcomes pre-check's forms (severity read from the first word of the verdict reason, check-lane-close.mjs:210-211; quotes matched after stripping)" — plan 4 heading "Grounder forms (C4): the severity clause only" — only one of the two named forms is printed; nothing carries the quotes-matched-after-stripping form, so the ruled item is half met — add the stripping form to GROUNDER_RULES (9) and extend FW3 to assert it.
+
+BUG severity=MED — gap line of 2026-12-05 "If it recurs, the copy needs a retry or a per-case source" — plan 5 "No retry is added." and Summary "Item 5 has a probable cause, unproven" — neither named remedy is built; the substitute (maintenance.auto false, gc.auto 0 on the fixture repo) rests on a cause the plan itself marks UNVERIFIED — add the named retry or a per-case source beside the config, or hold C5 until FB0 proves the mechanism.
+
+DEFER severity=MED — RR-0799 note "Three lines join this card. They are not planned yet; the planner places them in the plan and the Files line." — NONE (the Files line carries no Spec 135 or Spec 136 file and no plan-review tool, and plan section 8 defers to an unpasted "everything in v1 section 7") — Lines A, B and C are neither planned nor visibly retained, so the operator's "yes add now" may be silently dropped — either name the three lines as frozen in section 8 or plan them; cannot see which covers it.
+
+DEFER severity=LOW — card scope 1 "`--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R" — plan 6 "The v1 design is dropped: the r2 files, `--changed-since` and the lensOut stem." — the flag and r2 naming the card specifies are unbuilt, replaced by the brought-path rule on the plan's own reading of RR-0814 — RR-0814 "should only be shortened when you are trying to comply with the rules not an issue with the content" plausibly supports the stricter rule, but the substitution needs one grounder line before lock.
+
+MET — gaps note item 1 first arm "the commit-time gate judges a merge as the range run does" — scripts/analysis/mcbylaws/gate.mjs stagedCombined per plan 1(b) with M1 "an evil merge resolution, run --commit-msg, gives exit 1 and FAIL:H:no-approved" — the wanted arm is built with a red test.
+
+MET — gaps note item 2 "Wanted: the commit hook refuses, or warns with the remedy, when a lane commit edits the table and the launch card does not name it" — scripts/hooks/check-lane-close.mjs tableLaunchErrors, plan 2(a) "new tableLaunchErrors runs when staged (:973) holds scripts/analysis/rule-lists.json" with T2a — the refusal keys on the launch card's Files coverage, as worded.
+
+MET — further gap line of 2026-12-05 "The fix is the -z form or core.quotepath false in the hook" — plan 3 "both `git diff --cached --name-only --diff-filter=ACMR` become `git -c core.quotepath=false diff ...`" — one of the two named remedies is built, with P1 and P2 red tests.
+
+MET — RR-0813 "the narrowed round 2 is added" — scripts/hooks/check-lane-close.mjs "ROUND2 (:568) gains `brought: true`" with N2 and N3 — a narrowed round 2 exists in the plan.
+
+MET — card Files line "Files: scripts/analysis/mcbylaws/gate.mjs, ... docs/reports/lanes/" — every file the plan edits (gate.mjs, 137_mcqueue.md, backlog-lane.mjs, both backlog tests, check-lane-close.mjs, rule-lists.mjs, check-partial-staging.sh, 08_agents.md) appears on that line.
+
+MET — card scope 1 "The :688 message, scripts/analysis/backlog-lane.mjs:200 and Spec 08 ... name the new form" — plan 6 ":729 message names the content paths" and C7 "a dated note after 08_agents.md:366" — the message, lane tool and Spec 08 text all move with the new form.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 5
+Rules met: none
+
+---
+⏱  69464ms (69.5s)
+📊 Tokens — total: 36880, input: 18717, output: 18163, reasoning: 16922

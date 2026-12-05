@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-05T19:00:57.598Z file_sha256=bfdc6859640251c926d3718e64669a3fcbfc9b3d948ab9f6fa47a772aa1bb353 prompt_sha256=65771f7e350ce0f3c2626ecc6b2b8526fedf021a99661f95f810af5acc069277
+🔍 Lens review of docs/reports/reviews/task-509/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope items 2 to 5, "2. Task-493's nine recorded findings (docs/reports/lanes/2026-12-03/mctool493/FINDINGS.md and TRIAGE.md)" and "5. The lens-count refusal at the end of an output lens run" — NONE (no plan step and no Files entry; no file on the Files line reaches scripts/deepseek-review.js, scripts/CLAUDE.md or the phone suite; plan section 8 reads "Left on the card, frozen (RR-0810 item 2): everything in v1 section 7", and v1 is not pasted) — four of the card's five scope items, the nine findings, the phone suite and the Spec 135 short notes and the CLAUDE.md sentence, the scripts/CLAUDE.md row, and the deepseek-review lens-count refusal, have no step, so the card cannot close on its own scope — add one C-step and one Files entry per card scope item, or paste the RR-0810 and RR-0813 words that freeze them.
+
+BUG severity=HIGH — spec 08 §7 rule 6, 2026-11-20 fix-round note item 3, "the close requires every in- input and out- output to equal the diff of the whole range at HEAD" — plan section 6 "If every fix path is compliance, the round-1 outputs stand at R." — clause unmet: the plan lets round-1 outputs stand at R with HEAD moved and re-makes no input or output, and the only skip the pasted list names is the TEST_ROOT-only fix plus STATION.pass (2026-11-26 note), not a brought-path class — get a ruling that stands the brought-path skip, or re-make every input and output at HEAD as the clause requires.
+
+DEFER severity=MED — card scope 1, "`--review-diff task-N --changed-since <R>` prints the L..HEAD diff of the covered paths changed after R." — plan section 6 "The v1 design is dropped: the r2 files, `--changed-since` and the lensOut stem." — card item 1's named mechanism is replaced by `brought: true`, a form no pasted ruling names — cite the ruling that supersedes that card line, or build the named mechanism.
+
+DEFER severity=MED — Implementation Notes, RR-0786 e, "the operator names a new planner trap for Spec 137 section 7.6 (the fifteenth, by ruling)" and "Join this card's Spec 137 commit" — plan known traps "The 7.6 sha does not move. knownTraps hashes only the §7.6 text", with traps 1 to 14 only — the fifteenth trap is not written into §7.6 and the plan declines to move its sha, contrary to the pasted instruction — add the §7.6 sentence in the Spec 137 commit, or record a ruling that defers it.
+
+DEFER severity=MED — spec 08 §7 rule 10 (a), "No recommendation goes to the operator without its rule quoted with `file:line`" — plan section 6 "FOR THE OPERATOR, a cleaner line the code supports." — the generated-set count recommendation cites backlog-fold.mjs generatedSet and character counts but quotes no rule with file:line — quote the governing rule with file:line before it reaches the operator.
+
+DEFER severity=MED — spec 08 §11.9 TKT-1, "`Done-condition:` (the task's acceptance criteria)" and "`max_fix_rounds:` a number" — card "## Acceptance criteria" is empty and plan section 0 has no Done-condition or max_fix_rounds line — the plan carries no done-condition and no fix-round cap, so no close can test it — fill the card's acceptance criteria and state Done-condition and max_fix_rounds in the plan header.
+
+DEFER severity=MED — spec 08 §11.1, "A plan or fold may not contain a claim that COULD be executed but wasn't" — plan section 5 "Probable cause (UNVERIFIED as to the exact file)" — the maintenance-lock mechanism is an executable claim whose proof FB0 is scheduled in C5, after approval — run FB0 now and paste its trace into the plan before the fold.
+
+DEFER severity=LOW — spec 08 §11.9 TKT-2, "Every reply ends with one line `STATUS: ready|blocked|failed|dropped`" — NONE, the plan ends at "Item 1(d) waits on the plan grounder's ruling." — the planner reply carries no STATUS line — end the plan with STATUS: blocked, naming the 1(d) ruling as the question.
+
+MET — Implementation Notes "(1) Merge messages" gap line — plan section 1 — M4 plus M1 to M3 and the Spec 137 §7.4 sentence make the commit-time gate judge a merge by its combined diff.
+
+MET — Implementation Notes "(2) Rule table row after launch" gap line — plan section 2 — tableLaunchErrors with T2a to T2e refuses the post-launch table edit and names the remedy commits.
+
+MET — Implementation Notes "Further gap line of 2026-12-05: scripts/hooks/check-partial-staging.sh:24-31" — plan section 3 — the core.quotepath form with P1 and P2 red tests closes the non-ASCII refusal.
+
+MET — Implementation Notes "Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 failed once" — plan section 5 — fixture-board git config with FB0 red-green and FB1 covers the ENOENT copy flake.
+
+MET — Implementation Notes "(4) Grounder brief" gap line — plan section 4 — GROUNDER_RULES (9) with FW3 and the kept reasonSev first-word read satisfies the forms.
+
+MET — spec 08 §11.3 — plan sections 1 to 6 — every lock names its red and green direction ("Red today: exit 0", "Red: exit 1").
+
+MET — spec 08 §11.4 — plan sections 1 to 6 — cases, fixtures, invocation and red/green expectations are written into the plan per item.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 8
+Rules met: 11.3, 11.4
+
+---
+⏱  70537ms (70.5s)
+📊 Tokens — total: 44824, input: 27868, output: 16956, reasoning: 15553

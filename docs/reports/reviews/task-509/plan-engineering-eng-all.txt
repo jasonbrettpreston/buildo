@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-05T19:00:57.599Z file_sha256=8cb697154b5147e111868f42ef976ddc4bde0d43cdf9dc852cc62db24cefd021 prompt_sha256=6fc060c40a4675135a679cf8873a36e5cf80a588cbc8b34e2879176124704280
+🔍 Lens review of docs/reports/reviews/task-509/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 5. Test-Layer Map "Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard)" — C1(c) "The same sentence goes in the lane brief as a new line after PRACTICE_LINES (backlog-lane.mjs:167-171)." — the identical sentence is copied into Spec 137 §7.4 and PRACTICE_LINES and pinned by two independent tests ("A new SP4 there pins the sentence", "A new L3 in backlog-lane.logic.test.ts pins the merge sentence in every brief"), so editing one copy drifts from the other with both suites green — add one parity assertion comparing the PRACTICE_LINES line text to the §7.4 sentence (same shape as SP1/SP2's `toContain` on 7.4)
+
+DEFER severity=MED — 11. Plan Compliance Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests" — "Commits, in this order: C1 item 1 ... C7 the Spec 08 note of item 6" — the plan lists seven commits and no self-skeptical checklist step, and no WF3 sibling-bug list for the merge-gate and quotepath fixes (the two defect classes most likely to have siblings), so the §11 always-applies item is unplanned — add a numbered step before Green Light that produces the 5-10 item PASS/FAIL list and the 3-5 sibling-bug check, with the items drawn from item 1's merge path and item 3's quoted-pathspec path
+
+DEFER severity=LOW — 5.3 Red-Green Test Cycle "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — "The layout text (:659) and backlog-lane.mjs:189 replace \"the narrowed round 2 is task-509\" with the brought-path rule." — the backlog-lane.mjs side is re-pinned (":318 ... is re-pinned once, in C6") but the check-lane-close.mjs:659 layout text changes with no failing test named, unlike every other string change in the plan (SP4, L3, RL1, FW3) — name a red assertion on the :659 layout text in check-lane-close.logic.test.ts in C6
+
+DEFER severity=LOW — 5.2 Test File Pattern "`*.infra.test.ts` | API routes, DB queries, external calls" — "M1: an evil merge resolution, run --commit-msg, gives exit 1 and FAIL:H:no-approved." — the new M1 to M4 cases spawn real git subprocesses (`git merge --no-ff`, `git rev-parse --git-path MERGE_HEAD`) yet land in `src/tests/mcbylaws-gate.logic.test.ts`, the row the table assigns to pure logic, not external calls — either move M1 to M4 to `src/tests/mcbylaws-gate.infra.test.ts` or state in the plan why the gate's subprocess cases stay in the logic file
+
+MET — 5.2 Test File Pattern — "src/tests/backlog/check-lane-close.logic.test.ts" and "src/tests/hook-partial-staging.infra.test.ts" on the Files line — logic changes land in `*.logic.test.ts`, the hook change in `*.infra.test.ts`, matching the table
+
+MET — 5.3 Red-Green Test Cycle — "T2a: RUNNING, staged table, launch Files without it: refused. Red today: exit 0." — every one of the six items names a test that fails at head before the code (M1, T2a, P1, FW3, FB1, N2)
+
+MET — 2.1 The "Unhappy Path" Test Mandate — "P1: a staged 1 KB 'task-1·B.md' gives exit 0. Red: exit 1, \"(size unreadable)\"." — the new `.infra.test.ts` cases force the deep-layer failure (quoted pathspec, size read) rather than only happy/loading states
+
+MET — 2.3 Assumption Documentation — "An unreadable file gives CANNOT." — the new MERGE_HEAD read is specified to handle absence explicitly instead of asserting its existence
+
+MET — 14. The Prevention Loop "promoted to a machine-read GATE" — "new tableLaunchErrors runs when staged (:973) holds scripts/analysis/rule-lists.json" — the 2026-12-05 findings are fixed as deterministic commit-time gates plus their refusal text, not as guidelines
+
+REJECT — 9.4 Pipeline SDK Mandate — "All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`)" — the plan's files are `scripts/analysis/*.mjs` and `scripts/hooks/check-partial-staging.sh`, none of which instantiate a pool or write to the database, so the SDK mandate does not reach them
+
+REJECT — 10.2 Boundary Rules During Frontend Phase — "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — this card is LANE-RECORDS/tooling and edits no `src/` feature, so the frontend-WF ban is not in scope
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 18   Unmet: 4
+
+---
+⏱  56914ms (56.9s)
+📊 Tokens — total: 38930, input: 26304, output: 12626, reasoning: 11384

@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-05T19:00:57.599Z file_sha256=759ee9749d5689b2cb2128cedfc15ae247e53e84adfadf423a001a02537ee9f2 prompt_sha256=59829e31b398aa21c3a7268d155799f14467551ad66e3c7f7cf0974c930f1479
+🔍 Lens review of docs/reports/reviews/task-509/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §0 principle "keep it simple; no scope creep" and §3 "Rulings: only when a search of the record finds none; the search is quoted" — PLAN-509-v1 item 1(d) "Text: PRACTICE_LINES[0]'s tail changes from 'and makes the board merges into the lane' to 'and names the board commit the lane merges'" — the plan rewrites a standing operator practice line and adds a dated note superseding the 2026-12-02 note, and no pasted ruling authorizes that text change; the plan itself records "NEEDS THE PLAN GROUNDER'S RULING before C1", so C1 would lock with an unsettled rule edit — obtain the grounder/operator ruling and log it as the Operator-Ruling line before plan-lock, or drop the practice edit and keep only the §7.4 sentence.
+
+BUG severity=HIGH — RR-0810 item 2 "everything else on the card is frozen" with RR-0813 "the narrowed round 2 is added; the freeze is lifted for that item only" — PLAN-509-v1 "Commits, in this order: - C1 item 1 - C2 item 2 - C3 item 3 - C4 item 4 - C5 item 5 - C6 item 6" — five of the six commits land card items outside the narrowed round 2, and the plan names no ruling that unfreezes items 1 to 5 (RR-0809 is quoted only as "they need to be grounded and verified", which grounds, and does not unfreeze a build) — cite the ruling that runs items 1 to 5, or move C1 to C5 behind the narrowed round 2.
+
+DEFER severity=MED — task-509 Description "What it brings: a fix round re-reviews only the chunks the fix changed, not the whole range" and scope 1 "Why: on task-489 a one-line comment fix after round 1 forced a whole-range round 2" — PLAN-509-v1 item 6 "Strict RR-0814 result: content changed, so the whole round stands at 278,620. The saving is 0." — the delivered rule re-reviews no chunk at all, so the card's named result is not delivered on its own motivating case and the Description will be false at close — state in the plan that RR-0814 supersedes the chunk-level claim and have the card Description amended, or build the chunk-level round 2 for content paths.
+
+DEFER severity=MED — RR-0809 "they need to be grounded and verified" — PLAN-509-v1 summary "Item 5 has a probable cause, unproven, with a fix and a red test" and "UNVERIFIED: ... Item 5's exact mechanism. FB0 decides it." — C5 ships a config fix on a cause the plan records as unverified, so item 5 is not grounded and verified as the ruling requires — land FB0 as its own commit and hold the maintenance.auto/gc.auto fix until the mechanism is proven.
+
+DEFER severity=MED — RR-0799 note "Three lines join this card. They are not planned yet; the planner places them in the plan and the Files line." — PLAN-509-v1 section 8 "Left on the card, frozen (RR-0810 item 2): everything in v1 section 7." — Lines A, B and C appear nowhere in the plan or its Files line, and the frozen list points at v1 section 7, which is not in this material, so whether they are frozen cannot be seen — enumerate each frozen card line by name (Lines A, B, C, the nine findings, the phone suite, the CLAUDE.md rows, deepseek-review) or place them.
+
+DEFER severity=LOW — gap line of 2026-12-05 "If it recurs, the copy needs a retry or a per-case source." — PLAN-509-v1 item 5 Fix "No retry is added." — the plan adopts neither remedy the card line names, recording no ruling for the departure — record the departure from the card line and the grounder's acceptance of the config remedy, or add the per-case source.
+
+DEFER severity=LOW — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added." — PLAN-509-v1 item 6 "task-130 (LATER) carries that plan input, so it must be re-made if task-130 launches after this fold." — C7 creates a re-make obligation that lives only as a sentence in this plan, with no card and no source line on the board — add the re-make as a card line on task-130 with its source (PLAN-509 C7, 08_agents.md:366) and name it here.
+
+MET — card line (1) "Wanted: the commit-time gate judges a merge as the range run does" — PLAN-509-v1 item 1(b) — the gate is given MERGE_HEAD and judges the combined index through the same three arms.
+MET — card line (2) "the commit hook refuses, or warns with the remedy" — PLAN-509-v1 item 2(a) — "The refusal names the remedy: a board commit under its ruling (b0338f0d2), then merge that named board commit (80ef23f5a)".
+MET — further gap line of 2026-12-05 "The fix is the -z form or core.quotepath false in the hook" — PLAN-509-v1 item 3 — both staged-listing calls take -c core.quotepath=false.
+MET — four enforcement gaps (4) "Wanted: backlog-brief.mjs --grounder out prints both forms" — PLAN-509-v1 item 4 — GROUNDER_RULES (9) is one string read by both briefs via GROUNDER_RULES_TEXT.
+MET — RR-0814 "should only be shortened when you are trying to comply with the rules not an issue with the content" — PLAN-509-v1 item 6 — content paths keep the whole-range round 2 and the generated-set saving is "Not built unless he rules it".
+MET — plan-protocol §3 "The count must not grow without a source per task" — PLAN-509-v1 section 0 — every commit cites a card line or RR and no new task is added.
+MET — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-509-v1 section 7 "Size (GUESS)".
+MET — plan-protocol §5.6 "INFRASTRUCTURE ... is listed in the plan as tasks with sources" — PLAN-509-v1 item 5 — both station failures are named with their suite.log lines.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 7
+Rules met: none
+
+---
+⏱  151164ms (151.2s)
+📊 Tokens — total: 53014, input: 16733, output: 36281, reasoning: 34754

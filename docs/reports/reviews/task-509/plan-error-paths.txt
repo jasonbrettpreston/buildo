@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-05T19:00:57.601Z file_sha256=e6615484293afdd02ab15772dc599abf52b283581bdc31410733a811d4c34cc0 prompt_sha256=897770bf9ca40555968039cffad4c5f9376f3ead49e13efd1d0f7e2ce70874c2
+🔍 Lens review of docs/reports/reviews/task-509/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/analysis/mcbylaws/gate.mjs:232 "with merge heads, judge the combined entries through the same three arms (an empty set passes)" — the empty intersection is both the clean-merge signal and what a parent read returns when `git diff --cached --name-only -z --no-renames <rev>` exits non-zero or errors (bad object, shallow merge head, git failure), and the plan names no error branch, so one failed parent read silently reopens the e82e468e4 escape — fix: only a successful, empty diff passes; a non-zero exit or read error from any parent diff returns CANNOT and refuses the commit.
+
+BUG severity=MED — scripts/analysis/mcbylaws/gate.mjs:229 "An unreadable file gives CANNOT." — the sentence covers only the unreadable MERGE_HEAD, not how it is told apart from an absent one, which is the normal state of every non-merge commit, so the build either refuses every ordinary commit or catches the read broadly and returns "none", which is again fail-open — fix: an absent MERGE_HEAD means no merge heads, any other read or rev-parse failure gives CANNOT, and a red test pins each branch.
+
+BUG severity=MED — scripts/hooks/check-lane-close.mjs:973-995 "With no board ref it passes." — a failed `git rev-parse refs/heads/wf2/board` (corrupt ref store, worktree without the ref, git error) is indistinguishable from the intended off-board case and passes, so the after-launch row this item exists to stop (9617ed84d) can still reach the close and be refused there — fix: pass only on a positive "ref does not exist" answer, any other failure is CANNOT.
+
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs:1045-1056 "launchCommitOf (:171) with L an ancestor of HEAD, and baseTask = `git show L:<file>`" — no outcome is stated when L is not an ancestor (amended or rebased lane branch) or the file is absent at L, so the commit hook either throws an unnamed error instead of a refusal or compares the Files line against a tree the lane never had — fix: state that L not an ancestor, or `git show` failing, is a named refusal, and add the test beside T2a to T2e.
+
+DEFER severity=LOW — scripts/hooks/check-partial-staging.sh:13-15 "Loop 1 at :13-15 fails open: a quoted pathspec matches nothing, so `git diff --quiet` returns 0." — `core.quotepath=false` unquotes only high-bit bytes; a name holding a tab, newline, double quote or backslash is still quoted (and a name holding a pathspec metacharacter is still a glob), so loop 1 keeps passing such a staged file silently — fix: read the staged names once with `-z` or assert the name appears in the diff output instead of trusting an empty `--quiet`.
+
+REJECT — scripts/hooks/check-lane-close.mjs:606 "roundSkip (:606) gains a pure callback brought(p), default `() => false`" — a wrong or failed classification could in principle narrow the round 2 wrongly, but the default is not-brought, which keeps the whole-range round and is the safe, expensive side — handled.
+
+REJECT — src/tests/backlog/backlog-lane.logic.test.ts:57 "No retry is added." with "The lane stops and reports, and falls back to a bounded retry only by plan v3." — a fixture copy that fails for another cause costs one station re-run, not a silent green, because FB0 failing stops the lane — handled and bounded.
+
+VERDICT: FAIL on error-path safety
+Paths walked: merge commit-msg gate (MERGE_HEAD absent/unreadable, stagedCombined empty and error), table row after launch (board ref read, L ancestor, git show at L, merge blob equal), partial-staging quotepath (loop 1 fail-open, quoted-name residual), grounder severity text (unknown or empty severity), fixture copy flake (retry and stop), narrowed round 2 classification (brought default, re-run idempotency)   Unguarded: 3
+
+---
+⏱  58139ms (58.1s)
+📊 Tokens — total: 47806, input: 34719, output: 13087, reasoning: 12143

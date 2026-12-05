@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-05T19:00:57.599Z file_sha256=3589a48180e382eb4fde6312bce98f73e0057e02edfd8bb7f773899355585752 prompt_sha256=0f79708238a16e52979ec37c9d30b27217a1bfd027e440d4c9d48fa94c3af7f0
+🔍 Lens review of docs/reports/reviews/task-509/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — RR-0762 D1 / card scope 2 "D1 take the cut (task-414 narrowed round 2 and nine findings to a successor card)" and operator verbatim "Task 498 D1 yes" — PLAN-509-v1 §8 "Left on the card, frozen (RR-0810 item 2): everything in v1 section 7." — none of the nine task-493 findings (KT loader throws, R2b rename, T10 title, NR4e assert, draft-N trailer, KT2 assert, lensBrief signature, W1 guard) is a step in items 1 to 6, and RR-0810 is not in the pasted context — add an item per finding (or one item listing all nine with file and red test) before plan-lock.
+
+BUG severity=HIGH — card scope 3, 4, 5 "3. The 2026-12-03 note of task-498 (RR-0704, MD:3632, operator verbatim '4,. y 5. y 6. y')" — PLAN-509-v1 §8 "everything in v1 section 7" — the whole phone suite at commit, the Spec 135 short notes form and its test, the dated CLAUDE.md sentence, the scripts/CLAUDE.md lane-tools row and the deepseek-review lens-count refusal have no step and no path on the Files line — add them as items and files, or paste the ruling that freezes them.
+
+BUG severity=HIGH — RR-0799 note "Three lines join this card. They are not planned yet; the planner places them in the plan and the Files line." — PLAN-509-v1 §8 "everything in v1 section 7" — Lines A, B and C are placed nowhere, and Spec 135, Spec 136 and the plan-review tool check appear on no Files line — add the three lines as items with their files.
+
+BUG severity=HIGH — RR-0786 e "Join this card's Spec 137 commit; a launch-time CAPTURE OWED line in the lane tool is the companion item." — PLAN-509-v1 §1 "The 7.6 sha does not move. knownTraps hashes only the §7.6 text (rule-lists.mjs:77-85), and the edit is in 7.4." — the fifteenth known trap and its companion lane-tool line are in no commit, C1 included — add the §7.6 trap (accepting the sha move and the known-traps re-line) and the CAPTURE OWED line to C1.
+
+BUG severity=HIGH — operator 2026-12-05 "Unless you are forced to do something - you do not do it" — PLAN-509-v1 §1(d) "NEEDS THE PLAN GROUNDER'S RULING before C1" — a planned step rewrites Spec 137 §7.4 policy text and PRACTICE_LINES[0], on a ruling that is neither given nor pasted — drop (d) and the PRACTICE_LINES[0] tail change from this version, or hold C1 until the ruling is pasted.
+
+DEFER severity=MED — "Owed lines from 2026-12-05 ... 1. save-report has no round 2 path ... 2. Spec 08 line 497 ... 3. A stamp-only re-stamp has no tool" — PLAN-509-v1 §8 "everything in v1 section 7" — none of the three owed lines is planned or shown frozen by a pasted ruling — place them, or name the ruling that freezes each.
+
+DEFER severity=MED — card scope 1 "ROUND2 gains `narrowed: true` (scripts/hooks/check-lane-close.mjs:527)" and "The round 2 GROUNDER.md re-issues the round-1 verdicts." — PLAN-509-v1 §6 "ROUND2 (:568) gains `brought: true`." and "The v1 design is dropped: the r2 files, `--changed-since` and the lensOut stem." — the card's named design is replaced by a different mechanism whose authority, RR-0813 and RR-0814, is not in the pasted context — implement the named design, or get the substitution ruled and pasted before lock.
+
+DEFER severity=LOW — 2026-12-05 gap line "If it recurs, the copy needs a retry or a per-case source." — PLAN-509-v1 §5 "git(board, 'config', 'maintenance.auto', 'false'); git(board, 'config', 'gc.auto', '0')" and "No retry is added." — the remedy built is neither named remedy and changes repo config for every fixture board — record the deviation with FB0 and FB1 on the card, or use one of the named remedies.
+
+MET — merge-message gap "Wanted: the commit-time gate judges a merge as the range run does" — PLAN-509-v1 §1(b) — the gate judges the combined staged entries through the three existing arms.
+MET — table-row gap "Wanted: the commit hook refuses, or warns with the remedy, when a lane commit edits the table and the launch card does not name it" — PLAN-509-v1 §2(a) — commit-time refusal naming the board-commit remedy.
+MET — further gap line "The fix is the -z form or core.quotepath false in the hook." — PLAN-509-v1 §3 — core.quotepath false in both diffs.
+MET — gap (4) "Wanted: backlog-brief.mjs --grounder out prints both forms." — PLAN-509-v1 §4 — GROUNDER_RULES (9) prints the severity form.
+MET — "we need one plan - we can only execute one plan" — PLAN-509-v1 is the single plan.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 8
+Rules met: none
+
+---
+⏱  72132ms (72.1s)
+📊 Tokens — total: 32797, input: 14967, output: 17830, reasoning: 16528
