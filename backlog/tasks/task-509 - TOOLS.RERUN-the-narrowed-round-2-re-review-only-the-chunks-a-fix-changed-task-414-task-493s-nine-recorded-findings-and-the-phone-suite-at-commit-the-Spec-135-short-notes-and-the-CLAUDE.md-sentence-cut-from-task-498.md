@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T19:00:00Z'
+updated_date: '2026-12-05T19:37:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -22,7 +22,7 @@ ordinal: 891
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-What it brings: a fix round re-reviews only the chunks the fix changed, not the whole range. It also clears the test-hygiene findings left from task-493 and lands the three tooling items of 2026-12-03. These items were cut from task-498 by RR-0762 D1. RR-0763 then let task-498 run to four review parts, and ruled that this card carries the right labels, all the context and its dependency and runs directly after task-498.
+What it brings: a fix round skips its second review only for changes made to comply with the rules (RR-0814). It also clears the test-hygiene findings left from task-493 and lands the three tooling items of 2026-12-03. These items were cut from task-498 by RR-0762 D1. RR-0763 then let task-498 run to four review parts, and ruled that this card carries the right labels, all the context and its dependency and runs directly after task-498.
 
 Source:
 - RR-0762 D1 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3969-3972).
@@ -95,18 +95,18 @@ Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts
 
 <!-- SECTION:PLAN:BEGIN -->
 Planner: Lark-Plan-509
-Plan id: PLAN-509-v1 (the first slice of this card: the five items verified by the separate grounder Heron-Rule-T509 under RR-0809, then the narrowed round 2 under RR-0813 and RR-0814; the planner's earlier draft was never placed)
+Plan id: PLAN-509-v2 (v1 with the round 1 fold, each change in the plan grounder's own wording)
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
-Head read: wf2/board 46c502ba0f7987b52a2813a6e61c92253050a55a (/Users/brettpreston_macmini/Buildo-wt-board). Read-only. The planner wrote no files and ran no tests, hooks or generators.
+Head read: wf2/board 8e54fe8ff5a4f38254e10e2285950e9c212f273f (/Users/brettpreston_macmini/Buildo-wt-board). The only commit since 46c502ba0 is the card's plan v1 (8e54fe8ff). `git diff --stat 46c502ba0 8e54fe8ff -- scripts src docs/specs .husky` is empty, so v1's cites hold, as corrected by the plan grounder's F11. Read-only. The planner wrote no files and ran no tests, hooks or generators.
 
 Summary:
-- Board head: 46c502ba0f7987b52a2813a6e61c92253050a55a. Its only change since b0338f0d2 is the task-509 card (`git diff --stat b0338f0d2 HEAD -- scripts src docs/specs` is empty), so every cite from v1 still holds at this head.
+- Board head: 8e54fe8ff5a4f38254e10e2285950e9c212f273f. Its only changes since b0338f0d2 are the task-509 card and its plan v1 (`git diff --stat b0338f0d2 HEAD -- scripts src docs/specs` is empty), so every cite from v1 still holds at this head.
 - Source for items 1 to 4: Heron's grounding (~/Buildo-scratch/lanes-20261205/planners/GROUNDING-509-gaps-Heron.md), which stands; nothing under DISAGREE.
-- Item 5 has a probable cause, unproven, with a fix and a red test.
-- Item 6 is much smaller than v1. On task-508 the strict reading of RR-0814 saves nothing; a reading put to the operator saves the whole second review (figures in item 6).
-- Size guess for all six: 55,000 to 65,000 characters, one review part.
-- The live lanes mcapp499 and mcengine508 change no path on the Files line below.
+- Item 5 is the card's own remedy (a bounded retry of the fixture copy), which rests on no cause; the probable cause is recorded, unproven.
+- Item 6 is PENDING the operator's answer (FOR THE OPERATOR 2); it is much smaller than v1. On task-508 the strict reading of RR-0814 saves nothing; a reading put to the operator saves the whole second review (figures in item 6).
+- Size guess for all six: 52,000 to 66,000 characters, one review part (C1 to C5 alone about 40,000 to 50,000).
+- The live lanes mcapp499 and mcengine508 change no code path on the Files line below (they write only docs/reports/lanes/<date>/<lane>/, covered by the line's docs/reports/lanes/ entry; the files are disjoint).
 0. Rules, order, form
 - Rules quoted (DoD #1):
 - RR-0809 (MORNING-DECISIONS.md:4260): "they need to be grounded and verified".
@@ -115,57 +115,58 @@ Summary:
 - RR-0813 (:4284): the narrowed round 2 is added; the freeze is lifted for that item only.
 - RR-0814 (:4290): "should only be shortened when you are trying to comply with the rules not an issue with the content".
 - The card's dated note of 2026-12-05 (card line 127): "Unless you are forced to do something - you do not do it".
+- Authority of the commits: C2 to C5 (items 1 to 4) are the four gaps RR-0809 (MD:4263) put on this card, 'the four go on task-509, and they are grounded and verified first'; the RR-0810 Reading (MD:4270) passes items (1) and (2) of that ruling through the same grounding. C1 (item 5, the copy flake) is a gap line of the card dated 2026-12-05, not one of the four, and is put to the operator (FOR THE OPERATOR 3). C6 and C7 are RR-0813.
 - Commits, in this order:
-- C1 item 1
-- C2 item 2
-- C3 item 3
-- C4 item 4
-- C5 item 5
-- C6 item 6
-- C7 the Spec 08 note of item 6
+- C1 item 5 (the copy retry; test-only, first because every later station run of this lane runs backlog-lane.logic.test.ts)
+- C2 item 1
+- C3 item 2
+- C4 item 3
+- C5 item 4
+- C6 item 6 (PENDING, F7)
+- C7 the Spec 08 note of item 6 (PENDING)
 Each commit goes through the real hooks, subject fix(137_mcqueue), trailer "Task: task-509". Test-only commits use test(137_mcqueue).
-- A choice for the plan grounder: C5 (the flake) could go first, because it protects this lane's own station runs. I kept the coordinator's order.
+- Ruled by the plan grounder: the flake commit goes first.
 - check-lane-close.mjs, rule-lists.mjs and .husky/* are table protected_paths, so their changes land before the close commit.
 - gate.mjs is McBylaws "protected", not layer23. It needs no McBylaws-Task line (precedent 775628461), and its push asks the operator's tty approval.
+- The push of the gate commit asks the operator's tty approval for gate.mjs and for src/tests/mcbylaws-gate.logic.test.ts (mcbylaws/protected-paths.json:63).
 
-1. Merge messages (C1)
+1. Merge messages (C2)
 
-(a) M4 first, a red-or-proof test in src/tests/mcbylaws-gate.logic.test.ts. A fixture whose commit-msg hook records whether MERGE_HEAD exists runs a real `git merge --no-ff -m 'Merge side' side`, and the record shows it does.
-- check-task-files.mjs:43-44 already relies on this.
-- If M4 fails, the lane stops and reports.
+(a) M4 first, in src/tests/mcbylaws-gate.logic.test.ts, on both forms. M4a: a fixture whose commit-msg hook records whether MERGE_HEAD exists runs the two-step form, git merge --no-ff --no-commit side, then git commit -m 'Merge side' (the form of backlog-fold.mjs:292 and :347); the record shows it does. M4b: the same fixture runs the automatic form, git merge --no-ff -m 'Merge side' side, with a side that changes a Layer 2/3 path; the test asserts one of two named outcomes and the lane report records which: the merge commits (MERGE_HEAD was present and the combined set was empty) or it is refused with the --no-commit remedy in the output (MERGE_HEAD was absent). No outcome stops the lane: the rule below handles both.
+- check-task-files.mjs:43-44 assumes this for the automatic form; no test shows it, so M4b is the proof.
+- If M4a fails, the lane stops and reports.
 
 (b) The gate change. Kept from v1, as the grounder required: the index against every parent, not `diff --cached` against HEAD.
-- gate.mjs commitMsg (:229-251) gains mergeHeads(cwd): `git rev-parse --git-path MERGE_HEAD`, the same read as loop-gate-context.mjs:237-245. An unreadable file gives CANNOT.
-- It gains stagedCombined(cwd, heads): the intersection of `git diff --cached --name-only -z --no-renames <rev>` over HEAD and every merge head, each path entered as status M (mergeArms :307).
-- The skip at :232 becomes: with merge heads, judge the combined entries through the same three arms (an empty set passes). With none, only `Revert ` is skipped.
+- gate.mjs commitMsg (:229-251) gains mergeHeads(cwd): `git rev-parse --git-path MERGE_HEAD`, the same read as loop-gate-context.mjs:237-245. Only an absent file is 'none': git rev-parse --git-path MERGE_HEAD failing, or a file that exists and cannot be read or holds a line that is not a full object name, gives CANNOT (exit 1). stagedCombined returns CANNOT, never an empty set, when any of its git diff reads exits non-zero or its output cannot be parsed; only a successful read that intersects to nothing passes (the shape of the exits at gate.mjs:234 and :257).
+- It gains stagedCombined(cwd, heads): the intersection of `git diff --cached --name-only -z --no-renames <rev>` over HEAD and every merge head, each path entered as status M (mergeArms :304).
+- The skip at :232 becomes, in this order: a message that begins 'Revert ' is skipped as today; with merge heads (any subject, one that does not begin Merge included) the combined entries are judged through the same three arms and a successful empty set passes; with no merge head, a message that begins 'Merge ' is judged in full as an ordinary commit (the staged set against HEAD, the three arms) and each FAIL line is followed by one line naming the remedy (make the merge with git merge --no-ff --no-commit <commit>, then git commit); with no merge head and any other subject, as today. Chosen, not missed: a merge whose subject does not begin Merge is now judged by its combined diff, as push and CI judge it (mergeArms), not against the whole merged-in side, which loosens it; a Merge subject with no MERGE_HEAD is now judged instead of skipped, which tightens it. A rebase replays non-merge commits with no MERGE_HEAD and takes the non-merge path unchanged.
 - Red tests:
 - M1: an evil merge resolution, run --commit-msg, gives exit 1 and FAIL:H:no-approved. Red today: exit 0.
 - M2: a clean merge passes.
 - M3: parity with `--ci --base` on the committed merge, which shows the same verdict on its sha.
-- Pin moved once: H5 at mcbylaws-gate.logic.test.ts:98-108. A "Merge" message with no MERGE_HEAD is now judged (exit 1, FAIL:H:no-approved).
+- M2 is built so it can fail: the side branch changes a Layer 2/3 path (l23Change on the side) and the merge adds nothing, so the staged set against HEAD is red and the combined set is empty.
+- M5, the fold shape: git merge --no-ff --no-commit, then a writer-style path that differs from both parents (a McFrontend surface path), then --commit-msg on a fold-form message: refused without the McFrontend-Task trailer (FAIL:C:no-mf-task, the form of e82e468e4), passes with it; and a clean merge (empty combined set) passes. In the live repo mcbylaws/APPROVED is tracked, so arm H passes there; the incident was arms C and P, which M5 covers and M1 does not.
+- M6: a message that begins Merge, no MERGE_HEAD, a red staged set: exit 1, FAIL:H:no-approved, and the output names git merge --no-ff --no-commit.
+- M7: a message that does not begin Merge, with MERGE_HEAD, a red set against HEAD and an empty combined set: passes; a message that begins Revert with no MERGE_HEAD and a red staged set: passes (the pin H5 never held).
+- M8: a three-parent merge: a path that differs from every parent is judged; a path equal to one parent passes.
+- M9: a read failure (MERGE_HEAD holding a line that names no object, or a parent diff that exits non-zero): exit 1 with the CANNOT line, not a pass.
+- Pin moved once: H5 at mcbylaws-gate.logic.test.ts:98-108 keeps its second half (a non-merge message with the red set fails) and its first half changes: a 'Merge' message with no MERGE_HEAD is now judged and refused (exit 1, FAIL:H:no-approved, with the --no-commit remedy line). The pass-through half moves to M2 and M7.
 - The guard H5 protected: commit time used to diff the whole merged-in side, not the merge's own change. stagedCombined now answers that.
-- The fold tests use stub hooks (backlog-fold.logic.test.ts:36) and do not move.
+- The fold tests use stub hooks (backlog-fold.logic.test.ts:36) and do not move; M5 is the test that runs a fold-shaped merge through the real gate. A fold now meets at commit the refusal push already gave it (mergeArms, gate.mjs:297-319); the fold undoes its own merge on a refused commit (backlog-fold.mjs:276-287), so there is no new failure class. Two differences from push, now stated: commit time reads both the parent and the index register (gate.mjs:236-241), and a merge listed as a landing exception or pre-policy is excused at push (gate.mjs:360) but not at commit.
 
 (c) The written half the grounder found missing. One sentence at the end of Spec 137 §7.4 (137_mcqueue.md:218):
-"A lane's merge of a named board commit carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does."
+"A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy."
+- The sentence is appended to the end of the existing :218 line, so no later line moves.
 - The same sentence goes in the lane brief as a new line after PRACTICE_LINES (backlog-lane.mjs:167-171).
 
-(d) Who makes the merge. This is a conflict in the written rules.
-- Practice 1 (the 137 note at :154, and backlog-lane.mjs:168) says the orchestrator "makes the board merges into the lane".
-- 7.4 (:218) says "A running lane merges another lane's fold ... it merges a named board commit".
-- Proposed reading: the orchestrator names the board commit, as text; the lane makes the merge in its own worktree.
-- Why this reading:
-- Practice 1's own first clause (only the lane writes its card file after launch) is broken by any merge that resolves the card. e82e468e4 hand-resolved the task-508 card.
-- The lane's merge commit is the one that carries the lane's trailers through the lane's hooks.
-- Text: PRACTICE_LINES[0]'s tail changes from "and makes the board merges into the lane" to "and names the board commit the lane merges". 7.4 gains a dated sentence (M-246, prior text kept) saying it supersedes that clause of the 2026-12-02 note.
-- NEEDS THE PLAN GROUNDER'S RULING before C1. Spec 137 §7.4 is policy (137:204), so the operator may also need to rule; the grounder says which.
+(d) Who makes the merge is not decided by this card. Practice 1 (the 137 note at :154 and backlog-lane.mjs:168, written under RR-0679) says the orchestrator 'makes the board merges into the lane'; 7.4 (:218, from bf8e1ed91) says a running lane 'merges a named board commit'. Both are written and no ruling joins them. This plan changes neither PRACTICE_LINES[0] nor the 2026-12-02 note, adds no sentence that supersedes either, and words the new trailer sentence (c) to hold whoever makes the merge. The conflict is FOR THE OPERATOR 1 and is not on this card until he rules.
 
 Pins:
 - The 7.6 sha does not move. knownTraps hashes only the §7.6 text (rule-lists.mjs:77-85), and the edit is in 7.4.
 - The SP1/SP2 checks on 7.4 (backlog-brief.logic.test.ts:148-160) use toContain and stay green. A new SP4 there pins the sentence.
 - L2 (backlog-lane.logic.test.ts:353) pins only the prefix "after launch only the lane writes its card file", which is kept.
 - SP3 (backlog-brief.logic.test.ts:290-300) reads the 2026-12-02 note line, which is not edited.
-- A new L3 in backlog-lane.logic.test.ts pins the merge sentence in every brief.
+- A new L3 in backlog-lane.logic.test.ts pins the merge sentence in every brief, and reads the sentence from Spec 137 7.4 and asserts the brief line contains it (one parity assertion, so the two copies cannot drift).
 - The list queue-137 is the whole of Spec 137 (rule-lists.json). No card that is plan-reviewed but not yet launched carries a queue-137 input (checked by listing docs/reports/reviews/*/in-plan-compliance-*), so the launch gate refuses no one.
 
 Precedents:
@@ -173,15 +174,15 @@ Precedents:
 - Spec 137 and brief text: 58e2ef097 (task-498 C6, 7.4) and 5c4476dc9 (practice 4).
 - Merge forms the sentence names: aac43869d, 80ef23f5a. e82e468e4 is the refused form.
 
-2. Table row after launch (C2)
+2. Table row after launch (C3)
 
 (a) Kept from v1: the refusal at commit.
 - In check-lane-close.mjs check(), before `if (moves.length === 0) return ...` (:995), new tableLaunchErrors runs when staged (:973) holds scripts/analysis/rule-lists.json.
 - What it reads:
 - On HEAD refs/heads/wf2/board it passes (a board commit, the form of b0338f0d2).
-- With no board ref it passes.
-- Per Task: trailer: the board copy, its @lane- assignee, launchCommitOf (:171) with L an ancestor of HEAD, and baseTask = `git show L:<file>` (as :1045-1056).
-- In a merge, a table blob equal to MERGE_HEAD's passes (the S3 pattern, :984).
+- With neither board ref present (refs/heads/wf2/board and refs/remotes/origin/wf2/board both answer 'absent' to git show-ref --verify --quiet, exit 1) it passes; any other failure of that read refuses, naming the board ref (pass only on a positive 'absent').
+- Per Task: trailer (a commit with no Task: trailer passes, check-backlog-task refuses it for scripts paths; two trailers are each judged): the board copy; a board copy that is absent or has no @lane- assignee passes (no launch to read: programme and worktree branches); with an assignee, launchCommitOf (:171) returning null refuses with noLaunchLine (:174), as the close does; L not an ancestor of HEAD refuses with the close's own text (:1049); git show L:<file> failing refuses naming the card at the launch commit; otherwise baseTask = git show L:<file> (as :1045-1056). The staged set counts A, M and D (a staged deletion of the table is an edit).
+- In a merge, a table blob equal to MERGE_HEAD's passes (the S3 pattern, :984; first MERGE_HEAD line only, so an octopus table merge is refused, fail closed). A cherry-pick of a board table row has no MERGE_HEAD and is refused with the same remedy, merge the named board commit.
 - It refuses when !coveredBy(filesEntries(baseTask), table), which is :1098's ownsTable test. The refusal names the remedy: a board commit under its ruling (b0338f0d2), then merge that named board commit (80ef23f5a).
 - Red tests T2a to T2e, as in v1 (scenario :113):
 - T2a: RUNNING, staged table, launch Files without it: refused. Red today: exit 0.
@@ -189,6 +190,10 @@ Precedents:
 - T2c: mergeHead 'same': exit 0.
 - T2d: on wf2/board: exit 0.
 - T2e: noBoard: exit 0.
+- T2f: the table staged as a deletion with Files naming it: exit 0; without: refused.
+- T2g: no Task: trailer: exit 0. T2h: the board copy has no @lane- assignee: exit 0.
+- T2i: assignee present, no launch commit: refused naming noLaunchLine. T2j: L not an ancestor of HEAD: refused. T2k: the board ref read fails (a corrupt ref file): refused, not passed.
+- T2l: a merge that hand-resolves the table (blob equal to neither parent) with a launch Files line that does not name it: refused. aac43869d is a control that passes, because task-486's launch Files names rule-lists.json; 9617ed84d is the refused form.
 - Not moved: the T4 controls (:1680-1692) and the close cases (:584-588).
 
 (b) Added: the misleading text at rule-lists.mjs:362.
@@ -200,7 +205,7 @@ Precedents:
 - This puts rule-lists.mjs and rule-lists.logic.test.ts on the Files line.
 - Precedent: 3c16befd9 (a check at the records commit); fbed4bac8 (rule-lists.mjs refusal text).
 
-3. check-partial-staging.sh (C3)
+3. check-partial-staging.sh (C4)
 
 Grounder's facts, re-read at head:
 - Loop 1 at :13-15 fails open: a quoted pathspec matches nothing, so `git diff --quiet` returns 0.
@@ -208,7 +213,7 @@ Grounder's facts, re-read at head:
 - There are 38 tracked non-ASCII names (`git -c core.quotepath=false ls-files`).
 - Under quotepath=false no tracked name is still quoted (count 0).
 
-Fix: both `git diff --cached --name-only --diff-filter=ACMR` become `git -c core.quotepath=false diff ...` (the form of check-task-files.mjs:20).
+Fix: both `git diff --cached --name-only --diff-filter=ACMR` become `git -c core.quotepath=false diff ...` (the form of check-task-files.mjs:18).
 
 Why quotepath and not -z:
 - The hook runs under bash from .husky/pre-commit:16, but its shebang is #!/bin/sh and its test runs it with `sh` (hook-partial-staging.infra.test.ts:47).
@@ -223,12 +228,12 @@ Red tests:
 - Gap lines merged: the card's "Further gap line of 2026-12-05" for this hook is the same defect; this commit closes both lines.
 - Precedent: fbc88d30d, 50a472147.
 
-4. Grounder forms (C4): the severity clause only
+4. Grounder forms (C5): the severity clause only
 
 QUOTE_FORM is dropped. The verdict-quote rules (4), (5) and (6) have been printed since 5c4476dc9.
 
 GROUNDER_RULES (9) at check-lane-close.mjs:88 becomes:
-"(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; the severity is the FIRST word of the reason ("LOW because ..."), a severity word later in the reason (severity=LOW) is not read, and pile or wontfix closes only a LOW or NIT"
+"(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; the severity is the FIRST word of the reason ("LOW because ..."), a severity word later in the reason (severity=LOW) is not read; a CONFIRMED or CONFLICT verdict with no severity word first takes the severity of the lens or seat finding (CRITICAL if it has none); and pile or wontfix closes only a LOW or NIT"
 
 Why the clause and not a more tolerant reasonSev:
 - reasonSev (:210-211) reads only the first word on purpose. S5 (task-453), in its comment: "a severity word later in the reason ('not a NIT') sets nothing". A tolerant read would bring that false match back.
@@ -242,14 +247,14 @@ Pins:
 
 Red test FW3 in backlog-brief.logic.test.ts:
 - GROUNDER_RULES[8] contains "FIRST word of the reason".
-- outcomeErrors agrees: a reason "LOW because ..." with pile passes; "... severity=LOW" on a lens MED with pile is refused.
+- outcomeErrors agrees: a reason "LOW because ..." with pile passes; "... severity=LOW" on a lens MED with pile is refused; a reason with no severity word on a lens LOW with pile passes, and on a lens MED with pile is refused.
 
 Precedent: 5c4476dc9.
 
-5. The fixture-copy flake (C5)
+5. The fixture-copy flake (C1)
 
 Evidence:
-- Both station failures are the same throw at `fs.cpSync(t.dir, board, ...)` (backlog-lane.logic.test.ts:57): "ENOENT, No such file or directory '<T>/bl-lane-board-XXXX/board/.git/objects'". Runs b6652bbfd-20261205-105835/suite.log:1155, :3676 and 80ef23f5a-20261205-132953/suite.log:1358.
+- Both station failures are the same throw at `fs.cpSync(t.dir, board, ...)` (backlog-lane.logic.test.ts:57): "ENOENT, No such file or directory '<T>/bl-lane-board-XXXX/board/.git/objects'". Runs b6652bbfd-20261205-105835/suite.log:1155, :3676 and 80ef23f5a-20261205-132953/suite.log:1358, :3688.
 - Each failing call was the FIRST use of its fixture key:
 - :801 `prepFixture({type:'fix', files:'src/lib/massing/geometry.ts'})`
 - :1028's `extraOf({type:'fix'|'build'})`
@@ -264,30 +269,25 @@ Probable cause (UNVERIFIED as to the exact file):
 - So a copy of .git/objects begun just after the template's last commit lists that file, then finds it gone.
 - No pack exists in any sampled template, so no repack ran. Only the lock and auto-check fit.
 
-Fix:
-- In fixtureBoard, right after makeProject(): `git(board, 'config', 'maintenance.auto', 'false'); git(board, 'config', 'gc.auto', '0')`.
-- It is repo config, so plant-evidence.mjs's and backlog's own git children inherit it, and the copies carry it.
-- No retry is added.
-
-Proof, since the race cannot be made red on demand:
-- FB0 (mechanism, red-green): in a temp repo, a `git commit` run with GIT_TRACE2_EVENT=<file> shows a child "maintenance run --auto" with no setting, and none with maintenance.auto=false.
-If FB0 shows no such child, the hypothesis is wrong. The lane stops and reports, and falls back to a bounded retry only by plan v3.
-- FB1: every fixture board reads `git config maintenance.auto` = false (red today: unset).
+Fix (the card's own named remedy, 'the copy needs a retry'): one helper copyBoard(src, dest) in src/tests/backlog/backlog-lane.logic.test.ts, used at the three board copies (:57, :666, :677). It runs fs.cpSync(src, dest, { recursive: true, verbatimSymlinks: true }); on an ENOENT error it removes dest (fs.rmSync, recursive, force) and tries again, at most 3 attempts in all, and rethrows the last error; any other error is rethrown at once. It rests on no cause: a file that vanishes during the copy, whatever removes it, is met by the next attempt. The config lines (maintenance.auto, gc.auto) are not built: they rest on a cause this plan marks UNVERIFIED and change repo config on every fixture board. If a later station exhausts the retry, plan v3 may add them, only after a probe shows a 'maintenance run --auto' child after a commit and a maintenance.lock appearing in .git/objects within the copy window. Proof: R1 (red today, no helper): a copy function that throws ENOENT once, then succeeds: copyBoard returns and dest holds the files. R2: it throws ENOENT three times: copyBoard throws the third error after 3 calls and dest was removed between calls. R3: it throws EACCES once: rethrown at once after 1 call. FB0 and FB1 are dropped. The same copy pattern at src/tests/backlog/backlog-fold.logic.test.ts:45 is not changed (no failure seen; the file is not on the Files line): the lane writes one line on the card naming it, for the Files line if it fails there.
 - Precedent: da7b13118.
 
 6. The narrowed round 2, re-designed to RR-0814 (C6, C7)
 
-Today's code already excludes records. fixPaths (check-lane-close.mjs:1076) drops backlog/ (the card) and the table's exempt paths: docs/reports/lanes/**, docs/reports/reviews/**, the surface goldens, the rules page and others. Card notes, lane report files and review records therefore never reach round 2. A commit message moves no path. None of this is rebuilt.
+STATUS: PENDING the operator's answer to FOR THE OPERATOR 2. C1 to C5 do not wait for it. The lane builds C6 and C7 only when his answer is pasted on the card as a dated note, and builds the form that note names; with no answer, C6 and C7 are not built and the card closes on C1 to C5 with item 6 left on it. Authority: RR-0813 (MD:4287), 'the narrowed round 2 is added to task-509's slice. The freeze of RR-0810 item 2 is lifted for this one item only.' RR-0814 (MD:4293), 'the second review is shortened only when the change after round 1 was made to comply with the rules, not when it answers an issue with the content.' Its Reading (MD:4294) is the orchestrator's, not a ruling; the class list below follows it. RR-0814 supersedes the card's source design (ROUND2 narrowed, --changed-since, r2 files, round-1 verdicts re-issued) for what may skip, and the card Description sentence 'a fix round re-reviews only the chunks the fix changed' is amended by the orchestrator, by CLI, at the fold to 'a fix round skips its second review only for changes made to comply with the rules'.
 
-What is left to class is each path p in fix = fixPathsOf(R) (covered by the Files line, not exempt, not backlog/). The tool decides from git alone. p is COMPLIANCE ("brought from the board") only when all three hold:
-- (a) No non-merge commit on the first-parent chain R..HEAD touches p: `git rev-list --first-parent --no-merges R..HEAD -- p` is empty.
-- (b) A merge M on that chain has a second parent B that is an ancestor of the board ref (a named board commit), and blob(HEAD:p) == blob(B:p).
+Today's code already excludes records. fixPaths (check-lane-close.mjs:1080) drops backlog/ (the card) and the table's exempt paths: docs/reports/lanes/**, docs/reports/reviews/**, the surface goldens, the rules page and others. Card notes, lane report files and review records therefore never reach round 2. A commit message moves no path. None of this is rebuilt.
+
+What is left to class is each path p in fix = fixPathsOf(R) (covered by the Files line, not exempt, not backlog/). The tool decides from git alone. p is COMPLIANCE ("brought from the board") only when all four hold:
+- (a) No non-merge commit on the first-parent chain R..HEAD touches p: `git --literal-pathspecs rev-list --first-parent --no-merges R..HEAD -- p` is empty.
+- (b) A merge M on that chain has a second parent B that is an ancestor of the board ref and lies on the board's own first-parent chain (git rev-list --first-parent <board ref> holds B), and blob(HEAD:p) == blob(B:p).
 - (c) The lane side did not change p between merge-base(M^1, B) and M^1, so the merge dropped no reviewed lane change.
+- (d) p is in a records class of the RR-0814 Reading: under docs/specs/, under .cursor/, a CLAUDE.md file, or scripts/analysis/rule-lists.json (the table). A path under src/, mobile/, supabase/ or scripts/ (the table excepted), and any seed, fixture, test or generated file, stays content whatever the git reads say.
 
-Everything else is CONTENT: code, seed, test, generated files, any path made or resolved in a merge (the combined diff), and a lane's own table edit. Item 2 refuses such a table edit unless the launch card names the table, so a ruled row reaches a lane only as a brought board path.
+Everything else is CONTENT: code, seed, test, generated files (a brought test file can relax what judges the lane's code and a station pass does not see it), any path made or resolved in a merge (the combined diff), and a lane's own table edit. Item 2 refuses such a table edit unless the launch card names the table, so a ruled row reaches a lane only as a brought board path.
 
 Rule:
-- If every fix path is compliance, the round-1 outputs stand at R. They need a STATION.pass on a commit at or after the last change (stationProblem :585-596, reused). The round line uses the existing summary.skipped path (:369-372).
+- If every fix path is compliance, the round-1 outputs stand at R. They need a STATION.pass on a commit at or after the last change (stationProblem :590-600, reused). The round line uses the existing summary.skipped path (:369-372).
 - If any content path is in fix, the whole-range round 2 stands as today.
 - The test-only skip (:606-620) is unchanged.
 - Mixed test plus brought paths is refused, not merged into one skip. That is the stricter choice, and the plan grounder can widen it.
@@ -295,12 +295,12 @@ Rule:
 Why this is safe: a brought path is the board's own blob. It was not changed by the lane, and no lane change was dropped by (c). Its content was reviewed, or ruled, where it was made. The station still proves the merged tree.
 
 Code:
-- ROUND2 (:568) gains `brought: true`.
+- ROUND2 (:568) becomes { testOnlySkip: true, brought: true }; roundSkip (:607) returns no-skip only when both are false and reads the test-only branch only when testOnlySkip is true. rounds.commits holds at most 31 commits and 30 are tried (:1081, :609): a merge that brings board commits touching covered paths can push R out, and the result is today's refusal (fail safe).
 - roundSkip (:606) gains a pure callback brought(p), default `() => false`, so T3b (:1642-1658) is unchanged. It returns skip when every fix path passes brought().
 - check() builds brought from the three git reads.
 - The :729 message names the content paths that kept the whole round.
-- The layout text (:659) and backlog-lane.mjs:189 replace "the narrowed round 2 is task-509" with the brought-path rule.
-- C7: a dated note after 08_agents.md:366 (M-246 form, the form of 3c16befd9).
+- The :729 message and backlog-lane.mjs:189 hold the phrase "the narrowed round 2 is task-509" and are changed to the brought-path rule; the :659 layout text is re-read and changed only if it contradicts the rule.
+- C7: the Spec 08 note (M-246 form, the form of 3c16befd9) is appended to the :366 line (no line moves), and also says that the review diff printed by --review-diff still lists every covered L..HEAD path while a skipped round 2 stands the round-1 outputs at R, as the test-only skip does.
 
 The v1 design is dropped: the r2 files, `--changed-since` and the lensOut stem. The lens-input naming question is moot and was not resolved.
 
@@ -308,25 +308,26 @@ Red tests in check-lane-close.logic.test.ts:
 - N1: pure roundSkip.
 - N2: a scenario whose round-1 fix is a merge of a fixture board commit that changes a covered path the lane never touched, with STATION.pass: closes. Red: refused "needs the whole-range round 2".
 - N3: the same merge that also re-makes a covered file (combined diff), or that takes the board's side over a lane change (rule c): refused.
+- N3 also asserts the :729 message names the content paths that kept the whole round. N4: a brought src file (byte-equal to the board's, unchanged by the lane) keeps the whole round. N5: B on a folded lane branch, not on the board's first-parent chain: refused. N6: a path holding [ ] is read literally.
 
 Pins:
 - backlog-lane.logic.test.ts:318 ("the narrowed round 2 is task-509") is re-pinned once, in C6.
 - :327 "under the SAME names" is kept.
 - WR at :1616 and :1635 keep their prefix "needs the whole-range round 2 at HEAD".
 
-Cost of C7: the Spec 08 note changes list agents-s7-s11. task-130 (LATER) carries that plan input, so it must be re-made if task-130 launches after this fold.
+Cost of C7: the Spec 08 note changes list agents-s7-s11. task-130 (LATER) carries that plan input, so at the C7 fold the orchestrator writes one dated note on task-130's card (RR-0694, a line on an existing card; source: PLAN-509 C7, 08_agents.md:366): 're-make the agents-s7-s11 plan input at the next plan round'. C7 is pending, so the note is written only if C7 lands.
 
 Worked example, task-508 (computed with the close's own coverageOf rules, ~/Buildo-wt-mcengine508):
 - Range: launch L = 8c2c017cd, R = 74d1c0e6f (round-1 inputs; 4dc3ee369 changed only the card), HEAD = 80ef23f5a.
 - Whole round 2 today: 75 paths, 278,620 characters. The station's figure is 278,799.
-- After R, 403 paths changed. 110 are covered: 104 are exempt goldens, and the card is backlog/.
+- After R, 403 paths changed. 110 are covered: 104 exempt goldens and the 6 fix paths (the card is not among them).
 - That leaves 6 fix paths, 14,499 characters:
 - Brought (compliance), 4 paths, 5,706 characters: docs/reference/maxbld-report-v2-schema.md (1,423), maxbld-report-v2.schema.json (1,418), maxbld-report-v2.types.ts (776), src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (2,089).
 - Content, 2 paths, 8,793 characters: scripts/surfaces/_schema/report-v2.decl.json (1,407) and scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json (7,386). Both were re-made by their generators inside the merge, so they differ from both parents.
-- Strict RR-0814 result: content changed, so the whole round stands at 278,620. The saving is 0.
+- Strict RR-0814 result: content changed, so the whole round stands at 278,620. The saving is 0, whatever the class list, because two content paths remain; this is why item 6 waits for his answer.
 - v1's narrowing would have reviewed 14,499.
 
-FOR THE OPERATOR, a cleaner line the code supports. Count also as compliance a merge-made path that is in the fold's generated set (backlog-fold.mjs generatedSet: outputs with a generator, re-made on the merged tree).
+FOR THE OPERATOR, a cleaner line the code supports (rule: RR-0814 Ruled, MD:4293, quoted above; the current skip is check-lane-close.mjs:607; if he says no, nothing is built and item 6 stays on the card). Count also as compliance a merge-made path that is in the fold's generated set (backlog-fold.mjs generatedSet: outputs with a generator, re-made on the merged tree).
 - task-508 would then have needed no re-review (0 of 278,620).
 - The risk: a generated output combining both sides' content was never reviewed as combined (the landing sample, 7,386 characters).
 - Not built unless he rules it.
@@ -334,11 +335,11 @@ FOR THE OPERATOR, a cleaner line the code supports. Count also as compliance a m
 7. Size (GUESS)
 - Raw changes: about 36,000 characters.
 - Item breakdown: 1 about 12,000; 2 about 8,000; 3 about 2,500; 4 about 1,500; 5 about 2,000; 6 about 10,000.
-- Context lines of the long check-lane-close.mjs lines add 20,000 to 30,000.
-- Total: 55,000 to 65,000. One part.
-- If the measured range is over 80,000, the natural split is part 1 = C1 to C5 and part 2 = C6 and C7. The operator decides.
+- Context lines add 12,000 to 18,000 and file headers 3,000 to 4,000; the long lines are backlog-lane.mjs:189, 137_mcqueue.md:218 and the Spec 08 note, not check-lane-close.mjs (about 100 characters a line).
+- Total: 52,000 to 66,000, the added tests included. One part.
+- If the measured range is over 80,000 the review is two parts, cut by the tool at file boundaries (rule-lists.mjs lens-input; Spec 08 :231), never by commit: check-lane-close.mjs and its test, edited by two items, fall whole into one part. The operator decides the split.
 
-8. Left on the card, frozen (RR-0810 item 2): everything in v1 section 7.
+8. Left on the card, frozen (RR-0810 item 2, MD:4268-4269, 'Ruled: yes to all three'), each by name: the nine task-493 findings (card scope 2); the phone suite at commit, the Spec 135 short-notes form and its test, and the dated CLAUDE.md sentence (scope 3); the scripts/CLAUDE.md lane-tools row (scope 4); the lens-count refusal in scripts/deepseek-review.js (scope 5); Lines A, B and C of RR-0799 (the Spec 136 rule, the one place the report design is named, the plan-review check of the report design file); the three owed lines of 2026-12-05 (save-report round 2, Spec 08 line 497, the stamp-only re-stamp); the two lines from task-513 (the ls-files calls, the pre-commit related run); the fifteenth planner trap and the CAPTURE OWED line (RR-0786 e). 'v1 section 7' was never placed, so this list replaces the reference.
 
 9. Commit messages: no R-XX, M-n, LC-n, INV-n or BOOT-1 token (no R-LF, R-MA, R-KP, M-246 in a message); rows are named in words; RR-NNNN appears only in Operator-Ruling lines.
 
@@ -346,7 +347,7 @@ Known traps block:
 1: not applicable, no test count or exact-list pin is moved by two commits; each pin (H5, backlog-lane.logic.test.ts:318, GROUNDER_RULES text) is moved once in one commit
 2: not applicable, no generated output moves: no new file, no table row, no seed or golden; the 7.6 sha is unchanged because 7.4 is outside the hashed section
 3: applies, section 9 and the subject and trailer form in section 0
-4: applies, section 0: every cite re-read at 46c502ba0; the live lanes mcapp499 and mcengine508 change no path on the Files line
+4: applies, section 0: every cite re-read at 8e54fe8ff; the live lanes mcapp499 and mcengine508 change no code path on the Files line
 5: not applicable, no page-table key is added or removed; no report surface, response fixture or landing sample is edited by this card
 6: not applicable, no new file is created in this slice; every test goes into an existing test file
 7: applies, the pin lists in sections 1 to 6, each found by grep (H5, L2, SP1 to SP3, :401, :189, :356, GF3, BR1, T3b, WR, :318)
@@ -356,20 +357,20 @@ Known traps block:
 11: applies, section 6: no new record kind; STATION.pass and the round line are written once, by the existing tools
 12: not applicable, no UI change: hooks, gate, lane tools, tests and two spec notes; no page or phone layout moves
 13: not applicable, no no-value or placeholder copy; the new strings are refusal and brief text taken from the code they describe
-14: applies, section 8: the task-498 section 8 items are item 6 here or frozen under RR-0810 item 2 and listed as left
+14: applies, section 8: the task-498 section 8 items are item 6 here (pending) or frozen under RR-0810 item 2 and listed by name
 
 Critical files:
-- /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws/gate.mjs (:229-251, :297-325)
-- /Users/brettpreston_macmini/Buildo-wt-board/scripts/hooks/check-lane-close.mjs (:88, :568, :585-620, :659, :729, :973-995, :1076, :1098)
+- /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws/gate.mjs (:229-251, :297-319)
+- /Users/brettpreston_macmini/Buildo-wt-board/scripts/hooks/check-lane-close.mjs (:88, :568, :590-620, :659, :729, :973-995, :1080, :1098)
 - /Users/brettpreston_macmini/Buildo-wt-board/docs/specs/00-architecture/137_mcqueue.md (:154, :218)
 - /Users/brettpreston_macmini/Buildo-wt-board/src/tests/backlog/backlog-lane.logic.test.ts (:33-58, :318, :353, :1085-1112)
 - /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/rule-lists.mjs (:362, :620)
 
 UNVERIFIED:
 - M4: MERGE_HEAD present at commit-msg on an automatic merge. check-task-files.mjs:44 already assumes it.
-- Item 5's exact mechanism. FB0 decides it.
+- Item 5's exact mechanism (the retry does not depend on it).
 - Whether 278,620 and the station's 278,799 differ only by framing.
-- Item 1(d) waits on the plan grounder's ruling.
+- Item 1(d) is not decided here; FOR THE OPERATOR 1.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
