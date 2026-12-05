@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T17:11:35.473Z file_sha256=68faef55b17d20887b861a40c6b1984679af4981a5c1ac679690cf1e18fbd8c2 prompt_sha256=2533c53c2b3b717c608d583105e7fbc349872f966e87b39dc0ea24661c7c33a0
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcapp499/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 15494 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 30156 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 45125 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 59832 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 74522 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 89013 chars, answer 0 chars, 90s
+BUG severity=HIGH — mobile/app/(app)/parcel-tool/[parcelId].tsx "storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false," and "stageFailed: r.stageFailed, page: data?.page ?? null" against mobile/src/components/surfaces/ReportPageHost.tsx "stageFailed: boolean;" — the same route coerces these hook fields with `??`, proving they are `boolean | undefined`, yet the raw `r.stageFailed` (and `r.stage`, `r.startAt` if optional) is passed into `StoryStage` where `stageFailed: boolean` and `stage: boolean` are required, so under strictNullChecks this is a type error or the host field is misdeclared — pass `stageFailed: r.stageFailed ?? false` and `stage: r.stage === true` (or widen `StoryStage` to optional and keep the `=== true` read).
+
+DEFER severity=MED — mobile/src/components/surfaces/ReportPageHost.tsx "rows={storyRows}" and mobile/src/components/surfaces/BuildAnimation.tsx "rowsRef.current?.[frame.label.index]" — `options` comes from `STORY_OPTION_KEYS.map(...)` (fixed order) but `rows` comes from `storyRowsOf`, which orders by "the summary's order" (`const ids = [...new Set(s.parts.flatMap(...))]`), so both are indexed by the same `label.index` with no shared key and a differing summary order puts an option's value under the wrong option — key rows by option id and look up by `STORY_OPTION_KEYS[label.index]` (or build rows in `BUILD_OPTION_KEYS` order).
+
+DEFER severity=LOW — mobile/src/components/surfaces/BuildAnimation.tsx "const frame = frameOf(t, undefined, sizeRef.current);" — the middle `undefined` is the removed card parameter left in place; if `frameOf`'s signature now drops that parameter, `sizeRef.current` never reaches it and every frame lays out at the default size (cannot see frameOf to confirm) — drop the argument/parameter pair so size is passed unambiguously.
+
+DEFER severity=NIT — mobile/src/components/surfaces/ReportBinding.tsx "const dates = checked.dates ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];" — when `stage` is true this node (and the `lines` loop) are built and then discarded by the `if (stage) return ... end` early return; harmless but wasted allocation — skip building `lines`/`dates` under `stage` or compute them after the stage check.
+
+REJECT — mobile/app/(app)/parcel-tool/[parcelId].tsx "storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false," — forcing absent to `true`/`false` looks like it bypasses the gate, but an absent value means no story, so `storyDone !== false` should not hold the gate and `stageFailed` should not force error; the defaults are correct.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- `stageFailed: r.stageFailed` (optional) passed into required `StoryStage.stageFailed: boolean`, a strictNullChecks type break or misleading field
+- `rows` ordered by summary while `options`/indexing assume `BUILD_OPTION_KEYS` order, misaligning values under options
+- leftover `undefined` positional argument in the `frameOf` call may drop the layout size
+
+---
+⏱  95704ms (95.7s)
+📊 Tokens — total: 64851, input: 38962, output: 25889, reasoning: 25086

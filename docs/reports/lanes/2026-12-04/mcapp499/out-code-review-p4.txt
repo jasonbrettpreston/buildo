@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T17:13:11.310Z file_sha256=17007ab2685d1a3669e5c3c02321eb24fee892804752bb9c490a8069a171cea1 prompt_sha256=988e8a06dfff4585dd58cab23998793a13f5720c84012a45b3f925aef3e4f59b
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcapp499/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11620 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 23249 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 35277 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 47420 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 59345 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 71407 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 84086 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 96747 chars, answer 0 chars, 120s
+DEFER severity=MED — mobile/src/hooks/useParcelLookup.ts (useReduceMotionRead) "void AccessibilityInfo.isReduceMotionEnabled().then((v) => { if (live) setRead({ on: v, settled: true }); });" — a rejected read is never caught, so `settled` stays false for the life of the screen and `story = latched ?? latchNow ?? plays` falls back to `plays`, which means a Reduce Motion user gets the full animation with nothing logged — add `.catch(() => { if (live) setRead({ on: false, settled: true }); })` and log before setting.
+
+DEFER severity=MED — mobile/src/lib/buildScene.ts (rollerAt) "return Math.min(tg, Math.round(tg * eOut(prog(tl, R0, L - R0))));" — `tg` is re-resolved on every call from `target ?? sampleOf(turn)`, so when the option's row arrives mid-roll with a figure below the sample the drawn digits fall between two frames, against the function's own "It never passes the target and never rolls back (RR-0769 (6))" — latch the target per turn (keep the sample once the roll started), or resume from the digits already shown.
+
+DEFER severity=MED — mobile/src/lib/buildFrame.ts (planOf) "return { key: `s1-${r.key}`, a, tk, g: Infinity, sub: false," — with `g: Infinity` the ten section-one rows never end, which contradicts the function's own doc "section one ending when Option 1's name shows", so they stay in the plan for the whole story and listAt's still layout lays them out (ten rows) on top of Option 8's two rows — give the section-one plan `g: A[0] - LT.beat`, or state that section one stays and correct the comment and the still layout.
+
+DEFER severity=LOW — mobile/src/lib/buildFrame.ts (Plan, listAt) "type Plan = { key: string; a: number; tk: number; g: number; sub: boolean; items: Item[] };" — Plan.tk is written by every push in planOf ("out.push({ key: `h${k}`, a, tk: tk(m), g: Infinity,") and never read in listAt, which reads only r.a, r.g, r.sub and r.items — drop `tk` from Plan and from the pushes.
+
+DEFER severity=LOW — mobile/src/lib/buildScene.ts (depthSort) "const item = (i: number): T => list[i] as T;" — an unchecked cast asserts away the `T | undefined` that this file's indexing style keeps (the next lines use the safe helper "ix(adj, i, [])"), so a future caller passing an out-of-range index draws `undefined` instead of failing — derive the item through a bounds check (or `ix` with a real default) instead of the cast.
+
+DEFER severity=LOW — mobile/src/lib/buildScene.ts (modelSVG) "const LN = BUILD_STAGE.lines, w = (pt: number): number => Math.round((pt / ppu) * 1e4) / 1e4;" — `ppu` is not guarded, and frameOf derives it from the measured stage width ("const ppu = (c.s * size.w) / PHONE_VIEW.W;"), so a zero width writes stroke-width="Infinity" into the svg string — clamp ppu to a small positive minimum before the division.
+
+DEFER severity=NIT — mobile/src/lib/buildFrame.ts "export const THUMB_ASPECT = (ISO_VB[2] ?? 1) / (ISO_VB[3] ?? 1);" — ISO_VB is declared "as const" with four numbers, so both `?? 1` arms are unreachable (same dead `?? 1` in thumbScaleOf's "(ISO_VB[2] ?? 1)") — write `ISO_VB[2] / ISO_VB[3]`.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL): none, verdict is PASS
+
+---
+⏱  124785ms (124.8s)
+📊 Tokens — total: 67292, input: 36909, output: 30383, reasoning: 29477

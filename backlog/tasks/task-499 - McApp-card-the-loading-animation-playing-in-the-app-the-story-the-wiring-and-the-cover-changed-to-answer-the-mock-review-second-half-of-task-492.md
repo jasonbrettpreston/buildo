@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T21:40:00Z'
+updated_date: '2026-12-05T17:17:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -648,4 +648,6 @@ Dated lane note 2026-12-04 (lane mcapp499, commit L, the line weights; RR-0787, 
 Correction to the lane note above (commit L): RR-0789 is at MORNING-DECISIONS.md:4140-4144 (heading :4140, the verbatim line :4141), not :4135-4140.
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0785 · task-499 · Backlog; operator, verbatim: "All of these are approved")
+
+Session 5 (2026-12-05): station suite on 929b6a7e2 (merge of board 712777a37, the task-513 fix) PASS (~/Buildo-scratch/push-station/pass/929b6a7e2b5416996699ed209ff0dccbb804e0b1.pass, tip d3ca67d6c). Output review round 1: code-review lens on the whole diff (34 files, 367,681 characters, under the RR-0792 stop of 400,000), cut by lens-input into 5 parts, one bare call per part, context-r5. 21 findings (1 HIGH, 7 MED, 9 LOW, 4 NIT) in docs/reports/lanes/2026-12-04/mcapp499/FINDINGS.md; grounder owed. Step M (phone frame rate) still owed by the operator; no figure.
 <!-- SECTION:NOTES:END -->
