@@ -169,6 +169,8 @@ const PRACTICE_LINES = [
   'Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked with `node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>` before the closing session.',
   'Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary, write NEXT.md in the lane dir before the context runs out, and run the station after each large commit, not once at the end.',
 ];
+// task-509 C2 (plan section 1(c)): the board-merge sentence of Spec 137 7.4 (137_mcqueue.md:218), in every brief; L3 reads it from 7.4 so the two copies cannot drift
+const MERGE_LINE = "Board merges into a lane (Spec 137 7.4, task-509): A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.";
 const PRACTICE_4 = 'Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit.';
 const sectionFlags = CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
 const lensLine = (task, ctx, lists) => {
@@ -211,7 +213,7 @@ const spec = {
   outputs: [...new Set([...pathy.map(abs), path.join(laneDir, 'REPORT.md')])],
   groups: [letter ?? 'F'],
   writeScope: [laneDir, wt],
-  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
+  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, MERGE_LINE, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
 };
 let specPath = specGiven ?? path.join(laneDir, 'task.json');
 if (!specGiven) {

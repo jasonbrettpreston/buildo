@@ -156,6 +156,13 @@ describe('task-493 SP1, SP2: Spec 137 7.4 states the fold rule for a fold made b
     expect(sec()).toContain('whole .husky/pre-commit');
     expect(sec()).toContain('only a merge made by git merge itself skips');
   });
+  // task-509 C2 (plan section 1(c)): the merge sentence at the end of 7.4, for whoever makes the merge
+  it('SP4: 7.4 says a board merge into a lane carries the Task and the one McBylaws-Task and McFrontend-Task id, is judged by its combined diff, and is made with --no-commit', () => {
+    expect(sec()).toContain('A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane');
+    expect(sec()).toContain('the commit-time gate judges the merge by its combined diff, as the station does');
+    expect(sec()).toContain('Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does');
+    expect(sec()).toContain('a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy');
+  });
 });
 
 describe('task-493 KT2, TY3: backlog-brief --planner', () => {

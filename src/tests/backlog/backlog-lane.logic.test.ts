@@ -403,6 +403,13 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).toContain('run the station after each large commit, not once at the end');
     }
   });
+  // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
+  it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
+    const spec = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
+    const sentence = /A merge of a named board commit into a lane, whoever makes it,[^\n]*/.exec(spec)?.[0] ?? '';
+    expect(sentence).toContain('git merge --no-ff --no-commit <commit>, then git commit');
+    for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) expect(e).toContain(sentence);
+  });
   // task-498 C1 (RR-0751, "yes to both"): lane practice 4, the station suite on the last work commit before the review inputs, said in build and fix briefs only
   it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
     for (const ty of ['build', 'fix']) {

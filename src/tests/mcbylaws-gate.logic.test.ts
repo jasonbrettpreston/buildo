@@ -95,12 +95,17 @@ describe('mcbylaws gate CLI', () => {
     done();
   });
 
-  it('H5: a Merge message passes at --commit-msg even with the red staged set; the red set itself fails', () => {
+  // task-509 C2: the first half moved once: a Merge message with no merge in progress (no MERGE_HEAD) is judged and refused with the --no-commit remedy;
+  // the pass-through of a real merge is M2 and M7 below (the guard H5 held: commit time no longer diffs the whole merged-in side, stagedCombined does)
+  it('H5: a Merge message with no MERGE_HEAD and the red staged set is refused at --commit-msg with the remedy; the red set itself fails', () => {
     const repo = mk();
     seed(repo);
     l23Change(repo);
     repo.write('.git/MERGE_MSG', 'Merge branch x\n');
-    expect(run(repo, ['--commit-msg', '.git/MERGE_MSG']).status).toBe(0);
+    const merge = run(repo, ['--commit-msg', '.git/MERGE_MSG']);
+    expect(merge.status).toBe(1);
+    expect(merge.out).toContain('FAIL:H:no-approved');
+    expect(merge.out).toContain('git merge --no-ff --no-commit');
     repo.write('.git/COMMIT_EDITMSG', 'MB-67 a change\n');
     const red = run(repo, ['--commit-msg', '.git/COMMIT_EDITMSG']);
     expect(red.status).toBe(1);
@@ -418,6 +423,232 @@ describe('O67-02: a merge commit is judged by its own combined diff (an "evil" m
     const green = run(clean, ['--ci', '--base', base2]);
     expect(green.out).not.toContain(cleanMerge);
     expect(green.out.split('\n').filter((l) => l.startsWith('FAIL:H'))).toEqual([]);
+    done();
+  });
+});
+
+// task-509 C2 (plan section 1; Spec 137 7.4): at --commit-msg a merge in progress (MERGE_HEAD) is judged by its combined
+// change, the index against HEAD and every merge head, as the range modes judge the committed merge (mergeArms); a message
+// that begins Merge with no merge in progress is judged as an ordinary commit and refused with the --no-commit remedy.
+describe('task-509 C2: a merge is judged at commit time by its combined change', () => {
+  const NO_COMMIT = 'git merge --no-ff --no-commit';
+  const SEED = 'scripts/analysis/bylaw/seed.mjs';
+  const EVAL = 'scripts/analysis/bylaw/evaluate.mjs';
+  const msg = (repo: Repo, text: string) => { repo.write('.git/COMMIT_EDITMSG', text); return run(repo, ['--commit-msg', '.git/COMMIT_EDITMSG']); };
+  /** seed, then a side branch with a Layer 2/3 change and a main-side docs commit; HEAD is back on main. */
+  const sideRepo = () => {
+    const repo = mk();
+    seed(repo);
+    const main = repo.git(['branch', '--show-current']);
+    repo.git(['checkout', '-q', '-b', 'side']);
+    repo.write(EVAL, 'export const evaluate = 1;\n');
+    repo.commit('MB-67 side: evaluate');
+    repo.git(['checkout', '-q', main]);
+    repo.write('docs/main.md', '# main\n');
+    repo.commit('MB-67 main: docs');
+    return repo;
+  };
+  /** seed, side writes seed = a, main writes seed = b, the merge conflicts and is resolved to c (an evil resolution). */
+  const evilRepo = () => {
+    const repo = mk();
+    seed(repo);
+    const main = repo.git(['branch', '--show-current']);
+    const base = repo.git(['rev-parse', 'HEAD']);
+    repo.git(['checkout', '-q', '-b', 'side']);
+    repo.write(SEED, 'a\n');
+    repo.commit('MB-67 side: seed = a');
+    repo.git(['checkout', '-q', main]);
+    repo.write(SEED, 'b\n');
+    repo.commit('MB-67 main: seed = b');
+    try { repo.git(['merge', '--no-ff', '--no-commit', 'side']); } catch { /* the conflict is the point */ }
+    repo.write(SEED, 'c\n');
+    repo.stage(SEED);
+    return { repo, base };
+  };
+
+  it('M1: an evil merge resolution at --commit-msg fails with FAIL:H:no-approved (it passed before: the Merge skip)', () => {
+    const { repo } = evilRepo();
+    expect(fs.existsSync(path.join(repo.dir, '.git/MERGE_HEAD'))).toBe(true);
+    const r = msg(repo, 'Merge side\n');
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('FAIL:H:no-approved');
+    done();
+  });
+
+  it('M2: a clean merge of a side that changes a Layer 2/3 path passes (the staged set against HEAD alone is red)', () => {
+    const repo = sideRepo();
+    repo.git(['merge', '--no-ff', '--no-commit', 'side']);
+    expect(repo.git(['diff', '--cached', '--name-only', 'HEAD'])).toContain(EVAL);
+    const r = msg(repo, 'Merge side\n');
+    expect(r.status, r.out).toBe(0);
+    expect(r.out).toContain('GATE OK');
+    done();
+  });
+
+  it('M3: the commit-time verdict matches --ci --base on the committed merge, red and green', () => {
+    const { repo, base } = evilRepo();
+    expect(msg(repo, 'Merge side\n').status).toBe(1);
+    repo.git(['commit', '-q', '-m', 'Merge side']);
+    const sha = repo.git(['rev-parse', 'HEAD']);
+    expect(run(repo, ['--ci', '--base', base]).out).toContain(`FAIL:H:no-approved:${sha}`);
+    const clean = sideRepo();
+    const base2 = clean.git(['rev-parse', 'HEAD~1']);
+    clean.git(['merge', '--no-ff', '--no-commit', 'side']);
+    expect(msg(clean, 'Merge side\n').status).toBe(0);
+    clean.git(['commit', '-q', '-m', 'Merge side']);
+    const sha2 = clean.git(['rev-parse', 'HEAD']);
+    expect(run(clean, ['--ci', '--base', base2]).out).not.toContain(`FAIL:H:no-approved:${sha2}`);
+    done();
+  });
+
+  /** A repo whose commit-msg hook records whether MERGE_HEAD exists, then runs the real gate when `gate` is set. */
+  const hookedGit = (repo: Repo, gate: boolean) => {
+    const hooks = fs.mkdtempSync(path.join(path.dirname(repo.dir), 'mcbylaws-hooks-'));
+    const record = path.join(hooks, 'merge-head.txt');
+    const gateLine = gate ? `exec "${process.execPath}" "${GATE}" --commit-msg "$1"\n` : 'exit 0\n';
+    fs.writeFileSync(path.join(hooks, 'commit-msg'), `#!/bin/sh\nif [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then echo present > "${record}"; else echo absent > "${record}"; fi\n${gateLine}`);
+    fs.chmodSync(path.join(hooks, 'commit-msg'), 0o755);
+    const g = (args: string[]) => spawnSync('git', ['-c', `core.hooksPath=${hooks}`, '-c', 'commit.gpgsign=false', '-c', 'user.name=MB-67', '-c', 'user.email=mb67@example.invalid', ...args], {
+      cwd: repo.dir, encoding: 'utf8',
+      env: { ...env(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CEILING_DIRECTORIES: path.dirname(repo.dir) } as unknown as NodeJS.ProcessEnv,
+    });
+    return { g, recorded: () => (fs.existsSync(record) ? fs.readFileSync(record, 'utf8').trim() : 'no record') };
+  };
+
+  it('M4a: the two-step form (merge --no-ff --no-commit, then git commit) runs commit-msg with MERGE_HEAD present', () => {
+    const repo = sideRepo();
+    const h = hookedGit(repo, false);
+    expect(h.g(['merge', '--no-ff', '--no-commit', 'side']).status).toBe(0);
+    const c = h.g(['commit', '-q', '-m', 'Merge side']);
+    expect(c.status, `${c.stdout}${c.stderr}`).toBe(0);
+    expect(h.recorded()).toBe('present');
+    done();
+  });
+
+  it('M4b: the automatic form (merge --no-ff -m) either commits (MERGE_HEAD present, empty combined set) or is refused with the --no-commit remedy (MERGE_HEAD absent)', () => {
+    const repo = sideRepo();
+    const h = hookedGit(repo, true);
+    const before = repo.git(['rev-parse', 'HEAD']);
+    const m = h.g(['merge', '--no-ff', '-m', 'Merge side', 'side']);
+    const out = `${m.stdout}\n${m.stderr}`;
+    const seen = h.recorded();
+    const outcome = seen === 'present' ? 'committed' : 'refused';
+    console.log(`M4b outcome: MERGE_HEAD ${seen} at commit-msg; the automatic merge was ${outcome}`);
+    if (seen === 'present') {
+      expect(m.status, out).toBe(0);
+      expect(repo.git(['rev-parse', 'HEAD'])).not.toBe(before);
+    } else {
+      expect(seen).toBe('absent');
+      expect(m.status, out).not.toBe(0);
+      expect(out).toContain(NO_COMMIT);
+    }
+    done();
+  });
+
+  it('M5: a fold-shaped merge that re-makes a McFrontend surface path needs the McFrontend-Task trailer; a clean fold merge passes', () => {
+    const SURF = 'scripts/surfaces/_schema/features.json';
+    const PREREG = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MF-10-1.json';
+    // the registers of the frontend gate test (src/tests/mcbylaws-frontend.logic.test.ts): the McBylaws sentinels (M-361, LC-15 owed; M-180 ruled) and the FE-01 sentinel
+    const owedTable = ['## 3. Rows with an OWED marker', '| Rule | Line | Status |', '|---|---|---|', '| M-361 | m.361 | RULED · OWED |', '| LC-15 | lc.15 | RULED · OWED |'].join('\n');
+    const register = ['| **M-180** | a | b | RULED |', '| **M-252** | a | b | RULED |'].join('\n');
+    const feRegister = [
+      '| FE-01 | r | 126 | n/a | t | OWED `src/tests/surfaces/mcfrontend-status.infra.test.ts` (lock) |',
+      '| FE-13 | r | 128 | n/a | t | RULED 2026-11-04. Lock: see FE-01. |',
+    ].join('\n');
+    /** the board side changes the surface; with `remake` the lane changes it too and a writer re-makes it in the merge (it differs from both parents), else the lane changes docs only */
+    const feRepo = (remake: boolean) => {
+      const repo = mk();
+      seed(repo, policy({ layer23: [L23, 'scripts/analysis/bylaw-validation/**'], frontend: ['scripts/surfaces/**'] }));
+      repo.write('docs/specs/01-pipeline/133_bylaw_handbook.md', `${owedTable}\n`);
+      repo.write('docs/specs/01-pipeline/69a_mcbylaw_register.md', `${register}\n`);
+      repo.write('docs/specs/01-pipeline/124a_step_standard_policy_appendix.md', '# 124a\n');
+      repo.write('docs/specs/01-pipeline/131_lot_configuration_policy.md', '# 131\n');
+      repo.write('docs/specs/02-web-admin/135_mcfrontend_decisions_register.md', `${feRegister}\n`);
+      repo.write(PREREG, JSON.stringify({ task: 'MF-10', rules: ['FE-13'] }));
+      repo.write('docs/reports/panels/MF-10.json', JSON.stringify({ task: 'MF-10', plan: 'p', output: 'o' }));
+      repo.write(SURF, '{"base":1}\n');
+      repo.commit('MB-67 seed the surface');
+      approve(repo);
+      const main = repo.git(['branch', '--show-current']);
+      repo.git(['checkout', '-q', '-b', 'board']);
+      repo.write(SURF, '{"board":1}\n');
+      repo.commit('board: surface');
+      repo.git(['checkout', '-q', main]);
+      if (remake) repo.write(SURF, '{"lane":1}\n'); else repo.write('docs/lane.md', '# lane\n');
+      repo.commit('lane: work');
+      try { repo.git(['merge', '--no-ff', '--no-commit', 'board']); } catch { /* the remake case conflicts: the point */ }
+      if (remake) { repo.write(SURF, '{"board":1,"lane":1}\n'); repo.stage(SURF); }
+      return repo;
+    };
+    const fold = 'docs(137_mcqueue): merge board into lane\n\nTask: task-1\n';
+    const made = feRepo(true);
+    const r = msg(made, fold);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('FAIL:C:no-mf-task');
+    const ok = msg(made, 'docs(137_mcqueue): merge board into lane FE-13\n\nTask: task-1\nMcFrontend-Task: MF-10\n');
+    expect(ok.status, ok.out).toBe(0);
+    const clean = msg(feRepo(false), fold);
+    expect(clean.status, clean.out).toBe(0);
+    done();
+  });
+
+  it('M6: a Merge message with no MERGE_HEAD and a red staged set is judged: exit 1, FAIL:H:no-approved and the --no-commit remedy', () => {
+    const repo = mk();
+    seed(repo);
+    l23Change(repo);
+    const r = msg(repo, 'Merge branch x\n');
+    expect(r.status).toBe(1);
+    expect(r.out).toContain('FAIL:H:no-approved');
+    expect(r.out).toContain(NO_COMMIT);
+    done();
+  });
+
+  it('M7: with MERGE_HEAD, a subject that does not begin Merge is judged by the combined set (empty: passes); a Revert with no MERGE_HEAD is skipped', () => {
+    const repo = sideRepo();
+    repo.git(['merge', '--no-ff', '--no-commit', 'side']);
+    expect(msg(repo, 'docs: bring the board\n').status).toBe(0);
+    const rev = mk();
+    seed(rev);
+    l23Change(rev);
+    expect(msg(rev, 'Revert "MB-67 x"\n').status).toBe(0);
+    done();
+  });
+
+  it('M8: a three-parent merge judges a path that differs from every parent; a path equal to one parent passes', () => {
+    const octo = (extra: boolean) => {
+      const repo = mk();
+      seed(repo);
+      const main = repo.git(['branch', '--show-current']);
+      repo.git(['checkout', '-q', '-b', 's1']);
+      repo.write(EVAL, 'export const evaluate = 1;\n');
+      repo.commit('MB-67 s1');
+      repo.git(['checkout', '-q', '-b', 's2', main]);
+      repo.write('docs/s2.md', '# s2\n');
+      repo.commit('MB-67 s2');
+      repo.git(['checkout', '-q', main]);
+      repo.git(['merge', '--no-ff', '--no-commit', 's1', 's2']);
+      expect(fs.readFileSync(path.join(repo.dir, '.git/MERGE_HEAD'), 'utf8').trim().split('\n')).toHaveLength(2);
+      if (extra) { repo.write('scripts/analysis/bylaw/octo.mjs', 'export const o = 1;\n'); repo.stage('scripts/analysis/bylaw/octo.mjs'); }
+      return repo;
+    };
+    const red = msg(octo(true), 'Merge s1, s2\n');
+    expect(red.status, red.out).toBe(1);
+    expect(red.out).toContain('FAIL:H:no-approved');
+    expect(msg(octo(false), 'Merge s1, s2\n').status).toBe(0);
+    done();
+  });
+
+  it('M9: a merge head that cannot be read is cannot-decide (exit 1), never a pass', () => {
+    for (const head of ['not-an-object-name\n', `${'a'.repeat(40)}\n`, '\n']) {
+      const repo = mk();
+      seed(repo);
+      repo.write('docs/x.md', '# x\n');
+      repo.stage('docs/x.md');
+      repo.write('.git/MERGE_HEAD', head);
+      const r = msg(repo, 'Merge side\n');
+      expect(r.status, `${JSON.stringify(head)} ${r.out}`).toBe(1);
+      expect(r.out).toContain('FAIL:X:cannot-decide');
+    }
     done();
   });
 });

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool509'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T19:42:00Z'
+updated_date: '2026-12-05T19:48:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -458,4 +458,6 @@ Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 fai
 2026-12-05 taken on the board at lane launch (lane mctool509, worktree /Users/brettpreston_macmini/Buildo-wt-mctool509, branch wf2/mctool509), RR-0240
 
 2026-12-05 C1 (plan section 5): copyBoard in src/tests/backlog/backlog-lane.logic.test.ts retries the fixture board copy on ENOENT (3 attempts, destination removed between them); tests R1 to R3. The same copy pattern at src/tests/backlog/backlog-fold.logic.test.ts:45 is not changed (not on the Files line; no failure seen there): if it fails at a station, that file joins the Files line.
+
+2026-12-05 C2 (plan section 1): the commit-time gate judges a merge in progress by its combined change (mergeHeads, stagedCombined in scripts/analysis/mcbylaws/gate.mjs); a Merge message with no MERGE_HEAD is judged as an ordinary commit with the --no-commit remedy; Spec 137 7.4 and the lane brief carry the merge sentence; tests M1 to M9, H5 moved once, SP4, L3. Item 1(d) (who makes a board merge) is not decided here: PRACTICE_LINES[0] and the 2026-12-02 note are unchanged.
 <!-- SECTION:NOTES:END -->
