@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T23:59:00Z'
+updated_date: '2026-12-05T15:06:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -465,4 +465,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0794 · task-503 · Backlog; o
 - :129 (the pending-text set) includes "Not yet evaluated" once task-132 has folded.
 - Dated note 2026-12-04 (owed from task-132 round 2, reality-check#9; RR-0794, RR-0694). Options 1 and 2 Can you build bigger? reads "Not yet evaluated" as draft v3 draws it (B-current.html:1120, :1191) through task-132's pending kind evaluated, and :775 is re-pinned for o1 and o2.
 - Dated note 2026-12-04 (owed from task-132 round 2, reality-check#1; RR-0794, RR-0694). The Option 1 and Option 2 Front yard sheet rows get the content part "(estimated)" (row.estimated, brief B9.14.1) beside the value, as draft v3 draws "4.37 m (estimated)" on the Option 1 and 2 sheets. It uses the sub-id row join that task-132 builds in both renderers.
+
+Binding note from the plan grounder's stamp re-read (Ledger-Rule-M4, RE-READ: PASS on the notes-only diff since 6eb1e2263, 2026-12-05): the lane re-reads the owed notes at launch and picks the T9 pin (26 or 25) and the :775 and :129 pins by which of task-503 and task-132 folds first.
 <!-- SECTION:NOTES:END -->
