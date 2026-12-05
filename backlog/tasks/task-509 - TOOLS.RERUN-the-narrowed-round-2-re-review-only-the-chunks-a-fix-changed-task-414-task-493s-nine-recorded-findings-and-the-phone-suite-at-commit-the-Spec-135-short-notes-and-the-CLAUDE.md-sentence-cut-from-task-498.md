@@ -4,10 +4,11 @@ title: >-
   TOOLS.RERUN: the narrowed round 2 (re-review only the chunks a fix changed,
   task-414), task-493's nine recorded findings, and the phone suite at commit,
   the Spec 135 short notes and the CLAUDE.md sentence, cut from task-498
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctool509'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T19:37:00Z'
+updated_date: '2026-12-05T19:40:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -20,6 +21,14 @@ references:
   - docs/reports/reviews/task-509/seat-integration-1.md
   - docs/reports/reviews/task-509/seat-reality-check-1.md
   - docs/reports/reviews/task-509/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 891
@@ -445,4 +454,6 @@ Further gap line of 2026-12-05: scripts/hooks/check-partial-staging.sh:24-31 ref
 Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 failed once at the station on lane mcfix513 (fail file b6652bbfdcd45a70b3e244c3d40c97f0306dde28.fail): ENOENT on .git/objects while fixtureBoard (line 57) copied a fixture board into a temp folder with fs.cpSync; the change under test touches neither that file nor what it reads; one station re-run ordered, its result on the task-513 lane report. If it recurs, the copy needs a retry or a per-case source.
 
 2026-12-05 four enforcement gaps from task-508 and task-499 today, each a line for this card's plan (operator, verbatim, same day: "Unless you are forced to do something - you do not do it"; a gap is a line on an existing card, RR-0694). (1) Merge messages: the commit-message gate skips any message starting Merge (scripts/analysis/mcbylaws/gate.mjs:232) while the station's range run judges every merge by its combined diff (gate.mjs:297-325); a lane merge of the board that re-made front-end report files went in without its McFrontend-Task line (e82e468e4), failed the station, and could only be cured by the operator re-making the message (80ef23f5a). Wanted: the commit-time gate judges a merge as the range run does, or a lane merge command writes the trailers as the fold does (scripts/analysis/backlog-fold.mjs:208-212, :246). Precedent form: aac43869d. (2) Rule table row after launch: the close reads the table from the range base unless the LAUNCH card names the table (scripts/hooks/check-lane-close.mjs:1098); a row ruled after launch (RR-0791, lane commit 9617ed84d) was accepted at commit and refused only at the close, eight sessions in; cured by a direct board commit under RR-0806 and RR-0807 (b0338f0d2). Wanted: the commit hook refuses, or warns with the remedy, when a lane commit edits the table and the launch card does not name it. (3) Non-ASCII file names: scripts/hooks/check-partial-staging.sh:20-30 reads staged names quoted and reports the task-343 card as size unreadable; the quotepath commit form is ruled for merges and folds carrying that card until this is fixed (RR-0806 item 2); the orchestrator's re-run of 929b6a7e2 in that form before the ruling was a departure from Spec 137 section 7.3, recorded here; so was the orchestrator, not the lane, making that merge (section 7.4). (4) Grounder brief: the output grounder brief does not print the outcomes pre-check's forms (severity read from the first word of the verdict reason, check-lane-close.mjs:210-211; quotes matched after stripping); task-499's close took two sessions for it. Wanted: backlog-brief.mjs --grounder out prints both forms. Also owed from task-513, recorded here: its output findings out-code-review#1 and #2 (piled), and that the pre-commit related run cannot see tests that read seed JSON or generated documents (.husky/pre-commit:56), so hash pins and scorecards fail only at the station.
+
+2026-12-05 taken on the board at lane launch (lane mctool509, worktree /Users/brettpreston_macmini/Buildo-wt-mctool509, branch wf2/mctool509), RR-0240
 <!-- SECTION:NOTES:END -->
