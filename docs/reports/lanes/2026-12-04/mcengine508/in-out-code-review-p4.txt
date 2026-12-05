@@ -1,0 +1,442 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ac69d377e7c29dee0cafb99bee8361af9d501bfbfca4e6053b1b398685c1951e part 1 of 1 chunk 4 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/r-de-vocabulary.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/r-de-vocabulary.logic.test.ts b/src/tests/r-de-vocabulary.logic.test.ts
+index bd36a2ff53399b0b8e261583b18208c330bb73a0..e9401902a76e11e47a2553e5089754382a970899 100644
+--- a/src/tests/r-de-vocabulary.logic.test.ts
++++ b/src/tests/r-de-vocabulary.logic.test.ts
+@@ -90,6 +90,19 @@ describe('R-DE cross-step vocabulary locks (McDonald\'s Airtight V3)', () => {
+     expect(items({ config: { logic_variables: [{ name: 'floor_pct' }] } })).toContain('vocab.config.logic_variables.floor_pct');
+   });
+ 
++  // MB-118 (task-508, RR-0758 A): houseplex_min_units is the name Spec 131 LC-65 gave and RR-0758 ruled (the slug-form name is the retired key of
++  // migration 286, deleted by migration 313), so it joins the Layer 3 step's grandfather list by name; a new name outside the form is still RED
++  it('(v) MB-118: the step descriptor declares houseplex_min_units (pinned 2, on_invalid fail) and it raises no R-DE (v) violation; a planted new name still does', async () => {
++    const fs = await import('node:fs');
++    const file = fs.readdirSync(path.join(process.cwd(), 'scripts')).find((f) => f.endsWith('-scenarios.descriptor.json')) as string;
++    const d = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts', file), 'utf8')) as { identity: { name: string }; config: { logic_variables: Array<{ name: string; min?: number; max?: number; on_invalid?: string }> } };
++    expect(d.config.logic_variables.find((v) => v.name === 'houseplex_min_units')).toEqual({ name: 'houseplex_min_units', min: 2, max: 2, on_invalid: 'fail' });
++    const step = d.identity.name;
++    const named = (name: string) => CB.vocabularyViolations(desc({ identity: { name: step, archetype: 'LINK', spec: '43' }, config: { logic_variables: [{ name }] } }), ctx).map((v) => v.item);
++    expect(named('houseplex_min_units')).not.toContain('vocab.config.logic_variables.houseplex_min_units');
++    expect(named('houseplex_max_units'), 'a planted new name outside the form is RED').toContain('vocab.config.logic_variables.houseplex_max_units');
++  });
++
+   // rule-map: R-FE — the register row for W4A-R3 (integrate-12): the shared arm is a closed list with listed consumers
+   it('(v) shared arm (W4A-R3 + Q-C3, operator y 2026-10-18): a name read by two or more steps keeps its name only on the closed SHARED_LOGIC_VARIABLES list, and only for a listed consumer', () => {
+     const shared = (CB as unknown as { SHARED_LOGIC_VARIABLES: Record<string, { consumers: string[]; owner: string }> }).SHARED_LOGIC_VARIABLES;
+diff --git a/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
+index cecc59b7f27e9b300f7605abe1def3a295bd3236..e7320142607a695fbb5be2cdfd35cbaaa62780bf 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts
+@@ -112,7 +112,7 @@ describe('MB-31 footprint shape switch, LC-69 / M-392 (waits B5)', () => {
+   it('R3-02: gfa_max_m2 carries the box assumption and takes min(198 x 3, 0.6 x 600) = 360', () => {
+     const inp = base();
+     inp.l2 = { ...baseL2(), height_storeys: cell(3), height_m: cell(10), fsi: cell(0.6) };
+-    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form)
++    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form); named re-pin (MB-118, task-508): the increment 3 floor revision is off too
+     const out = R.runRow('gfa_max_m2', inp);
+     expect(out.status).toBe('computed');
+     expect(out.value).toBeCloseTo(360, 6);
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+index 9633d482744a440903988964ddfde17fb9fe59c2..4d65e48e7f09da0c3a54892769ce1c7b9363a96c 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts
+@@ -62,7 +62,9 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
+       const row = SEEDS.catalogue.rows.find((r: Json) => r.id === id);
+       expect(row.increment).toBe('1');
+       // MB-27 increment 5 Part B (named re-pin, lane B5B-4, narrow lot): buildable_width_m carries a second revision, increment 5, behind formula:buildable_width_m:increment_5
+-      expect(row.revisions).toHaveLength(id === 'buildable_width_m' ? 2 : 1);
++      // MB-118 (task-508, RR-0758, named re-pin): gfa_max_m2 carries a second revision, increment 3, behind formula:unit_count:increment_3 (the houseplex unit floor)
++      expect(row.revisions).toHaveLength(2);
++      if (id === 'gfa_max_m2') expect([row.revisions[1].increment, row.revisions[1].switch]).toEqual(['3', 'formula:unit_count:increment_3']);
+       expect(row.revisions[0].increment).toBe('2');
+       expect(row.revisions[0].switch).toBe(`formula:${id}:increment_2`);
+       expect(SEEDS.switchboard.rows.map((s: Json) => s.id)).toContain(row.revisions[0].switch);
+@@ -121,7 +123,7 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
+   it('REG-11 (M-476) gfa_max_m2 with its increment-2 switch off is the increment-1 value 3 × 79.1505 = 237.4515, the switch listed as off', () => {
+     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+     const l2 = { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: '10.80.40.40(1)#(1)(B)' } };
+-    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off' } });
++    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } }); // named re-pin (MB-118, task-508): the increment 3 floor revision is the latest switched-on formula, so it is off too and the increment 1 formula is read
+     expect(out.status).toBe('computed');
+     expect(out.value).toBeCloseTo(237.4515, 9);
+     expect(out.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'off' });
+@@ -211,7 +213,8 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
+     expect(off).toEqual(['reading:shape_calibration']);
+   });
+ 
+-  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-2 headline (equal to the four switches set on), and the three GFA form rows are shown', () => {
++  // named re-pin (MB-118, task-508)
++  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-3 headline as seeded (equal to the four switches set on), and the three GFA form rows are shown', () => {
+     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+     const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
+     const out = R.runAllRows(base);
+@@ -220,10 +223,20 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
+     const pm = out.find((r: Json) => r.row === 'gfa_pitched_m2');
+     expect(String(pm && pm.reason)).not.toMatch(/^switched_off:/);
+     const head = out.find((r: Json) => r.row === 'gfa_max_m2');
+-    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
++    expect(head.switches).toContainEqual({ id: 'formula:unit_count:increment_3', state: 'on' });
+     const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
+     expect(head).toEqual(R.runAllRows({ ...base, switches: ON }).find((r: Json) => r.row === 'gfa_max_m2'));
+   });
++
++  // named re-pin (MB-118, task-508)
++  it('QD-2b with the floor switch off, gfa_max_m2 is the increment-2 headline (equal to the four switches set on and the floor switch off)', () => {
++    const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
++    const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
++    const head = R.runAllRows({ ...base, switches: { 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2');
++    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
++    const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
++    expect(head).toEqual(R.runAllRows({ ...base, switches: { ...ON, 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2'));
++  });
+ });
+ 
+ describe('MB-27 slot 61 (operator "Q-T61 (a)"): the pitched form is offered where the threshold is unregulated or not_applicable', () => {
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+index a5a406a750af7db32031a9d87e2807cc68f978c1..4405fcb69d13736e46cf17d9f1e503e375d94dd5 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts
+@@ -20,7 +20,9 @@ const req = createRequire(path.join(ROOT, 'package.json'));
+ const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+ const FIXTURE = 'src/tests/fixtures/layer3/increment-2/examples.json';
+ // operator "Q-default a": these four default OFF; the examples are the increment-2 key, so they run with them on
+-const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
++// named re-pin (MB-118, task-508; grounder build ruling build#1 at 91fcbc2ef): the increment 3 floor revision is off in this runner, so an example that switches
++// the increment-2 headline off (REG-11) still reads the increment-1 formula; no example, key or tolerance changes (examples.json untouched)
++const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on', 'formula:unit_count:increment_3': 'off' };
+ 
+ const loadSeeds = (): Json => ({
+   catalogue: readJson('scripts/seeds/bylaw/layer3-catalogue.json'),
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts
+index f2c0efe203a07adb8356bde5c71a6eb79f196e89..1dbc734040dcc0094463a977e74441facdc3849d 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts
+@@ -10,6 +10,8 @@ import { describe, expect, it, beforeAll } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { createRequire } from 'node:module';
++import { pathToFileURL } from 'node:url';
++import { goldenLots, parcelInput, seeds as goldenSeeds } from './golden25-harness';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped CommonJS module surface
+ const ROOT = process.cwd();
+@@ -83,3 +85,214 @@ describe('MB-27 increment 3 E8 (units form (i)): the area count, the cap, bedroo
+     for (const id of ['unit_count', 'houseplex_bedrooms', 'unit_area_m2', 'basement_units', 'basement_livable_m2']) expect(ids).not.toContain(id);
+   });
+ });
++// MB-118 (task-508, RR-0758, RR-0763, RR-0769 item 2) · RED FIRST. Spec 78:852: "A houseplex needs at least 2 units ... Fewer makes the row
++// `not_buildable:800.50(181)`"; Spec 131 LC-65: houseplex_min_units = 2 is a pinned logic variable. The floor is the second revision of the
++// principal envelope field gfa_max_m2 (increment 3, behind formula:unit_count:increment_3); its else branch is the increment-2 expression
++// verbatim. A unit count that is not evaluated drops out of best_of, so the floor is taken as not holding (Spec 133 m.169). Every below-2
++// input is a planted fixture, never a named lot. Settings: circulation share 0.10, minimum unit 30 m2 net (livable = 0.9 x floor area).
++const FLOOR = 'formula:unit_count:increment_3';
++const FLOOR_OFF = { [FLOOR]: 'off' };
++const FLOOR_EXPR = 'if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) − unit_count; 0 units) > 0 units; 0 m2; best_of(gfa_flat_m2; gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling: min(storeys_max × footprint_max_m2; l2(fsi) × lot_area_m2; l2(gfa_m2))))';
++const ELSE_OF = (expr: string): string => expr.slice(expr.indexOf('best_of(gfa_flat_m2'), -1);
++
++describe('MB-118 the houseplex unit floor on gfa_max_m2 (800.50(181)), behind formula:unit_count:increment_3', () => {
++  let R: Json;
++  let C: Json;
++  let SEEDS: Json;
++  beforeAll(() => {
++    R = req(path.join(ROOT, 'scripts/lib/compute/maxbld/rows.js')) as Json;
++    C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
++    SEEDS = loadSeeds();
++  });
++  const clone = (x: Json): Json => JSON.parse(JSON.stringify(x)) as Json;
++  const view = (r: Json): Json => ({ status: r.status, value: r.value, reason: r.reason, flags: [...(r.flags || [])].sort(), clauses: [...(r.clauses || [])].sort() });
++  const inp = (rows: Json, extra: Json = {}): Json => ({
++    seeds: SEEDS,
++    buildingType: 'detached_houseplex',
++    geometry: { lot_area_m2: 400 },
++    rows: { storeys_max: { value: 3 }, units_max: { value: 4 }, setback_plate_m2: { value: 0 }, attic_counted_a_m2: { value: 0 }, attic_counted_b_m2: { value: 0 }, ...rows },
++    l2: { bedrooms: num(12), fsi: num(1, 'fsi-c') },
++    neighbours: { bt_units: 4 },
++    ...extra,
++  });
++  // the planted 0-unit fixture: F = 30, 2 wall storeys, nothing above: floor(0.9 x 30 / 30) = 0 per floor and in the basement; the three
++  // headline candidates are injected so gfa_max_m2 is computed: best_of(60; 55; 50; ceiling: min(3 x 30; 1 x 400)) = 60
++  const ZERO = (extra: Json = {}): Json => inp({ footprint_max_m2: { value: 30 }, wall_storeys: { value: 2 }, storeys_above_wall: { value: 0 }, gfa_flat_m2: { value: 60 }, gfa_pitched_a_m2: { value: 55 }, gfa_pitched_b_m2: { value: 50 } }, extra);
++  // the planted 1-unit fixture (case A of this file, F = 40, with units_max injected 1; 2 with units_max 2): best_of(80; 75; 70; ceiling 120) = 80
++  const UNITS = (n: number, extra: Json = {}): Json => inp({ footprint_max_m2: { value: 40 }, wall_storeys: { value: 2 }, storeys_above_wall: { value: 0 }, units_max: { value: n }, gfa_flat_m2: { value: 80 }, gfa_pitched_a_m2: { value: 75 }, gfa_pitched_b_m2: { value: 70 } }, extra);
++  const all = (i: Json): Map<string, Json> => new Map(R.runAllRows(i).map((r: Json) => [r.row, r]));
++
++  it('(e) the planted 0-unit fixture, switch on: gfa_max_m2 not_buildable, reason null, clauses exactly [800.50(181)]; unit_area_m2 the same; unit_count computed 0', () => {
++    const m = all(ZERO());
++    const g = m.get('gfa_max_m2') as Json;
++    expect([g.status, g.reason, g.value, g.clauses]).toEqual(['not_buildable', null, null, ['800.50(181)']]);
++    const a = m.get('unit_area_m2') as Json;
++    expect([a.status, a.clauses]).toEqual(['not_buildable', ['800.50(181)']]);
++    const u = m.get('unit_count') as Json;
++    expect([u.status, u.value]).toEqual(['computed', 0]);
++  });
++
++  it('(e) switch off, the same fixture: today\'s rows: gfa_max_m2 computed 60 and unit_area_m2 not_evaluated division_by_zero (a status, not a throw)', () => {
++    const m = all(ZERO({ switches: FLOOR_OFF }));
++    expect([(m.get('gfa_max_m2') as Json).status, (m.get('gfa_max_m2') as Json).value]).toEqual(['computed', 60]);
++    expect([(m.get('unit_area_m2') as Json).status, (m.get('unit_area_m2') as Json).reason]).toEqual(['not_evaluated', 'division_by_zero']);
++  });
++
++  it('(e) the planted 1-unit fixture (units_max 1): the same not_buildable [800.50(181)], unit_count computed 1; at 2 units the headline equals the switch-off value', () => {
++    const m = all(UNITS(1));
++    const g = m.get('gfa_max_m2') as Json;
++    expect([g.status, g.reason, g.clauses]).toEqual(['not_buildable', null, ['800.50(181)']]);
++    expect([(m.get('unit_area_m2') as Json).status, (m.get('unit_area_m2') as Json).clauses]).toEqual(['not_buildable', ['800.50(181)']]);
++    expect([(m.get('unit_count') as Json).status, (m.get('unit_count') as Json).value]).toEqual(['computed', 1]);
++    const two = R.runRow('gfa_max_m2', UNITS(2));
++    expect(view(two)).toEqual(view(R.runRow('gfa_max_m2', UNITS(2, { switches: FLOOR_OFF }))));
++    expect([two.status, two.value]).toEqual(['computed', 80]);
++    expect(two.switches).toContainEqual({ id: FLOOR, state: 'on' });
++  });
++
++  it('(f) all three unit rows not evaluated: unit_count carries the reason, and the floor does not hold (m.169): the headline equals its switch-off value', () => {
++    const R1 = 'missing_input:fixture_r';
++    const ne = { status: 'not_evaluated', reason: R1 };
++    const f = (extra: Json): Json => ZERO({ ...extra, rows: { ...ZERO().rows, units_flat: ne, units_pitched_a: ne, units_pitched_b: ne } });
++    const u = R.runRow('unit_count', f({}));
++    expect([u.status, u.reason]).toEqual(['not_evaluated', R1]);
++    const on = R.runRow('gfa_max_m2', f({}));
++    expect(view(on)).toEqual(view(R.runRow('gfa_max_m2', f({ switches: FLOOR_OFF }))));
++    expect(on.status).not.toBe('not_evaluated');
++    expect(on.switches).toContainEqual({ id: FLOOR, state: 'on' });
++  });
++
++  it('(g) switch off equals today over the golden houseplex lots and the planted fixture; the switches differ by the one consulted entry', () => {
++    const today = (s: Json): Json => {
++      const t = clone(s);
++      const row = t.catalogue.rows.find((r: Json) => r.id === 'gfa_max_m2');
++      row.revisions = row.revisions.filter((v: Json) => v.switch !== FLOOR);
++      return t;
++    };
++    const G = goldenSeeds();
++    const T = today(G);
++    const bt = G.buildingTypes.rows.find((r: Json) => r.id === 'detached_houseplex');
++    const cases: Array<[string, Json, Json]> = [];
++    for (const [name, lot] of goldenLots()) {
++      const i = parcelInput(lot, bt);
++      cases.push([name, { ...i, seeds: G, switches: FLOOR_OFF }, { ...i, seeds: T }]);
++    }
++    cases.push(['planted-0', { ...ZERO(), switches: FLOOR_OFF }, { ...ZERO(), seeds: today(SEEDS) }]);
++    for (const [name, off, base] of cases) {
++      const a = new Map<string, Json>(R.runAllRows(off).map((r: Json) => [r.row, r]));
++      const b = new Map<string, Json>(R.runAllRows(base).map((r: Json) => [r.row, r]));
++      expect([...a.keys()], name).toEqual([...b.keys()]);
++      for (const [id, ra] of a) {
++        const rb = b.get(id) as Json;
++        expect({ ...view(ra), trace: ra.trace }, `${name}/${id}`).toEqual({ ...view(rb), trace: rb.trace });
++        if (id === 'gfa_max_m2') expect(ra.switches, `${name}/${id}`).toEqual([{ id: FLOOR, state: 'off' }, ...rb.switches]);
++        else expect(ra.switches, `${name}/${id}`).toEqual(rb.switches);
++      }
++    }
++  });
++
++  it('(h) the guard: the house and suite headlines keep their values on the golden lots and never read unit_count', () => {
++    const G = goldenSeeds();
++    for (const id of ['detached_house', 'house_with_secondary_suite']) {
++      const bt = G.buildingTypes.rows.find((r: Json) => r.id === id);
++      for (const [name, lot] of goldenLots()) {
++        const i = { ...parcelInput(lot, bt), seeds: G };
++        const on = R.runRow('gfa_max_m2', i);
++        expect(view(on), `${id}/${name}`).toEqual(view(R.runRow('gfa_max_m2', { ...i, switches: FLOOR_OFF })));
++        expect(JSON.stringify(on.trace), `${id}/${name}`).not.toContain('unit_count');
++      }
++    }
++  });
++
++  it('(h) the stated clause move: a house headline that is not_buildable from a zero value cites 800.50(181) from the revision instead of 10.20.40.40(1)', () => {
++    const house = (extra: Json = {}): Json => ({
++      seeds: SEEDS, buildingType: 'detached_house', geometry: { lot_area_m2: 400 },
++      rows: { storeys_max: { value: 3 }, footprint_max_m2: { value: 30 }, gfa_flat_m2: { value: 0 }, gfa_pitched_a_m2: { value: 0 }, gfa_pitched_b_m2: { value: 0 } },
++      l2: { fsi: num(1, 'fsi-c') }, neighbours: { bt_units: 1 }, ...extra,
++    });
++    const on = R.runRow('gfa_max_m2', house());
++    const off = R.runRow('gfa_max_m2', house({ switches: FLOOR_OFF }));
++    expect([on.status, off.status]).toEqual(['not_buildable', 'not_buildable']);
++    expect([...off.clauses].sort()).toEqual(['10.20.40.40(1)', 'fsi-c']);
++    expect([...on.clauses].sort()).toEqual(['800.50(181)', 'fsi-c']);
++  });
++
++  it('(h) the guard holds on exactly the two houseplex types: bt_units above the stored minimum', () => {
++    const min = SEEDS.logicVariables.houseplex_min_units?.default;
++    expect(min).toBe(2);
++    expect(SEEDS.buildingTypes.rows.filter((r: Json) => r.units > min).map((r: Json) => r.id).sort()).toEqual(['detached_houseplex', 'detached_houseplex_garden_suite']);
++  });
++
++  it('(h) no bt_units fact: with no units cap the headline keeps today\'s value; with units_max injected below 2 it is not_evaluated missing_input:bt_units', () => {
++    const noFact = (rows: Json): Json => { const i = ZERO(); delete i.neighbours; i.rows = { ...i.rows, ...rows }; return i; };
++    const bare = noFact({});
++    delete bare.rows.units_max;
++    expect(view(R.runRow('gfa_max_m2', bare))).toEqual(view(R.runRow('gfa_max_m2', { ...bare, switches: FLOOR_OFF })));
++    const one = R.runRow('gfa_max_m2', noFact({ units_max: { value: 1 } }));
++    expect([one.status, one.reason]).toEqual(['not_evaluated', 'missing_input:bt_units']);
++  });
++
++  it('(h) RR-0769 item 2: the houseplex garden-suite type carries the floor; Option 5 (detached_house_garden_suite) does not move', () => {
++    const hgs = ZERO({ buildingType: 'detached_houseplex_garden_suite' });
++    for (const id of ['gfa_max_m2', 'addon_main_gfa_m2']) {
++      const r = R.runRow(id, hgs);
++      expect([id, r.status, r.reason, r.clauses]).toEqual([id, 'not_buildable', null, ['800.50(181)']]);
++    }
++    const o5 = ZERO({ buildingType: 'detached_house_garden_suite', neighbours: { bt_units: 1 } });
++    for (const id of ['gfa_max_m2', 'addon_main_gfa_m2']) expect(view(R.runRow(id, o5)), id).toEqual(view(R.runRow(id, { ...o5, switches: FLOOR_OFF })));
++  });
++
++  it('(h) binding note (2): the LC-33 gain is taken only for a type that names a base_type (building-types.json gain; the compute library gainRows skips any other), so the houseplex garden-suite type has no gain row to move', () => {
++    expect(SEEDS.buildingTypes.rows.filter((r: Json) => typeof r.base_type === 'string').map((r: Json) => [r.id, r.base_type])).toEqual([['house_with_secondary_suite', 'detached_house']]);
++  });
++
++  it('(i) the golden 25 key: every computed golden houseplex unit_count is 4, and A0166 is not evaluated in units and gfa', () => {
++    const G = goldenSeeds();
++    const bt = G.buildingTypes.rows.find((r: Json) => r.id === 'detached_houseplex');
++    const seen: string[] = [];
++    for (const [name, lot] of goldenLots()) {
++      const m = new Map<string, Json>(R.runAllRows({ ...parcelInput(lot, bt), seeds: G }).map((r: Json) => [r.row, r]));
++      const u = m.get('unit_count') as Json;
++      if (name === 'A0166') {
++        expect([u.status, (m.get('gfa_max_m2') as Json).status]).toEqual(['not_evaluated', 'not_evaluated']);
++        continue;
++      }
++      expect([name, u.status, u.value]).toEqual([name, 'computed', 4]);
++      expect((m.get('gfa_max_m2') as Json).status, name).toBe('computed');
++      seen.push(name);
++    }
++    expect(seen).toHaveLength(24);
++  });
++
++  it('(j) the revision: increment 3, its switch, the clause, and an else branch equal to the increment-2 expression verbatim', () => {
++    const row = SEEDS.catalogue.rows.find((r: Json) => r.id === 'gfa_max_m2');
++    expect(row.revisions).toHaveLength(2);
++    const rev = row.revisions[1];
++    expect([rev.increment, rev.switch, rev.clauses]).toEqual(['3', FLOOR, ['800.50(181)']]);
++    expect(rev.expression).toBe(FLOOR_EXPR);
++    expect(ELSE_OF(rev.expression)).toBe(row.revisions[0].expression);
++    expect(C.validateCatalogue(SEEDS).filter((v: string) => v.includes('gfa_max_m2') || v.includes('houseplex_min_units'))).toEqual([]);
++  });
++
++  it('(j) binding note (3): the exact floor text parses with the Layer 3 parser, passes the row unit check against the seed units, and an in-memory catalogue copy carrying it validates', async () => {
++    const dsl = (await import(pathToFileURL(path.join(ROOT, 'scripts/analysis/bylaw/dsl.mjs')).href)) as Json;
++    expect(() => dsl.parseExpr(FLOOR_EXPR, { layer: 'l3' })).not.toThrow();
++    const U = C.unitsFor(SEEDS.catalogue, SEEDS.vocab, SEEDS.buildingTypes);
++    const row = SEEDS.catalogue.rows.find((r: Json) => r.id === 'gfa_max_m2');
++    expect(dsl.checkRowL3({ ...row, expression: FLOOR_EXPR }, U)).toEqual([]);
++    const copy = clone(SEEDS);
++    const g = copy.catalogue.rows.find((r: Json) => r.id === 'gfa_max_m2');
++    g.revisions = [g.revisions[0], { increment: '3', switch: FLOOR, expression: FLOOR_EXPR, clauses: ['800.50(181)'], rules: ['LC-65', 'M-476'] }];
++    expect(C.validateCatalogue(copy)).toEqual([]);
++  });
++
++  it('(k) the rollback limit: with the floor on, the increment_2 switch off still reads the copied increment-2 formula (280), not the increment-1 formula (300)', () => {
++    // F = 100 (case B: 4 units); candidates 250 / 280 / 260 under the ceiling min(3 x 100; 1 x 400) = 300; increment 1 = min(300; 400) = 300
++    const k = (sw: Json): Json => inp({ footprint_max_m2: { value: 100 }, wall_storeys: { value: 2 }, storeys_above_wall: { value: 1 }, setback_plate_m2: { value: 60 }, gfa_flat_m2: { value: 250 }, gfa_pitched_a_m2: { value: 280 }, gfa_pitched_b_m2: { value: 260 } }, { switches: sw });
++    const inc2Off = { 'formula:gfa_max_m2:increment_2': 'off' };
++    const on = R.runRow('gfa_max_m2', k(inc2Off));
++    expect([on.status, on.value]).toEqual(['computed', 280]);
++    const both = R.runRow('gfa_max_m2', k({ ...inc2Off, ...FLOOR_OFF }));
++    expect([both.status, both.value]).toEqual(['computed', 300]);
++  });
++});
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
+index 57638d5ecf29c9ba5c3170b4a97168bba2582c08..5e84e8fac8b5039d81a215ad85591d103b262697 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts
+@@ -15,6 +15,7 @@
+ import { beforeAll, describe, expect, it } from 'vitest';
+ import path from 'node:path';
+ import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
++import { NEIGHBOURS_RULE } from '@/lib/report-projection/format';
+ 
+ const CAT = (): Json => readJson('scripts/seeds/bylaw/layer3-catalogue.json');
+ const SW = (): Json => readJson('scripts/seeds/bylaw/switchboard.json');
+@@ -149,8 +150,9 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
+     for (const p of boundIn(s)) {
+       const f = p.field as string;
+       if (scenario === null) {
+-        // R4: an option section with no scenario (o5 to o8) binds only a split output
+-        if (!allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
++        // R4: an option section with no scenario (o5 to o8) binds only a split output. task-506 (MF-110 stage 2), dated 2026-12-04, prior rule: every
++        // bound part judged. The neighbours answer (rule neighbours_answer, the coa_neighbours source, never a stored engine row) is not a split output and is left to its own lock.
++        if (p.rule !== NEIGHBOURS_RULE && !allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
+       } else if (!scenario.includes('/')) {
+         // R2b: a best-of section (o3, o4) binds no family row, no copy and no units_flat (one named allow-list entry)
+         if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(s.id === UNITS_FLAT_ALLOW.section && p.key === UNITS_FLAT_ALLOW.key))) out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
+index 2189844ff29a5f3839ce473e846e475ef7514b84..3136672d8882dc043660281c0c01d9756c6547f7 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
+@@ -324,4 +324,5 @@ describe('P7: tags, types, readings, switches, the exact ten ids and the parent
+ });
+ 
+ // the parent hash, taken on the parent of the build commit (catalogue rows 0 to 139, switchboard rows 0 to 182, the eight audit entries with the Option 5 why text blanked)
+-const PARENT_SHA = '094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc';
++// named re-pin (MB-118, task-508): re-taken at commit D (7cdc9f5e9), where the gfa_max_m2 row gains its second revision and the floor switch row formula:unit_count:increment_3 is inserted inside switchboard rows 0 to 182 (was 094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc)
++const PARENT_SHA = '6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a';
+diff --git a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+index 79caca879dc2f7425f7efcd832db69ff350ac55a..bf19e963ab9fb5201729f32e3a07a9169d28bcab 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+@@ -43,7 +43,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-12-01 (task-486 E1 (MB-113, RR-0654 item 1, hash fields only)): the three fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m, the refuse word fitted_main_wall_above_max and its audit count; was catalogue: '49930b66b732901cc820eaa3c4fc77976c51ecc14521f67049ddf0f95be5eb3d'
+   // re-pinned 2026-12-03 (MB-115 (task-494, RR-0708, RR-0716, named re-pin), hash fields only): the fitted_family declaration, the seven Option 5 fitted copies and the two house-plus-suite totals on the three garden-suite types, four audit_counts entries; was catalogue: 'ef62907d415d9c811934b173efd93b2d4f24b6e1a0eef220795ecef86d0369c6'
+   // re-pinned 2026-12-04 (MB-116 (task-495, RR-0708, named re-pin), hash fields only): the ten pitched rows of fitted_family.pitched on the three principal types, two refuse words, seven audit_counts entries, the Option 5 audit text re-pointed; was catalogue: '16544a661ead73f747839d43ff5e53942b4a940b9558b46c00cd815925fead33'
+-  catalogue: 'a22ca41e65a1fbb28d79dff30be3a936bfc98adb32ebb71ec99ea3805f4c73f3', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
++  // re-pinned 2026-12-04 (MB-118 (task-508, RR-0758, named re-pin), hash fields only): the increment 3 floor revision of gfa_max_m2 and the houseplex_min_units setting; was catalogue: 'a22ca41e65a1fbb28d79dff30be3a936bfc98adb32ebb71ec99ea3805f4c73f3'
++  catalogue: 'c4d8cd8a9e04c28325108349c6b5443e800f41dd4505c73194c14a6369192159', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
+   // re-pinned 2026-11-04 (MB-27 switchboard confidence, operator Q-CONF a 'Q CONF a' and 'RP-10 approved, switchboard pin approved, shape low yes'): schema switchboard-v2; every reading row gained confidence and evidence; the seven increment-2 register readings C1-C7 joined as reading rows (M-481).
+   // re-pinned 2026-11-04 (MB-27 increment-2 rows, operator RP-K "pre approved ..." (inc2/open-questions.md:543), version and hash fields only): 39 formula switches (37 rows, 2 revisions; M-378, M-476), four off by "Q-default a".
+   // re-pinned 2026-11-06 (MB-27 the switch-on, operator RP-SW "all recommended" (D-9) and RP-SW2 "a", version and hash fields only): the four Q-DEFAULT switches off -> on, their reason text; was 4aa44e44
+@@ -56,7 +57,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-12-01 (task-486 E1 (MB-113, RR-0654 item 1, hash fields only)): three formula switches of the fitted rows; was switchboard: '69945419ee933c6383aee16fd6d190e86e6a55465f95e4be74d66889daa98e5c'
+   // re-pinned 2026-12-03 (MB-115 (task-494, RR-0708, RR-0716, named re-pin), hash fields only): nine formula switches of the Option 5 rows and reading:option5_total_is_house_plus_suite (medium, RR-0716 item 5); was switchboard: '3b533a9a2cd28e497604298818fe49130cee3121392e69a26749a3b3705c6a57'
+   // re-pinned 2026-12-04 (MB-116 (task-495, RR-0708, named re-pin), hash fields only): ten formula switches of the pitched rows and the two readings reading:pitched_fit_kept_slope (medium) and reading:pitched_fit_attic_recount (medium-low); was switchboard: 'dc890dce6d091b1732ea63e31d42054fac1a03260c37e8ccfb021b0a847d2eba'
+-  switchboard: '24f76eae13c08d99c60ee7ba0d9617fc8291db80d5fb4fb490573c5e80f72ba8', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): 6 renovation building_type switches, 21 formula switches, 10 reading rows (reading:reno_relief_71_4_not_applied_inc6 added, PANEL-71-3-4); was 341ed1c0…; // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 19b54942…
++  // re-pinned 2026-12-04 (MB-118 (task-508, RR-0758, named re-pin), hash fields only): the formula switch formula:unit_count:increment_3; was switchboard: '24f76eae13c08d99c60ee7ba0d9617fc8291db80d5fb4fb490573c5e80f72ba8'
++  switchboard: 'fcb7adb67745e796bced535448fee5cf4f61c375076ddd502db3ffea11d7ba5c', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): 6 renovation building_type switches, 21 formula switches, 10 reading rows (reading:reno_relief_71_4_not_applied_inc6 added, PANEL-71-3-4); was 341ed1c0…; // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 19b54942…
+   // re-pinned 2026-11-08 (MB-27 inc3 E8, DL-21 a, E1C-S, hash fields only): the detached_houseplex type; was buildingType
+   // re-pinned 2026-11-11 (MB-27 increment 4 (D-8 a named move, E1C-S, hash fields only; Spec 69a M-379 dated note 2026-11-11)): the house_with_secondary_suite type, units_floor per type and the units_floor_census declaration (E7) and the gain declaration (D-2 a); was buildingTypes: '05398a754244b841d7a49a4b6516e3e8bb0766ee71150946f63a6bcd29f9a936'
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-2, hash fields only; BUILD-PLAN C2 two-structure read, item 11 (b)): the three add-on types (addon_of) and the suite_read declaration; was buildingTypes: 'cf6a21410bfac5044a5e842cfbb4cd57f0f55e386f088bdc52433e11a7568c19'
+diff --git a/src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts
+index 364bf74f77b4b54cb87b9ee0cb9878240ee4fa02..c1cab3e4d8feaf5132242cf6c202e57aece68e7d 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts
+@@ -348,7 +348,7 @@ describe('OR-7: the headline gfa_max_m2 increment_2 from real option cells (lane
+   }
+   it('REG-11: the increment_2 switch off gives the increment-1 formula and the golden-25 increment-1 answer', () => {
+     for (const name of ['A0170', 'A0354', 'A0182']) {
+-      const row = gfa(parcelRows(name, { ...HEADLINE_ON, 'formula:gfa_max_m2:increment_2': 'off' }));
++      const row = gfa(parcelRows(name, { ...HEADLINE_ON, 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' })); // named re-pin (MB-118, task-508): the increment 3 floor revision is off too
+       const key = golden(name).gfa;
+       expect([name, row.status]).toEqual([name, 'computed']);
+       expect(Math.abs(row.value - key.v), name).toBeLessThanOrEqual(0.01);
+diff --git a/src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts
+index 9e2e64865d149781ad0a7de870afb6ad6b043099..51ccbd407944fa75ed18cf26e14cda76f8dad063 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts
+@@ -50,6 +50,7 @@ describe('MB-31 settings seeds (waits C1 seeds)', () => {
+       ['s1_parapet_m', 0.3],
+       ['s2_first_floor_above_grade_m', 0],
+       ['footprint_shape_factor', 1],
++      ['houseplex_min_units', 2], // MB-118 (task-508, RR-0758 A; LC-65, named re-pin): the pinned houseplex minimum
+     ];
+     for (const [id, value] of pinned) {
+       expect(LV[id].default, id).toBe(value);
+diff --git a/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
+index f0b88f46a35965ab069257849e4a6c8503a470f9..a8e64c1cc0333602031c156ec343f13720f23586 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
+@@ -36,9 +36,9 @@ describe('MB-31 switchboard data (M-378)', () => {
+     CAT = readJson('scripts/seeds/bylaw/layer3-catalogue.json');
+   });
+ 
+-  it('schema, one hundred and ninety-five rows, unique ids, closed kind/state vocabularies', () => {
++  it('schema, one hundred and ninety-six rows, unique ids, closed kind/state vocabularies', () => {
+     expect(SW.schema).toBe('switchboard-v2'); // Q-CONF a (switchboard confidence): was 'switchboard-v1'
+-    expect(SW.rows).toHaveLength(195); // MB-116 (task-495, RR-0708, named re-pin): +10 formula switches of the pitched rows and +2 reading rows reading:pitched_fit_kept_slope, reading:pitched_fit_attic_recount; was 183 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +9 formula switches of the Option 5 rows and +1 reading row reading:option5_total_is_house_plus_suite; was 173 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +3 formula switches; was 170 // MB-27 increment 6 (named re-pin): +6 building_type, +21 formula, +10 reading switches (the 71(4) not-applied reading, PANEL-71-3-4); was 133; B5B-6 (named re-pin): +9 formula switches for the nine rows; was 124 // MB-27 increment 5 Part B (lane B5B-4): +formula:buildable_width_m:increment_5 (narrow lot); was 123 // MB-27 increment 5 (lane B5B-2, BUILD-PLAN C2 add-on types, item 11 (b)): +3 building_type:<class>_garden_suite; was 83 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +1 reading:fitted_house_storey_rule (C16, medium), +6 formula switches of the fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit); was 76 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379, M-344, M-481 dated notes 2026-11-11): +1 building_type:house_with_secondary_suite, +1 reading:suite_fsi_release_848 (D-1 b), +1 formula:units_max:increment_4 (E7); was 73 // MB-27 inc3 E8 (DL-21 a move 2): +1 building_type:detached_houseplex, +6 confidence readings (C8, C9, C10, C13, C14 x2), +8 formula switches of the houseplex rows (E8 rows); was 58 // Q-K-ASSERT a (M-378, M-476): 37 increment-2 row switches and 2 revision switches; was 19 (Q-CONF a), was 12
++    expect(SW.rows).toHaveLength(196); // MB-118 (task-508, RR-0758, named re-pin): +1 formula switch formula:unit_count:increment_3 (the houseplex unit floor revision of gfa_max_m2); was 195 // MB-116 (task-495, RR-0708, named re-pin): +10 formula switches of the pitched rows and +2 reading rows reading:pitched_fit_kept_slope, reading:pitched_fit_attic_recount; was 183 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +9 formula switches of the Option 5 rows and +1 reading row reading:option5_total_is_house_plus_suite; was 173 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +3 formula switches; was 170 // MB-27 increment 6 (named re-pin): +6 building_type, +21 formula, +10 reading switches (the 71(4) not-applied reading, PANEL-71-3-4); was 133; B5B-6 (named re-pin): +9 formula switches for the nine rows; was 124 // MB-27 increment 5 Part B (lane B5B-4): +formula:buildable_width_m:increment_5 (narrow lot); was 123 // MB-27 increment 5 (lane B5B-2, BUILD-PLAN C2 add-on types, item 11 (b)): +3 building_type:<class>_garden_suite; was 83 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +1 reading:fitted_house_storey_rule (C16, medium), +6 formula switches of the fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit); was 76 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379, M-344, M-481 dated notes 2026-11-11): +1 building_type:house_with_secondary_suite, +1 reading:suite_fsi_release_848 (D-1 b), +1 formula:units_max:increment_4 (E7); was 73 // MB-27 inc3 E8 (DL-21 a move 2): +1 building_type:detached_houseplex, +6 confidence readings (C8, C9, C10, C13, C14 x2), +8 formula switches of the houseplex rows (E8 rows); was 58 // Q-K-ASSERT a (M-378, M-476): 37 increment-2 row switches and 2 revision switches; was 19 (Q-CONF a), was 12
+     const ids = SW.rows.map((r: Json) => r.id);
+     expect(new Set(ids).size).toBe(ids.length);
+     for (const row of SW.rows) {
+

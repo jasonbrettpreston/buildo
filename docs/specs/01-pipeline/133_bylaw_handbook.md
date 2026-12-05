@@ -1756,7 +1756,7 @@ Rows that cite no by-law clause: process, method and cross-cutting rulings.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
 
 - **lc.65** houseplex_min_units = 2 is a pinned logic variable.
-  Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+  Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED) · landed: settings-drift.logic, control-panel.logic
 
 - **lc.66** A row with no applicable trust checks has row_trust_level = not_applicable.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)

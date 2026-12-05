@@ -348,7 +348,7 @@ describe('OR-7: the headline gfa_max_m2 increment_2 from real option cells (lane
   }
   it('REG-11: the increment_2 switch off gives the increment-1 formula and the golden-25 increment-1 answer', () => {
     for (const name of ['A0170', 'A0354', 'A0182']) {
-      const row = gfa(parcelRows(name, { ...HEADLINE_ON, 'formula:gfa_max_m2:increment_2': 'off' }));
+      const row = gfa(parcelRows(name, { ...HEADLINE_ON, 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' })); // named re-pin (MB-118, task-508): the increment 3 floor revision is off too
       const key = golden(name).gfa;
       expect([name, row.status]).toEqual([name, 'computed']);
       expect(Math.abs(row.value - key.v), name).toBeLessThanOrEqual(0.01);

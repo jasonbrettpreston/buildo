@@ -1,0 +1,31 @@
+{
+  "task": "MB-118",
+  "item": "task-508: the houseplex unit floor on the headline floor area (800.50(181)) as the increment 3 revision of gfa_max_m2 behind formula:unit_count:increment_3, and the stored minimum houseplex_min_units = 2 (seed row with its admin declaration, step descriptor, vocabulary grandfather entry, catalogue setting) with migration 339 written and not applied. A houseplex type below 2 units reads gfa_max_m2 and unit_area_m2 not_buildable 800.50(181); a unit count that is not evaluated leaves the headline as today (m.169); the houseplex garden-suite type carries the floor (RR-0769 item 2); Option 5 does not move. No engine code.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-04",
+  "head": "prereg 1 (round 244); the build commit lands on the prereg commit after the refused red attempt",
+  "cards": [
+    "Operator, verbatim (RR-0758): \"we do need it - A. If we need it the answer is yes B. Yes\"",
+    "Operator, verbatim (RR-0763): \"yes - new cards - need the right labels and all the context, dependencies and run together with their parent card - no hald measures ... yess to all\"",
+    "Operator, verbatim (RR-0769): \"1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it\""
+  ],
+  "plan": "The task-508 Implementation Plan (PLAN-508-v4: the folds of plan review round 1, the binding notes of 2026-12-04 and the grounder build ruling at 91fcbc2ef), reviewed by the repo review tool on docs/reports/reviews/task-508/context-r1.md (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-508/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 5.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-04/mcengine508/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate build grounder (two stops ruled at 91fcbc2ef)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-143: migration 339 rehearsed on the test stack with the real hooks, then the operator typed GO on dev (one GO may cover 338 and 339, RR-0763 (3)) before or with the deploy of this code",
+    "task-130 (the suite size rows, re-pins from this card's folded values), task-507 (the count of hidden scenarios), task-132 (the scenario-level hide on the page)",
+    "the MB-79 generator build that reads the LC-65 clearing note (lc.65 stays OWED until then; grounder build#2)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-04/mcengine508/",
+  "notes": []
+}

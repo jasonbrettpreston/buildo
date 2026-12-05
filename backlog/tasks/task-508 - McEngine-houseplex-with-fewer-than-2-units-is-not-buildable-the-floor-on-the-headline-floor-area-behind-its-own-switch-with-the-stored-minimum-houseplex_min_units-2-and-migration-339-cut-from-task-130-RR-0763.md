@@ -4,11 +4,11 @@ title: >-
   McEngine: houseplex with fewer than 2 units is not buildable, the floor on the
   headline floor area behind its own switch, with the stored minimum
   houseplex_min_units = 2 and migration 339 (cut from task-130, RR-0763)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T18:00:00Z'
+updated_date: '2026-12-05T19:07:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -43,6 +43,9 @@ references:
   - >-
     compliance:ms-3 backlog/milestones/m-4 -
     increment-3-detached-houseplex-(2-4-units)-[3].md
+  - docs/reports/lanes/2026-12-04/mcengine508/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcengine508/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcengine508/TRIAGE.md
 priority: high
 type: build
 ordinal: 2006
@@ -124,16 +127,16 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-118-1.json, docs
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -569,9 +572,57 @@ Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end
 
 2026-12-04 taken on the board at lane launch (lane mcengine508, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine508, branch wf2/mcengine508), RR-0240
 
+2026-12-04 (lane mcengine508, session 1) measured before commit A, in memory on the golden 25 with the draft revision, setting, switch and seed row (not a test run; the plan section 11 UNVERIFIED items): (1) the exact floor expression parses with the Layer 3 parser and validateCatalogue reports 0 violations on a seed copy that carries it (0 before, 0 after); topoOrder gives 150 rows, no cycle. (2) The planted 0-unit fixture (F = 30): switch on, gfa_max_m2 not_buildable, reason null, clauses ['800.50(181)']; unit_area_m2 not_buildable ['800.50(181)']; unit_count computed 0; switch off, gfa_max_m2 computed and unit_area_m2 not_evaluated division_by_zero. (3) Golden 25 x 12 building types, switch on against today: status, value, reason, flags and clauses equal on every row; gfa_max_m2 differs in trace and switches only (the consulted entry, and on the houseplex the two readings unit_count rests on); the houseplex garden-suite rows differ in switches only; Option 5 (detached_house_garden_suite) does not move at all; unit_count appears in the gfa_max_m2 trace only on detached_houseplex. Switch off against today: every row equal in status, value, reason, flags, clauses and trace; gfa_max_m2 differs in switches only (the one consulted entry). (4) Golden houseplex unit_count is computed 4 on 24 lots; A0166 is not evaluated in units and gfa. (5) No ledger directories for round-245 and round-loop1-90 existed when the lane checked ~/Buildo-scratch/ids (mig-339 and round-244 did); the lane uses the numbers its brief assigns and reports the missing claims. (6) The gain row of note (2): only house_with_secondary_suite names a base_type in building-types.json, so no gain row is taken for the houseplex garden-suite type; case (h) asserts that with its cite.
+
+2026-12-04 (lane mcengine508, session 1; grounder Board-Rule-B3 build ruling at 91fcbc2ef, build#1 and build#2, both CONFIRMED MED): (build#1) the worked example REG-11 is re-pinned in the runner, not the fixture: 'formula:unit_count:increment_3': 'off' joins the HEADLINE_ON constant of increment2-worked-examples.logic.test.ts (the B5B-4 form of increment2-revisions.logic.test.ts:97); examples.json is not edited and no Files entry is added; the Spec 78 note names the one losing combination (increment_2 off, increment_3 on and the three candidate-row switches off). (build#2) plan sections 2.2, 2.4 and 10 are read this way, the plan text not rewritten: the Spec 131 LC-65 note records that the lock landed (lower case build owed, prior text kept, the Enforced-by cell appended); lc.65 stays OWED in the generated register and in Spec 133 until the MB-79 generator reads the clearing note (bylaw-register.mjs:140; M-452 scope, 69a:599); no tool changes; the Spec 133 size move is the note only. Commit B: prereg-MB-118-1.json, round 244, increment 1, with the two oracle-door entries for the confidence-test line (bylaw-switchboard-confidence.logic.test.ts:140, M-476 CHAT-225.MCPROOF-6) and the five hand-derived oracle lines of cases (e), (f) and (i).
+
+2026-12-04 commit C (red attempt, refused by design): units-branches cases (e) to (k) with the binding notes (2) and (3) cases, the migration 339 text test (file absent) and the r-de-vocabulary houseplex_min_units case, staged with the task file only; the refusal output is red.out in the lane report folder, committed with D.
+
+2026-12-04 commit D (build): migration 339 written, not applied (node scripts/validate-migration.js rc 0; validate-migrations.sh and check-migration-down-comments.sh run in the hook; sqlfluff is not installed on this host, so its lint is UNVERIFIED); seed row, descriptor entry, grandfather entry, catalogue revision and setting, switchboard row; the Spec 78 note (with the losing switch combination of build#1) and the Spec 131 LC-65 note (lc.65 stays OWED, build#2); the named re-pins of plan section 5 plus the worked-examples runner constant (build#1); generators: Layer 2 input and amendment index (table_version 158d360a602b), the three table_version re-pins, the registry, the report field inventory, Spec 133 (139,896 -> 139,949 bytes, under the 140,000 cap, no cap raise), the report declaration (inputs hash only; catalogue-fields.json byte-equal), the reference schema (no change), the 104 report fixtures and the web landing sample; lineage --check clean; MB-118 panel record; loop record round-90 written last. The note's lock-landed sha is the commit that carries it, named in the lane report. Section 2.2 text for the report (binding note 4): a stored headline stamped under the old formula stops being served, because the catalogue, switchboard and settings hashes all move here and the stored stamp then differs (fe.39); the report-record tests on the kept-green list are its lock.
+
+2026-12-05 session 4 (lane mcengine508): commit D was refused by the related test run at increment2-revisions.logic.test.ts:225 (QD-2 expected formula:gfa_max_m2:increment_2 on; the seeded board now records formula:unit_count:increment_3 on); lane folder refused-D3.out is the red. Grounder ruling 2026-12-05: the test was stale, the build has no defect, re-pin (iii), no operator needed. Named re-pin (MB-118, task-508): QD-2 now expects {formula:unit_count:increment_3, on} and is retitled the increment-3 headline as seeded (line 227 kept); new case QD-2b with the floor switch off expects {formula:gfa_max_m2:increment_2, on} and equality with the run on the four switches on and the floor switch off. Loop record round-90 re-written from the staged index (cases unchanged, 1194).
+
+2026-12-05 (lane mcengine508, session 7; grounder ruling of 2026-12-05: LANE FIX COMPLIANT): named re-pin of P7 in src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (PARENT_SHA). Commit D edits the gfa_max_m2 catalogue row (its second revision) and inserts the switch row formula:unit_count:increment_3 inside switchboard rows 0 to 182, both inside the hashed ranges, so the parent hash moves 094b2d0918a1... -> 6fc25d7a4f5b... The new value was computed read-only with the test's own sha() over the same inputs on the commit D bytes, and its first 12 hex equal the value the station printed (6fc25d7a4f5b). The test file is not an input of loop record round-90, so the record is not re-written.
+
+DATED NOTE 2026-12-05 (lane mcengine508, session 7; D-91, pre-approved, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:509-512; precedents 3b60c8470 (task-269) and 5ff4923c5 (task-487); grounder ruling of 2026-12-05: LANE FIX COMPLIANT): the Files line in the Description gains the 29 step scorecard reports under docs/reports (the same 29 paths task-269 and task-487 refreshed), nothing else on it changed. Why: the station on 7cdc9f5e9 failed on 29 stale Rule 13 scorecard blocks (src/tests/step-conformance.infra.test.ts:2616); row 1 of every scorecard reads the migrations count (scripts/analysis/step-validate.mjs:1719), which migration 339 moves 320 -> 321. Each report was run alone with node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (no --all, no database); numstat 1/1 in all 29, row 1 only. 17 runs exited 2 after writing, on the data-validator step that refuses with no explicit database target (no connection made).
+
+2026-12-05 (lane mcengine508, session 7): station PASS on 354274f68 (~/Buildo-scratch/push-station/pass/354274f684b3fb7b44d5a66bab7e4ee522df8554.pass), after the P7 named re-pin (8bc532fef) and the 29 scorecard refresh (354274f68). Output review round 1 inputs: context-r6.md (backlog-brief.mjs --stage 1), the whole-change diff from check-lane-close.mjs --review-diff task-508 (265,845 chars, 71 files) split by lens-input into 4 chunks, in-out-code-review-p1..p4.txt; lens-code-review once per part; no compliance lens (every list is output_off).
+
+2026-12-05 (lane mcengine508, session 7): output review round 1 lens outputs out-code-review-p1..p4.txt and FINDINGS.md committed (15 findings: 0 CRITICAL, 0 HIGH, 6 MED, 6 LOW, 3 NIT). The lane rules on none of them; grounder owed. Task stays RUNNING.
+
+2026-12-05 round 1 fix (grounder Marten-Rule-O508, out-code-review-p2#2 LOW, CONFIRMED): the Spec 133 size in the commit D note above was 139,988 bytes and is corrected to 139,949 (git show of 7cdc9f5e9^ and 7cdc9f5e9 and wc -c at head: 139,896 -> 139,949; 51 bytes under the 140,000 cap, no cap raise). Docs only, card note only; the review context files (context-r3 to r7) keep the old figure as review inputs and are not edited; the four capture files and both pre-registrations are not touched.
+
 Dated note 2026-12-04 (M-246, prior text kept; RR-0775 · task-508 · Backlog; operator, verbatim: "re-capture once on the test stack; no dev write now")
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-508 · Backlog; operator, verbatim: "all approved")
 
 Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-508 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
+
+2026-12-05 (lane mcengine508, session 11; orchestrator order, precedent task-513): the first station run on 80ef23f5a failed one suite test outside this card (src/tests/backlog/backlog-lane.logic.test.ts, the fixture copy at line 57, ENOENT on the temp board folder; the task-509 fixture-copy flake); kept as STATION-1.fail in the lane report folder. One re-run on 80ef23f5a with nothing changed PASSED (~/Buildo-scratch/push-station/pass/80ef23f5a726101c25189cfbda648668dd825b16.pass), copied as STATION.pass. The grounder rules the first failure and the re-run PASS.
+
+2026-12-05 (lane mcengine508, session 11): output review round 2 inputs over the whole merged range: context-r11.md (backlog-brief.mjs --stage 1), the whole-change diff from check-lane-close.mjs --review-diff task-508 on 477e529c9 (278,799 chars, 75 files; no narrowed round, the tool offers none) split by lens-input into 4 chunks, in-out-code-review-p1..p4.txt under the round 1 names; lens-code-review once per part; no compliance lens (every list is output_off). Station PASS on 80ef23f5a before the inputs (re-run; first run STATION-1.fail).
+
+2026-12-05 (lane mcengine508, session 11): output review round 2 lens outputs out-code-review-p1..p4.txt and FINDINGS.md committed (13 findings: 0 CRITICAL, 0 HIGH, 1 MED, 7 LOW, 5 NIT). The lane rules on none of them; grounder owed, including the first station failure on 80ef23f5a and its re-run PASS. Task stays RUNNING.
+
+2026-12-05 close (session 12), acceptance lines with evidence (all in build commit D 7cdc9f5e9 unless named; none of the cited test, descriptor, gate or migration files changed between 4dc3ee369 and the close; station PASS on 80ef23f5a after one re-run, docs/reports/lanes/2026-12-04/mcengine508/STATION.pass with the first run's STATION-1.fail kept, ruled acceptable by the round 2 grounder Wren-Rule-O508b; the earlier PASS on 354274f68 stands for the build; green-D hook tail rc 0):
+- Switch on, 0 or 1 units: gfa_max_m2 not_buildable, reason null, clauses exactly [800.50(181)]; unit_area_m2 the same; unit_count computed: increment3-units-branches.logic.test.ts:125 and :141 (case (e)).
+- Switch on, unit count not evaluated: gfa_max_m2 keeps today's value (m.169): same file :153 (case (f)).
+- Switch on, other types: the house and suite types keep today's values (:194); Option 5 detached_house_garden_suite does not move and detached_houseplex_garden_suite carries the floor (:235, RR-0765 yes arm, RR-0769 item 2).
+- Switch off equals today except the settings hash and the one consulted switch entry: :165 (case (g)).
+- houseplex_min_units = 2 stored: migrations/339_layer3_houseplex_min_units.sql with its text test src/tests/migration-339-houseplex-min-units.infra.test.ts:51 and :57; seed row in scripts/seeds/logic_variables.json; descriptor entry (descriptor :340); grandfather entry (scripts/analysis/gates/closed-bounds.mjs:83-85, r-de-vocabulary.logic.test.ts:97); catalogue setting (layer3-catalogue.json).
+- Settings tests green and the retired key stays retired: settings-drift.logic.test.ts:53 (named re-pin), migration-339 test :71; descriptor :376 keeps the retired key.
+- Every test change is a named re-pin and every generator --check green inside D: commit D message and green-D.out; the P7 re-pin 8bc532fef and the scorecard refresh 354274f68 are named re-pins.
+- The lane applied no migration: migration 339 ran only on the test stack in DB job MB118-RECAP (orchestrator job, undone, teststack/UNDO339.txt); dev waits for the operator typed GO (task-143).
+- Output review round 1: 15 findings, grounder Marten-Rule-O508: 9 REJECTED, 6 CONFIRMED LOW/NIT; p2#2 fixed by 4dc3ee369 (card note), 5 piled; its grounder and triage files are kept outside the lane folder (named in the Final Summary's Review round 1 line).
+- Board merge 80ef23f5a (named board commit b0338f0d2, RR-0806, RR-0807) brought non-test paths into the range, so output review round 2 ran over the whole merged range (inputs b0be2b2a6, outputs da32f1782): 13 findings, grounder Wren-Rule-O508b: 6 REJECTED (the MED p1#1 among them: the field inventory is regenerated, pinned by src/tests/report-fields.infra.test.ts:52), 7 CONFIRMED LOW/NIT, all piled (TRIAGE.md); no code, seed, test or generated-file change.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-508 (MB-118, MF-118), lane mcengine508, sessions 1 to 12. Build commit D 7cdc9f5e9 on prereg 1 ed18c3ea3 and prereg 2 78bd0b30c (MB-118), after the capture records row 9617ed84d (RR-0791): the houseplex unit floor on gfa_max_m2 (800.50(181)) behind formula:unit_count:increment_3, the stored minimum houseplex_min_units = 2 with migration 339 (written; applied only on the test stack for the capture and undone; dev waits for the operator typed GO, task-143), seed row, descriptor and grandfather entries, catalogue setting, Spec 78 and Spec 131 LC-65 notes, the named re-pins, the regenerated report files and the four capture files (golden 25 = key, 150 of 150 cells). Then the P7 named re-pin 8bc532fef and the 29 scorecard refresh 354274f68 (D-91); station PASS on 354274f68. Output review round 1 inputs ba61298cf, outputs and FINDINGS 74d1c0e6f; round 1 fix 4dc3ee369 (card note, docs only). Board merge 80ef23f5a of the named board commit b0338f0d2 (RR-0806, RR-0807; Spec 137 section 7.4). Station on 80ef23f5a: the first run failed one suite test this card does not touch (STATION-1.fail, the fixture-copy ENOENT of src/tests/backlog/backlog-lane.logic.test.ts) and one re-run with nothing changed PASSED (STATION.pass, 477e529c9), ruled acceptable by the round 2 grounder Wren-Rule-O508b on the mcfix513 precedent. Output review round 2 over the whole merged range: inputs b0be2b2a6, outputs and FINDINGS da32f1782. All commits through the real hooks, none bypassed; no push by the lane.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcengine508/s9/aside/GROUNDER.md (round 1 as ruled by Marten-Rule-O508, outputs at 74d1c0e6f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcengine508/s9/aside/TRIAGE.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder docs/reports/lanes/2026-12-04/mcengine508/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcengine508/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

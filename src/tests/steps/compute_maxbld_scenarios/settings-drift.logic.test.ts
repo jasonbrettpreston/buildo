@@ -50,6 +50,7 @@ describe('MB-31 settings seeds (waits C1 seeds)', () => {
       ['s1_parapet_m', 0.3],
       ['s2_first_floor_above_grade_m', 0],
       ['footprint_shape_factor', 1],
+      ['houseplex_min_units', 2], // MB-118 (task-508, RR-0758 A; LC-65, named re-pin): the pinned houseplex minimum
     ];
     for (const [id, value] of pinned) {
       expect(LV[id].default, id).toBe(value);

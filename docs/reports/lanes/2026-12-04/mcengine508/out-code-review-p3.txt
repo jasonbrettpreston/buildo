@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T18:55:03.653Z file_sha256=8d53c15db2ccb42c4144431d8962089e64ce6fce3822902fd37edda463b0c15b prompt_sha256=58f6fe06ab246d7bc0cfaba1755d50c61dda858b5ef9512a6349cf9d9293e32b
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcengine508/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/seeds/bylaw/layer3-catalogue.json:239 ""example_ids":["MB118-E0","MB118-E1"]" — the new revision names two worked examples that this card does not add (build#1 note: "examples.json is untouched and no Files entry is added"), so the ids resolve to nothing — drop the two ids or add the example rows in the same commit.
+
+DEFER severity=LOW — src/tests/migration-339-houseplex-min-units.infra.test.ts:45 "const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);" — when the DOWN marker is absent the split yields '' and `down` is [], so the "comment-only DOWN" check passes on a migration with no DOWN section at all — fail first on a missing marker, then check that its lines are comments.
+
+DEFER severity=NIT — src/tests/migration-339-houseplex-min-units.infra.test.ts:24 "export const migrationProblems = (s: string): string[] => {" — no file in this chunk imports it, so the export adds surface nothing uses (cannot see the rest of the tree) — make it a file-local const unless another suite imports it.
+
+REJECT — scripts/seeds/bylaw/switchboard.json ""id":"formula:unit_count:increment_3","kind":"formula","state":"on"" — the switch that gates a revision of gfa_max_m2 is keyed on unit_count while that row's earlier revision uses "formula:gfa_max_m2:increment_2" — it is correct: the floor switch is named that way in the spec and ruling, and revision selection reads switch state, not the id prefix, so the id does not redirect the row.
+
+REJECT — scripts/seeds/bylaw/layer3-catalogue.json:239 "if(bt_units > lv(houseplex_min_units) and best_of(lv(houseplex_min_units) − unit_count; 0 units) > 0 units; 0 m2;" — the guard reads as an inverted comparison, as if a houseplex with fewer than 2 units would not trigger it — it is correct: bt_units is the type's unit count (4 on the two houseplex types, 1 or 2 on house and suite), so the guard only makes the floor apply to houseplex types and the below-minimum test is the best_of term.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, only LOW/NIT deferrals
+
+---
+⏱  119983ms (120.0s)
+📊 Tokens — total: 68933, input: 37152, output: 31781, reasoning: 31224

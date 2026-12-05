@@ -20,7 +20,9 @@ const req = createRequire(path.join(ROOT, 'package.json'));
 const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const FIXTURE = 'src/tests/fixtures/layer3/increment-2/examples.json';
 // operator "Q-default a": these four default OFF; the examples are the increment-2 key, so they run with them on
-const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
+// named re-pin (MB-118, task-508; grounder build ruling build#1 at 91fcbc2ef): the increment 3 floor revision is off in this runner, so an example that switches
+// the increment-2 headline off (REG-11) still reads the increment-1 formula; no example, key or tolerance changes (examples.json untouched)
+const HEADLINE_ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on', 'formula:unit_count:increment_3': 'off' };
 
 const loadSeeds = (): Json => ({
   catalogue: readJson('scripts/seeds/bylaw/layer3-catalogue.json'),

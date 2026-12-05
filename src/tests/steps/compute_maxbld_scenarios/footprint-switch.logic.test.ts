@@ -112,7 +112,7 @@ describe('MB-31 footprint shape switch, LC-69 / M-392 (waits B5)', () => {
   it('R3-02: gfa_max_m2 carries the box assumption and takes min(198 x 3, 0.6 x 600) = 360', () => {
     const inp = base();
     inp.l2 = { ...baseL2(), height_storeys: cell(3), height_m: cell(10), fsi: cell(0.6) };
-    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form)
+    inp.switches = { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' }; // the increment-1 formula under test (operator D-5; the MK-2 / Q-RND-SW form); named re-pin (MB-118, task-508): the increment 3 floor revision is off too
     const out = R.runRow('gfa_max_m2', inp);
     expect(out.status).toBe('computed');
     expect(out.value).toBeCloseTo(360, 6);

@@ -137,7 +137,7 @@ describe('Q-CONF a every result shows confidence beside each reading it rests on
 
   it('R3 a row that reads footprint_max_m2 rests on the same reading and lists it once (gfa_max_m2)', () => {
     // the increment-1 formula under test, pinned off: the fixture carries increment-1 inputs only (operator D-5, the switch-on list)
-    const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off' } }));
+    const out = R.runRow('gfa_max_m2', base({ switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } })); // MB-118 (task-508, RR-0758, named re-pin): the increment 3 floor revision is the latest switched-on formula, so it is off here too and the increment 1 formula is read
     expect(out.status).toBe('computed');
     expect(readingsOf(out).map((s: Json) => [s.id, s.state, s.confidence])).toEqual([[SHAPE, 'off', swRow(SHAPE).confidence]]);
   });
