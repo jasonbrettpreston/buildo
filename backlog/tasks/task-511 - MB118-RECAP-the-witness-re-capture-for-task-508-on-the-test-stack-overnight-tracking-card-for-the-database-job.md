@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-04T19:33:00Z'
-updated_date: '2026-12-04T20:25:00Z'
+updated_date: '2026-12-05T15:03:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -64,4 +64,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-511 · Backlog; o
 2026-12-04 RR-0780 (operator: approved): storage over 1,650 MiB is reported and the job still passes (STORAGE_OVER=report); the 18:00 start stands with an end about 09:00 to 10:00. Step 1 done: PRECHECK.md and PREFLIGHT-1500.out in the job folder (all wanted values met; no earlier job needed).
 
 2026-12-04 15:30: job blocks built and pinned (BLOCKS.sha256 d9ce3dc80bd829a9, 20 files); the independent re-run-safety seat read them four times (IDEMPOTENCY-LENS.md, -2, -3, -4 in the job folder; 13 + 8 + 5 + 1 findings, all but two LOW notes fixed); final verdict SAFE TO START AT 18:00 on this pin. Lane patch pin unchanged (f978e009099d). Still owed before start: 17:00 preflight with the migration dry run; walk servers stopped at 17:45; operator reminder.
+
+2026-12-05 10:05: steps 7 and 8 done. The job PASSED at 2026-12-04 20:04 (2 h 04 min, not the 15 to 16 h estimated: run 1 took 70 min and the rerun 53 min): 797,215 rows on 1,921 lots, 415 a lot, 172,890 new rows (the 90 new keys exact), every old key kept, golden 25 = key (150 of 150 cells), rerun zero, storage 1,747.70 MiB (over the 1,650 line, reported per RR-0780). Evidence: ~/Buildo-scratch/dbjobs/MB118-RECAP/teststack/PASS.txt and job.log. Morning: explained-diffs.json (13 keys, all covered) and recapture.json written and ruled by a separate grounder (FAIL on four wordings, corrected, then PASS); the staged checks on the lane's pinned commit plus patch plus the four files both rc 0 (teststack/hooks-check.out; a private index, the lane's index untouched); migration 339 undone on the test stack by a pinned block read by a separate re-run-safety seat (SAFE TO RUN; teststack/UNDO339.txt: key and 339 row absent, 313 migrations, 797,215 rows and the job's 2 runs kept). The four files and their hashes: ~/Buildo-scratch/dbjobs/MB118-RECAP/REHEARSAL.pass (captures folder teststack/captures-20261205). Step 9 is with lane mcengine508 (session 2 launched 10:02 with a generated brief): the RR-0791 capture row commit, then the build commit.
 <!-- SECTION:NOTES:END -->
