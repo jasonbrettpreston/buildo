@@ -21,4 +21,4 @@ reality-check#5 OK 154 front_rear_wall_width_m is described as one base row per 
 reality-check#6 OK 115 the head is re-stamped to 5e2893e1a on wf2/board
 regression#5 OK 283 same T7 change as plan-error-paths#4
 
-Plan: task-503 sha256:828763be24b4
+Plan: task-503 sha256:b64700e56a09
