@@ -1,0 +1,804 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9e25bb96e82751d5b5311fbdc378340e1ded4f9315099982ecdf6ca94547e26d part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","scripts/analysis/mcbylaws/gate.mjs","scripts/analysis/rule-lists.mjs","scripts/hooks/check-lane-close.mjs","scripts/hooks/check-partial-staging.sh","src/tests/backlog/backlog-brief.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts","src/tests/backlog/rule-lists.logic.test.ts","src/tests/hook-partial-staging.infra.test.ts","src/tests/mcbylaws-gate.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index f5e5b7559657298b09be11be67ae6c08cbffbcdb..f56376c0cdd4f126096257f59bbafddfb3d2a786 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -215,7 +215,7 @@ What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/che
+ A hook outside the repo (LOCAL `~/.claude/hooks/lane-guard.mjs`) refuses before the tool runs: an env file read, written or named in a command (R1, W1, B3); a lock, HELD or STOP file written, moved or removed (W1, B2); code written in a worktree whose `.cursor/active_task.md` is not Implementation, or a lane whose write scope names one (G1, A3); an Agent call whose model is not sonnet or opus (fable only for a planner) (A1); a lane Agent without a brief made by brief.mjs (A2); a forbidden step name written whole (B1); git reset, stash, commit --amend, --no-verify, push, worktree remove, and rm of a worktree (B4); git switch, checkout or restore in a protected or unclaimed worktree (B5); the full suite from a session (B6). Python is refused by `block-python.sh`. In the repo every commit goes through the real hooks (Spec 08 §11.8 MCINC-4); a refusal is met by its own named remedy or the work stops, and no tool gets round the intention of a rule (RR-0672).
+ 
+ ### 7.4 Fold
+-A lane is folded into the board with `node scripts/analysis/backlog-fold.mjs --lane <name>` (task-498), in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first and grounder first: it folds only a lane whose task is BUILT or DONE in the lane's tree, whose close commit holds the lane's GROUNDER.md and after which only records changed; there is no fold before the close (RR-0762 D3 b). Before any write it refuses a board not on wf2/board; a dirty board (backlog/ edits not yet committed, a staged file, an index lock file or a MERGE_HEAD included); a missing or already folded branch; a lane that is not closed; a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close; a card edited on the board since the branch point; two ids of one kind among the McBylaws-Task or McFrontend-Task trailers; an owed Spec-diff N-A line no lane commit carries; and a conflict in a hand-written file, which is resolved by hand in a merge commit of the same form. A leading lane commit that registers a pre-registration alone with the card (and its panel record) is folded first as its own merge. It regenerates the generated files on the merged tree (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map, and the report family: the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check) and commits through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. On any failure after the merge began (a refused commit, a failed writer or check, INT or TERM) it undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a). It prints the station run and the queue row owed and writes neither; `--dry-run` runs the same refusals and writes nothing. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip.
++A lane is folded into the board with `node scripts/analysis/backlog-fold.mjs --lane <name>` (task-498), in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first and grounder first: it folds only a lane whose task is BUILT or DONE in the lane's tree, whose close commit holds the lane's GROUNDER.md and after which only records changed; there is no fold before the close (RR-0762 D3 b). Before any write it refuses a board not on wf2/board; a dirty board (backlog/ edits not yet committed, a staged file, an index lock file or a MERGE_HEAD included); a missing or already folded branch; a lane that is not closed; a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close; a card edited on the board since the branch point; two ids of one kind among the McBylaws-Task or McFrontend-Task trailers; an owed Spec-diff N-A line no lane commit carries; and a conflict in a hand-written file, which is resolved by hand in a merge commit of the same form. A leading lane commit that registers a pre-registration alone with the card (and its panel record) is folded first as its own merge. It regenerates the generated files on the merged tree (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map, and the report family: the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check) and commits through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. On any failure after the merge began (a refused commit, a failed writer or check, INT or TERM) it undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a). It prints the station run and the queue row owed and writes neither; `--dry-run` runs the same refusals and writes nothing. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip. A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.
+ 
+ ### 7.5 Push
+ The operator pushes (B4). No push while any live lane (a RUNNING or BUILT card whose branch is checked out in a worktree and whose tip is not in the board) has build work not yet folded into the board (RR-0762 D2, widening RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); `node scripts/analysis/backlog-fold.mjs --push-check` prints each blocking lane with its stage (building, output review, grounded, closed with the fold owed) and the push station runs it before every push. After a push every running lane merges the pushed tip before its next station run, so a push is planned like a fold.
+diff --git a/scripts/analysis/backlog-lane.mjs b/scripts/analysis/backlog-lane.mjs
+index 26e5b8ef6fa91dac065e7ad4c019bcef17210416..b0f99bc04f4202eb0b0e51e9255eadfb7a33c649 100644
+--- a/scripts/analysis/backlog-lane.mjs
++++ b/scripts/analysis/backlog-lane.mjs
+@@ -169,6 +169,8 @@ const PRACTICE_LINES = [
+   'Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked with `node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>` before the closing session.',
+   'Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary, write NEXT.md in the lane dir before the context runs out, and run the station after each large commit, not once at the end.',
+ ];
++// task-509 C2 (plan section 1(c)): the board-merge sentence of Spec 137 7.4 (137_mcqueue.md:218), in every brief; L3 reads it from 7.4 so the two copies cannot drift
++const MERGE_LINE = "Board merges into a lane (Spec 137 7.4, task-509): A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.";
+ const PRACTICE_4 = 'Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit.';
+ const sectionFlags = CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
+ const lensLine = (task, ctx, lists) => {
+@@ -211,7 +213,7 @@ const spec = {
+   outputs: [...new Set([...pathy.map(abs), path.join(laneDir, 'REPORT.md')])],
+   groups: [letter ?? 'F'],
+   writeScope: [laneDir, wt],
+-  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
++  extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, MERGE_LINE, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
+ };
+ let specPath = specGiven ?? path.join(laneDir, 'task.json');
+ if (!specGiven) {
+diff --git a/scripts/analysis/mcbylaws/gate.mjs b/scripts/analysis/mcbylaws/gate.mjs
+index 6745015651f87fc6c2a38d5f52df1ce2563b949a..a0fc62c1f7c4df05222b9641247d7fc2faab941d 100644
+--- a/scripts/analysis/mcbylaws/gate.mjs
++++ b/scripts/analysis/mcbylaws/gate.mjs
+@@ -226,14 +226,44 @@ function literalLines({ root, cwd, rev, files, policy, allowOwnerRev }) {
+   return res.flatMap((v) => v.verdicts);
+ }
+ 
+-function commitMsg(cwd, msgFile) {
++const OBJECT_NAME = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
++// task-509 C2 (Spec 137 7.4): the remedy printed after each FAIL line of a Merge message committed with no merge in progress
++const MERGE_REMEDY = 'remedy: no merge is in progress (no MERGE_HEAD), so this Merge message is judged as an ordinary commit; make the merge with git merge --no-ff --no-commit <commit>, then git commit';
++
++/**
++ * task-509 C2: the merge heads of a merge in progress, read as loop-gate-context.mjs does (`git rev-parse --git-path
++ * MERGE_HEAD`, resolved against `cwd`). `[]` only when the file is absent; `null` (cannot decide) when the read of the path
++ * fails, when the file exists and cannot be read, or when it holds no line or a line that is not a full object name.
++ */
++function mergeHeads(cwd) {
++  const printed = git(cwd, ['rev-parse', '--git-path', 'MERGE_HEAD']);
++  if (printed.status !== 0 || printed.stdout.trim() === '') return null;
++  const file = path.resolve(cwd, printed.stdout.trim());
+   let text;
+-  try { text = fs.readFileSync(msgFile, 'utf8'); } catch { return [CANNOT]; }
+-  if (/^(Merge|Revert) /.test(text)) return [];
+-  const raw = git(cwd, ['diff', '--cached', '--name-status', '-z', '-M']);
+-  if (raw.status !== 0) return [CANNOT];
+-  const entries = parseNameStatusZ(raw.stdout);
+-  if (entries === null) return [CANNOT];
++  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return e && e.code === 'ENOENT' ? [] : null; }
++  const heads = text.split('\n').map((s) => s.trim()).filter(Boolean);
++  if (heads.length === 0 || heads.some((h) => !OBJECT_NAME.test(h))) return null;
++  return heads;
++}
++
++/**
++ * task-509 C2: the merge's own change at commit time, the index judged as mergeArms judges a committed merge: the paths
++ * whose index copy differs from HEAD AND from every merge head (`git diff --cached` against each parent, intersected),
++ * each entered as status M. `null` (cannot decide) when any read exits non-zero; never an empty set on a failed read.
++ */
++function stagedCombined(cwd, heads) {
++  let common = null;
++  for (const rev of ['HEAD', ...heads]) {
++    const raw = git(cwd, ['diff', '--cached', '--name-only', '-z', '--no-renames', rev]);
++    if (raw.status !== 0) return null;
++    const set = new Set(raw.stdout.split('\0').filter(Boolean));
++    common = common === null ? set : new Set([...common].filter((p) => set.has(p)));
++  }
++  return [...(common ?? [])].sort().map((p) => ({ status: 'M', score: null, path: p, oldPath: null }));
++}
++
++/** Arms H, C and P over one commit's `entries` against HEAD (the parent) and the index. */
++function judgeCommit(cwd, text, entries) {
+   const res = resolvePolicy(cwd, 'HEAD', { ownRev: '', entries });
+   if (!res.ok) return ['FAIL:H:cannot-decide'];
+   // MB-79 (n) both-reads rule (fold 5; R-LF): arm C runs on the PARENT register (HEAD) and on the INDEX (''); the commit fails if
+@@ -252,6 +282,33 @@ function commitMsg(cwd, msgFile) {
+   ];
+ }
+ 
++/**
++ * The commit-msg mode. A message that begins `Revert ` is skipped. task-509 C2: with a merge in progress (MERGE_HEAD, any
++ * subject) the merge is judged by its combined change (stagedCombined), as the range modes judge it (mergeArms), and an
++ * empty combined change passes; with no merge in progress every other message is judged against HEAD, and a message that
++ * begins `Merge ` gets the remedy line after each FAIL line (it was skipped before, and a merge made that way reached the
++ * station unjudged).
++ */
++function commitMsg(cwd, msgFile) {
++  let text;
++  try { text = fs.readFileSync(msgFile, 'utf8'); } catch { return [CANNOT]; }
++  if (/^Revert /.test(text)) return [];
++  const heads = mergeHeads(cwd);
++  if (heads === null) return [CANNOT];
++  if (heads.length > 0) {
++    const combined = stagedCombined(cwd, heads);
++    if (combined === null) return [CANNOT];
++    return combined.length === 0 ? [] : judgeCommit(cwd, text, combined);
++  }
++  const raw = git(cwd, ['diff', '--cached', '--name-status', '-z', '-M']);
++  if (raw.status !== 0) return [CANNOT];
++  const entries = parseNameStatusZ(raw.stdout);
++  if (entries === null) return [CANNOT];
++  const lines = judgeCommit(cwd, text, entries);
++  if (!/^Merge /.test(text)) return lines;
++  return lines.flatMap((l) => (String(l).startsWith('FAIL:') ? [l, MERGE_REMEDY] : [l]));
++}
++
+ function staged(cwd) {
+   const raw = git(cwd, ['diff', '--cached', '--name-status', '-z', '-M']);
+   if (raw.status !== 0) return [CANNOT];
+diff --git a/scripts/analysis/rule-lists.mjs b/scripts/analysis/rule-lists.mjs
+index a2e7c53a0e053177610dc0cdb16a5569fd2195c3..b31c7fd8eddc8c80d9b6202e446563594310585f 100644
+--- a/scripts/analysis/rule-lists.mjs
++++ b/scripts/analysis/rule-lists.mjs
+@@ -359,7 +359,7 @@ export function resolveTask({ table, root, body, type, letter, tracked }) {
+     if (hit.length) { rowHits += 1; for (const { row } of hit) for (const l of row.lists) add(l, row.id, row.why); continue; }
+     if (cands.some((c) => matchesAny(table.exempt ?? [], c))) result.exempt.push(entry); else result.unmatched.push(entry);
+   }
+-  if (result.unmatched.length) return { error: `refused: Files path(s) matched by no row of scripts/analysis/rule-lists.json: ${result.unmatched.join(', ')} (add a row to the table, or fix the Files line); no silent "no rules apply"` };
++  if (result.unmatched.length) return { error: `refused: Files path(s) matched by no row of scripts/analysis/rule-lists.json: ${result.unmatched.join(', ')} (add a row to the board's table (a lane's own row applies only when its launch Files line names scripts/analysis/rule-lists.json: land the row on the board under its ruling and merge that named board commit), or fix the Files line); no silent "no rules apply"` };
+   if (entries.length > 0 && rowHits === 0 && ['build', 'fix'].includes(String(type ?? '').toLowerCase())) return { error: `refused: the Files line of a ${type} task resolves to no rule list (only exempt paths: ${result.exempt.join(', ')}); a build or fix task must touch at least one governed path` };
+   if (letter === undefined && ['build', 'fix'].includes(String(type ?? '').toLowerCase())) return { error: 'refused: the task has no milestone (a build or fix task needs one: its milestone objectives are attached to every review; set the milestone with the backlog CLI)' };
+   for (const id of table.every_task ?? []) add(id, 'every-task', 'every task also gets the lists of every_task in scripts/analysis/rule-lists.json (the plan protocol; at the output review of a build or fix task the output_off lists are off)');
+diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
+index 14c7107718cf3a62906ba1e4e7b7e8ca692c110d..cab824a0e71c42f849525efd45b0ee23220c5664 100644
+--- a/scripts/hooks/check-lane-close.mjs
++++ b/scripts/hooks/check-lane-close.mjs
+@@ -57,7 +57,7 @@ import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
+ 
+ const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
+ const PLACEHOLDER_CONTEXT = '(no pasted context provided)';
+-const git = (a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }); return { status: r.status ?? 1, stdout: r.stdout ?? '' }; };
++const git = (a) => { const r = spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }); return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' }; };
+ // task-483 item 2: the close's one reader of a repo file (the index first, then HEAD), at module level so the close and --outcomes call the same function
+ const readRepo = (p) => { for (const ref of [`:${p}`, `HEAD:${p}`]) { const x = git(['show', ref]); if (x.status === 0) return x.stdout; } return null; };
+ const fail = (lines) => { for (const l of lines) process.stderr.write(`check-lane-close: ${l}\n`); return 1; };
+@@ -85,7 +85,8 @@ export const GROUNDER_RULES = [
+   '(6) the quote holds no double quote, no backtick and no asterisk (a double quote ends the quote, and backticks and asterisks are stripped from the whole line, so the quote is then not found on its line)',
+   '(7) every quote is unique across all verdict lines',
+   '(8) the full text of the cited line occurs at most 3 times in its file',
+-  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold',
++  // task-509 C5 (the card's gap line (4) of 2026-12-05): (9) says where the severity is read, as reasonSev and outcomeErrors read it (the first word only, S5 of task-453)
++  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; the severity is the FIRST word of the reason ("LOW because ..."), a severity word later in the reason (severity=LOW) is not read; a CONFIRMED or CONFLICT verdict with no severity word first takes the severity of the lens or seat finding (CRITICAL if it has none); and pile or wontfix closes only a LOW or NIT',
+   '(10) the Grounder and Lane header lines, and a Ruled line for every output',
+   '(11) a fold does not decide a question left for the operator; it may build the recommended default only if it says pending that item and what a no changes',
+   '(12) a ruling is cited only for what its verbatim text holds; a Reading line or an orchestrator item is named as that, never as a ruling, and a number no ruling gives is called derived or put as a question',
+@@ -950,6 +951,57 @@ export function pureStatusMove({ headText, stagedText, finished }) {
+   } catch { return false; }
+ }
+ 
++const TABLE_PATH = 'scripts/analysis/rule-lists.json';
++/** task-509 C3: 'present' (git show-ref --verify exits 0), 'absent' (exit 1 and git for-each-ref lists nothing and warns nothing), else 'error' (a broken or unreadable ref). */
++function refState(ref) {
++  const sr = git(['show-ref', '--verify', '--quiet', ref]);
++  if (sr.status === 0) return 'present';
++  if (sr.status !== 1) return 'error';
++  const fe = git(['for-each-ref', '--format=%(refname)', ref]);
++  return fe.status === 0 && fe.stdout.trim() === '' && fe.stderr.trim() === '' ? 'absent' : 'error';
++}
++/**
++ * task-509 C3 (Spec 137 7.4; the card's gap line (2) of 2026-12-05): a lane commit that stages the rule table (A, M or D) is refused at commit time when the launch Files line of
++ * its task does not name the table, because the close reads the table from the range base unless the launch card names it (ownsTable, below): the refusal used to come only at the close.
++ * Passes: a commit on the board branch itself; a repo with neither board ref; a commit with no Task: trailer (check-backlog-task refuses that for scripts paths); a task whose board copy
++ * is absent or holds no @lane- assignee (no launch to read); a merge whose staged table is the merged branch's own blob (the first MERGE_HEAD line). Fails closed on every failed read.
++ */
++export function tableLaunchErrors({ message, staged, inMerge }) {
++  if (!staged.includes(TABLE_PATH)) return [];
++  if (message === null) return [`the commit message file cannot be read, so the Task: trailers of a commit that edits ${TABLE_PATH} cannot be judged (fail closed)`];
++  const head = git(['symbolic-ref', '-q', 'HEAD']);
++  if (head.status === 0 && head.stdout.trim() === BOARD_REFS[0]) return [];
++  const states = BOARD_REFS.map((r) => ({ r, s: refState(r) }));
++  const broken = states.find((x) => x.s === 'error');
++  if (broken) return [`the board ref ${broken.r} cannot be read (git show-ref and git for-each-ref give no clean answer), so whether the launch Files line of this commit's task names ${TABLE_PATH} cannot be decided (fail closed)`];
++  const boardRef = states.find((x) => x.s === 'present')?.r;
++  if (!boardRef) return [];
++  if (inMerge) {
++    const mh = git(['rev-parse', `MERGE_HEAD:${TABLE_PATH}`]); const ix = git(['rev-parse', `:${TABLE_PATH}`]);
++    if (mh.status === 0 && ix.status === 0 && mh.stdout.trim() === ix.stdout.trim()) return [];
++  }
++  const ids = [...new Set([...String(message ?? '').matchAll(/^Task:\s*(task-\d+)\s*$/gim)].map((m) => m[1].toLowerCase()))];
++  const errors = [];
++  for (const id of ids) {
++    const num = id.replace(/^task-0*/, '');
++    const ls = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']);
++    if (ls.status !== 0) { errors.push(`${id}: git ls-tree ${boardRef} backlog/tasks/ failed, so the board copy of the task cannot be read (fail closed)`); continue; }
++    const boardFile = ls.stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
++    if (!boardFile) continue;
++    const bx = git(['show', `${boardRef}:${boardFile}`]);
++    if (bx.status !== 0) { errors.push(`${id}: git show ${boardRef}:${boardFile} failed, so the board copy of the task cannot be read (fail closed)`); continue; }
++    const laneAssign = asList(parseFM(bx.stdout).fm.assignee).map(String).find((a) => /^@lane-/.test(a));
++    if (!laneAssign) continue;
++    const L = launchCommitOf({ ref: boardRef, laneAssign, file: boardFile });
++    if (!L) { errors.push(noLaunchLine(id, boardRef, laneAssign, boardFile)); continue; }
++    if (git(['merge-base', '--is-ancestor', L, 'HEAD']).status !== 0) { errors.push(`${id}: the launch commit ${L.slice(0, 9)} is not an ancestor of HEAD: this branch was not cut from the task's launch`); continue; }
++    const lx = git(['show', `${L}:${boardFile}`]);
++    if (lx.status !== 0) { errors.push(`${id}: git show ${L.slice(0, 9)}:${boardFile} failed, so the card at the launch commit cannot be read (fail closed)`); continue; }
++    if (!coveredBy(filesEntries(lx.stdout) ?? [], TABLE_PATH)) errors.push(`${id}: this commit edits ${TABLE_PATH}, but the task's launch Files line (at ${L.slice(0, 9)}) does not name it, so the close would judge the task by the range base's table and refuse it then; a lane's own row applies only when its launch Files line names ${TABLE_PATH}: land the row on the board under its ruling (a board commit, the form of b0338f0d2), then merge that named board commit into the lane (the form of 80ef23f5a)`);
++  }
++  return errors;
++}
++
+ function check(msgFile) {
+   if (!msgFile) return fail(['usage: check-lane-close.mjs <commit-msg-file>']);
+   const top = git(['rev-parse', '--show-toplevel']).stdout.trim() || process.cwd();
+@@ -991,6 +1043,8 @@ function check(msgFile) {
+     if (was.status === 0 && staged.every((p) => p.startsWith('backlog/')) && boardRef && git(['merge-base', '--is-ancestor', 'HEAD', boardRef]).status === 0 && pureStatusMove({ headText: was.stdout, stagedText: now.stdout, finished })) continue;
+     moves.push({ f, now: now.stdout, fm, headFm, status, headText: was.status === 0 ? was.stdout : '' });
+   }
++  // task-509 C3: a lane commit that stages the rule table is refused when its task's launch Files line does not name it (tableLaunchErrors)
++  { let message = null; try { message = fs.readFileSync(msgFile, 'utf8'); } catch { message = null; } const te = tableLaunchErrors({ message, staged, inMerge }); if (te.length) return fail(te); }
+   // task-470 piece A (RR-0513 A): a commit that moves no task has the form of its staged lane out files checked (never in a merge: those were checked on their own branches); removing this call is the switch off
+   if (moves.length === 0) return inMerge ? 0 : recordsFormErrors(boardRef);
+   if (!boardTable) return fail([`the board ref ${BOARD_REFS[0]} or its scripts/analysis/rule-lists.json cannot be read: a task close needs the board, because the keys that decide what is checked and the task's launch commit come from it (fail closed)`]);
+diff --git a/scripts/hooks/check-partial-staging.sh b/scripts/hooks/check-partial-staging.sh
+index 0b843fbd1b26540d2145585224229cc89aed72e9..3b01cb41652e8d43ff230014d2a8e8632855a32c 100644
+--- a/scripts/hooks/check-partial-staging.sh
++++ b/scripts/hooks/check-partial-staging.sh
+@@ -10,7 +10,11 @@
+ # Second block (WF2 hygiene H2): the same preamble refuses a staged blob over
+ # 50 MB — GitHub warns at 50 MB and rejects at 100 MB, and history is never
+ # rewritten, so a big blob that lands is permanent.
+-PARTIAL="$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
++# task-509 C4: both staged-name reads run with core.quotepath=false (the form of check-task-files.mjs), so a name
++# holding a non-ASCII character (task-1·B.md) is printed raw, not quoted: the size read no longer fails on it and the
++# partial-staging read no longer matches nothing. A name holding a tab, newline, double quote or backslash is still
++# printed quoted (none is tracked).
++PARTIAL="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+   git diff --quiet -- "$f" || printf '%s\n' "$f"
+ done)"
+ if [ -n "$PARTIAL" ]; then
+@@ -20,7 +24,7 @@ if [ -n "$PARTIAL" ]; then
+   exit 1
+ fi
+ MAX_BYTES=52428800  # 50 MB: GitHub warns at 50 MB and rejects at 100 MB
+-BIG="$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
++BIG="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+   # --diff-filter=ACMR guarantees every listed path HAS an index entry, so the
+   # unreadable arm fires only on real corruption — and it fails CLOSED (blocked).
+   if s="$(git cat-file -s ":$f" 2>/dev/null)"; then
+diff --git a/src/tests/backlog/backlog-brief.logic.test.ts b/src/tests/backlog/backlog-brief.logic.test.ts
+index 09aecc4ceba151c6f5063203952e3c7d478a4c89..0803b1e62c1ed763e452bbf423f7e3288ec9d9b5 100644
+--- a/src/tests/backlog/backlog-brief.logic.test.ts
++++ b/src/tests/backlog/backlog-brief.logic.test.ts
+@@ -156,6 +156,13 @@ describe('task-493 SP1, SP2: Spec 137 7.4 states the fold rule for a fold made b
+     expect(sec()).toContain('whole .husky/pre-commit');
+     expect(sec()).toContain('only a merge made by git merge itself skips');
+   });
++  // task-509 C2 (plan section 1(c)): the merge sentence at the end of 7.4, for whoever makes the merge
++  it('SP4: 7.4 says a board merge into a lane carries the Task and the one McBylaws-Task and McFrontend-Task id, is judged by its combined diff, and is made with --no-commit', () => {
++    expect(sec()).toContain('A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane');
++    expect(sec()).toContain('the commit-time gate judges the merge by its combined diff, as the station does');
++    expect(sec()).toContain('Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does');
++    expect(sec()).toContain('a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy');
++  });
+ });
+ 
+ describe('task-493 KT2, TY3: backlog-brief --planner', () => {
+@@ -251,6 +258,25 @@ describe('task-498 C1: backlog-brief --grounder prints the close check form', ()
+     const fc = m.foldCheckErrors('Checked by: Oak\nVerdict: FAIL\n', { line: 'Plan: task-1 sha256:000000000000', laneName: 'BL-R1', id: 'task-1' });
+     expect(fc.join('\n')).toContain(`(${m.FOLD_CHECK_FORM})`);
+   });
++  // task-509 C5 (plan section 4; the card's gap line (4) of 2026-12-05): rule (9) says where the severity is read (the first word of the reason) and the fallback, so a grounder
++  // brief prints the form the outcome check holds; outcomeErrors agrees with the printed words
++  it('FW3: GROUNDER_RULES (9) says the severity is the FIRST word of the reason, and outcomeErrors reads it so', async () => {
++    const m = await clc();
++    expect(m.GROUNDER_RULES[8]).toContain('a reason of 30 or more characters');
++    expect(m.GROUNDER_RULES[8]).toContain('the severity is the FIRST word of the reason');
++    expect(m.GROUNDER_RULES[8]).toContain('a severity word later in the reason (severity=LOW) is not read');
++    expect(m.GROUNDER_RULES[8]).toContain('takes the severity of the lens or seat finding (CRITICAL if it has none)');
++    expect(m.GROUNDER_RULES[8]).toContain('pile or wontfix closes only a LOW or NIT');
++    const pile = (reason: string, lensSev: string) => m.outcomeErrors({
++      verdicts: new Map([['out-code-review#1', { word: 'CONFIRMED', file: 'src/a.ts', line: 1, quote: 'q', reason }]]),
++      triageText: 'out-code-review#1 pile:"recorded for later, it changes no verdict of the gate"\n',
++      lensKinds: new Map([['out-code-review#1', { kind: 'BUG', sev: lensSev }]]), facts: {},
++    }).errors;
++    expect(pile('LOW because the guard only renames a local variable', 'MED')).toEqual([]);
++    expect(pile('the guard only renames a local variable, severity=LOW', 'MED').join('\n')).toContain('pile is not allowed for a MED BUG finding');
++    expect(pile('the guard only renames a local variable here', 'LOW')).toEqual([]);
++    expect(pile('the guard only renames a local variable here', 'MED').join('\n')).toContain('pile is not allowed for a MED BUG finding');
++  });
+   it('LC1: a lens output with a decorated working-notes finding line makes --grounder out exit 3 with the close check line', async () => {
+     const { d, plan } = fixture();
+     const bad = `${LENS_OUT}**BUG** severity=HIGH (a working note the model kept)\n`;
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index f746e098a8ec87f06c3dc1f78f568c1ef18a97b4..fc7486a51c352e7df606b8f953aa37cfd5c1c18a 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -27,6 +27,20 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
+   git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'plan evidence: seat quotes');
+ }
+ 
++// task-509 C1 (plan section 5, the card's gap line of 2026-12-05): every fixture board copy goes through copyBoard
++type CopyFn = (src: string, dest: string) => void;
++const cpBoard: CopyFn = (src, dest) => fs.cpSync(src, dest, { recursive: true, verbatimSymlinks: true });
++// the card's own remedy ('the copy needs a retry'): a file that vanishes during the copy (ENOENT), whatever removes it, is met by the next
++// attempt; the partial destination is removed first; at most 3 attempts in all, then the last error is thrown; any other error at once
++const COPY_ATTEMPTS = 3;
++function copyBoard(src: string, dest: string, cp: CopyFn = cpBoard): void {
++  for (let attempt = 1; ; attempt += 1) {
++    try { cp(src, dest); return; } catch (e) {
++      if ((e as NodeJS.ErrnoException).code !== 'ENOENT' || attempt >= COPY_ATTEMPTS) throw e;
++      fs.rmSync(dest, { recursive: true, force: true });
++    }
++  }
++}
+ type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
+ // speed fix after the station FAIL (task-498, RR-0751): the board of each option set is built ONCE (git init, backlog init, the card, the plan evidence) and copied per case
+ // (fs.cpSync); every case still gets its own board, base, worktree path and panel-tools folder, so no case sees another one's writes
+@@ -54,7 +68,7 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
+     FIXTURE_BOARDS.set(k, t);
+   }
+   const board = path.join(tmp('lane-board'), 'board');
+-  fs.cpSync(t.dir, board, { recursive: true, verbatimSymlinks: true });
++  copyBoard(t.dir, board);
+   return { board, task: t.task };
+ }
+ function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
+@@ -73,6 +87,38 @@ const lane = (f: Fx, extra: string[] = []) => run('node', [SCRIPT, ...f.args, ..
+ const statusOf = (f: Fx) => /^Status: .*?(\w+)$/m.exec(backlog(f.board, ['task', 'view', f.task, '--plain']).stdout)?.[1];
+ const refused = (r: { status: number | null; stdout: string; stderr: string }, re: RegExp) => { expect(r.status, r.stdout + r.stderr).toBe(3); const lines = r.stderr.trim().split('\n'); expect(lines).toHaveLength(1); expect(lines[0]).toMatch(re); };
+ 
++// task-509 C1 (plan section 5): two station runs threw ENOENT on .git/objects inside the first copy of a just-built fixture board;
++// the copy is retried on ENOENT (3 attempts in all, the partial destination removed between them) and any other error is rethrown at once
++describe('copyBoard: the fixture board copy retries a vanished file (task-509 C1)', () => {
++  const errOf = (code: string) => Object.assign(new Error(`${code}: copy failed`), { code });
++  const srcBoard = () => { const s = path.join(tmp('cb-src'), 'board'); fs.mkdirSync(path.join(s, '.git/objects'), { recursive: true }); fs.writeFileSync(path.join(s, '.git/config'), 'x\n'); return s; };
++  it('R1: ENOENT once, then the copy succeeds: copyBoard returns and the destination holds the files', () => {
++    const src = srcBoard(); const dest = path.join(tmp('cb-dest'), 'board');
++    let calls = 0;
++    copyBoard(src, dest, (s, d) => { calls += 1; if (calls === 1) { fs.mkdirSync(d, { recursive: true }); throw errOf('ENOENT'); } cpBoard(s, d); });
++    expect(calls).toBe(2);
++    expect(fs.readFileSync(path.join(dest, '.git/config'), 'utf8')).toBe('x\n');
++  });
++  it('R2: ENOENT three times: the third error is thrown after 3 calls and the destination was removed between calls', () => {
++    const src = srcBoard(); const dest = path.join(tmp('cb-dest'), 'board');
++    const seen: boolean[] = [];
++    const errs: Error[] = [];
++    const cp: CopyFn = (_s, d) => { seen.push(fs.existsSync(d)); fs.mkdirSync(d, { recursive: true }); const e = errOf('ENOENT'); errs.push(e); throw e; };
++    let thrown: unknown;
++    try { copyBoard(src, dest, cp); } catch (e) { thrown = e; }
++    expect(errs).toHaveLength(3);
++    expect(thrown).toBe(errs[2]);
++    expect(seen).toEqual([false, false, false]);
++  });
++  it('R3: EACCES once: rethrown at once after 1 call', () => {
++    const src = srcBoard(); const dest = path.join(tmp('cb-dest'), 'board');
++    let calls = 0;
++    const e1 = errOf('EACCES');
++    expect(() => copyBoard(src, dest, () => { calls += 1; throw e1; })).toThrow(e1);
++    expect(calls).toBe(1);
++  });
++});
++
+ describe('backlog-lane refusals (AC #2): exit 3, one line, nothing written', () => {
+   for (const s of ['RUNNING', 'BUILT', 'DONE']) {
+     it(`refuses a task in status ${s}`, () => {
+@@ -357,6 +403,13 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+       expect(e).toContain('run the station after each large commit, not once at the end');
+     }
+   });
++  // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
++  it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
++    const spec = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
++    const sentence = /A merge of a named board commit into a lane, whoever makes it,[^\n]*/.exec(spec)?.[0] ?? '';
++    expect(sentence).toContain('git merge --no-ff --no-commit <commit>, then git commit');
++    for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) expect(e).toContain(sentence);
++  });
+   // task-498 C1 (RR-0751, "yes to both"): lane practice 4, the station suite on the last work commit before the review inputs, said in build and fix briefs only
+   it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
+     for (const ty of ['build', 'fix']) {
+@@ -663,7 +716,7 @@ function prepFixture(opts: { type?: string; files?: string | null; status?: stri
+   // speed fix after the station FAIL (task-498, RR-0751): the prepared board of each option set is made once; a later case still builds its base fixture (its own paths) and then replaces that board with a copy of the prepared one (round 2 fix out-code-review-p3#2: a speed cost only)
+   const k = JSON.stringify(opts);
+   const t = PREP_BOARDS.get(k);
+-  if (t) { fs.rmSync(f.board, { recursive: true, force: true }); fs.cpSync(t, f.board, { recursive: true, verbatimSymlinks: true }); return { ...f, rev: path.join(f.base, 'rev') }; }
++  if (t) { fs.rmSync(f.board, { recursive: true, force: true }); copyBoard(t, f.board); return { ...f, rev: path.join(f.base, 'rev') }; }
+   git(f.board, 'config', 'user.name', 't'); git(f.board, 'config', 'user.email', 't@t'); // plan-prep runs git with a GIT_*-free environment: the identity comes from the repository
+   if (!opts.evidence) {
+     const rs = run('node', [RL, 'resolve', '--root', f.board, '--files', opts.files ?? 'scripts/analysis/thing.mjs', '--type', opts.type ?? 'build', '--letter', 'F']);
+@@ -674,7 +727,7 @@ function prepFixture(opts: { type?: string; files?: string | null; status?: stri
+   }
+   if (opts.status) backlog(f.board, ['task', 'edit', f.task, '-s', opts.status]);
+   const tpl = path.join(tmp('prep-template'), 'board');
+-  fs.cpSync(f.board, tpl, { recursive: true, verbatimSymlinks: true });
++  copyBoard(f.board, tpl);
+   PREP_BOARDS.set(k, tpl);
+   return { ...f, rev: path.join(f.base, 'rev') };
+ }
+diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
+index 513fac07f7770f9fffe07b3f91078a6438aad78e..860f2342a09c4e0ef1bfac0c6371a0795be3aee3 100644
+--- a/src/tests/backlog/check-lane-close.logic.test.ts
++++ b/src/tests/backlog/check-lane-close.logic.test.ts
+@@ -1659,6 +1659,72 @@ describe('task-470 T3b: the ROUND2 switch (roundSkip, pure)', () => {
+   });
+ });
+ 
++// task-509 C3 (plan section 2; the card's gap line (2) of 2026-12-05): a lane commit that stages the rule table is refused at commit time when the launch Files line of its task
++// does not name the table (the close reads the table from the range base unless the launch card names it, ownsTable); before, the refusal came only at the close (9617ed84d)
++describe('task-509 C3: the rule table edited in a lane whose launch Files line does not name it', () => {
++  const TP = 'scripts/analysis/rule-lists.json';
++  const NAMED = "a lane's own row applies only when its launch Files line names";
++  type TO = { files?: string; assignee?: boolean; trailer?: string | false; onBoard?: boolean; noBoard?: boolean; corruptRef?: boolean; del?: boolean; merge?: 'same' | 'resolve';
++    noLaunch?: boolean; cutBeforeLaunch?: boolean };
++  function tl(o: TO = {}) {
++    const d = tmp('tl');
++    const g = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: d });
++    const w = (f: string, t: string) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); };
++    const card = (assignees: string[]) => taskText({ status: 'RUNNING', files: o.files ?? 'src/a.ts', assignees });
++    g('init', '-q', '.');
++    w(TP, JSON.stringify(TABLE));
++    w('src/a.ts', AFILE);
++    const withLane = o.assignee === false ? [] : ['@lane-BL-COMPLY2'];
++    const late = Boolean(o.cutBeforeLaunch);
++    w(TASK, card(late ? [] : withLane));
++    g('add', '-A'); g('commit', '-qm', 'launch');
++    const main = g('symbolic-ref', '--short', 'HEAD').stdout.trim();
++    g('branch', 'wf2/board');
++    // the pickaxe the launch search runs (git log -S) shows no diff for a root commit when log.showRoot is false: the card holds the assignee, the search returns nothing
++    if (o.noLaunch) g('config', 'log.showRoot', 'false');
++    if (o.cutBeforeLaunch) { // the take lands on the board after the lane branch was cut
++      g('symbolic-ref', 'HEAD', 'refs/heads/wf2/board'); g('reset', '-q', '--hard'); w(TASK, card(withLane)); g('add', '-A'); g('commit', '-qm', 'take');
++      g('symbolic-ref', 'HEAD', `refs/heads/${main}`); g('reset', '-q', '--hard');
++    }
++    if (o.onBoard) { g('symbolic-ref', 'HEAD', 'refs/heads/wf2/board'); g('reset', '-q', '--hard'); }
++    if (o.noBoard) g('branch', '-D', 'wf2/board');
++    if (o.corruptRef) fs.writeFileSync(path.join(d, '.git/refs/heads/wf2/board'), 'not an object name\n');
++    const edited = JSON.stringify({ ...TABLE, rows: [{ ...TABLE.rows[0], why: 'src, a row ruled after launch' }] });
++    if (o.merge) { // a merge in progress: MERGE_HEAD names a commit whose table is the edited one
++      w(TP, edited); g('add', TP);
++      const side = g('commit-tree', g('write-tree').stdout.trim(), '-p', 'HEAD', '-m', 'board row').stdout.trim();
++      if (o.merge === 'resolve') { w(TP, JSON.stringify({ ...TABLE, rows: [{ ...TABLE.rows[0], why: 'src, hand-resolved in the merge' }] })); g('add', TP); }
++      fs.writeFileSync(path.join(d, '.git/MERGE_HEAD'), `${side}\n`);
++    } else if (o.del) g('rm', '-q', '--cached', TP); // a staged deletion; the working copy stays so the table read before the check succeeds
++    else { w(TP, edited); g('add', TP); }
++    const msg = path.join(d, '.git/MSG');
++    fs.writeFileSync(msg, `fix(137_mcqueue): a late row\n\n${o.trailer === false ? '' : (o.trailer ?? 'Task: task-7')}\n`);
++    return script('scripts/hooks/check-lane-close.mjs', [msg], { cwd: d });
++  }
++  const ok = (r: { status: number | null; stderr: string }) => expect(r.status, r.stderr).toBe(0);
++  const no = (r: { status: number | null; stderr: string }, re: RegExp | string) => { expect(r.status, r.stderr).toBe(1); expect(r.stderr).toMatch(re); };
++  it('T2a: a RUNNING lane stages the table and its launch Files line does not name it: refused with the remedy (it passed before)', () => {
++    const r = tl();
++    no(r, NAMED);
++    expect(r.stderr).toContain('b0338f0d2');
++    expect(r.stderr).toContain('80ef23f5a');
++  });
++  it('T2b: the launch Files line names the table: exit 0', () => ok(tl({ files: `src/a.ts, ${TP}` })));
++  it('T2c: a merge whose staged table is the merged branch blob: exit 0', () => ok(tl({ merge: 'same' })));
++  it('T2d: a commit on the board branch itself: exit 0', () => ok(tl({ onBoard: true })));
++  it('T2e: no board ref at all: exit 0', () => ok(tl({ noBoard: true })));
++  it('T2f: a staged deletion of the table is an edit: refused without the Files entry, exit 0 with it', () => {
++    no(tl({ del: true }), NAMED);
++    ok(tl({ del: true, files: `src/a.ts, ${TP}` }));
++  });
++  it('T2g: no Task: trailer: exit 0 (check-backlog-task refuses that commit for scripts paths)', () => ok(tl({ trailer: false })));
++  it('T2h: the board copy has no @lane- assignee (no launch to read): exit 0', () => ok(tl({ assignee: false })));
++  it('T2i: an assignee with no launch commit on the board first-parent chain: refused with the close line', () => no(tl({ noLaunch: true }), /no launch commit found/));
++  it('T2j: the launch commit is not an ancestor of HEAD: refused', () => no(tl({ cutBeforeLaunch: true }), /is not an ancestor of HEAD/));
++  it('T2k: a board ref that cannot be read is refused, not passed', () => no(tl({ corruptRef: true }), /the board ref refs\/heads\/wf2\/board cannot be read/));
++  it('T2l: a merge that hand-resolves the table (equal to neither parent) is refused when the launch Files line does not name it', () => no(tl({ merge: 'resolve' }), NAMED));
++});
++
+ describe('task-470 T4 (piece A, RR-0513 A): the review file form is checked at the records commit', () => {
+   const LENS: Opts = { ...SPLIT, split: { max: 4000, lens: true } };
+   const badP1 = (l: Lane): Lane => ({ ...l, 'out-code-review-p1.txt': String(l['out-code-review-p1.txt']).replace(/prompt_sha256=[0-9a-f]{64}/, `prompt_sha256=${'b'.repeat(64)}`) });
+diff --git a/src/tests/backlog/rule-lists.logic.test.ts b/src/tests/backlog/rule-lists.logic.test.ts
+index b7f6f55a8209d7e23ab98d47c7cc2d05d270e4b1..9bd31314697edd1abd516d19e1a477f224eb4932 100644
+--- a/src/tests/backlog/rule-lists.logic.test.ts
++++ b/src/tests/backlog/rule-lists.logic.test.ts
+@@ -401,6 +401,14 @@ describe('V2.LIST: every task gets the five words, the plan protocol and its mil
+     expect(ctl.stderr).toContain('matched by no row of scripts/analysis/rule-lists.json');
+     expect(ctl.stderr).toContain('scripts/ai-env-check.mjs');
+   });
++  // task-509 C3 (plan section 2(b)): the unmatched-path refusal says a lane's own row applies only when its launch Files line names the table, and still begins "(add a row"
++  // (the check-tasks parser, rule-lists.mjs, reads the path list up to that text)
++  it('RL1: the matched-by-no-row refusal names the launch Files rule and keeps the "(add a row" text the check-tasks parser reads', () => {
++    const r = script(CLI, ['resolve', '--files', 'scripts/ai-env-check.mjs', '--type', 'fix', '--letter', 'S']);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(r.stderr).toContain("a lane's own row applies only when its launch Files line names scripts/analysis/rule-lists.json: land the row on the board under its ruling and merge that named board commit");
++    expect(/matched by no row[^:]*: (.*?) \(add a row/.exec(r.stderr)?.[1]).toBe('scripts/ai-env-check.mjs');
++  });
+   it('verifyResolved (what validate and check-tasks run): a resolved set that lacks an every_task list or the milestone list is named; the real resolution passes', async () => {
+     const { verifyResolved } = await mod();
+     const t = real();
+diff --git a/src/tests/hook-partial-staging.infra.test.ts b/src/tests/hook-partial-staging.infra.test.ts
+index 5dde0db8a5945702d16fef7907d9be5a08debdb0..0b057d55aceaf0da247adad23bbd176e31c7ce8c 100644
+--- a/src/tests/hook-partial-staging.infra.test.ts
++++ b/src/tests/hook-partial-staging.infra.test.ts
+@@ -132,6 +132,37 @@ describe('pre-commit refuses a staged blob over 50 MB', () => {
+   });
+ });
+ 
++// task-509 C4 (plan section 3; the card's gap lines of 2026-12-05): git prints a staged name holding a non-ASCII character quoted
++// ("task-1\302\267B.md") unless core.quotepath is false, so the size read failed ('(size unreadable)', a refusal) and the partial-staging
++// read matched nothing (a pass). Both reads now run with core.quotepath=false (the form of check-task-files.mjs); the child env has no
++// global git config, so git's default (quotepath on) is what these cases meet.
++describe('task-509 C4: a staged name with a non-ASCII character', () => {
++  const NAME = 'task-1·B.md';
++  it('P1: a staged 1 KB task-1·B.md passes (it was refused as size unreadable)', () => {
++    git('reset', '-q');
++    write(NAME, 'x'.repeat(1024));
++    git('add', NAME);
++    const r = runCheck();
++    expect(r.status, r.stdout).toBe(0);
++    expect(r.stdout).not.toContain('size unreadable');
++    git('reset', '-q');
++    fs.rmSync(path.join(repo, NAME), { force: true });
++  });
++
++  it('P2: a staged task-1·B.md with unstaged edits is blocked, named intact (it passed)', () => {
++    git('reset', '-q');
++    write(NAME, 'staged\n');
++    git('add', NAME);
++    write(NAME, 'staged\nand-unstaged\n');
++    const r = runCheck();
++    expect(r.status, r.stdout).toBe(1);
++    expect(r.stdout).toContain('BLOCKED');
++    expect(r.stdout).toContain(`  ${NAME}`);
++    git('reset', '-q');
++    fs.rmSync(path.join(repo, NAME), { force: true });
++  });
++});
++
+ // WF2 hygiene H6 — husky's own install unconditionally runs
+ // `git config core.hooksPath .husky/_`, which REVERTS the tracked-`.husky`
+ // setup (`node scripts/hooks/install-hooks.mjs`, run by `prepare` and
+diff --git a/src/tests/mcbylaws-gate.logic.test.ts b/src/tests/mcbylaws-gate.logic.test.ts
+index 1d80576365392d752b500564b55f4c2ee0d4ef5f..9ab22edf232829d900aa0ab82c49b630a8c4ef58 100644
+--- a/src/tests/mcbylaws-gate.logic.test.ts
++++ b/src/tests/mcbylaws-gate.logic.test.ts
+@@ -95,12 +95,17 @@ describe('mcbylaws gate CLI', () => {
+     done();
+   });
+ 
+-  it('H5: a Merge message passes at --commit-msg even with the red staged set; the red set itself fails', () => {
++  // task-509 C2: the first half moved once: a Merge message with no merge in progress (no MERGE_HEAD) is judged and refused with the --no-commit remedy;
++  // the pass-through of a real merge is M2 and M7 below (the guard H5 held: commit time no longer diffs the whole merged-in side, stagedCombined does)
++  it('H5: a Merge message with no MERGE_HEAD and the red staged set is refused at --commit-msg with the remedy; the red set itself fails', () => {
+     const repo = mk();
+     seed(repo);
+     l23Change(repo);
+     repo.write('.git/MERGE_MSG', 'Merge branch x\n');
+-    expect(run(repo, ['--commit-msg', '.git/MERGE_MSG']).status).toBe(0);
++    const merge = run(repo, ['--commit-msg', '.git/MERGE_MSG']);
++    expect(merge.status).toBe(1);
++    expect(merge.out).toContain('FAIL:H:no-approved');
++    expect(merge.out).toContain('git merge --no-ff --no-commit');
+     repo.write('.git/COMMIT_EDITMSG', 'MB-67 a change\n');
+     const red = run(repo, ['--commit-msg', '.git/COMMIT_EDITMSG']);
+     expect(red.status).toBe(1);
+@@ -422,6 +427,232 @@ describe('O67-02: a merge commit is judged by its own combined diff (an "evil" m
+   });
+ });
+ 
++// task-509 C2 (plan section 1; Spec 137 7.4): at --commit-msg a merge in progress (MERGE_HEAD) is judged by its combined
++// change, the index against HEAD and every merge head, as the range modes judge the committed merge (mergeArms); a message
++// that begins Merge with no merge in progress is judged as an ordinary commit and refused with the --no-commit remedy.
++describe('task-509 C2: a merge is judged at commit time by its combined change', () => {
++  const NO_COMMIT = 'git merge --no-ff --no-commit';
++  const SEED = 'scripts/analysis/bylaw/seed.mjs';
++  const EVAL = 'scripts/analysis/bylaw/evaluate.mjs';
++  const msg = (repo: Repo, text: string) => { repo.write('.git/COMMIT_EDITMSG', text); return run(repo, ['--commit-msg', '.git/COMMIT_EDITMSG']); };
++  /** seed, then a side branch with a Layer 2/3 change and a main-side docs commit; HEAD is back on main. */
++  const sideRepo = () => {
++    const repo = mk();
++    seed(repo);
++    const main = repo.git(['branch', '--show-current']);
++    repo.git(['checkout', '-q', '-b', 'side']);
++    repo.write(EVAL, 'export const evaluate = 1;\n');
++    repo.commit('MB-67 side: evaluate');
++    repo.git(['checkout', '-q', main]);
++    repo.write('docs/main.md', '# main\n');
++    repo.commit('MB-67 main: docs');
++    return repo;
++  };
++  /** seed, side writes seed = a, main writes seed = b, the merge conflicts and is resolved to c (an evil resolution). */
++  const evilRepo = () => {
++    const repo = mk();
++    seed(repo);
++    const main = repo.git(['branch', '--show-current']);
++    const base = repo.git(['rev-parse', 'HEAD']);
++    repo.git(['checkout', '-q', '-b', 'side']);
++    repo.write(SEED, 'a\n');
++    repo.commit('MB-67 side: seed = a');
++    repo.git(['checkout', '-q', main]);
++    repo.write(SEED, 'b\n');
++    repo.commit('MB-67 main: seed = b');
++    try { repo.git(['merge', '--no-ff', '--no-commit', 'side']); } catch { /* the conflict is the point */ }
++    repo.write(SEED, 'c\n');
++    repo.stage(SEED);
++    return { repo, base };
++  };
++
++  it('M1: an evil merge resolution at --commit-msg fails with FAIL:H:no-approved (it passed before: the Merge skip)', () => {
++    const { repo } = evilRepo();
++    expect(fs.existsSync(path.join(repo.dir, '.git/MERGE_HEAD'))).toBe(true);
++    const r = msg(repo, 'Merge side\n');
++    expect(r.status, r.out).toBe(1);
++    expect(r.out).toContain('FAIL:H:no-approved');
++    done();
++  });
++
++  it('M2: a clean merge of a side that changes a Layer 2/3 path passes (the staged set against HEAD alone is red)', () => {
++    const repo = sideRepo();
++    repo.git(['merge', '--no-ff', '--no-commit', 'side']);
++    expect(repo.git(['diff', '--cached', '--name-only', 'HEAD'])).toContain(EVAL);
++    const r = msg(repo, 'Merge side\n');
++    expect(r.status, r.out).toBe(0);
++    expect(r.out).toContain('GATE OK');
++    done();
++  });
++
++  it('M3: the commit-time verdict matches --ci --base on the committed merge, red and green', () => {
++    const { repo, base } = evilRepo();
++    expect(msg(repo, 'Merge side\n').status).toBe(1);
++    repo.git(['commit', '-q', '-m', 'Merge side']);
++    const sha = repo.git(['rev-parse', 'HEAD']);
++    expect(run(repo, ['--ci', '--base', base]).out).toContain(`FAIL:H:no-approved:${sha}`);
++    const clean = sideRepo();
++    const base2 = clean.git(['rev-parse', 'HEAD~1']);
++    clean.git(['merge', '--no-ff', '--no-commit', 'side']);
++    expect(msg(clean, 'Merge side\n').status).toBe(0);
++    clean.git(['commit', '-q', '-m', 'Merge side']);
++    const sha2 = clean.git(['rev-parse', 'HEAD']);
++    expect(run(clean, ['--ci', '--base', base2]).out).not.toContain(`FAIL:H:no-approved:${sha2}`);
++    done();
++  });
++
++  /** A repo whose commit-msg hook records whether MERGE_HEAD exists, then runs the real gate when `gate` is set. */
++  const hookedGit = (repo: Repo, gate: boolean) => {
++    const hooks = fs.mkdtempSync(path.join(path.dirname(repo.dir), 'mcbylaws-hooks-'));
++    const record = path.join(hooks, 'merge-head.txt');
++    const gateLine = gate ? `exec "${process.execPath}" "${GATE}" --commit-msg "$1"\n` : 'exit 0\n';
++    fs.writeFileSync(path.join(hooks, 'commit-msg'), `#!/bin/sh\nif [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then echo present > "${record}"; else echo absent > "${record}"; fi\n${gateLine}`);
++    fs.chmodSync(path.join(hooks, 'commit-msg'), 0o755);
++    const g = (args: string[]) => spawnSync('git', ['-c', `core.hooksPath=${hooks}`, '-c', 'commit.gpgsign=false', '-c', 'user.name=MB-67', '-c', 'user.email=mb67@example.invalid', ...args], {
++      cwd: repo.dir, encoding: 'utf8',
++      env: { ...env(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CEILING_DIRECTORIES: path.dirname(repo.dir) } as unknown as NodeJS.ProcessEnv,
++    });
++    return { g, recorded: () => (fs.existsSync(record) ? fs.readFileSync(record, 'utf8').trim() : 'no record') };
++  };
++
++  it('M4a: the two-step form (merge --no-ff --no-commit, then git commit) runs commit-msg with MERGE_HEAD present', () => {
++    const repo = sideRepo();
++    const h = hookedGit(repo, false);
++    expect(h.g(['merge', '--no-ff', '--no-commit', 'side']).status).toBe(0);
++    const c = h.g(['commit', '-q', '-m', 'Merge side']);
++    expect(c.status, `${c.stdout}${c.stderr}`).toBe(0);
++    expect(h.recorded()).toBe('present');
++    done();
++  });
++
++  it('M4b: the automatic form (merge --no-ff -m) either commits (MERGE_HEAD present, empty combined set) or is refused with the --no-commit remedy (MERGE_HEAD absent)', () => {
++    const repo = sideRepo();
++    const h = hookedGit(repo, true);
++    const before = repo.git(['rev-parse', 'HEAD']);
++    const m = h.g(['merge', '--no-ff', '-m', 'Merge side', 'side']);
++    const out = `${m.stdout}\n${m.stderr}`;
++    const seen = h.recorded();
++    const outcome = seen === 'present' ? 'committed' : 'refused';
++    console.log(`M4b outcome: MERGE_HEAD ${seen} at commit-msg; the automatic merge was ${outcome}`);
++    if (seen === 'present') {
++      expect(m.status, out).toBe(0);
++      expect(repo.git(['rev-parse', 'HEAD'])).not.toBe(before);
++    } else {
++      expect(seen).toBe('absent');
++      expect(m.status, out).not.toBe(0);
++      expect(out).toContain(NO_COMMIT);
++    }
++    done();
++  });
++
++  it('M5: a fold-shaped merge that re-makes a McFrontend surface path needs the McFrontend-Task trailer; a clean fold merge passes', () => {
++    const SURF = 'scripts/surfaces/_schema/features.json';
++    const PREREG = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MF-10-1.json';
++    // the registers of the frontend gate test (src/tests/mcbylaws-frontend.logic.test.ts): the McBylaws sentinels (M-361, LC-15 owed; M-180 ruled) and the FE-01 sentinel
++    const owedTable = ['## 3. Rows with an OWED marker', '| Rule | Line | Status |', '|---|---|---|', '| M-361 | m.361 | RULED · OWED |', '| LC-15 | lc.15 | RULED · OWED |'].join('\n');
++    const register = ['| **M-180** | a | b | RULED |', '| **M-252** | a | b | RULED |'].join('\n');
++    const feRegister = [
++      '| FE-01 | r | 126 | n/a | t | OWED `src/tests/surfaces/mcfrontend-status.infra.test.ts` (lock) |',
++      '| FE-13 | r | 128 | n/a | t | RULED 2026-11-04. Lock: see FE-01. |',
++    ].join('\n');
++    /** the board side changes the surface; with `remake` the lane changes it too and a writer re-makes it in the merge (it differs from both parents), else the lane changes docs only */
++    const feRepo = (remake: boolean) => {
++      const repo = mk();
++      seed(repo, policy({ layer23: [L23, 'scripts/analysis/bylaw-validation/**'], frontend: ['scripts/surfaces/**'] }));
++      repo.write('docs/specs/01-pipeline/133_bylaw_handbook.md', `${owedTable}\n`);
++      repo.write('docs/specs/01-pipeline/69a_mcbylaw_register.md', `${register}\n`);
++      repo.write('docs/specs/01-pipeline/124a_step_standard_policy_appendix.md', '# 124a\n');
++      repo.write('docs/specs/01-pipeline/131_lot_configuration_policy.md', '# 131\n');
++      repo.write('docs/specs/02-web-admin/135_mcfrontend_decisions_register.md', `${feRegister}\n`);
++      repo.write(PREREG, JSON.stringify({ task: 'MF-10', rules: ['FE-13'] }));
++      repo.write('docs/reports/panels/MF-10.json', JSON.stringify({ task: 'MF-10', plan: 'p', output: 'o' }));
++      repo.write(SURF, '{"base":1}\n');
++      repo.commit('MB-67 seed the surface');
++      approve(repo);
++      const main = repo.git(['branch', '--show-current']);
++      repo.git(['checkout', '-q', '-b', 'board']);
++      repo.write(SURF, '{"board":1}\n');
++      repo.commit('board: surface');
++      repo.git(['checkout', '-q', main]);
++      if (remake) repo.write(SURF, '{"lane":1}\n'); else repo.write('docs/lane.md', '# lane\n');
++      repo.commit('lane: work');
++      try { repo.git(['merge', '--no-ff', '--no-commit', 'board']); } catch { /* the remake case conflicts: the point */ }
++      if (remake) { repo.write(SURF, '{"board":1,"lane":1}\n'); repo.stage(SURF); }
++      return repo;
++    };
++    const fold = 'docs(137_mcqueue): merge board into lane\n\nTask: task-1\n';
++    const made = feRepo(true);
++    const r = msg(made, fold);
++    expect(r.status, r.out).toBe(1);
++    expect(r.out).toContain('FAIL:C:no-mf-task');
++    const ok = msg(made, 'docs(137_mcqueue): merge board into lane FE-13\n\nTask: task-1\nMcFrontend-Task: MF-10\n');
++    expect(ok.status, ok.out).toBe(0);
++    const clean = msg(feRepo(false), fold);
++    expect(clean.status, clean.out).toBe(0);
++    done();
++  });
++
++  it('M6: a Merge message with no MERGE_HEAD and a red staged set is judged: exit 1, FAIL:H:no-approved and the --no-commit remedy', () => {
++    const repo = mk();
++    seed(repo);
++    l23Change(repo);
++    const r = msg(repo, 'Merge branch x\n');
++    expect(r.status).toBe(1);
++    expect(r.out).toContain('FAIL:H:no-approved');
++    expect(r.out).toContain(NO_COMMIT);
++    done();
++  });
++
++  it('M7: with MERGE_HEAD, a subject that does not begin Merge is judged by the combined set (empty: passes); a Revert with no MERGE_HEAD is skipped', () => {
++    const repo = sideRepo();
++    repo.git(['merge', '--no-ff', '--no-commit', 'side']);
++    expect(msg(repo, 'docs: bring the board\n').status).toBe(0);
++    const rev = mk();
++    seed(rev);
++    l23Change(rev);
++    expect(msg(rev, 'Revert "MB-67 x"\n').status).toBe(0);
++    done();
++  });
++
++  it('M8: a three-parent merge judges a path that differs from every parent; a path equal to one parent passes', () => {
++    const octo = (extra: boolean) => {
++      const repo = mk();
++      seed(repo);
++      const main = repo.git(['branch', '--show-current']);
++      repo.git(['checkout', '-q', '-b', 's1']);
++      repo.write(EVAL, 'export const evaluate = 1;\n');
++      repo.commit('MB-67 s1');
++      repo.git(['checkout', '-q', '-b', 's2', main]);
++      repo.write('docs/s2.md', '# s2\n');
++      repo.commit('MB-67 s2');
++      repo.git(['checkout', '-q', main]);
++      repo.git(['merge', '--no-ff', '--no-commit', 's1', 's2']);
++      expect(fs.readFileSync(path.join(repo.dir, '.git/MERGE_HEAD'), 'utf8').trim().split('\n')).toHaveLength(2);
++      if (extra) { repo.write('scripts/analysis/bylaw/octo.mjs', 'export const o = 1;\n'); repo.stage('scripts/analysis/bylaw/octo.mjs'); }
++      return repo;
++    };
++    const red = msg(octo(true), 'Merge s1, s2\n');
++    expect(red.status, red.out).toBe(1);
++    expect(red.out).toContain('FAIL:H:no-approved');
++    expect(msg(octo(false), 'Merge s1, s2\n').status).toBe(0);
++    done();
++  });
++
++  it('M9: a merge head that cannot be read is cannot-decide (exit 1), never a pass', () => {
++    for (const head of ['not-an-object-name\n', `${'a'.repeat(40)}\n`, '\n']) {
++      const repo = mk();
++      seed(repo);
++      repo.write('docs/x.md', '# x\n');
++      repo.stage('docs/x.md');
++      repo.write('.git/MERGE_HEAD', head);
++      const r = msg(repo, 'Merge side\n');
++      expect(r.status, `${JSON.stringify(head)} ${r.out}`).toBe(1);
++      expect(r.out).toContain('FAIL:X:cannot-decide');
++    }
++    done();
++  });
++});
++
+ describe('K1 (O67-02/O67-03): a merge-only range is judged; arm L uses every policy before the commits', () => {
+   const SEED = 'scripts/analysis/bylaw/seed.mjs';
+   const POLICY = 'mcbylaws/protected-paths.json';
+
