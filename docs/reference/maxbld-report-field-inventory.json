@@ -186,7 +186,7 @@
     },
     {
       "path": "scripts/seeds/logic_variables.json",
-      "sha256": "ab4ca512880a10a5"
+      "sha256": "0c0ffa83171bb945"
     },
     {
       "path": "scripts/surfaces/_schema/report-fields.decl.json",

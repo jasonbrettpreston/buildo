@@ -203,6 +203,8 @@ const EXPECTED_LOGIC_VAR_KEYS = [
   // MB-27 inc3 E8 (operator 2026-11-08 E8 5a: the circulation share 0.10 and the minimum unit size 30 m2 net registered now, DB mirror in the held migration, DL-10): +2 keys
   'houseplex_circulation_share',
   'houseplex_unit_min_net_m2',
+  // MB-118 (task-508, RR-0758 A; LC-65): the pinned houseplex minimum, DB row by migration 339 (written, not applied): +1 key
+  'houseplex_min_units',
   's1_floor_assembly_m',
   's1_parapet_m',
   's2_first_floor_above_grade_m',

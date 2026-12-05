@@ -62,7 +62,9 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
       const row = SEEDS.catalogue.rows.find((r: Json) => r.id === id);
       expect(row.increment).toBe('1');
       // MB-27 increment 5 Part B (named re-pin, lane B5B-4, narrow lot): buildable_width_m carries a second revision, increment 5, behind formula:buildable_width_m:increment_5
-      expect(row.revisions).toHaveLength(id === 'buildable_width_m' ? 2 : 1);
+      // MB-118 (task-508, RR-0758, named re-pin): gfa_max_m2 carries a second revision, increment 3, behind formula:unit_count:increment_3 (the houseplex unit floor)
+      expect(row.revisions).toHaveLength(2);
+      if (id === 'gfa_max_m2') expect([row.revisions[1].increment, row.revisions[1].switch]).toEqual(['3', 'formula:unit_count:increment_3']);
       expect(row.revisions[0].increment).toBe('2');
       expect(row.revisions[0].switch).toBe(`formula:${id}:increment_2`);
       expect(SEEDS.switchboard.rows.map((s: Json) => s.id)).toContain(row.revisions[0].switch);
@@ -121,7 +123,7 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
   it('REG-11 (M-476) gfa_max_m2 with its increment-2 switch off is the increment-1 value 3 × 79.1505 = 237.4515, the switch listed as off', () => {
     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
     const l2 = { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: '10.80.40.40(1)#(1)(B)' } };
-    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off' } });
+    const out = R.runRow('gfa_max_m2', { seeds: SEEDS, rows, l2, geometry: { lot_area_m2: 318.4 }, switches: { 'formula:gfa_max_m2:increment_2': 'off', 'formula:unit_count:increment_3': 'off' } }); // named re-pin (MB-118, task-508): the increment 3 floor revision is the latest switched-on formula, so it is off too and the increment 1 formula is read
     expect(out.status).toBe('computed');
     expect(out.value).toBeCloseTo(237.4515, 9);
     expect(out.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'off' });
@@ -211,7 +213,8 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
     expect(off).toEqual(['reading:shape_calibration']);
   });
 
-  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-2 headline (equal to the four switches set on), and the three GFA form rows are shown', () => {
+  // named re-pin (MB-118, task-508)
+  it('QD-2 with the board as seeded, gfa_max_m2 is the increment-3 headline as seeded (equal to the four switches set on), and the three GFA form rows are shown', () => {
     const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
     const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
     const out = R.runAllRows(base);
@@ -220,9 +223,19 @@ describe('MB-27 Q-DEFAULT (operator "Q-default a"): the increment-2 headline rev
     const pm = out.find((r: Json) => r.row === 'gfa_pitched_m2');
     expect(String(pm && pm.reason)).not.toMatch(/^switched_off:/);
     const head = out.find((r: Json) => r.row === 'gfa_max_m2');
-    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
+    expect(head.switches).toContainEqual({ id: 'formula:unit_count:increment_3', state: 'on' });
     const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
     expect(head).toEqual(R.runAllRows({ ...base, switches: ON }).find((r: Json) => r.row === 'gfa_max_m2'));
+  });
+
+  // named re-pin (MB-118, task-508)
+  it('QD-2b with the floor switch off, gfa_max_m2 is the increment-2 headline (equal to the four switches set on and the floor switch off)', () => {
+    const rows = { footprint_max_m2: { value: 79.1505 }, storeys_max: { value: 3 } };
+    const base = { seeds: SEEDS, rows, l2: { fsi: { s: 'applies', kind: 'unlimited', value: null, clause: 'c' } }, geometry: { lot_area_m2: 300 } };
+    const head = R.runAllRows({ ...base, switches: { 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2');
+    expect(head.switches).toContainEqual({ id: 'formula:gfa_max_m2:increment_2', state: 'on' });
+    const ON = { 'formula:gfa_max_m2:increment_2': 'on', 'formula:gfa_flat_m2': 'on', 'formula:gfa_pitched_a_m2': 'on', 'formula:gfa_pitched_b_m2': 'on' };
+    expect(head).toEqual(R.runAllRows({ ...base, switches: { ...ON, 'formula:unit_count:increment_3': 'off' } }).find((r: Json) => r.row === 'gfa_max_m2'));
   });
 });
 

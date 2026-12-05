@@ -3,7 +3,7 @@
   "captures": {
     "post/standalone.json": {
       "via": "plain",
-      "why": "INC-6 (MB-27 increment 6) Layer 3 cohort recapture after INC6-NIGHT, F-9 of PANEL-INC6-BUILD-20261116: layer2_table_version is inside the row content hash and the seed edits moved catalogue_sha, switchboard_sha and building_types_sha, so the plain harness run 1 rewrites every stored row in place through the guarded upsert (is_distinct_from on content_sha: 624,325 rows on 1,921 lots, 325 a lot, no row added or deleted, no reset step) and the harness second run must write 0 rows (the rerun-zero proof)."
+      "why": "MB-118 (task-508) Layer 3 cohort recapture on the test stack, job MB118-RECAP (RR-0775, RR-0779): the descriptor change moved the source fingerprint, and the seeds changed by MB-113, MB-115, MB-116 and MB-118 (MB-114 changed no seed) moved catalogue_sha, switchboard_sha and settings_sha (new setting houseplex_min_units, migration 339), so the plain harness run 1 adds the 90 new keys a lot through the guarded upsert (172,890 new rows; 624,325 to 797,215 rows on 1,921 lots, 325 to 415 a lot) and rewrites every old row in place (is_distinct_from on content_sha: 624,325 rows, no row deleted, no reset step), and the harness second run writes 0 rows (the rerun-zero proof, 1921|0|0)."
     }
   }
 }

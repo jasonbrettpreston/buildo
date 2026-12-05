@@ -15,6 +15,14 @@
     "description": "Spec 69a M-496 (operator \"Q9-2 a\", 2026-11-04; `2026-11-06-batch-bc#CHAT-230.Q9-2`; built by MB-27 inc3 lane E, E8): the minimum livable (net, after the circulation share) area of one dwelling unit in a houseplex, in m2. Operator value, cited against the CoA houseplex plan facts (8 plans, tightest A0226/26EYK at 40 m2 max); the OBC 13.5 m2 combined-space floor is reference only. Confidence medium in the confidence register (Q-CONF a). Feeds the area-based unit count per floor; the 2-4 cap clamp is unchanged. Read by the catalogue setting houseplex_unit_min_net_m2 (rows basement_unit_capacity and the units row) through lv(). CONSUMED by the Layer 3 compute_maxbld_scenarios catalogue.",
     "admin": { "hidden": "internal" }
   },
+  "houseplex_min_units": {
+    "default": 2,
+    "type": "number",
+    "min": 2,
+    "max": 2,
+    "description": "MB-118 (task-508; Spec 131 LC-65, \"houseplex_min_units = 2 is a pinned logic variable\"; RR-0758 A, a new stored setting under a non-retired key with its migration, seed row and admin declaration): the fewest dwelling units a detached houseplex may hold, from the houseplex definition 800.50(181) and (181)(D) (\"A houseplex needs at least 2 units\", Spec 78:852). Pinned at 2 (min = max = 2, on_invalid fail). Read by the catalogue setting houseplex_min_units through lv() in the increment 3 revision of the headline floor area gfa_max_m2, behind formula:unit_count:increment_3: a houseplex type whose unit count is computed below 2 reads not_buildable 800.50(181). Inserted by migration 339. CONSUMED by the Layer 3 compute_maxbld_scenarios catalogue.",
+    "admin": { "hidden": "internal" }
+  },
   "centreline_propagation_coverage_min": {
     "default": 0.9,
     "type": "number",

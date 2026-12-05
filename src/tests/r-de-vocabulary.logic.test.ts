@@ -90,6 +90,19 @@ describe('R-DE cross-step vocabulary locks (McDonald\'s Airtight V3)', () => {
     expect(items({ config: { logic_variables: [{ name: 'floor_pct' }] } })).toContain('vocab.config.logic_variables.floor_pct');
   });
 
+  // MB-118 (task-508, RR-0758 A): houseplex_min_units is the name Spec 131 LC-65 gave and RR-0758 ruled (the slug-form name is the retired key of
+  // migration 286, deleted by migration 313), so it joins the Layer 3 step's grandfather list by name; a new name outside the form is still RED
+  it('(v) MB-118: the step descriptor declares houseplex_min_units (pinned 2, on_invalid fail) and it raises no R-DE (v) violation; a planted new name still does', async () => {
+    const fs = await import('node:fs');
+    const file = fs.readdirSync(path.join(process.cwd(), 'scripts')).find((f) => f.endsWith('-scenarios.descriptor.json')) as string;
+    const d = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts', file), 'utf8')) as { identity: { name: string }; config: { logic_variables: Array<{ name: string; min?: number; max?: number; on_invalid?: string }> } };
+    expect(d.config.logic_variables.find((v) => v.name === 'houseplex_min_units')).toEqual({ name: 'houseplex_min_units', min: 2, max: 2, on_invalid: 'fail' });
+    const step = d.identity.name;
+    const named = (name: string) => CB.vocabularyViolations(desc({ identity: { name: step, archetype: 'LINK', spec: '43' }, config: { logic_variables: [{ name }] } }), ctx).map((v) => v.item);
+    expect(named('houseplex_min_units')).not.toContain('vocab.config.logic_variables.houseplex_min_units');
+    expect(named('houseplex_max_units'), 'a planted new name outside the form is RED').toContain('vocab.config.logic_variables.houseplex_max_units');
+  });
+
   // rule-map: R-FE — the register row for W4A-R3 (integrate-12): the shared arm is a closed list with listed consumers
   it('(v) shared arm (W4A-R3 + Q-C3, operator y 2026-10-18): a name read by two or more steps keeps its name only on the closed SHARED_LOGIC_VARIABLES list, and only for a listed consumer', () => {
     const shared = (CB as unknown as { SHARED_LOGIC_VARIABLES: Record<string, { consumers: string[]; owner: string }> }).SHARED_LOGIC_VARIABLES;
