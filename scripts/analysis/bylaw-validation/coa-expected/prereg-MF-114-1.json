@@ -1,0 +1,114 @@
+{
+ "$comment": "Pre-registration, task MF-114 (task-499, McApp card: the loading animation playing in the app for a detached lot opened for the first time, built to the approved Mock 10 (RR-0757) as answered in RR-0769 to RR-0773; the second half of task-492 (RR-0716); lane mcapp499), prereg 1, round 246 (claimed in ~/Buildo-scratch/ids/round-246), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109; loop-prereg.mjs soleOrWithOwnTaskFile) before any frontend path of task-499 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-114-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, cost, engine, server, SQL or contract path is touched (RR-0770), so every CoA total below is copied from prereg-MF-110-3.json (round 241, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI; the per-option figures are the server text; the list counts are illustrative sample data under a dated deviation note), FE-06 (honest display; Not yet evaluated where an option has no number), FE-18 (every displayed field binds to a source in the closed set), FE-31 (existing components; BuildAnimation joins the report host COMPONENTS table only), FE-33, FE-35 (checked lines; the animation list is fixed content under RR-0770 with a dated deviation note), FE-36, FE-54 (a visible state for every failure; a failed drawing goes to the report error state with no check lines, RR-0769 (12)). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 246,
+ "task": "MF-114",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-31",
+  "FE-33",
+  "FE-35",
+  "FE-36",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-0757 (MD:3939, \"Mock Approved\"): Mock 10 approved; the four lines as plain check marks; no bottom-right icon",
+  "RR-0769 (MD:4020): the operator answers 1 to 13 to the Mock 10 review (roll-back retired, error with no check lines, artifact list order kept)",
+  "RR-0770 (MD:4026, \"The checklist on the animation no longer pulls any live infromation or search specific\"): the list is fixed content",
+  "RR-0771 (MD:4032, \"A yes B yes C 30 Additional Question - server s off is enough\"): screen readers, Reduce Motion, 30 fps pass mark, no separate switch",
+  "RR-0772 (MD:4038): the animation takes the report option names",
+  "RR-0773: SW-NAMES-ROUTE and SW-ENDING built as recommended",
+  "RR-0716 (MD:3690, \"yes to all\"): task-492 split at its size stop; this card is the second half",
+  "RR-0668 (MD:3423): the counting numbers roll to this lot real figures as the approved mock has them"
+ ],
+ "plan_ref": "backlog task-499 Implementation Plan (PLAN-499-v4 with the folds of plan review round 1 and the dated notes of 2026-12-04); docs/reports/reviews/task-499/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit D: mobile/__tests__/buildScene.logic.test.ts: S3, S4, S4b, S9 to S16 (stops, hold, firstInAt, no overlap, no sort cycle, samples, no fade, lot tint)",
+  "commit F: mobile/__tests__/buildScene.logic.test.ts S2, S5, S7; mobile/__tests__/buildFrame.logic.test.ts F1 to F25; mobile/__tests__/buildAnimation.behaviour.test.tsx BA1b to BA15; src/tests/property/buildFrame.property.test.ts (rollerAt, sampleOf, thetaAt, camAt) (FE-05, FE-54)",
+  "commit W: mobile/__tests__/reportChecked.behaviour.test.tsx W1 to W18; lotForm.test PS5, PS8; reportScreen.mount M4; gateStability; useParcelLookup; reportScreens.golden content refs; src/tests/surfaces/build-animation-content.logic.test.ts BC1 to BC9; surface-conformance REPORT_HOST (FE-06, FE-18, FE-31, FE-35, FE-54)"
+ ],
+ "expected_other_moves": [
+  "mobile_parcel_detail.content.json gains the build.* keys; the generated mobile slice follows",
+  "bindings.json REPORT_HOST gains BuildAnimation; the generated 127 pages follow",
+  "the entitlement call-site cites in contract_parcels_entitlement.descriptor.json and census/contracts.json are re-pinned",
+  "Specs 90, 99, 100, 126, 135 gain dated notes; Spec 136, the rule map and the rule-lists page are regenerated"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file; report-presentation.json, report-page.json and page-text.json; every server, SQL and contract file (RR-0770)"
+}
