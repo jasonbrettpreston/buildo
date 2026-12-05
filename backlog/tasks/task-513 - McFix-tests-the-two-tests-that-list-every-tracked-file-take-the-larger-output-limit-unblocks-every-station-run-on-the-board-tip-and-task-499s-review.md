@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:50:00Z'
+updated_date: '2026-12-05T15:51:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -15,6 +15,11 @@ dependencies: []
 references:
   - decision:RR-0805 ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4236
   - decision:RR-0539 ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2783
+  - docs/reports/reviews/task-513/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-513/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-513/seat-integration-1.md
+  - docs/reports/reviews/task-513/seat-reality-check-1.md
+  - docs/reports/reviews/task-513/seat-regression-1.md
 priority: high
 type: fix
 ordinal: 890
@@ -159,6 +164,9 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 12: not applicable, no UI changes; both paths are test files under src/tests
 13: not applicable, no no-value or placeholder copy is written or changed by this fix
 14: not applicable, no earlier fold carried an item to this new card (task-513 is fresh, no review yet)
+
+Plan review round 1: 6 folded, 3 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-513/GROUNDER-PLAN.md; triage docs/reports/reviews/task-513/TRIAGE-PLAN.md
+reality-check#1 MED folded cite the station fai
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
