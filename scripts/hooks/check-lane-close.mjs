@@ -85,7 +85,8 @@ export const GROUNDER_RULES = [
   '(6) the quote holds no double quote, no backtick and no asterisk (a double quote ends the quote, and backticks and asterisks are stripped from the whole line, so the quote is then not found on its line)',
   '(7) every quote is unique across all verdict lines',
   '(8) the full text of the cited line occurs at most 3 times in its file',
-  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold',
+  // task-509 C5 (the card's gap line (4) of 2026-12-05): (9) says where the severity is read, as reasonSev and outcomeErrors read it (the first word only, S5 of task-453)
+  '(9) a REJECTED or CONFLICT verdict carries a reason of 30 or more characters, a CONFIRMED verdict a severity and its fold; the severity is the FIRST word of the reason ("LOW because ..."), a severity word later in the reason (severity=LOW) is not read; a CONFIRMED or CONFLICT verdict with no severity word first takes the severity of the lens or seat finding (CRITICAL if it has none); and pile or wontfix closes only a LOW or NIT',
   '(10) the Grounder and Lane header lines, and a Ruled line for every output',
   '(11) a fold does not decide a question left for the operator; it may build the recommended default only if it says pending that item and what a no changes',
   '(12) a ruling is cited only for what its verbatim text holds; a Reading line or an orchestrator item is named as that, never as a ruling, and a number no ruling gives is called derived or put as a question',

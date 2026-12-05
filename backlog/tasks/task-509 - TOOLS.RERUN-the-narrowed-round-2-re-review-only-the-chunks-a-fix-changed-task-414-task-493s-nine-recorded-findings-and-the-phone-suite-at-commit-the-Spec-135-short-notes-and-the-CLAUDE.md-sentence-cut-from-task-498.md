@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool509'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T20:04:00Z'
+updated_date: '2026-12-05T20:05:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -464,4 +464,6 @@ Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 fai
 2026-12-05 C2 landed 3d41d1bb6; M4b outcome: MERGE_HEAD is present at commit-msg on an automatic merge (git merge --no-ff -m), so that merge is judged by its combined set and committed. C3 (plan section 2): tableLaunchErrors in scripts/hooks/check-lane-close.mjs refuses at commit a lane commit staging scripts/analysis/rule-lists.json when the task's launch Files line does not name it; the rule-lists.mjs unmatched-path refusal names that rule; tests T2a to T2l, RL1.
 
 2026-12-05 C3 landed 7976f4a26. C4 (plan section 3): both staged-name reads of scripts/hooks/check-partial-staging.sh run with core.quotepath=false; tests P1, P2. Closes this card's two gap lines of 2026-12-05 on that hook.
+
+2026-12-05 C4 landed b6cd1fbcc. C5 (plan section 4): GROUNDER_RULES (9) in scripts/hooks/check-lane-close.mjs states that the severity is the first word of the reason, the fallback to the lens or seat severity (CRITICAL with none), and that pile or wontfix closes only a LOW or NIT; test FW3.
 <!-- SECTION:NOTES:END -->

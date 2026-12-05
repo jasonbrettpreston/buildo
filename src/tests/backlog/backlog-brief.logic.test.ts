@@ -258,6 +258,25 @@ describe('task-498 C1: backlog-brief --grounder prints the close check form', ()
     const fc = m.foldCheckErrors('Checked by: Oak\nVerdict: FAIL\n', { line: 'Plan: task-1 sha256:000000000000', laneName: 'BL-R1', id: 'task-1' });
     expect(fc.join('\n')).toContain(`(${m.FOLD_CHECK_FORM})`);
   });
+  // task-509 C5 (plan section 4; the card's gap line (4) of 2026-12-05): rule (9) says where the severity is read (the first word of the reason) and the fallback, so a grounder
+  // brief prints the form the outcome check holds; outcomeErrors agrees with the printed words
+  it('FW3: GROUNDER_RULES (9) says the severity is the FIRST word of the reason, and outcomeErrors reads it so', async () => {
+    const m = await clc();
+    expect(m.GROUNDER_RULES[8]).toContain('a reason of 30 or more characters');
+    expect(m.GROUNDER_RULES[8]).toContain('the severity is the FIRST word of the reason');
+    expect(m.GROUNDER_RULES[8]).toContain('a severity word later in the reason (severity=LOW) is not read');
+    expect(m.GROUNDER_RULES[8]).toContain('takes the severity of the lens or seat finding (CRITICAL if it has none)');
+    expect(m.GROUNDER_RULES[8]).toContain('pile or wontfix closes only a LOW or NIT');
+    const pile = (reason: string, lensSev: string) => m.outcomeErrors({
+      verdicts: new Map([['out-code-review#1', { word: 'CONFIRMED', file: 'src/a.ts', line: 1, quote: 'q', reason }]]),
+      triageText: 'out-code-review#1 pile:"recorded for later, it changes no verdict of the gate"\n',
+      lensKinds: new Map([['out-code-review#1', { kind: 'BUG', sev: lensSev }]]), facts: {},
+    }).errors;
+    expect(pile('LOW because the guard only renames a local variable', 'MED')).toEqual([]);
+    expect(pile('the guard only renames a local variable, severity=LOW', 'MED').join('\n')).toContain('pile is not allowed for a MED BUG finding');
+    expect(pile('the guard only renames a local variable here', 'LOW')).toEqual([]);
+    expect(pile('the guard only renames a local variable here', 'MED').join('\n')).toContain('pile is not allowed for a MED BUG finding');
+  });
   it('LC1: a lens output with a decorated working-notes finding line makes --grounder out exit 3 with the close check line', async () => {
     const { d, plan } = fixture();
     const bad = `${LENS_OUT}**BUG** severity=HIGH (a working note the model kept)\n`;
