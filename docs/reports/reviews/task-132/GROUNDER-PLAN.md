@@ -116,4 +116,4 @@ regression#5 CONFIRMED docs/reports/reviews/task-132/context-r3.md:612 "INV-4 an
 regression#6 CONFIRMED docs/reports/reviews/task-132/context-r3.md:120 "Tracked Lots keeps its template" LOW: the card at :119-122 states RR-0777 c as if it covered the o3 title; fold: same as reality-check#10, an extension of c marked pending.
 regression#7 CONFIRMED src/tests/admin-report-preview-live.logic.test.ts:264 "(c) the list holds exactly the three entries, the eight position labels and the one ruled name" LOW: test (c) pins the exact list and goes red with three more ruled_name entries; fold: name :264 (c) in the re-pin with a dated note citing RR-0802, as RR-0674 and RR-0676 did.
 =====GROUNDER END=====
-Plan: task-132 sha256:ac9fc7dbd580
+Plan: task-132 sha256:69d82ffd2696
