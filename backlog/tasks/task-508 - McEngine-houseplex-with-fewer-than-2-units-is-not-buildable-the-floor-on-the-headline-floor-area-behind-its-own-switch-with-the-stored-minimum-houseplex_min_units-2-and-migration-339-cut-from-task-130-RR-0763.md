@@ -4,11 +4,11 @@ title: >-
   McEngine: houseplex with fewer than 2 units is not buildable, the floor on the
   headline floor area behind its own switch, with the stored minimum
   houseplex_min_units = 2 and migration 339 (cut from task-130, RR-0763)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T19:05:00Z'
+updated_date: '2026-12-05T19:07:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -43,6 +43,9 @@ references:
   - >-
     compliance:ms-3 backlog/milestones/m-4 -
     increment-3-detached-houseplex-(2-4-units)-[3].md
+  - docs/reports/lanes/2026-12-04/mcengine508/REPORT.md
+  - docs/reports/lanes/2026-12-04/mcengine508/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mcengine508/TRIAGE.md
 priority: high
 type: build
 ordinal: 2006
@@ -124,16 +127,16 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-118-1.json, docs
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -600,6 +603,18 @@ Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-508 · Backlog; o
 2026-12-05 (lane mcengine508, session 11): output review round 2 inputs over the whole merged range: context-r11.md (backlog-brief.mjs --stage 1), the whole-change diff from check-lane-close.mjs --review-diff task-508 on 477e529c9 (278,799 chars, 75 files; no narrowed round, the tool offers none) split by lens-input into 4 chunks, in-out-code-review-p1..p4.txt under the round 1 names; lens-code-review once per part; no compliance lens (every list is output_off). Station PASS on 80ef23f5a before the inputs (re-run; first run STATION-1.fail).
 
 2026-12-05 (lane mcengine508, session 11): output review round 2 lens outputs out-code-review-p1..p4.txt and FINDINGS.md committed (13 findings: 0 CRITICAL, 0 HIGH, 1 MED, 7 LOW, 5 NIT). The lane rules on none of them; grounder owed, including the first station failure on 80ef23f5a and its re-run PASS. Task stays RUNNING.
+
+2026-12-05 close (session 12), acceptance lines with evidence (all in build commit D 7cdc9f5e9 unless named; none of the cited test, descriptor, gate or migration files changed between 4dc3ee369 and the close; station PASS on 80ef23f5a after one re-run, docs/reports/lanes/2026-12-04/mcengine508/STATION.pass with the first run's STATION-1.fail kept, ruled acceptable by the round 2 grounder Wren-Rule-O508b; the earlier PASS on 354274f68 stands for the build; green-D hook tail rc 0):
+- Switch on, 0 or 1 units: gfa_max_m2 not_buildable, reason null, clauses exactly [800.50(181)]; unit_area_m2 the same; unit_count computed: increment3-units-branches.logic.test.ts:125 and :141 (case (e)).
+- Switch on, unit count not evaluated: gfa_max_m2 keeps today's value (m.169): same file :153 (case (f)).
+- Switch on, other types: the house and suite types keep today's values (:194); Option 5 detached_house_garden_suite does not move and detached_houseplex_garden_suite carries the floor (:235, RR-0765 yes arm, RR-0769 item 2).
+- Switch off equals today except the settings hash and the one consulted switch entry: :165 (case (g)).
+- houseplex_min_units = 2 stored: migrations/339_layer3_houseplex_min_units.sql with its text test src/tests/migration-339-houseplex-min-units.infra.test.ts:51 and :57; seed row in scripts/seeds/logic_variables.json; descriptor entry (descriptor :340); grandfather entry (scripts/analysis/gates/closed-bounds.mjs:83-85, r-de-vocabulary.logic.test.ts:97); catalogue setting (layer3-catalogue.json).
+- Settings tests green and the retired key stays retired: settings-drift.logic.test.ts:53 (named re-pin), migration-339 test :71; descriptor :376 keeps the retired key.
+- Every test change is a named re-pin and every generator --check green inside D: commit D message and green-D.out; the P7 re-pin 8bc532fef and the scorecard refresh 354274f68 are named re-pins.
+- The lane applied no migration: migration 339 ran only on the test stack in DB job MB118-RECAP (orchestrator job, undone, teststack/UNDO339.txt); dev waits for the operator typed GO (task-143).
+- Output review round 1: 15 findings, grounder Marten-Rule-O508: 9 REJECTED, 6 CONFIRMED LOW/NIT; p2#2 fixed by 4dc3ee369 (card note), 5 piled; its grounder and triage files are kept outside the lane folder (named in the Final Summary's Review round 1 line).
+- Board merge 80ef23f5a (named board commit b0338f0d2, RR-0806, RR-0807) brought non-test paths into the range, so output review round 2 ran over the whole merged range (inputs b0be2b2a6, outputs da32f1782): 13 findings, grounder Wren-Rule-O508b: 6 REJECTED (the MED p1#1 among them: the field inventory is regenerated, pinned by src/tests/report-fields.infra.test.ts:52), 7 CONFIRMED LOW/NIT, all piled (TRIAGE.md); no code, seed, test or generated-file change.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -608,4 +623,6 @@ Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-508 · Backlog; o
 task-508 (MB-118, MF-118), lane mcengine508, sessions 1 to 12. Build commit D 7cdc9f5e9 on prereg 1 ed18c3ea3 and prereg 2 78bd0b30c (MB-118), after the capture records row 9617ed84d (RR-0791): the houseplex unit floor on gfa_max_m2 (800.50(181)) behind formula:unit_count:increment_3, the stored minimum houseplex_min_units = 2 with migration 339 (written; applied only on the test stack for the capture and undone; dev waits for the operator typed GO, task-143), seed row, descriptor and grandfather entries, catalogue setting, Spec 78 and Spec 131 LC-65 notes, the named re-pins, the regenerated report files and the four capture files (golden 25 = key, 150 of 150 cells). Then the P7 named re-pin 8bc532fef and the 29 scorecard refresh 354274f68 (D-91); station PASS on 354274f68. Output review round 1 inputs ba61298cf, outputs and FINDINGS 74d1c0e6f; round 1 fix 4dc3ee369 (card note, docs only). Board merge 80ef23f5a of the named board commit b0338f0d2 (RR-0806, RR-0807; Spec 137 section 7.4). Station on 80ef23f5a: the first run failed one suite test this card does not touch (STATION-1.fail, the fixture-copy ENOENT of src/tests/backlog/backlog-lane.logic.test.ts) and one re-run with nothing changed PASSED (STATION.pass, 477e529c9), ruled acceptable by the round 2 grounder Wren-Rule-O508b on the mcfix513 precedent. Output review round 2 over the whole merged range: inputs b0be2b2a6, outputs and FINDINGS da32f1782. All commits through the real hooks, none bypassed; no push by the lane.
 
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcengine508/s9/aside/GROUNDER.md (round 1 as ruled by Marten-Rule-O508, outputs at 74d1c0e6f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mcengine508/s9/aside/TRIAGE.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder docs/reports/lanes/2026-12-04/mcengine508/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mcengine508/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
