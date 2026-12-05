@@ -1,0 +1,23 @@
+task: push-station suite
+RESULT: FAIL
+tip: d3ca67d6cce090f88d205bd5cca36d6127b6033d
+sha: 80ef23f5a726101c25189cfbda648668dd825b16
+run: /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/80ef23f5a-20261205-132953
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=1
+FILE /Users/brettpreston_macmini/Buildo-wt-mcengine508/src/tests/backlog/backlog-lane.logic.test.ts failed=1
+  - task-453: output_off in the brief, and the recovery lines after a failure past the take a build and a fix task are not asked for out-compliance-plan-protocol (output_off); a check task still is (the close asks it at either stage): Error: ENOENT, No such file or directory '/var/folders/8l/mcyqkj6d1pd5nm0bry4bql100000gn/T/bl-lane-board-92nAMj/board/.git/objects'

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T18:00:00Z'
+updated_date: '2026-12-05T18:53:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -594,4 +594,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0775 · task-508 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-508 · Backlog; operator, verbatim: "all approved")
 
 Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-508 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
+
+2026-12-05 (lane mcengine508, session 11; orchestrator order, precedent task-513): the first station run on 80ef23f5a failed one suite test outside this card (src/tests/backlog/backlog-lane.logic.test.ts, the fixture copy at line 57, ENOENT on the temp board folder; the task-509 fixture-copy flake); kept as STATION-1.fail in the lane report folder. One re-run on 80ef23f5a with nothing changed PASSED (~/Buildo-scratch/push-station/pass/80ef23f5a726101c25189cfbda648668dd825b16.pass), copied as STATION.pass. The grounder rules the first failure and the re-run PASS.
 <!-- SECTION:NOTES:END -->
