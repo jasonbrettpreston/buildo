@@ -3,10 +3,11 @@ id: TASK-513
 title: >-
   McFix tests: the two tests that list every tracked file take the larger output
   limit (unblocks every station run on the board tip and task-499's review)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcfix513'
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:51:00Z'
+updated_date: '2026-12-05T15:54:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -20,6 +21,13 @@ references:
   - docs/reports/reviews/task-513/seat-integration-1.md
   - docs/reports/reviews/task-513/seat-reality-check-1.md
   - docs/reports/reviews/task-513/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 890
@@ -173,4 +181,6 @@ reality-check#1 MED folded cite the station fai
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-513 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
+
+2026-12-05 taken on the board at lane launch (lane mcfix513, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix513, branch wf2/mcfix513), RR-0240
 <!-- SECTION:NOTES:END -->
