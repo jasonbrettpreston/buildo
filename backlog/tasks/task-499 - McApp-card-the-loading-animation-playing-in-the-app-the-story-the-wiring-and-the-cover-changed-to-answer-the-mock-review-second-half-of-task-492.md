@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp499'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-05T17:17:00Z'
+updated_date: '2026-12-05T17:24:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -650,4 +650,6 @@ Correction to the lane note above (commit L): RR-0789 is at MORNING-DECISIONS.md
 Dated note 2026-12-04 (M-246, prior text kept; RR-0785 · task-499 · Backlog; operator, verbatim: "All of these are approved")
 
 Session 5 (2026-12-05): station suite on 929b6a7e2 (merge of board 712777a37, the task-513 fix) PASS (~/Buildo-scratch/push-station/pass/929b6a7e2b5416996699ed209ff0dccbb804e0b1.pass, tip d3ca67d6c). Output review round 1: code-review lens on the whole diff (34 files, 367,681 characters, under the RR-0792 stop of 400,000), cut by lens-input into 5 parts, one bare call per part, context-r5. 21 findings (1 HIGH, 7 MED, 9 LOW, 4 NIT) in docs/reports/lanes/2026-12-04/mcapp499/FINDINGS.md; grounder owed. Step M (phone frame rate) still owed by the operator; no figure.
+
+Lane note (session 6, 2026-12-05, review round 1 fix): the separate output grounder Finch-Rule-O499 ruled all 21 round 1 findings: 14 CONFIRMED (1 MED, 9 LOW, 4 NIT), 7 REJECTED. The one fix is out-code-review-p2#2 (MED, test-only): the S12 case for Options 1, 2 and 8 in mobile/__tests__/buildScene.logic.test.ts now also requires r.max > 0 and r.from < Infinity, so a run with no overlap (the start value of overlapRun) can no longer pass it. The other 13 CONFIRMED ids are LOW or NIT and are piled in TRIAGE.md with their reasons. The HIGH, out-code-review-p3#1 (the route passing r.stage and r.stageFailed into StoryStage), was REJECTED by the grounder: StoryStage requires two booleans (ReportPageHost.tsx:58) and the hook returns non-optional booleans (useParcelLookup.ts:205, :257), so the types match under strict mode, and the station run at 929b6a7e2 passed with the phone typecheck step. No app code changes in this round; review round 2 is skipped as a test-only fix with a later station pass (08_agents.md:366).
 <!-- SECTION:NOTES:END -->

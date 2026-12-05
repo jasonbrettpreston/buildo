@@ -195,7 +195,7 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     for (const k of [1, 2, 8]) {
       // read on the 10 ms grid the figures were measured on (at 16 ms frames the same rows show 256, 1366 and 474 ms and 158.5 m3)
       const r = overlapRun(k, EACH, 10), w = rec[k];
-      expect({ k, inside: !!w && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });
+      expect({ k, inside: !!w && r.max > 0 && r.from < Infinity && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });
     }
   });
 
