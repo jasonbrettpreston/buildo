@@ -3,11 +3,11 @@ id: TASK-513
 title: >-
   McFix tests: the two tests that list every tracked file take the larger output
   limit (unblocks every station run on the board tip and task-499's review)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcfix513'
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:54:00Z'
+updated_date: '2026-12-05T16:37:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-05/mcfix513/REPORT.md
+  - docs/reports/lanes/2026-12-05/mcfix513/GROUNDER.md
+  - docs/reports/lanes/2026-12-05/mcfix513/TRIAGE.md
 priority: high
 type: fix
 ordinal: 890
@@ -42,8 +45,8 @@ Files: src/tests/surfaces/register-locks-resolve.infra.test.ts, src/tests/mcbyla
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of the two named calls passes the larger output limit, in the form task-471 used, and nothing else in the two files changes
-- [ ] #2 Red is shown on the board tip before the change (the two test files fail as in the station fail file) and green after it
+- [x] #1 Each of the two named calls passes the larger output limit, in the form task-471 used, and nothing else in the two files changes
+- [x] #2 Red is shown on the board tip before the change (the two test files fail as in the station fail file) and green after it
 - [ ] #3 The push station suite passes on the board tip that holds this fix
 <!-- AC:END -->
 
@@ -183,4 +186,18 @@ reality-check#1 MED folded cite the station fai
 Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-513 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
 
 2026-12-05 taken on the board at lane launch (lane mcfix513, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix513, branch wf2/mcfix513), RR-0240
+
+2026-12-05 lane mcfix513 red (call level, in-memory node on base 70e20d9ba): git ls-files default buffer status=null ENOBUFS stdout 1,114,112 (18,350 paths, cut); -z default status=null ENOBUFS stdout 1,114,072 (cut); with maxBuffer 64 MiB both status=0, 18,519 paths. Test-level red: station fail file ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (mcbylaws-frontend failed=2; register-locks-resolve file-level error expected null to be +0). Fix: maxBuffer 64 * 1024 * 1024 added at register-locks-resolve.infra.test.ts:88 and mcbylaws-frontend.logic.test.ts:425 (2 files, 2 insertions, 2 deletions). Green: the pre-commit related run on the work commit, then the station suite.
+
+Stage 2 (2026-12-05): station re-run on b6652bbfd PASS (~/Buildo-scratch/push-station/pass/b6652bbfdcd45a70b3e244c3d40c97f0306dde28.pass); run 1 FAIL was backlog-lane.logic.test.ts B2 ENOENT only. Output review round 1: code-review lens unsplit on the whole diff, 2 findings (1 MED, 1 NIT) in docs/reports/lanes/2026-12-05/mcfix513/FINDINGS.md; grounder owed.
+
+Stage 3 close (2026-12-05): AC1 evidence: work commit b6652bbfd changes exactly register-locks-resolve.infra.test.ts:88 and mcbylaws-frontend.logic.test.ts:425 (maxBuffer 64 MiB, the task-471 form), confirmed in the grounder Validation section. AC2 evidence: red = red-call-level.out on base 70e20d9ba (default buffer status null ENOBUFS) and ~/Buildo-scratch/push-station/fail/0ab7fd94e8f466bba7630d3b88a6e6eac5befbab.fail (the two files failing on the board tip, lane mcapp499); green = station run 2 PASS ~/Buildo-scratch/push-station/pass/b6652bbfdcd45a70b3e244c3d40c97f0306dde28.pass; station run 1 (lane copy ~/Buildo-scratch/lanes-20261205/mcfix513/STATION-1.fail) failed only backlog-lane.logic.test.ts B2 (temp fixture ENOENT, unrelated), accepted by the grounder under lane practice 4. AC3 stays open: the station on the board tip that holds this fix belongs to the orchestrator after the fold. Findings out-code-review#1 (LOW) and #2 (NIT) piled; a line naming them and the B2 ENOENT is owed on task-509 (orchestrator).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Work commit b6652bbfd: the two whole-tree git ls-files calls (register-locks-resolve.infra.test.ts:88, mcbylaws-frontend.logic.test.ts:425) pass maxBuffer 64 MiB; commit hook green; station PASS on b6652bbfd (tip d3ca67d6c) after one re-run of an unrelated temp-folder failure. Output review round 1: code-review lens, 2 findings, both CONFIRMED by grounder Heron-Rule-O513 as LOW and NIT, recorded (pile), no change to the work. AC3 (station on the board tip) open for the orchestrator after the fold.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-05/mcfix513/GROUNDER.md; triage docs/reports/lanes/2026-12-05/mcfix513/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

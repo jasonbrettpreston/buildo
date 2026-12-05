@@ -1,0 +1,26 @@
+diff --git a/src/tests/mcbylaws-frontend.logic.test.ts b/src/tests/mcbylaws-frontend.logic.test.ts
+index 79ec5e8c4defb24ff7692748602f6ade1fa8618d..6bcf0f94e92e5bd43fb20f312f06700b9d447518 100644
+--- a/src/tests/mcbylaws-frontend.logic.test.ts
++++ b/src/tests/mcbylaws-frontend.logic.test.ts
+@@ -422,7 +422,7 @@ describe('gate CLI identity: MB commits and MB-only ranges', () => {
+ 
+ describe('C2, the policy flip on the REAL policy (Spec 128 §4.11 item 6; D-2 b, D-4 a): both directions', () => {
+   const real = JSON.parse(fs.readFileSync(path.join(REAL_ROOT, 'mcbylaws/protected-paths.json'), 'utf8'));
+-  const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
++  const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter(Boolean);
+   it('the surface globs are frontend, never layer23; by-law code is never frontend', () => {
+     expect(validatePolicy(real).ok).toBe(true);
+     for (const p of [SURF, 'src/lib/surfaces/generated/x.ts', 'src/tests/surfaces/mcfrontend-status.infra.test.ts']) {
+diff --git a/src/tests/surfaces/register-locks-resolve.infra.test.ts b/src/tests/surfaces/register-locks-resolve.infra.test.ts
+index 3386ece9f0fca415a71e7624985e83b5a229cec2..abc1ad3d2d3586116f28d5772395249943923632 100644
+--- a/src/tests/surfaces/register-locks-resolve.infra.test.ts
++++ b/src/tests/surfaces/register-locks-resolve.infra.test.ts
+@@ -85,7 +85,7 @@ function registerLockProblems(text: string, tracked: ReadonlySet<string>, flipPe
+ 
+ function trackedSet(): Set<string> {
+   // The whole tracked tree: rule 5 puts no directory limit on a RULED lock (an OWED lock is held to src/tests/surfaces by OWED_LOCK_RE).
+-  const r = spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' });
++  const r = spawnSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+   expect(r.status).toBe(0);
+   return new Set(r.stdout.split('\n').filter(Boolean));
+ }

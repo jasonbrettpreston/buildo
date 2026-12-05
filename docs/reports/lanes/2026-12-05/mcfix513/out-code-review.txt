@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-05T16:32:29.534Z file_sha256=9f959a2679c824ae69fc53f7e495a699371743501681efcf2b05f40171dc282b prompt_sha256=da26bef0bb0655e35b9532359b07ab966fe453fabc49e4f6f98bb5e2a8473142
+🔍 Lens review of docs/reports/lanes/2026-12-05/mcfix513/in-out-code-review.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/mcbylaws-frontend.logic.test.ts:425 "const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: REAL_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter(Boolean);" — the result object is never bound, so r.status and r.error (ENOBUFS) are discarded and a second over-limit run silently feeds a cut list into the dead-glob and stale-pending assertions, which is the exact failure this card fixes; the sibling call guards with expect(r.status).toBe(0) — bind the result and assert r.status === 0 (or expect(r.error).toBeUndefined()) before the split.
+
+DEFER severity=NIT — src/tests/mcbylaws-frontend.logic.test.ts:425 "maxBuffer: 64 * 1024 * 1024" and src/tests/surfaces/register-locks-resolve.infra.test.ts:88 "maxBuffer: 64 * 1024 * 1024" — the same magic limit is now hand-copied into a sixth and seventh call site with no shared constant, so the next tree growth means editing each literal again — hoist one exported constant, e.g. GIT_OUTPUT_MAX_BUFFER, and pass it in both files (and to the four existing whole-tree calls the card names).
+
+REJECT — src/tests/surfaces/register-locks-resolve.infra.test.ts:89 "expect(r.status).toBe(0);" — looks like missing ENOBUFS handling on the spawnSync result — it is correct: an exceeded limit yields status null and this assertion fails loudly with the actual value, so truncation cannot pass silently here.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  7342ms (7.3s)
+📊 Tokens — total: 4440, input: 2903, output: 1537, reasoning: 1135
