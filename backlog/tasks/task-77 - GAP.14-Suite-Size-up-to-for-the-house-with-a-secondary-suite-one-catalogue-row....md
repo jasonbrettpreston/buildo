@@ -3,11 +3,11 @@ id: TASK-77
 title: >-
   GAP.14 Suite Size (up to) for the house with a secondary suite: one catalogue
   row...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-04T12:36:00Z'
+updated_date: '2026-12-04T19:49:00Z'
 due_date: '2026-11-26'
 labels:
   - '4'
@@ -78,4 +78,6 @@ element ids delivered: SUITE
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-130 (Options 3 and 4 engine rows); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-130's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
+
+2026-12-04 RR-0781 (operator: yes): closed as joined into task-130 (RR-0744); status DROPPED, no work lost: the rows are built by task-130.
 <!-- SECTION:NOTES:END -->

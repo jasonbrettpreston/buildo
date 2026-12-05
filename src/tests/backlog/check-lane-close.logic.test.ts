@@ -89,6 +89,27 @@ type Opts = {
   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
 };
 type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
+// speed fix after the station FAIL (task-498, RR-0751): the lens inputs are made by the exported functions the rule-lists.mjs lens-input command runs (readTable, joinLists,
+// extractSections, buildLensInputs), called in this process with the same arguments and the same file names and stdout, instead of one node process per list
+const RLX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { readTable: (f: string) => Record<string, unknown>; joinLists: (t: Record<string, unknown>, ids: string[]) => Record<string, unknown>; buildLensInputs: (a: Record<string, unknown>) => { suffix: string; text: string }[] };
+const RTX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { extractSections: (m: string, w: string[]) => string; CONTEXT_SECTIONS: string[] };
+function lensInput(argv: string[]): { status: number; stdout: string; stderr: string } {
+  const arg = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
+  try {
+    let table = RLX.readTable(arg('table') as string);
+    const id = arg('list') ?? '';
+    if (id === 'rules') table = RLX.joinLists(table, String(arg('lists') ?? '').split(',').map((x) => x.trim()).filter(Boolean));
+    const list = id ? (table.lists as Record<string, unknown>)[id] : null;
+    if (id && !list) return { status: 1, stdout: '', stderr: `no list ${id}` };
+    const context = RTX.extractSections(fs.readFileSync(arg('context') as string, 'utf8'), RTX.CONTEXT_SECTIONS);
+    const material = fs.readFileSync(arg('material') as string, 'utf8');
+    const files = RLX.buildLensInputs({ id, list, root: arg('root'), material, context, templateFile: path.resolve(arg('template') ?? path.join(ROOT, '.claude/review-templates/lens-compliance.md')), ...(arg('max') ? { max: Number(arg('max')) } : {}) });
+    const out = arg('out') as string; const dir = path.dirname(path.resolve(out)); const base = path.basename(out);
+    fs.mkdirSync(dir, { recursive: true });
+    const written = files.map((x) => { const p = path.join(dir, `${base}${x.suffix}.txt`); fs.writeFileSync(p, x.text); return p; });
+    return { status: 0, stdout: written.map((p) => `${p}\n`).join(''), stderr: '' };
+  } catch (e) { return { status: 1, stdout: '', stderr: String((e as Error).message) }; }
+}
 function scenario(o: Opts = {}) {
   HASH_CTX = o.hashCtx ?? CTX_FILE;
   const d = tmp('lc');
@@ -144,7 +165,7 @@ function scenario(o: Opts = {}) {
   for (const [id, seat, joinedLists] of jobs) {
     const tplName = seat === 'compliance' ? 'lens-compliance.md' : (o.engTpl ?? `lens-${seat}.md`);
     const out = path.join(d, LD, `in-out-${seat}-${id}`);
-    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs], { cwd: d });
+    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs]);
     if (r.status !== 0 && o.table !== 'never' && o.table !== 'delete') throw new Error(`lens-input ${id}: ${r.stderr}`);
     for (const p of r.stdout.split('\n').filter(Boolean)) {
       const nm = path.basename(p);
@@ -157,7 +178,7 @@ function scenario(o: Opts = {}) {
   lane['out-code-review.txt'] = hdr('lens-code-review.md', material) + body(o.crFinding === true);
   if (o.split?.lens) {
     // the non-compliance lenses split by the same tool: no --list, a lens template; the outputs are out-<lens>-pN.txt, each with its committed input
-    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs], { cwd: d });
+    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs]);
     if (r.status !== 0) throw new Error(`lens-input (no list): ${r.stderr}`);
     lane['out-code-review.txt'] = null;
     for (const p of r.stdout.split('\n').filter(Boolean)) { const nm = path.basename(p); const inText = fs.readFileSync(p, 'utf8'); lane[nm] = inText; lane[nm.replace(/^in-/, '')] = hdr('lens-code-review.md', inText) + body(false); }
@@ -1899,5 +1920,43 @@ describe('task-493 D9: the Validation section of GROUNDER.md', () => {
     expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: 'export const VALIDATION_LABELS = [];' })).toBe(true);
     expect(m.validationRequiredFor({ status: 0, stdout: '' }, { status: 0, stdout: '' })).toBe(false);
     expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: '// no export here' })).toBe(false);
+  });
+});
+
+// task-498 C1 (task-493 round 1 p1#5 and round 2 p1#2, one fix): closeErrors reads a missing validationRequired as required (fail closed); check() always sets the field.
+describe('task-498 VR1: the Validation test of closeErrors fails closed', () => {
+  it('VR1 (source canary): the close tests validationRequired !== false, never a bare truthy read', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), 'utf8');
+    expect(src).toContain('i.validationRequired !== false');
+    expect(src).not.toMatch(/build\s*&&\s*i\.validationRequired\s*\)/); // round 2 fix out-code-review-p4#5: any spacing
+  });
+});
+
+// task-498 round 2 fixes (grounder Beech-Rule-C4): out-code-review-p4#4 (the behaviour behind the VR1 canary) and p4#1 with p4#3 (the in-process lens-input helper equals the real command)
+describe('task-498 round 2: the Validation default and the lens-input helper', () => {
+  const docsRoot = () => { const d = tmp('lc-r2'); for (const [f, t] of [['docs/a.md', '# A\nrule one text\n'], ['docs/inc.md', '# Inc\nx\n'], ['docs/ev.md', '# Ev\nx\n'], ['docs/ms.md', '# Ms\nx\n'], ['src/a.ts', AFILE]] as [string, string][]) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); } run('git', ['init', '-q', '.'], { cwd: d }); run('git', ['add', '-A'], { cwd: d }); return d; }; // resolveTask reads the tracked files
+  it('VR2 (p4#4): closeErrors of a build close with no validationRequired field and a grounder file with no Validation section names the six labels; with the field false it does not', async () => {
+    const m = await loadMod() as unknown as { closeErrors: (i: Record<string, unknown>) => string[] };
+    const dir = 'docs/reports/lanes/2026-12-04/BL-X';
+    const i = { id: 'task-7', type: 'build', taskText: '---\nid: TASK-7\n---\nFiles: src/a.ts\n', fm: {}, assignees: ['@lane-BL-X'], table: { ...TABLE, output_off: ['first', 'inc-F', 'ev', 'msf'] }, root: docsRoot(), letter: 'F', changed: [], readRepo: () => null,
+      laneFiles: [{ dir, name: 'TASK', text: 'task-7\n' }, { dir, name: 'GROUNDER.md', text: 'Grounder: Oak\nLane: BL-X\n' }], facts: {} };
+    expect(m.closeErrors(i).filter((e) => /Validation/.test(e)).join('\n')).toMatch(/no "## Validation" section[^\n]*plan, findings, descriptors, milestone, exploit, red-green/);
+    expect(m.closeErrors({ ...i, validationRequired: false }).filter((e) => /Validation/.test(e))).toEqual([]);
+  });
+  it('LB1 (p4#1, p4#3): the in-process helper and the real rule-lists.mjs lens-input give the same exit code, the same file names and byte-equal files', () => {
+    const d = docsRoot();
+    const table = path.join(d, 'table.json'); fs.writeFileSync(table, JSON.stringify(TABLE));
+    const material = path.join(d, 'material.txt'); fs.writeFileSync(material, 'MATERIAL UNDER REVIEW: a diff\n'.repeat(40));
+    for (const list of [['--list', 'first'], ['--list', 'rules', '--lists', 'first,ev']]) {
+      const argv = (out: string) => ['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', table, ...list, '--material', material, '--out', out];
+      const a = path.join(d, 'a', 'in-out-compliance-x'); const b = path.join(d, 'b', 'in-out-compliance-x');
+      const h = lensInput(argv(a));
+      const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', ...argv(b)], { cwd: d });
+      expect(h.status, h.stderr).toBe(r.status);
+      const names = (o: string) => o.split('\n').filter(Boolean).map((p) => path.basename(p));
+      expect(names(h.stdout)).toEqual(names(r.stdout));
+      expect(names(h.stdout).length).toBeGreaterThan(0);
+      for (const n of names(r.stdout)) expect(fs.readFileSync(path.join(d, 'a', n), 'utf8'), n).toBe(fs.readFileSync(path.join(d, 'b', n), 'utf8'));
+    }
   });
 });

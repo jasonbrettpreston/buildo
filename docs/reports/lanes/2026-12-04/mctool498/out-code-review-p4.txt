@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T19:24:00.438Z file_sha256=5756c4bb0487e9dacc04f113f85e13b210a24607f8f7d922926b75f47ef93854 prompt_sha256=0cccf6d88c4aa22fbe724ebe8822d9677ca3974a8161afc36e2a77624d632d3a
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/tests/backlog/check-lane-close.logic.test.ts:92 "called in this process with the same arguments and the same file names and stdout, instead of one node process per list" — nothing verifies that equality, so the diff removes the only path that executes the real `rule-lists.mjs lens-input` CLI and the suite stays green if its flag parsing, default template or exit code breaks — keep one spawned `script('scripts/analysis/rule-lists.mjs', [...])` case and assert its stdout and exit code equal `lensInput`'s for the same argv.
+
+BUG severity=MED — src/tests/backlog/check-lane-close.logic.test.ts:100 "const out = arg('out') as string;" — a missing flag reaches path.resolve(undefined) and surfaces as status 1 with a Node TypeError message instead of a missing-argument message, the same for `RLX.readTable(arg('table') as string)` and `fs.readFileSync(arg('context') as string, 'utf8')` — validate required flags up front and return { status: 1, stderr: 'missing --out' } before touching fs.
+
+BUG severity=MED — src/tests/backlog/check-lane-close.logic.test.ts:102 "const files = RLX.buildLensInputs({ id, list, root: arg('root'), material, context, templateFile: path.resolve(...), ...(arg('max') ? { max: Number(arg('max')) } : {}) });" — the object is passed as `Record<string, unknown>`, so a renamed or misspelled key (`templateFile`, `root`, `max`) compiles and silently falls back to the module's own defaults with no failing test — type the parameter object against the module's real signature and assert the effective template path once.
+
+BUG severity=MED — src/tests/backlog/check-lane-close.logic.test.ts:1929 "it('VR1 (source canary): the close tests validationRequired !== false, never a bare truthy read', () => {" — the title and the comment at :1926 say closeErrors fails closed on a missing field, but the body only greps source text of another file, so nothing exercises `closeErrors` and the behaviour it names could be wrong while the test stays green — import closeErrors and assert it reports the Validation line as required when `validationRequired` is absent.
+
+BUG severity=LOW — src/tests/backlog/check-lane-close.logic.test.ts:1931 "expect(src).not.toContain('build && i.validationRequired)');" — the negative canary is whitespace exact, so a formatter wrap (`build &&` newline `i.validationRequired)`) makes it pass with the bare truthy read still present — match with a whitespace tolerant regex, for example /build\s*&&\s*i\.validationRequired\s*\)/.
+
+DEFER severity=LOW — src/tests/backlog/check-lane-close.logic.test.ts:108 "} catch (e) { return { status: 1, stdout: '', stderr: String((e as Error).message) }; }" — a thrown non-Error gives stderr 'undefined' and hides the cause of a red scenario — use `e instanceof Error ? e.message : String(e)`.
+
+DEFER severity=MED — src/tests/backlog/check-lane-close.logic.test.ts:93 "const RLX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as {" — this loads an ESM `.mjs` through require at test-module import time, which throws ERR_REQUIRE_ESM before Node 20.19/22.12 and runs any top-level side effect of that module on load — cannot see the imports block or rule-lists.mjs's main guard; confirm `createRequire` is imported from node:module and that the module imports without running its CLI.
+
+DEFER severity=LOW — src/tests/backlog/check-lane-close.logic.test.ts:103 "templateFile: path.resolve(arg('template') ?? path.join(ROOT, '.claude/review-templates/lens-compliance.md'))" — the removed spawn ran with `cwd: d`, so a relative `--template`, `--out` or `--table` inside `splitArgs` now resolves against the repo root; cannot see splitArgs — confirm it carries only absolute paths.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The in-process `lensInput` copy is never pinned to the real `lens-input` CLI, so cli-level regressions ship green.
+- Required flags are read with unchecked `as string` casts and fail as Node TypeErrors rather than missing-argument errors.
+- The new VR1 canary asserts on source text, not on `closeErrors` behaviour, and its negative check is whitespace fragile.
+
+---
+⏱  38539ms (38.5s)
+📊 Tokens — total: 20273, input: 10853, output: 9420, reasoning: 8344

@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.064Z file_sha256=912f5cf7293045288f33b9912d20070045d9b19b7c96bebe0092ba07558cc0d0 prompt_sha256=0daf10e7d9d9a3a5f0b4519da1245342db089a79e64cde760e3931c584fec2a9
+🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG/1 DEFER severity=MED — RR-0730 Q3 "Q3: figures not yet stored show the dash until the dev re-run." — plan section 0 "These stay pending: both Sides parts (:624-627, :907-910), the version line, and Coverage and FSI (:862-875)." — Sides has no stored source at all, so Q3's dash rule is not met by keeping "Not yet available" on o1.above.sides and o1.row.sides, and the only basis the plan cites for the exception, RR-0661 A2, is quoted nowhere in its section 1 rule list or section 8 switch points — quote RR-0661 A2 verbatim in section 1 and section 8, or bind both Sides parts to the null dash as T4 does for refused rows
+
+DEFER severity=LOW — card Description "The two new titles appear on web, phone, the admin preview and PDF, and in the "options at a glance" list." — plan section 3 "T7. :329 is retired. G25f (:323-328) now checks o1 on the golden 25 (fe.25), with a measured non-vacuous floor of computed o1 cells (UNVERIFIED count)." — no test in section 3 asserts the new Option 5 or Option 6 title on the admin preview, in the PDF or in the "options at a glance" list; N1 pins reportCtx content and N2 pins the phone only — add one title assertion to T7 for the admin preview and one for the at-a-glance list
+
+DEFER severity=LOW — Spec 98 §5 "`npm run typecheck` (TypeScript compiler)" and "`npm run test` (Jest unit tests)", dated note 2026-11-24 task-462 "as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh`" — plan section 5 "Checks: generate-surface-registry --check and rule-lists page --check." — the plan's verification list names `npm --prefix mobile run test:ci` only, no web `npm run typecheck`/`npm run test` and no phone `mobile-typecheck`, so a type drift in the 16 new o1 bindings or the regenerated F02/F17 copies is caught only by the pre-push hook after the commits exist — add both typecheck steps and the web suite to section 5 and to Acceptance
+
+REJECT — RR-0777 c "the landing sample keeps its own names" — that the landing sample is changed by this card — the plan keeps the sample's names ("The landing's own names ... RR-0777 c") and only re-pins the fingerprint, which card Scope 3 names: "re-pin the goldens and the landing sample's fingerprint"
+
+REJECT — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — that re-pinning the 8 tracked goldens adds excluded snapshots — the goldens are surface JSON content fingerprints ("carry the content fingerprint (tracked-golden-capture.ts:22, :33, :41)"), not component snapshots, and the pasted dated note says "a render smoke ... and a screen-behaviour test are not snapshots"
+
+REJECT — Spec 98 §3.1 "Every Maestro YAML file must explicitly define its state expectations using `clearState`" and §3.2 required suites — that the rename is not exercised in Maestro — the pasted note "No Maestro flow covers parcel-tool today" means no existing flow carries these titles, so no clearState or suite clause is touched
+
+MET — RR-0777 a — plan section 2 "page-text.json:122 becomes "Garden Suite + Detached House"" — the capital H title is bound in C2
+MET — RR-0772 — plan section 2 "F02 content and its generated copy: the Option 5 and Option 6 names" — the report name and the animation copy both move
+MET — RR-0773 item 1 — plan section 3 "N2 (C2): trackedScreens.golden.test.ts:143 pins both new names" — the phone keeps its own copy, guarded by a test
+MET — RR-0777 b — plan section 2 "o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.footprint (area_sqft_m2_paren), o1.row.rear, o1.row.depth and o1.row.main_wall" — all seven rows land inside the existing sheet, other rows unchanged
+MET — RR-0732 — plan section 2 "page-text.json:122 ... :124" — both titles as the operator wrote them
+MET — RR-0730 Q3 — plan section 3 "A refused row sends no key, and the page draws states.null_value." — refused or absent pitched rows draw the dash
+MET — card Scope 1 — plan section 2 "16 o1 value parts swap pending/why for field/rule/key, in the o2 twin's form" — 9 face parts plus 7 rows, Width and Front on front_rear_wall_width_m and front_setback_used_m
+MET — card Scope 3 — plan section 3 "Tests (written first; red at the commit's parent, then green)" — the "Option 1 waits" and old-title pins are rewritten red first
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 29   Unmet: 0
+Rules met: none
+
+---
+⏱  63127ms (63.1s)
+📊 Tokens — total: 28821, input: 13196, output: 15625, reasoning: 14410

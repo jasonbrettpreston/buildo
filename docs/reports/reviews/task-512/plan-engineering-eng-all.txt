@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T20:22:28.075Z file_sha256=cea32b45be3f06abc4e29321473a19c485da6471c65628cd2d4ee42c5f5b0f18 prompt_sha256=4921555748fdcdf984d8b25b58472b42f93fcbbe1b04c4f5edc77dff24c207ed
+🔍 Lens review of docs/reports/reviews/task-512/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — task-512 Files line "scripts/surfaces/brand-images.ts, src/tests/surfaces/brand-images.logic.test.ts, ... scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/platform_shared/F10/surfaces/overlay_account_linking_sheet.descriptor.json" — this is a phone frontend card yet it adds a new file under scripts/ and edits three more, with no exemption recorded anywhere in the plan — before lock, either get an operator ruling that scripts/surfaces surface tooling sits outside §10.2, or move the renderer to a mobile-owned path and keep the scripts/ edits to generator output only
+BUG severity=HIGH — §5.2 "| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component |" — PLAN-512 C1 "Red, in mobile:" lists only "pageTable.logic.test.ts: two cases for the new optional fields" and "openingScreens.golden.test.ts: loading draws the wordmark at the big classes and is centred" — PageTableBinding.tsx and OpeningBinding.tsx are changed components with no `*.ui.test.tsx` layer, and §5.5 states "a green suite in the wrong layer is false confidence" — add a mobile .ui.test.tsx that renders the Opening in loading and offline states and asserts the class table, or record a written operator exemption on the card
+DEFER severity=MED — §11 "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests." — PLAN "#### 8. What a phone shows, and what tests prove" — the plan carries no self-skeptical checklist and no PASS/FAIL walk, and §11 says "These are not optional" — add the 5-10 item checklist from Spec 117 §6 to the C0 card note and walk it at Green Light
+DEFER severity=MED — §11 "375px viewport test in test plan" — PLAN C1 "375 px: \"MaxBLD\" at 44 is about 150 pt wide inside the 16 px side padding." — 375 px is satisfied by arithmetic only, no viewport test appears in the C1 red list — add a 375-wide render assertion (or a golden captured at 375 width) to the C1 test list
+MET — §5.3 — PLAN C2 "Red, root test src/tests/surfaces/brand-images.logic.test.ts (SPEC LINK Spec 117 section 5), refused by the hook's related run until the module exists" — red is authored and run before each commit's code, with the mobile red captured separately
+MET — §5.5 — PLAN §4 "Both are re-run with --check" — every generated output (6 src goldens, mobile copy, 3 PNGs, registry pages) is on the Files line with its generator and a check re-run
+MET — §1.1 — PLAN C1 "authPage.ts: wordmarkBig 'text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink text-center'" — base classes are unprefixed mobile-first with the tablet handled by "capped at SEARCH_MAX_WIDTH and centred"
+MET — §2.3 — PLAN C1 "a text row takes `headings[id]` and falls back to `heading`" — every optional lookup is guarded with a fallback and no non-null assertion is planned
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 4
+
+---
+⏱  37918ms (37.9s)
+📊 Tokens — total: 32110, input: 23171, output: 8939, reasoning: 8113

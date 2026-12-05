@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T19:31:26.063Z file_sha256=70b455dc1aa5cc90962b18043d0c62e2f335018eec0847467eb7307b4e07275f prompt_sha256=9737000b1daef9ca5a5439b13d9ad31330de4f92f506db37b3c134408ae4674a
+🔍 Lens review of docs/reports/reviews/task-503/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11. Plan Compliance Checklist, "Pre-Review Self-Checklist (always applies, every WF)" — "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests." — plan "Acceptance: - T1 to T9 and N1 to N3, each red then green." — no step anywhere in sections 3, 4 or Acceptance generates or walks a 5-10 item self-skeptical checklist from the governing spec section (§fe.05/06/07/18/25/44, Spec 126 §11b) before Green Light, and the WF3 sibling-bug list is absent — add a numbered self-check step to C1 and C2 that emits the PASS/FAIL table (and the 3-5 sibling bugs if the card runs WF3) before the red run.
+
+DEFER severity=MED — 10.2 / 11 Frontend Boundary Check, "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — material "labels: LANE-REPORT, McFrontend, R02" and plan "Paths: report-page.json; ... the capture outputs" plus the Files line's eleven `scripts/surfaces/...` and `scripts/analysis/...` paths — a McFrontend card edits a dozen files under `scripts/` and the plan never addresses the boundary check — add one line stating that surface content/schema JSON under `scripts/surfaces/` is the sanctioned source for report surfaces (the o2 twin at report-page.json:1253-1350), or record an explicit exception before lock.
+
+DEFER severity=LOW — 11. Plan Compliance Checklist, "If UI Component Created/Modified", "375px viewport test in test plan" — plan "No layout change. At 375 px the two titles wrap the way Option 5's title of the same length already does." — the two changed titles are user-visible text and no test in T1 to T9 or N1 to N3 asserts a 375px render of them — add one ui assertion at 375px in T6 or N2, or name the existing test that covers it.
+
+DEFER severity=LOW — 14. Prevention Loop registry, "new couplings update **Cross-Spec Dependencies both directions**" — plan "report-page.json (C1): 16 o1 value parts swap pending/why for field/rule/key, in the o2 twin's form." — this creates a new coupling from the report surface to the pitched fitted fields, yet no commit in section 4 lists a Cross-Spec Dependencies update — add the Spec 126 / Spec 136 cross-dependency edit to C1's paths.
+
+MET — 5.3 Red-Green Test Cycle — plan "3. Tests (written first; red at the commit's parent, then green)" — every test T1 to T9 and N1 to N3 is declared red at the parent commit before the binding and name changes land.
+
+MET — 5.2 parity battery / 5.5 drift guard — plan "report-schema.mjs --check and report-fields.mjs --check, both expected unchanged" with N1 and N2 — the seed-JSON to presentation/decl and F17 content to generated-copy surfaces are pinned by checks and name tests.
+
+MET — 5.5 "a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three" — plan "No new component, field or rule, and no renderer code." — the change adds only a generated artifact, so DB-replay and regression-lock are not triggered.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 31   Unmet: 4
+
+---
+⏱  42805ms (42.8s)
+📊 Tokens — total: 31442, input: 21656, output: 9786, reasoning: 8961

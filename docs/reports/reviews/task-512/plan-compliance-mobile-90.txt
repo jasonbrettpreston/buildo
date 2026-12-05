@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.068Z file_sha256=070eb63f4dead4c38eeed9349ff490589eb1a6734ded44b3c8d3489e0cee3805 prompt_sha256=5c301fab22d79e69a527cd225c1a9fac65552eaa2e93d5566f17f3b86e0a9aa4
+🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0782 (MD:4098) "use the right labels on this one - high priority optimized since its lamost finished" — pasted card front matter "labels: LANE-PHONE, McApp" — the plan clears only the missing type ("The orchestrator runs that edit, then re-runs the brief to confirm the line below") and sets or records no priority label, so the ruling's label requirement is unaddressed — set the high priority label in the same front-matter edit and re-run the brief against it.
+DEFER severity=MED — Spec 90 §10 "Jest + React Native Testing Library for logic hooks. Minimum 80% coverage threshold" — PLAN §3 "So mobile red and green are captured with `npm run test:ci -- --coverage=false <files>`" — the only mobile evidence run the plan names disables coverage, so the threshold is never measured against the new PageTableBinding fields and the new authPage keys — add one coverage-on run of the touched mobile files to C1's evidence.
+DEFER severity=MED — RR-0508 (MD:2642) "Also \" BLD\" of MaxBLD - should not be black but our agreed colour" — PLAN §7 "P1, Opening wordmark: plain (RR-0503 3 A), with the splash image also plain so there is no colour jump at hand-off" — the splash lockup's colour is settled as plain with no ruling behind it, while the card carves out only "A two-tone wordmark on the Opening (QUESTIONS 1)" — extend QUESTIONS 1 to the splash lockup, or set the splash wordmark two-tone on #b45309 to match the icon.
+DEFER severity=LOW — Spec 90 §10 "Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing" — PLAN §3 "Offline, error, no_plan, none and deleted draw AUTH_PAGE.wordmark and AUTH_PAGE.tagline" — the changed offline and empty Opening frames are proven by golden only, and no Maestro flow or toggleAirplaneMode step appears in §5's must-stay-green list — name the existing offline Maestro flow there, or add the airplane-mode step.
+DEFER severity=LOW — Spec 90 §2 "UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts" — PLAN §3 "Tablet: the same column, capped at SEARCH_MAX_WIDTH and centred" — the tablet case is answered by a width cap with no breakpoint class, so the clause is met by prose about one column — state why no breakpoint applies to a single text column, or add the breakpoint.
+DEFER severity=LOW — Task card scope 1 "Goldens are regenerated and listed" — PLAN §3 "Offline, error, no_plan, none and deleted draw AUTH_PAGE.wordmark" against the Files line "empty.mobile.json, miss.mobile.json, unauthorized.mobile.json" — two named states (none, deleted) carry no fixture of that name on the Files line, so the regeneration list cannot be checked for them — map each changed Opening kind to its regenerated golden by file name.
+DEFER severity=LOW — Task card scope 5 "A measured list of phone files still dark, each with an owner (PLAN section 2)" — PLAN §2 "Owner: a dead-code line for an existing card (RR-0694); not built here." — this entry names no card id and RR-0694 is not pasted, so the "each with an owner" clause is unmet for parcelSearch.ts — replace the RR-0694 reference with the owning card id.
+DEFER severity=NIT — Spec 90 §9 "Use the established design system tokens from Spec 74 (e.g., `bg-bg-feed`, `text-amber-hardhat`)" — PLAN §3 "wordmarkBig 'text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink text-center'" — size and tracking are arbitrary bracket values rather than tokens, so only the colour is token-governed — record the mock's 44/50 and 0.16em as an explicit exception in the Spec 117 note.
+
+MET — RR-0508 (MD:2642) — PLAN §3 — "Max is #1d1b18 and BLD is #b45309, weight 800", the BLD of the icon wordmark carries the brand amber.
+MET — RR-0783 (MD:4104) — PLAN §3 — "the landing-v11 house ... above the two-tone MaxBLD" with app.json "name MaxBLD :3" unchanged, so the brand sits inside the image and the app name still sits under the icon.
+MET — Task card scope 2 "The operator approves one still before any asset is replaced" — PLAN §3 "STOP S1 (operator still)" — "Assets are replaced only after the operator's yes, which is recorded verbatim on the card."
+MET — Spec 90 §2 dated note 2026-11-30 "the MaxBLD phone app is Daylight only" — PLAN §5 "its dark scan of authPage.ts (the new keys hold no dark token)" — the Opening and icon changes add no dark: class.
+MET — Task card scope 1 "These are the same classes as Log in (AUTH_PAGE.wordmark and AUTH_PAGE.tagline" — PLAN §3 "Offline, error, no_plan, none and deleted draw AUTH_PAGE.wordmark and AUTH_PAGE.tagline" — the non-splash states reuse the Log in constants rather than new ones.
+MET — Task card scope 2 "no border" — PLAN §3 "icon.png corner pixels equal #f4f1eb (no border)" and "the house path is exactly "M7 20V12l7-5 7 5v8" ... and no `rect`" — no border is locked in the source geometry and in the PNG corners.
+MET — RR-0575 (MD:2971) "make the MaxBLD bigger and tighten the spacing with LOT Intelligence" — PLAN §3 — "text-[44px] leading-[50px] font-extrabold" with "The gap is a negative top margin on the tagline: -mt-3 (24 to 12)", a bigger wordmark and tightened spacing at 12.
+
+REJECT — RR-0509 (MD:2646) "Let's go back to just the icon with out the name." — the change is accused of putting MaxBLD inside the app icon — RR-0509 is superseded on the name by RR-0783 (MD:4106), so the accusation is void.
+REJECT — Spec 90 §2 "The app must natively support System Dark Mode." — the change is accused of shipping the Opening and icon in Daylight only — the dated note 2026-11-30 (MF-103) states that line "does not hold for MaxBLD pages".
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 0
+Rules met: none
+
+---
+⏱  113370ms (113.4s)
+📊 Tokens — total: 42730, input: 15729, output: 27001, reasoning: 25427

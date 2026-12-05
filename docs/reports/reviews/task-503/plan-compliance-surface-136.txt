@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.060Z file_sha256=a51fdfd6e47a00d8d1f136122108ce9863713b337f1c20c24cef1beb2d9e2791 prompt_sha256=61721ab84536028c076d6850c4acb5d5f2dfce130cd841c4753d8066d98c6098
+🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.25 "The 25 golden lots render end to end the McBylaws answer-key numbers on every target. Runs as a db-type test in a named CI step." — plan §3 T7 "G25f (:323-328) now checks o1 on the golden 25 (fe.25), with a measured non-vacuous floor of computed o1 cells (UNVERIFIED count)." — the plan cites fe.25 for a logic test with an unverified floor; no db-type test in a named CI step reads task-495's stored rows, so R1's failure mode (Option 1 dashes on dev after fold) is undetectable — fix: name the golden-25 db-type check and its CI step, or drop the fe.25 citation from T7.
+
+DEFER severity=MED — fe.44 "The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths ... one toggle covers every area and length and is remembered per user; the default is imperial" — plan "Footprint, Depth, Width, Front and Rear show figures in the forms Option 2 already uses ... 45.8 ft (13.95 m), 19.1 ft (5.81 m)" — binding 16 parts into one both-units string (dot or paren) leaves no two-unit parts for the toggle to switch between, and the plan never states the toggle or the imperial default — fix: state how each part carries both pre-formatted values and how the user toggle selects one.
+
+DEFER severity=MED — fe.39 "Engine values show before MB-38 only in the admin preview and in a tester-only preview" — plan "The two new titles appear on web, phone, the admin preview and PDF" with figures bound for every target — cannot see from the pasted plan whether the web live switch is flipped or the page sits behind the EI-D2 preview gate; the plan cites fe.39 nowhere — fix: add the fe.39 clause and state the live-switch or preview-gate posture for Option 1's figures on the customer page.
+
+DEFER severity=LOW — RR-0772 "Option 6's name in the report becomes \"Laneway Suite + Detached House\"; the animation takes the report's names." — plan §2 "F02 content and its generated copy: the Option 5 and Option 6 names, under the keys task-499 lands (UNVERIFIED key names)." — the animation arm of the ruling rests on key names the plan could not read, and N3's "task-499's BC5, unchanged" is not shown to pin the option names — fix: read task-499's F02 keys at launch and name the test that pins the animation copy.
+
+DEFER severity=LOW — fe.34 "each part is one shown text bound to a declared field ..., a content:page text, or a ruled pending text" — plan §3 T3 "Only the two Sides parts and the version line are pending in o1" against plan §0 "These stay pending: both Sides parts (:624-627, :907-910), the version line, and Coverage and FSI (:862-875)." — two statements of the same pending set disagree, so the green assertion T3 makes cannot be checked against what the page actually holds pending — fix: reconcile section 0 and T3 to one pending list before commit C1.
+
+MET — fe.18 — plan §2 C1 "o1.above.footprint: footprint_fit_pitched_m2" and the 15 sibling lines — every bound part names a declared catalogue field, no new source kind, set unchanged.
+MET — fe.05 — plan §2 "No new component, field or rule, and no renderer code." — values arrive pre-formatted from the producer, no maths added to the UI.
+MET — fe.56 — plan §3 T1 "Planted defects, each red: o1 Storeys on storeys_fit; o1 Footprint on footprint_fit_m2; o1 Width on buildable_width_m." with "T1 to T9 red, then green".
+MET — fe.15 — plan Acceptance "Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero."
+MET — fe.31 — plan §2 C2 "page-text.json:122 becomes \"Garden Suite + Detached House\"; :124 becomes \"Laneway Suite + Detached House\"." — strings stay in content, regenerated downstream, no new component.
+MET — RR-0777 — plan "SW-LANDING: the landing keeps its own names. RULED (RR-0777 c). Built: no landing name change." and "SW-SIZE-ROWS ... Built in C1".
+MET — RR-0772 — plan §2 C2 "page-text.json ... :124 becomes \"Laneway Suite + Detached House\"" with F02 and its generated copy in the same commit.
+MET — RR-0773 — plan N2 "trackedScreens.golden.test.ts:143 pins both new names." — the phone's own copy is guarded by a test.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 2
+Rules met: fe.05, fe.06, fe.07, fe.15, fe.18, fe.24, fe.31, fe.56
+
+---
+⏱  84523ms (84.5s)
+📊 Tokens — total: 40173, input: 19329, output: 20844, reasoning: 19675

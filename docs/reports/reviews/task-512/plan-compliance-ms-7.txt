@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.077Z file_sha256=fc0af3b38e65f4202d6062029719ba832c24f3c8be53da5493b4906e73a937c5 prompt_sha256=e2d392c3beec35802e81c4354756b19b2afcf9abbaf46fccb9954904178a0afe
+🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-ms-7.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — ms-7 increment objective "Semi means renovation only in increment 7" "(semi = renovation only, increment 7)" — PLAN Scope 3 "Splash image: an expo-splash-screen entry with image ./assets/splash-lockup.png and imageWidth 200" — a net-new splash asset, a net-new splash config entry and a net-new generator script (Scope 2 "The files come from a repo script") are additions, not renovation, and no pasted ruling names them for increment 7 — restrict C2 and C3 to replacing the existing icon.png and adaptive-icon.png, and move the splash entry and brand-images.ts out, or record an operator ruling that increment 7 may add assets.
+
+DEFER severity=MED — RR-0392 "I  don't think we need any other infastrcuture beyond this.. we are good to go!" — PLAN section 2 "task-313 M9 used it the same way (task-313 card:152; RR-0392 \"no new dependency\")" — the plan cites RR-0392 only for the dependency, then adds a new committed generator with --preview/--write modes plus a new root test, which is the infrastructure the ruling forecloses, so the ruling is met only by a doc comment — get the operator to name the script on the card, or emit the PNGs from an existing surfaces script or an uncommitted one-off command.
+
+DEFER severity=LOW — RR-0503 item 3 A "Connecting on the first failed try, plain-text name, no Help and Support link" — PLAN section 3 C1 "The status takes -mt-2 (24 to 16, opening.html:65)" — the accepted Connecting arm is restyled by C1 while the listed golden cases only cover the wordmark, so nothing pins 3 A after the change — add a loading golden case that pins the Connecting string and its class.
+
+MET — RR-0783 "the brand MAxBld will appear beneath the icon as part of it" — PLAN Scope 2 "the landing-v11 house (src.html:417, path only, with no rect) above the two-tone MaxBLD" — the brand sits inside the icon under the house, and RR-0509's name removal is recorded as superseded rather than applied.
+
+MET — RR-0508 "should not be black but our agreed colour" — PLAN section 3 C2 "Max is #1d1b18 and BLD is #b45309, weight 800" — BLD is the agreed amber, not black, and the test asserts it.
+
+MET — RR-0575 "(1) ... make the MaxBLD bigger and tighten the spacing with LOT Intelligence" — PLAN section 3 C1 "wordmarkBig 'text-[44px] leading-[50px] font-extrabold'" with "-mt-3 (24 to 12)" — the splash lockup is enlarged and the spacing to Lot Intelligence tightened to the mock.
+
+MET — RR-0605 item 4 "4. keep system font" — PLAN section 7 P2 "Arm A, BUILT: the system face through sharp's librsvg." — no face is bundled, and STOP S1 halts the lane if a fallback serif renders.
+
+MET — card scope 2 "adaptive-icon.png: 1024, transparent, content inside the 626 px safe circle (Spec 117:194)" — PLAN section 3 C3 "adaptive alpha is 0 outside the 626 circle" — the safe circle is locked by a committed-file test, not by a note.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 2
+Rules met: none
+
+---
+⏱  44453ms (44.5s)
+📊 Tokens — total: 22255, input: 11813, output: 10442, reasoning: 9643

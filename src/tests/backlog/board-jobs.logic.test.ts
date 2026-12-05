@@ -99,3 +99,27 @@ describe('board-ff.zsh: the status line carries the last refused board commit (t
     expect(st).not.toContain('last refusal');
   });
 });
+
+// task-498 C4 (D12, built unconditionally: board-commit.zsh:4 "Never pushes, never merges"): the board job skips its run while a merge is in progress (a fold between its merge and its commit)
+describe('board-commit.zsh: a merge in progress (task-498 D12)', () => {
+  const inMerge = () => {
+    const p = pair(), before = head(p.local);
+    fs.writeFileSync(path.join(p.local, '.git/MERGE_HEAD'), `${before}\n`);
+    fs.writeFileSync(path.join(p.local, 'backlog/tasks/task-1.md'), 'one edited during a fold\n');
+    return { p, before };
+  };
+  it('J1: with MERGE_HEAD present and backlog/ dirty, the job commits nothing and logs WARN', () => {
+    const { p, before } = inMerge();
+    expect(job('board-commit.zsh', p).status).toBe(0);
+    expect(head(p.local)).toBe(before);
+    expect(fs.readFileSync(path.join(p.local, '.board/board-commit.log'), 'utf8')).toMatch(/WARN a merge is in progress \(a fold\); board edits left for the next run/);
+    expect(git(p.local, 'diff', '--cached', '--name-only').stdout.trim()).toBe('');
+  });
+  it('J1b: the same with no index.lock: the skip does not rest on the lock', () => {
+    const { p, before } = inMerge();
+    expect(fs.existsSync(path.join(p.local, '.git/index.lock'))).toBe(false);
+    expect(job('board-commit.zsh', p).status).toBe(0);
+    expect(head(p.local)).toBe(before);
+    expect(fs.readFileSync(path.join(p.local, '.board/board-commit.log'), 'utf8')).not.toMatch(/index\.lock present/);
+  });
+});

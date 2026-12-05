@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
+updated_date: '2026-12-04T23:04:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -89,3 +90,26 @@ Note: task-498 keeps all of its commits, C5 included (RR-0763, four review parts
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-04 RR-0786 e (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4122): the operator names a new planner trap for Spec 137 section 7.6 (the fifteenth, by ruling): a plan whose Files line names a converted step's step file, descriptor, notes file or compute module owes that step's witness re-capture in the same commit and names the capture job, its hours and its storage figure; a plan that changes only seeds or helper files says no fingerprinted file moves and names the later capture that carries its rows. Adding it changes the section's sha, so plans carrying the old Known traps line are re-lined (tasks 507, 512, 503 at their next plan version). Join this card's Spec 137 commit; a launch-time CAPTURE OWED line in the lane tool is the companion item.
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-509 · Backlog; operator, verbatim: "This is approved as well.")
+
+Dated note 2026-12-04 (orchestrator; RR-0799, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4201, operator, verbatim: "yes add now"; larger card per RR-0544, a gap is a line on an existing card per RR-0694). Three lines join this card. They are not planned yet; the planner places them in the plan and the Files line.
+
+Line A, a rule in Spec 136 (the McFrontend handbook), "where a report value comes from". A planner walks it top to bottom and stops at the first step that answers:
+1. A number is computed and stored by the engine, never on the page (fe.05 today).
+2. A choice between values that are already stored is made when the report is read (most space, RR-0661 item 5; which roof form leads, report draft v3 pub-v3/build.mjs:797). No new stored row.
+3. The rule behind such a choice is data in the by-law catalogue, not a test and not page code (RR-0746).
+4. A new stored row is asked for only when steps 1 to 3 cannot produce the value; the plan then states the storage cost and the run that stores it.
+5. A question reaches the operator only when the approved design, the rulings and this ladder all fail to answer it; the plan quotes where it looked.
+
+Line B, the approved report design is named in ONE place in Spec 136: the report draft v3 of 2026-11-30, ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html (RR-0794). Spec 135 line 86 (FE-64), which names pub/B.html as "the approved report, RR-0634 frozen", is corrected to point there. Later rulings still override the draft where they differ.
+
+Line C, a tool check: the plan review tool refuses a report plan (a card whose Files line resolves to the report surface rows) that cites a report design file other than the one Line B names. Cause: on 2026-12-04 task-132's planner, three seats and a grounder all judged against the stale pub/B.html because the orchestrator's note named it and nothing checked; five cards cite it (task-132, 374, 481, 491, 503). Planted proof both ways (a plan citing pub/B.html is refused; one citing the named file passes).
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0799 · task-509 · Backlog; operator, verbatim: "yes add now")
+<!-- SECTION:NOTES:END -->

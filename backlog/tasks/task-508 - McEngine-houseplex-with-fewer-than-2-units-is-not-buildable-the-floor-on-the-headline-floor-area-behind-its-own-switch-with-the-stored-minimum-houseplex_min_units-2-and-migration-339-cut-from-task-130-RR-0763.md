@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T18:38:00Z'
+updated_date: '2026-12-04T19:34:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -568,4 +568,8 @@ Dated note 2026-12-04 (orchestrator, from the grounder's re-read of plan v4 at 6
 Dated note 2026-12-04 (orchestrator, from the grounder's ruling of the front-end handbook lens at 6b36eec46; Board-Rule-B3; binding on the lane): (4) A stored headline stamped under the old formula stops being served after this card: stored rows carry the catalogue, switchboard and settings hashes, all three move here, so a stored record's stamp differs and it is recomputed (handbook fe.39). The report-record tests already on the kept-green list are the lock for this; no new test is needed. Say so in the section 2.2 text of the lane report. (5) The MF-118 queue row already exists in the McFrontend queue and its id is claimed in the id ledger; the Description and section 7 wording that calls MF-118 the next free id is out of date and is read as: the row exists, the claims are made.
 
 2026-12-04 taken on the board at lane launch (lane mcengine508, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine508, branch wf2/mcengine508), RR-0240
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0775 · task-508 · Backlog; operator, verbatim: "re-capture once on the test stack; no dev write now")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-508 · Backlog; operator, verbatim: "all approved")
 <!-- SECTION:NOTES:END -->

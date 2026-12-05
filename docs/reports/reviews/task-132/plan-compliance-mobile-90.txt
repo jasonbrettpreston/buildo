@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:23:30.741Z file_sha256=80e9d1244eee7c9f09073e504f7aa3ab86357dc2b5ae8fa61a4deeb1f4c47a55 prompt_sha256=f5fc1857eabfc36b19ba015b17ab0456d0f42082d53e3753d5f0fe5084cee1a3
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0741 (a) "on pitched B lots the pitched fitted figures read not available" (card: "every fitted figure on a lot whose headline is the pitched B roof (RR-0741 (a)) or whose headline word is missing") — plan §2.2 "Unpaired values: front_rear_wall_width_m and front_setback_used_m (base rows)" against plan §3 "| storeys_fit, height_fit_m, footprint_fit_m2, depth_fit_m, front_setback_used_m | task-491's bound flat rows | may hold values now on computed lots |" — the Front figure (B9.14) is classified as a base row in one place and as a task-491 fitted row in another, so it is bound with no when flag and will serve a value on a pitched B lot while every other fitted figure reads Not yet available, and R4 ("every fitted part shows \"Not yet available\"") cannot catch it — fix: classify front_setback_used_m once, and either give B9.14 the three-way pair or pin its pitched_b state by name in R4.
+
+DEFER severity=LOW — AC #3 "`write_scope` declared in the brief — \"The brief file opens with a front-matter block\" (docs/specs/00-architecture/08_agents.md:144)" — plan §12 "the orchestrator records that the brief write_scope is exactly the Files line of the Description; no new brief file is written" — the criterion names a brief file whose front-matter declares write_scope and the plan writes none, so the artefact the criterion names does not exist and the write scope is bounded only by the Description Files line — fix: make the O1 artefact the brief file with the front-matter write_scope, or record a one-line ruling that the Files line replaces it.
+
+DEFER severity=LOW — card "Option 3 title: Houseplex (up to 4 Units) · Pitched Roof (RR-0802). The summary list follows the title." — plan §2.2 "The summary item.title ref resolves to the built title (core.ts:584-586)" — the plan satisfies the summary-follows-title clause by mechanism reference only; R2/R3/R4 pin the title part string but no test pins the summary item.title on the flat, pitched or plain arm, so a plain-first title order (chosen for report-shell-fields.logic.test.ts:81) would go uncaught in the summary — fix: add one assertion per arm that the o3 and o4 summary item.title equals the built title.
+
+DEFER severity=LOW — Spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of 44px by 44px." — plan §2.3 "the unit tile becomes a standard box with See details when its option carries unit.button: web ReportPage.tsx and phone ReportBinding.tsx" and §4 "the o4 suite box is not wide and has See details opening #o4/size" — the plan adds a new interactive control on the phone suite box and names no touch-target requirement or check for it — fix: state that the See details control rides the standard box 44px target and assert it in report-page.ui.test.tsx.
+
+MET — RR-0697 "8. a 10 a" — plan §2.2 "B9.8 to B9.10 (6), into `owed` with reason \"RR-0697 10 a: held out; stored payload_only\"" plus new set CATALOGUE_PAYLOAD_ONLY = {units_flat, units_pitched_a, units_pitched_b}.
+MET — RR-0624 "the secondary suite illustration - looks bad - let's remove the illustration" — plan §2.2 "no picture (RR-0624, CHANGES.json:428-429)".
+MET — RR-0741 (a) "a now and c later" — plan R1 "pitched_b gives roof_none and title_pitched" and R4 "every fitted part shows \"Not yet available\"".
+MET — RR-0799 "yes add now" (step 3: the rule behind a read-time choice is data in the by-law catalogue) — plan §2.2 "no pairing block (the table is catalogue data, ladder step 3)".
+MET — RR-0802 "Let's do this  recommend \"up to 4 Units\"" — plan §2.4 "option.o3.title becomes \"Houseplex (up to 4 Units)\" (RR-0802)".
+MET — Spec 90 §3 "It MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting." — plan §2.1 "no number is derived."
+MET — AC #8 "No McFrontend work starts without its row in" — plan §5 "O1 (orchestrator): MF-119 row (exists), round claim, plan review, then OPT (RR-0695)."
+MET — RR-0762 "D1 yes, D2 yes" — plan §2.2 "bigger.answer (Not yet available, RR-0762 D2)" with o3 reading Not yet evaluated per draft v3 :1251.
+
+REJECT — RR-0802 — leaving the landing sample title at "Houseplex (4 Units)" — the pasted context records RR-0802 as naming the report option ("Option 3's name is \"Houseplex (up to 4 Units)\"") and the card hands the phone and landing names to a named later line (RR-0694), so the landing fill is not a breach.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 0
+Rules met: none
+
+---
+⏱  122887ms (122.9s)
+📊 Tokens — total: 63385, input: 33141, output: 30244, reasoning: 28998

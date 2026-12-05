@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:23:30.734Z file_sha256=a99cf5d06d283ac765e7ffbab15c7f1be9c08b239b9e06f808c58607522857f9 prompt_sha256=9e47edfe7c84d8322565a41504d16f8516562f0a77ca486bc731083355939b34
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Pre-register the task's `rules[]` and expected moves" — C0: "prereg-MF-119-1.json alone (expected moves: R1 to R6, T5 and the pins above)" — the only prereg step names expected moves and never the task's rules[], so the alone-committed prereg would have to be reopened for the other half of the clause — name `rules[]` in C0 and in the prereg file spec before O1.
+
+DEFER severity=MED — Known traps block, trap 4: "They are cited by name or section only, never by line" — "mobile/__tests__/reportScreens.golden.test.ts (by name): :328-form panel list gains o4-cost-panel and o4-size-panel" — a task-499 held file is cited by line under a label that claims by-name only — cite it by name/section or drop the :328 token.
+
+DEFER severity=MED — binding note 5: "Pin that the o3 title fill does not blank the roof word across the three title parts (web_landing.sample.json:129; web-landing.logic.test.ts:382)" — "web-landing.logic.test.ts:405 area: the o8 fills and the o3/o4 fills pinned; the no-pending, no-dash check (:394-403) stays green" — the pin the note names at :382 and the roof-word case are not in the test list, only the "fillOf replaces by role" reasoning in §2.5 — add the :382 assertion to the C1b test list and say what it asserts about the pitched title part.
+
+DEFER severity=MED — AC #3 "The brief file opens with a front-matter block" — "At O1 the orchestrator records that the brief write_scope is exactly the Files line of the Description; no new brief file is written" — write_scope is asserted to equal the Description Files line but is never given a front-matter home, and the plan explicitly writes no brief file — state where the write_scope key is declared (card front-matter) and that it is set at O1.
+
+DEFER severity=LOW — RR-0624 "the secondary suite illustration - looks bad - let's remove the illustration" — "the Suite Size box (RR-0632, RR-0624)" — the only plan line naming RR-0624 is the Spec 126 note; §2.2 and §4 never say the box carries no picture and no test asserts its absence — add "no picture part" to the §2.2 box itemisation and an absence assert in the ui test.
+
+DEFER severity=LOW — RR-0632 "the layout within the suite size box is not consisten with max build size and other boxes" — "the o4 suite box is not wide and has See details opening #o4/size" — the only layout assertion covers width and the button; nothing pins the box's internal parts (badge, label, sub, value, unit, m2) against the Max Build Size box — add a part-set parity assertion to the C2 ui test.
+
+MET — RR-0802 — 'option.o3.title becomes "Houseplex (up to 4 Units)" (RR-0802)' plus title_flat/title_pitched — the three o3 title variants carry the ruled name, and the digit lock gains the three ruled_name entries at admin-report-preview-live.logic.test.ts:217-262.
+
+MET — RR-0741 (a) — R1 "pitched_b gives roof_none and title_pitched" and R4 "every fitted part shows \"Not yet available\"" — pitched B lots show no fitted figures and keep the pitched title word.
+
+MET — RR-0697 10 a — "CATALOGUE_PAYLOAD_ONLY = {units_flat, units_pitched_a, units_pitched_b}" and "B9.8 to B9.10 (6), into `owed`" — the three rows come off the page and stay stored as payload_only.
+
+MET — RR-0656 item 2 — "cost panel: 16, as o2, all pending" — cost reads Not yet available on both options.
+
+MET — RR-0762 D2 — "bigger.answer (Not yet available, RR-0762 D2)" and ":776 stays" — Option 4 keeps Not yet available for Can you build bigger?, Option 3 takes Not yet evaluated.
+
+MET — RR-0803 — "Ruled by RR-0803 ... one card, stop 250,000 characters, output review in up to four parts at the commit lines above" — the size ruling is carried with the four commit-line parts named.
+
+REJECT — §8.1 "Each bridge in §4 MUST have a Jest test asserting that calling it twice with identical input produces zero observable mutations" — the plan adds roofFlags with no twice-call idempotency test — roofFlags is a pure read-time projection in the web report pipeline, not one of the §4 B1-B6 mobile store bridges, so the mandate has no subject in this change.
+
+REJECT — §8.6 "A pre-commit script `mobile/scripts/check-spec99-matrix.mjs` MUST parse the Zod object keys from `mobile/src/lib/userProfile.schema.ts` and the §3.1 markdown table" — the plan edits scripts/surfaces/_schema/report-page.schema.json with no profile matrix check — §8.6 binds the mobile userProfile Zod schema against the §3.1 matrix, neither of which this change touches.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 31   Unmet: 1
+Rules met: none
+
+---
+⏱  128530ms (128.5s)
+📊 Tokens — total: 67418, input: 34530, output: 32888, reasoning: 31650

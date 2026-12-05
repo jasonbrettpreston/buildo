@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T19:14:15.458Z file_sha256=00bce7f9d167eac73c53ce2ac85cd48076794d8bce395bf04da59839646b80e7 prompt_sha256=ca557a5661fd77d4f8dc51d3b8ee4c9f71a81b2f34ffe31f0230602b046d1f98
+🔍 Lens review of docs/reports/lanes/2026-12-04/mctool498/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "const mergeHead = () => { const p = path.resolve(board, g('rev-parse', '--git-path', 'MERGE_HEAD').stdout.trim()); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim() : null; };" — on a failed rev-parse stdout is empty, so p resolves to the board directory and readFileSync throws EISDIR from inside fail(), the very path that must return its lines instead of throwing — check the git status, or return null on empty stdout, before the read.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "const ids2 = pre.map((p) => (PREREG_FORM_RE.exec(p) ?? MF_PREREG_FORM_RE.exec(p))[1]);" — test() then exec() on the same imported regex object is only safe if that regex carries no /g flag (cannot see scripts/analysis/mcbylaws/prereg-name.mjs), and if both exec calls return null the [1] throws a TypeError in the prereg step loop — use a non-global copy or guard the match before reading group 1.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "up to ${last}" — last is assigned only after an r.code 0 step, so when a step lands and foldStep returns code 1 (state.signal set after the commit), main reports a fold that stopped one step earlier than it did and exits 1 — set last = r.sha ?? last before that return and name the landed step in the same line.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "if (g('merge-base', '--is-ancestor', T, head).status === 0) return refuse(" — a merge-base error (status > 1) is treated as not-an-ancestor and the fold proceeds, so a broken tip relationship is only caught later by R6 with a misleading "edited on the board" refusal — refuse on status > 1 here instead of falling through.
+
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "return { head, status: st.stdout, task, branch, T, C, merges, gs, window: live.lanes.filter(inWindow), queue, conflicts, mb, paths };" — mb is computed and returned but no caller reads it (main uses head, status, task, branch, T, C, merges, gs, window, queue, conflicts, paths), dead value the diff introduces — drop mb from the return.
+
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "const log = [];" — every writer argv and the landing-sample line are pushed here and returned as log, but main consumes only r.lines and r.sha, so the run log is collected and thrown away — either print it on success and in fail() or remove it.
+
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "const state = { signal: null, child: null };" — state.child is assigned in run() and never read anywhere in the file, dead field that suggests a child-tracking behaviour the code does not have — drop the field or use it.
+
+DEFER severity=LOW — scripts/analysis/backlog-lane.mjs "import { args, asList, descriptionOf, home, parseFM, readItems, REPO, sha256, today } from './backlog-lib.mjs';" — the same diff removes the only visible parseFM call ("return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x };"), so this import may now be unused; cannot see the rest of the file to confirm — verify and drop parseFM if nothing else in backlog-lane.mjs reads it directly.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  134841ms (134.8s)
+📊 Tokens — total: 68465, input: 35040, output: 33425, reasoning: 32589

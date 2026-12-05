@@ -3,11 +3,11 @@ id: TASK-498
 title: >-
   TOOLS.FOLD: the fold command, a lane's finished work merged onto the board the
   same way every time (moved off task-493)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctool498'
 created_date: '2026-12-03T16:13:00Z'
-updated_date: '2026-12-04T16:37:00Z'
+updated_date: '2026-12-04T19:53:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-04/mctool498/REPORT.md
+  - docs/reports/lanes/2026-12-04/mctool498/GROUNDER.md
+  - docs/reports/lanes/2026-12-04/mctool498/TRIAGE.md
 priority: high
 type: build
 ordinal: 890
@@ -776,4 +779,49 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0763 · task-498 · Backlog; o
 Dated note 2026-12-04 (M-246; task-498 plan review round 1, the grounder's re-read at 6c097be0f, Rowan-Rule-T7): no cite moved; plan v2 carries every confirmed verdict; the four outcomes by RR-0763 are settled by it. Two points for the lane to build in and report: (1) git merge --abort leaves untracked files, so a writer that creates a new path before the fold adds it would leave that path behind and the next run would be refused; the fold either adds before aborting or removes only the paths it recorded, and tests F20b and F22 check the full status. (2) The close call site keeps its plan-evidence filter (scripts/hooks/check-lane-close.mjs:696): the exported count function takes the already filtered files.
 
 2026-12-04 taken on the board at lane launch (lane mctool498, worktree /Users/brettpreston_macmini/Buildo-wt-mctool498, branch wf2/mctool498), RR-0240
+
+2026-12-04 lane mctool498 session 1: building C1, C2, C3, C3b, C4, C5 and C6 in that order as plan v2 section 6 orders them, each red first then green through the real hooks; the review range is measured after each commit with the four-part hard stop of plan section 3 (RR-0763).
+
+2026-12-04 C1: the grounder and seat form printed from the close check's exports (GROUNDER_RULES, VERDICT_FORM, SEAT_FORM, FOLD_CHECK_FORM, FORM_WORDS, OUTCOME_FORMS, grounderErrors, seatReportErrors, foldCheckErrors, lensCountErrors), backlog-brief.mjs --grounder plan|out, lane practice 4 in build and fix briefs, the four findings (round 1 p1#4, round 1 p1#5 with round 2 p1#2, round 2 p1#3, round 2 p2#6) and the task-509 name for the narrowed round 2.
+
+2026-12-04 C1 landed at 5c4476dc9; review range 73,864 after C1. C2: rule-lists.mjs save-report (RR-0744) with the station lock refusal, the plan-prep lens count when the lens run ends (orchestrator item 41 part i) and task-493 round 2 p1#1 (the --max-chars bound always reaches the spawns).
+
+2026-12-04 C2 landed at 1f7d2613f; review range 101,921 after C2. C3: check-lane-close.mjs --outcomes takes a plan folder with --task and --lane (grounderErrors, the gate's Lane header test as planLaneError, outcomeErrors in mode plan with foldPending); its tests TT1 to TT5 sit in backlog-lane.logic.test.ts beside the plan-prep fixture they need (prepFixture, confirmSeat), not in check-lane-close.logic.test.ts as the plan names (deviation in file only; the assertions are the plan's).
+
+2026-12-04 C3 landed at acdad7109; review range 118,105 after C3. Deviation: the outcomeErrors filter that leaves Superseded lines out of the summary reading (plan C3b) landed with C3 at acdad7109, so SR3 is green on the C3b parent; NR9d, SR1 and SR2 carry the C3b red. C3b: plan-prep post --new-round keeps the earlier round as Superseded lines (RR-0762 D4 a).
+
+2026-12-04 C3b landed at 75cbfc607; review range 127,379 after C3b. C4: scripts/analysis/backlog-fold.mjs (the fold with R1 to R9, prereg-first steps, the generated set with the report family, the abort of its own merge, --dry-run, --push-check, liveLanes) and the board job's skip while a merge is in progress (D12). F12 is built with the conclusion made by a stub in the writer step (the board job's window between the merge and the commit), not by a pre-commit stub.
+
+2026-12-04 C4 landed at b81b25c84; review range 204,506 after C4. C5: planGateAt in the close check (lifted from the launch gate block of backlog-lane.mjs, its output bytes kept) and backlog-next.mjs --lanes (next card ready, RR-0754). NX4 pins the default output equal with and without live lanes on the same fixture (the parent script cannot run beside the new one in a test).
+
+2026-12-04 C5 landed at 5bf03a351; review range   221060 after C5. C6: Spec 137 7.2, 7.4 and 7.5 name the tools; the 2026-12-02 practices note gains the dated sentence for practice 4.
+
+2026-12-04 C6 landed at 58e2ef097; review range   236429 after C6 (C1 73,864; C2 101,921; C3 118,105; C3b 127,379; C4 204,506; C5 221,060), three review parts, under the four-part stop (RR-0763). Station suite next, then the output review.
+
+2026-12-04 deviation (task-498, RR-0751; orchestrator routing, not an operator ruling): the station suite failed twice on 1600e8f7e with zero failed tests and test-runner worker timeouts (Timeout calling onTaskUpdate) whose origin was check-lane-close.logic and backlog-lane.logic; a test-only speed fix follows: the fold test board and the backlog-lane fixture and plan-prep boards are built once per option set and copied per case, and the check-lane-close scenario makes its lens inputs with the exported functions of rule-lists.mjs lens-input in process instead of one node process per list. No case or assertion is dropped or changed; case counts 250, 122 and 32 it-blocks before and after.
+
+2026-12-04 output review round 1 ruled by the separate grounder Pine-Rule-K4 at b886ae97a: 10 kept (p1#1 MED, p2#1 MED, p2#2 MED, p1#2, p1#4, p1#7, p2#3, p2#6, p3#2 LOW, p1#6 NIT), 8 not kept, 0 for the operator. Fix 1: backlog-fold.mjs stop() called once per site (p1#1), the generatedSet JSDoc (p1#6), the F16 control case (p3#2).
+
+2026-12-04 fix 1 landed at 28cc0b58a. Fix 2: save-report --root required for a lane GROUNDER.md (p2#1), a refusal with no lens output in the folder (p2#2), an own-property name lookup (p2#3), a refusal per absent seat file (p2#6); backlog-brief --grounder flushes before its exit (p1#2, and the same pattern of the --planner path at line 59, in this card's Files scope) and refuses a valueless --dir (p1#7); backlog-next --lanes reads HEAD with gitFreeEnv (p1#4).
+
+2026-12-04 fix 2 landed at fbed4bac8. Round 1 records: GROUNDER.md copied unchanged from the grounder's file and TRIAGE.md with ten fixed lines; --outcomes passes every outcome line. The close check's form refuses the p1#1 cite (the cited line occurred more than 3 times in backlog-fold.mjs) and, after the fixes, the cites of eight ids whose lines the fixes moved; the fixes touch non-test code, so the whole-range round 2 is owed. Review range 257,130 after the fixes.
+
+2026-12-04 close check run dry on a staged BUILT card at b13b4a2a8 (not committed): it refuses because the round 1 outputs bind at da7b13118 and seven covered paths changed after it in non-test code, so the whole-range round 2 is owed (every output re-made under the same names, a new GROUNDER.md and TRIAGE.md); the round 1 cites moved by the fixes are refused too. The card stays RUNNING; refusal text kept at ~/Buildo-scratch/lanes-20261204/mctool498/close-dry-r1.out.
+
+2026-12-04 output review round 2 ruled by the separate grounder Beech-Rule-C4 at 8260f9f2d: 14 kept (p4#1 MED, the rest LOW or NIT), 12 not kept, 0 for the operator; nothing CRITICAL or HIGH. Test-only fixes now (p4#1 with p4#3, p4#4, p4#5, p3#1 to p3#5); the kept tool-code items p1#4, p1#5, p1#6, p1#7 and p2#5 (LOW or NIT) are recorded, not fixed, for the successor tooling card task-509. The red of LB1 is made by a difference planted in the helper (a trailing newline), removed for the green commit.
+
+2026-12-04 round 2 test-only fixes landed at 2de395500 (test files only). Round 2 records: GROUNDER.md from the grounder's file without its notes section, TRIAGE.md with nine fixed lines and five pile lines (p1#4, p1#5, p1#6, p1#7, p2#5, recorded for task-509); --outcomes passes every outcome line; five round 2 cites moved by the test-only fix (p3#2, p3#3, p3#4, p3#5, p4#5) are owed a re-issue by the grounder at HEAD (the NO ROUND 2 form).
+
+2026-12-04 STATION PASS on 2756e64d3 (the round 2 test-only fix), STATION.pass committed at 39147bf39. The close check run dry on a staged BUILT card accepts the round 2 outputs (no third round: the change after the round is test files only, with STATION.pass) and refuses only five moved cites (p3#2, p3#3, p3#4, p3#5, p4#5, owed a re-issue by the round 2 grounder at HEAD) and the round 2 Final Summary block, which the closing commit carries. The card stays RUNNING until the re-issue.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 10 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mctool498/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261204/mctool498/grounder-r1/TRIAGE.md
+
+Landed: C1 5c4476dc9, C2 1f7d2613f, C3 acdad7109, C3b 75cbfc607, C4 b81b25c84, C5 5bf03a351, C6 58e2ef097, each red then green through the real hooks; the test-only speed fix da7b13118; round 1 fixes 28cc0b58a and fbed4bac8; round 2 test-only fixes 2de395500; STATION PASS on 2756e64d3 (STATION.pass committed at 39147bf39), records only after it. Review range 260,946 characters, four review parts at most (RR-0763).
+
+Review round 2: 9 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/lanes/2026-12-04/mctool498/GROUNDER.md; triage docs/reports/lanes/2026-12-04/mctool498/TRIAGE.md
+out-code-review-p4#1 MED fixed 2de3955
+<!-- SECTION:FINAL_SUMMARY:END -->

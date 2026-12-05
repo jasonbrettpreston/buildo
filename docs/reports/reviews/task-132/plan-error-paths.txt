@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-04T23:23:30.734Z file_sha256=dd8c81ffdcc1f87b31c8f773ddfd7558b874d51efb75d9c3c52731e5635cf2de prompt_sha256=964c23e07606d5e861845b6db284f927598fe4453e710fba15300b754ea3f7bf
+🔍 Lens review of docs/reports/reviews/task-132/context-r3.md (model: deepseek-reasoner)
+
+BUG severity=MED — "If none is true, no title part is built, the title fill names no part, and the capture throws (report-page-capture.ts:136)." — the hand response_fixture step is guarded only for zero title flags true; a second application of the step (or a copy-paste across the 30+ edited fixtures) leaving two of title_plain_o3/title_pitched_o3/title_flat_o3 true builds two title parts, the single role-matched fill replaces one, and the other is left unfilled with no throw — add an explicit count guard: exactly one title part built per option at capture, with a planted two-true fixture proven red.
+
+BUG severity=MED — "o4: drops \"from\":\"o1\" and carries its own fill for every o4 part." — the only named refusal is a fill that names no part (:136); a built o4 part that receives no fill is not stated to be refused, so a missed key in the 128-part o4 body freezes an unfilled or dash part into the golden and the golden test then passes on it — add the o4 equivalent of the o3 rule ("no title part is left pending or unfilled"), asserting every built o4 key has a fill, with a planted missing-fill case.
+
+DEFER severity=MED — "when one(s, 'unit.button') exists, the unit tile is drawn not wide, with its See details opening the size panel or sheet route #<o>/size" — the renderer keys the button solely on unit.button and never checks that the option actually carries a size panel or #<o>/size route, so any later option given unit.button without a sheet gets a See details that opens nothing; guard the button on both, or state that unit.button is only legal alongside a size target — bounded today because only o4 carries the flag.
+
+DEFER severity=LOW — "A missing key or candidate gives roof_none and title_plain (fail closed)." — the fail-closed list covers a candidate absent from the pairing table but not a stored gfa_max_m2 row whose flags array is absent or null (records written before the headline word existed), which is a different read; name that empty case in R1 and make roofFlags return roof_none/title_plain rather than throwing on an undefined flags list — cannot see the StoredRow.flags contract from here, so the grounder should confirm records pre-dating the headline flag.
+
+DEFER severity=LOW — "RECORD_SHAPE_SHA moves with the new bindings, so every stored record is recomputed on next open (task-491/497 precedent)." — the recompute is keyed by the stamp so a repeat after a successful write is a no-op, but every lot is recomputed twice (once at the catalogue hash at GO-2, once at this fold) and no error path is named for a recompute write that fails, so a failing write means the same lot retries on every open with no stated bound; state whether a failed recompute serves the stale record or the dash, and that the second re-stamp is expected.
+
+REJECT — "two words ... gives roof_none and title_plain" — a row carrying two headline flags looks like it would blank every fitted figure on a lot the engine has decided — handled and fail-closed: the evaluator keeps the first on a tie (evaluate-l3.mjs:183, pinned in R1), and if two words ever appeared the page shows pending/dash, never a wrong-arm number.
+
+REJECT — "A0175's flat suite 83.9545 m² (task-130 card:240) is its non-headline arm and must not show." — a pitched_a suite lot could surface the flat suite figure, a wrong number on the page — handled: R5 and R6 plant the opposite copy on the suite value and every one of the eleven o4 paired values, each expected red.
+
+VERDICT: PASS on error-path safety
+Paths walked: roofFlags missing row, missing word, two words, unknown word, missing pairing key (R0); pitched_b arm (RR-0741 a); unstored fitted rows and suite rows (dash, R5 A0182/A0175); o4 title/flag hand fixture (zero true, two true); o4 fill coverage; unit.button See details open; RECORD_SHAPE_SHA re-stamp/recompute; payload_only regeneration. No network, retry or time-out call exists on this path.   Unguarded: 2
+
+---
+⏱  43307ms (43.3s)
+📊 Tokens — total: 58320, input: 49547, output: 8773, reasoning: 7812
