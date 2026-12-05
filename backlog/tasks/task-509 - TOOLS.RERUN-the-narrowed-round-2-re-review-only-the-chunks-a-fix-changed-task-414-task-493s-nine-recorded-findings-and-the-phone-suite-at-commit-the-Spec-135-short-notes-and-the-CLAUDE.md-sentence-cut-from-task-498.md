@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T15:50:00Z'
+updated_date: '2026-12-05T16:10:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -121,4 +121,6 @@ Record of the route breach (Spec 137 7.3, a refusal is met by its own named reme
 
 Line of 2026-12-05 from task-513's plan review round 1 (plan grounder Wren-Rule-G5; findings plan-error-paths#1, plan-error-paths#3, plan-error-paths#4 and regression#1 of task-513; placed here, not on task-343, by the grounder's follow-up ruling, because the commit hook refuses task-343's file name): src/tests/mcbylaws-frontend.logic.test.ts:425 and src/tests/surfaces/register-locks-resolve.infra.test.ts:88 whole-tree git ls-files calls carry no timeout; the :425 call has no status check; the 64 MiB limit is a literal repeated at each whole-tree call instead of one helper; left out of task-513 by RR-0539's one-line changes.
 Further gap line of 2026-12-05: scripts/hooks/check-partial-staging.sh:24-31 refuses any commit staging a file whose name holds a non-ASCII character (task-343's card, '1·B'): git prints the name quoted, git cat-file -s fails on it and the hook prints '(size unreadable)'. The fix is the -z form or core.quotepath false in the hook.
+
+Gap line of 2026-12-05: src/tests/backlog/backlog-lane.logic.test.ts test B2 failed once at the station on lane mcfix513 (fail file b6652bbfdcd45a70b3e244c3d40c97f0306dde28.fail): ENOENT on .git/objects while fixtureBoard (line 57) copied a fixture board into a temp folder with fs.cpSync; the change under test touches neither that file nor what it reads; one station re-run ordered, its result on the task-513 lane report. If it recurs, the copy needs a retry or a per-case source.
 <!-- SECTION:NOTES:END -->
