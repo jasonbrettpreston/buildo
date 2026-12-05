@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-05T15:35:00Z'
-updated_date: '2026-12-05T15:47:00Z'
+updated_date: '2026-12-05T15:50:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -142,7 +142,7 @@ Head read: wf2/board 779161e8e76526b6e8f724ec9df5a8d5bfb89e31 (/Users/brettprest
 - The three calls that already have the limit.
 - Any other option, test or file.
 - A new MF id, prereg or panel record.
-- Out of scope: a status or timeout check on either call, recorded as one line on task-343.
+- Out of scope: a status or timeout check on either call, recorded as one line on task-509.
 
 ## Known traps
 1: not applicable, no test is added or removed and no count or pin moves in either file

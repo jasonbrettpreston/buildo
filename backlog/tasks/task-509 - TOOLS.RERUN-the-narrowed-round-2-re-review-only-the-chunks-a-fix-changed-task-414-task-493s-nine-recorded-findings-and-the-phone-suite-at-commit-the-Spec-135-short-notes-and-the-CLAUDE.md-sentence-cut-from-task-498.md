@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T15:21:00Z'
+updated_date: '2026-12-05T15:50:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -118,4 +118,7 @@ Owed lines from 2026-12-05 (gaps found closing plan review round 2 on tasks 130 
 2. Spec 08 line 497 (task-448, RR-0423) says the plan grounder itself writes FOLD-CHECK.md and no separate fold-check agent is run; the gate (foldCheckErrors) checks only that the checker is not the lane. One of the two is amended.
 3. A stamp-only re-stamp has no tool: a plan-prep restamp that records the grounder's re-read would replace the hand edit of the last Plan line.
 Record of the route breach (Spec 137 7.3, a refusal is met by its own named remedy or the work stops): on 2026-12-05 the orchestrator, after save-report refused, placed the round 2 grounders' own text over docs/reports/reviews/task-130/GROUNDER-PLAN.md and docs/reports/reviews/task-132/GROUNDER-PLAN.md by file copy (hashes 664598e35baa and 8d24364550f3, equal to the held copies in ~/Buildo-scratch/lanes-20261204/seats-r2/ before the Plan line), overwrote task-130's FOLD-CHECK.md with a separate checker's text (Flint-Check-R7), and re-stamped task-503's FOLD-CHECK.md Plan line on a byte-identical plan. The one-line swap in task-132's grounder file is the grounder's own re-issue (commit e933f8164). Separate checkers ran for tasks 130 and 132 (Flint-Check-R7, Quill-Check-S4) against the Spec 08 line 497 reading in line 2.
+
+Line of 2026-12-05 from task-513's plan review round 1 (plan grounder Wren-Rule-G5; findings plan-error-paths#1, plan-error-paths#3, plan-error-paths#4 and regression#1 of task-513; placed here, not on task-343, by the grounder's follow-up ruling, because the commit hook refuses task-343's file name): src/tests/mcbylaws-frontend.logic.test.ts:425 and src/tests/surfaces/register-locks-resolve.infra.test.ts:88 whole-tree git ls-files calls carry no timeout; the :425 call has no status check; the 64 MiB limit is a literal repeated at each whole-tree call instead of one helper; left out of task-513 by RR-0539's one-line changes.
+Further gap line of 2026-12-05: scripts/hooks/check-partial-staging.sh:24-31 refuses any commit staging a file whose name holds a non-ASCII character (task-343's card, '1·B'): git prints the name quoted, git cat-file -s fails on it and the hook prints '(size unreadable)'. The fix is the -z form or core.quotepath false in the hook.
 <!-- SECTION:NOTES:END -->
