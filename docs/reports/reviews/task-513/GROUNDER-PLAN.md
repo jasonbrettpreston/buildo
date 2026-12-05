@@ -38,4 +38,4 @@ reality-check#1 wording (plan text change). Section 5, Replace, quoted: "Red (be
 - "Green: the pre-commit related run on the work commit over the two files, 0 failures; then `bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>`; then the station suite on the board tip (step 8) is acceptance #3. Survive-the-fix: every other test in the two files is green both ways."
 Section 6, Replace, quoted: "2. Red (section 5). Keep the output for the card." With: "2. Red (section 5): run the in-memory node check of the two calls with the default and the 64 MiB buffer and keep its output for the card; cite the station fail file as the test-level red. Do not run the test files." And Replace, quoted: "3. Make the two edits (section 3). Confirm green." With: "3. Make the two edits (section 3). Confirm in memory that each call with the 64 MiB buffer returns status 0 and the full list; green at test level is the pre-commit related run at step 4 and the station at step 5."
 
-Plan: task-513 sha256:ae94cd02b5f4
+Plan: task-513 sha256:c2451f4ce04b
