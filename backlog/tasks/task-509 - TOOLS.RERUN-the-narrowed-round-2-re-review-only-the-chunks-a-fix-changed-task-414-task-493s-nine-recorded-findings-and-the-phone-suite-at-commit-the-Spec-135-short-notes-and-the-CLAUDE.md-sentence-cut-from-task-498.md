@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-04T23:04:00Z'
+updated_date: '2026-12-05T15:21:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -112,4 +112,10 @@ Line B, the approved report design is named in ONE place in Spec 136: the report
 Line C, a tool check: the plan review tool refuses a report plan (a card whose Files line resolves to the report surface rows) that cites a report design file other than the one Line B names. Cause: on 2026-12-04 task-132's planner, three seats and a grounder all judged against the stale pub/B.html because the orchestrator's note named it and nothing checked; five cards cite it (task-132, 374, 481, 491, 503). Planted proof both ways (a plan citing pub/B.html is refused; one citing the named file passes).
 
 Dated note 2026-12-04 (M-246, prior text kept; RR-0799 · task-509 · Backlog; operator, verbatim: "yes add now")
+
+Owed lines from 2026-12-05 (gaps found closing plan review round 2 on tasks 130 and 132; a gap is a line on an existing card, RR-0694; ruled by a separate grounder the same day, verdict ALL VALID with the route at fault):
+1. save-report has no round 2 path: it refuses GROUNDER-PLAN.md and FOLD-CHECK.md when the name exists (rule-lists.mjs, the once-only check), while plan-prep review --new-round leaves GROUNDER-PLAN.md and TRIAGE-PLAN.md in place beside their -rN copies and post and commit read them in place. Either save-report accepts the replacement when the -rN copy exists, or --new-round moves the old files aside.
+2. Spec 08 line 497 (task-448, RR-0423) says the plan grounder itself writes FOLD-CHECK.md and no separate fold-check agent is run; the gate (foldCheckErrors) checks only that the checker is not the lane. One of the two is amended.
+3. A stamp-only re-stamp has no tool: a plan-prep restamp that records the grounder's re-read would replace the hand edit of the last Plan line.
+Record of the route breach (Spec 137 7.3, a refusal is met by its own named remedy or the work stops): on 2026-12-05 the orchestrator, after save-report refused, placed the round 2 grounders' own text over docs/reports/reviews/task-130/GROUNDER-PLAN.md and docs/reports/reviews/task-132/GROUNDER-PLAN.md by file copy (hashes 664598e35baa and 8d24364550f3, equal to the held copies in ~/Buildo-scratch/lanes-20261204/seats-r2/ before the Plan line), overwrote task-130's FOLD-CHECK.md with a separate checker's text (Flint-Check-R7), and re-stamped task-503's FOLD-CHECK.md Plan line on a byte-identical plan. The one-line swap in task-132's grounder file is the grounder's own re-issue (commit e933f8164). Separate checkers ran for tasks 130 and 132 (Flint-Check-R7, Quill-Check-S4) against the Spec 08 line 497 reading in line 2.
 <!-- SECTION:NOTES:END -->
