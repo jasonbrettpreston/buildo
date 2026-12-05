@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:23:30.748Z file_sha256=6753436b2848fd85138721fd27ac6b23e70014f0c7934a071dff0315e0dacd6b prompt_sha256=b5a002507d73add9879ef624960ba600889e63a30bf62c4182e5bbe9d720d0cb
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG: none.
+
+DEFER severity=MED — RR-0802 "Let's do this  recommend "up to 4 Units". ..." with RR-0801 "The name for Houseplex (4 Units) should be Houseplex (up to 4 Units) or (2 to 4 Units)" — plan §2.5 "the o3 title fill stays 'Houseplex (4 Units)' (RR-0777 c: the landing keeps its own names; web_landing.sample.json by name)" — this card edits web_landing.sample.json and leaves the superseded "(4 Units)" name on it, and the pasted RR-0802 quote is truncated so the plan's "RR-0802 names the report option only" scoping, and the RR-0777 c landing-names claim, are not visible in anything pasted — add a dated note that puts the landing and Tracked Lots names to the operator, or cite the pasted words that scope RR-0802 to the report option.
+DEFER severity=MED — RR-0741 "a now and c later" glossed in the plan as "(a): on pitched B lots the pitched fitted figures read not available" — plan §2.1 "| headline:gfa_pitched_b_m2 | none (RR-0741 (a)) | pitched |" and card text "every fitted figure on a lot whose headline is the pitched B roof" — the ruling names the pitched fitted figures only, while roof_none_o blanks the flat fitted set as well (Depth, Rear, Front, wall rows, Footprint), which no pasted ruling names — either leave the flat fitted parts bound on pitched B lots or record a dated note citing the operator's words for suppressing the whole fitted arm.
+DEFER severity=MED — RR-0694 "gaps become lines on existing cards" — plan "By-laws that apply list (B9.22): no card; it goes on the orchestrator's sweep write-up (RR-0797 item 3)" and "The Most recent neighbours strip: no card (sweep write-up)" — two designed elements are left with no card line, and the exemption rests on RR-0797, which is not pasted, so the gap has no home this reviewer can verify — name the existing card each line lands on, or paste the ruling that replaces a card line with a sweep write-up.
+DEFER severity=LOW — acceptance criterion #1 "Pre-register the task's "rules[]" and expected moves" — plan §5 "C0: prereg-MF-119-1.json alone (expected moves: R1 to R6, T5 and the pins above)" — C0 names the expected moves but never names the task's rules[], so the pre-registration is only half of the quoted clause — state that prereg-MF-119-1.json carries rules[] as well, keyed to MF-119.
+
+MET — Spec 99 amendment 2026-09-15 "the server owns section order, labels, formatting decisions and which lines render" — plan §2.1 "a pure roofFlags reads the stored headline word on gfa_max_m2" in src/lib/report-projection/project.ts — the roof and title render choice is made in the projection producer it feeds, not computed on the device.
+MET — Spec 99 §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing `useEffect` requires either matching an existing pattern in §3-§5" — plan §2.2-§2.3 — no store, MMKV blob, hydration bridge or router effect is added, only page-table parts and one renderer branch.
+MET — Spec 99 §4 B1 "Adding a new server query requires a row here" — plan §2.3 — no new query key is introduced, ReportBinding draws the served projection.
+MET — RR-0794 "obviously the current one" — plan §1 "Design: draft v3, ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html" with per-row cites to :1877 and :1912.
+MET — RR-0697 "8. a 10 a" — plan §2.4 "CATALOGUE_PAYLOAD_ONLY = {units_flat, units_pitched_a, units_pitched_b}" plus B9.8 to B9.10 into `owed`.
+MET — RR-0762 "D1 yes, D2 yes" — plan §2.2 "bigger.answer (Not yet available, RR-0762 D2)".
+MET — RR-0656 "1. yes 2. yes 3. yes" item 2 — plan §2.2 "cost panel: 16, as o2, all pending".
+MET — RR-0624 "the secondary suite illustration - looks bad - let's remove the illustration" — plan "no picture (RR-0624, CHANGES.json:428-429)".
+
+REJECT — Spec 99 §3 "Adding a field to the mobile app requires adding a row here" — the new o3 and o4 page fields are accused of owing an ownership row — they are surface projection fields rendered by the surface, never mirrored into a Layer 3 store, so no matrix row is due.
+REJECT — amendment §8.6 "Wiring it into `mobile-ci.yml` is Spec 126 §12 phase P0b" — the plan is accused of leaving the spec-99 matrix drift check unwired — the pasted clause assigns that wiring to Spec 126 §12 P0b, not to this card.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 0
+Rules met: none
+
+---
+⏱  71132ms (71.1s)
+📊 Tokens — total: 66130, input: 48832, output: 17298, reasoning: 16064

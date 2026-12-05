@@ -8,6 +8,7 @@ now() { date '+%Y-%m-%d %H:%M:%S' }
 warn() { print -r -- "$(now) WARN $1" >> $L; exit 0 }
 mkdir -p $R/.board; cd $R || exit 0
 [ -z "$(git status --porcelain -- backlog)" ] && exit 0
+[ -e "$(git rev-parse --git-path MERGE_HEAD)" ] && warn "a merge is in progress (a fold); board edits left for the next run" # task-498 D12: a fold between its merge and its commit
 [ -e "$(git rev-parse --git-path index.lock)" ] && warn "index.lock present (another git run); board edits left for the next run"
 git add backlog || warn "git add failed"
 OUT=$(git -c core.quotepath=false commit -q -m "docs(137_mcqueue): board edits $(date '+%Y-%m-%d %H:%M')" 2>&1); RC=$?

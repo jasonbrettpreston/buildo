@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.064Z file_sha256=015e1e035e9691d3d4f5a5935dacc05cde60df64685639d5fa67f115a93c8fe8 prompt_sha256=850933b56f677541ae65ec7b4e43ce9545ffd56c6f028e12e6572f524a157f6b
+🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — card scope 1 "These are the same classes as Log in (AUTH_PAGE.wordmark and AUTH_PAGE.tagline, mobile/src/constants/authPage.ts:54-58; RR-0583)" and not-in-scope "Log in and Create account (task-479)" — plan C1 "The gap is a negative top margin on the tagline: -mt-3 (24 to 12) for loading and -mt-5 (24 to 4) for the small lockup" — the plan never says whether -mt-5 lands on the shared AUTH_PAGE.tagline; if it does, Log in's tagline re-spaces (a page the card puts out of scope) and no Log in golden appears in the section 5 must-stay-green list — apply -mt-5 from OpeningBinding's class table or a new authPage key, and add an "AUTH_PAGE.wordmark and AUTH_PAGE.tagline unchanged" assertion to the C1 red test and to section 5.
+
+DEFER severity=MED — RR-0782 "use the right labels on this one - high priority optimized since its lamost finished" — task front matter "status: LATER · milestone: m-9 · assignee: none · labels: LANE-PHONE, McApp" — no priority label is on the card and no commit step adds one, C0 only records the rulings verbatim — set the high-priority label in C0 and record it in the dated card note.
+
+DEFER severity=LOW — card scope 5 "A measured list of phone files still dark, each with an owner (PLAN section 2)" — plan section 2 "Gaps with no owner (no phone frame built): update-app, ask-for-a-link, set-password." — three of the measured files carry no owner, so "each with an owner" is unmet for them — name an owner per file, or record an explicit operator ruling that these three may ship ownerless (the not-in-scope line excuses the build, not the owner).
+
+DEFER severity=LOW — card scope 1 "44/50 800 with \"Lot Intelligence\" at 14/20 600, 0.16em, capitals, 12 apart (opening.html:87, :264, :64)" — plan C1 "authPage.ts: wordmarkBig 'text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink text-center'" — the wordmark's -1.32px tracking is named by no pasted clause; 0.16em is named only for the tagline — cite the opening.html:87 letter-spacing in the card note and plan, or drop the tracking so the built class is exactly 44/50 800.
+
+REJECT — RR-0509 — the icon carries the MaxBLD name inside it — the pasted list itself marks it "Superseded on the name by RR-0783 (MD:4106)", and RR-0783 says "the brand MAxBld will appear beneath the icon as part of it".
+
+REJECT — RR-0508 — the wordmark sits beneath the house rather than "just above the top of the image of the house" — the pasted list records RR-0509 as one that "replaces RR-0507 and RR-0508", and RR-0783 reinstates the name, beneath, at MD:4104.
+
+MET — Spec 99 section 10 Out-of-Scope Files "All `mobile/src/store/*.ts` ... All `mobile/app/**/_layout.tsx` ... `mobile/src/hooks/useUserProfile.ts`" — Files line — none of the store, layout, onboarding-screen, useUserProfile or stateDebug files appears; the mobile files touched are PageTableBinding, OpeningBinding, authPage, two tests, three assets and app.json.
+
+MET — Spec 99 section 10 "Authorized amendment process: any change to §3 (Field Ownership Matrix), §4 (Bridge Patterns), or §5 (Routing Authority Rules) requires a WF1 amendment" — plan C1 "Spec 117 section 6 dated note: RR-0575 (a) and RR-0583" — the only spec edit is Spec 117, no section 3, 4 or 5 of Spec 99 moves.
+
+MET — Spec 99 section 10 "This spec is a dependency of: every future mobile WF that adds state, a store, or a router." — plan C1 "PageTableBinding.tsx: two optional fields (about 10 lines)" — the two optional builder fields are presentational, no state, store or router is added.
+
+MET — card scope 4 "Its census row is fixed and the two 127 registry pages are regenerated" — plan C4 "Run scripts/violations/generate-surface-registry.mjs (write mode) for the descriptor and the two 127 pages" — both generated pages are on the Files line and re-run with --check.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 3
+Rules met: none
+
+---
+⏱  76263ms (76.3s)
+📊 Tokens — total: 35103, input: 16262, output: 18841, reasoning: 17738

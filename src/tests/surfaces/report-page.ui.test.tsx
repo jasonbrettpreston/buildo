@@ -336,3 +336,29 @@ describe('task-497 the two faces (T7)', () => {
     });
   }
 });
+
+// task-506 (MF-110 stage 2; plan section 3 Layout, trap 12: no renderer change): the neighbours answer sits in the existing question box of every option
+// and wraps inside it at 375 px. jsdom draws no layout, so the class case is asserted (the search-web-binding.ui.test.tsx (g) form): from the answer up to
+// its question box, no element fixes a width, forbids wrapping or scrolls sideways, and the box itself is the one-column grid of the variances block.
+describe('T8 task-506: the neighbours answer wraps inside the question box at 375 px', () => {
+  const NO_WRAP = /^(min-|max-)?w-(\d|\[)|^whitespace-nowrap$|^truncate$|^overflow-x-|^text-nowrap$/;
+  for (const target of TARGETS as string[]) {
+    it(`${target}: on each option the answer (or Not yet available) is inside its question box, and nothing on the way fixes a width or stops the wrap`, () => {
+      const { container } = mount(target);
+      for (const s of view(target).sections as Json[]) {
+        if (s.kind !== 'option') continue;
+        const ans = (s.parts as Json[]).filter((p) => p.role === 'nbr.answer');
+        expect(ans, `${s.id}`).toHaveLength(1);
+        const card = container.querySelector(`#${s.id}`) as HTMLElement;
+        const box = [...card.querySelectorAll('section[aria-labelledby]')].find((b) => (b.textContent ?? '').includes('Did the neighbours build bigger?')) as HTMLElement | undefined;
+        expect(box, `${target} ${s.id}`).toBeDefined();
+        const el = [...(box as HTMLElement).querySelectorAll('div')].find((d) => d.textContent === ans[0]?.text) as HTMLElement | undefined;
+        expect(el, `${target} ${s.id}`).toBeDefined();
+        for (let n: HTMLElement | null = el as HTMLElement; n && n !== card; n = n.parentElement) {
+          expect([s.id, String(n.className).split(' ').filter((c) => NO_WRAP.test(c))]).toEqual([s.id, []]);
+        }
+        expect(String((box as HTMLElement).className).split(' ')).toEqual(expect.arrayContaining(['grid', 'rounded-xl']));
+      }
+    });
+  }
+});

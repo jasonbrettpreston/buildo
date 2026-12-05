@@ -28,21 +28,38 @@ function plantEvidence(board: string, task: string, laneName = 'BL-T1') {
 }
 
 type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
+// speed fix after the station FAIL (task-498, RR-0751): the board of each option set is built ONCE (git init, backlog init, the card, the plan evidence) and copied per case
+// (fs.cpSync); every case still gets its own board, base, worktree path and panel-tools folder, so no case sees another one's writes
+const FIXTURE_BOARDS = new Map<string, { dir: string; task: string }>();
+function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string; task: string } {
+  const { hook: _hook, ...key } = opts; void _hook;
+  const k = JSON.stringify(key);
+  let t = FIXTURE_BOARDS.get(k);
+  if (!t) {
+    const board = makeProject();
+    const type = opts.type ?? 'build'; // task-493 F4 (pending open item 9): the default card is a build card; type '' asks for the typeless case
+    fs.mkdirSync(path.join(board, 'backlog/milestones'), { recursive: true });
+    fs.writeFileSync(path.join(board, 'backlog/milestones/m-0 - foundations.md'), `---\nid: m-0\ntitle: "Increment 1·A Foundations [${opts.letter ?? 'F'}]"\n---\n\n## Description\n\nx\n`);
+    fs.writeFileSync(path.join(board, '.gitignore'), '.board/\n.cursor/active_task*\n');
+    fs.mkdirSync(path.join(board, '.cursor'), { recursive: true });
+    fs.writeFileSync(path.join(board, '.cursor/active_task.md'), '# Active Task: the plan\n');
+    fs.mkdirSync(path.join(board, 'mcbylaws'), { recursive: true }); // the table reuses this path map (globs_from)
+    fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
+    fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
+    fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
+    const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+    git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
+    if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+    t = { dir: board, task };
+    FIXTURE_BOARDS.set(k, t);
+  }
+  const board = path.join(tmp('lane-board'), 'board');
+  fs.cpSync(t.dir, board, { recursive: true, verbatimSymlinks: true });
+  return { board, task: t.task };
+}
 function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
-  const board = makeProject(), base = tmp('lane');
-  const type = opts.type ?? 'build'; // task-493 F4 (pending open item 9): the default card is a build card; type '' asks for the typeless case
-  fs.mkdirSync(path.join(board, 'backlog/milestones'), { recursive: true });
-  fs.writeFileSync(path.join(board, 'backlog/milestones/m-0 - foundations.md'), `---\nid: m-0\ntitle: "Increment 1·A Foundations [${opts.letter ?? 'F'}]"\n---\n\n## Description\n\nx\n`);
-  fs.writeFileSync(path.join(board, '.gitignore'), '.board/\n.cursor/active_task*\n');
-  fs.mkdirSync(path.join(board, '.cursor'), { recursive: true });
-  fs.writeFileSync(path.join(board, '.cursor/active_task.md'), '# Active Task: the plan\n');
-  fs.mkdirSync(path.join(board, 'mcbylaws'), { recursive: true }); // the table reuses this path map (globs_from)
-  fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
-  fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
-  fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
-  const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
-  git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
-  if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+  const base = tmp('lane');
+  const { board, task } = fixtureBoard(opts);
   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
   const main = path.join(base, 'main');
   fs.mkdirSync(path.join(main, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(main, 'mobile/node_modules'), { recursive: true });
@@ -298,7 +315,8 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
     expect(e).toContain('STATION.pass');
     expect(e).toContain('touches test files only');
     expect(e).toContain('under the SAME names');
-    expect(e).toContain('task-414');
+    expect(e).toContain('the narrowed round 2 is task-509'); // task-498 C1: re-pinned from task-414 (RR-0762 D1 moved the narrowed round 2 to task-509)
+    expect(e).not.toContain('task-414');
   });
   it('every brief, build or record-only, states the one folder, the file names, the round-2 form and that the compliance lens reviews the whole change (split, never trimmed)', () => {
     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
@@ -329,8 +347,8 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).not.toMatch(/a diff over the review tool's bound is split/);
     }
   });
-  // task-483 item 5b (RR-0679, RR-0683): every generated brief states the three lane practices of the Spec 137 note (2026-12-02); text only, no new check
-  it('L2: every brief, build or record-only, holds the three lane practice lines', () => {
+  // task-483 item 5b (RR-0679, RR-0683): every generated brief states lane practices 1 to 3 of the Spec 137 note (2026-12-02); text only, no new check. task-498 C1: four practices, the fourth in build and fix briefs only
+  it('L2: every brief, build or record-only, holds lane practice lines 1 to 3; practice 4 is in build and fix briefs only', () => {
     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
       expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
       expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
@@ -338,6 +356,17 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
       expect(e).toContain('run the station after each large commit, not once at the end');
     }
+  });
+  // task-498 C1 (RR-0751, "yes to both"): lane practice 4, the station suite on the last work commit before the review inputs, said in build and fix briefs only
+  it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
+    for (const ty of ['build', 'fix']) {
+      const e = lensBrief(ty, 'scripts/analysis/x.mjs, src/tests/');
+      expect(e, ty).toContain('Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit');
+      expect(e, ty).toContain('only after STATION PASS on that commit');
+    }
+    const r = lensBrief('record', 'docs/specs/00-architecture/08_agents.md');
+    expect(r).not.toContain('Lane practice 4');
+    expect(r).not.toContain('only after STATION PASS');
   });
   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):
   // every plan lens command carries --context, as the output lens commands do.
@@ -626,8 +655,15 @@ const S137 = 'docs/specs/00-architecture/137_mcqueue.md';
 const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analysis/rule-lists.mjs').then((m)=>console.log(JSON.stringify(m.knownTraps('.'))))"], { cwd: ROOT }); return JSON.parse(r.stdout) as { line: string; items: string[] } | null; } catch { return null; } })();
 const ktBlock = (o: { drop?: number; extra?: string; short?: number } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : [])].join('\n');
 const withSpec137 = (board: string) => { fs.mkdirSync(path.join(board, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(board, S137)); };
+const PREP_BOARDS = new Map<string, string>();
+// round 2 fix out-code-review-p3#5: one HOME layout for every save-report case (the station lock lives under it)
+const homeDir = () => { const h = tmp('home'); fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true }); return h; };
 function prepFixture(opts: { type?: string; files?: string | null; status?: string; plan?: string | null; evidence?: boolean } = {}): PF {
   const f = fixture({ type: opts.type ?? 'build', ...(opts.files !== undefined ? { files: opts.files } : {}), noEvidence: !opts.evidence });
+  // speed fix after the station FAIL (task-498, RR-0751): the prepared board of each option set is made once; a later case still builds its base fixture (its own paths) and then replaces that board with a copy of the prepared one (round 2 fix out-code-review-p3#2: a speed cost only)
+  const k = JSON.stringify(opts);
+  const t = PREP_BOARDS.get(k);
+  if (t) { fs.rmSync(f.board, { recursive: true, force: true }); fs.cpSync(t, f.board, { recursive: true, verbatimSymlinks: true }); return { ...f, rev: path.join(f.base, 'rev') }; }
   git(f.board, 'config', 'user.name', 't'); git(f.board, 'config', 'user.email', 't@t'); // plan-prep runs git with a GIT_*-free environment: the identity comes from the repository
   if (!opts.evidence) {
     const rs = run('node', [RL, 'resolve', '--root', f.board, '--files', opts.files ?? 'scripts/analysis/thing.mjs', '--type', opts.type ?? 'build', '--letter', 'F']);
@@ -637,6 +673,9 @@ function prepFixture(opts: { type?: string; files?: string | null; status?: stri
     if (opts.plan !== null) backlog(f.board, ['task', 'edit', f.task, '--plan', `${opts.plan ?? 'step 1: do the thing; step 2: test it'}\n${ktBlock()}`]); // task-493 F7 (c): every plan it writes, overrides included
   }
   if (opts.status) backlog(f.board, ['task', 'edit', f.task, '-s', opts.status]);
+  const tpl = path.join(tmp('prep-template'), 'board');
+  fs.cpSync(f.board, tpl, { recursive: true, verbatimSymlinks: true });
+  PREP_BOARDS.set(k, tpl);
   return { ...f, rev: path.join(f.base, 'rev') };
 }
 const prep = (f: Fx, phase: string, extra: string[] = [], env: Record<string, string> = {}) => run('node', [RL, 'plan-prep', phase, '--task', f.task, '--lane', 'BL-T1', '--board', f.board, '--backlog-bin', backlogBin(), '--launch-args', JSON.stringify(f.args.slice(6)), ...extra], { env: { ...ID, DEEPSEEK_API_KEY: 'dummy', DOTENV_CONFIG_PATH: DUMMY_ENV, ...env } });
@@ -1053,12 +1092,28 @@ describe('task-493 BR1: the grounder brief states the cite rules 1 to 13', () =>
   const PHRASES = ['the full id of the findings list', 'has no space', 'one line number that exists', 'copied from that one line', '20 or more characters', 'no double quote, no backtick and no asterisk',
     'unique across all verdict lines', 'at most 3 times in its file', 'a reason of 30 or more characters', 'a Ruled line for every output', 'pending that item', 'never as a ruling', 'names every earlier sentence it replaces',
     'a lane report or a backlog card may not be cited'];
-  it('every rule is numbered (1) to (13) and pinned by its key phrase in the build and fix briefs', () => {
+  it('every rule is numbered (1) to (13), in order, and pinned by its key phrase in the build and fix briefs', () => {
     for (const type of ['build', 'fix']) {
       const x = extraOf({ type, files: 'scripts/analysis/x.mjs' });
-      for (let n = 1; n <= 13; n += 1) expect(x, `${type} (${n})`).toContain(`(${n}) `);
+      // task-498 C1 (task-493 round 2 p2#6): the thirteen markers run in order inside the rule sentence, each after the one before
+      const start = x.indexOf('The cite rules the close check enforces');
+      expect(start, type).toBeGreaterThan(-1);
+      let at = start;
+      for (let n = 1; n <= 13; n += 1) { const k = x.indexOf(`(${n}) `, at); expect(k, `${type} (${n}) after (${n - 1})`).toBeGreaterThan(at); at = k; }
       for (const p of PHRASES) expect(x, `${type} ${p}`).toContain(p);
     }
+  });
+  // task-498 C1 (RR-0751): one copy of the rules: the brief's rule sentence is the close check's export, and backlog-lane.mjs retypes no rule
+  it('GF3: the build brief holds GROUNDER_RULES_TEXT exactly and the six Validation labels from the export; backlog-lane.mjs holds no literal rule (5)', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { GROUNDER_RULES: string[]; GROUNDER_RULES_TEXT: string; VALIDATION_LABELS: string[] };
+    expect(m.GROUNDER_RULES).toHaveLength(13);
+    expect(m.GROUNDER_RULES_TEXT).toBe(`The cite rules the close check enforces (scripts/hooks/check-lane-close.mjs grounderErrors): ${m.GROUNDER_RULES.slice(0, 10).join('; ')}. Stated rules, not checked (RR-0715): ${m.GROUNDER_RULES.slice(10).join('; ')}.`);
+    const x = extraOf({ type: 'build', files: 'scripts/analysis/x.mjs' });
+    expect(x).toContain(m.GROUNDER_RULES_TEXT);
+    expect(x).toContain(`labels ${m.VALIDATION_LABELS.join(', ')} (the close refuses a missing label)`);
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/analysis/backlog-lane.mjs'), 'utf8');
+    expect(src).not.toContain('(5) the quote is 20 or more characters');
+    expect(src).not.toContain('labels plan, findings, descriptors');
   });
 });
 
@@ -1257,5 +1312,356 @@ describe('task-493 M1, E1, V-brief: the launcher', () => {
       expect(x, type).toContain('the close refuses a missing label');
       expect(x, type).toContain('Validation section');
     }
+  });
+});
+
+// ---- task-498 C2 (RR-0744): `rule-lists.mjs save-report` saves a read-only seat or grounder session's text once, checked first by the close check's own functions; MC6 and LC2 (plan-prep). ----
+describe('task-498 C2: save-report', () => {
+  const LOCK_NAME = ['SUITE', 'lock'].join('.');
+  const saveR = (f: Fx, name: string, text: string, o: { home?: string; laneDir?: string } = {}) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, '--root', f.board, ...(o.laneDir ? ['--lane-dir', o.laneDir] : [])], { input: text, env: { ...ID, HOME: o.home ?? homeDir() } });
+  const LD2 = 'docs/reports/lanes/2026-12-04/BL-T1';
+  const OUT = 'REVIEW template=lens-code-review.md model=stub at=2026-12-04T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nBUG severity=HIGH — clause "x" — src/a.ts:2 "y" — the claim — the fix\nVERDICT: FAIL\n';
+  const SRC = 'export const one = 1;\nexport const quotedLine = "the line a grounder quotes in a verdict";\n';
+  const laneBoard = () => {
+    const f = prepFixture();
+    fs.mkdirSync(path.join(f.board, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(f.board, 'src/a.ts'), SRC);
+    fs.mkdirSync(path.join(f.board, LD2), { recursive: true });
+    fs.writeFileSync(path.join(f.board, LD2, 'TASK'), `${f.task}\n`);
+    fs.writeFileSync(path.join(f.board, LD2, 'out-code-review.txt'), OUT);
+    backlog(f.board, ['task', 'edit', f.task, '-a', '@lane-BL-T1']);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'lane folder');
+    return f;
+  };
+  const VAL = `\n## Validation\n${['plan', 'findings', 'descriptors', 'milestone', 'exploit', 'red-green'].map((x) => `- ${x}: read src/a.ts:1 for this duty`).join('\n')}\n`;
+  const ruled = (f: Fx) => { const t = fs.readFileSync(path.join(f.board, LD2, 'out-code-review.txt'), 'utf8'); return `Ruled: out-code-review.txt sha256:${crypto.createHash('sha256').update(t).digest('hex').slice(0, 12)} findings:1`; };
+  const grounder = (f: Fx, quote: string, file = 'src/a.ts', line = 2) => `Grounder: Oak-Rule-Q1\nLane: BL-T1\n${ruled(f)}\nout-code-review#1 REJECTED ${file}:${line} "${quote}" the code already handles the case the lens names here\n${VAL}`;
+  const SEAT = '# Integration seat\n### integration#1 HIGH: the gate reads the wrong ref at the board head\n';
+
+  it('SV1: a seat text is saved byte-equal and the printed Seat line holds its sha256', () => {
+    const f = prepFixture();
+    const r = saveR(f, 'seat-integration-1.md', SEAT);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const p = path.join(dirOf(f), 'seat-integration-1.md');
+    expect(fs.readFileSync(p, 'utf8')).toBe(SEAT);
+    expect(r.stdout).toContain(`Seat: integration docs/reports/reviews/${f.task}/seat-integration-1.md sha256:${crypto.createHash('sha256').update(SEAT).digest('hex').slice(0, 12)}`);
+    const rc = saveR(f, 'seat-reality-check-2.md', '### reality-check#1 MED: a figure\n');
+    expect(rc.status, rc.stdout + rc.stderr).toBe(0);
+    expect(rc.stdout).toMatch(/^Seat: reality-check docs\/reports\/reviews\/task-\d+\/seat-reality-check-2\.md sha256:[0-9a-f]{12}$/m);
+  });
+  it('SV2: a seat text with no finding line is refused with the close check text and no file is written', () => {
+    const f = prepFixture();
+    const r = saveR(f, 'seat-integration-1.md', '# Integration seat\nnothing found\n');
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain(`Seat integration: docs/reports/reviews/${f.task}/seat-integration-1.md holds no finding line (form: "### <seat id>#<n> CRITICAL|HIGH|MED|LOW|NIT: ..."); a seat file with no finding line is not a seat report`);
+    expect(fs.existsSync(path.join(dirOf(f), 'seat-integration-1.md'))).toBe(false);
+  });
+  it('SV3, SV9: a quote not on its cited line is refused with the grounderErrors line, the same line --outcomes prints; corrected, the file is saved and the Ruled line printed', () => {
+    const f = laneBoard();
+    const bad = grounder(f, 'a quote that is nowhere in that file at all');
+    const r = saveR(f, 'GROUNDER.md', bad, { laneDir: LD2 });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    const lines = r.stderr.trim().split('\n').filter((l) => !l.startsWith('save-report:'));
+    expect(lines).toEqual(['GROUNDER.md: finding out-code-review#1: the quote is not on src/a.ts:2']);
+    expect(fs.existsSync(path.join(f.board, LD2, 'GROUNDER.md'))).toBe(false);
+    // SV9 (no copy): --outcomes on the same folder with the same text prints the same line
+    fs.writeFileSync(path.join(f.board, LD2, 'GROUNDER.md'), bad);
+    const o = run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--outcomes', LD2], { cwd: f.board, env: ID });
+    expect(o.stdout.trim().split('\n').slice(1)).toEqual(lines);
+    fs.rmSync(path.join(f.board, LD2, 'GROUNDER.md'));
+    const good = grounder(f, 'the line a grounder quotes in a verdict');
+    const ok = saveR(f, 'GROUNDER.md', good, { laneDir: LD2 });
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(f.board, LD2, 'GROUNDER.md'), 'utf8')).toBe(good);
+    expect(ok.stdout).toContain(ruled(f));
+  });
+  it('SV4: GROUNDER-PLAN.md with a stale Plan line is refused naming the expected line', () => {
+    const f = prepFixture();
+    const r = saveR(f, 'GROUNDER-PLAN.md', 'Grounder: Oak-Rule-Q1\nLane: BL-T1\nPlan: ' + f.task + ' sha256:000000000000\n');
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(new RegExp(`the Plan line "Plan: ${f.task} sha256:000000000000" is not the hash of the task as it is now .*expected: Plan: ${f.task} sha256:[0-9a-f]{12}`));
+    expect(fs.existsSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'))).toBe(false);
+  });
+  it('SV5: a lane GROUNDER.md with no "## Validation" section is refused naming the six labels (no launch commit found: required, fail closed)', () => {
+    const f = laneBoard();
+    const r = saveR(f, 'GROUNDER.md', grounder(f, 'the line a grounder quotes in a verdict').replace(VAL, '\n'), { laneDir: LD2 });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/Validation[^\n]*plan, findings, descriptors, milestone, exploit, red-green/);
+  });
+  it('SV6: a cite under docs/reports/lanes/ is refused with the close check text', () => {
+    const f = laneBoard();
+    const r = saveR(f, 'GROUNDER.md', grounder(f, 'BUG severity=HIGH — clause', `${LD2}/out-code-review.txt`, 2), { laneDir: LD2 });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain(`GROUNDER.md: finding out-code-review#1: ${LD2}/out-code-review.txt is a lane report; cite the code or the spec the grounder opened, not a lens output`);
+  });
+  it('SV7, SV7b: a station lock naming the root (through a symlink) is refused with its path, time and recovery; a lock naming another worktree saves; a lock in another form is refused', () => {
+    const f = prepFixture();
+    const h = homeDir();
+    const link = path.join(tmp('link'), 'board-link');
+    fs.symlinkSync(f.board, link);
+    const lockPath = path.join(h, 'Buildo-scratch', LOCK_NAME);
+    fs.writeFileSync(lockPath, `owner push-station suite abc123456 ${link} 2026-12-04T10:00:00Z\n`);
+    const r = saveR(f, 'seat-integration-1.md', SEAT, { home: h });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain(`a station run is in progress in ${f.board} (lock ${lockPath}, written 2026-12-04T10:00:00Z); save after it ends. If no station run is alive, the operator removes the stale lock; a session cannot`);
+    expect(fs.existsSync(path.join(dirOf(f), 'seat-integration-1.md'))).toBe(false);
+    fs.writeFileSync(lockPath, `owner push-station suite abc123456 ${tmp('other')} 2026-12-04T10:00:00Z\n`);
+    const ok = saveR(f, 'seat-integration-1.md', SEAT, { home: h });
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    fs.writeFileSync(lockPath, 'held by hand\n');
+    const odd = saveR(f, 'seat-integration-2.md', SEAT, { home: h });
+    expect(odd.status, odd.stdout + odd.stderr).toBe(3);
+    expect(odd.stderr).toMatch(/is not in the form the push station writes.*fail closed/);
+  });
+  it('SV8: an existing name is refused and its bytes are unchanged', () => {
+    const f = prepFixture();
+    expect(saveR(f, 'seat-integration-1.md', SEAT).status).toBe(0);
+    const r = saveR(f, 'seat-integration-1.md', '### integration#1 LOW: another text\n');
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/already exists: a name is written once/);
+    expect(fs.readFileSync(path.join(dirOf(f), 'seat-integration-1.md'), 'utf8')).toBe(SEAT);
+  });
+  it('SV10: a FOLD-CHECK.md checked by the lane is refused with the gate text', async () => {
+    const f = prepFixture();
+    fs.mkdirSync(dirOf(f), { recursive: true });
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), 'Grounder: Oak-Rule-Q1\nLane: BL-T1\n');
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string; FOLD_CHECK_FORM: string };
+    const r = saveR(f, 'FOLD-CHECK.md', `Checked by: BL-T1\nVerdict: PASS\nPlan: ${f.task} sha256:${m.planHash(fs.readFileSync(taskFile(f), 'utf8'))}\n`);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain(`FOLD-CHECK.md: Checked by "BL-T1" is the lane (BL-T1) or a name that contains or is contained in it; a separate agent must check (${m.FOLD_CHECK_FORM})`);
+  });
+  it('SV11: empty text is refused and no file or temporary file remains', () => {
+    const f = prepFixture();
+    const r = saveR(f, 'seat-integration-1.md', '  \n\n');
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/the text is empty/);
+    expect(names(f, /^seat-integration-1\.md/)).toEqual([]);
+  });
+  it('SV12: a stale <name>.tmp from an interrupted run does not block a save; the final file is whole and the temporary file is gone', () => {
+    const f = prepFixture();
+    fs.mkdirSync(dirOf(f), { recursive: true });
+    fs.writeFileSync(path.join(dirOf(f), 'seat-integration-1.md.tmp'), '### integration#1 HIGH: a half wri');
+    const r = saveR(f, 'seat-integration-1.md', SEAT);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(dirOf(f), 'seat-integration-1.md'), 'utf8')).toBe(SEAT);
+    expect(names(f, /\.tmp$/)).toEqual([]);
+  });
+});
+
+describe('task-498 C2: plan-prep review, the bound and the lens count', () => {
+  const REC = (() => {
+    const p = path.join(tmp('stubrec6'), 'review-rec.mjs');
+    fs.writeFileSync(p, `import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
+const a = process.argv; const file = a[3]; const tpl = path.basename(a[a.indexOf('--template') + 1]);
+fs.appendFileSync(process.env.STUB_LOG, (process.env.DEEPSEEK_REVIEW_MAX_CHARS || 'unset') + '\\n');
+console.log('REVIEW template=' + tpl + ' model=stub at=2026-11-21T00:00:00.000Z file_sha256=' + crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') + ' prompt_sha256=' + 'c'.repeat(64));
+if (process.env.STUB_NOTES) console.log('**BUG** severity=HIGH (a working note the model kept)');
+console.log('VERDICT: PASS on stub');
+`);
+    return p;
+  })();
+  it('MC6 (task-493 round 2 p1#1): an ambient bound with --max-chars 120000 gives every spawn 120000', () => {
+    const f = prepFixture();
+    const log = path.join(f.base, 'stub6.log'); fs.writeFileSync(log, '');
+    const r = prep(f, 'review', ['--review-bin', REC, '--max-chars', '120000'], { STUB_LOG: log, DEEPSEEK_REVIEW_MAX_CHARS: '130000', DEEPSEEK_REVIEW_RULING: 'RR-0712' });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toBe('120000');
+  });
+  it('LC2 (orchestrator item 41, part i): an output holding a decorated working-notes finding line makes plan-prep review exit 1 with the close check line and keeps no plan-*.txt', () => {
+    const f = prepFixture();
+    const log = path.join(f.base, 'stub7.log'); fs.writeFileSync(log, '');
+    const r = prep(f, 'review', ['--review-bin', REC], { STUB_LOG: log, STUB_NOTES: '1' });
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stderr).toMatch(new RegExp(`${f.task}: plan-\\S+\\.txt: finding lines altered or unparsable \\(the strict reading counts 0 BUG/DEFER lines, a loose reading 1\\): restore the review tool's own output`));
+    expect(names(f, /^(in-)?plan-.*\.txt$/)).toEqual([]);
+  });
+});
+
+// ---- task-498 C3: check-lane-close.mjs --outcomes on a plan folder (--task, --lane): the triage outcome form is checked when the triage is written ----
+describe('task-498 C3: --outcomes on a plan folder', () => {
+  const CLC = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
+  const outcomes = (f: Fx, extra: string[] = ['--task', f.task, '--lane', 'BL-T1']) => run('node', [CLC, '--outcomes', `docs/reports/reviews/${f.task}`, ...extra], { cwd: f.board, env: ID });
+  const commitAll = (f: Fx) => { git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'triage'); };
+  const planBoard = (sev = 'HIGH', triage = '') => { const f = prepFixture({ evidence: true }); stripRound(f); confirmSeat(f, 'integration', sev); fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), triage); commitAll(f); return f; };
+  it('TT1, TT4: a HIGH BUG with task:task-9 is refused "is not allowed for a HIGH BUG finding", the same line plan-prep post prints', () => {
+    const f = planBoard('HIGH', 'int#1 task:task-9\n');
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    const lines = r.stdout.trim().split('\n').slice(1);
+    const hit = lines.find((l) => l.includes('is not allowed for a HIGH BUG finding'));
+    expect(hit, r.stdout).toBeDefined();
+    const p = prep(f, 'post');
+    expect(p.status, p.stdout + p.stderr).toBe(1);
+    expect(p.stderr.split('\n')).toContain(hit);
+  });
+  it('TT2: a MED CONFLICT with pile is refused "a CONFLICT takes ruling or folded only"', () => {
+    const f = prepFixture({ evidence: true }); stripRound(f); confirmSeat(f, 'integration', 'MED');
+    const gp = path.join(dirOf(f), 'GROUNDER-PLAN.md');
+    fs.writeFileSync(gp, fs.readFileSync(gp, 'utf8').replace(/^int#1 CONFIRMED (.*) MED real$/m, 'int#1 CONFLICT $1 MED the operator rules whether the gate reads the board ref'));
+    fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), 'int#1 pile:"a reason that is long enough to pass the length rule"\n');
+    commitAll(f);
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stdout).toContain('a CONFLICT takes ruling or folded only, not pile');
+  });
+  it('TT3: a folded quote not yet on the card passes --outcomes and is refused by post until it is on the card', () => {
+    const f = planBoard('HIGH', 'int#1 folded:"words the fold will put on the card later"\n');
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.trim()).toBe('checked 1 ids');
+    const p = prep(f, 'post');
+    expect(p.status, p.stdout + p.stderr).toBe(1);
+    expect(p.stderr).toMatch(/is not in the task text/);
+    backlog(f.board, ['task', 'edit', f.task, '--append-plan', 'words the fold will put on the card later']);
+    const ok = prep(f, 'post');
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+  it('TT4b: a Grounder named as an assignee of the card is refused with the gate text; an unread card is refused (fail closed)', () => {
+    const f = planBoard('HIGH', 'int#1 folded:"the plan text of the fixture task"\n');
+    backlog(f.board, ['task', 'edit', f.task, '-a', '@grounder-fixture']);
+    commitAll(f);
+    const r = outcomes(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stdout).toContain(`GROUNDER-PLAN.md: Grounder "grounder-fixture" is, contains or is contained in an assignee of ${f.task} (@grounder-fixture); a separate agent must ground`);
+    const u = outcomes(f, ['--task', 'task-999', '--lane', 'BL-T1']);
+    expect(u.status, u.stdout + u.stderr).toBe(1);
+    expect(u.stdout).toContain('task-999: the card cannot be read at HEAD, so its assignee list and text cannot be checked (fail closed)');
+  });
+  it('TT5: a plan folder without --task (or --lane) is refused naming both', () => {
+    const f = planBoard('HIGH', 'int#1 folded:"the plan text of the fixture task"\n');
+    for (const extra of [[], ['--lane', 'BL-T1'], ['--task', f.task]]) {
+      const r = outcomes(f, extra);
+      expect(r.status, r.stdout + r.stderr).toBe(1);
+      expect(r.stdout).toMatch(/needs --task task-N and --lane <name>/);
+    }
+    const ok = outcomes(f);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+});
+
+// ---- task-498 C3b (RR-0762 D4 a; task-493 A6, D4 with F5): plan-prep post --new-round keeps the earlier round as Superseded lines that no count reads ----
+describe('task-498 C3b: post --new-round and the Superseded lines', () => {
+  const twoRounds = () => {
+    const f = prepFixture({ evidence: true });
+    stripRound(f);
+    confirmSeat(f, 'integration', 'HIGH');
+    fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), 'int#1 folded:"the plan text of the fixture task"\n');
+    const one = prep(f, 'post');
+    expect(one.status, one.stdout + one.stderr).toBe(0);
+    confirmSeat(f, 'reality-check', 'HIGH');
+    fs.writeFileSync(path.join(dirOf(f), 'TRIAGE-PLAN.md'), 'int#1 folded:"the plan text of the fixture task"\nrea#1 folded:"the plan text of the fixture task"\n');
+    return f;
+  };
+  const lines = (f: Fx) => planText(f).split('\n').map((l) => l.trim()).filter(Boolean);
+  it('NR9d: post --new-round leaves one live round line, a Superseded round 1 line and the prefixed old outcome lines; without the flag the refusal names it', () => {
+    const f = twoRounds();
+    const before = planText(f);
+    const no = prep(f, 'post');
+    expect(no.status, no.stdout + no.stderr).toBe(3);
+    expect(no.stderr).toMatch(/plan-prep post --new-round, which keeps the earlier round as Superseded lines/);
+    expect(planText(f)).toBe(before);
+    const r = prep(f, 'post', ['--new-round']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const ls = lines(f);
+    expect(ls.filter((l) => /^Plan review round \d+:/.test(l))).toEqual([`Plan review round 1: 2 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/${f.task}/GROUNDER-PLAN.md; triage docs/reports/reviews/${f.task}/TRIAGE-PLAN.md`]);
+    expect(ls).toContain(`Superseded plan review round 1: 1 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/${f.task}/GROUNDER-PLAN.md; triage docs/reports/reviews/${f.task}/TRIAGE-PLAN.md`);
+    expect(ls).toContain('Superseded round 1 int#1 HIGH folded the plan text of the');
+    expect(ls).toContain('int#1 HIGH folded the plan text of the');
+    expect(ls).toContain('rea#1 HIGH folded the plan text of the');
+    expect(ls.indexOf('Superseded round 1 int#1 HIGH folded the plan text of the')).toBeLessThan(ls.indexOf('int#1 HIGH folded the plan text of the'));
+  });
+  it('SR1: the launch gate counts one round with a Superseded line present (no round or summary refusal)', () => {
+    const f = twoRounds();
+    expect(prep(f, 'post', ['--new-round']).status).toBe(0);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'round 2');
+    const r = lane(f, ['--dry-run']);
+    expect(r.stderr).not.toMatch(/Implementation Plan field lacks/);
+    expect(r.stderr).not.toMatch(/holds no "Plan review round/);
+    expect(r.stderr).toMatch(/Plan line/); // the plan text changed, so only the Plan line is stale: the grounder re-issues it
+  });
+  it('SR2: a second post after --new-round does not refuse on the Superseded line', () => {
+    const f = twoRounds();
+    expect(prep(f, 'post', ['--new-round']).status).toBe(0);
+    const again = prep(f, 'post');
+    expect(again.status, again.stdout + again.stderr).toBe(0);
+    expect(first(again)).toMatch(/nothing to post/);
+  });
+  it('SR3: outcomeErrors in plan mode judges an id only by its live line: a prefixed old line does not stand in for it', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { outcomeErrors: (a: Record<string, unknown>) => { errors: string[] } };
+    const verdicts = new Map([['x#1', { word: 'CONFIRMED', file: 'a', line: 1, quote: 'q', reason: 'HIGH real' }]]);
+    const base = { verdicts, triageText: 'x#1 folded:"the plan text of the fixture task"\n', lensKinds: new Map(), mode: 'plan', facts: { taskText: () => 'the plan text of the fixture task' } };
+    const wrap = (t: string) => `<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${t}\n<!-- SECTION:FINAL_SUMMARY:END -->`;
+    const live = 'Review round 1: 1 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder g; triage t';
+    const old = m.outcomeErrors({ ...base, summary: { text: wrap(`${live}\nSuperseded round 1 x#1 HIGH folded the plan text of the`), headText: '', grounderPath: 'g', triagePath: 't' } });
+    expect(old.errors.join('\n')).toMatch(/lacks 1 of 2 required line/);
+    const ok = m.outcomeErrors({ ...base, summary: { text: wrap(`${live}\nSuperseded round 1 x#1 HIGH folded the plan text of the\nx#1 HIGH folded the plan text of the`), headText: '', grounderPath: 'g', triagePath: 't' } });
+    expect(ok.errors).toEqual([]);
+  });
+});
+
+// ---- task-498 C5 (RR-0754): the launch gate is one function, planGateAt (check-lane-close.mjs), read by the launch and by backlog-next.mjs --lanes ----
+describe('task-498 C5: planGateAt, the launch bytes and next card ready', () => {
+  it('NX2: a next card whose plan evidence passes the gate prints "plan reviewed" with its Plan hash', () => {
+    const f = prepFixture({ evidence: true });
+    backlog(f.board, ['task', 'edit', f.task, '-l', 'LANE-X']);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'label');
+    const r = run('node', [path.join(ROOT, 'scripts/analysis/backlog-next.mjs'), '--root', f.board, '--lanes'], { env: ID });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.trim()).toMatch(new RegExp(`^LANE-X: no running card; next ${f.task}: plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`));
+    expect(lane(f, ['--dry-run']).status).toBe(0); // the launch gate agrees
+  });
+  it('LG1: the launch dry run prints the exact "plan gate ok" line; a refusal is stderr lines "backlog-lane: refused: plan gate: ..." and exit 3', async () => {
+    const f = fixture();
+    const r = lane(f, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planGateAt: (a: { board: string; taskId: string; lane: string }) => { errors: string[]; lists: number; findings: number; line: string } };
+    const gate = m.planGateAt({ board: f.board, taskId: f.task, lane: 'BL-T1' });
+    expect(gate.errors).toEqual([]);
+    expect(r.stdout.split('\n')).toContain(`plan gate ok: ${gate.lists} lists, ${gate.findings} findings, ${gate.line.replace(/^Plan: \S+ /, 'Plan ')}`);
+    const n = fixture({ noEvidence: true });
+    const x = lane(n, ['--dry-run']);
+    expect(x.status, x.stdout + x.stderr).toBe(3);
+    const lines = x.stderr.trim().split('\n');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const l of lines) expect(l).toMatch(/^backlog-lane: refused: plan gate: /);
+    expect(lines).toEqual(m.planGateAt({ board: n.board, taskId: n.task, lane: 'BL-T1' }).errors.map((e) => `backlog-lane: refused: plan gate: ${e}`));
+  });
+});
+
+// task-498 round 1 fixes (grounder Pine-Rule-K4): save-report out-code-review-p2#1 (MED), p2#2 (MED), p2#3 (LOW) and p2#6 (LOW)
+describe('task-498 round 1: save-report refusals', () => {
+  const sr = (f: Fx, name: string, text: string, extra: string[] = []) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, ...extra], { input: text, env: { ...ID, HOME: homeDir() } });
+  const planLine = async (f: Fx) => { const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string }; return `Plan: ${f.task} sha256:${m.planHash(fs.readFileSync(taskFile(f), 'utf8'))}`; };
+  const OUT = 'REVIEW template=lens-compliance.md model=stub at=2026-12-04T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nMET - c - d - e\nVERDICT: PASS on stub\n';
+  it('RF1 (p2#1): a lane GROUNDER.md with no --root is refused naming --root (exit 2), not saved under the board default', () => {
+    const f = prepFixture();
+    const r = sr(f, 'GROUNDER.md', 'Grounder: Oak\nLane: BL-T1\n', ['--lane-dir', 'docs/reports/lanes/2026-12-04/BL-T1']);
+    expect(r.status, r.stdout + r.stderr).toBe(2);
+    expect(r.stderr).toContain('GROUNDER.md needs --root <lane worktree>');
+  });
+  it('RF2 (p2#2): a GROUNDER-PLAN.md or a lane GROUNDER.md with no lens output in its folder is refused', async () => {
+    const f = prepFixture();
+    const r = sr(f, 'GROUNDER-PLAN.md', `Grounder: Oak\nLane: BL-T1\n${await planLine(f)}\n`, ['--root', f.board]);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/no lens output \(plan-\*\.txt\) in docs\/reports\/reviews\/task-\d+\//);
+    const l = sr(f, 'GROUNDER.md', 'Grounder: Oak\nLane: BL-T1\n', ['--root', f.board, '--lane-dir', 'docs/reports/lanes/2026-12-04/BL-T1']);
+    expect(l.status, l.stdout + l.stderr).toBe(3);
+    expect(l.stderr).toMatch(/no lens output \(plan-\*\.txt or out-\*\.txt\) in docs\/reports\/lanes\/2026-12-04\/BL-T1\//);
+  });
+  it('RF3 (p2#6): a Seat line whose file is absent is refused with the close check text', async () => {
+    const f = prepFixture();
+    fs.mkdirSync(dirOf(f), { recursive: true });
+    fs.writeFileSync(path.join(dirOf(f), 'plan-compliance-x.txt'), OUT);
+    const ruled = `Ruled: plan-compliance-x.txt sha256:${crypto.createHash('sha256').update(OUT).digest('hex').slice(0, 12)} findings:0`;
+    const seat = `docs/reports/reviews/${f.task}/seat-integration-9.md`;
+    const r = sr(f, 'GROUNDER-PLAN.md', `Grounder: Oak\nLane: BL-T1\n${ruled}\nSeat: integration ${seat} sha256:000000000000\n${await planLine(f)}\n`, ['--root', f.board]);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toContain(`Seat integration: ${seat} is not in the repo (the file the Seat line names must be committed)`);
+  });
+  it('RF4 (p2#3): a name that is an Object property (toString, constructor) is a usage error', () => {
+    const f = prepFixture();
+    for (const name of ['toString', 'constructor']) expect(sr(f, name, 'x\n', ['--root', f.board]).status, name).toBe(2);
   });
 });

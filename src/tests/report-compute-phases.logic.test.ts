@@ -15,6 +15,7 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
 import { goldenBatch } from './steps/compute_maxbld_scenarios/golden25-harness';
+import { neighboursPoolAnswer } from './factories';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped CommonJS module surface
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -26,7 +27,8 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
 }));
 const poolQuery = vi.fn();
-vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a) }, withTransaction: vi.fn() }));
+// task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The neighbours read takes its own client of the pool (connect).
+vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) }, withTransaction: vi.fn() }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 vi.mock('../../scripts/lib/step/config.js', () => ({ resolveConfig: async () => ({ values: h.cfg.values }) }));
 vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
@@ -70,7 +72,11 @@ const parcelRow = (row: Json): Json => ({
 });
 /** The scripted pool of customer-report-compute.logic.test.ts: the parcels read, the two lookups, the batch statement, the stamp, input-stamp and record reads. */
 const use = (batch: Json[], stored: PendingOption[] = []): void => {
-  poolQuery.mockImplementation(async (text: string) => {
+  poolQuery.mockImplementation(async (text: string, params?: unknown[]) => {
+    // task-506 (MF-110 stage 2), dated 2026-12-04: the neighbours read (its own client; no settings stored), before the throw on an unexpected
+    // query; its time falls inside project_ms, so the seven phase keys do not move. Prior script: without this line.
+    const nb = neighboursPoolAnswer(text, params);
+    if (nb) return nb;
     if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }] };
     if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored };
     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: [parcelRow(ROW)] };

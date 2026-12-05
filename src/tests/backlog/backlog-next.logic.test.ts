@@ -2,7 +2,9 @@
 // Test 7 of 11: scripts/analysis/backlog-next.mjs --root <dir> --today <date> lists LATER/WAITS tasks that are not drafts, whose dependencies are DONE
 // (a MERGED dependency counts when its `merged-into:` target is DONE; FROZEN blocks), whose `when:` ids are DONE; due and overdue listed in their own sections.
 import { describe, expect, it } from 'vitest';
-import { backlog, makeProject, mk, script } from './helpers';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { backlog, makeProject, mk, run, script, tmp } from './helpers';
 
 function fixture() {
   const d = makeProject();
@@ -83,5 +85,50 @@ describe('backlog-next (test 7)', () => {
     expect(section(r.stdout, /OVERDUE/)).toContain(ids.overdue);
     expect(section(r.stdout, /DUE/)).toContain(ids.dueSoon);
     expect(section(r.stdout, /DUE/)).not.toMatch(idRe(ids.overdue));
+  });
+});
+
+// task-498 C5 (RR-0754): backlog-next.mjs --lanes prints, per LANE-* label, the running card and its stage and whether the next card's plan passes the launch gate; the default output is unchanged.
+describe('task-498 C5: backlog-next --lanes (next card ready)', () => {
+  const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+  const g = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', ...a], { cwd, env: ID });
+  const board = (o: { worktree?: boolean; next?: boolean } = {}) => {
+    const d = makeProject();
+    const base = tmp('next-lanes');
+    const running = mk(d, 'Running card', ['-s', 'RUNNING', '-a', '@lane-r1', '-l', 'LANE-A', '--type', 'build']);
+    const wt = path.join(base, 'wt-r1');
+    backlog(d, ['task', 'edit', running, '--append-notes', `2026-12-04 taken on the board at lane launch (lane r1, worktree ${wt}, branch wf2/r1), RR-0240`]);
+    const next = o.next === false ? null : mk(d, 'Next card', ['-s', 'LATER', '-l', 'LANE-A', '--type', 'build']);
+    g(d, 'add', '-A'); g(d, 'commit', '-q', '-m', 'cards');
+    if (o.worktree !== false) {
+      g(d, 'worktree', 'add', '-q', '-b', 'wf2/r1', wt, 'HEAD');
+      const ld = path.join(wt, 'docs/reports/lanes/2026-12-04/r1'); fs.mkdirSync(ld, { recursive: true });
+      fs.writeFileSync(path.join(ld, 'TASK'), `${running}\n`); fs.writeFileSync(path.join(ld, 'out-code-review.txt'), 'x\n');
+      g(wt, 'add', '-A'); g(wt, 'commit', '-q', '-m', 'lane work');
+    }
+    return { d, running, next };
+  };
+  const lanes = (d: string) => script('scripts/analysis/backlog-next.mjs', ['--root', d, '--today', '2026-11-20', '--lanes']);
+  it('NX1: a running lane in output review with a next card that has no plan evidence prints the NO line', () => {
+    const { d, running, next } = board();
+    const r = lanes(d);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.trim()).toBe(`LANE-A: ${running} output review; next ${next}: NO reviewed plan; start its plan review now (RR-0754)`);
+  });
+  it('NX3: a RUNNING card with no worktree is not a running card', () => {
+    const { d, next } = board({ worktree: false });
+    expect(lanes(d).stdout.trim()).toBe(`LANE-A: no running card; next ${next}: NO reviewed plan; start its plan review now (RR-0754)`);
+  });
+  it('NX5: a label with a running card and no LATER or WAITS card prints "no next card of this label"', () => {
+    const { d, running } = board({ next: false });
+    expect(lanes(d).stdout.trim()).toBe(`LANE-A: ${running} output review; no next card of this label`);
+  });
+  it('NX4: the default output is the same with live lanes present and without them (the lane lines never reach it)', () => {
+    const a = board(); const b = board({ worktree: false });
+    const ra = next(a.d); const rb = next(b.d);
+    expect(ra.status, ra.stderr).toBe(0);
+    expect(ra.stdout).toBe(rb.stdout);
+    expect(ra.stdout).not.toMatch(/LANE-A|NO reviewed plan/);
+    expect(ra.stdout).toMatch(/^READY: \d+\n/);
   });
 });

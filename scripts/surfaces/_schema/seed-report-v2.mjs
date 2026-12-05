@@ -484,6 +484,10 @@ for (const [name, label] of [['address_number', 'Street number'], ['linear_name_
 // MF-106 (task-484, the footer date commit; RR-0661 Q2, RR-0664; register row FE-64): the footer's Data as of date binds the lot's by-law results row
 // (bylaw_resolution_lots.resolved_at, the date the loading screen shows as By-law results dated), the one source of its kind in binding-sources.json.
 idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at', label: 'Data as of', type: 'text', status: 'live', source: 'bylaw_resolution_lots:resolved_at', render: 'rendered', note: 'MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value' });
+// MF-110 (task-506 commit 2; RR-0667 ASK 1, "ASK 1 approved."; register row FE-65): the answer to "Did the neighbours build bigger?" binds the
+// coa_neighbours source (binding-sources.json; scripts/surfaces/_schema/coa-neighbours-contract.json member answer). The producer writes the sentence from
+// the stored neighbours read (src/lib/report-projection/read-stored.ts readCoaNeighbours) with the page rule neighbours_answer; never stored in the record.
+out.find((x) => x.id === 'coa').fields.push({ path: 'scenarios.cards[].coa.nbr_answer', name: 'nbr_answer', label: 'Did the neighbours build bigger', type: 'text', status: 'live', source: 'coa_neighbours:answer', render: 'rendered', note: 'MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available' });
 for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number', 'm', 'frontage_m'], ['depth_m', 'Depth', 'number', 'm', 'depth_m'], ['zone_label', 'Zone', 'text', null, 'zoning_zn_string']]) {
   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
 }

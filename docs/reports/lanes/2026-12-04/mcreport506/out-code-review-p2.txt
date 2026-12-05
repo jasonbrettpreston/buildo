@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-04T18:26:32.180Z file_sha256=2e65103996b2395fc1cdf562c7c62422852beaa17c2362fe9127baff51567196 prompt_sha256=96beacefdda4b912ac31ee8784775a38657ad09aaab6aacffb6feac4718cdd80
+🔍 Lens review of docs/reports/lanes/2026-12-04/mcreport506/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — src/tests/factories.ts:1012 "if (/set_config\('lock_timeout'/.test(text)) return { rows: [{}] };" — the helper does not answer the neighbours read's own timeout statement, which the same diff pins as set_config('statement_timeout', $1, true) (src/tests/customer-report-read.logic.test.ts "expect.stringMatching(/set_config\('statement_timeout'/)"); on the new fakes that statement falls through to whatever unrelated matcher the script already had, and in a script without one it throws and neighboursOrUnavailable swallows it, so the suite still passes with every family option unread — match /set_config\('statement_timeout'/ in the helper (keep the lock_timeout branch only if the read really issues it) so the doc comment's "the time limit setting and set_config" is true
+DEFER severity=LOW — src/tests/customer-report-read.logic.test.ts:84 "import { makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld } from './factories';" — a second import from './factories' directly under the existing one at :83 "import { makeStoredScenarioRow, makeLotStamp, … } from './factories';" — two imports of the same module in one file (no-duplicate-imports bait, easy to let drift) — merge the new names into the existing './factories' import line
+DEFER severity=LOW — src/tests/customer-report-read.logic.test.ts:365 "const read = async (lot: Lot): Promise<{ values: Json; flags: Record<string, boolean> }> => {" — shadows the file's own module-level helper at :90 "const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');", so `read` means a page fetch inside T6n and a file read everywhere else — rename the local helper (for example readPage)
+DEFER severity=LOW — src/tests/customer-report-compute.logic.test.ts:200 "const pending = buildPendingRecord(lot as NonNullable<typeof lot>);" — the NonNullable cast (and :203 "pageForVerdict(stored as NonNullable<typeof stored>)") erases a real null, so a failed computeLot or readCustomerRecord surfaces as a TypeError on .values instead of a clear failure — assert expect(lot).not.toBeNull() / expect(stored).not.toBeNull() before casting
+DEFER severity=LOW — src/tests/property/report-neighbours.property.test.ts:89 "const FAMILIES = ['detached', 'houseplex', 'secondary_suite', 'rear_suite', 'renovation_expand'];" — the unannotated array infers string[], so fc.constantFrom(...FAMILIES) hands `family: string` to neighboursSentence; if its parameter is the imported NeighbourFamily union (neighbours.ts, imported at the top of this file) the file fails typecheck (cannot see the signature) — annotate as NeighbourFamily[] so the property is typed at the boundary it exercises
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:~746 "it('the pair shows exactly one part on every option, read or unread, on every target', () => {" — the name promises every target but the body only calls buildPage once on response(); TARGETS is not looped here (unlike report-page.ui.test.tsx "for (const target of TARGETS as string[])") — either drop "on every target" from the name or loop the targets
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:~733 "projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS })" — the new block uses makeLotStamp, CURRENT_SEED_SHAS and projectStoredPage but the diff adds no import line to this file; cannot see whether they were already imported above — confirm they are in the existing import list, otherwise the pre-commit typecheck rejects the file
+```
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  100726ms (100.7s)
+📊 Tokens — total: 51293, input: 27165, output: 24128, reasoning: 23170

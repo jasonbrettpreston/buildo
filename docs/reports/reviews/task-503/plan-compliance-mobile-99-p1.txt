@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.064Z file_sha256=43bad0e04cdaf9f6cf95c6293aa0b769d62bb12c1f8e5d357afc1f9a9ed13353 prompt_sha256=de7efbccbb9b2b979dc22970f297f70bb6ca65037224ea5996ffcbe30b83bf52
+🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0730 Q3 "Q3: figures not yet stored show the dash until the dev re-run" — plan "These stay pending: both Sides parts (:624-627, :907-910)" and "Sides still reads \"Not yet available\", because it has no stored source (RR-0661 A2)" — the two Sides parts have no stored source, so the only pasted rule for an unfilled figure is Q3's dash, while the plan's authority RR-0661 A2 is not pasted — reconcile RR-0661 A2 with RR-0730 Q3 before lock, or make both Sides parts draw states.null_value.
+REJECT — RR-0730 Q2 — the plan binding 9 o1 face parts, accused of contradicting "Option 1's views read Not yet available until the next engine card" — task-495 is the next engine card and is BUILT at 508dbef03, so the interim has expired and binding is exactly what Q2 permits.
+REJECT — RR-0777 c — the plan re-stamping the landing fingerprint, accused of changing the landing sample the ruling protects — the ruling is about names only and the plan keeps the landing's own "Garden Suite", "Laneway Suite" (web_landing.sample.json:182-218).
+MET — RR-0777 a — plan "page-text.json:122 becomes \"Garden Suite + Detached House\"" — Option 5 reads the ruled name.
+MET — RR-0777 b — plan "o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.footprint (area_sqft_m2_paren), o1.row.rear, o1.row.depth and o1.row.main_wall" — the seven fitted rows show among the sheet's other numbers, Coverage, FSI, Sides and version unchanged.
+MET — RR-0732 — plan ":122 becomes \"Garden Suite + Detached House\"; :124 becomes \"Laneway Suite + Detached House\"" — both ruled titles applied.
+MET — RR-0772 — plan "F02 content and its generated copy: the Option 5 and Option 6 names" — Option 6 report name and the animation copy follow.
+MET — RR-0773 item 1 — plan "N2 (C2): trackedScreens.golden.test.ts:143 pins both new names" — the phone's own F17 copy is updated and guarded by a test.
+MET — Spec 99 §1 — plan adds no new Zustand store, MMKV blob, hydration bridge or routing useEffect; only schema JSON, generated surfaces and tests change.
+MET — Spec 99 §3 — plan adds no mobile field; F17 and F02 gain new name strings only, no store field and no new §3 row.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 0
+Rules met: none
+
+---
+⏱  137262ms (137.3s)
+📊 Tokens — total: 67118, input: 30757, output: 36361, reasoning: 35720

@@ -38,7 +38,8 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
 }));
 const poolQuery = vi.fn();
-vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a) } }));
+// task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The neighbours read takes its own client of the pool (connect).
+vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) } }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 vi.mock('../../scripts/lib/step/config.js', () => {
   h.loaded.config += 1;
@@ -56,6 +57,7 @@ import { readCustomerRecord, pageForVerdict } from '@/lib/parcels/report-page';
 import { buildPendingRecord, type PendingOption } from '@/lib/parcels/report-record';
 import { projectStoredPage, pageOptions, type StoredRow } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+import { makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, type NeighboursWorld } from './factories';
 
 const REF = 'P-123';
 /** The entry's page alone (the LOAD.1 shape the cases below were written for). */
@@ -87,10 +89,14 @@ const parcelRow = (row: Json): Json => ({
   id: row.id, parcel_id: REF, zoning_zn_string: 'R', address: '1 Test St', lot_size_sqm: String(row.parcel.lot_size_sqm), is_corner_lot: row.parcel.is_corner_lot === true,
   is_heritage_designated: null, is_in_ravine_protection_area: null,
 });
-interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error }
+// task-506 (MF-110 stage 2): + neighbours, what the lot's neighbours read sees (default: none stored, so the family options read Not yet available).
+interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld }
 const batchCalls: Array<{ text: string; binds: unknown[] }> = [];
 /** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp, input-stamp and record reads (record = the core's rows, stored). */
 const script = (s: Scenario, stored: PendingOption[] | null = null) => async (text: string, binds?: unknown[]) => {
+  // task-506 (MF-110 stage 2), dated 2026-12-04: the neighbours read on both sides of the C2 parity check; prior script: without this line.
+  const nb = neighboursPoolAnswer(text, binds, s.neighbours);
+  if (nb) return nb;
   if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
   if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored ?? [] };
   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: s.parcel === null ? [] : [s.parcel ?? parcelRow(ROW)] };
@@ -184,6 +190,22 @@ describe('C2 parity: the computed page is the page W projects from the same rows
     const stmts = [...src.matchAll(/SELECT ([a-z_, ]+) FROM (bylaw_resolution_[a-z]+)'/g)].map((m) => `${m[2]}:${(m[1] as string).replace(/\s/g, '')}`).sort();
     expect(stmts).toEqual(lookups);
   });
+});
+
+describe('C2n task-506 (MF-110 stage 2): the computed path carries the neighbours answer, equal to the stored read', () => {
+  it('a planted read (3 approved, 1 refused within 400 m): the computed page sends the answer and the read flags, and W over the same record sends the same', async () => {
+    const neighbours: NeighboursWorld = { settings: makeNeighbourSettingRows(), centroid: { lat: 43.7, lng: -79.4 }, today: '2026-12-04',
+      rows: [...['A1', 'A2', 'A3'].map((a) => makeNeighbourRow({ application_number: a })), makeNeighbourRow({ application_number: 'R1', decision: 'Refused' })] };
+    use({ batch: [ROW], neighbours });
+    const lot = await computeLot(REF);
+    const computed = lot?.response as { values: Json; flags: Record<string, boolean> };
+    expect(computed.values['o1.nbr.answer']).toBe('At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.');
+    expect([computed.flags.nbr_read_o1, computed.flags.nbr_unread_o1]).toEqual([true, false]);
+    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
+    use({ batch: [ROW], neighbours }, pending?.options ?? []);
+    const stored = await readCustomerRecord(REF);
+    expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
+  }, SLOW);
 });
 
 describe('C3 a lot the engine cannot compute is a null, never a throw', () => {

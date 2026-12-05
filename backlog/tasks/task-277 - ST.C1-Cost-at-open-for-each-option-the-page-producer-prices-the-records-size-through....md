@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:26:00Z'
+updated_date: '2026-12-04T23:15:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -71,3 +71,17 @@ who (plan text): lane (MB-86 owner)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- Dated note 2026-12-04 (owed from task-132; RR-0694, RR-0793, RR-0631; MORNING-DECISIONS.md:4164-4165, :3230-3231).
+- The inner "Other roof form" block of Options 3 and 4, as the approved report draft v3 draws it (RR-0794): ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html:1237 and :1298, and Option 8 at :1548.
+- It has a title naming the other roof form (for example "Houseplex (up to 4 Units) · Flat Roof", RR-0802), Size (up to), Cost to Build (estimate), and Size details and Cost details.
+- RR-0793 holds it out of task-132 as later work. RR-0631 ("engine price both ... all options and options within options") gives the inner block its own engine cost.
+- This card owns the block and its cost line. Its picture is owed on task-485.
+- The block reads the non-headline roof's stored area; which form is the other one comes from the stored headline word through fitted_family.headline_pairing (task-130).
+- Dated note 2026-12-04 (owed from task-132, task-133's clause; RR-0656 item 2, MORNING-DECISIONS.md:3351-3353; RR-0694).
+- The house-with-a-secondary-suite cost line (SCENARIO_COST_LINES / J10) for Option 4's Cost to Build tile and cost sheet.
+- Until the cost job runs, the page shows Not yet available (RR-0656 item 2).
+<!-- SECTION:NOTES:END -->

@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T23:23:30.743Z file_sha256=eb039400251adccc389e3385452102f83f03ff3cd61a225e3ce063d29632fe08 prompt_sha256=13357ae9c6466ee28d6fa1341cdd064112a8a73cf09d303c7e6586b91296f2ae
+🔍 Lens review of docs/reports/reviews/task-132/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 1.1 Mobile-First UI Mandate "Responsive Layout: Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use flex flex-col md:flex-row (not flex alone)." — PLAN-132-v3 §10 "375 px: the option tile grid stays two columns. On Option 4 the Suite Size box takes the left half of row 2" — the tile cards stay side by side at mobile width and no plan line engages 1.1 or records a named exception — fix: state the RR-0632 exception in §10 and the Spec 126 note (or stack the boxes below 640px), and add the 375px viewport test the §11 UI checklist requires to §4.
+
+BUG severity=HIGH — 1.1 Mobile-First UI Mandate "Touch Targets: All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of 44px x 44px." — PLAN-132-v3 §2.3 "when one(s, 'unit.button') exists, the unit tile is drawn not wide, with its See details opening the size panel" — the new See details control on the Suite Size box carries no 44px requirement and the planned ui test asserts only the open behaviour ("the o4 suite box is not wide and has See details opening #o4/size") — fix: pin min-h-[44px] min-w-[44px] on the suite See details in both renderers and assert it in report-page.ui.test.tsx.
+
+DEFER severity=MED — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in scripts/, migrations/, or scripts/lib/." — PLAN-132-v3 §1 "Standards 10.2 (00_engineering_standards.md:224) does not bind the report surface tooling, by Spec 126 section 11b.2 with Spec 137 section 7.1" — the carve-out is asserted from spec sections the material cites by number only, while the Files line writes scripts/surfaces/_schema/report-page.json, page-text.json and seed-report-v2.mjs — fix: quote Spec 126 §11b.2 and Spec 137 §7.1 verbatim in plan §1 so the exemption is evidenced inside the material, not by reference.
+
+DEFER severity=MED — 12.12 Property-Based Tests "Pure functions with arithmetic invariants, scoring formulas, key normalizers, distance/unit conversions, cursor comparators, MUST have at least one fast-check property test asserting the invariant." — PLAN-132-v3 §4 "R1 roofFlags (C1a): ... exactly one true per arm" — the for-all invariant the plan itself states in Scope 1 ("exactly one flag of each arm is true") is proven only by enumerated examples, with no src/tests/property test — fix: add a fast-check property over the three candidate ids plus no-row, no-word, two-word and unknown-word inputs, or state in the plan why §12 (adopted for src/features/leads) does not extend to this src/lib export.
+
+DEFER severity=LOW — 5.2 Test File Pattern "*.ui.test.tsx, React component rendering, interactions, Any new/changed component" — PLAN-132-v3 §2.3 "mobile/src/components/surfaces/ReportBinding.tsx (the unit tile push, held by task-499 until its fold): the same rule" — the changed phone component's new interaction is covered only by a props/golden re-pin plus an UNVERIFIED claim that the web ui test reaches all four targets — fix: add the phone unit-tile tap assertion to the four-target ui test, or name the test file that proves it, in §4 and the Files line.
+
+MET — 5.1 Typed Factories Only — PLAN-132-v3 §4 — "Stored rows are made with makeStoredScenarioRow (src/tests/factories.ts)", no inline untyped mocks.
+
+MET — 5.3 Red-Green Test Cycle — PLAN-132-v3 §4 — "each red at its commit's parent, then green", with C0 preregistering the expected moves before code.
+
+MET — 10.2 Boundary Rules During Frontend Phase "If a src/lib/ module is imported by both API routes and frontend components, any modification requires npx vitest related" — PLAN-132-v3 §12 — "eng-all#2: npx vitest related src/lib/report-projection/project.ts --run is a required step at C1a, C1b and C2".
+
+MET — 5.5 Test-Layer Map "generated doc ↔ its generator (the drift guard, regenerate to a buffer, diff the committed file)" — PLAN-132-v3 §6 — each generator run followed by "--check" (seed-report-v2, report-schema, report-fields, rule-lists).
+
+MET — 2.3 Assumption Documentation — PLAN-132-v3 §2.1 — "A missing key or candidate gives roof_none and title_plain (fail closed)", null path guarded rather than asserted.
+
+MET — 11 Plan Compliance Checklist "Pre-Review Self-Checklist" — PLAN-132-v3 §12 — "eng-all#3: C0 names a self-skeptical checklist of 5 to 10 items ... walked PASS or FAIL at Green Light in C1a, C1b and C2".
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 4
+
+---
+⏱  83965ms (84.0s)
+📊 Tokens — total: 60472, input: 40583, output: 19889, reasoning: 18692

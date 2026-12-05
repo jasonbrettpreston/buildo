@@ -1,0 +1,69 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:07d386340ddbaacad6aa076ec9f6e8f018e2c3c318d37100cef357fefe9c21cf part 1 of 1 chunk 4 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/check-lane-close.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
+index a2a5906ba5404ff908e132e406bcfcdfdd76a052..294e25283949946e4e3fdf941f9baaa183ed4f31 100644
+--- a/src/tests/backlog/check-lane-close.logic.test.ts
++++ b/src/tests/backlog/check-lane-close.logic.test.ts
+@@ -89,6 +89,27 @@ type Opts = {
+   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
+ };
+ type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
++// speed fix after the station FAIL (task-498, RR-0751): the lens inputs are made by the exported functions the rule-lists.mjs lens-input command runs (readTable, joinLists,
++// extractSections, buildLensInputs), called in this process with the same arguments and the same file names and stdout, instead of one node process per list
++const RLX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as { readTable: (f: string) => Record<string, unknown>; joinLists: (t: Record<string, unknown>, ids: string[]) => Record<string, unknown>; buildLensInputs: (a: Record<string, unknown>) => { suffix: string; text: string }[] };
++const RTX = createRequire(import.meta.url)(path.join(ROOT, 'scripts/lib/review-template.js')) as { extractSections: (m: string, w: string[]) => string; CONTEXT_SECTIONS: string[] };
++function lensInput(argv: string[]): { status: number; stdout: string; stderr: string } {
++  const arg = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
++  try {
++    let table = RLX.readTable(arg('table') as string);
++    const id = arg('list') ?? '';
++    if (id === 'rules') table = RLX.joinLists(table, String(arg('lists') ?? '').split(',').map((x) => x.trim()).filter(Boolean));
++    const list = id ? (table.lists as Record<string, unknown>)[id] : null;
++    if (id && !list) return { status: 1, stdout: '', stderr: `no list ${id}` };
++    const context = RTX.extractSections(fs.readFileSync(arg('context') as string, 'utf8'), RTX.CONTEXT_SECTIONS);
++    const material = fs.readFileSync(arg('material') as string, 'utf8');
++    const files = RLX.buildLensInputs({ id, list, root: arg('root'), material, context, templateFile: path.resolve(arg('template') ?? path.join(ROOT, '.claude/review-templates/lens-compliance.md')), ...(arg('max') ? { max: Number(arg('max')) } : {}) });
++    const out = arg('out') as string; const dir = path.dirname(path.resolve(out)); const base = path.basename(out);
++    fs.mkdirSync(dir, { recursive: true });
++    const written = files.map((x) => { const p = path.join(dir, `${base}${x.suffix}.txt`); fs.writeFileSync(p, x.text); return p; });
++    return { status: 0, stdout: written.map((p) => `${p}\n`).join(''), stderr: '' };
++  } catch (e) { return { status: 1, stdout: '', stderr: String((e as Error).message) }; }
++}
+ function scenario(o: Opts = {}) {
+   HASH_CTX = o.hashCtx ?? CTX_FILE;
+   const d = tmp('lc');
+@@ -144,7 +165,7 @@ function scenario(o: Opts = {}) {
+   for (const [id, seat, joinedLists] of jobs) {
+     const tplName = seat === 'compliance' ? 'lens-compliance.md' : (o.engTpl ?? `lens-${seat}.md`);
+     const out = path.join(d, LD, `in-out-${seat}-${id}`);
+-    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs], { cwd: d });
++    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', fs.existsSync(path.join(d, 'scripts/analysis/rule-lists.json')) ? path.join(d, 'scripts/analysis/rule-lists.json') : path.join(d, '.git/table.json'), '--list', id, ...(joinedLists ? ['--lists', joinedLists] : []), '--material', path.join(d, '.git/material.txt'), '--out', out, ...splitArgs]);
+     if (r.status !== 0 && o.table !== 'never' && o.table !== 'delete') throw new Error(`lens-input ${id}: ${r.stderr}`);
+     for (const p of r.stdout.split('\n').filter(Boolean)) {
+       const nm = path.basename(p);
+@@ -157,7 +178,7 @@ function scenario(o: Opts = {}) {
+   lane['out-code-review.txt'] = hdr('lens-code-review.md', material) + body(o.crFinding === true);
+   if (o.split?.lens) {
+     // the non-compliance lenses split by the same tool: no --list, a lens template; the outputs are out-<lens>-pN.txt, each with its committed input
+-    const r = script('scripts/analysis/rule-lists.mjs', ['lens-input', '--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs], { cwd: d });
++    const r = lensInput(['--context', path.join(ROOT, 'docs/reports/reviews/task-375/fixture-context.md'), '--root', d, '--table', path.join(d, 'scripts/analysis/rule-lists.json'), '--material', path.join(d, '.git/material.txt'), '--out', path.join(d, LD, 'in-out-code-review'), ...splitArgs]);
+     if (r.status !== 0) throw new Error(`lens-input (no list): ${r.stderr}`);
+     lane['out-code-review.txt'] = null;
+     for (const p of r.stdout.split('\n').filter(Boolean)) { const nm = path.basename(p); const inText = fs.readFileSync(p, 'utf8'); lane[nm] = inText; lane[nm.replace(/^in-/, '')] = hdr('lens-code-review.md', inText) + body(false); }
+@@ -1901,3 +1922,12 @@ describe('task-493 D9: the Validation section of GROUNDER.md', () => {
+     expect(m.validationRequiredFor({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 0, stdout: '// no export here' })).toBe(false);
+   });
+ });
++
++// task-498 C1 (task-493 round 1 p1#5 and round 2 p1#2, one fix): closeErrors reads a missing validationRequired as required (fail closed); check() always sets the field.
++describe('task-498 VR1: the Validation test of closeErrors fails closed', () => {
++  it('VR1 (source canary): the close tests validationRequired !== false, never a bare truthy read', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), 'utf8');
++    expect(src).toContain('i.validationRequired !== false');
++    expect(src).not.toContain('build && i.validationRequired)');
++  });
++});
+

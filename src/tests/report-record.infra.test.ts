@@ -29,8 +29,10 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
 const poolQuery = vi.fn();
 const txQuery = vi.fn();
 const txOpened = vi.fn();
+// task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The customer record read now also reads the neighbours answer on
+// its own client of the pool (read-stored.ts ownClientTransaction: connect, BEGIN, the time limit, REACH_SQL, COMMIT), never inside withTransaction.
 vi.mock('@/lib/db/client', () => ({
-  pool: { query: (...a: unknown[]) => poolQuery(...a) },
+  pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) },
   withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => { txOpened(); return fn({ query: (...a: unknown[]) => txQuery(...a) }); }),
 }));
 const logError = vi.fn();
@@ -48,7 +50,7 @@ import { RECORD_SHAPE_SHA, type LotStamp, type StoredRow } from '@/lib/report-pr
 import type { RecordRow } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
-import { makeLotStamp, makeRecordEntry, makeReportRecordRow, makeStoredParcelRow, makeStoredScenarioRow } from './factories';
+import { makeLotStamp, makeRecordEntry, makeReportRecordRow, makeStoredParcelRow, makeStoredScenarioRow, neighboursPoolAnswer } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -71,7 +73,10 @@ const rec = (option_key: string, o: Partial<RecordRow> = {}): RecordRow => makeR
 const CURRENT = (): RecordRow[] => [rec('detached_house'), rec('detached_houseplex')];
 
 function script(): void {
-  poolQuery.mockImplementation(async (text: string) => {
+  poolQuery.mockImplementation(async (text: string, params?: unknown[]) => {
+    // task-506: the neighbours read (no settings stored: Not yet available, nothing thrown or logged); prior script: without this line.
+    const nb = neighboursPoolAnswer(text, params);
+    if (nb) return nb;
     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: world.parcel ? [makeStoredParcelRow({ id: PK, parcel_id: REF })] : [] };
     if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: world.stamp ? [world.stamp] : [] };
     if (/AS read_at/.test(text)) return { rows: [{ read_at: READ_AT, input_stamp: world.inputStamp }] };

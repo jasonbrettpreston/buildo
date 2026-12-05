@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-04T22:22:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -70,3 +70,9 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-04 (orchestrator; RR-0800, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4207, operator, verbatim: "The switch currently doenst work - but I rather have this option - reduces clutter. this is a feature which we can build later. I want it but its not a priority we need to get the thing working."): the units switch of the approved report draft v3 (pub-v3/B-current.html:1083, one unit at a time) is wanted and is later work. Until this card builds it, the report face shows both units, feet first (RR-0706; task-491, task-497, task-503). When built, the switch replaces the both-units form on the face.
+<!-- SECTION:NOTES:END -->

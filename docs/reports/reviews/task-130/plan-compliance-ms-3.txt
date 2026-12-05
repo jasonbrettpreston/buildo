@@ -1,35 +1,27 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T14:58:11.881Z file_sha256=88c4ad0f76357d55d64829a6463bd7814e6cab4b8a9762bb128114d5fd65c5dc prompt_sha256=5c1575da45bd962753e2212ffaa7f3a1ecd424e28c1001a2e0d13499dbbfac94
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.124Z file_sha256=1796a09b05aa4dac0b3a788e4fbbced98e8b7a3a2b6ce9fe80c4644bcf64c8ba prompt_sha256=9c98e21870abfeeac79c0ad6efabc8d0e3562bd96a00a23696dc6a26468cfad0
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-ms-3.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — task Description "The page already hides not-buildable rows, and they are counted." — plan §11 "Whether a scenarios_not_buildable counter exists in the Layer 3 run. The read of the step library was refused by a hook (see report). If counting needs engine code, the lane STOPS and asks." — the counted requirement is left unverified and no test asserts scenarios_not_buildable, so the clause is unmet — read the step library at the head and add a case (e) assertion that the counter increments, or obtain a ruling that drops the count.
-
-BUG severity=HIGH — task Description "A houseplex that would fit fewer than 2 units is marked not buildable under the houseplex definition (800.50(181)), behind its own on/off switch." — plan §2.1 "with the switch off, a houseplex computed at exactly 0 units also reads not_buildable:10.20.40.40(1). That is the register R21 defect, lot 12389. This needs the operator's yes (Q2)." — envelope:true sits on the base row and is not switch-gated, so the switch-off state changes to the wrong clause and no pasted ruling approves it — gate the envelope status with the revision switch, or obtain Q2 before plan-lock.
-
-BUG severity=HIGH — Acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" — plan §5 "The lane fills the expected values with an in-memory run at commit C, pastes them into the prereg, and stops for the operator's approval of the oracle lines (Q3)." — S1 expected values are not in the plan at review altitude; they are generated after plan review — put the 25-lot expected values, or the exact generation command plus the hand-checked A0175 line, in the plan now.
-
-BUG severity=HIGH — Acceptance #3 "`write_scope` declared in the brief" — NONE — no write_scope front-matter or declaration appears anywhere in the plan or the Files line — add the write_scope front-matter block to the brief/task file and cite it in §7.
-
-DEFER severity=MED — Acceptance #1 "committed alone" — plan §7 B "MB prereg alone, with the task file." — the prereg commit is not alone; the task file rides with it — drop the task file from commit B or get the convention ruled.
-
-DEFER severity=MED — Acceptance #4 "NEVER run one generic pass" — plan §7 O1 "Plan review, then OPT (RR-0695)." — O1 does not name the lens set for the PLAN panel, so one generic pass would satisfy the wording — name the lens set in O1.
-
-MET — Spec 78:852 floor rule — plan §2.1, §5 case (e) — uses lv(compute_maxbld_scenarios_houseplex_min_units) and produces not_buildable:800.50(181) for 0 and 1 units.
-
-MET — operator 2026-11-18 "we esnure it's not more than 45% of the build" and "you use the fitted house footprint.." — plan §2.2 — suite formula caps at l2(suite_interior_share_pct) and uses footprint_fit_m2.
-
-MET — RR-0708 "a double check on which report line is reading it" — plan §8 — report-line table names who reads each new id.
-
-MET — RR-0746 "1 yes 2. reco approved" — plan §2.2 — "No stored selector: RR-0746 item 2."
-
-MET — RR-0744 "Proceed with the big board optimization recommendation ..." — plan §0, §2 — one card for Options 3 and 4, task-77 joined.
-
-MET — Acceptance #6 "Red tests first, then the code, through the real hooks." — plan §7 C — red attempt before commit D.
+BUG severity=HIGH — acceptance #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan §7 "A: the MF prereg and panel record, with the task file" and no step anywhere declares a write_scope front-matter block (the word write_scope does not appear in the plan) — the acceptance criterion is unmet at plan altitude, the brief is never opened with write_scope declared — add a step, in commit A, that opens the brief with the front-matter block and lists the Files line as its write_scope.
+DEFER severity=MED — pasted design text (Correction 2026-12-04 to item 2) "The comment at :289-290 gets a dated note: the pairing is now stored as data (RR-0746 "when the houseplex pages are built", RR-0799)." — plan §5 "the ROOF_PAIRING constant (:291-294) is replaced by pairingOf(CAT())" with no :289-290 dated note — the approved edit is dropped while the analogous layer3-catalogue.json:228 $comment edit is carried — add the :289-290 dated note to §5 and to commit D's edit list.
+DEFER severity=MED — pasted line (Line added 2026-12-04) "If this card cannot fold before GO-2: STOP and ask the operator; no second arm." — plan §0 "so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash" — the plan states the fold-before-GO-2 benefit but not the STOP fallback or the no-second-arm rule, so the guard cannot be executed as written — carry both sentences into §0 and list them in §11.
+DEFER severity=MED — ms-3 Project objectives "keep it simple; no scope creep" — plan §2.3 "If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)" — the plan pre-authorises raising a committed generator cap on the build commit with no pasted operator ruling, while the same plan holds that changing a governed value needs a ruling — obtain the ruling before D, or move the Spec 133 note to a card that fits under 140,000.
+DEFER severity=LOW — pasted grounder note "carry the register row id only (or the 69a note's own id) unless the pre-registration check accepts it, and say which at the pre-registration commit" — plan §2.1 "is carried by the setting's own citation (layer3-catalogue.json:225), not as a rules[] token" — the LOW point is closed by omitting the token without naming the register row id or recording the prereg check result at commit B — state at B which register row id carries the 0.85 share, or that the check accepts the citation.
+MET — RR-0763 "cut the houseplex floor and its migration into its own card? ... yess to all" — plan §0 "Build order: task-508, then this card, then task-507" and §10 "The houseplex floor and its setting: task-508 (RR-0763)".
+MET — RR-0758 "the count is dropped from the card" — plan §10 "The count: task-507".
+MET — 2026-11-18 "you use the fitted house footprint.." — plan §2.1 "min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))".
+MET — RR-0708 "a double check on which report line is reading it" — plan §8 report-line table, each of the five ids assigned to task-132.
+MET — RR-0746 item 2 "the pairing stays a check in the tests on task-495; it is stored later" — plan §2.1 "No stored selector row (RR-0746 item 2)".
+MET — RR-0799 "The rule behind such a choice is data in the by-law catalogue, not a test and not page code" — plan §2.4 stores fitted_family.headline_pairing as catalogue data, §5 R5 reads it.
+MET — Increment objectives "The card is the 4-unit houseplex; the six comes later (increment 8)" — plan §3 "373 × 5 = 1,865" and no unit count is added by this card.
+MET — card acceptance "The hand-derived lines hold within 0.001 m²" — plan §5 S1, checked: A0175 0.85 × 477.582 = 405.9447 and 0.85 × 98.77 = 83.9545; cap arm G = F = 100 gives 76.5 and 170.
+REJECT — RR-0746 "is stored later, when the houseplex pages are built" — accused of storing the pairing before task-132 builds the pages — RR-0799 "yes add now" rules adding it now, and the plan stores only catalogue data with no row, switch or engine code.
+REJECT — disclosure "1y 2y" "the text goes to the page card" — accused of omitting the ruled disclosure sentence — the ruling itself sends the text to the page card and plan §10 assigns it to task-132.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 30   Unmet: 6
+Clauses checked: 28   Unmet: 5
 Rules met: none
 
 ---
-⏱  162663ms (162.7s)
-📊 Tokens — total: 47519, input: 15772, output: 31747, reasoning: 30861
+⏱  82196ms (82.2s)
+📊 Tokens — total: 41833, input: 20681, output: 21152, reasoning: 19929

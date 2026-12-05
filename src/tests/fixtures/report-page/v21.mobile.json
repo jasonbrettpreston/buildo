@@ -56,10 +56,28 @@
       "lot.ambiguous.value": "No",
       "lot.major_street.value": "Yes",
       "sheet.record": "3,057 sq ft · 284 m²",
-      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
+      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed",
+      "o1.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o2.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o3.nbr.answer": "At least 3 nearby applications to build bigger were approved within 3,280.8 ft (1,000.00 m), some with conditions. 1 were refused.",
+      "o4.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o5.nbr.answer": "At least 3 nearby applications to build bigger were approved within 2,460.6 ft (750.00 m), some with conditions. 1 were refused.",
+      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
     },
     "flags": {
-      "lot_size_entry_open": true
+      "lot_size_entry_open": true,
+      "nbr_read_o1": true,
+      "nbr_unread_o1": false,
+      "nbr_read_o2": true,
+      "nbr_unread_o2": false,
+      "nbr_read_o3": true,
+      "nbr_unread_o3": false,
+      "nbr_read_o4": true,
+      "nbr_unread_o4": false,
+      "nbr_read_o5": true,
+      "nbr_unread_o5": false,
+      "nbr_read_o7": true,
+      "nbr_unread_o7": false
     }
   },
   "rendered_tree": {
@@ -1092,9 +1110,11 @@
           {
             "role": "nbr.answer",
             "brief": "B14",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o1.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.recent",
@@ -1853,9 +1873,11 @@
           {
             "role": "nbr.answer",
             "brief": "B14",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o2.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
             "role": "nbr.pointer",
@@ -2405,6 +2427,22 @@
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o3.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "At least 3 nearby applications to build bigger were approved within 3,280.8 ft (1,000.00 m), some with conditions. 1 were refused."
           }
         ]
       },
@@ -2483,6 +2521,43 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o4.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           }
         ]
       },
@@ -2538,6 +2613,43 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o5.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "At least 3 nearby applications to build bigger were approved within 2,460.6 ft (750.00 m), some with conditions. 1 were refused."
           }
         ]
       },
@@ -2590,6 +2702,41 @@
           {
             "role": "cost.value",
             "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -2648,6 +2795,43 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "value",
+            "field": "nbr_answer",
+            "key": "o7.nbr.answer",
+            "rule": "neighbours_answer",
+            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           }
         ]
       },
@@ -2700,6 +2884,41 @@
           {
             "role": "cost.value",
             "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
@@ -3129,14 +3348,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "69df4e1142d5dcb1",
+    "response_fixture": "959f6ff685a5a713",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
-      "scripts/surfaces/_schema/report-presentation.json": "f2fc1da60f0a73f1",
+      "scripts/surfaces/_schema/report-presentation.json": "f862e40608790c08",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "78b927fab38fae60",
-      "scripts/surfaces/_schema/report-page.json": "b007711417af70e7",
+      "scripts/surfaces/_schema/report-v2.decl.json": "c467f72fb2e87a18",
+      "scripts/surfaces/_schema/report-page.json": "7bbbb033b798e22a",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

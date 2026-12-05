@@ -9,6 +9,9 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { selectNeighbours, type NeighbourFamily, type NeighbourPermit, type NeighbourRow } from '@/lib/report-projection/neighbours';
+import { neighboursSentence } from '@/lib/report-projection/project';
+import { formatPageRule } from '@/lib/report-projection/format';
+import { M_TO_FT } from '@/lib/parcels/geometry';
 
 const APPROVED = 'approv|conditional|condition|modified';
 // RR-0686 Q4 ("Q4 approved"; RR-0685 Q4): a decision reading Not Approved or Disapproved is a refusal; the refused pattern is tested first.
@@ -78,5 +81,24 @@ describe('MF-110 selectNeighbours (property, task-487 A2a)', () => {
         }
       }
     }));
+  });
+});
+
+// task-506 (MF-110 stage 2; Spec 126 items 12, 13, 17 and 18): for any approved and refused counts, reach and since date, the answer prints the reach in
+// both units, uses exactly one of the three sentences (some when approved, none-approved when only refused, zero otherwise), and prints since only when set.
+describe('MF-110 neighboursSentence (property, task-506)', () => {
+  const FAMILIES = ['detached', 'houseplex', 'secondary_suite', 'rear_suite', 'renovation_expand'];
+  it('the reach is always printed and exactly one of the three sentences is used', () => {
+    fc.assert(fc.property(fc.nat(60), fc.nat(60), fc.integer({ min: 50, max: 3000 }), dateArb, fc.constantFrom(...FAMILIES), (approved, refused, reach, since, family) => {
+      const s = neighboursSentence({ approved, refused }, family, reach, since);
+      expect(s).not.toBeNull();
+      const text = String(s);
+      expect(text).toContain(`within ${formatPageRule('len_ft_m_paren', reach, 1, M_TO_FT)?.value}`);
+      const kinds = [text.startsWith('At least '), text.startsWith('No nearby applications'), text.startsWith('We found no decided ')];
+      expect(kinds.filter(Boolean)).toHaveLength(1);
+      expect(kinds).toEqual([approved >= 1, approved === 0 && refused >= 1, approved === 0 && refused === 0]);
+      expect(text.includes(' since ')).toBe(since !== null);
+      expect(text).not.toMatch(/[{}]/);
+    }), { numRuns: 300 });
   });
 });

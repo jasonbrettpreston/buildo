@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine508'
 created_date: '2026-12-04T16:25:00Z'
-updated_date: '2026-12-05T16:56:00Z'
+updated_date: '2026-12-05T18:00:00Z'
 labels:
   - '3'
   - plan:3.1
@@ -588,4 +588,10 @@ DATED NOTE 2026-12-05 (lane mcengine508, session 7; D-91, pre-approved, ~/Buildo
 2026-12-05 (lane mcengine508, session 7): output review round 1 lens outputs out-code-review-p1..p4.txt and FINDINGS.md committed (15 findings: 0 CRITICAL, 0 HIGH, 6 MED, 6 LOW, 3 NIT). The lane rules on none of them; grounder owed. Task stays RUNNING.
 
 2026-12-05 round 1 fix (grounder Marten-Rule-O508, out-code-review-p2#2 LOW, CONFIRMED): the Spec 133 size in the commit D note above was 139,988 bytes and is corrected to 139,949 (git show of 7cdc9f5e9^ and 7cdc9f5e9 and wc -c at head: 139,896 -> 139,949; 51 bytes under the 140,000 cap, no cap raise). Docs only, card note only; the review context files (context-r3 to r7) keep the old figure as review inputs and are not edited; the four capture files and both pre-registrations are not touched.
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0775 · task-508 · Backlog; operator, verbatim: "re-capture once on the test stack; no dev write now")
+
+Dated note 2026-12-04 (M-246, prior text kept; RR-0779 · task-508 · Backlog; operator, verbatim: "all approved")
+
+Dated note 2026-12-05 (M-246, prior text kept; RR-0805 · task-508 · Backlog; operator, verbatim: "This quick fix you mentioned doesnt seem like protocol")
 <!-- SECTION:NOTES:END -->

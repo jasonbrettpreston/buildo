@@ -1,0 +1,340 @@
+LIST ms-1 sha256:51574672fa8f15b0d4e0eba8d12d986753bd95c0f779323a7eca90edcd0d8660 material sha256:31fe7c05fbad798386ae367ba6db45e8f97a090d993a7797f08a66270a4fd41e part 1 of 1
+RULE LIST ms-1 (backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md, sections Project objectives; Increment objectives), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## Project objectives
+- Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+- The database exists to service the designed report, details and search page (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:635) "the database is created to service the existing report and details as clairfied in the McFrontend. This includes the search page"
+- A task that serves neither a designed element nor a supporting function is most likely not relevant (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:635) "If the ultimate numbers are not servicing this... or a supporting function the task most likely is not relevant or feeds old code"
+- Five principles, keep it simple, no scope creep (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:3) "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep"
+- One plan only (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "we need one plan - we can only execute one plan"
+
+## Increment objectives
+- Increment 1 adds the detached house core numbers only; cases are the 25 golden cases (origin:.cursor/MCBYLAWS-QUEUE.md:87) "Detached house, core numbers only"
+- Increment 2 adds the clause-required refinements only (origin:.cursor/MCBYLAWS-QUEUE.md:88) "Detached house, clause-required refinements only"
+- What the customer sees: Option 1 pitched roof and Option 2 flat roof (~/Buildo-scratch/lanes-20261117/req-elements/elements-by-inc.json:3) "Detached house (Option 1 pitched roof, Option 2 flat roof)"
+- The shared slice pieces are built once with this first slice (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:11) "the route (MB-44 W), the headline table (MB-38), the text registry, the cost capture, the CoA mechanism, the check"
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: Option 1 (Detached House, Pitched Roof) shows real fitted-house figures in place of "Not yet available". They appear in its From above and From the side views and in its "All the numbers" sheet, and each figure is read from the pitched fitted row that task-495 stores. In the same card two option names change in the report:
+- Option 6 becomes "Laneway Suite + Detached House" (RR-0772).
+- Option 5 becomes "Garden Suite + Detached House", with a capital H (RR-0777 a).
+
+type: build
+
+What a person sees:
+- **Option 1, From above.** Footprint, Depth, Width, Front and Rear show figures in the forms Option 2 already uses. On lot 173273 (A0175): 872 sq ft · 81 m², 45.8 ft (13.95 m), 19.1 ft (5.81 m), 14.3 ft (4.37 m), 50.0 ft (15.25 m). I worked these strings out by hand at plan time; the lane confirms them in its red run. Sides still reads "Not yet available", because it has no stored source (RR-0661 A2).
+- **Option 1, From the side.** Storeys 2, Storeys below the main walls 1, Height 19.6 ft (5.98 m), which is the height to the peak, and Walls 11.4 ft (3.48 m).
+- **Option 1, "All the numbers".** The seven fitted rows (Storeys, Storeys below the main walls, Height, Footprint, Rear, Depth, Main wall) show the same stored values among the sheet's other numbers (RR-0777 b). Coverage, FSI, Sides and the version line stay as they are today.
+- **No stored or refused row.** Where a lot has no stored pitched row, or the row was refused, the figure shows the dash. This is the rule Option 2 follows today (RR-0730 Q3).
+- **New names everywhere the report shows them.** The two new titles appear on web, phone, the admin preview and PDF, and in the "options at a glance" list. The phone's saved-lots line "Your favourite: …" and the phone animation's copy of the names follow them.
+- **Landing sample unchanged.** It keeps its own sample names (RR-0777 c).
+- **No layout change.** At 375 px the two titles wrap the way Option 5's title of the same length already does. Tablet and wide screens keep the same single column.
+
+Scope:
+1. Bind 16 value parts of section o1 in report-page.json to stored fields that already exist: 9 face parts and 7 "All the numbers" rows.
+   - Pitched fields: storeys_fit_pitched, wall_storeys_fit_pitched, footprint_fit_pitched_m2, depth_fit_pitched_m, height_fit_pitched_m, rear_yard_fit_pitched_m, main_wall_height_fit_pitched_m.
+   - The face Width and Front reuse front_rear_wall_width_m and front_setback_used_m.
+   - No new component, field or rule, and no renderer code.
+2. Change the Option 5 and Option 6 titles in page-text.json and regenerate everything downstream. Update the two phone copies of the names: the saved-lots copy (F17) and the animation copy that task-499 lands (F02).
+3. Write the tests first: rewrite the existing tests that pin "Option 1 waits" and the old titles, and re-pin the goldens and the landing sample's fingerprint.
+
+Not in scope:
+- any engine change (task-495 is BUILT);
+- the dev re-run (task-496);
+- Options 3 and 4 (tasks 132 and 133);
+- Option 5's pitched copy and the second ridge direction;
+- any new label text, such as "to the peak";
+- the landing sample's own names (RR-0777 c);
+- the records that quote the old Option 5 name: the fitted-suite.json comment, prereg-MF-106-1.json, and the dated notes in Spec 78 and Spec 126. They stay as written (prior text kept).
+
+Dependencies:
+- task-495: BUILT and folded at 508dbef03.
+- task-496: LATER and not run. Its dev run must include task-495's rows. If it does not, Option 1 shows dashes on dev after this card folds.
+- task-499: RUNNING. This card launches only after task-499 folds, because it updates task-499's phone copy of the names (plan section 0).
+
+Files: backlog/tasks/task-503 - Option-1-on-the-report-page-bind-the-fitted-house-figures-once-card-B-task-495-lands-and-the-dev-re-run-has-run.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-2.json, docs/reports/panels/MF-113.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-record.logic.test.ts, mobile/__tests__/trackedScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/mobile_tracked_lots/, mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0777 (:4067-4071), operator: "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No". Recorded as ruled: a) Option 5 reads "Garden Suite + Detached House"; b) the sheet shows them all, among its other numbers; c) the landing sample keeps its own names.
+- RR-0772 (:4037-4041), operator: "yes Question: shall Option 6 become "Laneway Suite + Detached House" in the report itself. …". Recorded as ruled: "Option 6's name in the report becomes "Laneway Suite + Detached House"; the animation takes the report's names." decision-351.
+- RR-0730 (:3761-3764): "yes to all". Q2: Option 1's views read Not yet available until the next engine card. Q3: figures not yet stored show the dash until the dev re-run.
+- RR-0732 (:3792): "4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House."
+- RR-0773 (:4043-4045): "1. recommendation 2. recommendation". Item 1: the phone keeps its own copy of the names, guarded by a test.
+- Also cited: RR-0693, RR-0731 and RR-0544 (larger cards).
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+PLAN-503-v2. task-503: Option 1 bound to the pitched fitted rows; Option 5 and Option 6 report names (RR-0772, RR-0777).
+
+Changes from v1: Q1 to Q3 are now ruled by RR-0777. Option 5's name joins the name commit. The places that name lives were found and added. The size estimate is updated.
+
+0. Facts read this session, shared paths and order
+
+Board head: 1d642edbf on wf2/board.
+
+Running lanes:
+- mcapp499 (task-499), at 59a0675ff.
+- mctool498 (task-498).
+
+This plan cites no line in the files those lanes change: Spec 126, 135, 136 and 137, check-lane-close.mjs, and the F02 content with its generated copy (trap 4).
+
+The card's dependencies:
+- task-495 is BUILT and folded at 508dbef03. Its plan section 5 assigns the o1 face lines and the size lines to "o1 task-503". Joining task-495 is moot because it is closed.
+- task-496 is LATER and not run. Its note counts the rows of tasks 486 and 494. Section 15 of task-495's card says task-496 "runs on a head holding task-495". UNVERIFIED: that task-496's count includes task-495's 30 rows per lot.
+
+The page table:
+- o1 is detached_house/pitched (report-page.json:503-504).
+- Pending face values: :580-583, :591-594, :602-605, :613-616, :635-638, :651-654, :662-665, :673-676 and :684-687.
+- Pending "All the numbers" rows: :818-821, :829-832, :840-843, :851-854, :896-899, :918-921 and :929-932.
+- These stay pending: both Sides parts (:624-627, :907-910), the version line, and Coverage and FSI (:862-875).
+- The o2 twins: :1253-1350.
+
+Fields and binding:
+- The pitched fields are already declared: catalogue-fields.json:1396-1480 and report-v2.decl.json:1702, :1722 and :1751.
+- The pitched members are named at layer3-catalogue.json:228. front_rear_wall_width_m (:240) has no design option, so the pitched run computes it too.
+- Binding works by building type (project.ts:141-176, :166).
+- The record set is derived from the bindings (project.ts:281-285).
+- The renderers are generic (ReportPage.tsx:189, ReportBinding.tsx:170).
+
+Locks kept green:
+- Family-test lock R2 (increment5-fitted-family.logic.test.ts:160-164, plants :226 and :282-283, :218 green on today's page).
+- Admin G25f (admin-report-preview-live.logic.test.ts:320-328, rows :92-99) checks every bound o1 key against the step's own rows on the golden 25.
+
+Where the two names live (exact grep at this head):
+- page-text.json:122 (o5) and :124 (o6).
+- report-presentation.json:402 and :404, generated by seed-report-v2.mjs (:721; page-text is a seed input, :571).
+- F17 mobile_tracked_lots.content.json:18 and :19, and their generated copy mobile/src/generated/surfaces/mobile_tracked_lots.json:22 and :23.
+- trackedScreens.golden.test.ts:143, which pins both names.
+- The 8 tracked goldens and their phone copy carry the content fingerprint (tracked-golden-capture.ts:22, :33, :41).
+- Every page golden under src/tests/fixtures/report-page/ carries the resolved text.
+- The F02 animation copy (task-499, not yet on the board).
+
+Not changed:
+- Records quoting the old Option 5 text: fitted-suite.json:2, prereg-MF-106-1.json:19, Spec 78:1232 and Spec 126's dated note. All are prior text, kept.
+- The landing's own names: web_landing.sample.json:182-218 ("Garden Suite", "Laneway Suite") and the web-landing tests that pin them (web-landing.logic.test.ts:382-383, web-landing.ui.test.tsx:574 and :707). RR-0777 c.
+- Permit-scope labels: FilterPanel.tsx:62, scope.ts:742, ui.test.tsx:295 and :606.
+- The cost-menu label at report-v2.decl.json:2096.
+- mobile/__tests__/buildAnimation.behaviour.test.tsx:30 is on task-499's Files line. The lane re-greps it after task-499 folds.
+
+Fingerprints:
+- FP_FILES (report-checks.mjs:22-28) holds the presentation and the decl, so the name commit re-stamps the 72 report goldens.
+- PAGE_FP_FILES (report-page-capture.ts:26) adds report-page.json, so both commits re-stamp the page goldens, the props files and the landing fingerprint (web_landing.sample.json:5815-5826).
+- Capture never changes response fixtures (report-page-capture.ts:5).
+
+Approved artifact (Daylight B, ~/Buildo-scratch/mcfrontend/report-themes/pub/B.html):
+- :622, the Option 1 title.
+- :636-637, the faces.
+- :863, "Laneway Suite", superseded by RR-0772.
+
+Queue and ids:
+- MF-113 row (.cursor/MCFRONTEND-QUEUE.md:815-816): "a page card binds Option 1 after task-495".
+- Next free id: MF-119 (:5).
+- Newest round: 246 (task-499), so the next is round 247.
+- No register gap: FE-18 and FE-44 already cover the binding, and the titles are content with no digits (admin-report-preview-live.logic.test.ts:225-265).
+
+Shared paths:
+- With task-499: page-text.json (its BC5 test reads it), F02 content and its generated copy, and Spec 126.
+- With task-498: none.
+- task-390 shows RUNNING but has no live worktree.
+
+Order (Spec 137 §7.4):
+- Launch after task-499 folds. This card's name commit then updates the phone copies and turns BC5 red, then green, inside this card.
+- Fold after task-496's dev run.
+
+1. Rules quoted first (DoD #1)
+
+Spec 136 rules:
+- §fe.18 (FE-18): every field binds to a closed-set source.
+- §fe.24 (FE-24): a new catalogue row needs no front-end code.
+- §fe.05 (FE-05), §fe.06 (FE-06), §fe.07 (FE-07).
+- §fe.25 (FE-25): the golden 25 render the answer-key numbers.
+- §fe.44 (FE-44): both units pre-formatted.
+- §fe.15 (FE-15): canaries a to f.
+- §fe.48 (FE-48), §fe.53 (FE-53).
+- §fe.56 (FE-56): locks proven red.
+
+Spec 08:
+- §11.3 (08_agents.md:499-500): "Every lock is proven in BOTH directions".
+- §5.3 (:225), §7 (:346) and §11 (:483) govern the reviews.
+
+Spec 132 does not apply: no step change.
+
+Spec 137 §7.1: about 80,000 characters per review part, at most two parts.
+
+2. Changes per file
+
+report-page.json (C1): 16 o1 value parts swap pending/why for field/rule/key, in the o2 twin's form.
+- o1.above.footprint: footprint_fit_pitched_m2, area_sqft_m2_dot
+- o1.above.depth: depth_fit_pitched_m
+- o1.above.width: front_rear_wall_width_m
+- o1.above.front: front_setback_used_m
+- o1.above.rear: rear_yard_fit_pitched_m
+- o1.side.storeys: storeys_fit_pitched, int
+- o1.side.wall_storeys: wall_storeys_fit_pitched, int
+- o1.side.height: height_fit_pitched_m
+- o1.side.walls: main_wall_height_fit_pitched_m
+- o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.footprint (area_sqft_m2_paren), o1.row.rear, o1.row.depth and o1.row.main_wall, on the same fields.
+- Lengths use len_ft_m_paren.
+
+Name files (C2):
+- page-text.json:122 becomes "Garden Suite + Detached House"; :124 becomes "Laneway Suite + Detached House".
+- Regenerate the presentation (:402, :404) and the decl provenance line.
+- F17 content :18 and :19 and their generated copy: the same two names.
+- F02 content and its generated copy: the Option 5 and Option 6 names, under the keys task-499 lands (UNVERIFIED key names).
+
+Fixtures and landing:
+- C1: the lane hand-sets the 16 o1 keys, from A0175's pitched set, in the 32 page goldens and the 5 props page files; page_all_null gets null values. Then capture runs.
+- C1 and C2: the landing sample's fingerprint only. The illustrative fills already cover o1 (:52-60, :76-102). The capture's throws at :77, :136 and :138 stay silent.
+
+Spec 126 (C2): one dated note (M-246, prior text kept) recording RR-0772, RR-0777 and the Option 1 binding.
+
+Records: prereg-MF-113-2.json and panel MF-113.json.
+
+3. Tests (written first; red at the commit's parent, then green)
+
+T1. report-page.logic.test.ts:658, O1_FACE becomes the pitched face table.
+- :678-679 is red at the parent.
+- Planted defects, each red: o1 Storeys on storeys_fit; o1 Footprint on footprint_fit_m2; o1 Width on buildable_width_m.
+- These replace the :699-700 plant.
+
+T2. :520-527, O1_SIZE becomes the pitched rows.
+- :542-543 is red at the parent.
+- The :562-565 plant stays red.
+
+T3. Replaces :547-554 and :686-690. Only the two Sides parts and the version line are pending in o1, and no o1 why text names task-495.
+
+T4. A producer test on A0175, using task-495 §15 values.
+- The o1 strings match the Description.
+- Each face value equals its size-sheet twin.
+- Width × depth ≈ footprint: 5.81 × 13.95 = 81.05 against 81.051 (toBeCloseTo, 2 digits).
+- A refused row sends no key, and the page draws states.null_value.
+- Replaces :593-597 and :631.
+
+T5. Extends :705-722: every page golden and props page file sends the 9 o1 face keys (null on page_all_null), each equal to its twin.
+
+T6. report-page.ui.test.tsx:330: o1 shows values on all four targets; Sides reads "Not yet available".
+
+T7. admin-report-preview-live.
+- :329 is retired.
+- G25f (:323-328) now checks o1 on the golden 25 (fe.25), with a measured non-vacuous floor of computed o1 cells (UNVERIFIED count).
+- The :360 floor stays.
+
+T8. customer-report-read.
+- ROWS (:111-121) gains the seven pitched rows.
+- EXPECTED_CURRENT (:144-172) gains the o1 keys.
+- Red at the parent: once bound, the width and front keys already appear.
+
+T9. report-record (:124-135): RECORD_FIELDS goes from 19 to 26 and contains the seven ids.
+
+N1 (C2, report-page.logic.test.ts): reportCtx.content.page['option.o5.title'] is "Garden Suite + Detached House" and ['option.o6.title'] is "Laneway Suite + Detached House". Red at the parent. Planting the old text turns it red.
+
+N2 (C2): trackedScreens.golden.test.ts:143 pins both new names.
+
+N3 (C2): task-499's BC5, unchanged.
+- Red with only page-text changed.
+- Green once the F02 copy follows.
+- The evidence is recorded.
+
+Kept green:
+- the family test (R1 to R5);
+- web-landing.logic and web-landing.ui (landing names unchanged);
+- report-page-capture --check;
+- the mobile suite;
+- surface-conformance (string count unchanged).
+
+4. Commits in order
+
+C0: prereg-MF-113-2.json (round 247), alone with the card file.
+
+C1, the binding.
+- Paths: report-page.json; the five test files of T1 to T9; the hand-set fixture keys; the capture outputs (src/tests/fixtures/report-page/ and the landing fingerprint); the props scratch run, last.
+- Expected: T1 to T9 red, then green.
+
+C2, the two names.
+- Paths: page-text.json; the seed outputs (presentation, decl); the 72 report goldens; the page goldens and landing fingerprint; F17 content, its generated copy, the 8 tracked goldens and their phone copy; F02 content and its generated copy; trackedScreens.golden.test.ts; report-page.logic.test.ts (N1); the Spec 126 note.
+- Expected: N1 to N3 red, then green; T1 to T9 stay green.
+
+C3: the review records and MF-113.json, then the two-commit close (Spec 137 §7.2).
+
+5. Regenerations (each in the commit that changes its inputs)
+
+C2:
+- node scripts/surfaces/_schema/seed-report-v2.mjs --write, before the captures.
+- report-schema.mjs --check and report-fields.mjs --check, both expected unchanged. If either drifts, its output joins the Files line by dated note.
+- npx tsx scripts/surfaces/report-capture.ts.
+- node scripts/surfaces/emit-mobile-surfaces.mjs --write (F17, F02).
+- npx tsx scripts/surfaces/tracked-golden-capture.ts.
+
+C1 and C2: npx tsx scripts/surfaces/report-page-capture.ts.
+
+Then:
+- The props scratch run, once and last.
+- npm --prefix mobile run test:ci.
+- Checks: generate-surface-registry --check and rule-lists page --check.
+
+6. Size estimate
+
+Basis: task-497's per-file diffs at fold 9ef946351 (its review diff was 83,986), and task-506 (113,363 against an 89,000 guess). Goldens and fixtures are exempt from review (rule-lists.json:255); the landing sample is not.
+
+| Item | Characters |
+|---|---|
+| report-page.json, 16 parts | about 6.5k |
+| page-text, presentation, decl (two names) | about 1.4k |
+| phone content and generated copies (two names) | about 2k |
+| landing fingerprints | about 1k |
+| report-page.logic.test.ts | about 11.5k |
+| UI test | about 2k |
+| customer-report-read | about 3.5k |
+| admin preview | about 2k |
+| report-record | about 1.5k |
+| trackedScreens | about 0.9k |
+| prereg | about 6.5k |
+| panel | about 2.6k |
+| Spec 126 note | about 2.2k |
+| Raw total | about 43k |
+| Calibrated (×1.3 to ×1.8) | 56k to 77k |
+
+That means one part. At worst it is two parts of 80k each, which is inside the size rule, so no cut is proposed.
+
+7. Risks
+
+- R1: task-496 runs without task-495's rows, and Option 1 shows dashes on dev after the fold. Mitigation: fold only after the run is confirmed.
+- R2 (hidden cost): RECORD_SHAPE_SHA moves (project.ts:285). Every stored report is recomputed on its next open, so that first open is slower.
+- R3: refused pitched rows show the dash, as Option 2's do.
+- R4: the goldens' synthetic o1 headline does not match A0175's set. This is the same kind of mismatch o2 already has. T7 proves the real 25.
+- R5: if task-499 changes its F02 keys or the form of BC5 before folding, C2 follows what lands.
+
+8. Switch points
+
+- SW-NAME-O5: Option 5 capital H. RULED yes (RR-0777 a). Built in C2.
+- SW-SIZE-ROWS: bind the seven "All the numbers" rows. RULED yes (RR-0777 b; "among other numbers" read as a yes, and the sheet's other rows are unchanged). Built in C1.
+- SW-LANDING: the landing keeps its own names. RULED (RR-0777 c). Built: no landing name change.
+- SW-ORDER: launch after task-499 folds (built). The other arm, launching earlier, blocks both lanes under §7.4.
+- SW-TRACKED: the phone saved-lots names follow the report (built). Precedent: the Option 8 rename moved both copies (trackedScreens.golden.test.ts:142).
+- SW-ROW: queue row MF-113 stage 2 (built; precedent task-506 with MF-110). The other arm is a new MF-119.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+1: applies, section 4: the landing and page-golden fingerprints and report-page.logic.test.ts move in both C1 and C2, and the re-pins are listed per commit.
+2: applies, section 5 and the Files line.
+3: applies, section 4: commit messages name rows in words.
+4: applies, section 0: cites re-read at 1d642edbf; files that task-499 and task-498 change are cited by section only.
+5: applies, section 2: the 16 new value keys are hand-set in every response fixture, page golden and props file; the landing fills already cover o1.
+6: not applicable, no new file under any chk3 component glob; the only new file is a prereg JSON record.
+7: applies, section 3: every test the change turns red (T1 to T9, N1 to N3) was found by grep and is on the Files line.
+8: applies, section 0: the o1 values come from the detached_house rows in parcel_maxbld_scenarios, which hold values only after task-496's dev run with task-495's rows.
+9: applies, section 2: the lane hand-sets the response-fixture keys; the props member is set by the scratch run.
+10: applies, the Description: the Files list is written once.
+11: applies, section 4: the prereg and any round record are written once, last.
+12: applies, the Description: no layout change; at 375 px both titles wrap like today's Option 5 title; tablet uses the same column.
+13: applies, section 3 T4: an absent value shows the null dash (RR-0730 Q3); Sides keeps "Not yet available" (RR-0661 A2).
+14: applies, section 3 T1: task-497's planted o1 Width case is replaced; task-495's Options 3 and 4 items stay out.
+
+Acceptance:
+- T1 to T9 and N1 to N3, each red then green.
+- Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero.
+- The station suite runs before the output review.
+

@@ -1,73 +1,34 @@
-plan-compliance-agents-s5-1to3#2 ruling:RR-0763
-plan-compliance-agents-s5-1to3#3 folded:"Hand-derived oracle lines are worked by hand from the approved keys, never from an engine run"
-plan-compliance-agents-s5-1to3#8 folded:"Size (Spec 137:209), GUESS, not measured"
-plan-compliance-agents-s7-s11#2 folded:"every S1 line is hand-derived from the approved keys"
-plan-compliance-agents-s7-s11#4 ruling:RR-0763
-plan-compliance-bylaw-133-p1#1 ruling:RR-0763
-plan-compliance-bylaw-133-p1#5 folded:"Q3 of v1 is dropped: no engine-run oracle line remains"
-plan-compliance-bylaw-133-p2#3 ruling:RR-0763
-plan-compliance-bylaw-133-p2#4 folded:"The 45 % arm (planted, both copies)"
-plan-compliance-bylaw-133-p2#6 folded:"C is the red attempt, written before any seed edit"
-plan-compliance-bylaw-133-p2#8 folded:"M-451 is dropped from rules[]"
-plan-compliance-bylaw-133-p3#1 task:task-508
-plan-compliance-bylaw-133-p3#2 ruling:RR-0763
-plan-compliance-bylaw-133-p3#3 folded:"each lock proven both ways: red at C, green at D"
-plan-compliance-bylaw-133-p3#5 folded:"S4 asserts a field word of vocab.json:466"
-plan-compliance-bylaw-133-p3#8 folded:"B carries the hand-derived expected moves"
-plan-compliance-inc-3#3 ruling:RR-0763
-plan-compliance-inc-3#6 folded:"Verified by named lock, no partial green"
-plan-compliance-ms-3#2 ruling:RR-0763
-plan-compliance-ms-3#3 folded:"The failing tests are written here, case by case"
-plan-compliance-plan-protocol#1 ruling:RR-0763
-plan-compliance-plan-protocol#3 folded:"Record search for Q3:"
-plan-compliance-plan-protocol#6 task:task-508
-plan-compliance-plan-protocol#8 folded:"GUESS labelled with its source: task-495 measured 209,316"
-plan-compliance-step-132#1 ruling:RR-0763
-plan-compliance-step-132#3 folded:"So commit B holds the expected moves before any code"
-plan-compliance-step-132#5 task:task-508
-plan-compliance-step-132#7 ruling:RR-0763
-plan-compliance-surface-136#1 ruling:RR-0763
-plan-engineering-eng-all#4 task:task-508
-plan-error-paths#1 ruling:RR-0763
-plan-error-paths#2 ruling:RR-0763
-plan-error-paths#3 folded:"(iii) A refused share cell: the cell is planted not_evaluated"
-plan-error-paths#6 folded:"a field cannot carry not_permitted (vocab.json:466)"
-plan-ux#1 folded:"This makes one basement-bound and one cap-bound vector per roof form"
-plan-ux#2 ruling:RR-0763
-plan-ux#3 folded:"The tile word is not_evaluated or not_buildable"
-plan-ux#4 folded:"Option 4 must not bind the flat copies before task-132 binds the roof-matched copy"
-integration#2 folded:"The four suite rows are increment 6, as the D-3 guard requires"
-integration#3 folded:"MF-117 (MF-116 belongs to task-501; MCFRONTEND-QUEUE.md:5)"
-integration#4 folded:"The work guard test, on the board since the task-495 fold"
-integration#5 ruling:RR-0763
-integration#6 folded:"Whichever card folds second re-runs four generators"
-integration#7 folded:"Write no M-n, LC-n, R-XX, INV-n, BOOT-1"
-integration#8 folded:"node scripts/surfaces/_schema/seed-report-v2.mjs --write (four files"
-integration#9 folded:"Board head: ed895ea2e (task-500 folded at ad3a173bd)"
-reality-check#1 folded:"the D-3 scope guard (layer3-catalogue.logic.test.ts:195) stays green, unedited"
-reality-check#2 folded:"Spec 69a: one placement for the 69a note"
-reality-check#3 folded:"The grounder's restatement was 135,000 to 150,000 before the setting"
-reality-check#4 folded:"vocab.json:465 holds the scenario words"
-reality-check#5 task:task-508
-reality-check#6 task:task-508
-reality-check#7 folded:"layer3-catalogue.logic.test.ts:121 (row count)"
-reality-check#8 folded:"Its measured text 1,845 becomes 1,865 (369 becomes 373)"
-reality-check#9 folded:"It replaces the v1 heads 8ecc1c71a and 818fb013c"
-reality-check#11 folded:"The basement-or-limit-binds disclosure goes to task-132 as well"
-reality-check#12 folded:"suite at most l2(suite_interior_share_pct) times host"
-reality-check#13 folded:"is the orchestrator's reading, not a ruling (the line opens"
-regression#2 ruling:RR-0763
-regression#3 ruling:RR-0763
-regression#5 task:task-508
-regression#6 folded:"A0553 on the suite house, flat computed with pitched refused"
-regression#7 task:task-508
-regression#8 folded:"increment5-work-guard.logic.test.ts:10 and :18"
-plan-compliance-agents-s5-1to3#1 ruling:RR-0758
-plan-compliance-bylaw-133-p2#5 ruling:RR-0758
-plan-compliance-inc-3#1 ruling:RR-0758
-plan-compliance-ms-3#1 ruling:RR-0758
-plan-compliance-step-132#4 ruling:RR-0758
-plan-compliance-surface-136#5 ruling:RR-0758
-plan-error-paths#4 ruling:RR-0758
-integration#1 ruling:RR-0758
-regression#1 ruling:RR-0758
+# Plan triage: task-130 (round 2; one outcome line per CONFIRMED or CONFLICT id of the round 2 grounder file)
+
+plan-compliance-agents-s5-1to3#1 folded:"the R5 describe title (:323) and its it() titles"
+plan-compliance-agents-s5-1to3#4 folded:"prereg-MB-117-1.json records rules M-199 and INV-13 beside the expected moves"
+plan-compliance-agents-s5-1to3#5 folded:"If any base differs, the lane STOPs and re-derives this table from the measured value"
+plan-compliance-agents-s5-1to3#7 folded:"STOP and ask the operator; no second arm (line of 2026-12-04, card notes)"
+plan-compliance-agents-s7-s11#3 folded:"The bases (rows 150, switchboard 195 to 196 by task-508"
+plan-compliance-agents-s7-s11#4 folded:"with reason missing_input:lv(compute_maxbld_scenarios_suite_interior_gfa_share)"
+plan-compliance-agents-s7-s11#7 folded:"The cap's why at 122_split_manifest.json:70"
+plan-compliance-bylaw-133-p2#1 folded:"If this card cannot fold before GO-2 (task-143 card:96 step 8)"
+plan-compliance-bylaw-133-p2#7 folded:"The 0.85 share ruling is carried by the setting's own citation"
+plan-compliance-bylaw-133-p3#3 folded:"Spec 133 CITE-4 stage-6 rules checklist"
+plan-compliance-inc-3#1 folded:"no commit subject carries an M-n or INV-n token"
+plan-compliance-inc-3#3 folded:"Fold before GO-2 or STOP (sections 0 and 7)"
+plan-compliance-ms-3#2 folded:"from held as test constants to read from fitted_family.headline_pairing"
+plan-compliance-ms-3#3 folded:"GO-2 order: this card folds before GO-2 (task-143 card:96, step 5 before step 8)"
+plan-compliance-ms-3#5 folded:"These tokens stay in the prereg"
+plan-compliance-plan-protocol#2 folded:"A measure over 150,000 is a STOP"
+plan-compliance-plan-protocol#3 folded:"the dated note on the R5 comment (:288-290), the header lines :13-14"
+plan-compliance-plan-protocol#4 folded:"The fallback is the card's own line"
+plan-compliance-plan-protocol#5 folded:"Acceptance: every generator --check is green"
+plan-compliance-plan-protocol#6 folded:"are re-read at the launch head after task-508 folds"
+plan-compliance-step-132#2 ruling:RR-0804
+plan-compliance-step-132#3 folded:"M-199 and INV-13 are the prereg rules"
+plan-error-paths#5 folded:"Any non-zero exit discards that run and restarts at step 1"
+integration#2 folded:"the gfa_max_m2 row's live revision (revisions[0], switch formula:gfa_max_m2:increment_2, the only one"
+integration#3 folded:"The R5 comment (:288-290) gets a dated note"
+reality-check#2 folded:"Cites at the board head: the constant is :291-295, the area line :314-315 with its null branch :316"
+reality-check#3 folded:"(headline:<label>, evaluate-l3.mjs:188) reads"
+regression#1 folded:"each candidate's roof_form equals the design_option.roof_form of its own row"
+regression#2 folded:"The three existing plants (:340, :341, :345) spread pairingOf(CAT())"
+regression#3 folded:"pairingOf throws a named error on an absent key or absent candidates"
+regression#5 folded:"The header lines :13-14 are reworded"
+regression#7 folded:"it is not a general guard"

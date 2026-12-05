@@ -24,7 +24,9 @@
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
-import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import { CONFIDENCE_ORDER, DATA_DATE_RULE, NEIGHBOURS_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
+import type { NeighbourResult } from './neighbours';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 // task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
 import { M_TO_FT } from '@/lib/parcels/geometry';
@@ -75,6 +77,8 @@ export interface Lineage {
   unbound_types: string[];
   /** D-46: the page fields with a user_input source, projected as not evaluated (never a value). */
   user_inputs_not_evaluated: string[];
+  /** task-506: why the neighbours answer shows or not: `not_read` (no read on this path), `read`, `bad` (the keys named), `unavailable` (thrown or timed out). */
+  neighbours: { status: 'not_read' | 'read' | 'bad' | 'unavailable'; bad: string[] };
   fields: LineageField[];
 }
 /** ST.P1: one stored record row's own stamp parts (parcel_report_records), beyond the per-row shas the long form also carries. */
@@ -83,11 +87,20 @@ export interface RecordStamp { layer2_evaluator_version: string | null; settings
 export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
 /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
 export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
-export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
+/** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
+ *  each family's reach in metres (by family id) and the since date (ISO, or null for all years); `bad`: the setting, centroid or pattern keys that are
+ *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
+export type CoaNeighboursRead =
+  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null }
+  | { status: 'bad'; bad: string[] }
+  | { status: 'unavailable' };
+/** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available. */
+export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck; neighbours?: CoaNeighboursRead }
 
 type Json = Record<string, unknown>;
 // task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
-type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string };
+// task-506 (MF-110 stage 2, FE-65; RR-0667 ASK 1): + coa_neighbours, the neighbours answer, filled by the producer from the stored neighbours read.
+type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string } | { kind: 'coa_neighbours'; member: string };
 export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
 
 /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
@@ -101,6 +114,13 @@ const LOT_SIZE_COLUMN = 'lot_size_sqm';
 /** task-484 (MF-106; plan question 4 default under RR-0612 2a "no number, lot size included"): the lot measurements withheld with the size on an
  *  implausible lot (frontage and depth); the zone string and the address stay shown. */
 const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', 'depth_m'];
+
+/** task-506 (MF-110 stage 2): the coa_neighbours contract (scripts/surfaces/_schema/coa-neighbours-contract.json): its members and the family each option
+ *  answers (o1 to o5 and o7; Options 6 and 8 have none, PLAN-487-v1 Q6 under RR-0667 DEFAULTS). */
+const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[]; options: Record<string, string> };
+const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
+/** task-506: the family options, the keys of the contract's option map, in its order: each gets the flag pair nbr_read_<o> / nbr_unread_<o>. */
+export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NEIGHBOUR_CONTRACT.options));
 
 const declFields = (): Json[] => {
   const out: Json[] = [];
@@ -127,13 +147,16 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       const src = String(hits[0]?.source ?? '');
       if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
       const [kind, name] = src.split(':');
-      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
+      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input' && kind !== 'coa_neighbours')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
       const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' ? { kind, column: name } : { kind, member: name };
+      // task-506 (MF-110 stage 2, FE-65): the neighbours_answer rule and the coa_neighbours source go together, each only with the other (the data_date form).
+      if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only, and that source only that rule (${p.field})`);
+      if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
       if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
       if (kind !== 'user_input') {
         const rule = String(p.rule);
-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE;
+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === NEIGHBOURS_RULE;
         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
       }
@@ -194,6 +217,56 @@ const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, st
 /** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
 const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
 if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
+/** task-506 (MF-110 stage 2; Spec 126 items 13, 17 and 18; RR-0667 DEFAULTS): the three answer sentences, the since slot and the family words, page
+ *  texts the producer fills (FE-05: the server writes the sentence). Each sentence prints {reach} with {since} right after it (item 12: the reach and any
+ *  date window are always printed). */
+const PAGE_TEXT = (presentation as unknown as { page: Record<string, string> }).page;
+const NBR_TEXT = {
+  some: String(PAGE_TEXT['nbr.answer.some'] ?? ''),
+  none_approved: String(PAGE_TEXT['nbr.answer.none_approved'] ?? ''),
+  zero: String(PAGE_TEXT['nbr.answer.zero'] ?? ''),
+  since: String(PAGE_TEXT['nbr.since'] ?? ''),
+};
+for (const k of ['some', 'none_approved', 'zero'] as const) if (!NBR_TEXT[k].includes('{reach}{since}')) throw new Error(`MF-110: the page text nbr.answer.${k} has no {reach}{since}`);
+if (!NBR_TEXT.since.includes('{date}')) throw new Error('MF-110: the page text nbr.since has no {date}');
+const fillText = (t: string, vars: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (m, v: string) => vars[v] ?? m);
+
+/**
+ * task-506 (pure): the answer to "Did the neighbours build bigger?" for one family result, or null when it cannot be written (a count that is not a
+ * whole number, a reach the length rule refuses, no family word, an unreadable since date). The sentence: some (approved 1 or more), none_approved
+ * (approved 0, refused 1 or more), else zero; the reach is printed in every case, in both units (len_ft_m_paren); " since {date}" follows the reach
+ * only when a since date is set (the D Mon YYYY form of the footer date).
+ */
+export function neighboursSentence(r: { approved: number; refused: number }, family: string, reachM: number, since: string | null): string | null {
+  const approved = formatPageRule('int', r.approved, SQFT_PER_M2)?.value;
+  const refused = formatPageRule('int', r.refused, SQFT_PER_M2)?.value;
+  const reach = formatPageRule('len_ft_m_paren', reachM, SQFT_PER_M2, M_TO_FT)?.value;
+  const familyWord = PAGE_TEXT[`nbr.family.${family}`];
+  if (approved === undefined || refused === undefined || reach === undefined || typeof familyWord !== 'string' || familyWord === '') return null;
+  let sinceText = '';
+  if (since !== null) {
+    const date = formatDataDate(`${since}T12:00:00Z`, formatDateDmyFixed); // midday UTC: the same calendar day in Toronto
+    if (date === null) return null;
+    sinceText = fillText(NBR_TEXT.since, { date });
+  }
+  const t = r.approved >= 1 ? NBR_TEXT.some : r.refused >= 1 ? NBR_TEXT.none_approved : NBR_TEXT.zero;
+  return fillText(t, { approved, refused, reach, since: sinceText, family: familyWord });
+}
+
+/** task-506: the answer per family option from one neighbours read; an option whose family result is missing or bad, or whose sentence is refused, has none. */
+function neighbourAnswers(n: CoaNeighboursRead | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (n?.status !== 'read') return out;
+  for (const o of NEIGHBOUR_OPTIONS) {
+    const family = NEIGHBOUR_CONTRACT.options[o] as string;
+    const fr = n.result[family];
+    const reach = n.reach_m[family];
+    if (!fr || 'bad' in fr || typeof reach !== 'number') continue;
+    const s = neighboursSentence(fr, family, reach, n.since);
+    if (s !== null) out[o] = s;
+  }
+  return out;
+}
 const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
 /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
 const weakestConfidence = (r: StoredRow): string | null => {
@@ -294,7 +367,14 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   }
 
   const values: Record<string, string> = {};
+  const answers = neighbourAnswers(input.neighbours);
   for (const b of BINDINGS) {
+    if (b.source.kind === 'coa_neighbours') {
+      // task-506: the server-written answer of a family option; no answer sends no value, and the flag pair shows Not yet available instead.
+      const a = answers[b.section];
+      if (a !== undefined) values[b.key] = a;
+      continue;
+    }
     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
     if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
     if (b.rule === 'reason_text') {
@@ -344,6 +424,11 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   });
   const most = mostSpaceOption(sized);
   const flags: Record<string, boolean> = Object.fromEntries(ALL_OPTION_IDS.map((id) => [`most_space_${id}`, id === most]));
+  // task-506: the neighbours flag pair of each family option, a total function of one answer: read when the answer is written, unread otherwise.
+  for (const o of NEIGHBOUR_OPTIONS) {
+    flags[`nbr_read_${o}`] = answers[o] !== undefined;
+    flags[`nbr_unread_${o}`] = answers[o] === undefined;
+  }
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
@@ -365,6 +450,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     options,
     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),
     user_inputs_not_evaluated: distinct(BINDINGS.map((b) => (b.source.kind === 'user_input' ? b.field : null))),
+    neighbours: input.neighbours === undefined ? { status: 'not_read', bad: [] } : input.neighbours.status === 'bad' ? { status: 'bad', bad: [...input.neighbours.bad] } : { status: input.neighbours.status, bad: [] },
     fields: stored
       .filter((r) => r.field_id === PERMITTED_FIELD || BOUND_FIELDS.has(r.field_id))
       .map((r) => ({
