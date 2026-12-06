@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport503'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-06T15:13:00Z'
+updated_date: '2026-12-06T15:16:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -498,4 +498,6 @@ Binding note from the plan grounder's stamp re-read (Ledger-Rule-M4, RE-READ: PA
 Dated note 2026-12-06 (M-246, prior text kept; MF-113 · McFrontend · lane mcreport503; operator, verbatim: "1 y 2y 3y status update: all lanes and database and the queued tasks and whether they are optimized", his "3y" answering "who places a read-only grounder's or seat's file? I recommend a byte-for-byte copy by me, confirmed by the author by hash"; then "Ensure 3 y is compliant"). RR-0826: the round 2 plan ruling and fold check of the read-only plan grounder Curlew-Rule-P503b were placed by the orchestrator byte for byte from its returned text and confirmed by it by sha256; a separate grounder (Whimbrel-Rule-P826) ruled the route compliant on conditions (exact bytes, the author confirms, any later Plan line comes from the author, the commit says who placed the files).
 
 2026-12-06 taken on the board at lane launch (lane mcreport503, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport503, branch wf2/mcreport503), RR-0240
+
+Dated note 2026-12-06 (lane mcreport503, session 1; launch cite re-read, the plan's own launch duty, accepted by the orchestrator 2026-12-06). Head b47ab56b1. Re-read cites: report-page.json o1 face pending parts :580-687 and sheet rows :818-932 (as the plan); the o2 twins span :1257-1625 (face :1257-1373 and sheet :1504-1625), wider than the plan's :1253-1350, which named the face only; page-text.json :107 side.walls Walls, :122 option.o5.title, :124 option.o6.title; F17 content :18-19; F02 content :43 and :45; trackedScreens.golden.test.ts:143; customer-report-read.logic.test.ts ROWS :112 and EXPECTED_CURRENT :154 (the card's :111-121 and :144-172 are stale); report-record.logic.test.ts RECORD_FIELDS assertions from :126. Owed pins, task-132 not folded, task-503 folds first: T9 RECORD_FIELDS = 26; report-page.logic.test.ts :775 and :129 unchanged by this card. Prereg round 247 (ids/round-247, owner written by the orchestrator 2026-12-06).
 <!-- SECTION:NOTES:END -->
