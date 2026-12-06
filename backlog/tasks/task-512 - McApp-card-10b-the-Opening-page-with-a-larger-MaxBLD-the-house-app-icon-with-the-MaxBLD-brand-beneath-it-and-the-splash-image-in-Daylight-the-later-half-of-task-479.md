@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-04T21:08:00Z'
+updated_date: '2026-12-06T00:00:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -108,10 +108,11 @@ Rulings, verbatim (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-512-v2
+PLAN-512-v3
+v3: cites and head line brought to e256c0d85 after task-499's fold (ec383fa77); no design, Files line, commit order or test change.
 
-Head: 5e2893e1a1eb33936af5fd0bb75266380132a535 (wf2/board).
-- Between e30faaca3 and this head, only backlog/ and docs/reports/reviews/task-512/ changed (`git diff --name-only`). Every repo cite below was re-read and holds at this head.
+Head: e256c0d859c8234f6926e19add8fd3102c3016f4 (wf2/board).
+- Between 5e2893e1a and this head, task-499's fold (ec383fa77) and other folds changed code (`git diff --name-only`); of the files cited below, Spec 126, Spec 136, Spec 137, Spec 90 and surface-conformance.logic.test.ts changed, and the Spec 126 and surface-conformance cites are moved to their lines at this head. Every repo cite below was re-read and holds at this head.
 - Brief re-run at this head: it prints the line below and 14 traps.
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
@@ -151,8 +152,8 @@ Rule lists (resolve at this head): eng-all, mobile-90, mobile-98, mobile-99, sur
 - Small lockup (:84-86; frames :281, :299; no-plan.html:263; delete-account.html:310).
 
 **Spec 126**
-- Neither §11b.3 (126:969) nor §11b.7 (126:1052; phone table 126:1069-1078) has a row for mobile_parcel_opening. The nearest row is A1 (126:1073, MF-49).
-- No ruling there constrains the lockup. Spec 136:190's pointers (126:963, :1032) have drifted; this plan reads 126:969 and 126:1052.
+- Neither §11b.3 (126:971) nor §11b.7 (126:1054; phone table 126:1071-1080) has a row for mobile_parcel_opening. The nearest row is A1 (126:1075, MF-49).
+- No ruling there constrains the lockup. Spec 136:190's pointers (126:963, :1032) have drifted; this plan reads 126:971 and 126:1054.
 
 **The descriptor line on the wordmark**
 - mobile_parcel_opening.descriptor.json:302: "the wordmark is plain text; no Help & Support (RR-0503 3 A)."
@@ -352,13 +353,13 @@ Then `brand-images.ts --write` (the approved pixels), app.json, and a Spec 117 s
 - **Must stay green unedited:**
 - maxbldAppGate.behaviour.test.tsx:78-81 (getByText('MaxBLD'), as signIn.behaviour.test.tsx:201 shows for a nested lockup);
 - appIcon.test.ts:74-78; daylightApp.test.ts:75-79 and its dark scan of authPage.ts; nativeProjectConfig.test.ts:20-24;
-- surface-conformance.logic.test.ts:430 and :874 (no module), C-2b over SurfaceRenderer (no display text added) and C-8m (no new component);
+- surface-conformance.logic.test.ts:430 and :875 (no module), C-2b over SurfaceRenderer (no display text added) and C-8m (no new component);
 - page-arm.logic.test.ts:125; static-page.logic.test.ts:110-111, :140; surface-validate.logic.test.ts:111;
 - account, wall, semi-question, tracked, report and search goldens (their trees carry no new field);
 - confirmScreen.behaviour, signIn.behaviour and signUp.behaviour (Log in's classes untouched);
 - system-map.infra.test.ts (pre-commit :47).
 
-## 7. Shared with task-499 (folds first)
+## 7. Shared with task-499 (folded at ec383fa77)
 task-499's diff at 88b8b03d4: BuildAnimation.tsx, buildAnimation.ts, reportPage.ts, buildFrame.ts, buildScene.ts, its tests, prereg-MF-114-1, panel MF-114 and lane records.
 - Overlap with this Files line: none.
 - SurfaceRenderer.tsx is not in task-499's diff.
@@ -425,7 +426,7 @@ Total about 85-95k: one review part under the 120,000 bound. If the measured dif
 - plan-compliance-plan-protocol#4: "tagline: `w-full -mt-5 ${AUTH_PAGE.tagline}` (24 to 4)"
 - plan-compliance-step-132#3: "Wordmark 132 px, tagline 42 px, gap 36 px"
 - plan-compliance-step-132#5: "none (miss)"
-- plan-compliance-surface-136#1: "Neither §11b.3 (126:969) nor §11b.7 (126:1052"
+- plan-compliance-surface-136#1: "Neither §11b.3 (126:971) nor §11b.7 (126:1054"
 - plan-compliance-surface-136#2: "Planted defects, each asserted to be found"
 - plan-compliance-surface-136#3: "The wordmark has no mt-6 and no semiHeading"
 - plan-compliance-surface-136#4: "## 5. Acceptance criteria (red, then green, per commit)"
