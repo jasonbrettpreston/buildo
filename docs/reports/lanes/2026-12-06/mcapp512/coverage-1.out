@@ -1,0 +1,21 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci __tests__/pageTable.logic.test.ts __tests__/surfaceRenderer.smoke.test.tsx __tests__/openingScreens.golden.test.ts --collectCoverageFrom=src/components/surfaces/PageTableBinding.tsx --collectCoverageFrom=src/components/surfaces/SurfaceRenderer.tsx --collectCoverageFrom=src/components/surfaces/OpeningBinding.tsx --collectCoverageFrom=src/constants/authPage.ts
+
+-----------------------|---------|----------|---------|---------|-------------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s       
+-----------------------|---------|----------|---------|---------|-------------------------
+All files              |   86.14 |    81.69 |   82.45 |   89.53 |                         
+ components/surfaces   |   85.77 |    81.69 |   82.45 |   89.15 |                         
+  OpeningBinding.tsx   |     100 |    91.66 |     100 |     100 | 80                      
+  PageTableBinding.tsx |   98.59 |    97.43 |     100 |     100 | 132,138                 
+  SurfaceRenderer.tsx  |   77.69 |    70.73 |   72.97 |   81.05 | 123-130,143,149,175-187 
+ constants             |     100 |      100 |     100 |     100 |                         
+  authPage.ts          |     100 |      100 |     100 |     100 |                         
+-----------------------|---------|----------|---------|---------|-------------------------
+
+Test Suites: 3 passed, 3 total
+Tests:       78 passed, 78 total
+Snapshots:   0 total
+Time:        4.459 s
+Ran all test suites matching __tests__/pageTable.logic.test.ts|__tests__/surfaceRenderer.smoke.test.tsx|__tests__/openingScreens.golden.test.ts.

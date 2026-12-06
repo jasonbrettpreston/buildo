@@ -13,6 +13,7 @@ import path from 'node:path';
 import { OPENING_SLICE, openingData, openingProps, type OpeningSituation } from '@/components/surfaces/OpeningBinding';
 import type { PropsNode } from '@/components/surfaces/SearchBinding';
 import { LOT_MAP_LAYOUT } from '@/constants/lotMap';
+import { AUTH_PAGE, OPENING_LOCKUP } from '@/constants/authPage';
 
 type Json = Record<string, unknown>;
 const MOBILE = path.resolve(__dirname, '..');
@@ -107,7 +108,7 @@ describe('mobile_parcel_opening goldens (FE-31)', () => {
 
 describe('the Opening rules (named cases)', () => {
   const testIDs = (t: PropsNode): string[] => nodes(t).map((n) => String(n.props.testID ?? '')).filter(Boolean);
-  it('every state opens with the two header lines: the plain wordmark and the tagline', () => {
+  it('every state opens with the two header lines: the two-tone wordmark and the tagline', () => {
     for (const k of ['loading', 'offline', 'error']) {
       const t = openingProps(situation(k));
       const heads = nodes(t).filter((n) => n.props.role === 'header').map((n) => refs(n, 'content')[0]);
@@ -185,5 +186,58 @@ describe('task-271 the no-plan page and Keep your account? (PLAN-271-v2 M4, T10)
   });
   it('the content holds no address, no price and no domain', () => {
     expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
+  });
+});
+
+// task-512 C1 (PLAN-512-v4 C1; RR-0785 items 1-2, MORNING-DECISIONS.md:4117; RR-0575 (1), :2971; Small Pages v8 opening.html:64-65, :84-87): the loading state
+// draws the large two-tone lockup (44/50, Lot Intelligence 12 below, Connecting… 16 below, centred); every other state draws Log in's small lockup (24/28
+// and 12/16, 4 apart). The wordmark row carries the two-tone tail in every state; rows and content are unchanged.
+describe('task-512 the Opening lockup per state', () => {
+  const byId = (t: PropsNode, id: string): PropsNode => nodes(t).find((n) => n.props.testID === `parcel-opening-${id}`)!;
+  const scroll = (t: PropsNode): PropsNode => nodes(t).find((n) => n.component === 'ScrollView')!;
+  const STATES: Array<[string, 'big' | 'small']> = [['loading', 'big'], ['offline', 'small'], ['error', 'small'], ['no_plan', 'small'], ['none', 'small'], ['deleted', 'small']];
+  it('the six situations: the big lockup on loading, the small lockup on the rest, the two-tone tail on every wordmark', () => {
+    for (const [k, size] of STATES) {
+      const t = openingProps(situation(k));
+      const [w, tg, col] = [byId(t, 'wordmark'), byId(t, 'tagline'), byId(t, 'column')];
+      const want = size === 'big'
+        ? [OPENING_LOCKUP.wordmarkBig, OPENING_LOCKUP.taglineBig, OPENING_LOCKUP.columnCentre]
+        : [OPENING_LOCKUP.wordmark, OPENING_LOCKUP.tagline, LOT_MAP_LAYOUT.column];
+      expect([k, w.props.className, tg.props.className, col.props.className]).toEqual([k, ...want]);
+      expect([k, w.props.accentTail]).toEqual([k, OPENING_LOCKUP.tail]);
+      expect([k, Object.hasOwn(tg.props, 'accentTail')]).toEqual([k, false]);
+      const centred = size === 'big' ? { flexGrow: 1, justifyContent: 'center' } : {};
+      expect([k, scroll(t).props.contentContainerStyle]).toEqual([k, { paddingBottom: expect.any(Number), alignItems: 'center', ...centred }]);
+      // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small mt-6 (as before) then 4 px, big 0 then 12 px (opening.html:84-87); the new keys are px classes because NativeWind's rem is 14 here.
+      const margins = (n: PropsNode) => String(n.props.className).split(/\s+/).filter((c) => /^-?m[tby]-/.test(c));
+      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-[12px]' : 'mt-[4px]']]);
+    }
+  });
+  it('the loading status node has the Opening status class (16 below the tagline)', () => {
+    expect(nodes(openingProps(situation('loading'))).find((n) => n.props.role === 'status')!.props.className).toBe(OPENING_LOCKUP.status);
+  });
+  it('the third header of no plan, still no plan and deleted keeps L.semiHeading', () => {
+    for (const k of ['no_plan', 'none', 'deleted']) {
+      const third = nodes(openingProps(situation(k))).filter((n) => n.props.role === 'header')[2]!;
+      expect([k, third.props.className]).toEqual([k, LOT_MAP_LAYOUT.semiHeading]);
+    }
+  });
+  it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
+    expect(OPENING_LOCKUP).toEqual({
+      wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
+      tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
+      wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+      taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
+      status: 'mt-[16px] text-base font-normal text-report-muted',
+      tail: 'font-black text-report-wordmark',
+      columnCentre: 'w-full px-4 items-center',
+    });
+    expect(OPENING_LOCKUP.columnCentre).toBe(`${LOT_MAP_LAYOUT.column} items-center`);
+    expect([AUTH_PAGE.lockup, AUTH_PAGE.wordmark, AUTH_PAGE.tagline]).toEqual([
+      'items-start gap-[4px]',
+      'text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink',
+      'text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted',
+    ]);
+    expect([LOT_MAP_LAYOUT.semiLoadingText, LOT_MAP_LAYOUT.semiHeading]).toEqual(['mt-6 text-base font-normal text-report-muted', 'mt-6 w-full text-lg font-bold leading-6 text-report-ink']);
   });
 });

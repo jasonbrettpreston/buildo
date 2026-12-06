@@ -1,0 +1,10 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/openingScreens.golden.test.ts __tests__/pageTable.logic.test.ts __tests__/maxbldAppGate.behaviour.test.tsx
+
+
+Test Suites: 3 passed, 3 total
+Tests:       64 passed, 64 total
+Snapshots:   0 total
+Time:        1.385 s, estimated 2 s
+Ran all test suites matching __tests__/openingScreens.golden.test.ts|__tests__/pageTable.logic.test.ts|__tests__/maxbldAppGate.behaviour.test.tsx.

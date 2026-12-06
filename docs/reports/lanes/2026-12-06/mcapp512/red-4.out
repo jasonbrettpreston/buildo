@@ -1,0 +1,1 @@
+[surface-registry] DRIFT — docs/reports/generated/127-surface-registry.md is stale. Run `node scripts/violations/generate-surface-registry.mjs` to regenerate.

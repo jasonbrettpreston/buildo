@@ -12,6 +12,7 @@
 import slice from '@/generated/surfaces/mobile_parcel_opening.json';
 import { LOT_MAP_BOTTOM_PADDING, LOT_MAP_HEX as H, LOT_MAP_LAYOUT as L, LOT_MAP_SIZES as Z } from '@/constants/lotMap';
 import { SEARCH_MAX_WIDTH } from '@/constants/parcelSearch';
+import { OPENING_LOCKUP as O } from '@/constants/authPage';
 import type { PropsNode } from '@/components/surfaces/SearchBinding';
 import { pageProps, type PageScreen, type PageStyles } from '@/components/surfaces/PageTableBinding';
 import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
@@ -53,6 +54,14 @@ const STYLES: PageStyles = {
   },
 };
 
+/** task-512 (PLAN-512-v4 C1; RR-0785 items 1-2, MORNING-DECISIONS.md:4117; Small Pages v8 opening.html:64-65, :84-87): every state but loading draws Log in's
+ *  small lockup; the wordmark is two-tone in every state (the accentTail of the wordmark row, drawn by SurfaceRenderer.tsx), replacing RR-0503 3 A's plain
+ *  wordmark for the Opening. A row the table does not name (the no-plan and deleted titles) keeps L.semiHeading. */
+const SMALL: PageStyles = { ...STYLES, headings: { wordmark: O.wordmark, tagline: O.tagline }, accentTail: { wordmark: O.tail } };
+/** task-512: the loading state (the splash state the launch screen hands to): the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below,
+ *  the column centred in the screen. */
+const LOADING: PageStyles = { ...SMALL, headings: { wordmark: O.wordmarkBig, tagline: O.taglineBig }, status: O.status, column: O.columnCentre, centre: true };
+
 /** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. task-271: I've set up my plan
  *  is the retry action too; Account pushes the Account tab; Keep my account is disabled (keep null) while it runs. */
 export function openingProps(s: OpeningSituation): PropsNode {
@@ -61,7 +70,7 @@ export function openingProps(s: OpeningSituation): PropsNode {
   return pageProps(OPENING_SLICE.page, {
     loading: s.kind === 'loading', offline: s.kind === 'offline', error: s.kind === 'error',
     no_plan: s.kind === 'no_plan' || s.kind === 'none', none: s.kind === 'none', deleted, keeping,
-  }, { route: PARCEL_TAB_ROUTE.account, keep: keeping ? null : 'keep' }, STYLES);
+  }, { route: PARCEL_TAB_ROUTE.account, keep: keeping ? null : 'keep' }, s.kind === 'loading' ? LOADING : SMALL);
 }
 
 export type OpeningBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };

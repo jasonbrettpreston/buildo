@@ -13,6 +13,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import { resolveValue, SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { SEARCH_SLICE, searchData, searchProps } from '@/components/surfaces/SearchBinding';
 import { SEARCH_MAX_WIDTH, SEARCH_BOTTOM_PADDING } from '@/constants/parcelSearch';
+import { Text as VText } from '@/vendor/rnr/components/ui/text';
 import type { SearchSituation } from '@/lib/parcelSearchMatch';
 import situations from './fixtures/parcelSearch.situations.json';
 
@@ -212,5 +213,55 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect(r({ component: 'Icon', props: { icon: 'Map' }, children: [] })).toThrow('unknown icon "Map"');
     expect(r({ component: 'Text', props: {}, children: [{ content: 'search.gone' }] })).toThrow('unknown content key "search.gone"');
     expect(r({ component: 'Button', props: { onPress: { action: 'track' } }, children: [] })).toThrow('unknown action "track"');
+  });
+});
+
+// task-512 C1 (PLAN-512-v4 C1; RR-0785 item 1, MORNING-DECISIONS.md:4117, the Opening wordmark is two-tone): a Text node carrying the data prop accentTail
+// draws each brand word of its string children (the web split, StaticBinding.tsx BRAND_EDGE and BRAND_WORD) as the head, then a nested Text of the
+// accentTail class holding the tail. The prop never reaches the component; a node without it renders as before; a string with no brand word is drawn as is.
+describe('task-512 the accentTail split', () => {
+  const data = () => searchData(S.static as SearchSituation);
+  const texts = () => screen.UNSAFE_getAllByType(VText).map((t) => ({ className: t.props.className as unknown, accentTail: t.props.accentTail as unknown, children: t.props.children as unknown }));
+  it('"MaxBLD" with accentTail x: an outer Text with "Max" and a nested Text of class x holding "BLD"; getByText finds the whole word', () => {
+    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', testID: 'w', className: 'big', accentTail: 'x' }, children: ['MaxBLD'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
+    const all = texts();
+    expect(all.length).toBe(2);
+    expect(all[0]!.className).toBe('big');
+    expect(all[0]!.accentTail).toBeUndefined();
+    expect(all[1]!.className).toBe('x');
+    expect(all[1]!.children).toEqual(['BLD']);
+    expect(screen.getByText('MaxBLD')).toBeTruthy();
+    expect(screen.getByText('BLD')).toBeTruthy();
+  });
+  it('a content ref child is split the same way', () => {
+    const content = { ...SEARCH_SLICE.content, 't512.word': 'MaxBLD' };
+    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: [{ content: 't512.word' }] } as SurfaceTree} content={content} data={data()} actions={actions()} />);
+    expect(texts().map((t) => t.className)).toEqual([undefined, 'x']);
+    expect(screen.getByText('MaxBLD')).toBeTruthy();
+  });
+  it('without the prop the tree is unchanged: one Text holding "MaxBLD"', () => {
+    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', className: 'big' }, children: ['MaxBLD'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
+    expect(texts()).toEqual([{ className: 'big', accentTail: undefined, children: ['MaxBLD'] }]);
+  });
+  it('a string with no brand word is drawn as it is', () => {
+    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: ['Lot Intelligence'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
+    expect(texts().map((t) => t.className)).toEqual([undefined]);
+    expect(screen.getByText('Lot Intelligence')).toBeTruthy();
+  });
+  // task-512 output round 1 (grounder Godwit-Rule-O512: out-code-review-p3#1 MED, p3#2 LOW): the split has no lookbehind (the phone engine's support for
+  // one cannot be shown in the repo), and two brand words in one text child give two tails with distinct keys; the pieces and their order are as before.
+  it('two brand words in one child: each head stays, each tail is a nested Text, the keys differ, the text around them is kept', () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: ['MaxBLD, then MaxBLD.'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
+    const outer = screen.UNSAFE_getAllByType(VText)[0]!;
+    const kids = React.Children.toArray(outer.props.children as React.ReactNode).map((c) => (typeof c === 'string' ? c : `<${String((c as React.ReactElement<{ className?: string }>).props.className)}>`));
+    expect(kids).toEqual(['Max', '<x>', ', then ', 'Max', '<x>', '.']);
+    expect(texts().filter((t) => t.className === 'x').map((t) => t.children)).toEqual([['BLD'], ['BLD']]);
+    expect(err.mock.calls.filter((c) => /same key/.test(String(c[0])))).toEqual([]);
+    err.mockRestore();
+  });
+  it('the shared renderer carries no lookbehind in its source', () => {
+    const src = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(require.resolve('@/components/surfaces/SurfaceRenderer'), 'utf8');
+    expect(src).not.toMatch(/\(\?<[=!]/);
   });
 });

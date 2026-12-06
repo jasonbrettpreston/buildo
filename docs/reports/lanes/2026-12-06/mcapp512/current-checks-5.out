@@ -1,0 +1,11 @@
+# HEAD e2aa4912e
+surfaces ok (8 surfaces, 55 goldens)
+rc=0
+[surface-registry] clean — no drift (182 rows, 182 descriptors)
+rc=0
+rule-lists: docs/reports/generated/rule-lists-by-kind.md is current
+rc=0
+opening goldens ok (6)
+rc=0
+surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 674 strings) · S-page ok (4 of 4 screens)
+rc=0

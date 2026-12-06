@@ -23,7 +23,9 @@
           "className": "flex-1",
           "contentContainerStyle": {
             "paddingBottom": 106,
-            "alignItems": "center"
+            "alignItems": "center",
+            "flexGrow": 1,
+            "justifyContent": "center"
           },
           "keyboardShouldPersistTaps": "handled"
         },
@@ -33,7 +35,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-opening-column",
-              "className": "w-full px-4",
+              "className": "w-full px-4 items-center",
               "style": {
                 "maxWidth": 448
               }
@@ -44,8 +46,9 @@
                 "props": {
                   "key": "wordmark",
                   "testID": "parcel-opening-wordmark",
-                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
-                  "role": "header"
+                  "className": "w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink",
+                  "role": "header",
+                  "accentTail": "font-black text-report-wordmark"
                 },
                 "children": [
                   {
@@ -58,7 +61,7 @@
                 "props": {
                   "key": "tagline",
                   "testID": "parcel-opening-tagline",
-                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
+                  "className": "w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted",
                   "role": "header"
                 },
                 "children": [
@@ -72,7 +75,7 @@
                 "props": {
                   "key": "loading-text",
                   "testID": "parcel-opening-loading",
-                  "className": "mt-6 text-base font-normal text-report-muted",
+                  "className": "mt-[16px] text-base font-normal text-report-muted",
                   "role": "status"
                 },
                 "children": [
@@ -90,7 +93,7 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json": "f46846f549b3aa45",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json": "1c279afd8ae42268"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json": "59482284d06c6f9c"
     }
   }
 }

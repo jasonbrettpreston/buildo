@@ -38,6 +38,13 @@ export type PageStyles = {
   /** task-480: the class of a bar title part; a table that leaves it unset cannot draw one (the builder throws). */
   barTitle?: string;
   status: string; heading: string;
+  /** task-512 (RR-0785 items 1-2): the class of a text row by its id; a row the table does not name takes `heading`. */
+  headings?: Record<string, string>;
+  /** task-512 (RR-0785 item 1): the class of the two-tone tail of a text row by its id, passed to that row's Text as the data prop `accentTail`
+   *  (SurfaceRenderer.tsx draws the trailing capitals of a brand word in it). */
+  accentTail?: Record<string, string>;
+  /** task-512: the scroll content grows and centres its column (the Opening loading state, opening.html:64). */
+  centre?: boolean;
   /** task-452 (RR-0466): `title` and `small` are the classes of a notice text part with that role; a table that leaves them unset draws every part with `text`. */
   notice: Record<'error' | 'neutral', { box: string; icon: string; text: string; title?: string; small?: string }>;
   card: { idle: string; checked: string; row: string; dotIdle: string; dotChecked: string; text: string };
@@ -106,8 +113,11 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
         }))];
       case 'status':
         return [node('Text', { key: `${s.id}-text`, testID: testID(s.id), className: styles.status, role: 'status' }, [content(s.content)])];
-      case 'text':
-        return [node('Text', { key: s.id, testID: testID(s.id), className: styles.heading, role: s.role }, [content(s.content)])];
+      case 'text': {
+        // task-512: read only here; absent fields leave the props exactly as before (same keys, same order).
+        const tail = styles.accentTail?.[s.id];
+        return [node('Text', { key: s.id, testID: testID(s.id), className: styles.headings?.[s.id] ?? styles.heading, role: s.role, ...(tail === undefined ? {} : { accentTail: tail }) }, [content(s.content)])];
+      }
       case 'notice': {
         const t = styles.notice[s.tone];
         // task-452 (risk 5, RR-0466; round 2: no arithmetic, the binding modules are scanned for maths by report-no-maths FE-05): React keys are unique
@@ -156,7 +166,7 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
     node('ScrollView', {
       key: 'scroll',
       className: styles.scroll,
-      contentContainerStyle: { paddingBottom: styles.bottomPadding, alignItems: 'center' },
+      contentContainerStyle: { paddingBottom: styles.bottomPadding, alignItems: 'center', ...(styles.centre === true ? { flexGrow: 1, justifyContent: 'center' } : {}) },
       keyboardShouldPersistTaps: 'handled',
     }, [node('View', { key: 'column', testID: testID('column'), className: styles.column, style: { maxWidth: styles.maxWidth } },
       shown.filter((s) => s.kind !== 'bar').flatMap(section))]),

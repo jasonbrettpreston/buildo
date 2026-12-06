@@ -1,0 +1,10 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/trackedScreens.golden.test.ts __tests__/reportScreens.golden.test.ts __tests__/parcelScreens.golden.test.ts __tests__/lotMapScreens.golden.test.ts __tests__/daylightSearchPages.golden.test.ts __tests__/confirmScreen.behaviour.test.tsx __tests__/signUp.behaviour.test.tsx __tests__/appIcon.test.ts __tests__/nativeProjectConfig.test.ts
+
+
+Test Suites: 9 passed, 9 total
+Tests:       128 passed, 128 total
+Snapshots:   0 total
+Time:        1.401 s
+Ran all test suites matching __tests__/trackedScreens.golden.test.ts|__tests__/reportScreens.golden.test.ts|__tests__/parcelScreens.golden.test.ts|__tests__/lotMapScreens.golden.test.ts|__tests__/daylightSearchPages.golden.test.ts|__tests__/confirmScreen.behaviour.test.tsx|__tests__/signUp.behaviour.test.tsx|__tests__/appIcon.test.ts|__tests__/nativeProjectConfig.test.ts.

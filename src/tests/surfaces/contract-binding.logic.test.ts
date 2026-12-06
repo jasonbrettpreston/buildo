@@ -42,7 +42,11 @@ describe('FE-32 (a) the contract kind is declared on both sides', () => {
     // task-474 MF-100 (dated 2026-11-30; station fail on 9f09ffd89; prior pin 85 and its last four ['onSubmitEditing', 'page', 'keep', 'go']): + topics (d96d83332, session 13: the
     // Help select's topic ids, read by the prefill) and place, rightSectionPointerEvents (2b855f38c, session 15: a Contents entry's list place; the Topic chevron's Mantine pointer
     // setting), each never text, each named in bindings.json's dated note 2026-11-30. 85 -> 88.
-    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([88, ['option', 'panel', 'pressBehavior'], ['go', 'topics', 'place', 'rightSectionPointerEvents']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
+    // task-512 MF-103 (dated 2026-12-05; station fail on 82910d023; grounder Turnstone-Rule-S512b; prior pin 88 and its last four ['go', 'topics', 'place',
+    // 'rightSectionPointerEvents']): + accentTail (the class string of the Opening wordmark's two-tone tail; the letters stay the bound content part) and
+    // flexGrow, justifyContent (layout style values inside contentContainerStyle, as paddingBottom and alignItems), each never text, each named in
+    // bindings.json's dated note 2026-12-05. 88 -> 91.
+    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([91, ['option', 'panel', 'pressBehavior'], ['rightSectionPointerEvents', 'accentTail', 'flexGrow', 'justifyContent']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
     // MF-76 (dated 2026-11-11; plan v3 §3.4 WCAG 2.1.1): + tabIndex at the end (the landing sample region's keyboard stop, the number 0, never text).
     // MF-83 group 2 (dated 2026-11-14; FE-42): + viewBox, width, points, fill, stroke, strokeDasharray, x1, y1, x2, y2 (the lot-view svg props: strings, never display text). 71 -> 81.
     // MF-46 follow-up (dated 2026-11-12; Help & Support contact): + topic at the end (a mailto node's topic, a closed list, never text). 70 -> 71.

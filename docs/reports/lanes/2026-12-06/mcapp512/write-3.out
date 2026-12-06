@@ -1,0 +1,9 @@
+face: 800 620 px (.SF NS (.SFNS-Regular_wdth_opsz600000_GRAD_wght3200000)); 700 607 px (.SF NS (.SFNS-Bold)); serif 648 px (Times (Times-Bold))
+render face: .SF NS (.SFNS-Regular_wdth_opsz600000_GRAD_wght3200000), .SF NS (.SFNS-Regular_wdth_opsz2A0000_GRAD_wght2580000)
+ink widths: {"icon":620,"splashWordmark":481,"splashTagline":470} (max {"icon":624,"splashWordmark":492,"splashTagline":500}); splash gap 36 px
+adaptive farthest ink 308.3 of 313; splash farthest ink 260.7 of 288
+repeat render of icon.png: identical bytes
+sharp 0.34.5 (librsvg unused); chromium 147.0.7727.15
+sha256 mobile/assets/icon.png f6fe5325a068f2cb758b0660318700c0cdc6b4d0fb1634dca4a5064cf7e15998
+sha256 mobile/assets/adaptive-icon.png 2084261f480b8d4efaa7ea6b1e18eeb0e484f9e20b7fe067c8012da97379b7d1
+sha256 mobile/assets/splash-lockup.png 6212c194caa77351111f2963613075941124ab383ca6430bf4b4bd2893289fa9

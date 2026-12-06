@@ -1,0 +1,298 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/surfaceRenderer.smoke.test.tsx
+
+FAIL __tests__/surfaceRenderer.smoke.test.tsx
+  ● task-512 the accentTail split › two brand words in one child: each head stays, each tail is a nested Text, the keys differ, the text around them is kept
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.",
+    +     "w-tail-MaxBLD",
+    +   ],
+    + ]
+
+      258 |     expect(kids).toEqual(['Max', '<x>', ', then ', 'Max', '<x>', '.']);
+      259 |     expect(texts().filter((t) => t.className === 'x').map((t) => t.children)).toEqual([['BLD'], ['BLD']]);
+    > 260 |     expect(err.mock.calls.filter((c) => /same key/.test(String(c[0])))).toEqual([]);
+          |                                                                         ^
+      261 |     err.mockRestore();
+      262 |   });
+      263 |   it('the shared renderer carries no lookbehind in its source', () => {
+
+      at Object.toEqual (__tests__/surfaceRenderer.smoke.test.tsx:260:73)
+
+  ● task-512 the accentTail split › the shared renderer carries no lookbehind in its source
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\(\?<[=!]/
+    Received string:      "// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.2 and its dated note 2026-11-10 item (5) (component names have one home,
+    //            bindings.json mapping.<platform>.<archetype>; the mobile table shape is MF-35's lock edit), §11b.4 (React Native Reusables, vendored),
+    //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (C-8 mobile half, C-9 mobile), FE-32 (contract paths), FE-33.
+    //
+    // MF-35 · the mobile binding (render half), shared by the mobile archetypes (P35-D10 a). It turns a props tree (SearchBinding.tsx) into the
+    // library parts. It renders ONLY through the COMPONENTS table below, whose keys equal bindings.json mapping.mobile.SEARCH and whose values are
+    // (MF-53, dated 2026-11-11: the table is the union of mapping.mobile.SEARCH and mapping.mobile.LIST; LIST adds react-native-maps' own MapView,
+    // Polygon and Marker for S-071's `render.projection: map`, configured by props, no hand-built part; the action `back` leaves the page)
+    // imported library parts (the vendored Reusables, React Native core layout, safe-area): the FE-31 C-8 mobile half reads this literal by AST.
+    // It has no layout, style or text of its own. It resolves refs (content, contract paths, derived names), `{text, vars}` templates (a 0 is \"0\",
+    // never dropped) and action data (the screen's callbacks). An unmapped component, icon, content key or action throws: the screen's ErrorBoundary
+    // reports it; nothing is skipped silently. React keys come from the tree's `key` props, never from an array index.
+    // MF-48 (Spec 126 §11b.2 dated note 2026-11-11, D-2 a and D-4 a): the same renderer also renders REPORT trees (ReportBinding.tsx), whose parts are a
+    // subset of this table (bindings.json mapping.mobile.REPORT), so the table is unchanged. A REPORT tree's texts are `part` refs into the page view
+    // built by MF-57's core (pageViewOf): this file only looks a ref up (section id, part index, role must match; an ad section's value or
+    // disclosure) and throws on anything else. The REPORT actions carry their arguments as data and each has its own case; there is no default.
+    import * as React from 'react';
+    import { ActivityIndicator, ScrollView, View } from 'react-native';
+    import { SafeAreaView } from 'react-native-safe-area-context';
+    import MapView, { Marker, Polygon } from 'react-native-maps';
+    // task-492 C2 (MF-111; RR-0708, the orchestrator's reading of \"yes to all.\"): + SvgXml, react-native-svg's own xml part, on the REPORT list for the
+    // loading animation's engine strings (BuildAnimation.tsx draws them); the table stays the union of mapping.mobile SEARCH, REPORT and LIST.
+    import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+    import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+    import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
+    import { Button } from '@/vendor/rnr/components/ui/button';
+    import { Icon } from '@/vendor/rnr/components/ui/icon';
+    import { Input } from '@/vendor/rnr/components/ui/input';
+    import { Text } from '@/vendor/rnr/components/ui/text';
+
+    export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml };
+    /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
+    /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
+    /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
+    export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart };
+
+    type Json = Record<string, unknown>;
+    export type SurfaceActions = {
+      change_input: (text: string) => void;
+      set_input: (value: string) => void;
+      retry: () => void;
+      select: (parcelId: string) => void;
+      push: (route: string) => void;
+      /** MF-53: leave the page (the map page's clear button). */
+      back: () => void;
+      /** MF-46 follow-up (dated 2026-11-12): open Help & Support in the browser with a topic and a value (mobile/src/lib/maxbldHelp.ts). A host
+       * that renders no help link need not pass it; a tree naming it there throws (the `in` guard). */
+      open_help?: (topic: string, q: string) => void;
+      /** task-465 (McFixV2.1; RR-0483 \"your typed search does not execute until you press enter\"; Spec 126 §11b dated note 2026-11-25): the Enter key of
+       *  the search field (onSubmitEditing) runs the typed search. Optional like open_help: a host without a search field need not pass it. */
+      submit?: () => void;
+      /** task-271 (PLAN-271-v2 M8; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718): the Account and front-door actions. Optional like open_help: a host that
+       *  draws none of them need not pass them; a tree naming one the host did not pass throws (the `in` guard). */
+      sign_out?: () => void;
+      delete_account?: () => void;
+      keep_account?: () => void;
+      open_page?: (page: 'help' | 'terms' | 'privacy') => void;
+      /** task-269 (PLAN-269-v6 M3; RR-0535, MORNING-DECISIONS.md:2761): the Tracked Lots actions (Manage and Done, Remove one lot, Dismiss the notice) and the
+       *  report's Track this lot. Optional like open_help: a host that draws none of them need not pass them; a tree naming one the host did not pass throws. */
+      toggle_manage?: () => void;
+      remove_lot?: (parcelId: string) => void;
+      dismiss_notice?: () => void;
+      save_lot?: () => void;
+      /** MF-106 (task-484 commit 5, fold 10): the report's favourite heart, with the option section id. Optional like save_lot: a host that draws no heart need not
+       *  pass it; a tree naming it there throws (the `in` guard). */
+      heart?: (option: string) => void;
+    };
+    /** MF-48: the REPORT callbacks (ReportPageHost.tsx holds the UI state they change). */
+    export type ReportActions = {
+      toggle_panel: (option: string, panel: 'size' | 'cost') => void;
+      toggle_how: (option: string) => void;
+      open_sheet: () => void;
+      close_sheet: () => void;
+      /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
+      close_detail: () => void;
+      /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
+      retry: () => void;
+      back: () => void;
+    };
+    export type SurfaceTree = { component: string; props: Json; children: unknown[] };
+    /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
+    type PageData = { sections: { id: string; ad?: Json; parts: { role: string; text: string }[] }[] };
+    type Ctx = { content: Record<string, string>; data: { contract: Json; derived: Json; page?: PageData }; actions: SurfaceActions | ReportActions };
+    // OUTPUT fold CR LOW-3: the actions prop is the union of the two sets on purpose; a tree naming an action the screen did not pass fails at run time
+    // (the `in` guard in action()), as MF-35's unknown-action plant pins.
+    type AllActions = SurfaceActions & ReportActions;
+
+    const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+    const walk = (root: unknown, segs: string[]): unknown => {
+      let v = root;
+      for (const s of segs) v = isObj(v) || Array.isArray(v) ? (v as Json)[s] : undefined;
+      return v;
+    };
+
+    /** A ref or template → its value; anything else is returned as is. */
+    export function resolveValue(v: unknown, ctx: Ctx): unknown {
+      if (!isObj(v)) return v;
+      const keys = Object.keys(v);
+      if (keys.length === 1 && keys[0] === 'content') {
+        const k = v.content as string;
+        if (!Object.hasOwn(ctx.content, k)) throw new Error(`SurfaceRenderer: unknown content key \"${k}\"`);
+        return ctx.content[k];
+      }
+      if (keys.length === 1 && (keys[0] === 'contract' || keys[0] === 'derived')) {
+        const found = walk(keys[0] === 'contract' ? ctx.data.contract : ctx.data.derived, String(v[keys[0]]).split('.'));
+        // OUTPUT fold LOW: a ref that resolves to nothing is a gap, never rendered as ''; a null value (a field sent as null) is allowed.
+        if (found === undefined) throw new Error(`SurfaceRenderer: unresolved ref ${JSON.stringify(v)}`);
+        return found;
+      }
+      if (keys.length === 1 && keys[0] === 'part') return partText(String(v.part), ctx);
+      if (keys.every((k) => k === 'text' || k === 'vars') && 'text' in v && 'vars' in v && isObj(v.vars)) {
+        const vars = v.vars;
+        return String(resolveValue(v.text, ctx)).replace(/\\{(\\w+)\\}/g, (m, name: string) => (Object.hasOwn(vars, name) ? String(resolveValue(vars[name], ctx) ?? '') : m));
+      }
+      return v;
+    }
+
+    const PART_ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
+    const PART_INDEX = /^(0|[1-9][0-9]*)$/;
+    const AD_ROLES = ['value', 'disclosure'];
+    /** MF-48 · a `part` ref → its text: `<section id>.<part index>.<role>` or `<section id>.ad.<value|disclosure>`. Anything else throws. */
+    function partText(ref: string, ctx: Ctx): unknown {
+      const [id = '', at = '', ...rest] = ref.split('.');
+      const role = rest.join('.');
+      const fail = (): never => { throw new Error(`SurfaceRenderer: unresolved ref ${JSON.stringify({ part: ref })}`); };
+      const s = PART_ID.test(id) ? ctx.data.page?.sections.find((x) => x.id === id) : undefined;
+      if (!s) return fail();
+      if (at === 'ad') return s.ad && AD_ROLES.includes(role) && typeof s.ad[role] === 'string' ? s.ad[role] : fail();
+      const p = PART_INDEX.test(at) ? (s.parts as unknown as Record<string, { role: string; text: string } | undefined>)[at] : undefined;
+      return p && p.role === role ? p.text : fail();
+    }
+
+    const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+      const name = a.action as keyof AllActions;
+      if (!(name in ctx.actions)) throw new Error(`SurfaceRenderer: unknown action \"${String(a.action)}\"`);
+      const act = ctx.actions as AllActions;
+      switch (name) {
+        case 'change_input':
+          return (text) => act.change_input(String(text));
+        case 'set_input':
+          return () => act.set_input(String(resolveValue(a.value, ctx)));
+        case 'select':
+          return () => act.select(String(resolveValue(a.parcelId, ctx)));
+        case 'push':
+          return () => act.push(String(a.route));
+        case 'retry':
+          return () => act.retry();
+        case 'back':
+          return () => act.back();
+        case 'open_help':
+          return () => act.open_help?.(String(a.topic), String(resolveValue(a.q, ctx)));
+        case 'submit':
+          return () => act.submit?.();
+        case 'sign_out':
+          return () => act.sign_out?.();
+        case 'delete_account':
+          return () => act.delete_account?.();
+        case 'keep_account':
+          return () => act.keep_account?.();
+        case 'open_page':
+          // task-271 M8: the page is one of the closed list; anything else throws (fail closed)
+          if (a.page !== 'help' && a.page !== 'terms' && a.page !== 'privacy') throw new Error(`SurfaceRenderer: unknown page \"${String(a.page)}\"`);
+          return () => act.open_page?.(a.page as 'help' | 'terms' | 'privacy');
+        case 'toggle_manage':
+          return () => act.toggle_manage?.();
+        case 'remove_lot':
+          return () => act.remove_lot?.(String(resolveValue(a.parcelId, ctx)));
+        case 'dismiss_notice':
+          return () => act.dismiss_notice?.();
+        case 'save_lot':
+          return () => act.save_lot?.();
+        case 'heart':
+          return () => act.heart?.(String(a.option));
+        case 'toggle_panel':
+          if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(`SurfaceRenderer: unknown panel \"${String(a.panel)}\"`);
+          return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
+        case 'toggle_how':
+          return () => act.toggle_how(String(a.option));
+        case 'open_sheet':
+          return () => act.open_sheet();
+        case 'close_sheet':
+          return () => act.close_sheet();
+        case 'close_detail':
+          return () => act.close_detail();
+        default: {
+          const unhandled: never = name;
+          throw new Error(`SurfaceRenderer: no case for action \"${String(unhandled)}\"`);
+        }
+      }
+    };
+
+    // task-465: onSubmitEditing (the Enter key of the search field) carries the submit action; any other prop name is not an action prop.
+    const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing']);
+    // task-512 (RR-0785 item 1): accentTail is data (the class of a two-tone tail), read below and never passed to the component.
+    const DATA_PROPS = new Set(['key', 'navigate', 'accentTail']);
+
+    // task-512 (PLAN-512-v4 C1; RR-0785 item 1, MORNING-DECISIONS.md:4117): the web split of the two-tone wordmark, copied from
+    // src/components/surfaces/web/StaticBinding.tsx BRAND_EDGE and BRAND_WORD (task-474, FE-05: the string is split at the edges of each brand word, each
+    // piece matched whole and destructured, no index arithmetic). A word made of a capitalised part and a trailing run of capitals (the content's \"MaxBLD\")
+    // keeps its head in the parent Text; the tail is drawn by renderNode as a nested Text of the accentTail class. A string with no such word is drawn as is.
+    const BRAND_EDGE = /(?=\\b[A-Z][a-z]+[A-Z]{2,}\\b)|(?<=\\b[A-Z][a-z]+[A-Z]{2,})\\b/;
+    const BRAND_WORD = /^([A-Z][a-z]+)([A-Z]{2,})$/;
+    const brandSplit = (text: string, accentTail: string, key: string, ctx: Ctx): React.ReactNode[] =>
+      text.split(BRAND_EDGE).filter((piece) => piece !== '').flatMap((piece): React.ReactNode[] => {
+        const m = BRAND_WORD.exec(piece);
+        if (m === null) return [piece];
+        const [, head, tail] = m;
+        // The synthetic node is keyed by its own word (React keys never come from an array index, see the header).
+        return [head, renderNode({ component: 'Text', props: { key: `${key}-tail-${piece}`, className: accentTail }, children: [tail] }, ctx)];
+      });
+
+    function renderNode(n: SurfaceTree, ctx: Ctx): React.ReactNode {
+      const C = COMPONENTS[n.component as keyof typeof COMPONENTS] as React.ComponentType<Json> | undefined;
+      if (!C) throw new Error(`SurfaceRenderer: unmapped component \"${n.component}\"`);
+      const props: Json = {};
+      for (const [k, v] of Object.entries(n.props)) {
+        if (DATA_PROPS.has(k)) continue;
+        if (ACTION_PROPS.has(k)) {
+          if (isObj(v)) props[k] = action(v, ctx);
+          continue;
+        }
+        if (k === 'icon') {
+          const icon = ICONS[v as keyof typeof ICONS];
+          if (!icon) throw new Error(`SurfaceRenderer: unknown icon \"${String(v)}\"`);
+          props[n.component === 'Icon' ? 'as' : 'icon'] = icon;
+          continue;
+        }
+        props[k] = resolveValue(v, ctx);
+      }
+      const accentTail = typeof n.props.accentTail === 'string' ? n.props.accentTail : null;
+      const kids = n.children.flatMap((c): React.ReactNode[] => {
+        if (isObj(c) && 'component' in c) return [renderNode(c as SurfaceTree, ctx)];
+        const text = String(resolveValue(c, ctx) ?? '');
+        return accentTail === null ? [text] : brandSplit(text, accentTail, String(n.props.key ?? n.component), ctx);
+      });
+      return (
+        <C key={n.props.key as string | undefined} {...props}>
+          {kids.length === 0 ? undefined : kids}
+        </C>
+      );
+    }
+
+    /** Renders one props tree with the content strings, the bound data and the screen's callbacks. */
+    export function SurfaceRenderer({ tree, content, data, actions }: { tree: SurfaceTree; content: Record<string, string>; data: Ctx['data']; actions: SurfaceActions | ReportActions }) {
+      return renderNode(tree, { content, data, actions });
+    }
+    "
+
+      263 |   it('the shared renderer carries no lookbehind in its source', () => {
+      264 |     const src = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(require.resolve('@/components/surfaces/SurfaceRenderer'), 'utf8');
+    > 265 |     expect(src).not.toMatch(/\(\?<[=!]/);
+          |                     ^
+      266 |   });
+      267 | });
+      268 |
+
+      at Object.toMatch (__tests__/surfaceRenderer.smoke.test.tsx:265:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 36 passed, 38 total
+Snapshots:   0 total
+Time:        1.559 s
+Ran all test suites matching __tests__/surfaceRenderer.smoke.test.tsx.

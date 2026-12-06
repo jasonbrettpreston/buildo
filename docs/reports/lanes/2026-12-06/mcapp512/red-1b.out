@@ -1,0 +1,67 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/openingScreens.golden.test.ts
+
+FAIL __tests__/openingScreens.golden.test.ts
+  ● task-512 the Opening lockup per state › the six situations: the big lockup on loading, the small lockup on the rest, the two-tone tail on every wordmark
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "loading",
+        false,
+        Array [],
+        Array [
+    -     "mt-[12px]",
+    +     "mt-3",
+        ],
+      ]
+
+      211 |       // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small mt-6 (as before) then 4 px, big 0 then 12 px (opening.html:84-87); the new keys are px classes because NativeWind's rem is 14 here.
+      212 |       const margins = (n: PropsNode) => String(n.props.className).split(/\s+/).filter((c) => /^-?m[tby]-/.test(c));
+    > 213 |       expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-[12px]' : 'mt-[4px]']]);
+          |                                                                                              ^
+      214 |     }
+      215 |   });
+      216 |   it('the loading status node has the Opening status class (16 below the tagline)', () => {
+
+      at Object.toEqual (__tests__/openingScreens.golden.test.ts:213:94)
+
+  ● task-512 the Opening lockup per state › the class strings: OPENING_LOCKUP as ruled; Log in's lockup, L.semiLoadingText and L.semiHeading unchanged
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+        "columnCentre": "w-full px-4 items-center",
+    -   "status": "mt-[16px] text-base font-normal text-report-muted",
+    -   "tagline": "mt-[4px] w-full text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted",
+    -   "taglineBig": "w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted",
+    +   "status": "mt-4 text-base font-normal text-report-muted",
+    +   "tagline": "mt-1 w-full text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted",
+    +   "taglineBig": "w-full text-center mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted",
+        "tail": "font-black text-report-wordmark",
+        "wordmark": "mt-6 w-full text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink",
+        "wordmarkBig": "w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink",
+      }
+
+      224 |   });
+      225 |   it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
+    > 226 |     expect(OPENING_LOCKUP).toEqual({
+          |                            ^
+      227 |       wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
+      228 |       tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
+      229 |       wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+
+      at Object.toEqual (__tests__/openingScreens.golden.test.ts:226:28)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 18 passed, 20 total
+Snapshots:   0 total
+Time:        0.432 s, estimated 1 s
+Ran all test suites matching __tests__/openingScreens.golden.test.ts.

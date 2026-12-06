@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T16:34:22.956Z file_sha256=821cec110da7734c63ced445a4587032c5f554f46d279ed7041e8841b9e569fd prompt_sha256=ef1189d1434688998afcc2304f0461377aab29b43d0b9d27b6a47e4070be2a77
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcapp512/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=LOW — mobile/__tests__/pageTable.logic.test.ts:194 "const same = (fx: string, gold: string, build: (s: never) => unknown): void => {" — the never parameter plus the call-site "build(f.inputs[golden.situation] as never)" switches off type checking for all three builders, so a renamed situation or a drifted builder signature still compiles and only fails at runtime — give same an overload per fixture or take build: (s: unknown) => unknown and cast inside each call so the builder's own parameter type is checked
+DEFER severity=LOW — mobile/__tests__/pageTable.logic.test.ts:205 "kind === 'rate_limited' ? new RateLimitError(30) : kind === 'entitlement' ? new ApiError(403, 'forbidden') : kind === 'unexpected' || kind === 'schema_drift' ? new Error('boom') : null;" — the trailing ": null" maps any unrecognised fixture error kind to the no-error tree, so a later situation (for example 'not_found') silently builds the wrong state instead of the test failing — throw on an unknown kind instead of returning null
+DEFER severity=NIT — mobile/__tests__/surfaceRenderer.smoke.test.tsx:246 "const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);" — mockRestore runs only if every assertion in the case passes, so a failure leaves console.error mocked for the following lookbehind case in the same file — move the restore to an afterEach(() => jest.restoreAllMocks())
+DEFER severity=NIT — mobile/__tests__/pageTable.logic.test.ts:184 "import fs from 'node:fs';" — the node builtins are added after the '@/components/surfaces/PageTableBinding' import, while the neighbouring file puts them at the head of its import block (openingScreens.golden.test.ts:13 "import path from 'node:path';"), so this breaks the file's own ordering — move the two node imports above the '@/' import
+DEFER severity=NIT — mobile/__tests__/pageTable.logic.test.ts:193 "type Fx = { goldens: Record<string, { situation: string }>; inputs: Record<string, unknown> };" — 'goldens' is declared but only f.inputs is ever read, so the member is dead in the type — drop it or read it
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, verdict is PASS
+```
+
+---
+⏱  54905ms (54.9s)
+📊 Tokens — total: 73637, input: 60325, output: 13312, reasoning: 12751
