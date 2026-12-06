@@ -13,6 +13,13 @@
 //   B6 an unknown button target, choices select or screen target throws by name; the choices payload key is a row field;
 //   B5 a part inside a notice shows under its own flag; the redirect value joins the root only when set.
 import { pageProps, type PageScreen, type PageStyles } from '@/components/surfaces/PageTableBinding';
+import fs from 'node:fs';
+import path from 'node:path';
+import { accountProps, type AccountSituation } from '@/components/surfaces/AccountBinding';
+import { wallProps, type WallSituation } from '@/components/surfaces/WallBinding';
+import { semiQuestionProps } from '@/components/surfaces/SemiQuestionBinding';
+import { buildSemiQuestionSituation } from '@/lib/semiQuestion';
+import { ApiError, RateLimitError } from '@/lib/errors';
 
 const S: PageStyles = {
   screen: 's', scroll: 'sc', column: 'col', bottomPadding: 7, maxWidth: 9, bar: 'bar', back: 'back', backIconSize: 3, iconColor: '#000',
@@ -174,5 +181,59 @@ describe('B7 the bar title part', () => {
   });
   it('RED: a style table with no barTitle throws even while the value is null or empty (round 1 p3#1)', () => {
     for (const v of [null, '']) expect(() => pageProps(TITLED, {}, { address: v }, S)).toThrow('page table: a bar title needs the barTitle class');
+  });
+});
+
+// task-512 C1 (PLAN-512-v4 C1; RR-0785 items 1-2, MORNING-DECISIONS.md:4117): three optional style fields. headings (a class per text row id, the rest fall
+// back to heading), accentTail (the class of the two-tone tail, passed to that row's Text as the data prop accentTail; SurfaceRenderer.tsx draws it) and
+// centre (the scroll content grows and centres). Absent, every tree is the tree built before the fields existed, byte for byte.
+
+describe('B8 task-512: headings, accentTail and centre', () => {
+  const rjf = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8'));
+  type Fx = { goldens: Record<string, { situation: string }>; inputs: Record<string, unknown> };
+  const same = (fx: string, gold: string, build: (s: never) => unknown): void => {
+    const f = rjf(fx) as Fx;
+    const g = (rjf(gold).goldens ?? {}) as Record<string, { situation: string; props: unknown }>;
+    expect(Object.keys(g).length).toBeGreaterThan(0);
+    for (const [name, golden] of Object.entries(g)) {
+      expect([name, JSON.stringify(build(f.inputs[golden.situation] as never))]).toEqual([name, JSON.stringify(golden.props)]);
+    }
+  };
+  it('(a) absent fields: the account, wall and semi-question trees equal their committed goldens byte for byte (key order included)', () => {
+    same('fixtures/account.situations.json', 'fixtures/surfaces/mobile_parcel_account.goldens.json', (s) => accountProps(s as AccountSituation));
+    same('fixtures/wall.situations.json', 'fixtures/surfaces/mobile_parcel_wall.goldens.json', (s) => wallProps(s as WallSituation));
+    // The semi inputs are built as semiQuestionScreens.golden.test.ts and scripts/surfaces/semi-question-golden-capture.ts build them.
+    type SemiIn = { parcelId: string; data?: never; error?: string; isFetching?: boolean; selected?: never; submitting?: boolean };
+    const errorOf = (kind: string | undefined): unknown =>
+      kind === 'rate_limited' ? new RateLimitError(30) : kind === 'entitlement' ? new ApiError(403, 'forbidden') : kind === 'unexpected' || kind === 'schema_drift' ? new Error('boom') : null;
+    same('fixtures/semiQuestion.situations.json', 'fixtures/surfaces/mobile_parcel_semi_question.goldens.json', (i: SemiIn) => semiQuestionProps(buildSemiQuestionSituation({
+      parcelId: i.parcelId, data: i.data, error: errorOf(i.error), isFetching: i.isFetching ?? false, schemaDrift: i.error === 'schema_drift', selected: i.selected ?? null, submitting: i.submitting ?? false,
+    })));
+  });
+  it('(a) absent fields: the planted screen carries no accentTail prop and the plain scroll style', () => {
+    const t = pageProps(SCREEN, { ...FLAGS, ask: true }, { ...VALUES, answers: [] }, S);
+    expect(JSON.stringify(t)).not.toContain('accentTail');
+    expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center' });
+  });
+  it('(b) a text row takes headings[id] and falls back to heading; key, testID and role are unchanged', () => {
+    const plain = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, S));
+    const named = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, { ...S, headings: { question: 'hq' } }));
+    const pick = (ns: N[], k: string) => ns.find((n) => n.props.key === k)!;
+    expect(pick(named, 'question').props.className).toBe('hq');
+    expect(pick(named, 'both').props.className).toBe('head');
+    for (const k of ['question', 'both']) {
+      const [a, b] = [pick(plain, k), pick(named, k)];
+      expect([b.props.key, b.props.testID, b.props.role]).toEqual([a.props.key, a.props.testID, a.props.role]);
+      expect(b.children).toEqual(a.children);
+    }
+  });
+  it('(c) accentTail[id] adds the prop accentTail only to that row\'s Text', () => {
+    const col = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, { ...S, accentTail: { both: 'acc' } }));
+    expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
+    expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
+  });
+  it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
+    const t = pageProps(SCREEN, FLAGS, VALUES, { ...S, centre: true });
+    expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center', flexGrow: 1, justifyContent: 'center' });
   });
 });

@@ -191,7 +191,23 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
 
 // task-465: onSubmitEditing (the Enter key of the search field) carries the submit action; any other prop name is not an action prop.
 const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing']);
-const DATA_PROPS = new Set(['key', 'navigate']);
+// task-512 (RR-0785 item 1): accentTail is data (the class of a two-tone tail), read below and never passed to the component.
+const DATA_PROPS = new Set(['key', 'navigate', 'accentTail']);
+
+// task-512 (PLAN-512-v4 C1; RR-0785 item 1, MORNING-DECISIONS.md:4117): the web split of the two-tone wordmark, copied from
+// src/components/surfaces/web/StaticBinding.tsx BRAND_EDGE and BRAND_WORD (task-474, FE-05: the string is split at the edges of each brand word, each
+// piece matched whole and destructured, no index arithmetic). A word made of a capitalised part and a trailing run of capitals (the content's "MaxBLD")
+// keeps its head in the parent Text; the tail is drawn by renderNode as a nested Text of the accentTail class. A string with no such word is drawn as is.
+const BRAND_EDGE = /(?=\b[A-Z][a-z]+[A-Z]{2,}\b)|(?<=\b[A-Z][a-z]+[A-Z]{2,})\b/;
+const BRAND_WORD = /^([A-Z][a-z]+)([A-Z]{2,})$/;
+const brandSplit = (text: string, accentTail: string, key: string, ctx: Ctx): React.ReactNode[] =>
+  text.split(BRAND_EDGE).filter((piece) => piece !== '').flatMap((piece): React.ReactNode[] => {
+    const m = BRAND_WORD.exec(piece);
+    if (m === null) return [piece];
+    const [, head, tail] = m;
+    // The synthetic node is keyed by its own word (React keys never come from an array index, see the header).
+    return [head, renderNode({ component: 'Text', props: { key: `${key}-tail-${piece}`, className: accentTail }, children: [tail] }, ctx)];
+  });
 
 function renderNode(n: SurfaceTree, ctx: Ctx): React.ReactNode {
   const C = COMPONENTS[n.component as keyof typeof COMPONENTS] as React.ComponentType<Json> | undefined;
@@ -211,7 +227,12 @@ function renderNode(n: SurfaceTree, ctx: Ctx): React.ReactNode {
     }
     props[k] = resolveValue(v, ctx);
   }
-  const kids = n.children.map((c) => (isObj(c) && 'component' in c ? renderNode(c as SurfaceTree, ctx) : String(resolveValue(c, ctx) ?? '')));
+  const accentTail = typeof n.props.accentTail === 'string' ? n.props.accentTail : null;
+  const kids = n.children.flatMap((c): React.ReactNode[] => {
+    if (isObj(c) && 'component' in c) return [renderNode(c as SurfaceTree, ctx)];
+    const text = String(resolveValue(c, ctx) ?? '');
+    return accentTail === null ? [text] : brandSplit(text, accentTail, String(n.props.key ?? n.component), ctx);
+  });
   return (
     <C key={n.props.key as string | undefined} {...props}>
       {kids.length === 0 ? undefined : kids}

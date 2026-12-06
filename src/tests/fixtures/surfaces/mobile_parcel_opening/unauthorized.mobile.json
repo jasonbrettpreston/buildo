@@ -44,8 +44,9 @@
                 "props": {
                   "key": "wordmark",
                   "testID": "parcel-opening-wordmark",
-                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
-                  "role": "header"
+                  "className": "mt-6 w-full text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink",
+                  "role": "header",
+                  "accentTail": "font-black text-report-wordmark"
                 },
                 "children": [
                   {
@@ -58,7 +59,7 @@
                 "props": {
                   "key": "tagline",
                   "testID": "parcel-opening-tagline",
-                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
+                  "className": "mt-1 w-full text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted",
                   "role": "header"
                 },
                 "children": [
@@ -186,7 +187,7 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json": "f46846f549b3aa45",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json": "1c279afd8ae42268"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json": "59482284d06c6f9c"
     }
   }
 }

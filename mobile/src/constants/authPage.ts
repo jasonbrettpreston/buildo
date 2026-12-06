@@ -137,6 +137,26 @@ export const AUTH_PAGE = {
   sheetQuiet: 'text-[13px] leading-[18px] text-report-soft',
 } as const;
 
+/** task-512 (PLAN-512-v4 C1; RR-0785 items 1-2, MORNING-DECISIONS.md:4117; RR-0575 (1), :2971 "make the MaxBLD bigger and tighten the spacing with LOT
+ *  Intelligence"; RR-0583, :3010, applied by reading to the phone as above): the Opening page lockup (Small Pages v8 opening.html), read by
+ *  OpeningBinding.tsx. The Opening column is the parcel-tool pages' column (parcelSearch.ts PARCEL_SEARCH_LAYOUT.column, 'w-full px-4', no gap), so
+ *  each line carries its own top margin, as L.semiHeading's mt-6 did. */
+export const OPENING_LOCKUP = {
+  /** Every state but loading: Log in's small lockup (.wm, opening.html:84-86, :299), 24/28 at 24 below the column top as before, the tagline 4 below. */
+  wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
+  tagline: `mt-1 w-full ${AUTH_PAGE.tagline}`,
+  /** Loading (.wm.big, opening.html:87): 44/50 800 at -0.03em, centred (:64, :263-264). */
+  wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+  /** Lot Intelligence 14/20 600 at 0.16em in capitals, 12 below the wordmark (.wm.big gap var(--sp-3)). */
+  taglineBig: 'w-full text-center mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
+  /** Connecting… 16 below the tagline (opening.html:65, :273). */
+  status: 'mt-4 text-base font-normal text-report-muted',
+  /** BLD of the wordmark: the mock draws it in a <b> at 900 in --amber-wm (report-wordmark #b45309, mobile/tailwind.config.js). */
+  tail: 'font-black text-report-wordmark',
+  /** The loading column: the parcel-tool column (PARCEL_SEARCH_LAYOUT.column) with its children centred. */
+  columnCentre: 'w-full px-4 items-center',
+} as const;
+
 /** The words the three pages share (login.html:263, :273). */
 export const AUTH_COPY = {
   wordmarkMax: 'Max',
