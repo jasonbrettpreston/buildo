@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T00:00:00Z'
+updated_date: '2026-12-06T00:24:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -108,7 +108,8 @@ Rulings, verbatim (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-512-v3
+PLAN-512-v4
+v4: plan review round 2 folds (grounder Dunlin-Rule-P512b): no arm B (binding note 3), the three sha256 lists and the Node line of Spec 98:128, the writer of the ownerless-pages line, the sha256 compare at the C3 write, and the per-line circle assertion worded by farthest corner; no design, Files line, commit order or test file change.
 v3: cites and head line brought to e256c0d85 after task-499's fold (ec383fa77); no design, Files line, commit order or test change.
 
 Head: e256c0d859c8234f6926e19add8fd3102c3016f4 (wf2/board).
@@ -193,7 +194,7 @@ Scan as in task-479; run at e30faaca3. No code changed between that head and 5e2
 - NotificationToast.tsx: task-270.
 - mobile/src/constants/parcelSearch.ts PARCEL_SEARCH_TOKENS (:37-64) and PARCEL_SHELF_HEX (:217-226): no reader. A dead-tables line on task-510 (proposed; the orchestrator writes it, RR-0694).
 - buildFrame.ts: task-499's file, named only.
-- **Ownerless phone pages:** update-app, ask-for-a-link, set-password. One line owed to task-510 (RR-0785 item 3).
+- **Ownerless phone pages:** update-app, ask-for-a-link, set-password. One line owed to task-510 (RR-0785 item 3); the orchestrator writes it with the parcelSearch line (RR-0694) before the close: the three ownerless phone pages update-app, ask-for-a-link and set-password, a dark-list line from task-512.
 - **task-479 items carried:** D1 system font stands (RR-0605 item 4). The interim splash line 117:326 is closed by C3. The stale descriptor is built in C4.
 
 ## 3. Commits in order (tests red first, real hooks; trailer Task: task-512)
@@ -275,7 +276,7 @@ Asserted:
 - Per builder: icon, adaptive and splash are each two-tone, Max #1d1b18 and BLD #b45309 in separate tspans.
 - Splash: the tagline text is "Lot Intelligence" in capitals at 0.16em in #4d4841 (the Opening's text-report-muted). Wordmark 132 px, tagline 42 px, gap 36 px (12 pt at 3 px per pt), matching OPENING_LOCKUP's big sizes.
 - Each declared anchor point of the scaled adaptive stack is inside radius 313 (the 626 circle).
-- Each line of the splash lockup has its half-width and vertical offset inside the 192 dp circle (radius 96 pt = 288 px).
+- Each line of the splash lockup has its farthest glyph corner (half-width and vertical offset taken together, as a distance from the canvas centre) inside the 192 dp circle (radius 96 pt = 288 px).
 
 Planted defects, each asserted to be found:
 - a rect border added;
@@ -313,7 +314,7 @@ Red, root: brand-images.logic.test.ts gains pixel facts decoded with node:zlib, 
 - splash alpha is 0 outside radius 288 px of the canvas centre;
 - the icon sha256 differs from the task-313 file.
 
-Then `brand-images.ts --write` (the approved pixels), app.json, and a Spec 117 section 5 dated note:
+Then `brand-images.ts --write` (the approved pixels; the three sha256 it prints equal the S1 record, and the lane STOPS and reports to the orchestrator if any differs), app.json, and a Spec 117 section 5 dated note:
 - RR-0575 (c) and RR-0783 govern placement.
 - RR-0508 is cited for the BLD colour only, from landing-v11 --wm #b45309 (src.html:67).
 - The chain: RR-0509 replaced RR-0508 and is superseded on the name by RR-0783.
@@ -367,7 +368,7 @@ task-499's diff at 88b8b03d4: BuildAnimation.tsx, buildAnimation.ts, reportPage.
 
 ## 8. Switch points (built arm named)
 - **P2, render face.** BUILT: arm A, the system face through sharp's librsvg, passing the --preview weight checks. Arm B: if the checks stop the script, the operator supplies the PNGs and they replace the files, nothing else changing (task-313 M9).
-- **P5, Android splash circle.** BUILT: arm A, one image for both platforms, the per-line circle assertion green. Arm B: if the assertion fails at the approved sizes, an android.image at 0.9 scale is set in the same entry (getAndroidSplashConfig merges android props). The splash-circle test then checks the Android file, and that file joins the Files line before lock.
+- **P5, Android splash circle.** BUILT: arm A, one image for both platforms, the per-line circle assertion green. There is no arm B on this card: if the assertion fails at the approved sizes the lane STOPS and reports to the orchestrator (Implementation Notes, binding note 3); no android.image is set, no file is added and the Files line is not edited by the lane.
 - P1, P3 and P4 of v1 are settled: two-tone (RR-0785 item 1), Opening keys in authPage.ts (integration#4: no import rule exists), 44/50 (RR-0785 item 2).
 
 ## 9. What a phone shows, and what tests prove
@@ -378,7 +379,7 @@ task-499's diff at 88b8b03d4: BuildAnimation.tsx, buildAnimation.ts, reportPage.
 1. A fresh worktree that never held mobile/ios. The board tree holds a stale prebuild.
 2. `cd mobile && npx expo prebuild --platform ios --clean`.
 3. Check that SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest, and no LOCAL TEST PATCH mark is present.
-4. The sha256 lists of mobile/ios before and after pod install, saved under docs/reports/lanes/<date>/mcapp512/.
+4. The sha256 lists of the files under mobile/ios (Pods and build left out), taken after prebuild, after pod install and after the build of step 5, show no difference (98:128); they are saved under docs/reports/lanes/<date>/mcapp512/ with the output of node -v, which is on a supported line (22.13 or newer on 22, 24.3 or newer on 24, or 26 and later). PENDING the operator: 98:128 names the simulator build and step 5 builds on the device; the default built here takes the third list after the device build, and if he rules the simulator build is required, a simulator build and a fourth list are added to step 5.
 5. `npx expo run:ios --device`, with the old app deleted first (iOS caches the icon and launch screen; UNVERIFIED).
 - The eas.json development profile (:7-8) still holds 23 REPLACE_WITH placeholders, so EAS is not a working route today.
 - Android needs google-services.json, which a worktree does not have.
@@ -469,6 +470,23 @@ CONFLICT verdicts settled by RR-0785 (MD:4117):
 - mobile-99-p2#3: the task-510 line.
 - eng-all#1: item 4, against 00_engineering_standards.md:224.
 - integration#10 (REJECTED under plain) is now built: descriptor :302 in C1.
+
+Folds of round 2 (plan review round 2, grounder Dunlin-Rule-P512b; each ruled id with the plan words that carry it):
+- plan-compliance-inc-7#1: "There is no arm B on this card"
+- plan-compliance-inc-7#2: "There is no arm B on this card"
+- plan-compliance-mobile-90#3: "There is no arm B on this card"
+- plan-compliance-ms-7#1: "There is no arm B on this card"
+- plan-compliance-plan-protocol#1: "There is no arm B on this card"
+- plan-compliance-step-132#1: "There is no arm B on this card"
+- plan-compliance-mobile-98#1: "taken after prebuild, after pod install and after the build of step 5" and "which is on a supported line (22.13 or newer on 22"
+- plan-compliance-mobile-98#2: "taken after prebuild, after pod install and after the build of step 5" and "which is on a supported line (22.13 or newer on 22"
+- plan-compliance-mobile-99-p1#2: "the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+- plan-compliance-ms-7#5: "the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+- plan-compliance-plan-protocol#2: "the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+- plan-compliance-surface-136#2: "the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+- plan-error-paths#1: "the three sha256 it prints equal the S1 record"
+- plan-error-paths#2: "the three sha256 it prints equal the S1 record"
+- plan-ux#2: "farthest glyph corner (half-width and vertical offset taken together"
 
 ## 13. UNVERIFIED
 - The write-mode invocation of generate-surface-registry.mjs (task-479 used it with rc 0).
