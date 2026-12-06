@@ -13,6 +13,6 @@ reality-check#1 ruling:RR-0786
 reality-check#2 folded:"it had on its Files line report-v2.decl.json"
 reality-check#3 folded:"tracked-golden-capture.ts --write (it writes only with --write, :52; reality-check#3)."
 reality-check#4 folded:"the paths .husky/pre-commit:35 and :42 run; reality-check#4"
-reality-check#5 folded:"front_rear_wall_width_m (layer3-catalogue.json:240) is one base row per type with no roof form"
-reality-check#6 folded:"Head: board head 5e2893e1a on wf2/board (reality-check#6)."
+reality-check#5 folded:"is one base row per type with no roof form. It sits outside the fitted family"
+reality-check#6 folded:"Head: board head e256c0d85 on wf2/board (reality-check#6)."
 regression#5 folded:"asserts more than zero for each of the seven o1 row keys (plan-error-paths#4, regression#5)"
