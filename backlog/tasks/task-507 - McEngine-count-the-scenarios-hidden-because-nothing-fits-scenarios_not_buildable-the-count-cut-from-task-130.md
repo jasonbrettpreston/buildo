@@ -3,10 +3,11 @@ id: TASK-507
 title: >-
   McEngine: count the scenarios hidden because nothing fits
   (scenarios_not_buildable), the count cut from task-130
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-06T19:44:00Z'
+updated_date: '2026-12-06T19:46:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -480,6 +481,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-06 Operator ruling RR-0845, verbatim: "yes and yes" (asked: 1. the dev recompute GO may apply migration 340 first, then the recompute, after both are rehearsed together on the test stack; 2. a size ruling for this card: two parts, bound 110,000, stop at 200,000). Ruled yes to both. ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0845.
 
 2026-12-06 (orchestrator record, not a ruling) PLAN-507-v4, a totals-only design under RR-0843, was put on the card and plan-prep review ran on it: context-r1.md, FINDINGS-PLAN.md, 11 in-plan files and their lens outputs, 58 findings, none ruled. No seat ran, no grounder ruled, no triage was made, no round line was posted and nothing was committed. RR-0844 "a" and RR-0845 "yes and yes" then replaced that design with the full design and migration 340 (PLAN-507-v5). The tool refused a second run both ways (rule-lists.mjs:768, :818, :932). A separate grounder ruled (Spec 137 section 7.3; the task-132 note of 2026-12-06 as precedent): those refusals protect a round that was reviewed and ruled, and none exists here, so the unruled v4 outputs were moved untracked to ~/Buildo-scratch/lanes-20261206/mcengine507/abandoned-round-d/ and v5 is reviewed as round 1.
+
+2026-12-06 taken on the board at lane launch (lane mcengine507, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine507, branch wf2/mcengine507), RR-0240
 
 2026-12-06 taken on the board at lane launch (lane mcengine507, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine507, branch wf2/mcengine507), RR-0240
 <!-- SECTION:NOTES:END -->
