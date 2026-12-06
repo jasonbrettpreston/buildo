@@ -143,7 +143,7 @@ export const AUTH_PAGE = {
  *  each line carries its own top margin, as L.semiHeading's mt-6 did. The new margins are px classes: NativeWind's rem is 14 here
  *  (react-native-css-interop parseDeclaration.js inlineRem default 14; no override in metro.config.js or global.css), so mt-1 would be 3.5. */
 export const OPENING_LOCKUP = {
-  /** Every state but loading: Log in's small lockup (.wm, opening.html:84-86, :299), 24/28 at 24 below the column top as before, the tagline 4 below. */
+  /** Every state but loading: Log in's small lockup (.wm, opening.html:84-86, :299), 24/28 at mt-6 below the column top as before (21 px at NativeWind's rem of 14, kept by deviation 1), the tagline 4 below. */
   wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
   tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
   /** Loading (.wm.big, opening.html:87): 44/50 800 at -0.03em, centred (:64, :263-264). */

@@ -194,20 +194,24 @@ const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing']);
 // task-512 (RR-0785 item 1): accentTail is data (the class of a two-tone tail), read below and never passed to the component.
 const DATA_PROPS = new Set(['key', 'navigate', 'accentTail']);
 
-// task-512 (PLAN-512-v4 C1; RR-0785 item 1, MORNING-DECISIONS.md:4117): the web split of the two-tone wordmark, copied from
-// src/components/surfaces/web/StaticBinding.tsx BRAND_EDGE and BRAND_WORD (task-474, FE-05: the string is split at the edges of each brand word, each
-// piece matched whole and destructured, no index arithmetic). A word made of a capitalised part and a trailing run of capitals (the content's "MaxBLD")
-// keeps its head in the parent Text; the tail is drawn by renderNode as a nested Text of the accentTail class. A string with no such word is drawn as is.
-const BRAND_EDGE = /(?=\b[A-Z][a-z]+[A-Z]{2,}\b)|(?<=\b[A-Z][a-z]+[A-Z]{2,})\b/;
+// task-512 (PLAN-512-v4 C1; RR-0785 item 1, MORNING-DECISIONS.md:4117): the two-tone wordmark split, on the shape of the web's (src/components/surfaces/web/
+// StaticBinding.tsx BRAND_WORD, task-474). A word made of a capitalised part and a trailing run of capitals (the content's "MaxBLD") keeps its head in the
+// parent Text; the tail is drawn by renderNode as a nested Text of the accentTail class. A string with no such word is drawn as is.
+// task-512 output round 1 (grounder Godwit-Rule-O512, p3#1 and p3#2): no lookbehind (the phone engine's support for one cannot be shown in the repo): the
+// split keeps each brand word as its own piece through a capturing group, so no index arithmetic either (FE-05, report-no-maths reads this module); each
+// tail is keyed by its occurrence, counted by the length push returns, so two brand words in one child never share a key.
+const BRAND_SPLIT = /(\b[A-Z][a-z]+[A-Z]{2,}\b)/;
 const BRAND_WORD = /^([A-Z][a-z]+)([A-Z]{2,})$/;
-const brandSplit = (text: string, accentTail: string, key: string, ctx: Ctx): React.ReactNode[] =>
-  text.split(BRAND_EDGE).filter((piece) => piece !== '').flatMap((piece): React.ReactNode[] => {
+const brandSplit = (text: string, accentTail: string, key: string, ctx: Ctx): React.ReactNode[] => {
+  const seen: string[] = [];
+  return text.split(BRAND_SPLIT).filter((piece) => piece !== '').flatMap((piece): React.ReactNode[] => {
     const m = BRAND_WORD.exec(piece);
     if (m === null) return [piece];
     const [, head, tail] = m;
-    // The synthetic node is keyed by its own word (React keys never come from an array index, see the header).
-    return [head, renderNode({ component: 'Text', props: { key: `${key}-tail-${piece}`, className: accentTail }, children: [tail] }, ctx)];
+    const occurrence = seen.push(piece);
+    return [head, renderNode({ component: 'Text', props: { key: `${key}-tail-${occurrence}`, className: accentTail }, children: [tail] }, ctx)];
   });
+};
 
 function renderNode(n: SurfaceTree, ctx: Ctx): React.ReactNode {
   const C = COMPONENTS[n.component as keyof typeof COMPONENTS] as React.ComponentType<Json> | undefined;

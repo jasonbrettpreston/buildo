@@ -248,4 +248,20 @@ describe('task-512 the accentTail split', () => {
     expect(texts().map((t) => t.className)).toEqual([undefined]);
     expect(screen.getByText('Lot Intelligence')).toBeTruthy();
   });
+  // task-512 output round 1 (grounder Godwit-Rule-O512: out-code-review-p3#1 MED, p3#2 LOW): the split has no lookbehind (the phone engine's support for
+  // one cannot be shown in the repo), and two brand words in one text child give two tails with distinct keys; the pieces and their order are as before.
+  it('two brand words in one child: each head stays, each tail is a nested Text, the keys differ, the text around them is kept', () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: ['MaxBLD, then MaxBLD.'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
+    const outer = screen.UNSAFE_getAllByType(VText)[0]!;
+    const kids = React.Children.toArray(outer.props.children as React.ReactNode).map((c) => (typeof c === 'string' ? c : `<${String((c as React.ReactElement<{ className?: string }>).props.className)}>`));
+    expect(kids).toEqual(['Max', '<x>', ', then ', 'Max', '<x>', '.']);
+    expect(texts().filter((t) => t.className === 'x').map((t) => t.children)).toEqual([['BLD'], ['BLD']]);
+    expect(err.mock.calls.filter((c) => /same key/.test(String(c[0])))).toEqual([]);
+    err.mockRestore();
+  });
+  it('the shared renderer carries no lookbehind in its source', () => {
+    const src = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(require.resolve('@/components/surfaces/SurfaceRenderer'), 'utf8');
+    expect(src).not.toMatch(/\(\?<[=!]/);
+  });
 });
