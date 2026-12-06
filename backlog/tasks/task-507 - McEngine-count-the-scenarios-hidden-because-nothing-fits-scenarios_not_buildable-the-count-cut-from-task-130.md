@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-06T19:46:00Z'
+updated_date: '2026-12-06T19:56:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -485,4 +485,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-06 taken on the board at lane launch (lane mcengine507, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine507, branch wf2/mcengine507), RR-0240
 
 2026-12-06 taken on the board at lane launch (lane mcengine507, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine507, branch wf2/mcengine507), RR-0240
+
+2026-12-06 lane mcengine507, commit A (PLAN-507-v6 section 8): scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json alone with the task file. Round 251: O1 claimed MB-119, mig-340 and loop round 92 but no prereg round; the lane claimed ~/Buildo-scratch/ids/round-251 (the ledger's mkdir claim, highest existing claim 250 + 1) and names it here for the orchestrator. CoA totals copied from prereg-MB-117-2.json (round 250). Expected counts S3 to S18 hand-derived; S4, S5 and S13 use golden lots 6640 (frontage set to 3.8 m and 12 m) and 119522 through materializeRows, measured read-only beforehand by a scratch run of the current tree (lot 119522 is the one golden lot whose headline is not_evaluated unlimited_in_arithmetic on all six types).
 <!-- SECTION:NOTES:END -->
