@@ -315,7 +315,8 @@ describe('task-497 the two faces (T7)', () => {
   const ROWS: Record<string, string[]> = { above: ['Footprint', 'Depth', 'Width', 'Front', 'Sides', 'Rear'], side: ['Storeys', 'Storeys below the main walls', 'Height', 'Walls'] };
   const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
   for (const target of TARGETS as string[]) {
-    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) every Option 1 value is pending; (c) no drawing; (g) no fixed width`, () => {
+    // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.
+    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width`, () => {
       const { container } = mount(target);
       expect(container.querySelector('[data-lotview]')).toBeNull();
       for (const id of ['o1', 'o2']) {
@@ -327,12 +328,19 @@ describe('task-497 the two faces (T7)', () => {
           expect([...f.querySelectorAll('dt')].map((d) => d.textContent), `${target} ${id} ${view}`).toEqual(ROWS[view]);
           const dds = [...f.querySelectorAll('dd')] as HTMLElement[];
           expect(dds).toHaveLength((ROWS[view] as string[]).length);
-          if (id === 'o1') for (const d of dds) expect([d.dataset.pending, d.textContent]).toEqual(['true', 'Not yet available']);
+          dds.forEach((d, i) => {
+            const sides = view === 'above' && i === 4;
+            expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(sides);
+            if (sides) expect(d.textContent).toBe('Not yet available');
+            else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(/^(Not yet available|—|-)?$/);
+          });
           for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
         }
       }
-      const o2 = [...container.querySelectorAll('#o2 [data-view="above"] dd')].map((d) => d.textContent);
-      expect(o2[4]).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
+      for (const id of ['o1', 'o2']) {
+        const above = [...container.querySelectorAll(`#${id} [data-view="above"] dd`)].map((d) => d.textContent);
+        expect(above[4], id).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
+      }
     });
   }
 });

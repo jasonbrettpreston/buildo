@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport503'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-06T15:16:00Z'
+updated_date: '2026-12-06T15:24:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -500,4 +500,8 @@ Dated note 2026-12-06 (M-246, prior text kept; MF-113 · McFrontend · lane mcre
 2026-12-06 taken on the board at lane launch (lane mcreport503, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport503, branch wf2/mcreport503), RR-0240
 
 Dated note 2026-12-06 (lane mcreport503, session 1; launch cite re-read, the plan's own launch duty, accepted by the orchestrator 2026-12-06). Head b47ab56b1. Re-read cites: report-page.json o1 face pending parts :580-687 and sheet rows :818-932 (as the plan); the o2 twins span :1257-1625 (face :1257-1373 and sheet :1504-1625), wider than the plan's :1253-1350, which named the face only; page-text.json :107 side.walls Walls, :122 option.o5.title, :124 option.o6.title; F17 content :18-19; F02 content :43 and :45; trackedScreens.golden.test.ts:143; customer-report-read.logic.test.ts ROWS :112 and EXPECTED_CURRENT :154 (the card's :111-121 and :144-172 are stale); report-record.logic.test.ts RECORD_FIELDS assertions from :126. Owed pins, task-132 not folded, task-503 folds first: T9 RECORD_FIELDS = 26; report-page.logic.test.ts :775 and :129 unchanged by this card. Prereg round 247 (ids/round-247, owner written by the orchestrator 2026-12-06).
+
+2026-12-06 C1 (the binding): tests T1 to T9 written first in report-page.logic.test.ts, report-page.ui.test.tsx, admin-report-preview-live.logic.test.ts, customer-report-read.logic.test.ts and report-record.logic.test.ts; red proven by a refused commit attempt with only those test files and the task file staged (lane folder c1-red.out).
+
+2026-12-06 C1 built: the 16 Option 1 value parts of report-page.json bound in the o2 twin form (9 face, 7 All the numbers rows) and one dated note added to its $comment (prior text kept). Fixtures: the 16 o1 keys hand-set from A0175's pitched set in the 32 page goldens and 5 props page files (null on page_all_null); deviation recorded: o1.row.front ('14.3 ft (4.37 m)', A0175's front_setback_used_m) is also hand-set, because the fixtures carried no o1.row.front and T5 checks o1.above.front against its twin o1.row.front; 17 keys per fixture, not 16. The page capture rewrote the 37 goldens and the landing fingerprint; the props member of the 5 page props was set by a scratch tsx run of reportProps under mobile/tsconfig.json, first proved to reproduce all five committed props at HEAD (REPRODUCED x5), then written; deviation recorded: the props run is made in C1 as well as C2 so each commit's props equal its views (the plan said once, last). Checks current: report-page-capture --check, report-capture --check (72, 0 stale), report-schema --check, report-fields --check (RF-4, RF-7, RF-9 report-only, as at C0), rule-lists page --check, generate-surface-registry --check.
 <!-- SECTION:NOTES:END -->
