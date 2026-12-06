@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T15:52:23.994Z file_sha256=a6acefbbc7d93335c8fbebc06319180bf2f3981c38de6d4381dbe2a87e5a4e6d prompt_sha256=047102a8460e88fcebdf9388b84bd7ec8eb887444ffe42818a9ba5de1e5568ea
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcreport503/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-2.json:6 ""increment": "1"," — the file is prereg 2 (filename `prereg-MF-113-2.json`, $comment "prereg 2") but the `increment` field says 1, so any reader of the field sees the wrong prereg ordinal — set `"increment": "2"` or confirm the field does not carry the prereg ordinal.
+
+DEFER severity=MED — src/tests/surfaces/report-page.logic.test.ts:774 "for (const k of [...KEYS, ...O1_KEYS, ...O1_ROWS]) {" — T5 now demands the 16 new o1 keys as non-empty strings in all 37 goldens (and the ui test at report-page.ui.test.tsx:333 demands real o1 values on every target), but no fixture file is in this material, cannot see them — confirm the 32 page goldens and 5 props carry the 16 o1 keys (17 with the hand-set `o1.row.front`) or T5 and the o1 UI assertions fail.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none blocking; the two items above are bounded/verification gaps, not merge blockers.
+
+---
+⏱  158126ms (158.1s)
+📊 Tokens — total: 72456, input: 34353, output: 38103, reasoning: 37811
