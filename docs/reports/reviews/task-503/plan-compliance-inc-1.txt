@@ -1,37 +1,24 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.076Z file_sha256=d1bd24a227d8f2eb2bbc1739936bc2c659d0248cb4c65aff0648eab540c84721 prompt_sha256=97bac16476aca9fc35a3129ba97b5ceaaf489fc3ee3fbf4d6370c1c51234d8ab
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:21:10.894Z file_sha256=83f3b2a1751b850ba37cbe767248064f80e4ed7df3d66fa5e306c8ece43ab8c7 prompt_sha256=1ab2b59be0b9c3f36ac21ab1d0d3b469da984e7a113def59a17af778ad818664
 🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — doc-4 Built state "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served" — PLAN-503-v2 §2 "o1.side.height: height_fit_pitched_m", "o1.side.walls: main_wall_height_fit_pitched_m", "o1.above.front: front_setback_used_m" — the plan binds the height, wall-height and setback parts this clause says stay pending, and neither the Files line nor any commit carries a doc-4 update, so the governing spec is left contradicted with no reconciliation — add backlog/docs/increments/doc-4 to the Files line with a C1 or C2 step that rewrites the Built state sentence and the counts.
+DEFER severity=MED — doc-4 built state "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served" — PLAN-503-v4 §2 "o1.above.front | front_setback_used_m", "o1.side.walls | main_wall_height_fit_pitched_m" — the plan serves setback, height and wall-height on o1 while doc-4, which is not on the Files line, still records those families pending and rows B9.3 "NOT-BOUND", B9.18 "NOT-BOUND", B9.20 "NOT-BUILT" under counts {"BUILT":29,"BUILT-NO-DATA":38} — add doc-4 to the Files line and regenerate its built state and counts in the close commit, or record in C3 that this card supersedes those rows.
+DEFER severity=MED — pasted card note "26 if task-503 folds first: its seven pitched fitted fields join 19; 25 if it folds after task-132" — PLAN-503-v4 §3 T9 "RECORD_FIELDS goes from 19 to 26 and contains the seven ids" — the pin is written unconditionally although the bound note makes it fold-order dependent and the note requires the arm to be picked at launch — write T9 as the two-arm pin (26 or 25) and select by which of task-503 and task-132 folds first.
+DEFER severity=MED — PLAN-503-v4 §3 T4 "Each face equals its size-sheet twin" — PLAN-503-v4 §2 "o1.above.footprint | footprint_fit_pitched_m2 | area_sqft_m2_dot" against "o1.row.footprint | footprint_fit_pitched_m2 | area_sqft_m2_paren" — the face and the row render different strings ("872 sq ft · 81 m²" against the paren form) and Width and Front have no sheet row, so the equality assertion cannot hold as written — assert the parsed value or the same-unit substring instead of the rendered string, and name which twin is meant.
+DEFER severity=LOW — doc-4 "R+7 | Status word for a number with no row: "Not yet evaluated" | ... | BUILT" — PLAN-503-v4 §3 T4 "A refused pitched row sends no key, and the page draws states.null_value" — the plan draws a dash where the pasted built status word for a number with no row is "Not yet evaluated", and the ruling it rests on is pasted only as RR-0730 "yes to all" (Q3's words are not pasted) — quote Q3's words or state in T4 why R+7 does not reach a bound field with no stored row.
+MET — RR-0786 b/d — PLAN-503-v4 §4 "The orchestrator then reads, read-only, the seven pitched rows of lot 173273 (detached_house) on dev ... The fold is not run while they are absent" — the fold is gated on task-496's GO-2 pass after task-507 folds.
+MET — RR-0772, RR-0732, RR-0777 a — PLAN-503-v4 §2 "page-text.json:122 becomes "Garden Suite + Detached House"; :124 becomes "Laneway Suite + Detached House"" — both titles, capital H, from the shared page-text.
+MET — RR-0777 b — PLAN-503-v4 §3 T5 "It also sends the seven o1 row keys ... each a non-empty string" — the seven fitted rows appear in the All the numbers sheet among the sheet's other numbers.
+MET — RR-0777 c — PLAN-503-v4 §8 "SW-LANDING (no landing name change) | RULED (RR-0777 c) | the landing keeps its names" — landing sample names untouched, only its fingerprint is re-pinned as the card requires.
+MET — RR-0773 item 1 — PLAN-503-v4 §3 "N2 (C2): trackedScreens.golden.test.ts:143 pins both new names" — the phone keeps its own copy of the names, guarded by a test.
+MET — RR-0703 item 1, RR-0705, RR-0706 — PLAN-503-v4 §8 "SW-UNITS ... both units; switch is card 75" and T4 "19.1 ft (5.81 m)" — every length shows both units, feet first, and the units switch stays out.
+MET — RR-0730 Q1 — PLAN-503-v4 §8 "SW-WALL-STOREYS-FACE ... the row stays" with "o1.side.wall_storeys | wall_storeys_fit_pitched | int" — both storeys rows stay on the face.
+MET — RR-0794, RR-0797 — PLAN-503-v4 §8 "SW-SIDE-LABEL ("Main wall height" for "Walls", o1 and o2) | RULED (RR-0794, RR-0797; B-current.html:1105)" — the face points are re-cited against draft v3 at the current head.
 
-DEFER severity=MED — doc-4 elements "| B9.20 | Storeys below the main walls | details | NOT-BUILT | 1.3 MB-44 | |" and "| B9.3 | Height | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |" — PLAN-503-v2 §2 "o1.side.wall_storeys: wall_storeys_fit_pitched, int" and "o1.row.storeys, o1.row.wall_storeys, o1.row.height" — the spec's element statuses still read NOT-BUILT and NOT-BOUND after C1, and no step re-statues B9.3, B9.14, B9.17, B9.18 or B9.20 — add the element-table status update for those five rows to the same commit as C1.
-
-DEFER severity=MED — card dependency "task-496: LATER and not run. Its dev run must include task-495's rows. If it does not, Option 1 shows dashes on dev after this card folds." — PLAN-503-v2 §0 "UNVERIFIED: that task-496's count includes task-495's 30 rows per lot" and §7 "R1 ... Mitigation: fold only after the run is confirmed" — the clause's condition is stated unverified and no step in §4 or §5 confirms it, so "fold only after the run is confirmed" has no checker — add a C3 gate step that reads the pitched fitted rows for A0175 on dev and blocks the fold when they are absent.
-
-DEFER severity=LOW — RR-0730 "Q2: Option 1's views read Not yet available until the next engine card." — PLAN-503-v2 Description "Sides still reads "Not yet available", because it has no stored source (RR-0661 A2)" — the one part of Option 1 still reading "Not yet available" is excused only by RR-0661 A2, which is not among the pasted rulings, so that clause cannot be judged met for Sides — paste RR-0661 A2 verbatim into the plan's ruling list or bind Sides.
-
-DEFER severity=LOW — doc-4 F-LOOKUP/MOBILE "The customer producer returns null for every lot until MB-44, so everything renders on goldens and the admin preview only." — PLAN-503-v2 Description "**Option 1, From above.** Footprint, Depth, Width, Front and Rear show figures in the forms Option 2 already uses." — the Description presents these figures under "What a person sees" while the pasted spec says nothing renders to a customer until MB-44 — add one line to the Description stating the figures render on goldens and the admin preview only until MB-44.
-
-MET — RR-0777 a "a) Option 5 reads "Garden Suite + Detached House"" — PLAN-503-v2 §2 "page-text.json:122 becomes "Garden Suite + Detached House"" with N1 pinning it, capital H kept.
-
-MET — RR-0777 b "b) the sheet shows them all, among its other numbers" — PLAN-503-v2 §2 "o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.footprint ... and o1.row.main_wall" plus SW-SIZE-ROWS, seven rows bound among the sheet's other numbers.
-
-MET — RR-0777 c "c) the landing sample keeps its own names" — PLAN-503-v2 §0 "The landing's own names: web_landing.sample.json:182-218 ("Garden Suite", "Laneway Suite") ... RR-0777 c".
-
-MET — RR-0772 "Option 6's name in the report becomes "Laneway Suite + Detached House"; the animation takes the report's names." — PLAN-503-v2 §2 "page-text.json ... :124 becomes "Laneway Suite + Detached House"" and C2 "F02 content and its generated copy ... under the keys task-499 lands".
-
-MET — RR-0773 "Item 1: the phone keeps its own copy of the names, guarded by a test." — PLAN-503-v2 §3 "N2 (C2): trackedScreens.golden.test.ts:143 pins both new names", with F17 content and generated copy in C2.
-
-MET — RR-0730 "Q3: figures not yet stored show the dash until the dev re-run." — PLAN-503-v2 §3 "T4 ... A refused row sends no key, and the page draws states.null_value".
-
-MET — RR-0732 "Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House." — PLAN-503-v2 §2 C2 changes ":122" and ":124" to exactly those two titles.
-
-REJECT — RR-0777 c "the landing sample keeps its own names" — the plan is accused of changing the landing by re-stamping scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json — not a real issue, PLAN-503-v2 §0 keeps "web_landing.sample.json:182-218" unchanged and only the fingerprint at ":5815-5826" moves.
-
-VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 13   Unmet: 2
-Rules met: none
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 0
+Rules met: F-REPORT-CORE, F-REPORT-TREE, F-SUMMARY, F-DETAILS-SHEET, F-PREVIEW
 
 ---
-⏱  87535ms (87.5s)
-📊 Tokens — total: 35300, input: 14069, output: 21231, reasoning: 19873
+⏱  89899ms (89.9s)
+📊 Tokens — total: 41632, input: 19186, output: 22446, reasoning: 21243

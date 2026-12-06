@@ -1,34 +1,23 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.074Z file_sha256=4dd056f3927c56d9a72e1768b7a3654fb4cf97abea4837ead9de2d8a8ea1645e prompt_sha256=ba90601c32d8dcb6f8e9112f8b1da8bdab9138fa7bf3774b65118c5458baeabd
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:21:10.896Z file_sha256=37763d5f3da50d6c331c7518414db97c7a780ad66c1916e034e5da59b88a5869 prompt_sha256=f28732327a769b9b99656382cba8508b76f6ce75f293208d855d8f9e7e0b9c0c
 🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
 
-BUG severity=CRIT is not raised. Findings below.
+DEFER severity=MED — binding note from task-132 round 2 (integration#7) "26 if task-503 folds first: its seven pitched fitted fields join 19;" — PLAN §3 "T9, report-record (:124-135): RECORD_FIELDS goes from 19 to 26 and contains the seven ids." — T9 pins the 26 arm only, and section 0's order names only task-130 and task-507, so the 25 arm (task-132 folds first, which already adds the seven pitched fields) is not carried — carry both arms in T9 and add task-132 to section 0's order and to the fold-order rule — DEFER severity=MED — safe only once both arms are written down, otherwise T9 is red for the wrong reason in the 25 arm.
+DEFER severity=MED — binding note "the lane re-reads the owed notes at launch and picks the T9 pin (26 or 25) and the :775 and :129 pins by which of task-503 and task-132 folds first." — PLAN §0 "Trap 4: this plan cites no line in a file a running lane changes." — the plan cites report-record.logic.test.ts:124-135 and report-page.logic.test.ts:547-554, :686-690, the same files and lines task-132's owed notes re-pin (:132, :775, :129), so the trap 4 claim is not established against task-132 — name task-132 as a concurrent lane and put :775 and :129 on the T3/T9 work — DEFER severity=MED — bounded to re-pinning two test lines, but it is the one lane order the plan leaves out.
+DEFER severity=LOW — RR-0773 "Item 1: the phone keeps its own copy of the names, guarded by a test." — PLAN §8 "| SW-TRACKED (the phone saved-lots names follow) | not ruled | follow" — the switch is labelled not ruled though RR-0773 item 1 rules the phone's own guarded copy, and N2/N3 are what guard it — relabel SW-TRACKED as ruled by RR-0773 item 1 — DEFER severity=LOW — behaviour is already right, the label is what is wrong.
+MET — RR-0772, RR-0732, RR-0654, RR-0655 — PLAN §2 C2 "page-text.json:122 becomes "Garden Suite + Detached House"; :124 becomes "Laneway Suite + Detached House"" — both new titles land in the report text registry with the exact operator wording.
+MET — RR-0777 a — PLAN §2 C2 "page-text.json:122 becomes "Garden Suite + Detached House"" — capital H as the operator wrote it.
+MET — RR-0777 b — PLAN §3 T5 "the seven o1 row keys (o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.footprint, o1.row.rear, o1.row.depth, o1.row.main_wall), each a non-empty string" — the sheet shows them all among the other numbers.
+MET — RR-0777 c — PLAN §8 "the landing keeps its names" — landing names untouched, only its fingerprint and the side label re-stamped.
+MET — RR-0786 b — PLAN §4 "The fold is not run while they are absent." — fold waits on task-496's GO-2 dev pass and the read-only read of lot 173273.
+MET — RR-0730 Q1 — PLAN §8 "RUO (RR-0730 Q1, later than draft v3) | row stays" — the face keeps "Storeys below the main walls" and both storeys rows.
+MET — RR-0706 — PLAN §8 "both units; switch is card 75" — every length feet first, units switch left out.
+MET — RR-0794, RR-0797 — PLAN §2 C2 "page-text.json:107 side.walls becomes "Main wall height" (B-current.html:1105, :1176; RR-0797)" — the side label follows approved draft v3 and the re-cite after the v4 head move.
 
-DEFER severity=MED — RR-0772 "Option 6's name in the report becomes "Laneway Suite + Detached House"; the animation takes the report's names." — plan "F02 content and its generated copy: the Option 5 and Option 6 names, under the keys task-499 lands (UNVERIFIED key names)" — the plan cannot show which F02 keys carry the two names, so the animation arm of RR-0772 may land with the old names — after task-499 folds, grep F02 for the two title keys and name them exactly in C2 before the commit.
-
-DEFER severity=LOW — RR-0777 "it should show them all amoung other numbers" — plan "These stay pending: both Sides parts (:624-627, :907-910), the version line, and Coverage and FSI (:862-875)." — the sheet shows seven of the o1 numbers and leaves Sides out, and the only stated reason is RR-0661 A2, which is not pasted — paste RR-0661 A2 into the card or bind Sides so the sheet shows every o1 number.
-
-DEFER severity=LOW — increment rule "cases are the 25 golden cases (origin:.cursor/MCBYLAWS-QUEUE.md:87)" — plan "G25f (:323-328) now checks o1 on the golden 25 (fe.25), with a measured non-vacuous floor of computed o1 cells (UNVERIFIED count)." — the plan does not show o1 is exercised on all 25, an unmeasured floor can sit below 25 — measure the o1 cell count across the 25 at plan time and put the number in T7.
-
-DEFER severity=LOW — card title "bind the fitted house figures once card B (task-495) lands and the dev re-run has run" — plan "Launch after task-499 folds. ... Fold after task-496's dev run." — C1 binds and re-pins the goldens before the dev re-run exists, so C1's own proof uses hand-set values, not the run the title names — state in C1 that its figures are fixture-only and that the fold gate on task-496 is the sole proof against the dev DB.
-
-REJECT — "Five principles, keep it simple; no scope creep" — the card bundles the Option 5 and Option 6 renames with the Option 1 binding — RR-0777 names this card verbatim, "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No", so the rename is operator-ruled onto task-503, not creep.
-
-REJECT — RR-0730 Q2 "Option 1's views read Not yet available until the next engine card" — binding Option 1 before the engine card it waits for — task-495 is the engine card and is BUILT and folded at 508dbef03, per plan "task-495 is BUILT and folded at 508dbef03", so the condition is met.
-
-MET — RR-0777 a — plan "page-text.json:122 becomes "Garden Suite + Detached House"" — Option 5's ruled name is set in the text registry and regenerated downstream.
-MET — RR-0777 c — plan "The landing's own names: web_landing.sample.json:182-218 ("Garden Suite", "Laneway Suite") ... RR-0777 c." — the landing keeps its sample names and only its fingerprint is re-pinned.
-MET — RR-0732 "4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House." — plan C2 sets exactly those two strings in page-text, presentation, decl, F17 and F02.
-MET — RR-0730 Q3 "figures not yet stored show the dash" — plan "page_all_null gets null values" and T4 "A refused row sends no key, and the page draws states.null_value."
-MET — RR-0773 "the phone keeps its own copy of the names, guarded by a test." — plan "F17 content :18 and :19 and their generated copy: the same two names." with N2 pinning trackedScreens.golden.test.ts:143.
-MET — "What the customer sees: Option 1 pitched roof and Option 2 flat roof" — plan "o1 is detached_house/pitched (report-page.json:503-504)" with the o2 twins left intact.
-MET — "the shared slice pieces are built once with this first slice" — plan "No new component, field or rule, and no renderer code." reuses the existing text registry and bindings.
-MET — "One plan only" — the material is a single plan, PLAN-503-v2.
-
-VERDICT: PASS on compliance with the pasted clauses
-Clauses checked: 14   Unmet: 0
-Rules met: none
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 2
+Rules met: RR-0654, RR-0655, RR-0706, RR-0730, RR-0732, RR-0772, RR-0777, RR-0786, RR-0794, RR-0797
 
 ---
-⏱  51944ms (51.9s)
-📊 Tokens — total: 22814, input: 10319, output: 12495, reasoning: 11424
+⏱  57903ms (57.9s)
+📊 Tokens — total: 29484, input: 15436, output: 14048, reasoning: 13052

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:21:10.889Z file_sha256=f8a1a3cced7710ff8070d2380d4fd2723aa2c3713eb8289518fbe05f015855cd prompt_sha256=aba62a5e7821a8054fdf64d80d593748e81879fa7e5bcb3c3eca08cf809aad56
+🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — none found.
+DEFER severity=MED — RR-0777 c "c.No" / card "The landing sample keeps its own names (RR-0777 c)." — plan Fixtures "C1 and C2: the landing sample changes in its fingerprint. In C2 the capture also rewrites the side.walls text its trees carry (Walls to Main wall height)." — the plan changes the landing sample's side label text, which no card scope line and no pasted ruling names, RR-0777 c rules the names only — fix: name the landing side-label change in the card scope with its own cite, or hold the landing trees at Walls and re-cite.
+DEFER severity=LOW — RR-0773 "Item 1: the phone keeps its own copy of the names, guarded by a test." — plan "SW-TRACKED (the phone saved-lots names follow) | not ruled | follow (Option 8 precedent, trackedScreens.golden.test.ts:142)" — an arm a pasted ruling binds is recorded as not ruled, so its guard test is credited to an Option 8 precedent instead of RR-0773 item 1 — fix: cite RR-0773 item 1 in SW-TRACKED and in the card ruling list, naming N2 as the guard.
+DEFER severity=LOW — card "both new titles show on web, phone, the admin preview and PDF, and in options at a glance" — plan "T7, admin-report-preview-live: :329 is retired. In the G25f loop (:323-328) the test counts the non-null o1 values per key and asserts more than zero for each of the seven o1 row keys" — no named test asserts the two new titles in the admin preview or the PDF, only N1's logic keys, N2's phone golden and the re-stamped page goldens reach them — fix: pin option.o5.title and option.o6.title in the admin preview test so every surface the card names has a lock.
+DEFER severity=LOW — card "Sides still reads Not yet available because it has no stored source (RR-0661 A2)." — plan "after C1 exactly five stay pending: above Sides, B9.16 (:624-627, available)" — the ruling that keeps o1 Sides and the sheet Sides pending, RR-0661 A2, is not among the pasted rulings, so the scope of the pending set cannot be checked here — fix: add RR-0661 A2 to the card ruling list before launch so the five pending parts rest on a pasted cite.
+MET — RR-0777 a "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No" — plan "page-text.json:122 becomes Garden Suite + Detached House; :124 becomes Laneway Suite + Detached House." — both titles written with capital H, matching RR-0732 and RR-0772.
+MET — RR-0786 "Recorded as ruled, b: one dev run after task-507 folds stores the rows of tasks 486, 494, 495 and the changes of 508, 130 and 507 (task-496 widened)" — plan R1 "The fold waits for task-496's GO-2 pass" and "The check that releases the fold: the orchestrator's read-only read of lot 173273's seven pitched rows on dev." — the fold is gated on the GO-2 pass and the read-only check.
+MET — card "Width and Front are stored by base rows for every type, whatever the pitched run does." — plan "front_rear_wall_width_m (layer3-catalogue.json:241) is one base row per type with no roof form" and T4's new case "front_rear_wall_width_m and front_setback_used_m present, the seven pitched ids absent." — the refused-run dash case is bound and tested.
+MET — RR-0706 "They all get the same treatment even the About the Lot" — plan "| SW-UNITS (both units on the face, not draft v3's switch) | RULED (RR-0706, later than draft v3) | both units; switch is card 75 |" — feet first both units, no units switch in this card.
+MET — RR-0730 "Recorded as ruled (:3764): Q1 both storeys rows stay" — plan "| SW-WALL-STOREYS-FACE (face keeps Storeys below the main walls) | RULED (RR-0730 Q1, later than draft v3) | row stays |" — the face row stays.
+MET — Spec 99 §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing useEffect requires either matching an existing pattern in §3-§5 or amending this spec." — plan "No new component, field or rule, and no renderer code." — no store, blob, bridge or routing effect is added, so no §10 WF1 amendment is owed.
+MET — Spec 99 §6.5 "gate only on stable signals" — plan T3 "No o1 why text names task-495." and the pending-set pins — only pending counts change, no render gate or isFetching read is touched.
+MET — Spec 99 §8.6 "every server field has exactly one §3.1 row" — plan "The pitched fields are already declared by task-495: catalogue-fields.json:1396-1480" — no new server field, so no new matrix row and no drift.
+REJECT — RR-0654 "Then the title needs to say Garden Suite + Detached house" — accused of writing a capital H against RR-0654's lowercase h — RR-0732 "4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House." and RR-0777 a are later and set the capital H the plan writes.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 0
+Rules met: none
+
+---
+⏱  68153ms (68.2s)
+📊 Tokens — total: 57831, input: 41005, output: 16826, reasoning: 15500

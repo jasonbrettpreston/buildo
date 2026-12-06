@@ -1,41 +1,23 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T19:31:26.074Z file_sha256=933b3cce508dcdc87825b267dd18e59627b483cda162a8edcc8be0ce1bbbad68 prompt_sha256=b47b70b304f3495e372ee97dbe8e4497cb6edb56921353ac4c263dce1eea1f7f
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:21:10.891Z file_sha256=5df174a98c32b1f764f5c58bb5a04d8a7363c718912fd3fc07ca0efecf8e63b2 prompt_sha256=c5270179c47fcd43dc2ea026b264cb0c3fab9e0a25a6afa31556422648408b71
 🔍 Lens review of docs/reports/reviews/task-503/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
 
-BUG severity=MED — card "Coverage, FSI, Sides and the version line stay as they are today." — PLAN-503-v2 §0 "These stay pending: both Sides parts (:624-627, :907-910), the version line, and Coverage and FSI (:862-875)." versus PLAN-503-v2 §3 "T3. Replaces :547-554 and :686-690. Only the two Sides parts and the version line are pending in o1" — the plan states two different pending sets, so the card's "stay as they are today" lock is written against a set the plan contradicts — state one pending set (both Sides parts, version line, Coverage, FSI) in section 0 and in T3 and align the red-first claim.
+DEFER severity=MED — integration#7 dated note "26 if task-503 folds first: its seven pitched fitted fields join 19; 25 if it folds after task-132 ... so task-503 moves nothing." — "report-record (:124-135): RECORD_FIELDS goes from 19 to 26 and contains the seven ids." — T9 states the pin flat at 19 to 26, the conditional by fold order rests only on the binding note — restate T9 as "26 if 503 folds first, else 25 and unchanged" so the test spec itself carries the fold-order arm.
 
-BUG severity=MED — PLAN-503-v2 §1(2) is not pasted as satisfied, but the card's "No new component, field or rule, and no renderer code." — PLAN-503-v2 §3 "T9. report-record (:124-135): RECORD_FIELDS goes from 19 to 26 and contains the seven ids." with §7 "R2 (hidden cost): RECORD_SHAPE_SHA moves (project.ts:285). Every stored report is recomputed on its next open" — the seven pitched ids are added to the stored record shape, a storage change no pasted clause or ruling names and no storage sitting is quoted — cite the card line or storage-sitting ruling that puts the seven ids in the stored record, or leave RECORD_FIELDS at 19.
+DEFER severity=LOW — card "both new titles show on web, phone, the admin preview and PDF, and in 'options at a glance'" — ":329 is retired" and "asserts more than zero for each of the seven o1 row keys" — no named test asserts the new titles on the admin preview, PDF or options-at-a-glance after :329 is retired (only N1, N2, N3 name title pins) — add a title assertion to the admin-preview/options-at-a-glance test or cite the surface that carries the page-text title unchanged.
 
-DEFER severity=MED — plan-protocol §4 item 3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)." — PLAN-503-v2 §4 "C3: the review records and MF-113.json, then the two-commit close (Spec 137 §7.2)." — no commit-msg trailers, ids, operator tty step or PASS lines are named for C0 to C3 — add the trailers, ids, tty step and PASS lines per commit.
+REJECT — plan-protocol section 2 "Seats R,C,I,D,G,O,W,X then F on the increment's task list" — the plan is accused of not running the nine-seat roster — the 2026-11-20 note rules "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder," and the plan cites GROUNDER-PLAN.md plus folded lens findings.
 
-DEFER severity=LOW — card "The two new titles appear on web, phone, the admin preview and PDF, and in the 'options at a glance' list." — PLAN-503-v2 §3 "N1 (C2, report-page.logic.test.ts): reportCtx.content.page['option.o5.title'] is "Garden Suite + Detached House"" — names are proven at the content key and in the phone goldens only; no admin-preview or PDF name check and no glance-list line is named — add one assertion for the admin preview and PDF (or name the artifact that renders them from page-text) to C2.
+MET — RR-0777 b "it should show them all amoung other numbers" — plan C1 table, T2, T5 — the seven pitched rows are bound among the sheet's other numbers.
+MET — RR-0706, RR-0703 item 1, RR-0705 "every length shows both units, feet first" — plan SW-UNITS, T4 — both units on the face, feet first.
+MET — RR-0786 b/d "one dev run after task-507 folds stores the rows of tasks 486, 494, 495" — plan R1, order point 4, Dependencies — fold waits for task-496 GO-2 dev pass.
+MET — RR-0730 Q1 "both storeys rows stay" and Q3 dash — plan SW-WALL-STOREYS-FACE, trap 13, T4 — storeys row stays and the dash rule holds.
+MET — RR-0661 A2 "Sides still reads 'Not yet available'" — plan T6 — Sides pinned "Not yet available" on all targets.
 
-DEFER severity=LOW — card "At 375 px the two titles wrap the way Option 5's title of the same length already does." — PLAN-503-v2 §7 "12: applies, the Description: no layout change; at 375 px both titles wrap like today's Option 5 title; tablet uses the same column." — the wrap claim rests on a trap note only, with no test, golden or command — name the 375 px check that shows the wrap unchanged.
-
-DEFER severity=LOW — RR-0772 "the animation takes the report's names." — PLAN-503-v2 §2 "F02 content and its generated copy: the Option 5 and Option 6 names, under the keys task-499 lands (UNVERIFIED key names)." — the animation-name clause is planned against keys the plan admits it has not read — re-grep the F02 keys after task-499 folds and record them on the Files line at C2.
-
-MET — RR-0777 a "Recorded as ruled: a) Option 5 reads "Garden Suite + Detached House"" — PLAN-503-v2 §2 C2 — "page-text.json:122 becomes "Garden Suite + Detached House"".
-
-MET — RR-0772 "Option 6's name in the report becomes "Laneway Suite + Detached House"" — PLAN-503-v2 §2 C2 — ":124 becomes "Laneway Suite + Detached House"".
-
-MET — RR-0777 b "b) the sheet shows them all, among its other numbers" — PLAN-503-v2 §2 C1 — "o1.row.storeys, o1.row.wall_storeys, o1.row.height, o1.row.footprint (area_sqft_m2_paren), o1.row.rear, o1.row.depth and o1.row.main_wall, on the same fields."
-
-MET — RR-0777 c "c) the landing sample keeps its own names" — PLAN-503-v2 §8 — "SW-LANDING: the landing keeps its own names. RULED (RR-0777 c). Built: no landing name change."
-
-MET — RR-0773 "Item 1: the phone keeps its own copy of the names, guarded by a test." — PLAN-503-v2 §3 — "N2 (C2): trackedScreens.golden.test.ts:143 pins both new names."
-
-MET — RR-0730 Q3 "Q3: figures not yet stored show the dash until the dev re-run." — PLAN-503-v2 §3 T4 — "A refused row sends no key, and the page draws states.null_value."
-
-MET — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-503-v2 §6 — "Basis: task-497's per-file diffs at fold 9ef946351 (its review diff was 83,986), and task-506 (113,363 against an 89,000 guess)."
-
-MET — card "This card launches only after task-499 folds" — PLAN-503-v2 §0 — "Order (Spec 137 §7.4): Launch after task-499 folds."
-
-REJECT — RR-0730 Q2 "Q2: Option 1's views read Not yet available until the next engine card." — the change is accused of overriding it — the engine card is task-495, pasted as "BUILT and folded at 508dbef03", so the condition that kept "Not yet available" has been met.
-
-VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 22   Unmet: 2
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 0
 Rules met: none
 
 ---
-⏱  106021ms (106.0s)
-📊 Tokens — total: 39616, input: 12085, output: 27531, reasoning: 26130
+⏱  113192ms (113.2s)
+📊 Tokens — total: 48122, input: 17202, output: 30920, reasoning: 30310
