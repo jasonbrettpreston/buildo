@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T18:05:00Z'
+updated_date: '2026-12-06T18:07:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -417,4 +417,6 @@ regression#1 MED folded with the worktree cl
 2026-12-06 part B (plan section 7 step 4): red attempt: the exempt count 15 to 18, the three positives, four negatives, OWN and the named-check case of the brand images, committed with the card only, before the table rows.
 
 2026-12-06 part B landed in 39dda717f (red in red-B-exempt.out: 3 failed of 41; green in green-B-exempt.out: 41 passed). Stopped before plan section 7 step 5 (the board copy of part B is the orchestrator's).
+
+2026-12-06 Board copy of part B (plan section 7 step 5; grounder Knot-Rule-P516 item 13): the two part B hunks of lane commit 39dda717f (scripts/analysis/rule-lists.json and src/tests/backlog/rule-lists-table.logic.test.ts), unchanged, land on the board in the commit that carries this line, so the close check reads the exempt rows from the board table (check-lane-close.mjs:1060); made while no lane was between its review inputs and its close; the lane takes this line with its merge of that board commit.
 <!-- SECTION:NOTES:END -->
