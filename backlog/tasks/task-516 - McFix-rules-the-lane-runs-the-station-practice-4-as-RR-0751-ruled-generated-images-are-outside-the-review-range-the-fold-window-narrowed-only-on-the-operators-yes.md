@@ -7,12 +7,18 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T17:17:00Z'
+updated_date: '2026-12-06T17:34:00Z'
 labels:
   - LANE-RECORDS
   - tooling
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-516/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-516/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-516/seat-integration-1.md
+  - docs/reports/reviews/task-516/seat-reality-check-1.md
+  - docs/reports/reviews/task-516/seat-regression-1.md
 priority: medium
 type: fix
 ordinal: 201210
@@ -24,7 +30,7 @@ ordinal: 201210
 Opened on the operator's rulings RR-0839 (verbatim 'There should be absolute clairty here.. a question shouldnt be asked and ruled if the protocol already covers it') and RR-0840 (verbatim 'how do we correct this? ... There should be no confusion.  Q1 yes Q2 Why haven't we narrowed the fold rule before and what are the implications - did the grounder recommend this as well. How will this be narrowed?'), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md headings RR-0839 and RR-0840. Background and the grounded recommendation: ~/Buildo-scratch/lanes-20261206/process-rr0837/ (REGRESSION-Sanderling.md, RECOMMENDATION-draft1.md, GROUNDER-Turnstone.md).
 
 What changes, three parts:
-(A) Lane practice 4 says who runs the station, as the operator ruled. RR-0751 (2026-12-04, MORNING-DECISIONS.md:3898) ruled yes to 'lanes run the full station suite before their output review, not after'. task-498 wrote it as 'the orchestrator runs the station suite on the last work commit' (scripts/analysis/backlog-lane.mjs:174, PRACTICE_4; pinned at src/tests/backlog/backlog-lane.logic.test.ts:417; the dated practice 4 sentence in docs/specs/00-architecture/137_mcqueue.md). Correct the sentence in the brief, the Spec 137 dated sentence (prior text kept, one dated note) and the test pin so all three say the lane runs the station suite on its last work commit and makes its review inputs only after STATION PASS on that commit; the orchestrator writes nothing into a lane worktree while its run is live and reads station.sh status.
+(A) Lane practice 4 says who runs the station, as the operator ruled. RR-0751 (2026-12-04, MORNING-DECISIONS.md:3898) ruled yes to 'lanes run the full station suite before their output review, not after'. task-498 wrote it as 'the orchestrator runs the station suite on the last work commit' (scripts/analysis/backlog-lane.mjs:174, PRACTICE_4; pinned at src/tests/backlog/backlog-lane.logic.test.ts:425; the dated practice 4 sentence in docs/specs/00-architecture/137_mcqueue.md). Correct the sentence in the brief, the Spec 137 dated sentence (prior text kept, one dated note) and the test pin so all three say the lane runs the station suite on its last work commit and makes its review inputs only after STATION PASS on that commit; the orchestrator writes nothing into a lane worktree while its run is live and reads station.sh status.
 (B) Generated image files are outside the review range (RR-0840 Q1 yes). The review tool's own refusal names the remedy: 'a generated file may get an exempt row by the operator's ruling'. Add the exempt row(s) in scripts/analysis/rule-lists.json for the brand images the generator script writes (mobile/assets/icon.png, adaptive-icon.png, splash-lockup.png (corrected 2026-12-06 from splash-icon.png by PLAN-516-v1 section 2: the generator scripts/surfaces/brand-images.ts writes these three and does not write splash-icon.png); the planner confirms the exact list and the generator from task-512's files and says how the images stay guarded, e.g. the decoded-pixel tests), and whatever the table's own tests and generated page require.
 (C) PENDING THE OPERATOR, not ruled (RR-0840: Q2 is asked, not answered): the fold tool's refusal R5 narrowed from 'any lane in the review-to-close window' to: a lane in the window whose covered paths the fold touches, OR a fold that changes any of the four close-check keys of scripts/analysis/rule-lists.json (base_ref, finished_statuses, protected_paths, exempt), OR a lane whose state cannot be read (fail closed, as today); no override flag; --dry-run refuses exactly what a live run refuses; the Spec 137 7.4 sentence edited in the same change, naming the rule intention kept (RR-0672); the push rule (7.5, --push-check) unchanged. The planner plans (C) as its own commit so it can be dropped whole, and states plainly why R5 was built blanket, what the narrowing gives up, and every harm a merge-commit fold can do to a lane in its window (grounder Turnstone-Rule-P837 Q4 is the starting list). (C) is built only if the operator rules yes before the launch; otherwise the card is planned and built as (A) and (B).
 
@@ -58,7 +64,7 @@ Files: scripts/analysis/backlog-lane.mjs, docs/specs/00-architecture/137_mcqueue
 
 <!-- SECTION:PLAN:BEGIN -->
 Planner: planner seat for task-516 (Opus), lane mcfix516
-Plan id: PLAN-516-v1
+Plan id: PLAN-516-v2
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 Head read: wf2/board 9aed25e8c0a4c68ce63d1a7f02c6c2c91c167f72, as the brief states. The board moved to ed50789be while I read; that commit adds only the task-516 card (54 lines), so every code and spec cite below holds at both heads. This was read-only. I wrote no files and ran no tests, hooks, suites or generators. I ran read-only git and grep, the backlog CLI view, and `rule-lists.mjs resolve`. Lane branches were read with git show and git diff only.
@@ -84,10 +90,10 @@ Head read: wf2/board 9aed25e8c0a4c68ce63d1a7f02c6c2c91c167f72, as the brief stat
 
 ## 2. What the code and text say today
 - scripts/analysis/backlog-lane.mjs:174 is PRACTICE_4: "...: the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit." It goes only into build and fix briefs, at :216.
-- src/tests/backlog/backlog-lane.logic.test.ts:417 (case SO1, :414-423) pins "...: the orchestrator runs the station suite on the last work commit".
+- src/tests/backlog/backlog-lane.logic.test.ts:425 (case SO1, :422-431) pins "...: the orchestrator runs the station suite on the last work commit".
 - docs/specs/00-architecture/137_mcqueue.md:154 is the 2026-12-02 dated note. It holds "Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both")" and "(4) the orchestrator runs the station suite on the last work commit, ... said in build and fix briefs." 7.2 (:212) says only "The station suite passes on the last work commit before the review inputs" and names no actor. It does not change.
 - src/tests/backlog/backlog-brief.logic.test.ts:325 (SP3) pins the kept prior text "(4) the orchestrator runs the station suite" in the 2026-12-02 note.
-- Task-515 (lane mcfix515, tip 1f7cd8e54, card BUILT, fold owed) changes the same three files: backlog-lane.mjs:168, the L2 case (:397-405) and Spec 137 :154, where it appends its own note. Its merge-base is the board head.
+- Task-515 is folded (ce4e644a9): backlog-lane.mjs:168, the L2 case (:397-413) and Spec 137 :154 hold its change and its dated note.
 - scripts/analysis/rule-lists.json:261 is "exempt", 17 globs, read four ways:
   - the close compares it with the board's copy (check-lane-close.mjs:1059-1060);
   - coverageOf drops exempt paths from "expected" (:189);
@@ -114,31 +120,32 @@ Head read: wf2/board 9aed25e8c0a4c68ce63d1a7f02c6c2c91c167f72, as the brief stat
   - backlog-fold.mjs:208-212 and :292, cited in backlog-lane.mjs:173 (MERGE_LINE);
   - Spec 137 :218;
   - backlog-brief.logic.test.ts:163 (SP4).
-  - L3 (backlog-lane.logic.test.ts:407-412) reads `/A merge of a named board commit into a lane, whoever makes it,[^\n]*/` to the end of line :218. Nothing may be appended at the end of :218.
+  - L3 (backlog-lane.logic.test.ts:415-420) reads `/A merge of a named board commit into a lane, whoever makes it,[^\n]*/` to the end of line :218. Nothing may be appended at the end of :218.
 
 ## 3. The change, three parts, each its own commit
 
 ### Part A: the lane runs the station (RR-0751, RR-0839)
 (a) scripts/analysis/backlog-lane.mjs:174. Replace the whole string. Nothing else in the file changes.
-New: `const PRACTICE_4 = 'Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>, in the background), and makes its review inputs only after STATION PASS on that commit; while that run is live the orchestrator writes nothing into the lane worktree (the station fails a run whose worktree changed) and reads station.sh status <lane worktree> for the result.';`
-Sources: station.sh:46 "worktree changed during the run"; station.sh:23-28 status. The no-write clause comes from the memory note station-before-review.md, not from RR-0751. The card names it, and the brief text says why.
+New: `const PRACTICE_4 = 'Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live.';`
+Sources: station.sh:30 (a dirty worktree is refused at the start), :37 (SUITE.lock, one suite at a time), :46 (a run whose worktree changed fails), :23-28 (status). The clean-first and no-write clauses come from these lines and the memory note station-before-review.md, not from RR-0751; the card names the orchestrator no-write clause. In the background is dropped: the script runs in the foreground and how the lane waits is its own choice.
 
 (b) Spec 137 :154. Prior text is kept byte for byte, task-515's appended note included. Append one dated note at the end of the same line, after one space. Insert no line.
-Text: `Dated note 2026-12-06 (M-246, prior text kept; task-516 part A, lane mcfix516; operator, verbatim, RR-0751, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3899 "yes to both" to "lanes run the full station suite before their output review, not after", and RR-0839 (:4435) "There should be absolute clairty here.. a question shouldnt be asked and ruled if the protocol already covers it"): practice (4) now reads "the lane runs the station suite on its last work commit, and makes its review inputs only after STATION PASS on that commit; while that run is live the orchestrator writes nothing into the lane worktree and reads station.sh status for the result"; the earlier wording "the orchestrator runs the station suite" had no ruling behind it.`
+Text: `Dated note 2026-12-06 (M-246, prior text kept; task-516 part A, lane mcfix516; operator, verbatim, RR-0751, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3899 "yes to both" to "lanes run the full station suite before their output review, not after", and RR-0839 (:4435) "There should be absolute clairty here.. a question shouldnt be asked and ruled if the protocol already covers it"): practice (4) now reads "the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live"; the earlier wording of practice (4) named the orchestrator as the runner and had no ruling behind it.`
 The note holds no backticked src/ path (generate-system-map.mjs:90).
 
-(c) Test, case SO1 (:414-423). Replace the :417 pin with:
-`expect(e, ty).toContain('Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit');`
-Add `toContain('the orchestrator writes nothing into the lane worktree')`, `toContain('station.sh status <lane worktree>')` and `not.toContain('the orchestrator runs the station suite')`. Keep :418 and the record-only negatives.
+(c) Test, case SO1 (:422-431). Replace the :425 pin with:
+`expect(e, ty).toContain('Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>)');`
+Add these further toContain pins on the brief: 'with the worktree clean (everything committed, saved reports included)', 'writes and commits nothing until the run ends', 'one suite at a time', 'never run two at once', 'only after STATION PASS on that commit', 'read with station.sh status <lane worktree>', 'the orchestrator writes nothing into the lane worktree while the run is live', and not.toContain('the orchestrator runs the station suite'). Keep :426 and the record-only negatives.
 After the loop, add the spec checks, by the 2026-12-02 prefix as task-515's L2 does:
 - the marker `(M-246, prior text kept; task-516 part A, lane mcfix516;` occurs exactly once;
-- the note line still holds `(4) the orchestrator runs the station suite` (prior text kept);
+- the note line (found by the 2026-12-02 prefix) still holds `(4) the orchestrator runs the station suite`;
 - it holds `RR-0839`;
-- it holds `the lane runs the station suite on its last work commit`.
+- it holds S4 whole: `the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live`;
+- the whole spec holds the phrase `the orchestrator runs the station suite` exactly once (the kept prior text).
 
 Dated-note cap: no test caps dated notes. I searched src/tests, scripts/hooks and .husky. The only cap is KT1 (backlog-brief.logic.test.ts:124-145): Spec 137 7.6 has 1 to 15 numbered lines, each at most 320 characters with a source path:line. Line 154 is 1,321 characters at head and 1,719 at task-515's tip. With this note it is about 2,500. No test fails on that, and :218 is already 2,904. The 7.6 hash does not move.
 
-Acceptance #1 says "no line says the orchestrator runs it". Under prior-text-kept (Rule 4 and Rule 10; the card's own "prior text kept, one dated note"), the old clause stays inside :154 as superseded prior text. SP3 pins it, so it must stay. I read #1 as applying to the brief and the test pin. Stop 9 covers the other reading.
+Acceptance #1 says "no line says the orchestrator runs it". Under prior-text-kept (Rule 4 and Rule 10; the card's own "prior text kept, one dated note"), the old clause stays inside :154 as superseded prior text. SP3 pins it, so it must stay. I read #1 as applying to the brief, the test pin and the words of the new note; the kept prior clause in :154 stays, as the card's own words in the same criterion (prior spec text is kept with one dated note) and Rule 10 (:125) require, and SP3 pins it. Stop 9 covers the other reading.
 
 ### Part C: R5 narrowed (RR-0842)
 backlog-fold.mjs. Every line from :1 to :292 keeps its number, so :208-212 (R7) and :292 (the merge) stay true. The new logic goes in one exported function declared after main() and before the main guard.
@@ -160,21 +167,21 @@ windowRefusal({ board, head, T, win, showAt }) is read-only and returns a refusa
 3. The four keys, read only when P holds scripts/analysis/rule-lists.json:
    - mt = `git merge-tree --write-tree --name-only --no-messages head T`; its first line is the merged tree.
    - Compare JSON.stringify of base_ref, finished_statuses, protected_paths and exempt between showAt(head, table) and `git show <tree>:scripts/analysis/rule-lists.json`.
-   - If either cannot be read or parsed (a conflicted table included), refuse as unreadable.
+   - mt exits 1 on a content conflict and still writes a tree (backlog-fold.mjs:225-227). If mt.status is above 1, refuse `R5: cannot read the fold's changed paths (git merge-tree: <stderr first line>); the window cannot be proved untouched (fail closed)`. If mt.status is 1 and scripts/analysis/rule-lists.json is among the conflict names (the lines of mt.stdout after the first), refuse `R5: the fold conflicts in scripts/analysis/rule-lists.json while lane(s) are in the review-to-close window: <lane task stage; ...>; the four keys cannot be compared (resolve by hand in a merge commit of the same form; Spec 137 7.4)`. If a copy that is not in conflict cannot be read or parsed, refuse as unreadable, as before.
    - If any key differs: `R5: this fold changes <keys> of scripts/analysis/rule-lists.json while lane(s) are in the review-to-close window: <lane task stage; ...> (their close compares these keys with the board's, check-lane-close.mjs:1060; Spec 137 7.4; fold after their close)`.
 4. For each window lane w, its covered paths:
    - L = the first line of `gitIn(board, 'log', 'refs/heads/wf2/board', '--first-parent', '--reverse', '--format=%H', '-S@lane-' + w.lane, '--', w.cardFile)`. This is the same command as launchCommitOf (check-lane-close.mjs:172-174), run in --board.
-   - entries = filesEntries(card at L) ∪ filesEntries(card at w.tip) ∪ filesEntries(the card file on disk in w.worktree, when present). The close counts both the launch and the current lines (check-lane-close.mjs:1320-1321). Disk is added to fail closed.
-   - Refuse `R5: cannot read the covered paths of lane <lane> <task> (<worktree>): <no launch commit | card unreadable at <sha> | no Files line>; the fold cannot be proved to leave its window untouched (fail closed)` when L is null, a read fails, or all three entry sets are null.
-   - hits = P filtered by coveredBy(entries, p). Also count any backlog/tasks/ path in P whose text at head or at T holds `@lane-<w.lane>`. That is the lane's own card: its board copy gives the close its type and assignee (check-lane-close.mjs:1085-1095), and the grounder's Q4 assumed, without a check, that a fold never touches it.
+   - entries = filesEntries(card at L) ∪ filesEntries(card at w.tip) ∪ filesEntries(the card file on disk in w.worktree, when present) ∪ filesEntries(the card at head, showAt(head, w.cardFile)). The close counts the Files line of the range base and the current copy in the lane's tree (check-lane-close.mjs:1125; the review diff, :1321-1322); a lane that merges the board takes the board's copy as its current copy, so the board's copy is read too. Disk and head are added to fail closed.
+   - Refuse `R5: cannot read the covered paths of lane <lane> <task> (<worktree>): <no launch commit | card unreadable at <sha> | card unreadable at head | no Files line>; the fold cannot be proved to leave its window untouched (fail closed)` when L is null, the card at head cannot be read, another read fails, or all four entry sets are null.
+   - hits = P filtered by coveredBy(entries, p). Also count any backlog/tasks/ path in P whose text at head or at T holds `@lane-<w.lane>`; showAt returns null for a side where the path is absent, and an absent side counts as empty text (a path the fold adds is absent at head, a path it deletes is absent at T); when both sides are null the path cannot be read, and the refusal `R5: cannot read the covered paths of lane <lane> <task> (<worktree>): card unreadable at <path>; ...` is returned. That is the lane's own card: its board copy gives the close its type and assignee (check-lane-close.mjs:1085-1095), and the grounder's Q4 assumed, without a check, that a fold never touches it.
    - Refuse `R5: lane(s) in the review-to-close window whose covered paths this fold changes: <lane> <task> <stage> (<folder>): <up to 5 paths>[, ...] (Spec 137 7.4; fold after their close)`.
 5. Order: the liveLanes errors (:201, text unchanged), then unreadable paths, then the four keys, then covered paths. One refusal per run.
 
 No override flag: main's `known` set (:363) is unchanged. --dry-run calls the same planFold, so it refuses the same text. pushCheck (:141-156) and liveLanes' window definition (:95) are unchanged.
 
-The coverage test is stricter than the close in one respect: exempt paths are not dropped. RR-0842 says "a file that lane covers", and dropping them would make the test depend on the key it guards.
+The coverage test is stricter than the close in two respects: exempt paths are not dropped, and every writer output counts whether or not this fold changes it (a window lane whose Files covers one is refused on every fold). RR-0842 says "a file that lane covers", and dropping them would make the test depend on the key it guards.
 
-Spec 137 :218 (7.4) is edited in place, mid-line, as task-498 (58e2ef097) and task-509 (3d41d1bb6) edited it. Nothing is appended at the end of the line, and the MERGE_LINE sentence is untouched.
+Spec 137 :218 (7.4) is edited in place, mid-line: the refusal list there was written by task-498 (58e2ef097), and task-509 (3d41d1bb6) added its merge sentence at the end of the line, which this edit leaves untouched. Nothing is appended at the end of the line.
 Old: `a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close;`
 New: `a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close whose covered paths the fold changes (its Files entries at its launch commit and at its tip, and its own card, against the paths the lane's diff changes and the outputs the fold's writers rewrite), any such lane when the fold changes base_ref, finished_statuses, protected_paths or exempt in scripts/analysis/rule-lists.json, which its close compares with the board's, and any lane whose stage or covered paths cannot be read (dated 2026-12-06, task-516 part C; operator, verbatim, RR-0842 "Q2 yes"; before it every fold waited for any lane in that window; the intention kept, RR-0672: no fold makes a lane in its window review again or its close refuse; no override flag, and --dry-run refuses the same);`
 7.5 (:221) is unchanged.
@@ -183,9 +190,11 @@ New: `a running lane (a RUNNING task whose branch is checked out in a worktree) 
 rule-lists.json:
 - Append three literal globs to "exempt" (:261, same line): "mobile/assets/icon.png", "mobile/assets/adaptive-icon.png", "mobile/assets/splash-lockup.png". Not a directory glob: favicon.png and splash-icon.png are not generated by the script and stay in the review.
 - Add three $comment lines after the rule-lists-by-kind.md line (:24), one per glob. No line cite into rule-lists.json exists, so the shift is safe.
-- Form of each: `exempt mobile/assets/icon.png: proved by brand-images.logic.test.ts (g) (src/tests/surfaces/brand-images.logic.test.ts: the written file is decoded with node:zlib and held to the drawing's rules: 1024 RGB, paper corners, every non-paper pixel inside the clear space, not the task-313 file; with mobile/__tests__/appIcon.test.ts: size, colour type, not an Expo template file; it is not a rebuild compared with the file: the image is rasterised on macOS by Chromium from the SVG builders of scripts/surfaces/brand-images.ts, which stay in the review with their tests (a) to (f), and no hash is pinned) (task-516, RR-0840 Q1, MORNING-DECISIONS.md:4440)`.
+- Form of each: `exempt mobile/assets/icon.png: proved by brand-images.logic.test.ts (g) (src/tests/surfaces/brand-images.logic.test.ts: the written file is decoded with node:zlib and held to the drawing's rules: 1024 RGB, paper corners, every non-paper pixel inside the clear space, not the task-313 file; with mobile/__tests__/appIcon.test.ts: size, colour type, not an Expo template file; this is the shape-only kind of exempt row, weaker than the rows proved by a rebuild: it is not a rebuild compared with the file and no hash is pinned, so a hand-made PNG of the right shape would pass; the image is rasterised on macOS by Chromium and the generator only reports whether its bytes repeat (scripts/surfaces/brand-images.ts:197-199); the SVG builders stay in the review with their tests (a) to (f)) (task-516, RR-0840 Q1, MORNING-DECISIONS.md:4440)`.
 - The adaptive line says "1024 RGBA, alpha 0 outside the 626 px circle".
 - The splash line says "600 RGBA, alpha 0 outside radius 288 px, imageWidth 200 in app.json".
+
+Why the exemption matters in size: the review diff carries --text (rule-lists.mjs:39), so binary bytes count as text. The three images changed by task-512 sum to 151,613 bytes (adaptive-icon.png 33,961 to 15,982; icon.png 54,036 to 34,639; splash-lockup.png 0 to 12,995), against the 80,000 characters per part of Spec 137 7.1 (:209). The exact character count of the review diff was not measured (UNVERIFIED).
 
 How the images stay guarded once outside the review:
 - the decoded-pixel tests (g) at brand-images.logic.test.ts:125-161 (wf2/mcapp512);
@@ -193,14 +202,14 @@ How the images stay guarded once outside the review:
 - the generator source and its pure builder tests (a) to (f), which stay covered;
 - app.json, which stays covered.
 
-What is not proved: that the bytes are what the generator draws. A hand-made PNG of the right shape would pass. The comment line says so.
+What is not proved: that the bytes are what the generator draws. A hand-made PNG of the right shape would pass. The comment lines say so in words and a test pins the words.
 
 rule-lists-table.logic.test.ts:
 - OWN (:152) gains the three globs, each mapped to `brand-images.logic.test.ts (g)`.
 - The count at :206 moves 15 to 18. This is the only count pin, moved once, in this commit.
 - The positive list (:158) gains the three paths.
 - The negative list (:165) gains `mobile/assets/favicon.png`, `mobile/assets/splash-icon.png`, `scripts/surfaces/brand-images.ts` and `mobile/app.json`.
-- Add one case, in the form of the :219 and :233 cases: "the named check of the brand images exists". It reads src/tests/surfaces/brand-images.logic.test.ts and requires `decodePng(ASSET('icon.png'))`, `decodePng(ASSET('adaptive-icon.png'))` and `decodePng(ASSET('splash-lockup.png'))`. A planted copy with one removed fails. The three comment lines must not match /byte.for.byte/i, the honesty check of :229-231.
+- Add one case, in the form of the :219 and :233 cases: "the named check of the brand images exists". It reads src/tests/surfaces/brand-images.logic.test.ts and requires `decodePng(ASSET('icon.png'))`, `decodePng(ASSET('adaptive-icon.png'))` and `decodePng(ASSET('splash-lockup.png'))`. A planted copy with one removed fails. The three comment lines must not match /byte.for.byte/i (the honesty check of :227-230) and must each match /shape-only kind/; a planted line without those words fails.
 
 Precondition (no refusal only after task-512's fold): splash-lockup.png and brand-images.logic.test.ts exist on the board only after task-512 folds. Before that:
 - the new named-check case fails at commit (ENOENT);
@@ -225,10 +234,14 @@ Part C, cases in backlog-fold.logic.test.ts. Each checks exit, stderr and unchan
 - FW5, unreadable:
   - t2's branch deletes its card file in a commit (card unreadable at the tip). Refused `R5: cannot read the covered paths of lane t2`.
   - A listed worktree whose branch ref is deleted (the PK3 setup) gives the existing liveLanes R5 line on the fold.
+  - FW5c: t1 changes the table and the head copy of scripts/analysis/rule-lists.json is invalid JSON; refused as unreadable.
+  - FW5d: t1 and the board edit the same key line of the table so the merge conflicts; refused with the conflict line, not the parse line.
+  - FW5e: windowRefusal called on its own with board set to an empty temporary folder and a non-empty window returns the line starting `R5: cannot read the fold's changed paths`.
 - FW6: for the FW4 refusal, `--dry-run` and the live run both exit 3 with identical stderr. For FW1, `--dry-run` exits 0 and writes nothing.
 - FW7: windowRefusal's launch commit for t2 equals `launchCommitOf` from check-lane-close.mjs, run by a child `node` process whose cwd is the fixture board.
 - FW8: Spec 137 7.4 holds `RR-0842`, `whose covered paths the fold changes`, `base_ref, finished_statuses, protected_paths or exempt` and `cannot be read`.
-- Red: these tests with the card, before the code, are refused. F3, FO1, FW1 to FW5 and FW8 fail; F3 and FW1 do so because the blanket R5 refuses. Keep red-C-fold.out.
+- FW9: after t2's tip a board commit adds src/x.ts to the Files line of t2's card at the board head; t1 changes src/x.ts; refused naming t2.
+- Red: these tests with the card, before the code, are refused. F3, FO1, FW1 to FW5, FW8 and FW9 fail, with FW5c to FW5e; F3 and FW1 do so because the blanket R5 refuses. Keep red-C-fold.out.
 - Green: the commit with the tool, the test and the spec. Keep green-C-fold.out. LV1, PK1 to PK3, F9 and SP1, SP2, SP4 and L3 stay green.
 
 Part B:
@@ -244,6 +257,7 @@ No test count moves in two commits. In the fold test file, F3 and FO1 are rewrit
 - The layout text (backlog-lane.mjs:191, "the orchestrator copies ... STATION.pass") is a copy made after a run, not the run itself, so it is unchanged.
 - The four exempt readers are listed in section 2. check-lane-close.logic.test.ts:627 uses its own fixture table and is unaffected.
 - Fold cites: none moves (section 3C).
+- scripts/analysis/backlog-next.mjs:63 reads liveLanes and only label, task and stage of each lane; the added cardFile field does not change it. LV1 reads only lane, stage and branch; pushCheck (:141-156) reads lane, task, stage, tip and worktree.
 
 ## 6. Generated outputs
 None moves in any part.
@@ -254,8 +268,7 @@ None moves in any part.
 
 ## 7. Order of work and commits
 Preconditions for launch, all three required:
-- task-515 is folded. It changes backlog-lane.mjs:168, the L2 case and Spec 137 :154, and trap 4 forbids building on files a running lane changes.
-- task-512 is folded (part B, section 3).
+- task-515 (ce4e644a9) and task-512 (a64946aa0) are folded on the board: both preconditions are met.
 - Re-read every cite at the lane base.
 
 0. Commit 0: none. The card has no MB or MF id.
@@ -264,7 +277,7 @@ Preconditions for launch, all three required:
 3. Part C: the red attempt, then work commit C. Subject `fix(137_mcqueue): the fold waits only for a window lane whose covered paths or close-check settings it changes (RR-0842)`.
 4. Part B: the red attempt, then work commit B. Subject `fix(137_mcqueue): the generated brand images leave the lane review range, each with its named check (RR-0840 Q1)`.
 5. The board copy of part B, by the orchestrator, only while no lane is between its review inputs and its close.
-   - It is a board commit holding the two B hunks unchanged (rule-lists.json and rule-lists-table.logic.test.ts), in the form of b0338f0d2, with the trailer `Task: task-516`.
+   - It is a board commit holding the two B hunks unchanged (rule-lists.json and rule-lists-table.logic.test.ts) and the task-516 card file with one dated line added to its Implementation Notes naming the commit, in the form of b0338f0d2 (whose diff holds the card file as well, because a commit that changes scripts/ or src/ carries its task file in the same diff, Spec 137 Rule 3), with the trailer `Task: task-516`; the lane takes the card line with the board merge. Stop at step 5 if the commit gate refuses any of it.
    - Every other live lane must then merge that named board commit before its own close (check-lane-close.mjs:1060 applies to every close).
    - The lane then makes the board merge itself (RR-0820): `git merge --no-ff --no-commit <that sha>`, then `git commit` with `Task: task-516` (the MERGE_LINE form). Before merging, `git diff --name-only <merge-base> <sha>` must touch no covered path of 516 other than those two files.
 6. The lane runs `bash ~/Buildo-scratch/push-station/station.sh suite <worktree>` on its last commit, in the background. The lane makes its review inputs only after STATION PASS (RR-0751).
@@ -290,8 +303,8 @@ Every commit carries only the `Task: task-516` trailer. Bodies name rulings by R
 `resolve --files "<Files line with the additions of section 11>" --type fix --letter 1` gives agents-s5-1to3, agents-s7-s11 (lane-tools), eng-all (lane-tools, specs-docs, tests), plan-protocol, inc-1 and ms-1. Exempt and unmatched are empty.
 
 ## 10. Size and fold order
-- Estimated diff characters: A about 7,000 (the :154 line shown twice dominates). B about 8,000. C about 30,000 (tool about 8,000; tests about 15,000; the :218 line shown twice about 7,000).
-- Total about 45,000: one review part, under the 80,000 per part of Spec 137 7.1 (:209).
+- Estimated diff characters: A about 7,000 (the :154 line shown twice dominates). B about 8,000. C about 35,000 to 40,000 (tool about 8,000 to 10,000; tests about 20,000, 9 new cases at about 1,200 each plus F3 and FO1 re-pinned and context lines; the :218 line shown twice about 7,000; derived estimates, not rulings).
+- Total about 45,000 to 55,000: one review part, under the 80,000 per part of Spec 137 7.1 (:209).
 - Part B changes exempt, so it reaches the board at step 5 only with an empty window. That step, not the fold, is where the card's order condition binds.
 - Part C lands before part B in the lane. A and C have no board gate and can be built at once. B is the only step that waits on task-512's fold and an empty window, so it goes last, right before the station run.
 - At 516's own fold the board already holds the same exempt, so the fold changes no key.
@@ -314,7 +327,7 @@ Every commit carries only the `Task: task-516` trailer. Bodies name rulings by R
    - Lens templates and table rows: no harm. They are read at the range base (:1066-1077).
    - The four keys: harm (:1013-1015, :1060). It is refused by the narrowed test.
    - The board copy of the lane's own card: harm. A fold whose diff edits that card changes the type and assignee the close reads (:1085-1095). Nothing refuses this today except the blanket window. The grounder assumed a fold never touches it. I added it to the covered set.
-   - The fold's writers rewrite generated files the lane diff never touched (backlog-fold.mjs:304-330). The narrowed test counts them, so it fails closed.
+   - The fold's writers rewrite generated files the lane diff never touched (backlog-fold.mjs:304-330). R5 runs before the merge (:199-203) and the writers run after it, so which outputs a fold will change cannot be known at R5 without running them; the test counts every writer output (the system map and the rules page on every fold, each rule list that has generated_by, and the report family outputs when the diff or a conflict hits the family), so it fails closed. A window lane whose Files line covers one of those outputs (for example docs/specs/00-architecture/ or docs/specs/, which cover the system map) is still refused on every fold until its close; for that lane the narrowing gives nothing. This is the fail-closed reading of RR-0842 item 1; counting only the outputs a fold actually changes would need a trial run of the writers, which no card names.
    - The STATION.pass sha and the origin tip: no harm (:590-600; station.sh:36).
    - Not covered by R5, and not covered today either:
      - A key change also makes every building lane's close refuse until it merges the board, because :1060 applies to every close. R5 guards only the window.
@@ -322,11 +335,35 @@ Every commit carries only the `Task: task-516` trailer. Bodies name rulings by R
      - Waiting cards' lens inputs go stale (item 42), whatever the window holds.
    - The one thing truly given up: a window lane that later merges the board meets the new board on uncovered paths only. Those paths do not enter its review set, because coverageOf filters by its Files entries.
 3. What it does not change: the push. pushCheck (backlog-fold.mjs:141-156) and station.sh:60 still refuse while any live lane holds unfolded build work (Spec 137 :221, RR-0762 D2). Every push still waits for task-512.
-4. Today's three folds against window lane mcapp512. I compared each lane's `git diff --name-only <merge-base>..<branch>` with task-512's Files entries at launch 04abf9b2b and at tip 7a6eee690, with the four keys, and with task-512's card. Under narrowed R5 all three would pass; the other refusals (R1 to R4, R6 to R9) still apply:
-   - mcengine130: 164 paths, 0 covered, no rule-lists.json, task-512's card untouched. Pass.
-   - mcreport503: 150 paths, 0 covered, none of the above. Pass.
-   - mcfix515: 18 paths, 0 covered, none of the above. Pass.
+4. Today's folds against window lane mcapp512 (task-130 and task-515 folded today; task-503 has not folded and is checked before its fold). I compared each lane's `git diff --name-only <merge-base>..<branch>` with task-512's Files entries at launch 04abf9b2b and at tip 7a6eee690, with the four keys, and with task-512's card. Under narrowed R5 the folds of task-130 and task-515 would pass; the other refusals (R1 to R4, R6 to R9) still apply:
+   - task-130 (5aadfca56: 3 paths, b2aa65e10: 2, 4f5bed7fb: 2, 78b60a0cc: 160): 0 covered, no rule-lists.json, task-512's card untouched. Pass.
+   - task-503 (not folded; the branch diff against its merge-base b47ab56b1): 150 paths, 0 covered, none of the above. This is a pre-fold test, not a history check.
+   - task-515 (ce4e644a9): 18 paths, 0 covered, none of the above. Pass.
    - The writer outputs (the Spec 132, 133 and 136 handbooks, the rules page, the system map, and the report family under src/tests/fixtures/surfaces/report, src/tests/fixtures/report-page and the landing sample) are not on task-512's Files line.
+5. The brand-image exemption is the shape-only kind: the three images are proved by decoded-pixel checks (shape, colour type, clear space), not by a rebuild or a hash, because the generator needs macOS Chromium and its bytes are not pinned. RR-0840 Q1 asked only for an exempt row and no rule requires a rebuild; the row comment says so.
+
+## 13. Round 1 folds (GROUNDER-PLAN.md CONFIRMED)
+1. plan-error-paths#1. Section 3C step 4. Replaced "entries = filesEntries(card at L) ∪ filesEntries(card at w.tip) ∪ filesEntries(the card file on disk in w.worktree, when present). The close counts both the launch and the current lines (check-lane-close.mjs:1320-1321). Disk is added to fail closed." and "when L is null, a read fails, or all three entry sets are null". "card unreadable at head" was added to that refusal's list. FW9 was added in section 4, and the Red line "F3, FO1, FW1 to FW5 and FW8 fail" now reads "F3, FO1, FW1 to FW5, FW8 and FW9 fail".
+2. integration#2. Section 12 item 2: replaced "- The fold's writers rewrite generated files the lane diff never touched (backlog-fold.mjs:304-330). The narrowed test counts them, so it fails closed." Section 3C: replaced "The coverage test is stricter than the close in one respect: exempt paths are not dropped."
+3. integration#1. Section 2: replaced "src/tests/backlog/backlog-lane.logic.test.ts:417 (case SO1, :414-423)", "L3 (backlog-lane.logic.test.ts:407-412)" and "- Task-515 (lane mcfix515, tip 1f7cd8e54, card BUILT, fold owed) changes the same three files: backlog-lane.mjs:168, the L2 case (:397-405) and Spec 137 :154, where it appends its own note. Its merge-base is the board head." Section 3A(c): replaced "Test, case SO1 (:414-423). Replace the :417 pin with:" and "Keep :418". Section 7: replaced "- task-515 is folded. It changes backlog-lane.mjs:168, the L2 case and Spec 137 :154, and trap 4 forbids building on files a running lane changes." and "- task-512 is folded (part B, section 3)." The card Description sentence is given after the plan.
+4. integration#3. Section 5: no v1 sentence replaced; the backlog-next.mjs:63 bullet was added.
+5. regression#4. Section 3C: replaced "Spec 137 :218 (7.4) is edited in place, mid-line, as task-498 (58e2ef097) and task-509 (3d41d1bb6) edited it. Nothing is appended at the end of the line, and the MERGE_LINE sentence is untouched."
+6. regression#1, regression#2, reality-check#4 and Point 6.
+   - Section 3A(a): replaced the New string ("... the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>, in the background), and makes its review inputs only after STATION PASS on that commit; while that run is live the orchestrator writes nothing into the lane worktree (the station fails a run whose worktree changed) and reads station.sh status <lane worktree> for the result.';") and "Sources: station.sh:46 "worktree changed during the run"; station.sh:23-28 status. The no-write clause comes from the memory note station-before-review.md, not from RR-0751. The card names it, and the brief text says why."
+   - Section 3A(b): replaced "practice (4) now reads "the lane runs the station suite on its last work commit, and makes its review inputs only after STATION PASS on that commit; while that run is live the orchestrator writes nothing into the lane worktree and reads station.sh status for the result"; the earlier wording "the orchestrator runs the station suite" had no ruling behind it."
+   - Section 3A(c): replaced the :417 pin line `expect(e, ty).toContain('Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit');` and "Add `toContain('the orchestrator writes nothing into the lane worktree')`, `toContain('station.sh status <lane worktree>')` and `not.toContain('the orchestrator runs the station suite')`." The four spec checks after the loop became five.
+   - Section 3A Acceptance paragraph: replaced "I read #1 as applying to the brief and the test pin."
+7. reality-check#1. Section 12 item 4: replaced "4. Today's three folds against window lane mcapp512.", "- mcengine130: 164 paths, 0 covered, no rule-lists.json, task-512's card untouched. Pass.", "- mcreport503: 150 paths, 0 covered, none of the above. Pass.", "- mcfix515: 18 paths, 0 covered, none of the above. Pass." and "Under narrowed R5 all three would pass".
+8. reality-check#3. Section 3B: no v1 sentence replaced; the size line was added after the first bullet list.
+9. plan-error-paths#2. Section 3C step 4: replaced "Also count any backlog/tasks/ path in P whose text at head or at T holds `@lane-<w.lane>`."
+10. plan-error-paths#4 and plan-error-paths#5. Section 3C step 3: replaced "If either cannot be read or parsed (a conflicted table included), refuse as unreadable." Section 4: FW5c, FW5d and FW5e were added under FW5, and ", with FW5c to FW5e" was added to the Red line.
+11. regression#3.
+   - Section 3B $comment form: replaced "it is not a rebuild compared with the file: the image is rasterised on macOS by Chromium from the SVG builders of scripts/surfaces/brand-images.ts, which stay in the review with their tests (a) to (f), and no hash is pinned)".
+   - Named-check case: replaced "The three comment lines must not match /byte.for.byte/i, the honesty check of :229-231."
+   - Replaced "What is not proved: that the bytes are what the generator draws. A hand-made PNG of the right shape would pass. The comment line says so."
+   - Section 12: item 5 was added.
+12. reality-check#5. Section 10: replaced "C about 30,000 (tool about 8,000; tests about 15,000; the :218 line shown twice about 7,000)." and "Total about 45,000: one review part, under the 80,000 per part".
+13. Point 7. Section 7 step 5: replaced "It is a board commit holding the two B hunks unchanged (rule-lists.json and rule-lists-table.logic.test.ts), in the form of b0338f0d2, with the trailer `Task: task-516`."
 
 ## Known traps
 1: applies, sections 3B and 4 (the one count pin, 15 to 18 at rule-lists-table.logic.test.ts:206, moves in commit B only; the board copy carries the same hunk)
@@ -343,6 +380,14 @@ Every commit carries only the `Task: task-516` trailer. Bodies name rulings by R
 12: not applicable, no UI changes; the paths are scripts, a spec, a table and tests
 13: applies, section 3C (the R5 refusal texts follow RR-0842's three conditions word for word)
 14: not applicable, task-516 is a fresh card and no earlier fold carried items to it
+
+Plan review round 1: 15 folded, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-516/GROUNDER-PLAN.md; triage docs/reports/reviews/task-516/TRIAGE-PLAN.md
+plan-error-paths#1 MED folded filesEntries(the car
+integration#1 MED folded src/tests/backlog/ba
+integration#2 MED folded is still refused on
+reality-check#1 MED folded Today's folds agains
+reality-check#3 MED folded The exact character
+regression#1 MED folded with the worktree cl
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
