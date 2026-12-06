@@ -104,4 +104,4 @@ regression#11 REJECTED src/tests/steps/compute_maxbld_scenarios/layer3-catalogue
 Seat: integration docs/reports/reviews/task-507/seat-integration-1.md sha256:9c009c4f27e2
 Seat: reality-check docs/reports/reviews/task-507/seat-reality-check-1.md sha256:05c5124c0a08
 Seat: regression docs/reports/reviews/task-507/seat-regression-1.md sha256:871938212450
-Plan: task-507 sha256:45e1a0a44d37
+Plan: task-507 sha256:6ec6fddfb3c5

@@ -1,4 +1,4 @@
 Checked by: Linden-Rule-P507b
-Findings: the round 2 fold is checked against the card. C1 to C11 are each present once as ruled, the 15 round 2 triage strings and the 25 carried seat strings are in the plan text, and the only other difference from the plan before the fold is the review block that post wrote.
+Findings: the card was re-read and its planHash recomputed after the lane take. The title and body differ from the text first fold-checked only by the one launch note line (taken on the board at lane launch, RR-0240); with that line removed the hash is 45e1a0a44d37, with it 6ec6fddfb3c5. C1 to C11 are each present once as ruled, and the Files line, Description, plan field and acceptance text are unchanged.
 Verdict: PASS
-Plan: task-507 sha256:45e1a0a44d37
+Plan: task-507 sha256:6ec6fddfb3c5
