@@ -1,28 +1,11 @@
-# Plan triage: task-130 (round 2; one outcome line per CONFIRMED or CONFLICT id of the round 2 grounder file)
+# Plan triage: task-130, the review round on plan v4 (one outcome line per CONFIRMED id; outcomes as ruled by the plan grounder Plover-Rule-P130c; no plan change owed; the earlier round is kept as TRIAGE-PLAN-r1.md)
 
-plan-compliance-agents-s5-1to3#1 folded:"the R5 describe title (:323) and its it() titles"
-plan-compliance-agents-s5-1to3#4 folded:"prereg-MB-117-1.json records rules M-199 and INV-13 beside the expected moves"
-plan-compliance-agents-s5-1to3#5 folded:"If any base differs, the lane STOPs and re-derives this table from the measured value"
-plan-compliance-agents-s5-1to3#7 folded:"STOP and ask the operator; no second arm (line of 2026-12-04, card notes)"
-plan-compliance-agents-s7-s11#3 folded:"The bases (rows 150, switchboard 195 to 196 by task-508"
-plan-compliance-agents-s7-s11#4 folded:"with reason missing_input:lv(compute_maxbld_scenarios_suite_interior_gfa_share)"
-plan-compliance-agents-s7-s11#7 folded:"The cap's why at 122_split_manifest.json:70"
-plan-compliance-bylaw-133-p2#1 folded:"If this card cannot fold before GO-2 (task-143 card:96 step 8)"
-plan-compliance-bylaw-133-p2#7 folded:"The 0.85 share ruling is carried by the setting's own citation"
-plan-compliance-bylaw-133-p3#3 folded:"Spec 133 CITE-4 stage-6 rules checklist"
-plan-compliance-inc-3#1 folded:"no commit subject carries an M-n or INV-n token"
-plan-compliance-inc-3#3 folded:"Fold before GO-2 or STOP (sections 0 and 7)"
-plan-compliance-ms-3#2 folded:"from held as test constants to read from fitted_family.headline_pairing"
-plan-compliance-ms-3#3 folded:"GO-2 order: this card folds before GO-2 (task-143 card:96, step 5 before step 8)"
-plan-compliance-ms-3#5 folded:"These tokens stay in the prereg"
-plan-compliance-plan-protocol#2 folded:"A measure over 150,000 is a STOP"
-plan-compliance-plan-protocol#3 folded:"the dated note on the R5 comment (:288-290), the header lines :13-14"
-plan-compliance-plan-protocol#4 folded:"The fallback is the card's own line"
-plan-compliance-plan-protocol#5 folded:"Acceptance: every generator --check is green"
-plan-compliance-plan-protocol#6 folded:"are re-read at the launch head (task-508 folded at 7ee9b9c24"
-plan-compliance-step-132#2 ruling:RR-0804
-plan-compliance-step-132#3 folded:"M-199 and INV-13 are the prereg rules"
-plan-error-paths#5 folded:"Any non-zero exit discards that run and restarts at step 1"
+plan-compliance-agents-s7-s11#1 ruling:RR-0385
+plan-compliance-inc-3#3 ruling:RR-0385
+plan-compliance-step-132#3 ruling:RR-0385
+plan-error-paths#1 ruling:RR-0385
+plan-compliance-ms-3#3 pile:"binding note 3's stale revisions[0] cite is a dated history note; plan section 5 P1 names revisions[1], its switch row and the engine rule, and the same point is recorded by ruling on inc-3#3"
+plan-compliance-surface-136#6 pile:"same point as inc-3#3 and ms-3#3, the stale revisions[0] cite in binding note 3; the plan body governs and names the live revision, its switch row and the engine rule"
 integration#2 folded:"P1 picks that revision the way the engine does: the latest revision whose switch is on"
 integration#3 folded:"The R5 comment (:288-290) gets a dated note"
 reality-check#2 folded:"Cites at the board head: the constant is :291-295, the area line :314-315 with its null branch :316"
