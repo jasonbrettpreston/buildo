@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T18:35:00Z'
+updated_date: '2026-12-06T18:40:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -426,3 +426,9 @@ regression#1 MED folded with the worktree cl
 
 2026-12-06 round 1 fixes, second red attempt: FW10 (#3) and FW12 (#1) and the #5 type only. The first red attempt (red-r1fix-fold-with-FW11.out) also held FW11 for #2; it went red for a reason no fix reaches (window: none, since a lane whose board card lacks its @lane assignee is not live), the grounder re-ruled #2 REJECTED as unreachable (FW4 pins the reachable case), and FW11 was removed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r1/GROUNDER.md (round 1 as ruled and re-issued by Marten-Rule-O516, committed in the lane folder at 31336554f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r1/TRIAGE.md (committed in the lane folder at 578a6f4bc)
+<!-- SECTION:FINAL_SUMMARY:END -->
