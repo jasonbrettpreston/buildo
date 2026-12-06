@@ -4,11 +4,11 @@ title: >-
   McFix rules: the lane runs the station (practice 4 as RR-0751 ruled);
   generated images are outside the review range; the fold window narrowed only
   on the operator's yes
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T19:39:00Z'
+updated_date: '2026-12-06T19:42:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-06/mcfix516/REPORT.md
+  - docs/reports/lanes/2026-12-06/mcfix516/GROUNDER.md
+  - docs/reports/lanes/2026-12-06/mcfix516/TRIAGE.md
 priority: medium
 type: fix
 ordinal: 201210
@@ -49,10 +52,10 @@ Files: scripts/analysis/backlog-lane.mjs, docs/specs/00-architecture/137_mcqueue
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Lane practice 4 in every build and fix brief, the Spec 137 dated sentence and the test pin all say the lane runs the station suite on its last work commit and makes its review inputs only after STATION PASS; no line says the orchestrator runs it; prior spec text is kept with one dated note citing RR-0751 and RR-0839
-- [ ] #2 The generated brand images are exempt from the review range by a row in scripts/analysis/rule-lists.json citing RR-0840, and the check-lane-close review diff of a card that changes them no longer counts them
-- [ ] #3 Part (C) is built only if the card carries the operator's verbatim yes; if built, R5 refuses a fold only for a window lane whose covered paths the fold touches, a change to the four close-check keys, or an unreadable lane, with no override flag, and Spec 137 7.4 says the same
-- [ ] #4 Red is shown before each change on the test that pins it and green after it; the push station suite passes on the lane tip
+- [x] #1 Lane practice 4 in every build and fix brief, the Spec 137 dated sentence and the test pin all say the lane runs the station suite on its last work commit and makes its review inputs only after STATION PASS; no line says the orchestrator runs it; prior spec text is kept with one dated note citing RR-0751 and RR-0839
+- [x] #2 The generated brand images are exempt from the review range by a row in scripts/analysis/rule-lists.json citing RR-0840, and the check-lane-close review diff of a card that changes them no longer counts them
+- [x] #3 Part (C) is built only if the card carries the operator's verbatim yes; if built, R5 refuses a fold only for a window lane whose covered paths the fold touches, a change to the four close-check keys, or an unreadable lane, with no override flag, and Spec 137 7.4 says the same
+- [x] #4 Red is shown before each change on the test that pins it and green after it; the push station suite passes on the lane tip
 <!-- AC:END -->
 
 ## Definition of Done
@@ -431,6 +434,8 @@ regression#1 MED folded with the worktree cl
 2026-12-06 round 2 fix (grounder Vale-Rule-O516b, #3): red attempt: FW8 also requires 'on disk in its worktree and on the board head' in the Spec 137 7.4 line, committed with the card only, before the spec edit.
 
 2026-12-06 extra output review pass (RR-0853, operator verbatim 'allow one extra review pass for this card only'): the code-review lens on the whole range at HEAD e7ff1935d (check-lane-close.mjs --review-diff task-516: 7 files, 67,137 bytes) in one part, context-r10.md; 4 findings (LOW 2, NIT 2) in FINDINGS.md, untriaged; grounder owed. The last work commit is 920fba64c; STATION PASS bb6d2cb23, records only since. The staged closing content of the refused close is kept in ~/Buildo-scratch/lanes-20261206/mcfix516/close-staged/.
+
+2026-12-06 close: AC1 by backlog-lane.mjs PRACTICE_4 and SO1 (840f5b6c1), the Spec 137 :154 dated note citing RR-0751 and RR-0839 with the prior text kept (pinned by SO1 and SP3); AC2 by the three exempt rows citing RR-0840 in rule-lists.json (39dda717f, board copy 0805861e4 merged in 5994dc7ce), the review diff of this card leaving the images out; AC3 by RR-0842 on this card, R5 in backlog-fold.mjs (7a09b22d2, ad2391878) with FW1 to FW10 and FW12, no override flag, Spec 137 7.4 (7a09b22d2, 920fba64c); AC4 by the red and green outputs in the lane folder and STATION PASS bb6d2cb23. 7a09b22d2 is part C whole despite its evidence subject (the deviation line above stands; both grounders ruled it compliant). Not folded: the fold is the orchestrator's. The third output review pass was allowed by the operator for this card only (RR-0853); grounder Reed-Rule-O516c ruled its four findings wontfix.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -439,4 +444,8 @@ regression#1 MED folded with the worktree cl
 Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r1/GROUNDER.md (round 1 as ruled and re-issued by Marten-Rule-O516, committed in the lane folder at 31336554f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r1/TRIAGE.md (committed in the lane folder at 578a6f4bc)
 
 Review round 2: 1 fixed, 0 task, 0 ruling, 4 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r2/GROUNDER.md (round 2 as ruled and re-issued by Vale-Rule-O516b, committed in the lane folder at 8db7cbc6c); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r2/TRIAGE.md (committed in the lane folder at bb6d2cb23)
+
+Practice 4 now says the lane runs the station suite on its last work commit (840f5b6c1, RR-0751, RR-0839); the generated brand images are exempt from the review range (39dda717f, RR-0840 Q1); R5 of the fold waits only for a window lane whose covered paths or close-check keys the fold changes, or whose state cannot be read (7a09b22d2, which is part C whole despite its evidence subject; fixes ad2391878 and 920fba64c; RR-0842). Every commit through the real hooks; STATION PASS bb6d2cb23.
+
+Review round 3: 0 fixed, 0 task, 0 ruling, 4 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-06/mcfix516/GROUNDER.md; triage docs/reports/lanes/2026-12-06/mcfix516/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
