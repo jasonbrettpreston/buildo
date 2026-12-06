@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T18:03:00Z'
+updated_date: '2026-12-06T18:04:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -413,4 +413,6 @@ regression#1 MED folded with the worktree cl
 2026-12-06 part C (plan section 7 step 3): red attempt: F3 and FO1 re-pinned and FW1 to FW9 (with FW5c to FW5e) added in backlog-fold.logic.test.ts, committed with the card only, before the code.
 
 2026-12-06 part C landed in 7a09b22d2 (red in red-C-fold.out: 18 failed of 49; green in green-C-fold.out: 49 passed). Deviation: 7a09b22d2 carries by mistake the message of the part A evidence commit (subject 'docs(137_mcqueue): task-516 green evidence for the work commit 840f5b6c1'), because the lane's commit read a stale COMMIT_EDITMSG; its diff is part C whole (backlog-fold.mjs, the fold test, Spec 137 7.4, red-C-fold.out, the card). The planned subject was 'fix(137_mcqueue): the fold waits only for a window lane whose covered paths or close-check settings it changes (RR-0842)'. No amend (standing rule); the orchestrator decides whether a revert and re-commit is wanted.
+
+2026-12-06 part B (plan section 7 step 4): red attempt: the exempt count 15 to 18, the three positives, four negatives, OWN and the named-check case of the brand images, committed with the card only, before the table rows.
 <!-- SECTION:NOTES:END -->

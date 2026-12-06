@@ -148,21 +148,21 @@ describe('V2.LIST round 5: an in-scope census entry with no route file is skippe
 // the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed. task-475 (RR-0550, MORNING-DECISIONS.md:2844): it also lists the two generated 127 surface reports (generated reports, not goldens), which generate-surface-registry.mjs --check proves. task-477 (RR-0564, MORNING-DECISIONS.md:2915): it also lists mobile/package-lock.json, written by npm from mobile/package.json, which npm ci in Mobile CI checks against package.json (not a byte-for-byte rebuild). task-490 (RR-0690 decisions 1 and 6, MORNING-DECISIONS.md:3559): it also lists the loop round records docs/reports/loop-records/** (proved by the loop gate's newest-record fresh-run comparison record_differs_from_run, with the record shape, binding hash and add-only; not a rebuild of the file) and the generated page docs/reports/generated/rule-lists-by-kind.md (rule-lists.mjs page --check).
 describe('V2.LIST round 7: golden snapshot files are exempt from the review material, each glob names the check that proves it', () => {
   const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check', 'generate-surface-registry.mjs --check'];
-  // task-477: a glob whose check is its own; no other glob may borrow the name, and this glob may name no other check; task-490: the loop records and the rules page
-  const OWN: Record<string, string> = { 'mobile/package-lock.json': 'npm ci in Mobile CI', 'docs/reports/loop-records/**': 'loop-gate-eval.mjs record_differs_from_run', 'docs/reports/generated/rule-lists-by-kind.md': 'rule-lists.mjs page --check' };
+  // task-477: a glob whose check is its own; no other glob may borrow the name, and this glob may name no other check; task-490: the loop records and the rules page; task-516 part B (RR-0840 Q1): the three brand images
+  const OWN: Record<string, string> = { 'mobile/package-lock.json': 'npm ci in Mobile CI', 'docs/reports/loop-records/**': 'loop-gate-eval.mjs record_differs_from_run', 'docs/reports/generated/rule-lists-by-kind.md': 'rule-lists.mjs page --check', 'mobile/assets/icon.png': 'brand-images.logic.test.ts (g)', 'mobile/assets/adaptive-icon.png': 'brand-images.logic.test.ts (g)', 'mobile/assets/splash-lockup.png': 'brand-images.logic.test.ts (g)' };
   const raw = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { exempt: string[]; $comment: string[] };
   const matcher = async () => (await import(path.join(ROOT, 'scripts/analysis/mcbylaws/paths.mjs'))) as { matchesAny: (globs: string[], p: string) => boolean };
   it('a real golden file of each folder is exempt (the surface folders, the report folder, the report-page captures and their mobile views)', async () => {
     const { matchesAny } = await matcher();
     const ex = raw().exempt;
-    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md', 'mobile/package-lock.json', 'docs/reports/loop-records/1/round-85.json', 'docs/reports/generated/rule-lists-by-kind.md']) {
+    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md', 'mobile/package-lock.json', 'docs/reports/loop-records/1/round-85.json', 'docs/reports/generated/rule-lists-by-kind.md', 'mobile/assets/icon.png', 'mobile/assets/adaptive-icon.png', 'mobile/assets/splash-lockup.png']) {
       expect(matchesAny(ex, p), p).toBe(true);
     }
   });
   it('a code file, the manifest, a script or a nested golden-looking file is NOT exempt', async () => {
     const { matchesAny } = await matcher();
     const ex = raw().exempt;
-    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md', 'mobile/package.json', 'package-lock.json', 'package.json', 'mobile/x/package-lock.json', 'mobile/package-lock.json.bak', 'docs/reports/generated/x/rule-lists-by-kind.md', 'docs/reports/generated/rule-lists-by-kind.md.bak', 'docs/reports/loop-records.md', 'docs/reports/loop-records-x/1.json', 'docs/reports/x/loop-records/1/round-1.json', 'docs/reports/red-evidence/INC7/inc7-panel-red.txt']) {
+    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md', 'mobile/package.json', 'package-lock.json', 'package.json', 'mobile/x/package-lock.json', 'mobile/package-lock.json.bak', 'docs/reports/generated/x/rule-lists-by-kind.md', 'docs/reports/generated/rule-lists-by-kind.md.bak', 'docs/reports/loop-records.md', 'docs/reports/loop-records-x/1.json', 'docs/reports/x/loop-records/1/round-1.json', 'docs/reports/red-evidence/INC7/inc7-panel-red.txt', 'mobile/assets/favicon.png', 'mobile/assets/splash-icon.png', 'scripts/surfaces/brand-images.ts', 'mobile/app.json']) {
       expect(matchesAny(ex, p), p).toBe(false);
     }
   });
@@ -203,7 +203,7 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
     const text = t.$comment.join('\n');
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const golden = t.exempt.filter((g) => g !== 'docs/reports/lanes/**' && g !== 'docs/reports/reviews/**');
-    expect(golden.length).toBe(15);
+    expect(golden.length).toBe(18);
     const unnamed = (globs: string[], comment: string) => globs.filter((g) => !(OWN[g] ? [OWN[g]] : CHECKS).some((c) => new RegExp(esc(g) + '[^\\n]*proved by[^\\n]*' + esc(c)).test(comment)));
     expect(unnamed(golden, text)).toEqual([]);
     expect(unnamed([...golden, 'src/tests/fixtures/zzz/*.json'], text)).toEqual(['src/tests/fixtures/zzz/*.json']);
@@ -228,6 +228,22 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
     expect(line).toBeDefined();
     expect(honest(line!)).toBe(true);
     expect(honest(`${line} compared byte for byte`)).toBe(false);
+  });
+  // task-516 part B (RR-0840 Q1, MORNING-DECISIONS.md:4440): the three brand images the generator scripts/surfaces/brand-images.ts writes are exempt, each proved by the decoded-pixel case (g)
+  // of brand-images.logic.test.ts (shape, colour type, clear space), not by a rebuild; their comment lines must say they are the shape-only kind and never claim byte for byte
+  it('the named check of the brand images exists: brand-images.logic.test.ts decodes each of the three files (planted defect: a test without one fails); each comment line is the shape-only kind and does not claim a byte-for-byte rebuild', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'src/tests/surfaces/brand-images.logic.test.ts'), 'utf8');
+    const decodes = (s: string) => ['icon.png', 'adaptive-icon.png', 'splash-lockup.png'].every((n) => s.includes(`decodePng(ASSET('${n}'))`));
+    expect(decodes(src)).toBe(true);
+    expect(decodes(src.split("decodePng(ASSET('splash-lockup.png'))").join('null'))).toBe(false);
+    const honest = (l: string) => !/byte.for.byte/i.test(l) && /shape-only kind/.test(l);
+    for (const n of ['icon.png', 'adaptive-icon.png', 'splash-lockup.png']) {
+      const line = raw().$comment.find((l) => l.startsWith(`exempt mobile/assets/${n}:`));
+      expect(line, n).toBeDefined();
+      expect(honest(line!), n).toBe(true);
+      expect(honest(`${line} compared byte for byte`), n).toBe(false);
+      expect(honest(line!.replace('shape-only kind', 'rebuilt kind')), n).toBe(false);
+    }
   });
   // task-490 (RR-0690 decision 6): the rules page is proved by page --check, run at commit.
   it('the named check of docs/reports/generated/rule-lists-by-kind.md exists: the pre-commit hook runs rule-lists.mjs page --check (planted defect: a hook that writes instead, or comments it out, fails)', () => {
