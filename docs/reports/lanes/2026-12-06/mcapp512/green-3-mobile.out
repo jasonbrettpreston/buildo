@@ -1,0 +1,10 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/appIcon.test.ts __tests__/daylightApp.test.ts __tests__/nativeProjectConfig.test.ts
+
+
+Test Suites: 3 passed, 3 total
+Tests:       38 passed, 38 total
+Snapshots:   0 total
+Time:        0.204 s, estimated 1 s
+Ran all test suites matching __tests__/appIcon.test.ts|__tests__/daylightApp.test.ts|__tests__/nativeProjectConfig.test.ts.

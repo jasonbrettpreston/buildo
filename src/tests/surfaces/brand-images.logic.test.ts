@@ -9,6 +9,13 @@
 //   (d) every declared corner of the scaled adaptive stack lies inside radius 313 (the 626 circle); the icon keeps the M-height clear space;
 //   (e) binding note 3: each splash line's farthest glyph corner lies inside the 192 dp circle (radius 288 px);
 //   (f) planted: a rect border, BLD in ink, the adaptive stack at 0.9 and a missing tagline are each found.
+//   (g) task-512 C3, the written assets, decoded with node:zlib (never the files' own hashes): icon.png has paper corners and keeps every non-paper
+//       pixel inside [123, 901] (the M-height clear space, Spec 117 §5); the adaptive alpha is 0 outside the 626 circle; the splash alpha is 0 outside
+//       radius 288 px; the icon is not the task-313 file.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
   GEOMETRY, adaptiveOutside, adaptiveSvg, clearSpaceOutside, iconSvg, splashLines, splashOutside, splashSvg, stackCorners, svgProblems,
@@ -84,5 +91,73 @@ describe('(f) planted defects are each found', () => {
   });
   it('a splash line wider than the circle allows', () => {
     expect(splashOutside({ ...GEOMETRY, maxInkWidth: { ...GEOMETRY.maxInkWidth, splashTagline: 560 } })).toEqual(['splash tagline corner at 305.83 > 288']); // hypot(560 / 2, 123): the tagline box bottom is 123 px below the centre
+  });
+});
+
+/** A minimal PNG reader: 8-bit, non-interlaced, colour type 2 (RGB) or 6 (RGBA), the five filter types. Returns RGBA rows. */
+function decodePng(b: Buffer): { width: number; height: number; colourType: number; rgba: Uint8Array } {
+  if (b.subarray(1, 4).toString('latin1') !== 'PNG') throw new Error('not a PNG');
+  let at = 8, width = 0, height = 0, colourType = 0, depth = 0, interlace = 0;
+  const idat: Buffer[] = [];
+  while (at < b.length) {
+    const len = b.readUInt32BE(at), type = b.subarray(at + 4, at + 8).toString('latin1'), data = b.subarray(at + 8, at + 8 + len);
+    if (type === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); depth = data[8]!; colourType = data[9]!; interlace = data[12]!; }
+    if (type === 'IDAT') idat.push(data);
+    at += 12 + len;
+  }
+  if (depth !== 8 || interlace !== 0 || (colourType !== 2 && colourType !== 6)) throw new Error(`unsupported PNG: depth ${depth} type ${colourType} interlace ${interlace}`);
+  const bpp = colourType === 6 ? 4 : 3, stride = width * bpp, raw = zlib.inflateSync(Buffer.concat(idat));
+  const px = new Uint8Array(height * stride);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)]!, src = y * (stride + 1) + 1, row = y * stride, up = row - stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? px[row + x - bpp]! : 0, u = y > 0 ? px[up + x]! : 0, c = x >= bpp && y > 0 ? px[up + x - bpp]! : 0;
+      const p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c);
+      const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? u : f === 3 ? (a + u) >> 1 : pa <= pb && pa <= pc ? a : pb <= pc ? u : c;
+      px[row + x] = (raw[src + x]! + pred) & 255;
+    }
+  }
+  const rgba = new Uint8Array(width * height * 4);
+  for (let i = 0; i < width * height; i++) for (let k = 0; k < 4; k++) rgba[i * 4 + k] = k < bpp ? px[i * bpp + k]! : 255;
+  return { width, height, colourType, rgba };
+}
+
+describe('(g) the written assets (task-512 C3)', () => {
+  const ASSET = (n: string): Buffer => fs.readFileSync(path.resolve(__dirname, '../../../mobile/assets', n));
+  /** Pixels (with their alpha) farther than r from the centre that are not transparent. */
+  const outside = (img: ReturnType<typeof decodePng>, r: number): number => {
+    let n = 0;
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+      if (img.rgba[(y * img.width + x) * 4 + 3] !== 0 && Math.hypot(x + 0.5 - img.width / 2, y + 0.5 - img.height / 2) > r) n++;
+    }
+    return n;
+  };
+  it('icon.png: 1024 RGB, the four corners paper #f4f1eb (no border), every non-paper pixel inside [123, 901]', () => {
+    const img = decodePng(ASSET('icon.png'));
+    expect([img.width, img.height, img.colourType]).toEqual([1024, 1024, 2]);
+    const at = (x: number, y: number): string => '#' + [0, 1, 2].map((k) => img.rgba[(y * 1024 + x) * 4 + k]!.toString(16).padStart(2, '0')).join('');
+    expect([at(0, 0), at(1023, 0), at(0, 1023), at(1023, 1023)]).toEqual(Array(4).fill('#f4f1eb'));
+    let x0 = 1024, y0 = 1024, x1 = -1, y1 = -1;
+    for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) if (at(x, y) !== '#f4f1eb') { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    expect(x1).toBeGreaterThan(x0);
+    expect([x0 >= 123, y0 >= 123, x1 <= 901, y1 <= 901]).toEqual([true, true, true, true]);
+  });
+  it('adaptive-icon.png: 1024 RGBA, alpha 0 outside the 626 circle', () => {
+    const img = decodePng(ASSET('adaptive-icon.png'));
+    expect([img.width, img.height, img.colourType]).toEqual([1024, 1024, 6]);
+    expect(outside(img, 313)).toBe(0);
+  });
+  it('splash-lockup.png: 600 RGBA, alpha 0 outside radius 288 px of the centre (the 192 dp circle at 3 px per pt)', () => {
+    const img = decodePng(ASSET('splash-lockup.png'));
+    expect([img.width, img.height, img.colourType]).toEqual([600, 600, 6]);
+    expect(outside(img, 288)).toBe(0);
+  });
+  it('planted: a pixel past the circle is found', () => {
+    const img = decodePng(ASSET('adaptive-icon.png'));
+    img.rgba[3] = 255;
+    expect(outside(img, 313)).toBe(1);
+  });
+  it('the icon is not the task-313 house-mark file', () => {
+    expect(crypto.createHash('sha256').update(ASSET('icon.png')).digest('hex')).not.toBe('4076f5c2515bf2b9b528990a2a4ed039c753e6449ab21f46c622e7dd9bc7f373');
   });
 });

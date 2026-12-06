@@ -45,15 +45,16 @@ describe('the phone icon (task-313 M9)', () => {
   it('the three files exist, none is a template, icon.png is 1024 opaque, the adaptive foreground is 1024', () => {
     expect(iconProblems(REAL)).toEqual([]);
   });
-  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour, still no image (the image is RR-0575 (a), the later half).
+  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour. task-512 (PLAN-512-v4 C3; RR-0575 (1), RR-0785 items 1-2, MORNING-DECISIONS.md:4117):
+  // the later half adds the image, the two-tone lockup at the Opening's splash size (./assets/splash-lockup.png, 600 px at 3 px per pt, imageWidth 200).
   // RR-0605 item 2 (MORNING-DECISIONS.md:3109, "2. Add"): SDK 58 reads the splash only from the expo-splash-screen plugin entry (withSplashScreen does
   // nothing without props; @expo/prebuild-config has no splash step), so the colour lives there and the root splash key is gone.
-  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb and no image', () => {
+  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb with the lockup image at imageWidth 200', () => {
     const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { splash?: unknown; plugins: unknown[] };
     expect(app.android.adaptiveIcon.backgroundColor).toBe('#f4f1eb');
     expect(raw.splash).toBeUndefined();
     const entries = raw.plugins.filter((p) => Array.isArray(p) && p[0] === 'expo-splash-screen');
-    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain' }]]);
+    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain', image: './assets/splash-lockup.png', imageWidth: 200 }]]);
   });
   // RR-0605 item 2: both packages at the versions SDK 58 pins (expo/bundledNativeModules.json, what `npx expo install` picks), in package.json and the
   // lock; expo-system-ui has no app.json entry (prebuild applies it once installed); nothing hides the splash by hand (it hides on the first render).
@@ -70,6 +71,14 @@ describe('the phone icon (task-313 M9)', () => {
     expect(raw.plugins.some((p) => p === 'expo-system-ui' || (Array.isArray(p) && p[0] === 'expo-system-ui'))).toBe(false);
     const layout = fs.readFileSync(path.join(MOBILE, 'app/_layout.tsx'), 'utf8');
     expect(layout).not.toMatch(/preventAutoHideAsync|hideAsync/);
+  });
+  // task-512 C3: the splash image exists, is a PNG, 600 square with an alpha channel (colour type 6), and is not an Expo template file.
+  it('the splash image splash-lockup.png is a 600 x 600 PNG with alpha, not a template file', () => {
+    const b = read('assets/splash-lockup.png');
+    expect(b).not.toBeNull();
+    const h = ihdr(b!);
+    expect([h.png, h.width, h.height, h.colourType]).toEqual([true, 600, 600, 6]);
+    expect(TEMPLATE.has(sha(b!))).toBe(false);
   });
   it('planted: a copy of a template file under the icon name is found', () => {
     const tmpl = read('assets/splash-icon.png');
