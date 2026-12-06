@@ -9871,13 +9871,14 @@
         "mobile/src/components/auth/AccountLinkingSheet.tsx:1-89 — reaches no table"
       ],
       "gate": [
-        "mobile/app/(auth)/sign-in.tsx:194-227"
+        "mobile/src/hooks/useProviderSignIn.ts:150-176",
+        "mobile/app/(auth)/sign-in.tsx:116"
       ],
       "states": [
         "mobile/src/components/auth/AccountLinkingSheet.tsx:43-52"
       ],
       "emits": [
-        "mobile/app/(auth)/sign-in.tsx:210 — auth_account_link_shown is emitted by the PARENT, not by this component"
+        "mobile/src/hooks/useProviderSignIn.ts:166 — auth_account_link_shown is emitted by the shared sign-in hook the parent screen calls (mobile/app/(auth)/sign-in.tsx:116), not by this component"
       ]
     },
     "identity": {
@@ -9926,10 +9927,11 @@
     },
     "outputs": {
       "answer": "none",
-      "why": "It renders copy and calls two callbacks; the linkIdentity call and its telemetry live in the parent screen.",
+      "why": "It renders copy and calls two callbacks; the linkIdentity call and its telemetry live in the shared sign-in hook useProviderSignIn.ts, which the parent screen calls (sign-in.tsx:116) and whose sheet props it mounts (sign-in.tsx:587).",
       "evidence": [
         "mobile/src/components/auth/AccountLinkingSheet.tsx:64-82",
-        "mobile/app/(auth)/sign-in.tsx:164-190"
+        "mobile/src/hooks/useProviderSignIn.ts:95-148",
+        "mobile/app/(auth)/sign-in.tsx:587"
       ],
       "contract_ref": [],
       "tables": []
@@ -9955,7 +9957,7 @@
         "answer": "anon",
         "why": "It appears mid-sign-in, before a session exists — the whole point is that the user could not authenticate with the method they tried.",
         "evidence": [
-          "mobile/app/(auth)/sign-in.tsx:194-227"
+          "mobile/src/hooks/useProviderSignIn.ts:150-176"
         ]
       },
       "rls_class": {
@@ -10000,7 +10002,7 @@
         "severity": "FAIL",
         "blocking": true,
         "when": "pre",
-        "why": "The parent holds linkingExpectedEmail so a dismissed sheet followed by a different sign-in cannot link the pending identity to an unrelated user; mobile/__tests__/jwtClaims.test.ts keeps the fallback decode armed when Apple withholds the email."
+        "why": "The shared sign-in hook (useProviderSignIn.ts, which the parent screen calls) holds linkingExpectedEmail so a dismissed sheet followed by a different sign-in cannot link the pending identity to an unrelated user; mobile/__tests__/jwtClaims.test.ts keeps the fallback decode armed when Apple withholds the email."
       },
       {
         "id": "linking_a11y_label",
@@ -10027,16 +10029,16 @@
       "answer": "none",
       "why": "It renders no error of its own — it IS the rendering of one, raised by the parent from an email_exists rejection.",
       "evidence": [
-        "mobile/app/(auth)/sign-in.tsx:194-227"
+        "mobile/src/hooks/useProviderSignIn.ts:150-176"
       ]
     },
     "emits": {
       "answer": "none",
-      "why": "The three link events fire from the parent screen; the component emits nothing itself.",
+      "why": "The three link events fire from the shared sign-in hook useProviderSignIn.ts, which the parent screen calls; the component emits nothing itself.",
       "evidence": [
-        "mobile/app/(auth)/sign-in.tsx:149",
-        "mobile/app/(auth)/sign-in.tsx:170",
-        "mobile/app/(auth)/sign-in.tsx:182"
+        "mobile/src/hooks/useProviderSignIn.ts:166",
+        "mobile/src/hooks/useProviderSignIn.ts:126",
+        "mobile/src/hooks/useProviderSignIn.ts:105"
       ],
       "analytics": [],
       "ledger_events": [],

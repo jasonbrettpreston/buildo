@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T01:04:00Z'
+updated_date: '2026-12-06T01:06:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -624,4 +624,6 @@ S1 (2026-12-05, session 3): waived by RR-0823 (operator, verbatim: "512 shoud no
 C3 red attempt: brand-images.logic.test.ts (pixel cases) and appIcon.test.ts staged with this card, the assets and app.json not yet written.
 
 C3 (assets and splash). Red: red-3-mobile.out (appIcon: the re-pinned splash entry and the splash image case fail on the old app.json and assets) and red-3.out (the attempt with the two test files and this card staged was refused by the related run: the splash circle case and the not-the-task-313-icon case fail). brand-images.ts --write printed the same three sha256 as the S1 record (write-3.out; compare: SHA MATCH). Green: green-3-mobile.out (appIcon, daylightApp and nativeProjectConfig, 38 pass, the last two unedited) and the C3 commit's own related run. app.json: the expo-splash-screen entry gains image ./assets/splash-lockup.png and imageWidth 200. Spec 117 section 5 dated note (RR-0575 (c), RR-0783, RR-0786, RR-0785 item 4; RR-0508 for the BLD colour only; supersedes the task-313 icon note and the interim no-image line; 626 = 66/108 x 1024).
+
+C4 (the account-linking sheet descriptor). generate-surface-registry --check on the unedited tree: clean (c4-registry-clean-before.out). Red: the census row alone edited, --check refused (red-4.out, 127-surface-registry.md stale). Then the writer and --emit-descriptors; --check clean (green-4.out). The row's why texts (outputs, the linking_email_guard check, emits) and its evidence (gate, emits, outputs, guards.session, errors, emits) now point at mobile/src/hooks/useProviderSignIn.ts (handleAuthError :150-176, linkPendingIdentity :95-148, the events :166 shown, :126 completed, :105 failed) and sign-in.tsx :116 (the hook call) and :587 (the sheet mount), re-read at the lane head. Only 127-surface-registry.md moved; the review queue page is unchanged. surface-conformance.logic first runs at the station.
 <!-- SECTION:NOTES:END -->

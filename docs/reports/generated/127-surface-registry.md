@@ -4899,9 +4899,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 | `files` | `mobile/src/components/auth/AccountLinkingSheet.tsx:1` |
 | `contracts` | `mobile/src/components/auth/AccountLinkingSheet.tsx:1-89 — props only; no /api/ string and no hook` |
 | `tables` | `mobile/src/components/auth/AccountLinkingSheet.tsx:1-89 — reaches no table` |
-| `gate` | `mobile/app/(auth)/sign-in.tsx:194-227` |
+| `gate` | `mobile/src/hooks/useProviderSignIn.ts:150-176` · `mobile/app/(auth)/sign-in.tsx:116` |
 | `states` | `mobile/src/components/auth/AccountLinkingSheet.tsx:43-52` |
-| `emits` | `mobile/app/(auth)/sign-in.tsx:210 — auth_account_link_shown is emitted by the PARENT, not by this component` |
+| `emits` | `mobile/src/hooks/useProviderSignIn.ts:166 — auth_account_link_shown is emitted by the shared sign-in hook the parent screen calls (mobile/app/(auth)/sign-in.tsx:116), not by this component` |
 | `spec_refs` | `docs/specs/03-mobile/93_mobile_auth.md §3.2` · `docs/specs/03-mobile/93_mobile_auth.md §4` |
 
 <details><summary>21 category answers — 21 answered, 0 unresearched</summary>
@@ -4910,7 +4910,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 2 | `inputs` | `props` | newMethod, onLinkPress and onDismiss are its entire input surface; it deliberately does NOT know the existing method, because Supabase has no fetchSignInMethodsForEmail equivalent by anti-enumeration design. — `mobile/src/components/auth/AccountLinkingSheet.tsx:15-19`, `mobile/src/components/auth/AccountLinkingSheet.tsx:1-9` |
-| 3 | `outputs` | `none` | It renders copy and calls two callbacks; the linkIdentity call and its telemetry live in the parent screen. — `mobile/src/components/auth/AccountLinkingSheet.tsx:64-82`, `mobile/app/(auth)/sign-in.tsx:164-190` |
+| 3 | `outputs` | `none` | It renders copy and calls two callbacks; the linkIdentity call and its telemetry live in the shared sign-in hook useProviderSignIn.ts, which the parent screen calls (sign-in.tsx:116) and whose sheet props it mounts (sign-in.tsx:587). — `mobile/src/components/auth/AccountLinkingSheet.tsx:64-82`, `mobile/src/hooks/useProviderSignIn.ts:95-148`, `mobile/app/(auth)/sign-in.tsx:587` |
 | 4 | `state` | `none` | It holds a sheet ref and forwards imperative expand/close; there is no store and no query. — `mobile/src/components/auth/AccountLinkingSheet.tsx:28-33` |
 | 5 | `staleness` | `none` | It renders no server data. — `mobile/src/components/auth/AccountLinkingSheet.tsx:53-83` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -4919,8 +4919,8 @@ _No table is reached by this entry — every value it shows arrives through a co
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `none` | It renders no error of its own — it IS the rendering of one, raised by the parent from an email_exists rejection. — `mobile/app/(auth)/sign-in.tsx:194-227` |
-| 13 | `emits` | `none` | The three link events fire from the parent screen; the component emits nothing itself. — `mobile/app/(auth)/sign-in.tsx:149`, `mobile/app/(auth)/sign-in.tsx:170`, `mobile/app/(auth)/sign-in.tsx:182` |
+| 12 | `errors` | `none` | It renders no error of its own — it IS the rendering of one, raised by the parent from an email_exists rejection. — `mobile/src/hooks/useProviderSignIn.ts:150-176` |
+| 13 | `emits` | `none` | The three link events fire from the shared sign-in hook useProviderSignIn.ts, which the parent screen calls; the component emits nothing itself. — `mobile/src/hooks/useProviderSignIn.ts:166`, `mobile/src/hooks/useProviderSignIn.ts:126`, `mobile/src/hooks/useProviderSignIn.ts:105` |
 | 14 | `offers` | `none` | No sponsored placement is rendered: the only slot component in the Expo tree is SponsorSlot, and it returns null unless EXPO_PUBLIC_PARCEL_SPONSORS=1. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator "Ball y" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)] — `mobile/src/components/parcel/SponsorSlot.tsx:16-20 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator "Ball y" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)]` |
 | 15 | `metering` | `none` | Nothing here is counted: the Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the only quota-shaped counter, user_profiles.lead_views_count, is incremented solely by POST /api/leads/view, which has no mobile caller. — `src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-15)`, `src/app/api/leads/view/route.ts:110`, `src/features/leads/api/useLeadView.ts:25 — imported only by src/tests/useLeadView.logic.test.tsx` |
 | 16 | `config` | `none` | The surface consumes no registered logic variable: the only server-side tunable in this path, user_profiles.radius_cap_km, is a per-user admin column, not a logic_variables row. — `src/lib/userProfile.schema.ts:40`, `src/app/api/user-profile/route.ts:328`, `docs/reference/logic-variables-registry.md — no radius_cap_km entry` |
