@@ -52,4 +52,4 @@ regression#5 CONFIRMED src/tests/backlog/backlog-lane.logic.test.ts:408 "const s
 - exploit: a replayed note edit writes the marker twice; the count assertion (exactly 1) refuses it; a git grep of task-515 over docs/specs, scripts and src finds no earlier hit, so the marker is new
 - red-green: at the board head backlog-lane.mjs:168 holds only the old clause and no file holds the phrase the lane makes the board merges (grep count 0 in the script, the spec and the test), so the first new toContain is red; the new clause text does not contain the old clause, so the negative assertion is green after the edit
 
-Plan: task-515 sha256:208a50405f70
+Plan: task-515 sha256:06eb7c5b4586
