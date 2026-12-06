@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-06T17:17:27.060Z file_sha256=868148a3c7194249b554ad500a58d9cbf258ca504253f769d472b1818ec35031 prompt_sha256=376057383b03b719166245a3ea64167cc4f9b2cfcbc005afe3f87a549abce302
+🔍 Lens review of docs/reports/reviews/task-516/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "entries = filesEntries(card at L) ∪ filesEntries(card at w.tip) ∪ filesEntries(the card file on disk in w.worktree, when present). The close counts both the launch and the current lines (check-lane-close.mjs:1320-1321)" — the covered set never reads the card's board head copy, so a Files entry added to a window lane's card by a board commit after its tip is not tested; a fold touching that path passes R5, the lane later merges the board, its close counts the new current line, and the fold's change lands in its review set, the RR-0672 harm the ruling keeps — add filesEntries(the card at head) to the union and refuse when that read fails.
+
+DEFER severity=MED — "Also count any backlog/tasks/ path in P whose text at head or at T holds `@lane-<w.lane>`" — no failure arm is named for these two reads: a path added by the fold is absent at head and a path deleted by the fold is absent at T, so `git show` fails and windowRefusal either throws out of the fold or, if wrapped, silently misses the window lane's own card — treat an absent side as empty text and return the named unreadable refusal on any other error.
+
+DEFER severity=MED — "Each live lane also carries `cardFile`: `{ const cardFile = path.relative(board, t.file).split(path.sep).join('/')" — when a live lane's task has no card file, path.relative throws inside the liveLanes map at :71, before R5 can run its fail-closed refusal for a lane whose state cannot be read, so the fold dies with a stack and no refusal line — guard t.file to null and route null into the step 4 unreadable refusal.
+
+DEFER severity=MED — "If either cannot be read or parsed (a conflicted table included), refuse as unreadable" — merge-tree exits nonzero on a content conflict but still writes a tree, so a fold whose table conflicts is refused on the keys path with a parse message rather than the conflict line, and nothing distinguishes "table unreadable" from "fold conflicts here", leaving the folder without the actual remedy — check the merge-tree exit status first and refuse with the conflict refusal, keeping the parse refusal for a readable-but-invalid table.
+
+DEFER severity=LOW — "A failed git step returns `R5: cannot read the fold's changed paths (<git step>: <stderr first line>)" — no case pins this branch or the unreadable-table branch: FW5 covers the card and branch cases and FW2 the key differences, so both fail-closed refusals can rot untested — add one case each, for example a fixture table written as invalid JSON at head.
+
+DEFER severity=LOW — "the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>, in the background), and makes its review inputs only after STATION PASS on that commit" — the rewritten practice 4 states no time-out or abandon path, so a run that never finishes leaves the lane blocked with no defined next step and no evidence to review — name the bound (station.sh status on the worktree) and what the lane does when no STATION PASS arrives.
+
+REJECT — "A hand board commit (like part B's step 5) is never seen by R5." — a fold-bypass for exempt and the other three keys looks unguarded — handled at the other end: :1060 makes every lane's close compare those keys with the board's, so a hand board commit is caught at each close, not at the fold.
+
+REJECT — "The count at :206 moves 15 to 18. This is the only count pin, moved once, in this commit." — applying the part B board commit twice would append the three exempt globs twice with no dedup key — handled by the same commit's count pin: a duplicated application reads 21 and rule-lists-table.logic.test.ts fails in the station, so the second apply cannot close.
+
+VERDICT: FAIL on error-path safety
+Paths walked: fold P recompute git failure, unreadable lane card at head and at T, unreadable or conflicted table parse, empty window, four-key compare, board-head card edit inside a window, dry-run vs live refusal, duplicate board commit of part B, station run with no STATION PASS   Unguarded: 5
+
+---
+⏱  98179ms (98.2s)
+📊 Tokens — total: 49936, input: 29648, output: 20288, reasoning: 19316
