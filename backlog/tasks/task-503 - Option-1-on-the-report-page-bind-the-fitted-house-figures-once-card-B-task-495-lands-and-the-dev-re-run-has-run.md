@@ -3,10 +3,11 @@ id: TASK-503
 title: >-
   Option 1 on the report page: bind the fitted house figures once card B
   (task-495) lands and the dev re-run has run
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport503'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-06T15:11:00Z'
+updated_date: '2026-12-06T15:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -22,6 +23,16 @@ references:
   - docs/reports/reviews/task-503/seat-integration-1.md
   - docs/reports/reviews/task-503/seat-reality-check-1.md
   - docs/reports/reviews/task-503/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 1005
@@ -485,4 +496,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0794 · task-503 · Backlog; o
 Binding note from the plan grounder's stamp re-read (Ledger-Rule-M4, RE-READ: PASS on the notes-only diff since 6eb1e2263, 2026-12-05): the lane re-reads the owed notes at launch and picks the T9 pin (26 or 25) and the :775 and :129 pins by which of task-503 and task-132 folds first.
 
 Dated note 2026-12-06 (M-246, prior text kept; MF-113 · McFrontend · lane mcreport503; operator, verbatim: "1 y 2y 3y status update: all lanes and database and the queued tasks and whether they are optimized", his "3y" answering "who places a read-only grounder's or seat's file? I recommend a byte-for-byte copy by me, confirmed by the author by hash"; then "Ensure 3 y is compliant"). RR-0826: the round 2 plan ruling and fold check of the read-only plan grounder Curlew-Rule-P503b were placed by the orchestrator byte for byte from its returned text and confirmed by it by sha256; a separate grounder (Whimbrel-Rule-P826) ruled the route compliant on conditions (exact bytes, the author confirms, any later Plan line comes from the author, the commit says who placed the files).
+
+2026-12-06 taken on the board at lane launch (lane mcreport503, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport503, branch wf2/mcreport503), RR-0240
 <!-- SECTION:NOTES:END -->
