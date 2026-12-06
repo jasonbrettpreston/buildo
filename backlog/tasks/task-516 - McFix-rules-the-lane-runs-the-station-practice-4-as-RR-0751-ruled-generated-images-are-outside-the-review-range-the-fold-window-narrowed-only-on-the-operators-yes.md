@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T17:46:00Z'
+updated_date: '2026-12-06T18:07:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -405,4 +405,18 @@ regression#1 MED folded with the worktree cl
 2026-12-06 Operator ruling RR-0842, verbatim: "Q2 yes" (asked: narrow the fold rule so it refuses only when the fold touches what the lane in review covers, or changes one of the four close-check settings, or the lane cannot be read; no override flag; the dry run equals the live run; Spec 137 7.4 changed in the same commit; the push rule untouched). Part (C) is ruled and is built. ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0842.
 
 2026-12-06 taken on the board at lane launch (lane mcfix516, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix516, branch wf2/mcfix516), RR-0240
+
+2026-12-06 part A (plan section 7 step 2): stop 1 re-read at the lane base 76d73f7be: backlog-lane.mjs:174, Spec 137 :154 (with task-515's note) and :218 match plan section 2. Red attempt: case SO1 re-pinned to the lane running the station, committed with the card only, before the code.
+
+2026-12-06 part A landed in 840f5b6c1 (SO1 red in red-A-SO1.out: 1 failed of 132; green in green-A-SO1.out: 132 passed).
+
+2026-12-06 part C (plan section 7 step 3): red attempt: F3 and FO1 re-pinned and FW1 to FW9 (with FW5c to FW5e) added in backlog-fold.logic.test.ts, committed with the card only, before the code.
+
+2026-12-06 part C landed in 7a09b22d2 (red in red-C-fold.out: 18 failed of 49; green in green-C-fold.out: 49 passed). Deviation: 7a09b22d2 carries by mistake the message of the part A evidence commit (subject 'docs(137_mcqueue): task-516 green evidence for the work commit 840f5b6c1'), because the lane's commit read a stale COMMIT_EDITMSG; its diff is part C whole (backlog-fold.mjs, the fold test, Spec 137 7.4, red-C-fold.out, the card). The planned subject was 'fix(137_mcqueue): the fold waits only for a window lane whose covered paths or close-check settings it changes (RR-0842)'. No amend (standing rule); the orchestrator decides whether a revert and re-commit is wanted.
+
+2026-12-06 part B (plan section 7 step 4): red attempt: the exempt count 15 to 18, the three positives, four negatives, OWN and the named-check case of the brand images, committed with the card only, before the table rows.
+
+2026-12-06 part B landed in 39dda717f (red in red-B-exempt.out: 3 failed of 41; green in green-B-exempt.out: 41 passed). Stopped before plan section 7 step 5 (the board copy of part B is the orchestrator's).
+
+2026-12-06 Board copy of part B (plan section 7 step 5; grounder Knot-Rule-P516 item 13): the two part B hunks of lane commit 39dda717f (scripts/analysis/rule-lists.json and src/tests/backlog/rule-lists-table.logic.test.ts), unchanged, land on the board in the commit that carries this line, so the close check reads the exempt rows from the board table (check-lane-close.mjs:1060); made while no lane was between its review inputs and its close; the lane takes this line with its merge of that board commit.
 <!-- SECTION:NOTES:END -->
