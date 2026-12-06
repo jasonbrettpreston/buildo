@@ -436,12 +436,17 @@ export function windowRefusal({ board, head, T, win, showAt }) {
   if (mt.status > 1) return unread('git merge-tree', mt.stderr);
   const mtLines = mt.stdout.split('\n').filter(Boolean);
   const conflicts = mt.status === 1 ? mtLines.slice(1) : [];
-  const gs = generatedSet((p) => showAt(head, p));
-  const P = new Set([...lanePaths, ...gs.set.flatMap((w) => w.outputs)]);
-  if ([...lanePaths, ...conflicts].some((p) => gs.family.some((w) => inSet(p, w)))) {
-    for (const w of gs.family) for (const o of w.outputs) P.add(o);
-    if (gs.landing) P.add(gs.landing);
-    for (const d of gs.family.flatMap((w) => w.dirs ?? [])) for (const rev of [head, T]) {
+  // round 1 fix out-code-review-p1#1: the writer set of the head table and of the merged tree together, since the fold runs its writers on the merged tree (foldStep)
+  const tree = mtLines[0] ?? '';
+  if (!tree) return unread('git merge-tree', 'no merged tree id');
+  const gsH = generatedSet((p) => showAt(head, p));
+  const gsT = generatedSet((p) => showAt(tree, p));
+  const sets = [...gsH.set, ...gsT.set]; const family = [...gsH.family, ...gsT.family]; const landings = [gsH.landing, gsT.landing].filter(Boolean);
+  const P = new Set([...lanePaths, ...sets.flatMap((w) => w.outputs)]);
+  if ([...lanePaths, ...conflicts].some((p) => family.some((w) => inSet(p, w)))) {
+    for (const w of family) for (const o of w.outputs) P.add(o);
+    for (const l of landings) P.add(l);
+    for (const d of [...new Set(family.flatMap((w) => w.dirs ?? []))]) for (const rev of [head, T]) {
       const ls = g('ls-tree', '-r', '--name-only', rev, '--', d);
       if (ls.status !== 0) return unread('git ls-tree', ls.stderr);
       for (const p of ls.stdout.split('\n').filter(Boolean)) P.add(p);
@@ -460,7 +465,7 @@ export function windowRefusal({ board, head, T, win, showAt }) {
     const atTip = showAt(w.tip, w.cardFile);
     if (atTip === null) return bad(`card unreadable at ${String(w.tip).slice(0, 9)}`);
     let onDisk = null;
-    try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch { onDisk = null; }
+    try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch (e) { return bad(`card unreadable on disk (${e.code ?? e.message})`); } // round 1 fix out-code-review-p1#3: fail closed (RR-0842 item 3)
     const sets = [atL, atTip, onDisk, atHead].filter((x) => x !== null).map(filesEntries);
     if (sets.every((s) => s === null)) return bad('no Files line');
     const entries = sets.flatMap((s) => s ?? []);
@@ -480,8 +485,7 @@ export function windowRefusal({ board, head, T, win, showAt }) {
     const read = (text, where) => { try { const j = JSON.parse(text ?? ''); if (!j || typeof j !== 'object') throw new Error('not an object'); return { j }; } catch (e) { return { err: unread(`${TABLE} at ${where}`, e.message) }; } };
     const a = read(showAt(head, TABLE), 'head');
     if (a.err) return a.err;
-    const tree = mtLines[0] ?? '';
-    const b = read(tree ? showAt(tree, TABLE) : null, 'the merged tree');
+    const b = read(showAt(tree, TABLE), 'the merged tree');
     if (b.err) return b.err;
     const changed = CLOSE_KEYS.filter((k) => JSON.stringify(a.j[k]) !== JSON.stringify(b.j[k]));
     if (changed.length) return `R5: this fold changes ${changed.join(', ')} of ${TABLE} while lane(s) are in the review-to-close window: ${names(win)} (their close compares these keys with the board's, check-lane-close.mjs:1060; Spec 137 7.4; fold after their close)`;

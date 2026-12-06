@@ -445,7 +445,9 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
   const other = (b: B, files: string) => { const t2 = mk(b.board, 'Other card', ['-d', `Files: ${files}`, '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
   const review = (l: L) => { write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`); work(l, { 'src/y.ts': 'y\n' }); write(l.wt, `${LD(l.name)}/in-out-code-review-p1.txt`, 'input\n'); };
   const cardOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;
-  type WR = (a: { board: string; head: string; T: string; win: unknown[]; showAt: (rev: string, p: string) => string | null }) => string | null;
+  // round 1 fix out-code-review-p1#5: win typed with the lane shape windowRefusal reads (type-only)
+  type WinLane = { lane: string; task: string; stage: string; worktree: string; tip: string; cardFile: string; folder: string | null };
+  type WR = (a: { board: string; head: string; T: string; win: WinLane[]; showAt: (rev: string, p: string) => string | null }) => string | null;
   const mod = async () => await import(SCRIPT) as { windowRefusal: WR; laneLaunchOf: (a: { board: string; lane: string; cardFile: string }) => string | null };
   const fw1 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const l1 = closedLane(b); review(l2); return { b, l1, l2 }; };
   const fw4 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const rel = cardOf(b, l2.task); const l1 = take(b, b.task, 't1'); work(l1, { 'src/x.ts': '2\n', [rel]: `${fs.readFileSync(path.join(b.board, rel), 'utf8')}\nedited by t1\n` }); close(l1); review(l2); return { b, l2, rel }; };
@@ -515,7 +517,7 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
   });
   it('FW5e: windowRefusal on a folder that is not a repository, with a lane in the window, refuses as unreadable; with an empty window it returns null', async () => {
     const m = await mod();
-    const win = [{ lane: 't2', task: 'task-2', stage: 'output review', worktree: '/nowhere', tip: 'c'.repeat(40), cardFile: 'backlog/tasks/task-2 - x.md', folder: null }];
+    const win: WinLane[] = [{ lane: 't2', task: 'task-2', stage: 'output review', worktree: '/nowhere', tip: 'c'.repeat(40), cardFile: 'backlog/tasks/task-2 - x.md', folder: null }];
     expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win, showAt: () => null })).toMatch(/^R5: cannot read the fold's changed paths/);
     expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win: [], showAt: () => null })).toBeNull();
   });
@@ -549,6 +551,26 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
     G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board widens t2');
     const before = stateOf(b);
     refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): src/x\\.ts`));
+    unchanged(b, before);
+  });
+  // round 1 fix out-code-review-p1#3 (grounder Marten-Rule-O516, MED; RR-0842 item 3, fail closed): an on-disk card that cannot be read refuses, live and dry run alike
+  it('FW10: a window lane whose card cannot be read on disk refuses the fold as unreadable; --dry-run gives the same stderr', () => {
+    const { b, l2 } = fw1(); const rel = cardOf(b, l2.task);
+    fs.rmSync(path.join(l2.wt, rel));
+    const before = stateOf(b);
+    const dr = fold(b, ['--dry-run']); const live = fold(b);
+    refused(live, new RegExp(`R5: cannot read the covered paths of lane t2 ${l2.task} \\(\\S+\\): card unreadable on disk \\(ENOENT\\); the fold cannot be proved to leave its window untouched \\(fail closed\\)`));
+    expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
+    unchanged(b, before);
+  });
+  // round 1 fix out-code-review-p1#1 (grounder Marten-Rule-O516, MED; RR-0842 item 1): the writer set is read from the head table and from the merged tree, so a lists row the lane adds counts its output
+  it('FW12: the lane adds a lists row whose output docs/gen2.md a window lane covers, without touching docs/gen2.md: refused naming t2 and docs/gen2.md; --dry-run gives the same stderr', () => {
+    const b = makeBoard(); const l2 = other(b, 'docs/gen2.md');
+    closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: `${JSON.stringify({ lists: { gen: { file: 'docs/gen.md', whole: true, generated_by: 'scripts/gen.mjs' }, gen2: { file: 'docs/gen2.md', whole: true, generated_by: 'scripts/gen.mjs' } } }, null, 2)}\n` } }); review(l2);
+    const before = stateOf(b);
+    const dr = fold(b, ['--dry-run']); const live = fold(b);
+    refused(live, new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): docs/gen2\\.md \\(`));
+    expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
     unchanged(b, before);
   });
 });
