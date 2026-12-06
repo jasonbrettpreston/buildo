@@ -7,6 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -22,7 +23,7 @@ dependencies:
   - TASK-283
   - TASK-284
   - TASK-285
-  - TASK-216
+  - TASK-484
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#L/PROOF.L
   - >-

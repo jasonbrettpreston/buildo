@@ -8,10 +8,11 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T18:07:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 labels:
   - LANE-RECORDS
   - tooling
+  - OPT(2026-12-06)
 milestone: m-3
 dependencies: []
 references:

@@ -4,11 +4,11 @@ title: >-
   MB118-339: migration 339 (the houseplex minimum setting) as a rehearsed dev
   job, for the one typed GO with migration 338 (tracking card for the database
   job)
-status: RUNNING
+status: DONE
 assignee:
   - '@orchestrator'
 created_date: '2026-12-06T00:09:00Z'
-updated_date: '2026-12-06T15:14:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -42,4 +42,6 @@ Not in scope: production; the dev recompute (GO-2, task-496); any change to the 
 Dated note 2026-12-06 (M-246, prior text kept; MB-118 · McBylaws · job MB118-339; operator, verbatim: "1 y 2y 3y status update: all lanes and database and the queued tasks and whether they are optimized", his "3y" covering the seat's file). RR-0826: step 2 (the re-run safety read) was missed before the rehearsal and the dev run and done after them by the separate seat Dotterel-Seat-I339: 6 findings (5 LOW, 1 NIT), none CRITICAL or HIGH, safe to re-run. Its returned text was placed by the orchestrator byte for byte as ~/Buildo-scratch/dbjobs/MB118-339/IDEMPOTENCY-LENS.md (sha256 96ccf6845bdf60a5a332dac4551ea761349cb15b4315b0b6257637afc9424385), to be confirmed by the seat by hash.
 
 2026-12-06: the seat Dotterel-Seat-I339 confirmed the placed IDEMPOTENCY-LENS.md by its own shasum (96ccf6845bdf..., 15,109 bytes). Steps: 1 done (job files, lane mcdb514); 2 done LATE, after steps 3 and 4 (orchestrator miss); 3 done (REHEARSAL.pass, rehearsed 2026-12-06T00:27:41Z, hooks rc 0); 4 done (dev job log closed 2026-12-05 19:28:52, operator-typed GO, RR-0818, RR-0822). RUN.md line 3 corrected.
+
+2026-12-06 TKT-1 audit: dev job closed 2026-12-05 19:28:52 on the operator-typed GO (RR-0818, RR-0822); rehearsal REHEARSAL.pass.
 <!-- SECTION:NOTES:END -->
