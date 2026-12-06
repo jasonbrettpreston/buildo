@@ -1,37 +1,33 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T18:21:02.736Z file_sha256=caf06cdbb9e8629785f19295716815de7e49e5bab265fcf95aee29994412dee0 prompt_sha256=adec292c7535fe83c015f7398ed35d908d2aa0e1cc95f1c9a06d84bc49d9167f
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T18:51:28.549Z file_sha256=524071f3137a0d68647957f9c4362eebd1351c64e0415f7cb636a6a2c445254d prompt_sha256=0307107d376025dbebc43172b251b65a9dba8e78229fc3845f975f1b771e5485
 🔍 Lens review of docs/reports/lanes/2026-12-06/mcfix516/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 13087 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 26885 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 40750 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 54622 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 68347 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 81518 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 95370 chars, answer 0 chars, 105s
-[deepseek-review] deepseek-reasoner working… reasoning 109628 chars, answer 0 chars, 120s
-[deepseek-review] deepseek-reasoner working… reasoning 123141 chars, answer 0 chars, 135s
-[deepseek-review] deepseek-reasoner working… reasoning 138429 chars, answer 0 chars, 150s
-[deepseek-review] deepseek-reasoner working… reasoning 152075 chars, answer 0 chars, 165s
-[deepseek-review] deepseek-reasoner working… reasoning 165446 chars, answer 0 chars, 180s
-[deepseek-review] deepseek-reasoner working… reasoning 178759 chars, answer 0 chars, 195s
-[deepseek-review] deepseek-reasoner working… reasoning 193645 chars, answer 0 chars, 210s
-[deepseek-review] deepseek-reasoner working… reasoning 207157 chars, answer 1121 chars, 225s
-DEFER severity=MED — scripts/analysis/backlog-fold.mjs:440 "const gs = generatedSet((p) => showAt(head, p));" — the fold's writer set is read from the board head table, but the fold runs its writers on the merged tree (the review material's Spec 137 7.4: "the documents whose generated_by in the table is a script"); a lists row the lane adds or rewrites is not one of the four close keys, so the key check ignores it and its outputs never enter P, so a window lane covering one of them is not refused — build gs from the merged tree table (showAt(mtLines[0], TABLE)) or union the head and T tables.
+[deepseek-review] deepseek-reasoner working… reasoning 13044 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26349 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 39578 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 53266 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 66529 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 79524 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 92917 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 106827 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 122263 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 136115 chars, answer 0 chars, 150s
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "const sets = [atL, atTip, onDisk, atHead].filter((x) => x !== null).map(filesEntries);" — the null filter is dead because atHead, atL and atTip each already return bad(...) when null and onDisk is a readFileSync string, so every element is non-null — drop the .filter((x) => x !== null) or drop the redundant per-element null guards, not both.
 
-DEFER severity=MED — scripts/analysis/backlog-fold.mjs:473 "if (`${h ?? ''}\n${t2 ?? ''}`.includes(`@lane-${w.lane}`)) own.push(p);" — the window lane's own card is recognised by the @lane text, not by its path, so a card whose assignee line is absent at head and at the lane tip is not counted even though Spec 137 7.4 counts its own card in the covered set — add "p === w.cardFile ||" to the condition.
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "return r.status === 0 ? (r.stdout.split('\n').filter(Boolean)[0] ?? null) : null;" — a git failure (non-zero status) collapses to the same null as "no launch commit" and r.stderr is discarded, so windowRefusal reports "no launch commit" for what is really a git read error — return the status/stderr so the caller can name the git error, or log first(err) before returning null.
 
-DEFER severity=LOW — scripts/analysis/backlog-fold.mjs:464 "try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch { onDisk = null; }" — the read error is swallowed with no log and the lane's on-disk card silently drops out of the covered set, so a lane whose card cannot be read on disk does not fail closed as the rule states — capture the error and log it to stderr, or return the fail-closed refusal for that lane.
+DEFER severity=LOW — docs/specs/00-architecture/137_mcqueue.md "whose covered paths the fold changes (its Files entries at its launch commit and at its tip, and its own card, against the paths the lane's diff changes and the outputs the fold's writers rewrite)" — the code also reads Files "on disk in its worktree and on the board head" (its own doc comment, and FW9 pins the board-head case), so the spec sentence understates what blocks a fold — add the worktree and board-head sources to the parenthetical.
 
-DEFER severity=LOW — scripts/analysis/backlog-fold.mjs:436 "const mt = g('merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);" — --write-tree writes loose tree objects into the board's object database, so a refused or --dry-run fold is no longer write-free although Spec 137 7.4 says --dry-run writes nothing — note the object-store write in the spec sentence, or accept it knowingly.
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "const sets = [...gsH.set, ...gsT.set];" reused for "const sets = [atL, atTip, onDisk, atHead]..." — the same name holds the generated-writer set and then the per-lane Files sets, and a later edit inside the loop reading `sets` gets the wrong collection — rename the inner one (e.g. cardSets).
 
-DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts:448 "type WR = (a: { board: string; head: string; T: string; win: unknown[]; showAt: (rev: string, p: string) => string | null }) => string | null;" — win is typed unknown[], so the unchecked cast on the next line hides any drift between the test literals and the lane shape windowRefusal actually consumes (lane, task, stage, worktree, tip, cardFile) — type win with the liveLanes lane shape or a Pick of it.
+DEFER severity=NIT — scripts/analysis/backlog-fold.mjs "let onDisk = null; try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch (e) { return bad(...) }" — the = null initializer is never observed because the catch returns and the try assigns — declare it as const inside the try or initialize from the read.
 
-REJECT — scripts/analysis/backlog-fold.mjs:439 "const conflicts = mt.status === 1 ? mtLines.slice(1) : [];" — slice(1) looks like an off-by-one that drops a conflicted path — it is correct: with --write-tree the first stdout line is the merged tree OID and --name-only lists the conflicted paths after it.
+REJECT — src/tests/backlog/backlog-fold.logic.test.ts "refused(fold(b), new RegExp(`R5: this fold changes ${key} of scripts/analysis/rule-lists\\.json ...`))" — looks like it would fail if the head fixture table carried the other three close keys (message would be "changes base_ref, finished_statuses, ... of") — it is correct because the makeBoard fixture table has none of the four close keys (tableWith writes only the one key plus lists), so changed is exactly [key].
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL): none, the two MED items are bounded defer items, no CRIT or HIGH found
+Top 3 defects (if FAIL):
+- none blocking (only LOW/NIT dead-code, error-reporting and spec-drift items above)
 
 ---
-⏱  226709ms (226.7s)
-📊 Tokens — total: 79543, input: 22613, output: 56930, reasoning: 56186
+⏱  156914ms (156.9s)
+📊 Tokens — total: 62315, input: 23826, output: 38489, reasoning: 37802

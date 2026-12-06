@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ec139ec3b005bf2cca8aafacca6ac669eaf97c36c123d7db435ca17c2f7f2306 part 1 of 1 chunk 1 of 1
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:94cc53f8656e3806753abb5d7ef654266a0fc05854e8aebc72a19ffc0a020bd4 part 1 of 1 chunk 1 of 1
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-fold.mjs","scripts/analysis/backlog-lane.mjs","scripts/analysis/rule-lists.json","src/tests/backlog/backlog-fold.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/rule-lists-table.logic.test.ts"]
 
 
@@ -26,7 +26,7 @@ index 084614e545a037ab9005b16f0c90cde401ead6cd..1232607c6a8dbb02af17632f36bcf6ed
  ### 7.5 Push
  The operator pushes (B4). No push while any live lane (a RUNNING or BUILT card whose branch is checked out in a worktree and whose tip is not in the board) has build work not yet folded into the board (RR-0762 D2, widening RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); `node scripts/analysis/backlog-fold.mjs --push-check` prints each blocking lane with its stage (building, output review, grounded, closed with the fold owed) and the push station runs it before every push. After a push every running lane merges the pushed tip before its next station run, so a push is planned like a fold.
 diff --git a/scripts/analysis/backlog-fold.mjs b/scripts/analysis/backlog-fold.mjs
-index 4b9f820ffa9267b03944f31f7f19ca48233a383e..9775e8522477641e71f49ac0098eba485747ded1 100644
+index 4b9f820ffa9267b03944f31f7f19ca48233a383e..e44bb5700b78971833dd64a20fd266baaba7059e 100644
 --- a/scripts/analysis/backlog-fold.mjs
 +++ b/scripts/analysis/backlog-fold.mjs
 @@ -17,7 +17,7 @@ import fs from 'node:fs';
@@ -61,7 +61,7 @@ index 4b9f820ffa9267b03944f31f7f19ca48233a383e..9775e8522477641e71f49ac0098eba48
    // R6: the card edited on the board since the branch point
    const mb = g('merge-base', head, T).stdout.trim();
    const blob = (rev) => g('rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
-@@ -407,4 +407,87 @@ async function main() {
+@@ -407,4 +407,91 @@ async function main() {
    return 0;
  }
  
@@ -94,12 +94,17 @@ index 4b9f820ffa9267b03944f31f7f19ca48233a383e..9775e8522477641e71f49ac0098eba48
 +  if (mt.status > 1) return unread('git merge-tree', mt.stderr);
 +  const mtLines = mt.stdout.split('\n').filter(Boolean);
 +  const conflicts = mt.status === 1 ? mtLines.slice(1) : [];
-+  const gs = generatedSet((p) => showAt(head, p));
-+  const P = new Set([...lanePaths, ...gs.set.flatMap((w) => w.outputs)]);
-+  if ([...lanePaths, ...conflicts].some((p) => gs.family.some((w) => inSet(p, w)))) {
-+    for (const w of gs.family) for (const o of w.outputs) P.add(o);
-+    if (gs.landing) P.add(gs.landing);
-+    for (const d of gs.family.flatMap((w) => w.dirs ?? [])) for (const rev of [head, T]) {
++  // round 1 fix out-code-review-p1#1: the writer set of the head table and of the merged tree together, since the fold runs its writers on the merged tree (foldStep)
++  const tree = mtLines[0] ?? '';
++  if (!tree) return unread('git merge-tree', 'no merged tree id');
++  const gsH = generatedSet((p) => showAt(head, p));
++  const gsT = generatedSet((p) => showAt(tree, p));
++  const sets = [...gsH.set, ...gsT.set]; const family = [...gsH.family, ...gsT.family]; const landings = [gsH.landing, gsT.landing].filter(Boolean);
++  const P = new Set([...lanePaths, ...sets.flatMap((w) => w.outputs)]);
++  if ([...lanePaths, ...conflicts].some((p) => family.some((w) => inSet(p, w)))) {
++    for (const w of family) for (const o of w.outputs) P.add(o);
++    for (const l of landings) P.add(l);
++    for (const d of [...new Set(family.flatMap((w) => w.dirs ?? []))]) for (const rev of [head, T]) {
 +      const ls = g('ls-tree', '-r', '--name-only', rev, '--', d);
 +      if (ls.status !== 0) return unread('git ls-tree', ls.stderr);
 +      for (const p of ls.stdout.split('\n').filter(Boolean)) P.add(p);
@@ -118,7 +123,7 @@ index 4b9f820ffa9267b03944f31f7f19ca48233a383e..9775e8522477641e71f49ac0098eba48
 +    const atTip = showAt(w.tip, w.cardFile);
 +    if (atTip === null) return bad(`card unreadable at ${String(w.tip).slice(0, 9)}`);
 +    let onDisk = null;
-+    try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch { onDisk = null; }
++    try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch (e) { return bad(`card unreadable on disk (${e.code ?? e.message})`); } // round 1 fix out-code-review-p1#3: fail closed (RR-0842 item 3)
 +    const sets = [atL, atTip, onDisk, atHead].filter((x) => x !== null).map(filesEntries);
 +    if (sets.every((s) => s === null)) return bad('no Files line');
 +    const entries = sets.flatMap((s) => s ?? []);
@@ -138,8 +143,7 @@ index 4b9f820ffa9267b03944f31f7f19ca48233a383e..9775e8522477641e71f49ac0098eba48
 +    const read = (text, where) => { try { const j = JSON.parse(text ?? ''); if (!j || typeof j !== 'object') throw new Error('not an object'); return { j }; } catch (e) { return { err: unread(`${TABLE} at ${where}`, e.message) }; } };
 +    const a = read(showAt(head, TABLE), 'head');
 +    if (a.err) return a.err;
-+    const tree = mtLines[0] ?? '';
-+    const b = read(tree ? showAt(tree, TABLE) : null, 'the merged tree');
++    const b = read(showAt(tree, TABLE), 'the merged tree');
 +    if (b.err) return b.err;
 +    const changed = CLOSE_KEYS.filter((k) => JSON.stringify(a.j[k]) !== JSON.stringify(b.j[k]));
 +    if (changed.length) return `R5: this fold changes ${changed.join(', ')} of ${TABLE} while lane(s) are in the review-to-close window: ${names(win)} (their close compares these keys with the board's, check-lane-close.mjs:1060; Spec 137 7.4; fold after their close)`;
@@ -188,7 +192,7 @@ index 03a6e9fd6eaccf8b2663c7cc17a7acb67c1fb512..13e9dc9f1a437373c7e7c4108d952392
    "increment_docs": {
      "F": "inc-F", "S": "inc-S", "1-2": "inc-1-2", "1": "inc-1", "3": "inc-3", "4": "inc-4", "5": "inc-5", "6": "inc-6",
 diff --git a/src/tests/backlog/backlog-fold.logic.test.ts b/src/tests/backlog/backlog-fold.logic.test.ts
-index 238ec0818d6fef760246368fe121da163e10b6c3..a4e2aee1846a0b0e7825be62a6f2dd48496a8b76 100644
+index 238ec0818d6fef760246368fe121da163e10b6c3..4432a87386a0a5fa7232e93f9d22cff3502d29d0 100644
 --- a/src/tests/backlog/backlog-fold.logic.test.ts
 +++ b/src/tests/backlog/backlog-fold.logic.test.ts
 @@ -108,12 +108,13 @@ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
@@ -222,7 +226,7 @@ index 238ec0818d6fef760246368fe121da163e10b6c3..a4e2aee1846a0b0e7825be62a6f2dd48
    });
  });
  
-@@ -435,3 +436,119 @@ describe('task-498 C4: liveLanes and the push check (RR-0762 D2 wide)', () => {
+@@ -435,3 +436,141 @@ describe('task-498 C4: liveLanes and the push check (RR-0762 D2 wide)', () => {
      expect(p.wt).toMatch(/wt-p1$/);
    });
  });
@@ -235,7 +239,9 @@ index 238ec0818d6fef760246368fe121da163e10b6c3..a4e2aee1846a0b0e7825be62a6f2dd48
 +  const other = (b: B, files: string) => { const t2 = mk(b.board, 'Other card', ['-d', `Files: ${files}`, '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
 +  const review = (l: L) => { write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`); work(l, { 'src/y.ts': 'y\n' }); write(l.wt, `${LD(l.name)}/in-out-code-review-p1.txt`, 'input\n'); };
 +  const cardOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;
-+  type WR = (a: { board: string; head: string; T: string; win: unknown[]; showAt: (rev: string, p: string) => string | null }) => string | null;
++  // round 1 fix out-code-review-p1#5: win typed with the lane shape windowRefusal reads (type-only)
++  type WinLane = { lane: string; task: string; stage: string; worktree: string; tip: string; cardFile: string; folder: string | null };
++  type WR = (a: { board: string; head: string; T: string; win: WinLane[]; showAt: (rev: string, p: string) => string | null }) => string | null;
 +  const mod = async () => await import(SCRIPT) as { windowRefusal: WR; laneLaunchOf: (a: { board: string; lane: string; cardFile: string }) => string | null };
 +  const fw1 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const l1 = closedLane(b); review(l2); return { b, l1, l2 }; };
 +  const fw4 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const rel = cardOf(b, l2.task); const l1 = take(b, b.task, 't1'); work(l1, { 'src/x.ts': '2\n', [rel]: `${fs.readFileSync(path.join(b.board, rel), 'utf8')}\nedited by t1\n` }); close(l1); review(l2); return { b, l2, rel }; };
@@ -305,7 +311,7 @@ index 238ec0818d6fef760246368fe121da163e10b6c3..a4e2aee1846a0b0e7825be62a6f2dd48
 +  });
 +  it('FW5e: windowRefusal on a folder that is not a repository, with a lane in the window, refuses as unreadable; with an empty window it returns null', async () => {
 +    const m = await mod();
-+    const win = [{ lane: 't2', task: 'task-2', stage: 'output review', worktree: '/nowhere', tip: 'c'.repeat(40), cardFile: 'backlog/tasks/task-2 - x.md', folder: null }];
++    const win: WinLane[] = [{ lane: 't2', task: 'task-2', stage: 'output review', worktree: '/nowhere', tip: 'c'.repeat(40), cardFile: 'backlog/tasks/task-2 - x.md', folder: null }];
 +    expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win, showAt: () => null })).toMatch(/^R5: cannot read the fold's changed paths/);
 +    expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win: [], showAt: () => null })).toBeNull();
 +  });
@@ -339,6 +345,26 @@ index 238ec0818d6fef760246368fe121da163e10b6c3..a4e2aee1846a0b0e7825be62a6f2dd48
 +    G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board widens t2');
 +    const before = stateOf(b);
 +    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): src/x\\.ts`));
++    unchanged(b, before);
++  });
++  // round 1 fix out-code-review-p1#3 (grounder Marten-Rule-O516, MED; RR-0842 item 3, fail closed): an on-disk card that cannot be read refuses, live and dry run alike
++  it('FW10: a window lane whose card cannot be read on disk refuses the fold as unreadable; --dry-run gives the same stderr', () => {
++    const { b, l2 } = fw1(); const rel = cardOf(b, l2.task);
++    fs.rmSync(path.join(l2.wt, rel));
++    const before = stateOf(b);
++    const dr = fold(b, ['--dry-run']); const live = fold(b);
++    refused(live, new RegExp(`R5: cannot read the covered paths of lane t2 ${l2.task} \\(\\S+\\): card unreadable on disk \\(ENOENT\\); the fold cannot be proved to leave its window untouched \\(fail closed\\)`));
++    expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
++    unchanged(b, before);
++  });
++  // round 1 fix out-code-review-p1#1 (grounder Marten-Rule-O516, MED; RR-0842 item 1): the writer set is read from the head table and from the merged tree, so a lists row the lane adds counts its output
++  it('FW12: the lane adds a lists row whose output docs/gen2.md a window lane covers, without touching docs/gen2.md: refused naming t2 and docs/gen2.md; --dry-run gives the same stderr', () => {
++    const b = makeBoard(); const l2 = other(b, 'docs/gen2.md');
++    closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: `${JSON.stringify({ lists: { gen: { file: 'docs/gen.md', whole: true, generated_by: 'scripts/gen.mjs' }, gen2: { file: 'docs/gen2.md', whole: true, generated_by: 'scripts/gen.mjs' } } }, null, 2)}\n` } }); review(l2);
++    const before = stateOf(b);
++    const dr = fold(b, ['--dry-run']); const live = fold(b);
++    refused(live, new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): docs/gen2\\.md \\(`));
++    expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
 +    unchanged(b, before);
 +  });
 +});
