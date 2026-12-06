@@ -3,15 +3,30 @@ id: TASK-515
 title: >-
   McFix rules: the lane makes the board merges into a running lane; practice 1
   is brought into line with Spec 137 sections 7.4 and 7.5
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcfix515'
 created_date: '2026-12-06T00:20:00Z'
-updated_date: '2026-12-06T15:19:00Z'
+updated_date: '2026-12-06T15:35:00Z'
 labels:
   - LANE-RECORDS
   - tooling
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-515/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-515/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-515/seat-integration-1.md
+  - docs/reports/reviews/task-515/seat-reality-check-1.md
+  - docs/reports/reviews/task-515/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: medium
 type: fix
 ordinal: 200210
@@ -53,7 +68,7 @@ Files: scripts/analysis/backlog-lane.mjs, docs/specs/00-architecture/137_mcqueue
 
 <!-- SECTION:PLAN:BEGIN -->
 Planner: planner seat for task-515 (Opus)
-Plan id: PLAN-515-v1
+Plan id: PLAN-515-v2
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 Head read: wf2/board b47ab56b16987faf4cb5c5922d045f7e4aa88f55 (/Users/brettpreston_macmini/Buildo-wt-board). Read-only. I wrote no files and ran no tests, hooks or generators. I ran read-only git and grep, the backlog CLI view, and `rule-lists.mjs resolve`.
@@ -78,35 +93,41 @@ Head read: wf2/board b47ab56b16987faf4cb5c5922d045f7e4aa88f55 (/Users/brettprest
 (a) scripts/analysis/backlog-lane.mjs:168. Only the end of the string changes. The head stays as it is, so :399 stays green.
 Old: `the orchestrator sends rulings as text and makes the board merges into the lane.',`
 New: `the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names (RR-0820; Spec 137 7.4, 7.5).',`
-Nothing else in the file changes: not the :166 comment, not practices 2 to 4, not MERGE_LINE.
+Nothing else in the file changes: not the :166 comment, not the :172 comment (its cite 137_mcqueue.md:218 stays right because no line of Spec 137 moves), not practices 2 to 4, not MERGE_LINE.
+No clause on who resolves a card-file conflict is added. Practice 1's first half (only the lane writes its card file) is kept word for word. RR-0820 (:4329) settles who makes the merge, not conflict handling, and a conflict clause is a rule neither the card nor a ruling names (124a:992). Reading (mine, not a ruling): the lane that makes the merge resolves a conflict in its merge commit. Pending, not built: a written conflict rule would be a new card on the operator's word (RR-0693).
 
-(b) docs/specs/00-architecture/137_mcqueue.md. Line :154 is kept byte for byte (prior text kept). Insert one blank line and one new line after :154, so "## 5." moves from :156 to :158. Use the date of the work commit; 2026-12-06 if it is built today.
-New line: `Dated note 2026-12-06 (M-246, prior text kept; task-515, lane mcfix515; operator, verbatim, RR-0820, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327` "frozen yes - lane merges yes"): practice 1's last clause now reads "the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names", as sections 7.4 and 7.5 say.`
-Sections 7.4, 7.5 and 7.6 do not change, so the Known traps hash dd765dcdab10 does not move.
+(b) docs/specs/00-architecture/137_mcqueue.md. Line :154 is kept byte for byte (prior text kept). Append the note at the end of line :154, on the same line after one space; insert no line, so no later line of the spec moves (7.4 stays at :218, 7.5 at :221, "## 5." at :156, the file at 238 lines) and the spec diff is one changed line. The 2026-12-04 practice 4 addition took this form ("Dated 2026-12-04 (task-498; RR-0751" is inside :154), and it keeps Rule 4 (:103) and Rule 10 (:125): a verbatim dated note on its row, prior text kept. A new line would stale line cites: check-lane-close.mjs reads a cited line from the lane's own tree (:62, :473-480), at close (:747) and in --outcomes (:1252), so a lane that merges the fold after writing a GROUNDER.md that cites a Spec 137 line after :154 would fail. Use the date of the work commit; 2026-12-06 if it is built today.
+New text, appended to :154 after one space: `Dated note 2026-12-06 (M-246, prior text kept; task-515, lane mcfix515; operator, verbatim, RR-0820, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327` "frozen yes - lane merges yes"): practice 1's last clause now reads "the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names", as sections 7.4 and 7.5 say.`
+The new note holds no backticked src/ path: scripts/generate-system-map.mjs:90 scans a spec with no Target Files section for backticked src/ paths, and Spec 137 has none.
+Sections 7.4, 7.5 and 7.6 do not change, and no line of Spec 137 other than :154 changes, so the Known traps hash dd765dcdab10 does not move.
 
 (c) src/tests/backlog/backlog-lane.logic.test.ts, case L2 (:397-405). Add assertions to the existing case; add no new it().
 Inside the for loop, after :399:
 `expect(e).toContain('the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names');`
 `expect(e).not.toContain('makes the board merges into the lane');`
 After the loop (fs, path and ROOT are already used by L3 in this file):
-`const note = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8').split('\n').find((l) => l.startsWith('Dated note ') && l.includes('task-515')) ?? '';`
+The first after-loop assertion counts the marker: the whole spec holds exactly one occurrence of the marker (M-246, prior text kept; task-515, lane mcfix515; and a missing note fails there as expected 0 to be 1. The test finds the note by the 2026-12-02 prefix that SP3 uses, not by task-515, and pins the kept old clause (prior text kept).
+`const specText = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');`
+`expect(specText.split('(M-246, prior text kept; task-515, lane mcfix515;').length - 1).toBe(1);`
+`const note = specText.split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a')) ?? '';`
+`expect(note).toContain('the orchestrator sends rulings as text and makes the board merges into the lane;');`
 `expect(note).toContain('RR-0820');`
 `expect(note).toContain('the lane makes the board merges into its own worktree, of a board commit the orchestrator names');`
 
 ## 4. Tests: red first, then green
 - Red: stage only the test change, with the task file, and commit through the real hooks. The pre-commit related run fails L2 at the first new toContain with: AssertionError: expected '<brief text>' to contain 'the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names'. The summary is "× ... L2: every brief, build or record-only, holds lane practice lines 1 to 3; ..." and "Tests 1 failed". The commit is refused. Keep that output as docs/reports/lanes/<date>/mcfix515/red-L2.out, in the form task-509 used for red-C2.out. Do not run the test file or the suite from the session (lane-guard B6).
-- Green: make edits (a) and (b), then commit all three files with the task file. The related run passes L2: all four new assertions pass, along with :399 to :403. Keep the output as green-L2.out.
+- Green: make edits (a) and (b), then commit all three files with the task file. The related run passes L2: all six new assertions pass, along with :399 to :403. Keep the output as green-L2.out.
 - Survive both ways:
   - backlog-lane L3 reads the 7.4 merge sentence, and 7.4 does not change.
-  - backlog-brief.logic.test.ts SP3 (:325) finds the line that starts 'Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a' and checks it holds '(4) the orchestrator runs the station suite'. That line is kept.
+- backlog-brief.logic.test.ts SP3 (:325) finds the line that starts 'Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a' and checks it holds '(4) the orchestrator runs the station suite'. That line is kept. It gains the note at its end and SP3 still passes.
   - backlog-brief KT1 (:138) caps the 7.6 lines, and 7.6 does not change.
 - No test count and no exact-list pin moves.
 
 ## 5. Every other place that states or pins the sentence (git grep at b47ab56b1)
 - scripts/analysis/backlog-lane.mjs:168: changes (section 3a).
-- docs/specs/00-architecture/137_mcqueue.md:154: kept as prior text; the dated note is added after it (section 3b).
+- docs/specs/00-architecture/137_mcqueue.md:154: kept as prior text; the dated note is appended at the end of the same line (section 3b).
 - src/tests/backlog/backlog-lane.logic.test.ts:399: unchanged, because it pins only the head of the sentence, which is kept. L2 gains the new assertions.
-- backlog/tasks/task-483, task-491 and task-509 quote the old clause. They are records of earlier cards and do not change.
+- backlog/tasks/task-483, task-491 and task-509 quote the old clause, and task-492 (line 514) and task-494 (line 464) also state the old rule in their standing lane rules. They are BUILT records of earlier cards, outside the Files line, and do not change.
 - Records under docs/reports quote the old clause and do not change:
   - lane records: docs/reports/lanes/2026-12-02/mctool483/in-out-code-review-p1.txt; 2026-12-04/mctool498/red-C1.out and in-out-code-review-p1.txt; 2026-12-03/mctool493/red-A1.out, red-A1-R3-draft.out, red-A2.out and red-A4.out;
   - review records: docs/reports/reviews/task-483, task-491 and task-509 (context-rN.md, in-plan-*.txt, FINDINGS-PLAN.md, GROUNDER-PLAN.md, seat-regression-1.md).
@@ -144,13 +165,14 @@ If the fold's --check shows any of them moving, stop (section 8).
 - Stop if, after the change, any test other than L2 fails in the related run or the station. No re-pin outside the three files.
 - Stop if the commit gate asks for a McBylaws-Task or McFrontend-Task trailer, or if the Files-line check refuses a path.
 - Stop if the fold's regeneration moves any generated output.
+- Stop if the spec diff changes more than line :154.
 - Do not touch sections 7.4, 7.5 or 7.6, practices 2 to 4, MERGE_LINE, fold code or hooks. Add no tool, field or rule.
 
 ## 9. Rule lists
 `resolve --files "<the Files line>" --type fix --letter 1` (m-3 is "[1]") gives: agents-s5-1to3, agents-s7-s11 (lane-tools row), eng-all (lane-tools, specs-docs, tests), plan-protocol, inc-1 and ms-1. exempt and unmatched are empty. queue-137 is not attached.
 
 ## Known traps
-1: not applicable, no test is added or removed; four assertions join the existing L2 case so no count moves in any commit
+1: not applicable, no test is added or removed; six assertions join the existing L2 case so no count moves in any commit
 2: applies, sections 5 and 6 (no generated output moves; the fold's regeneration is a stop if it does)
 3: applies, section 7 step 3 (the commit body names rulings by RR number or in words and carries no M-246 or other gated id)
 4: applies, sections 1 to 3 (every cite re-read at b47ab56b1; lanes 512, 130 and 503 change none of the three files, their merge-base diffs are empty)
@@ -164,4 +186,14 @@ If the fold's --check shows any of them moving, stop (section 8).
 12: not applicable, no UI changes; the three paths are a script, a spec and a test
 13: not applicable, no no-value or placeholder copy is written or changed by this fix
 14: not applicable, task-515 is a fresh card and no earlier fold carried items to it
+
+Plan review round 1: 9 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-515/GROUNDER-PLAN.md; triage docs/reports/reviews/task-515/TRIAGE-PLAN.md
+integration#1 MED folded insert no line, so n
+regression#2 MED folded task-492 (line 514)
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06 taken on the board at lane launch (lane mcfix515, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix515, branch wf2/mcfix515), RR-0240
+<!-- SECTION:NOTES:END -->
