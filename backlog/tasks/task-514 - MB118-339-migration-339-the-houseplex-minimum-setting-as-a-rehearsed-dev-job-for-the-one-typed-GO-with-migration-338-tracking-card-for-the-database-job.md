@@ -8,6 +8,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-06T00:09:00Z'
+updated_date: '2026-12-06T15:09:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -34,3 +35,9 @@ Steps, in order; each is ticked in the notes with its evidence path when done:
 
 Not in scope: production; the dev recompute (GO-2, task-496); any change to the migration 338 job as built; any re-capture.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-06 (M-246, prior text kept; MB-118 · McBylaws · job MB118-339; operator, verbatim: "1 y 2y 3y status update: all lanes and database and the queued tasks and whether they are optimized", his "3y" covering the seat's file). RR-0826: step 2 (the re-run safety read) was missed before the rehearsal and the dev run and done after them by the separate seat Dotterel-Seat-I339: 6 findings (5 LOW, 1 NIT), none CRITICAL or HIGH, safe to re-run. Its returned text was placed by the orchestrator byte for byte as ~/Buildo-scratch/dbjobs/MB118-339/IDEMPOTENCY-LENS.md (sha256 96ccf6845bdf60a5a332dac4551ea761349cb15b4315b0b6257637afc9424385), to be confirmed by the seat by hash.
+<!-- SECTION:NOTES:END -->

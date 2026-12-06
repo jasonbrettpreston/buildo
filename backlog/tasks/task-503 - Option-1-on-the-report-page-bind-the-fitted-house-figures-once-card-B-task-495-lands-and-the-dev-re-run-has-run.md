@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-06T00:09:00Z'
+updated_date: '2026-12-06T15:11:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -421,16 +421,31 @@ Acceptance:
 - The station suite runs before the output review.
 - The fold only after the dev read of section 4.
 
-Plan review round 1: 15 folded, 0 task, 1 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-503/GROUNDER-PLAN.md; triage docs/reports/reviews/task-503/TRIAGE-PLAN.md
-plan-compliance-inc-1#3 MED folded The check that relea
-plan-compliance-mobile-99-p2#1 MED folded ONE pending set (pla
-plan-compliance-plan-protocol#1 MED folded T3: replaces :547-55
-plan-compliance-surface-136#5 MED folded exactly five are pen
-plan-error-paths#2 MED folded New case (plan-error
-plan-error-paths#4 MED folded asserts more than ze
+Superseded plan review round 1: 15 folded, 0 task, 1 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-503/GROUNDER-PLAN.md; triage docs/reports/reviews/task-503/TRIAGE-PLAN.md
+Superseded round 1 plan-compliance-inc-1#3 MED folded The check that relea
+Superseded round 1 plan-compliance-mobile-99-p2#1 MED folded ONE pending set (pla
+Superseded round 1 plan-compliance-plan-protocol#1 MED folded T3: replaces :547-55
+Superseded round 1 plan-compliance-surface-136#5 MED folded exactly five are pen
+Superseded round 1 plan-error-paths#2 MED folded New case (plan-error
+Superseded round 1 plan-error-paths#4 MED folded asserts more than ze
+Superseded round 1 integration#5 MED folded .cursor/MCFRONTEND-Q
+Superseded round 1 reality-check#1 HIGH ruling RR-0786
+Superseded round 1 reality-check#2 HIGH folded task-508 (mcengine50
+Superseded round 1 regression#5 MED folded asserts more than ze
+
+Plan review round 1: 16 folded, 0 task, 2 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-503/GROUNDER-PLAN.md; triage docs/reports/reviews/task-503/TRIAGE-PLAN.md
+plan-compliance-inc-1#2 MED folded the lane re-reads th
+plan-compliance-mobile-90#1 MED folded the lane re-reads th
+plan-compliance-mobile-98#1 MED folded the lane re-reads th
+plan-compliance-ms-1#1 MED folded the lane re-reads th
+plan-compliance-ms-1#2 MED folded the lane re-reads th
+plan-compliance-plan-protocol#1 MED folded the lane re-reads th
+plan-compliance-surface-136#2 MED folded its db-type lock is
+plan-compliance-surface-136#3 MED folded the lane re-reads th
+plan-ux#1 MED ruling RR-0385
 integration#5 MED folded .cursor/MCFRONTEND-Q
 reality-check#1 HIGH ruling RR-0786
-reality-check#2 HIGH folded task-508 (mcengine50
+reality-check#2 HIGH folded it had on its Files
 regression#5 MED folded asserts more than ze
 <!-- SECTION:PLAN:END -->
 
@@ -468,4 +483,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0794 · task-503 · Backlog; o
 - Dated note 2026-12-04 (owed from task-132 round 2, reality-check#1; RR-0794, RR-0694). The Option 1 and Option 2 Front yard sheet rows get the content part "(estimated)" (row.estimated, brief B9.14.1) beside the value, as draft v3 draws "4.37 m (estimated)" on the Option 1 and 2 sheets. It uses the sub-id row join that task-132 builds in both renderers.
 
 Binding note from the plan grounder's stamp re-read (Ledger-Rule-M4, RE-READ: PASS on the notes-only diff since 6eb1e2263, 2026-12-05): the lane re-reads the owed notes at launch and picks the T9 pin (26 or 25) and the :775 and :129 pins by which of task-503 and task-132 folds first.
+
+Dated note 2026-12-06 (M-246, prior text kept; MF-113 · McFrontend · lane mcreport503; operator, verbatim: "1 y 2y 3y status update: all lanes and database and the queued tasks and whether they are optimized", his "3y" answering "who places a read-only grounder's or seat's file? I recommend a byte-for-byte copy by me, confirmed by the author by hash"; then "Ensure 3 y is compliant"). RR-0826: the round 2 plan ruling and fold check of the read-only plan grounder Curlew-Rule-P503b were placed by the orchestrator byte for byte from its returned text and confirmed by it by sha256; a separate grounder (Whimbrel-Rule-P826) ruled the route compliant on conditions (exact bytes, the author confirms, any later Plan line comes from the author, the commit says who placed the files).
 <!-- SECTION:NOTES:END -->
