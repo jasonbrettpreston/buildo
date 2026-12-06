@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix515'
 created_date: '2026-12-06T00:20:00Z'
-updated_date: '2026-12-06T15:41:00Z'
+updated_date: '2026-12-06T16:01:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -200,4 +200,6 @@ regression#2 MED folded task-492 (line 514)
 2026-12-06 lane mcfix515 session 1: red first (plan section 4): L2 gains the six assertions of plan section 3(c); the test-only commit attempt with the task file is kept as docs/reports/lanes/2026-12-06/mcfix515/red-L2.out.
 
 2026-12-06 red shown: the test-only attempt was refused by the pre-commit related run, L2 failing at the first new toContain (Tests 1 failed | 131 passed); evidence docs/reports/lanes/2026-12-06/mcfix515/red-L2.out. Work commit: edits (a) backlog-lane.mjs:168 end of the practice 1 string and (b) the dated note appended to 137_mcqueue.md:154 after one space (one changed line, file stays 238 lines), with the six L2 assertions (c). Green is this commit's hook output, kept as docs/reports/lanes/2026-12-06/mcfix515/green-L2.out; it cannot be inside the commit that produces it, so it lands with the lane's next records commit (deviation from plan section 7 step 3 wording, as task-509 carried green-C2.out in its next commit).
+
+2026-12-06 green: work commit ffdb6ec27 landed through the real hooks, pre-commit related run Tests 132 passed (132), GATE OK, POLICY CHECKS OK; evidence docs/reports/lanes/2026-12-06/mcfix515/green-L2.out, committed after the work commit because the station refused an unclean worktree (remedy: commit first).
 <!-- SECTION:NOTES:END -->
