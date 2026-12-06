@@ -126,4 +126,4 @@ regression#7 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-fitte
 - exploit: none (no money, auth decision or PII in this card).
 - red-green: none (no test, hook or suite was run; one read-only in-memory node run of validateCatalogue and topoOrder over a scratch copy of the seeds with the four modelled rows, nothing written; dry-run reads of check-lane-close --outcomes and backlog-lane --dry-run only).
 
-Plan: task-130 sha256:5748eea117b6
+Plan: task-130 sha256:aaeb3ec6dc8c
