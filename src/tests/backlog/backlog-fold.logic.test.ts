@@ -108,12 +108,13 @@ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
     refused(fold(b), /R4: close first: task-\d+ is RUNNING in the lane tip/);
     unchanged(b, before);
   });
-  it('F3: another live RUNNING lane with an untracked in-out-code-review-p1.txt is refused naming it; controls: that lane BUILT with its tip in the board, a branch with out files but no worktree, a lane with no review files', () => {
-    const mkOther = (b: B) => { const t2 = mk(b.board, 'Other card', ['-d', 'Files: src/y.ts', '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
-    const b = makeBoard(); const l2 = mkOther(b); closedLane(b);
+  // task-516 part C (RR-0842): the first block's other lane covers src/x.ts, which the fold changes, so the narrowed R5 still refuses it
+  it('F3: another live RUNNING lane with an untracked in-out-code-review-p1.txt whose Files line covers a path the fold changes is refused naming it and the path; controls: that lane BUILT with its tip in the board, a branch with out files but no worktree, a lane with no review files', () => {
+    const mkOther = (b: B, files = 'src/y.ts') => { const t2 = mk(b.board, 'Other card', ['-d', `Files: ${files}`, '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
+    const b = makeBoard(); const l2 = mkOther(b, 'src/y.ts, src/x.ts'); closedLane(b);
     write(l2.wt, `${LD('t2')}/TASK`, `${l2.task}\n`); work(l2, { 'src/y.ts': 'y\n' }); write(l2.wt, `${LD('t2')}/in-out-code-review-p1.txt`, 'input\n');
     const before = stateOf(b);
-    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\)`));
+    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): src/x\\.ts \\(Spec 137 7\\.4; fold after their close\\)`));
     unchanged(b, before);
     // control 1: the other card BUILT on the board with its tip in the board is not live
     const c = makeBoard(); const o = mkOther(c); write(o.wt, `${LD('t2')}/out-code-review.txt`, 'x\n');
@@ -189,10 +190,10 @@ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
     const b = makeBoard(); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n' });
     write(b.board, 'stray.txt', 'x');
     refused(fold(b), /R2: /);
-    const c = makeBoard(); const t2 = mk(c.board, 'Other card', ['-d', 'Files: src/y.ts', '--type', 'build']); G(c.board, 'add', '-A'); G(c.board, 'commit', '-q', '-m', 'other'); const o = take(c, t2, 't2');
+    const c = makeBoard(); const t2 = mk(c.board, 'Other card', ['-d', 'Files: src/y.ts, src/x.ts', '--type', 'build']); G(c.board, 'add', '-A'); G(c.board, 'commit', '-q', '-m', 'other'); const o = take(c, t2, 't2'); // task-516 part C: t2 covers src/x.ts, which t1 changes
     closedLane(c); write(o.wt, `${LD('t2')}/TASK`, `${t2}\n`); work(o, { 'src/y.ts': 'y\n' }); write(o.wt, `${LD('t2')}/out-code-review.txt`, 'x\n');
     backlog(c.board, ['task', 'edit', c.task, '--append-notes', 'board edit']); G(c.board, 'add', '-A'); G(c.board, 'commit', '-q', '-m', 'board edit');
-    refused(fold(c), /R5: /);
+    refused(fold(c), /R5: lane\(s\) in the review-to-close window whose covered paths this fold changes: t2 /);
   });
 });
 
@@ -433,5 +434,121 @@ describe('task-498 C4: liveLanes and the push check (RR-0762 D2 wide)', () => {
     expect(r.status, r.stdout + r.stderr).toBe(1);
     expect(r.stderr).toMatch(/cannot read lane p1 \(\S*wt-p1\): branch wf2\/p1 does not resolve; the push is not cleared/); // git lists the worktree by its real path
     expect(p.wt).toMatch(/wt-p1$/);
+  });
+});
+
+// task-516 part C (RR-0842 "Q2 yes"; Spec 137 7.4): R5 refuses a fold only for a window lane whose covered paths the fold changes, a change to one of the four close-check keys of
+// scripts/analysis/rule-lists.json, or a lane whose state cannot be read; no override flag, and --dry-run refuses what a live run refuses; the push check is unchanged
+describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
+  const TABLE = 'scripts/analysis/rule-lists.json';
+  const tableWith = (extra: Record<string, unknown>) => `${JSON.stringify({ ...extra, lists: { gen: { file: 'docs/gen.md', whole: true, generated_by: 'scripts/gen.mjs' } } }, null, 2)}\n`;
+  const other = (b: B, files: string) => { const t2 = mk(b.board, 'Other card', ['-d', `Files: ${files}`, '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
+  const review = (l: L) => { write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`); work(l, { 'src/y.ts': 'y\n' }); write(l.wt, `${LD(l.name)}/in-out-code-review-p1.txt`, 'input\n'); };
+  const cardOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;
+  type WR = (a: { board: string; head: string; T: string; win: unknown[]; showAt: (rev: string, p: string) => string | null }) => string | null;
+  const mod = async () => await import(SCRIPT) as { windowRefusal: WR; laneLaunchOf: (a: { board: string; lane: string; cardFile: string }) => string | null };
+  const fw1 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const l1 = closedLane(b); review(l2); return { b, l1, l2 }; };
+  const fw4 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const rel = cardOf(b, l2.task); const l1 = take(b, b.task, 't1'); work(l1, { 'src/x.ts': '2\n', [rel]: `${fs.readFileSync(path.join(b.board, rel), 'utf8')}\nedited by t1\n` }); close(l1); review(l2); return { b, l2, rel }; };
+  it('FW1: a window lane whose Files line covers none of the fold\'s paths does not block it (two parents); the push check still names that lane (exit 3)', () => {
+    const { b, l1, l2 } = fw1(); const T = headOf(l1.wt); const old = headOf(b.board);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(parents(b.board)).toEqual([old, T]);
+    const p = run('node', [SCRIPT, '--push-check', '--board', b.board], { env: b.env });
+    expect(p.status, p.stdout + p.stderr).toBe(3);
+    expect(p.stderr).toContain(`t2 ${l2.task} output review`);
+  });
+  for (const key of ['base_ref', 'finished_statuses', 'protected_paths', 'exempt']) {
+    it(`FW2: a fold that changes ${key} of the table is refused while a lane is in the window, naming the key`, () => {
+      const b = makeBoard(); const l2 = other(b, 'src/y.ts'); closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: tableWith({ [key]: ['changed'] }) } }); review(l2);
+      const before = stateOf(b);
+      refused(fold(b), new RegExp(`R5: this fold changes ${key} of scripts/analysis/rule-lists\\.json while lane\\(s\\) are in the review-to-close window: t2 ${l2.task} output review`));
+      unchanged(b, before);
+    });
+  }
+  it('FW2 control: a fold that changes only lists in the table is not refused by R5', () => {
+    const b = makeBoard(); const l2 = other(b, 'src/y.ts');
+    closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: `${JSON.stringify({ lists: { gen: { file: 'docs/gen.md', whole: true, generated_by: 'scripts/gen.mjs' }, more: { file: 'docs/src.txt', whole: true } } }, null, 2)}\n` } }); review(l2);
+    const r = fold(b);
+    expect(r.stderr).not.toMatch(/R5: /);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+  it('FW3: a window lane covering docs/gen.md is refused although the lane changes only src/x.ts, because the fold\'s writer rewrites docs/gen.md on every fold', () => {
+    const b = makeBoard(); const l2 = other(b, 'docs/gen.md'); closedLane(b); review(l2);
+    const before = stateOf(b);
+    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): docs/gen\\.md \\(`));
+    unchanged(b, before);
+  });
+  it('FW4: a fold whose diff edits the window lane\'s own card is refused naming the card path', () => {
+    const { b, l2, rel } = fw4();
+    const before = stateOf(b);
+    const r = fold(b);
+    refused(r, new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review`));
+    expect(r.stderr).toContain(rel);
+    unchanged(b, before);
+  });
+  it('FW5: a window lane whose branch deletes its card is refused as unreadable; a listed worktree with a deleted branch ref gives the liveLanes R5 line', () => {
+    const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const rel = cardOf(b, l2.task); closedLane(b); review(l2);
+    G(l2.wt, 'rm', '-q', rel); { const e = G(l2.wt, 'commit', '-q', '-m', `drop card\n\nTask: ${l2.task}\n`); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    const before = stateOf(b);
+    refused(fold(b), new RegExp(`R5: cannot read the covered paths of lane t2 ${l2.task} \\(\\S+\\): card unreadable at [0-9a-f]{9}; the fold cannot be proved to leave its window untouched \\(fail closed\\)`));
+    unchanged(b, before);
+    const c = makeBoard(); const m2 = other(c, 'src/y.ts'); closedLane(c); review(m2);
+    G(c.board, 'update-ref', '-d', 'refs/heads/wf2/t2');
+    refused(fold(c), /R5: cannot read lane t2 \(\S*wt-t2\): branch wf2\/t2 does not resolve; the window cannot be proved empty/);
+  });
+  it('FW5c: the fold changes the table and the board copy is not valid JSON: refused as unreadable', () => {
+    const b = makeBoard(); write(b.board, TABLE, '{ not json\n'); G(b.board, 'commit', '-qam', 'board table broken');
+    const l2 = other(b, 'src/y.ts'); closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: tableWith({ base_ref: 'x' }) } }); review(l2);
+    const before = stateOf(b);
+    refused(fold(b), /R5: cannot read the fold's changed paths \(scripts\/analysis\/rule-lists\.json at head: .*\); the window cannot be proved untouched \(fail closed\)/);
+    unchanged(b, before);
+  });
+  it('FW5d: the lane and the board edit the same key line of the table: refused with the conflict line, not the parse line', () => {
+    const b = makeBoard(); const l2 = other(b, 'src/y.ts'); closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: tableWith({ base_ref: 'lane' }) } }); review(l2);
+    write(b.board, TABLE, tableWith({ base_ref: 'board' })); G(b.board, 'commit', '-qam', 'board table edit');
+    const before = stateOf(b);
+    const r = fold(b);
+    refused(r, new RegExp(`R5: the fold conflicts in scripts/analysis/rule-lists\\.json while lane\\(s\\) are in the review-to-close window: t2 ${l2.task} output review`));
+    expect(r.stderr).not.toMatch(/cannot read the fold's changed paths/);
+    unchanged(b, before);
+  });
+  it('FW5e: windowRefusal on a folder that is not a repository, with a lane in the window, refuses as unreadable; with an empty window it returns null', async () => {
+    const m = await mod();
+    const win = [{ lane: 't2', task: 'task-2', stage: 'output review', worktree: '/nowhere', tip: 'c'.repeat(40), cardFile: 'backlog/tasks/task-2 - x.md', folder: null }];
+    expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win, showAt: () => null })).toMatch(/^R5: cannot read the fold's changed paths/);
+    expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win: [], showAt: () => null })).toBeNull();
+  });
+  it('FW6: --dry-run refuses exactly what a live run refuses (FW4: exit 3 both, same stderr); on FW1 it exits 0 and writes nothing', () => {
+    const { b } = fw4();
+    const dr = fold(b, ['--dry-run']); const live = fold(b);
+    expect(dr.status).toBe(3); expect(live.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
+    const c = fw1().b; const before = stateOf(c);
+    const r = fold(c, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('dry run: nothing written');
+    unchanged(c, before);
+  });
+  it('FW7: the launch commit R5 reads for a window lane equals launchCommitOf of the close check, run in the fixture board', async () => {
+    const { b, l2 } = fw1(); const rel = cardOf(b, l2.task);
+    const mine = (await mod()).laneLaunchOf({ board: b.board, lane: 't2', cardFile: rel });
+    const clc = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
+    const r = run('node', ['--input-type=module', '-e', `import { launchCommitOf } from ${JSON.stringify(clc)}; process.stdout.write(String(launchCommitOf({ ref: 'refs/heads/wf2/board', laneAssign: '@lane-t2', file: ${JSON.stringify(rel)} })));`], { cwd: b.board });
+    expect(r.status, r.stderr).toBe(0);
+    expect(mine).toMatch(/^[0-9a-f]{40}$/);
+    expect(mine).toBe(r.stdout.trim());
+  });
+  it('FW8: Spec 137 7.4 states the narrowed R5', () => {
+    const spec = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
+    const line = spec.split('\n').find((l) => l.startsWith('A lane is folded into the board with')) ?? '';
+    for (const s of ['RR-0842', 'whose covered paths the fold changes', 'base_ref, finished_statuses, protected_paths or exempt', 'cannot be read']) expect(line).toContain(s);
+  });
+  it('FW9: a board commit after the lane tip that adds src/x.ts to the window lane\'s Files line makes the fold of a src/x.ts change refused naming that lane', () => {
+    const { b, l2 } = fw1();
+    { const e = backlog(b.board, ['task', 'edit', l2.task, '-d', 'Files: src/y.ts, src/x.ts']); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board widens t2');
+    const before = stateOf(b);
+    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): src/x\\.ts`));
+    unchanged(b, before);
   });
 });

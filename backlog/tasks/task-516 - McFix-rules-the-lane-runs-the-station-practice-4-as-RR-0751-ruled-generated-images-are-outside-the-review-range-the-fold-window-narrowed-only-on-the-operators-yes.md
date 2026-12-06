@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T17:52:00Z'
+updated_date: '2026-12-06T17:55:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -409,4 +409,6 @@ regression#1 MED folded with the worktree cl
 2026-12-06 part A (plan section 7 step 2): stop 1 re-read at the lane base 76d73f7be: backlog-lane.mjs:174, Spec 137 :154 (with task-515's note) and :218 match plan section 2. Red attempt: case SO1 re-pinned to the lane running the station, committed with the card only, before the code.
 
 2026-12-06 part A landed in 840f5b6c1 (SO1 red in red-A-SO1.out: 1 failed of 132; green in green-A-SO1.out: 132 passed).
+
+2026-12-06 part C (plan section 7 step 3): red attempt: F3 and FO1 re-pinned and FW1 to FW9 (with FW5c to FW5e) added in backlog-fold.logic.test.ts, committed with the card only, before the code.
 <!-- SECTION:NOTES:END -->
