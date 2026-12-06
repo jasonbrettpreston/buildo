@@ -397,11 +397,19 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
   it('L2: every brief, build or record-only, holds lane practice lines 1 to 3; practice 4 is in build and fix briefs only', () => {
     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
       expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
+      expect(e).toContain('the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
+      expect(e).not.toContain('makes the board merges into the lane');
       expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
       expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
       expect(e).toContain('run the station after each large commit, not once at the end');
     }
+    const specText = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
+    expect(specText.split('(M-246, prior text kept; task-515, lane mcfix515;').length - 1).toBe(1);
+    const note = specText.split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a')) ?? '';
+    expect(note).toContain('the orchestrator sends rulings as text and makes the board merges into the lane;');
+    expect(note).toContain('RR-0820');
+    expect(note).toContain('the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
   });
   // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
   it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
