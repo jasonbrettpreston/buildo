@@ -4,10 +4,11 @@ title: >-
   McFix rules: the lane runs the station (practice 4 as RR-0751 ruled);
   generated images are outside the review range; the fold window narrowed only
   on the operator's yes
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T17:34:00Z'
+updated_date: '2026-12-06T17:46:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-516/seat-integration-1.md
   - docs/reports/reviews/task-516/seat-reality-check-1.md
   - docs/reports/reviews/task-516/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: medium
 type: fix
 ordinal: 201210
@@ -394,4 +403,6 @@ regression#1 MED folded with the worktree cl
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-06 Operator ruling RR-0842, verbatim: "Q2 yes" (asked: narrow the fold rule so it refuses only when the fold touches what the lane in review covers, or changes one of the four close-check settings, or the lane cannot be read; no override flag; the dry run equals the live run; Spec 137 7.4 changed in the same commit; the push rule untouched). Part (C) is ruled and is built. ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0842.
+
+2026-12-06 taken on the board at lane launch (lane mcfix516, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix516, branch wf2/mcfix516), RR-0240
 <!-- SECTION:NOTES:END -->
