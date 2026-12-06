@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-05T15:06:00Z'
+updated_date: '2026-12-06T00:09:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -104,7 +104,8 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-503-v3. task-503: Option 1 bound to the pitched fitted rows; the Option 5 and Option 6 report names.
+PLAN-503-v4. task-503: Option 1 bound to the pitched fitted rows; the Option 5 and Option 6 report names.
+v4 change (cite-only refresh): the head moves from 5e2893e1a to e256c0d85, after the folds of task-499 (ec383fa77), task-508 (7ee9b9c24), task-509 (e5e0dd1fb) and task-513 (712777a37). Four cites moved: layer3-catalogue.json :241, .cursor/MCFRONTEND-QUEUE.md :822-823, next free id MF-120 (:5) and rule-lists.json :261. The plan now says task-499 and task-508 have folded. No design, Files line, commit order or test changed.
 
 v3 folds:
 - the 15 CONFIRMED verdicts of docs/reports/reviews/task-503/GROUNDER-PLAN.md (grounder Ledger-Rule-M4, round 1);
@@ -112,17 +113,17 @@ v3 folds:
 
 0. Facts read this session, shared paths and order
 
-Head: board head 5e2893e1a on wf2/board (reality-check#6). The planner brief printed this head. Since v2 the only non-docs change is task-498's fold (51177d4d9): backlog tools, check-lane-close.mjs, rule-lists.mjs, board-commit.zsh and Spec 137 §7.4. None of this card's cites moved.
+Head: board head e256c0d85 on wf2/board (reality-check#6). The planner brief printed this head. Since v3 the board took the folds of task-499 (ec383fa77), task-508 (7ee9b9c24), task-509 (e5e0dd1fb) and task-513 (712777a37); task-495 folded earlier (508dbef03). Every repo cite was re-read at this head; four moved and are corrected: layer3-catalogue.json :241, .cursor/MCFRONTEND-QUEUE.md :822-823, the next free id MF-120 (:5) and rule-lists.json :261.
 
 Running lanes:
-- task-499 (mcapp499) changes Spec 126, 135 and 136, the F02 content and its generated copy, and surface-conformance.
-- task-508 (mcengine508) has on its Files line report-v2.decl.json, report-v2-seed/catalogue-fields.json, layer3-catalogue.json, web_landing.sample.json, every page golden under src/tests/fixtures/report-page/ and the 72 report goldens.
+- task-499 (mcapp499) folded at ec383fa77; it changed Spec 126, 135 and 136, the F02 content and its generated copy, and surface-conformance.
+- task-508 (mcengine508) folded at 7ee9b9c24; it had on its Files line report-v2.decl.json, report-v2-seed/catalogue-fields.json, layer3-catalogue.json, web_landing.sample.json, every page golden under src/tests/fixtures/report-page/ and the 72 report goldens.
 - task-511 (the overnight witness re-capture tracking card) changes no paths.
 - task-130 and task-507 are LATER. task-130's Files line also holds the declaration and catalogue-fields.
 - Trap 4: this plan cites no line in a file a running lane changes. Those files are cited by name or section only.
 
 Order (Spec 137 §7.4, "A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths"; reality-check#2):
-1. This card launches after task-499 and task-508 have both folded.
+1. This card launches after task-499 and task-508 have both folded; both have (task-499 at ec383fa77, task-508 at 7ee9b9c24).
 2. At launch the lane re-reads the declaration, catalogue-fields and layer3-catalogue lines, and re-stamps the landing fingerprint and the goldens on top of task-508's fold.
 3. If task-130 or task-507 folds while this lane runs, the lane does not merge it before its own close. The fold command regenerates the report family on the merged tree (Spec 137 §7.4: "the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture").
 4. The fold of this card waits for task-496's dev pass (section 7, R1).
@@ -150,8 +151,8 @@ o1's other pending parts (cost, size.count, notes, bigger, the neighbours lines)
 
 Fields:
 - The pitched fields are already declared by task-495: catalogue-fields.json:1396-1480 and decl :1702, :1722, :1751.
-- task-508 may move these lines; the lane re-reads them at launch.
-- front_rear_wall_width_m (layer3-catalogue.json:240) is one base row per type with no roof form. It sits outside the fitted family and is computed once per type, whatever the pitched run does, so it is stored even when the pitched run refuses. front_setback_used_m is the same (reality-check#5).
+- task-508 folded at 7ee9b9c24 and did not move these lines; the lane re-reads them at launch.
+- front_rear_wall_width_m (layer3-catalogue.json:241) is one base row per type with no roof form. It sits outside the fitted family and is computed once per type, whatever the pitched run does, so it is stored even when the pitched run refuses. front_setback_used_m is the same (reality-check#5).
 
 Binding works by building type (project.ts:141-176, :166). The record set comes from the bindings (project.ts:281-285).
 
@@ -190,8 +191,8 @@ pub/B.html of 2026-11-12 is stale (RR-0794). Where a later ruling differs from t
 - the Option 5 and 6 titles (RR-0654, RR-0655, RR-0772, RR-0777 a).
 
 Queue and ids:
-- MF-113 row: .cursor/MCFRONTEND-QUEUE.md:815-816 (integration#5).
-- Next free id: MF-119 (:5).
+- MF-113 row: .cursor/MCFRONTEND-QUEUE.md:822-823 (integration#5).
+- Next free id: MF-120 (:5).
 - Round 247 (246 is the highest).
 - No register gap.
 
@@ -346,7 +347,7 @@ After both:
 
 6. Size, re-measured from v2 plus the v3 additions
 
-Basis: task-497's per-file fold diffs at 9ef946351 (its review diff was 83,986) and task-506 (113,363 against an 89,000 guess). Goldens are exempt from review (rule-lists.json:255); the landing sample and the queue file are not.
+Basis: task-497's per-file fold diffs at 9ef946351 (its review diff was 83,986) and task-506 (113,363 against an 89,000 guess). Goldens are exempt from review (rule-lists.json:261); the landing sample and the queue file are not.
 
 | Item | Characters |
 |---|---|
@@ -381,7 +382,7 @@ R3. Refused pitched rows show the dash. Width and Front still show (the T4 case)
 
 R4. The goldens' synthetic o1 headline does not match A0175's set. This is the same as o2. T7 proves the golden 25 on the step's own rows.
 
-R5. If task-499 or task-508 changes before it folds, this card follows what lands. It launches after both fold.
+R5. task-499 folded at ec383fa77 and task-508 at 7ee9b9c24; this card follows what landed. It launches after both fold.
 
 8. Switch points
 
@@ -394,15 +395,15 @@ R5. If task-499 or task-508 changes before it folds, this card follows what land
 | SW-UNITS (both units on the face, not draft v3's switch) | RULED (RR-0706, later than draft v3) | both units; switch is card 75 |
 | SW-WALL-STOREYS-FACE (face keeps "Storeys below the main walls") | RULED (RR-0730 Q1, later than draft v3) | row stays |
 | SW-DEV-ROWS (task-496 owns the pitched rows) | RULED (RR-0786 b) | the fold waits for GO-2 |
-| SW-ORDER (launch after task-499 and task-508 fold) | not ruled | launch after both |
+| SW-ORDER (launch after task-499 and task-508 fold) | not ruled; both folded (ec383fa77, 7ee9b9c24) | launch after both |
 | SW-TRACKED (the phone saved-lots names follow) | not ruled | follow (Option 8 precedent, trackedScreens.golden.test.ts:142) |
-| SW-ROW (MF-113 stage 2) | not ruled | MF-113 stage 2; the other arm is a new MF-119 |
+| SW-ROW (MF-113 stage 2) | not ruled | MF-113 stage 2; the other arm is a new MF-120 |
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 1: applies, section 4: the landing and page-golden fingerprints and report-page.logic.test.ts move in both C1 and C2; each re-pin is listed per commit.
 2: applies, section 5 and the Files line.
 3: applies, section 4: commit messages name rows in words.
-4: applies, section 0: cites re-read at 5e2893e1a; files changed by task-499 and task-508 are cited by name only, and the lane re-reads them at launch after both fold.
+4: applies, section 0: cites re-read at e256c0d85, after task-499 (ec383fa77) and task-508 (7ee9b9c24) folded; no cited file is changed by a running lane, and the lane re-reads the shared files at launch.
 5: applies, section 2: the 16 new value keys are hand-set in every response fixture, page golden and props file; the landing fills already cover o1.
 6: not applicable, no new file under any chk3 component glob; the only new file is a prereg JSON record.
 7: applies, section 3: every test the change turns red (T1 to T9, N1 to N4) was found by grep and is on the Files line.
