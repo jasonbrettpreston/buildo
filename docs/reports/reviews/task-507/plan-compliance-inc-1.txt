@@ -1,41 +1,35 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T18:24:03.810Z file_sha256=42f6aba2b33bc6b93fbf433b648cb5fc2f678dba28e4a0df838f4b36183ac6b9 prompt_sha256=59fc753865eeb32259d93e81eaf4dae63c5a7670716200f4eb61b76d24799658
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T19:12:48.909Z file_sha256=c47d1b456784e48174b7bcec98bb2d06c1dc55c5900ac7b7478e8374f2a4e406 prompt_sha256=84d1ba406a45a1569439baf313a316b111489db4745674922c68b5da08150c1c
 🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — arm L, "SHRINK-ONLY baseline (R-LA): a listed file may keep the literals counted at the base, never add one" and Spec 137 §7.3, "no tool gets round the intention of a rule" — Plan §2.1, "The five counter names, the two tally names, the check id and the setting name have no baseline. They come from the declaration" against "Before C: node scripts/analysis/mcbylaws/literal-scan.mjs --scan on both files." — the eight new literals are written into building-types.json while only the compute module and catalogue.js are scanned, so either building-types.json is in literal_scope and pre-commit FAIL:L, or it is outside it and the placement is the exact dodge §2.1 itself disclaims ("Using a file outside literal_scope as a by-law data store to avoid arm L would go round the rule's intention (§7.3)") — Fix: cite protected-paths.json on building-types.json's literal_scope status, add it to the pre-C scan, and if in scope state how the eight names add no literal (or re-place the declaration) before lock.
+BUG severity=HIGH — none meets (downgraded below) — n/a
 
-BUG severity=MED — card Scope, "One step setting, compute_maxbld_scenarios_max_detail_keys ... applied on the test stack in the capture job" — Plan §4, "then undo 340, and 339 only if this job applied it (the RR-0779 item 3 form)" against §5, "Test stack: after MB119-RECAP with 340 applied." — after c4 the test stack holds neither 340 nor 339, so §5's data-holding statement is false and, by the plan's own §3 refusal path ("the step config read (scripts/lib/step/config.js:257-267)"), that database refuses the next step run — Fix: state the test-stack end state in one place and, if 340 is undone, name the job and step that re-applies it before any later test-stack run, and correct §5.
+DEFER severity=MED — doc-4 F-PREVIEW "Admin report preview (/admin/report-preview) + internal preview producer (stored rows -> v21 page payload): ON ORIGIN" and card Not-in-scope "Any admin UI code change" — PLAN §3 "the report page and tracked lots, through readCurrentSettingsSha (src/lib/report-projection/settings-sha.ts:58-64 runs resolveConfig over this descriptor; report-page.ts:63 and tracked.ts:202 call it and fail closed)" — the new descriptor logic_variables entry makes the report page, tracked lots and admin preview refuse any database without the 340 row until GO-2, behaviour no pasted clause or ruling names; the plan justifies the window with "the window is compliant under RR-0845 as ruled" while RR-0845 only rules "the GO-2 dev session applies migration 340 first, then the recompute", and §2.1 contradicts §3 ("go stale, not refuse: every stored dev report record stamps stale ... and the building-types-changed notice stays on") against §3's "nothing runs against dev from a tree holding commit C" — get one operator ruling line for the interim window, or keep the cap setting out of the settings check that report reads run, so report surfaces keep serving before GO-2.
 
-BUG severity=MED — Spec 78 §6.6 rule 1, "`not_permitted`, `not_evaluated` and `not_applicable` are counted, never displayed (M-64)" — Plan §2.2, "not_evaluated, in three ways:" and "computed = permitted + Σnot_permitted + (P-level not_evaluated)" — a permission row whose status is not_applicable lands in no counter and breaks the S12 identity on any run that holds one — Fix: declare which counter or tally key a not_applicable row receives, or state with a cite that it cannot occur on a declared new-build type.
+DEFER severity=MED — card Scope "The two breakdowns (by clause, by reason) as the capped detail of one INFO check row" and the plan's own quote "Spec 78 §6.6 rule 5 say `not_evaluated:<gate reason>`" — PLAN §2.6 "The by-clause breakdown therefore holds clause keys and lot_gate:<gate> keys; P5.11 names it by clause and the gate keys are those lots' own stored reasons." — a gated lot is counted in scenarios_not_permitted with a key that is not a clause, although the rule the plan itself quotes puts that lot in not_evaluated, and the divergence is carried to task-264 on a grounder reading ("the stored-row reading is the grounder ruling ... not an operator ruling") with no operator ruling — get the operator's ruling on the gated-lot key now, or route gate keys to the by-reason tally so the by-clause tally stays clauses only.
 
-BUG severity=MED — card Files line, "Files: scripts/seeds/bylaw/building-types.json, scripts/lib/compute/compute-maxbld-scenarios.js, ..." — Plan §2.1, "CURRENT_BUILDING_TYPES_SHA moves (settings-sha.ts:25)" against §8, "Any output that moves and is not on the Files line: STOP." — a pin that moves in a file that is neither on the Files line nor in the §9 writer table stops commit C — Fix: add src/...(settings-sha.ts) to the Files line and §9, or state at §2.1 that the value is computed at run time and no edit occurs.
+DEFER severity=LOW — RR-0845 "the once-per-card size ruling is two parts, bound 110,000, stop at 200,000" — PLAN §10 "The total is about 202,400 to 213,300 with the margin on Part 1 and about 189,100 to 200,000 without it, so the 200,000 stop can be reached" — the plan's own projection can breach the ruled stop and no file-boundary cut is named before C, so the card can stop mid-run — name now which files move or leave the range if the measured total passes 200,000 (for example recapture.json or the Spec 78 note to Part 2).
 
-DEFER severity=LOW — card Description, "Its value is the number of scenarios computed. Its detail holds the other four counts and the two capped breakdowns (by clause, by reason)." — Plan §2.4, "Its detail is {the five counts, not_permitted_by_clause, ...}" — the detail re-carries computed, a number the card assigns to the value alone, so the two can drift and no test ties them — Fix: detail carries the four non-value counts, with S16 asserting the value equals the computed emit.
+MET — acceptance #1 — PLAN §2.2 "not_buildable: P is permitted and H.status is `not_buildable`. It counts once per scenario." — the all-type coverage is held by the six declared types and "Renovation (Q4): left out. Those types are produced only with an existing-house input".
 
-DEFER severity=LOW — card Not in scope, "Any admin UI code change." — Plan §9, "logic-variable-groups.json | its generator (lane names it before lock; precedent a3bee88bd)" with the same file on the Files line — an admin-controls file ships with its writer still unnamed, so neither the admin-UI exclusion nor the plan's "each with its writer" claim is discharged — Fix: name the generator in §9 before lock and state in §2.1 that the file is a generated registry artifact, not admin UI code.
+MET — acceptance #2 — PLAN §6 S3 "A 1-unit detached_houseplex, permitted: not_buildable 1", S4 "detached_house not_buildable 1", S5 "toBe(0)", S9 "Two not_buildable rows count 1".
 
-MET — RR-0844 a — Plan §2.4 "Cap: `compute_maxbld_scenarios_max_detail_keys`, default 50, bounds [1, 200] (a guess), with migration 340." — setting and migration 340 both present in the full design.
+MET — RR-0844 "a" — PLAN §2.4 "compute_maxbld_scenarios_max_detail_keys, default 50 ... with migration 340" and §2.5 "one check {id: scenario_census, severity INFO" — the five counters plus two capped tallies, the setting and migration 340 are all present.
 
-MET — RR-0845 — Plan §3 "applies 340 first and then runs the one recompute. Both are rehearsed together on the test stack as one job." — dev ordering and joint rehearsal stated.
+MET — RR-0843 "d and yes" (storage yes stands) — PLAN §4 "about 1,758 MiB projected ... about 108 MiB over. RR-0843 \"yes\": report and pass, for this job."
 
-MET — RR-0845 size — Plan §10 "Each part is under 110,000. The total is about 185,300, under the 200,000 stop." — two-part bound honored with captures counted.
+MET — RR-0786 e "a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage" — PLAN §4 "Job MB119-RECAP", "Hours: about 2.5" and the 1,758 MiB figure.
 
-MET — RR-0786 e — Plan §4 "Job MB119-RECAP", "Hours: about 2.5 (estimate)", "about 1,758 MiB projected" — capture job, hours and storage named for a plan touching two of the four fingerprinted files.
+MET — RR-0845 part 1 — PLAN §3 "The GO-2 job folder (task-496, widened) applies 340 first and then runs the one recompute. Both are rehearsed together on the test stack as one job."
 
-MET — RR-0786 a — Plan §2.4 "not_permitted_by_clause_truncated, not_evaluated_by_reason" — five counters and both breakdown counters designed in the plan first.
+MET — doc-4 F-LOTSIZE "entry switch OFF" — PLAN §5 trap 5 "the card adds no page-table key, response field, page golden or landing-sample value anywhere", and no lot-size file is on the Files line.
 
-MET — Spec 132 core.11 — Plan §2.4 "Each breakdown is a flat count emit plus a capped tally in the detail of one INFO check row, `scenario_census`." — dynamic-keyed data rides a check detail, emits stay flat.
+MET — acceptance #3 — PLAN §2.5 "An empty page gives the five at 0" plus §9 "Expected NOT to move, run with --check: report-v2.decl.json ... catalogue-fields.json ... the report-page fixtures" — no page file and no user-facing number is written by the change itself.
 
-MET — Spec 132 core.3 — Plan §2.5 "An empty page gives the five at 0 and the tallies as {} (core.3)." — declared emits present with 0 on an empty run.
-
-MET — acceptance #2 — Plan §6 "S3 houseplex below 2 ... S4 narrow lot. detached_house not_buildable 1 ... S5 buildable 12 m lot: 0" — both named counted cases and the not-counted case are locked.
-
-REJECT — RR-0843 — that the capture passing at about 1,758 MiB over the 1,650 MiB line breaches the storage gate — the card reads "this card's capture may report storage over the 1,650 MiB line and still pass (RR-0843)", so reporting and passing is the ruled behaviour.
-
-VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 32   Unmet: 5
-Rules met: none
+VERDICT: PASS
+Clauses checked: 24   Unmet: 0
+Rules met: F-REPORT-CORE, F-REPORT-MOBILE, F-REPORT-TREE, F-SUMMARY, F-LOTVIEW, F-DETAILS-SHEET, F-IMAGES, F-ADSLOT, F-CHECKED, F-LOTSIZE, F-DAYLIGHT
 
 ---
-⏱  95267ms (95.3s)
-📊 Tokens — total: 43340, input: 19029, output: 24311, reasoning: 22818
+⏱  125144ms (125.1s)
+📊 Tokens — total: 53254, input: 23717, output: 29537, reasoning: 28295
