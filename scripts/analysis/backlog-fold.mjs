@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
-import { dirtyOutside, gitFreeEnv } from './rule-lists.mjs';
+import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv } from './rule-lists.mjs';
 import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
 import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
 
@@ -68,7 +68,7 @@ export function liveLanes(board) {
     const anc = g('merge-base', '--is-ancestor', tip, head.stdout.trim());
     if (anc.status === 0) continue; // the tip is in the board
     if (anc.status !== 1) { errors.push({ lane, worktree, error: `git merge-base failed: ${first(anc.stderr)}` }); continue; }
-    lanes.push({ lane, task: t.id, label, branch, worktree, tip, ...laneStage({ worktree, lane, task: t.id, cardFile: path.relative(board, t.file).split(path.sep).join('/') }) });
+    { const cardFile = path.relative(board, t.file).split(path.sep).join('/'); lanes.push({ lane, task: t.id, label, branch, worktree, tip, cardFile, ...laneStage({ worktree, lane, task: t.id, cardFile }) }); }
   }
   return { lanes, errors };
 }
@@ -196,11 +196,11 @@ function planFold({ board, lane, branchArg, bodyText }) {
   if (after.length) return refuse(`R4: code changed after the close commit ${C.slice(0, 9)}: ${after.slice(0, 5).join(', ')}${after.length > 5 ? ', ...' : ''} (the close check ran on ${C.slice(0, 9)} only; close again)`);
   const grounder = g('ls-tree', '-r', '--name-only', C, '--', 'docs/reports/lanes/').stdout.split('\n').filter((p) => new RegExp(`^docs/reports/lanes/\\d{4}-\\d{2}-\\d{2}/${lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/GROUNDER\\.md$`).test(p));
   if (!grounder.length) return refuse(`R4: grounder first: the close commit ${C.slice(0, 9)} holds no docs/reports/lanes/<date>/${lane}/GROUNDER.md`);
-  // R5: the review-to-close window of the other live lanes
+  // R5 (RR-0842; Spec 137 7.4): a window lane blocks the fold only when the fold changes its covered paths or a close-check key, or its state cannot be read
   const live = liveLanes(board);
   if (live.errors.length) return refuse(`R5: cannot read lane ${live.errors[0].lane} (${live.errors[0].worktree}): ${live.errors[0].error}; the window cannot be proved empty`);
   const win = live.lanes.filter((l) => l.lane !== lane && inWindow(l));
-  if (win.length) return refuse(`R5: lane(s) in the review-to-close window: ${win.map((l) => `${l.lane} ${l.task} ${l.stage}${l.folder ? ` (${path.relative(l.worktree, l.folder)})` : ''}`).join('; ')} (Spec 137 7.5; fold after their close)`);
+  { const w5 = windowRefusal({ board, head, T, win, showAt }); if (w5) return refuse(w5); }
   // R6: the card edited on the board since the branch point
   const mb = g('merge-base', head, T).stdout.trim();
   const blob = (rev) => g('rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
@@ -405,6 +405,93 @@ async function main() {
   say(`backlog-fold: station owed on ${last}`);
   say(queueLine);
   return 0;
+}
+
+/** The four keys of the table a lane's close compares with the board's (check-lane-close.mjs:1013-1015, :1060). */
+const CLOSE_KEYS = ['base_ref', 'finished_statuses', 'protected_paths', 'exempt'];
+const TABLE = 'scripts/analysis/rule-lists.json';
+/** task-516 part C: the launch commit of a lane, the same command as launchCommitOf (check-lane-close.mjs:172-174), run in the board: the first first-parent commit of wf2/board that holds @lane-<lane> on its card, else null. */
+export function laneLaunchOf({ board, lane, cardFile }) {
+  const r = gitIn(board, 'log', `refs/heads/${BOARD_BRANCH}`, '--first-parent', '--reverse', '--format=%H', `-S@lane-${lane}`, '--', cardFile);
+  return r.status === 0 ? (r.stdout.split('\n').filter(Boolean)[0] ?? null) : null;
+}
+/**
+ * task-516 part C (RR-0842 "Q2 yes"; Spec 137 7.4; the intention kept, RR-0672: no fold makes a lane in its window review again or its close refuse): R5 for the window lanes `win`, read-only.
+ * Returns one refusal line or null. Refused: a fold whose changed paths (the lane diff, every output of the generated set, and the report family when the diff or a conflict hits it) a window lane
+ * covers (its Files entries at its launch commit, at its tip, on disk in its worktree and on the board head; and its own card); a fold that changes base_ref, finished_statuses, protected_paths or exempt
+ * of the table; and any read that fails (fail closed). Order: unreadable, then the four keys, then covered paths. No override flag; --dry-run calls the same code.
+ */
+export function windowRefusal({ board, head, T, win, showAt }) {
+  if (!win.length) return null;
+  const g = (...a) => gitIn(board, ...a);
+  const unread = (step, err) => `R5: cannot read the fold's changed paths (${step}: ${first(err) || 'no output'}); the window cannot be proved untouched (fail closed)`;
+  const names = (ls) => ls.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ');
+  // the fold's touched set P
+  const mbR = g('merge-base', head, T);
+  if (mbR.status !== 0) return unread('git merge-base', mbR.stderr);
+  const df = g('diff', '--name-only', '--no-renames', mbR.stdout.trim(), T);
+  if (df.status !== 0) return unread('git diff', df.stderr);
+  const lanePaths = df.stdout.split('\n').filter(Boolean);
+  const mt = g('merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
+  if (mt.status > 1) return unread('git merge-tree', mt.stderr);
+  const mtLines = mt.stdout.split('\n').filter(Boolean);
+  const conflicts = mt.status === 1 ? mtLines.slice(1) : [];
+  // round 1 fix out-code-review-p1#1: the writer set of the head table and of the merged tree together, since the fold runs its writers on the merged tree (foldStep)
+  const tree = mtLines[0] ?? '';
+  if (!tree) return unread('git merge-tree', 'no merged tree id');
+  const gsH = generatedSet((p) => showAt(head, p));
+  const gsT = generatedSet((p) => showAt(tree, p));
+  const sets = [...gsH.set, ...gsT.set]; const family = [...gsH.family, ...gsT.family]; const landings = [gsH.landing, gsT.landing].filter(Boolean);
+  const P = new Set([...lanePaths, ...sets.flatMap((w) => w.outputs)]);
+  if ([...lanePaths, ...conflicts].some((p) => family.some((w) => inSet(p, w)))) {
+    for (const w of family) for (const o of w.outputs) P.add(o);
+    for (const l of landings) P.add(l);
+    for (const d of [...new Set(family.flatMap((w) => w.dirs ?? []))]) for (const rev of [head, T]) {
+      const ls = g('ls-tree', '-r', '--name-only', rev, '--', d);
+      if (ls.status !== 0) return unread('git ls-tree', ls.stderr);
+      for (const p of ls.stdout.split('\n').filter(Boolean)) P.add(p);
+    }
+  }
+  // each window lane: its covered entries, unreadable first
+  const hits = [];
+  for (const w of win) {
+    const bad = (why) => `R5: cannot read the covered paths of lane ${w.lane} ${w.task} (${w.worktree}): ${why}; the fold cannot be proved to leave its window untouched (fail closed)`;
+    const L = laneLaunchOf({ board, lane: w.lane, cardFile: w.cardFile });
+    if (!L) return bad('no launch commit');
+    const atHead = showAt(head, w.cardFile);
+    if (atHead === null) return bad('card unreadable at head');
+    const atL = showAt(L, w.cardFile);
+    if (atL === null) return bad(`card unreadable at ${L.slice(0, 9)}`);
+    const atTip = showAt(w.tip, w.cardFile);
+    if (atTip === null) return bad(`card unreadable at ${String(w.tip).slice(0, 9)}`);
+    let onDisk = null;
+    try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch (e) { return bad(`card unreadable on disk (${e.code ?? e.message})`); } // round 1 fix out-code-review-p1#3: fail closed (RR-0842 item 3)
+    const sets = [atL, atTip, onDisk, atHead].filter((x) => x !== null).map(filesEntries);
+    if (sets.every((s) => s === null)) return bad('no Files line');
+    const entries = sets.flatMap((s) => s ?? []);
+    const own = [];
+    for (const p of P) {
+      if (!p.startsWith('backlog/tasks/')) continue;
+      const h = showAt(head, p); const t2 = showAt(T, p);
+      if (h === null && t2 === null) return bad(`card unreadable at ${p}`);
+      if (`${h ?? ''}\n${t2 ?? ''}`.includes(`@lane-${w.lane}`)) own.push(p);
+    }
+    const ps = [...new Set([...[...P].filter((p) => coveredBy(entries, p)), ...own])];
+    if (ps.length) hits.push({ w, ps });
+  }
+  // the four keys, read only when the fold touches the table
+  if (P.has(TABLE)) {
+    if (conflicts.includes(TABLE)) return `R5: the fold conflicts in ${TABLE} while lane(s) are in the review-to-close window: ${names(win)}; the four keys cannot be compared (resolve by hand in a merge commit of the same form; Spec 137 7.4)`;
+    const read = (text, where) => { try { const j = JSON.parse(text ?? ''); if (!j || typeof j !== 'object') throw new Error('not an object'); return { j }; } catch (e) { return { err: unread(`${TABLE} at ${where}`, e.message) }; } };
+    const a = read(showAt(head, TABLE), 'head');
+    if (a.err) return a.err;
+    const b = read(showAt(tree, TABLE), 'the merged tree');
+    if (b.err) return b.err;
+    const changed = CLOSE_KEYS.filter((k) => JSON.stringify(a.j[k]) !== JSON.stringify(b.j[k]));
+    if (changed.length) return `R5: this fold changes ${changed.join(', ')} of ${TABLE} while lane(s) are in the review-to-close window: ${names(win)} (their close compares these keys with the board's, check-lane-close.mjs:1060; Spec 137 7.4; fold after their close)`;
+  }
+  if (hits.length) return `R5: lane(s) in the review-to-close window whose covered paths this fold changes: ${hits.map(({ w, ps }) => `${w.lane} ${w.task} ${w.stage}${w.folder ? ` (${path.relative(w.worktree, w.folder)})` : ''}: ${ps.slice(0, 5).join(', ')}${ps.length > 5 ? ', ...' : ''}`).join('; ')} (Spec 137 7.4; fold after their close)`;
+  return null;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });
