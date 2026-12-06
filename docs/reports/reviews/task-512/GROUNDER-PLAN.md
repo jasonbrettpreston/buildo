@@ -120,4 +120,4 @@ regression#12 CONFIRMED mobile/__tests__/appIcon.test.ts:48 "the splash is the p
 - exploit: none (plan-security.txt returns NOT APPLICABLE: no money, auth decision or PII).
 - red-green: none (no test, hook or suite was run; read-only reads, one grep over git diff 5e2893e1a HEAD for dark tokens).
 
-Plan: task-512 sha256:b94ad6d9ae03
+Plan: task-512 sha256:7c9f8ac591b4

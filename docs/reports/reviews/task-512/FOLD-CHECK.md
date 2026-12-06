@@ -27,4 +27,4 @@ plan-error-paths#4 OK (ruling:RR-0385)
 
 Structure checks: git show 32fc04925 changes the card in 25 insertions and 7 deletions: the v4 head lines, the five replacements exactly as ruled in GROUNDER-PLAN.md, and the new Folds of round 2 block in section 12; no other plan line differs. The six fold phrases are found verbatim on the card.
 
-Plan: task-512 sha256:b94ad6d9ae03
+Plan: task-512 sha256:7c9f8ac591b4
