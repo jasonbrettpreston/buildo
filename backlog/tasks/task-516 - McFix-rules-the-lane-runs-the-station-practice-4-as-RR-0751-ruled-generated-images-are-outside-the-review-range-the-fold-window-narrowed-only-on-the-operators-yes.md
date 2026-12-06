@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T17:46:00Z'
+updated_date: '2026-12-06T17:47:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -405,4 +405,6 @@ regression#1 MED folded with the worktree cl
 2026-12-06 Operator ruling RR-0842, verbatim: "Q2 yes" (asked: narrow the fold rule so it refuses only when the fold touches what the lane in review covers, or changes one of the four close-check settings, or the lane cannot be read; no override flag; the dry run equals the live run; Spec 137 7.4 changed in the same commit; the push rule untouched). Part (C) is ruled and is built. ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0842.
 
 2026-12-06 taken on the board at lane launch (lane mcfix516, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix516, branch wf2/mcfix516), RR-0240
+
+2026-12-06 part A (plan section 7 step 2): stop 1 re-read at the lane base 76d73f7be: backlog-lane.mjs:174, Spec 137 :154 (with task-515's note) and :218 match plan section 2. Red attempt: case SO1 re-pinned to the lane running the station, committed with the card only, before the code.
 <!-- SECTION:NOTES:END -->

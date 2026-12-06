@@ -422,12 +422,28 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
   it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
     for (const ty of ['build', 'fix']) {
       const e = lensBrief(ty, 'scripts/analysis/x.mjs, src/tests/');
-      expect(e, ty).toContain('Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit');
+      // task-516 part A (RR-0751, RR-0839): the lane runs the station suite, not the orchestrator
+      expect(e, ty).toContain('Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>)');
+      expect(e, ty).toContain('with the worktree clean (everything committed, saved reports included)');
+      expect(e, ty).toContain('writes and commits nothing until the run ends');
+      expect(e, ty).toContain('one suite at a time');
+      expect(e, ty).toContain('never run two at once');
       expect(e, ty).toContain('only after STATION PASS on that commit');
+      expect(e, ty).toContain('read with station.sh status <lane worktree>');
+      expect(e, ty).toContain('the orchestrator writes nothing into the lane worktree while the run is live');
+      expect(e, ty).not.toContain('the orchestrator runs the station suite');
     }
     const r = lensBrief('record', 'docs/specs/00-architecture/08_agents.md');
     expect(r).not.toContain('Lane practice 4');
     expect(r).not.toContain('only after STATION PASS');
+    // the Spec 137 note: prior text kept, one dated note of task-516 part A appended on the same line
+    const specText = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
+    expect(specText.split('(M-246, prior text kept; task-516 part A, lane mcfix516;').length - 1).toBe(1);
+    const note = specText.split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a')) ?? '';
+    expect(note).toContain('(4) the orchestrator runs the station suite');
+    expect(note).toContain('RR-0839');
+    expect(note).toContain('the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live');
+    expect(specText.split('the orchestrator runs the station suite').length - 1).toBe(1);
   });
   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):
   // every plan lens command carries --context, as the output lens commands do.
