@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T01:23:00Z'
+updated_date: '2026-12-06T01:37:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -633,4 +633,17 @@ C4 (the account-linking sheet descriptor). generate-surface-registry --check on 
 
 2026-12-05 session 5. The Files line gains scripts/surfaces/_schema/bindings.json and src/tests/surfaces/contract-binding.logic.test.ts, for the station fail on 82910d023 (~/Buildo-scratch/push-station/fail/82910d0238ca6baad63a876ead15110df540566b.fail: SV-SBIND read accentTail and contentContainerStyle flexGrow and justifyContent as display values).
 Deviation 6, ruling of the separate grounder Turnstone-Rule-S512b (2026-12-05, sent as text by the orchestrator under lane practice 1; not an operator ruling, logged for the operator): "accentTail carries a class string ('font-black text-report-wordmark' in the Opening goldens) and the visible letters still arrive through the bound content part opening.wordmark, so listing it by name is the honest reading of the binding check (Spec 136 fe.18; scripts/surfaces/screen-checks.mjs:354-367; className and iconClassName are listed by name the same way at scripts/surfaces/_schema/bindings.json:109); flexGrow and justifyContent are layout style values judged key by key inside contentContainerStyle, as paddingBottom and alignItems are, and are listed the same way. Precedents: tasks 465, 271 and 474 (commits 0aa1b011e, 6fce4c969, 2b855f38c), each with a dated $comment note." So accentTail, flexGrow and justifyContent join non_display_keys with a dated note, and the contract-binding pin moves 88 to 91. No vendored or generated copy of the list exists: git grep non_display_keys finds only readers of bindings.json (screen-checks.mjs, screen-data.schema.json as a type, surface-conformance, report-mobile, reportScreens.golden, contract-binding) and records.
+
+For the output review (plain words, session 4). Read with the plan above:
+- Deviation 1: the plan said the Opening column has gap-6 (parcelSearch.ts:93), but line 93 is the Tracked Lots column; the Opening column is PARCEL_SEARCH_LAYOUT.column 'w-full px-4' with no gap (parcelSearch.ts:256). So the Opening lines carry positive top margins (small wordmark mt-6 as before, small tagline 4 px, big tagline 12 px, Connecting… 16 px), not the plan's negative ones; the plan's distances are kept. Ruled within the lane's remit by the orchestrator (backlog-brief.mjs:215).
+- Deviation 4: the new margins are px classes (mt-[4px], mt-[12px], mt-[16px]) because NativeWind's rem is 14 on the phone (react-native-css-interop parseDeclaration.js inlineRem default 14; no override in mobile/metro.config.js or global.css), so mt-1, mt-3 and mt-4 would draw 3.5, 10.5 and 14.
+- Deviation 2: the census purpose of mobile_parcel_opening said "the plain wordmark"; a dated sentence was appended (prior text kept).
+- Deviation 3: the MF-103 panel record note moved from C0 to C1, because the prereg commit may hold only the prereg and the card (loop-task-file.mjs soleOrWithOwnTaskFile).
+- Deviation 5, binding note 4 (grounder Sanderling-Rule-S512, 2026-12-05, sent as text by the orchestrator; not an operator ruling): the images are rasterised by the Chromium the repo already declares (root package.json playwright) in the macOS system face at a real 800, because sharp's librsvg draws Helvetica Neue Bold and fails the plan's face check; sharp only converts and flattens. The script is macOS only; the tests load neither the browser nor sharp.
+- S1 was waived by RR-0823, operator verbatim: "512 shoud not stop - just replace teh assets I can review later with a phone walk-thru." The still is in the lane folder; the three sha256 printed by --write equal the recorded preview sha256.
+- The Opening-to-splash hand-off: on the still the Opening wordmark sits 20.0 pt above the splash wordmark (Connecting… is centred with the lockup). Seen on the still, not proven by a test.
+- Deviation 6 (grounder Turnstone-Rule-S512b, not an operator ruling): accentTail, flexGrow and justifyContent were added to non_display_keys in scripts/surfaces/_schema/bindings.json (with its dated note), and the contract-binding pin moved 88 to 91 (commit C5); both files joined the Files line.
+- surface-conformance.logic first ran at the station: on 82910d023 it FAILED (C-1, SV-SBIND on the accentTail and centre props, with contract-binding, mcfront-proof and surface-validate); after C5 the station PASSED on 00dbe19d5 (~/Buildo-scratch/push-station/pass/00dbe19d57be37458951a4bde64a5c7229934412.pass), every step rc 0.
+
+2026-12-05 session 5: STATION PASS on 00dbe19d5 (~/Buildo-scratch/push-station/pass/00dbe19d57be37458951a4bde64a5c7229934412.pass). Output review not made: lens-input refused the whole-range diff (406,362 characters, 22 files, from check-lane-close.mjs --review-diff task-512) with: 'file mobile/assets/icon.png is 85757 characters of diff and cannot be split inside a file: at most 82407 fit one input beside the rule list part of 0 (bound 120000); report it to the orchestrator: a generated file may get an exempt row by the operator's ruling'. icon.png is generated by scripts/surfaces/brand-images.ts (a git binary patch); adaptive-icon.png (48,188) and splash-lockup.png (12,607) fit. Stopped for the orchestrator.
 <!-- SECTION:NOTES:END -->
