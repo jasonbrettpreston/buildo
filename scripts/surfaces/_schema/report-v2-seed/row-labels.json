@@ -24,5 +24,9 @@
   "main_wall_height_fit_pitched_m": "Main wall height (fitted, pitched)",
   "floor_above_walls_fit_m2": "Floor area above the main walls (fitted, pitched; partial storey and attic)",
   "attic_plate_m2": "floor above the main walls at the full footprint (pitched upper plate, not shown)",
-  "roof_allowance_pitched_m": "roof allowance (pitched, not shown)"
+  "roof_allowance_pitched_m": "roof allowance (pitched, not shown)",
+  "suite_interior_sqm": "Suite size (up to), basement",
+  "host_interior_sqm": "House interior floor area (whole house)",
+  "suite_interior_pitched_sqm": "Suite size (up to), basement, pitched",
+  "host_interior_pitched_sqm": "House interior floor area (whole house), pitched"
 }

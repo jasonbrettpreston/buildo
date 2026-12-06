@@ -10,8 +10,9 @@
 // MB-116 (task-495, card B; RR-0708 rulings 1 to 3, RR-0741 (a), RR-0746 item 2) · RED FIRST at F4 on the parent (no fitted_family.pitched).
 //   F4 the pitched block: one member per family row; copied members equal the base after inputs and members; own members listed with
 //      reasons; extra and inputs_rows exist; the units isolation and the no-direct-read guard extended to the pitched members.
-//   R1 also covers the pitched inputs rows; R2 reads roof_form by name; R5 the same roof for Options 3 and 4 (the roof pairing held as
-//      test constants, RR-0746 item 2), with the refusal set exact.
+//   R1 also covers the pitched inputs rows; R2 reads roof_form by name; R5 the same roof for Options 3 and 4 (the roof pairing read from
+//      fitted_family.headline_pairing, MB-117 (task-130; RR-0746, RR-0799, RR-0804); it was held as test constants on task-495), with the
+//      refusal set exact and the ridge rule; P1 locks the key against the live revision of gfa_max_m2 and the roof tags of its rows.
 import { beforeAll, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
@@ -288,11 +289,65 @@ describe('F4: the pitched block (MB-116, RR-0708 rulings 1 to 3)', () => {
 // R5 (MB-116; RR-0708 "which report line is reading it"; RR-0746 item 2 "reco approved": the pairing stays a check in the tests on
 // task-495 and is stored when the houseplex pages are built, task-132). Options 3 and 4 show gfa_max_m2, the best of three roofs; the
 // fitted set a page card binds must come from the roof the headline word names. The pairing, as test constants:
-const ROOF_PAIRING: Record<string, 'flat' | 'pitched' | 'refuse'> = {
-  'headline:gfa_flat_m2': 'flat', // the flat set, whose input gfa_flat_m2 is the headline
-  'headline:gfa_pitched_a_m2': 'pitched', // the pitched set (ridge across the width), whose area is the headline
-  'headline:gfa_pitched_b_m2': 'refuse', // RR-0741 (a): not available, fitted_ridge_runs_other_way
-};
+// Dated note 2026-12-06 (MB-117, task-130; prior text kept above): the pairing is now stored as data, fitted_family.headline_pairing
+// (RR-0746 "when the houseplex pages are built", RR-0799 ladder step 3, RR-0804 "yes"); the test constant ROOF_PAIRING is gone and R5
+// reads the key through pairingOf, which prefixes headline: to each bare candidate id (the word evaluate-l3.mjs:188 stores).
+const RIDGE = 'fitted_ridge_runs_other_way';
+const KIND: Record<string, 'flat' | 'pitched'> = { base: 'flat', pitched: 'pitched' };
+/** The catalogue pairing as R5 reads it: headline:<candidate> -> flat (base), pitched (pitched) or refuse (null). Throws a named error, never a default. */
+function pairingOf(cat: Json): Record<string, string> {
+  const hp = cat.fitted_family?.headline_pairing as Json | undefined;
+  if (!hp || typeof hp !== 'object') throw new Error('pairingOf: fitted_family.headline_pairing is absent');
+  const cands = hp.candidates as Json | undefined;
+  if (!cands || typeof cands !== 'object' || Object.keys(cands).length === 0) throw new Error('pairingOf: fitted_family.headline_pairing.candidates is absent or empty');
+  return Object.fromEntries(Object.entries(cands).map(([id, c]) => {
+    const fitted = (c as Json).fitted;
+    const kind = fitted === null ? 'refuse' : KIND[String(fitted)];
+    if (!kind) throw new Error(`pairingOf: candidate ${id} names an unknown fitted set ${String(fitted)}`);
+    return [`headline:${id}`, kind];
+  }));
+}
+/** The best_of candidates of the live revision of a row: the latest revision whose switch is on (rows.js activeFormula), the best_of with a ceiling: argument. */
+function liveCandidates(cat: Json, sw: Json, rowId: string): string[] | null {
+  const row = (cat.rows as Json[]).find((r) => r.id === rowId) as Json | undefined;
+  if (!row) return null;
+  const on = (id: string) => (sw.rows as Json[]).some((s) => s.id === id && s.state === 'on');
+  const revs = ((row.revisions ?? []) as Json[]).slice().sort((a, b) => String(b.increment).localeCompare(String(a.increment), 'en', { numeric: true }));
+  const expr = String((revs.find((r) => on(r.switch)) ?? row).expression);
+  for (let at = expr.indexOf('best_of('); at >= 0; at = expr.indexOf('best_of(', at + 1)) {
+    const args: string[] = [];
+    let depth = 0; let start = at + 'best_of('.length; let i = start;
+    for (; i < expr.length; i++) {
+      const ch = expr[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') { if (depth === 0) break; depth--; }
+      else if (ch === ';' && depth === 0) { args.push(expr.slice(start, i).trim()); start = i + 1; }
+    }
+    args.push(expr.slice(start, i).trim());
+    const ceil = args.findIndex((a) => a.startsWith('ceiling:'));
+    if (ceil >= 0) return args.slice(0, ceil);
+  }
+  return null;
+}
+/** P1: every way the stored pairing breaks the live headline row and the roof tags (an empty list: it holds). */
+function pairingViolations(cat: Json, sw: Json): string[] {
+  const out: string[] = [];
+  const hp = cat.fitted_family?.headline_pairing as Json | undefined;
+  if (!hp) return ['P1: fitted_family.headline_pairing is absent'];
+  const cands = (hp.candidates ?? {}) as Json;
+  const live = liveCandidates(cat, sw, hp.row);
+  if (hp.row !== 'gfa_max_m2') out.push(`P1: row is ${String(hp.row)}, not gfa_max_m2`);
+  if (JSON.stringify(Object.keys(cands)) !== JSON.stringify(live)) out.push(`P1: candidates ${Object.keys(cands).join(', ')} are not the live best_of candidates ${String(live)}`);
+  if (JSON.stringify(hp.building_type) !== JSON.stringify(R5_TYPES)) out.push(`P1: building_type ${JSON.stringify(hp.building_type)} is not ${JSON.stringify(R5_TYPES)}`);
+  for (const [id, c] of Object.entries(cands) as [string, Json][]) {
+    if (!(c.fitted === 'base' || c.fitted === 'pitched' || (c.fitted === null && (cat.refuse_reasons as string[]).includes(c.reason)))) out.push(`P1: ${id} fitted ${String(c.fitted)} is not base, pitched or null with a declared refuse reason`);
+    const tag = ((cat.rows as Json[]).find((r) => r.id === id) as Json | undefined)?.design_option?.roof_form;
+    if (c.roof_form !== tag) out.push(`P1: ${id} roof_form ${String(c.roof_form)} is not the roof_form of its row ${String(tag)}`);
+    if (c.fitted === 'base' && c.roof_form !== 'flat_or_shallow_roof') out.push(`P1: ${id} fitted base goes with ${String(c.roof_form)}`);
+    if ((c.fitted === 'pitched' || c.fitted === null) && c.roof_form !== 'pitched') out.push(`P1: ${id} fitted ${String(c.fitted)} goes with ${String(c.roof_form)}`);
+  }
+  return out;
+}
 const R5_TYPES = ['detached_houseplex', 'house_with_secondary_suite'];
 const R5_REFUSED = ['A0166|detached_houseplex', 'A0166|house_with_secondary_suite', 'A0553|detached_houseplex', 'A0553|house_with_secondary_suite'];
 const val = (r: Json | undefined): number | null => (r && r.status === 'computed' && typeof r.value === 'number' ? r.value : null);
@@ -307,7 +362,13 @@ function roofViolations(res: Map<string, Json>, pairing: Record<string, string>)
     const kind = word ? pairing[word] : undefined;
     if (head === null || kind === undefined) { refused.push(k); continue; }
     if (kind === 'refuse') {
-      if (val(r.footprint_fit_pitched_m2) !== null || r.footprint_fit_pitched_m2?.reason !== 'fitted_ridge_runs_other_way') out.push(`R5: ${k} shows a pitched set under ${word}`);
+      if (val(r.footprint_fit_pitched_m2) !== null || r.footprint_fit_pitched_m2?.reason !== RIDGE) out.push(`R5: ${k} shows a pitched set under ${word}`);
+      refused.push(k);
+      continue;
+    }
+    // MB-117 (task-130): the ridge rule, the key tested against the engine's own rows: a pitched pairing never meets a ridge-refused set
+    if (kind === 'pitched' && r.footprint_fit_pitched_m2?.status === 'not_evaluated' && r.footprint_fit_pitched_m2?.reason === RIDGE) {
+      out.push(`R5: ${k} pitched set refused ${RIDGE} under ${word}`);
       refused.push(k);
       continue;
     }
@@ -320,7 +381,29 @@ function roofViolations(res: Map<string, Json>, pairing: Record<string, string>)
   return out;
 }
 
-describe('R5: Options 3 and 4 read their fitted set from the roof that won (RR-0746 item 2: the pairing held as test constants)', () => {
+describe('P1: the stored roof pairing fitted_family.headline_pairing (MB-117, task-130; RR-0799, RR-0804)', () => {
+  it('P1 holds: the candidates are the live best_of candidates of gfa_max_m2, the two Option 3 and 4 types, each fitted set and roof form matches its row', () => {
+    expect(liveCandidates(CAT(), SW(), 'gfa_max_m2')).toEqual(['gfa_flat_m2', 'gfa_pitched_a_m2', 'gfa_pitched_b_m2']);
+    expect(pairingViolations(CAT(), SW())).toEqual([]);
+    expect(pairingOf(CAT())).toEqual({ 'headline:gfa_flat_m2': 'flat', 'headline:gfa_pitched_a_m2': 'pitched', 'headline:gfa_pitched_b_m2': 'refuse' });
+  });
+  it('P1 plants: a dropped candidate and gfa_flat_m2 tagged pitched are red; an absent key and empty candidates make pairingOf throw its named error', () => {
+    const dropped = CAT();
+    delete dropped.fitted_family.headline_pairing.candidates.gfa_pitched_b_m2;
+    expect(pairingViolations(dropped, SW()).some((v) => v.startsWith('P1: candidates gfa_flat_m2, gfa_pitched_a_m2 are not the live best_of candidates'))).toBe(true);
+    const tagged = CAT();
+    tagged.fitted_family.headline_pairing.candidates.gfa_flat_m2.roof_form = 'pitched';
+    expect(pairingViolations(tagged, SW())).toContain('P1: gfa_flat_m2 roof_form pitched is not the roof_form of its row flat_or_shallow_roof');
+    const absent = CAT();
+    delete absent.fitted_family.headline_pairing;
+    expect(() => pairingOf(absent)).toThrow('pairingOf: fitted_family.headline_pairing is absent');
+    const empty = CAT();
+    empty.fitted_family.headline_pairing.candidates = {};
+    expect(() => pairingOf(empty)).toThrow('pairingOf: fitted_family.headline_pairing.candidates is absent or empty');
+  });
+});
+
+describe('R5: Options 3 and 4 read their fitted set from the roof that won (the pairing read from fitted_family.headline_pairing)', () => {
   let RES: Map<string, Json>;
   beforeAll(() => {
     const S = req(path.join(ROOT, 'scripts/lib/compute/compute-maxbld-scenarios.js')) as Json;
@@ -332,16 +415,21 @@ describe('R5: Options 3 and 4 read their fitted set from the roof that won (RR-0
       RES.set(`${lot}|${type}`, Object.fromEntries((S.buildParcelRows(input, s, META) as Json[]).map((r) => [r.field_id, r])));
     }
   });
-  it('R5 holds on the golden 25 x 2: the area of the paired set is the headline; refused exactly A0166 and A0553 on both types', () => {
+  it('R5 holds on the golden 25 x 2, read from the stored pairing: the area of the paired set is the headline; refused exactly A0166 and A0553 on both types', () => {
     expect(RES.size).toBe(50);
-    expect(roofViolations(RES, ROOF_PAIRING)).toEqual([]);
+    expect(roofViolations(RES, pairingOf(CAT()))).toEqual([]);
   });
   it('R5 plants: the flat set under a ridge-a headline, a flat fallback where ridge b leads and an extra refusal each go red', () => {
-    expect(roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_a_m2': 'flat' })).toContain('R5: A0175|detached_houseplex flat set 378.812 is not the headline 384.294 (headline:gfa_pitched_a_m2)');
-    const fallback = roofViolations(RES, { ...ROOF_PAIRING, 'headline:gfa_pitched_b_m2': 'flat' });
+    expect(roofViolations(RES, { ...pairingOf(CAT()), 'headline:gfa_pitched_a_m2': 'flat' })).toContain('R5: A0175|detached_houseplex flat set 378.812 is not the headline 384.294 (headline:gfa_pitched_a_m2)');
+    const fallback = roofViolations(RES, { ...pairingOf(CAT()), 'headline:gfa_pitched_b_m2': 'flat' });
     expect(fallback.some((v) => v.startsWith('R5: A0553|detached_houseplex flat set'))).toBe(true);
     const extra = new Map(RES);
     extra.set('A0175|detached_houseplex', { ...RES.get('A0175|detached_houseplex'), footprint_fit_pitched_m2: { status: 'not_evaluated', reason: 'planted', value: null } });
-    expect(roofViolations(extra, ROOF_PAIRING).some((v) => v.startsWith('R5: refused A0166|detached_houseplex, A0166|house_with_secondary_suite, A0175|detached_houseplex'))).toBe(true);
+    expect(roofViolations(extra, pairingOf(CAT())).some((v) => v.startsWith('R5: refused A0166|detached_houseplex, A0166|house_with_secondary_suite, A0175|detached_houseplex'))).toBe(true);
+  });
+  it('R5 ridge plant: fitted pitched on gfa_pitched_b_m2 in the stored key is red at the ridge rule on A0553|detached_houseplex', () => {
+    const cat = CAT();
+    cat.fitted_family.headline_pairing.candidates.gfa_pitched_b_m2 = { roof_form: 'pitched', fitted: 'pitched' };
+    expect(roofViolations(RES, pairingOf(cat))).toContain('R5: A0553|detached_houseplex pitched set refused fitted_ridge_runs_other_way under headline:gfa_pitched_b_m2');
   });
 });
