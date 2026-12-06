@@ -4,11 +4,11 @@ title: >-
   McApp card 10b: the Opening page with a larger MaxBLD, the house app icon with
   the MaxBLD brand beneath it, and the splash image, in Daylight (the later half
   of task-479)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T16:59:00Z'
+updated_date: '2026-12-06T17:00:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -35,6 +35,9 @@ references:
   - >-
     compliance:ms-7 backlog/milestones/m-9 -
     increment-7-semi-detached-(renovation-only)-[7].md
+  - docs/reports/lanes/2026-12-06/mcapp512/REPORT.md
+  - docs/reports/lanes/2026-12-06/mcapp512/GROUNDER.md
+  - docs/reports/lanes/2026-12-06/mcapp512/TRIAGE.md
 priority: high
 type: build
 ordinal: 3003
@@ -107,16 +110,16 @@ Rulings, verbatim (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -654,10 +657,24 @@ Dated note 2026-12-06 (M-246, prior text kept; RR-0824 · task-512 · Backlog; o
 Dated note 2026-12-06 (M-246, prior text kept; RR-0830 · task-512 · Backlog; operator, verbatim: "1y", his answer to the orchestrator's question "Task-512 size: accept the four-part review as a one-off, and let the 125,000 icon bound cover the re-made review? I recommend yes."): the four-part output review is accepted once for this card, and the 125,000 bound for mobile/assets/icon.png also covers the review re-made after the round 1 fix (lens-input --max 125000; the icon part's review call --max-chars 125000 --ruling RR-0830). Station note: the run on f9f2526b5 passed every step but failed on 'worktree changed during the run' (fail file ~/Buildo-scratch/push-station/fail/f9f2526b5fe5734fea125203a2710b6c1ddb6ac7.fail): context-r15.md was written into docs/reports/reviews/task-512/ at 10:28 by the s8 ticket generation, not by the lane; it is committed here and the station is run again.
 
 2026-12-06 output round 2 lens bound: orchestrator decision under RR-0710 (operator standing ruling 2026-12-03, MORNING-DECISIONS.md:3660, verbatim in part "of course - that's part of the protocol ... No need to ask"), not a new operator ruling: task-512 round 2 lens bound 130,000 for mobile/assets/icon.png, the refusal's own named remedy. lens-input refused the round 2 cut at 125,000 (RR-0830) because the grown review context left 84,144 characters of room beside the material and the icon patch is 85,757; the file is unchanged. lens-input runs with --max 130000; the icon part's review call with --max-chars 130000 --ruling RR-0710; every other part bare.
+
+2026-12-06 correction (size figures): the 406,362 in the round 1 FINDINGS.md Diff line and in the session 5 note is a byte count (wc -c), not characters. The review range is 287,566 characters in round 1 and 289,453 in round 2 (408,249 bytes); without the three PNG patches it is about 141,000 characters. The four parts came from the icon.png patch (85,757 characters) not fitting beside the rest at the default bound, not from the non-image diff. No ruling text holds the byte figure (RR-0824 and RR-0830 name 125,000 and four parts).
+
+2026-12-06 (kept for the record): round 2 ran the icon part at 130,000 as an orchestrator decision under RR-0710, not an operator ruling; RR-0710's text names a refused hand-written plan review, so its use for a generated file in an output round is a reading (the grounder's answer (a)), logged to the operator.
+
+2026-12-06 round 2 grounder Godwit-Rule-O512, UNVERIFIED items 1 to 3 (carried, not ticked): 1. Hermes support for a lookbehind is no longer needed (the lookbehind is gone and a smoke case pins its absence); the original question stays unproven from the repo. 2. Whether check-lane-close accepts --ruling RR-0710 for the round 2 icon review. 3. The pixel look of the images (RR-0823, the phone walk-through), and that a butt cap leaves no ink below the house endpoint is geometry from the SVG attributes, not a rendered measurement. Open, not ticked: the Spec 98:128 fresh-build proof (simulator or device build, PENDING the operator) and the milestone m-9 title (increment 7 semi-detached) not matching this card's subject.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 10 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcapp512/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcapp512/grounder-r1/TRIAGE.md
+
+Landed: C0 81f062f80 (prereg-MF-103-2), C1 4d1091baf and its follow-up 838400bcb (the two-tone Opening, px margins), C2 67498b27f (the brand image script), C3 38584c056 (icon, adaptive icon, splash image, app.json), C4 7942e5043 (account-linking sheet descriptor), C5 e2aa4912e (non_display_keys), round 1 fix f0c6203e0; each red then green through the real hooks (red/green files in docs/reports/lanes/2026-12-06/mcapp512). STATION PASS on e354584d2 (~/Buildo-scratch/push-station/pass/e354584d2cdeca5a2daf0cc66670e2f4c687a752.pass, every step rc 0). Images rendered by the repo's Chromium (binding note 4); S1 waived by RR-0823, the look is the operator's phone walk-through.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder docs/reports/lanes/2026-12-06/mcapp512/GROUNDER.md; triage docs/reports/lanes/2026-12-06/mcapp512/TRIAGE.md
+
+MED history: round 1 out-code-review-p3#1 (the lookbehind) fixed in f0c6203e0; round 2 out-code-review-p3#1 (the tail key) lowered to LOW by the grounder and piled; round 2 out-code-review-p4#1 (the house box bottom edge) REJECTED.
+
+Open, not ticked: Spec 98:128 fresh-build proof on a simulator or device (PENDING the operator); milestone m-9 title does not match this card's subject; DoD #6 (the MF-103 queue row) and #9 left to the orchestrator on the board.
 <!-- SECTION:FINAL_SUMMARY:END -->
