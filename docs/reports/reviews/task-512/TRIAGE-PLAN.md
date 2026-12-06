@@ -1,41 +1,27 @@
-# Plan triage: task-512 (one outcome line per CONFIRMED or CONFLICT id; the fold is plan v2 on the card; round 1: all 54 CONFIRMED findings folded, the six CONFLICT verdicts ruled by RR-0785, decision-358)
+# Plan triage: task-512, round 2 on plan v4 (one outcome line per CONFIRMED or CONFLICT id; outcomes as ruled by the plan grounder Dunlin-Rule-P512b; the five folds are plan v4 on the card; round 1 is kept as TRIAGE-PLAN-r1.md)
 
-plan-compliance-inc-7#1 folded:"GEOMETRY holds the approved preview's numbers"
-plan-compliance-inc-7#2 folded:"a new export OPENING_LOCKUP"
-plan-compliance-inc-7#3 folded:"Per builder: icon, adaptive and splash are each two-tone"
-plan-compliance-inc-7#4 folded:"re-pinned to the exact entry"
-plan-compliance-inc-7#5 folded:"A dead-tables line on task-510 (proposed; the orchestrator writes it, RR-0694)"
-plan-compliance-mobile-90#2 folded:"One coverage-on run of the touched mobile test files is saved beside them"
-plan-compliance-mobile-90#3 ruling:RR-0785
-plan-compliance-mobile-90#6 folded:"keeping is an overlay with no golden"
-plan-compliance-mobile-90#7 folded:"A dead-tables line on task-510 (proposed; the orchestrator writes it, RR-0694)"
-plan-compliance-mobile-98#1 folded:"done as Spec 98's fresh-build proof (98:128)"
-plan-compliance-mobile-98#3 folded:"sharp is loaded with a computed specifier inside main"
-plan-compliance-mobile-99-p1#2 folded:"Per builder: icon, adaptive and splash are each two-tone"
-plan-compliance-mobile-99-p1#3 folded:"GEOMETRY holds the approved preview's numbers"
-plan-compliance-mobile-99-p2#1 folded:"AUTH_PAGE.lockup, .wordmark and .tagline stay byte-identical"
-plan-compliance-mobile-99-p2#3 ruling:RR-0785
-plan-compliance-ms-7#3 folded:"The loading status node has the Opening status class"
-plan-compliance-plan-protocol#1 ruling:RR-0785
-plan-compliance-plan-protocol#3 folded:"Wordmark 132 px, tagline 42 px, gap 36 px"
-plan-compliance-plan-protocol#4 folded:"w-full -mt-5 ${AUTH_PAGE.tagline}"
-plan-compliance-plan-protocol#5 ruling:RR-0785
-plan-compliance-step-132#3 folded:"Wordmark 132 px, tagline 42 px, gap 36 px"
-plan-compliance-step-132#5 folded:"none (miss), deleted (unauthorized): the small lockup"
-plan-compliance-surface-136#1 folded:"Neither §11b.3 (126:971) nor §11b.7 (126:1054"
-plan-compliance-surface-136#2 folded:"Planted defects, each asserted to be found"
-plan-compliance-surface-136#3 folded:"The wordmark has no mt-6 and no semiHeading"
-plan-compliance-surface-136#4 folded:"## 5. Acceptance criteria (red, then green, per commit)"
-plan-compliance-surface-136#5 folded:"RR-0508 is cited for the BLD colour only"
-plan-engineering-eng-all#1 ruling:RR-0785
-plan-engineering-eng-all#3 folded:"a 5-10 item PASS or FAIL self-check drawn from Spec 117 section 6"
-plan-error-paths#2 folded:"with the three sha256 as the approved pixels"
-plan-error-paths#3 folded:"splash-icon.png is kept, since the planted case reads it"
-plan-error-paths#5 folded:"the splash image on its 288 canvas under the 192 circle"
-plan-ux#1 folded:"the splash lockup laid over the Opening loading frame at 390 pt"
-plan-ux#2 folded:"A new case loops all six situations"
-plan-ux#3 folded:"the splash image on its 288 canvas under the 192 circle"
-plan-ux#4 folded:"60, 40, 29 and 20 pt at 3x"
+plan-compliance-inc-7#1 folded:"There is no arm B on this card"
+plan-compliance-inc-7#2 folded:"There is no arm B on this card"
+plan-compliance-inc-7#3 ruling:RR-0385
+plan-compliance-mobile-90#3 folded:"There is no arm B on this card"
+plan-compliance-mobile-98#1 folded:"taken after prebuild, after pod install and after the build of step 5"
+plan-compliance-mobile-98#2 folded:"which is on a supported line (22.13 or newer on 22"
+plan-compliance-mobile-98#5 pile:"The splash wordmark tracking of -3.96 px is not asserted in C2; LOW, recorded, the lane may add the single assertion"
+plan-compliance-mobile-99-p1#2 folded:"the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+plan-compliance-ms-7#1 folded:"There is no arm B on this card"
+plan-compliance-ms-7#2 ruling:RR-0385
+plan-compliance-ms-7#5 folded:"the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+plan-compliance-plan-protocol#1 folded:"There is no arm B on this card"
+plan-compliance-plan-protocol#2 folded:"the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+plan-compliance-plan-protocol#7 pile:"The synthetic tail node key is required by binding note 2 on the card but not stated in C1; LOW, the note binds the lane"
+plan-compliance-step-132#1 folded:"There is no arm B on this card"
+plan-compliance-step-132#2 ruling:RR-0385
+plan-compliance-surface-136#2 folded:"the orchestrator writes it with the parcelSearch line (RR-0694) before the close"
+plan-engineering-eng-all#2 ruling:RR-0385
+plan-error-paths#1 folded:"the three sha256 it prints equal the S1 record"
+plan-error-paths#2 folded:"the three sha256 it prints equal the S1 record"
+plan-error-paths#4 ruling:RR-0385
+plan-ux#2 folded:"farthest glyph corner (half-width and vertical offset taken together"
 integration#1 folded:"The loading status node has the Opening status class"
 integration#2 folded:"openingProps chooses between two PageStyles tables by s.kind"
 integration#3 folded:"maxbldAppGate.behaviour.test.tsx:78-81"
