@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T19:36:00Z'
+updated_date: '2026-12-06T19:39:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -429,6 +429,8 @@ regression#1 MED folded with the worktree cl
 2026-12-06 STATION PASS on 7155eb577 (~/Buildo-scratch/push-station/pass/7155eb5772c31cf8557d902773bce2412e0fed43.pass) after the round 1 fix ad2391878. Output review round 2: the code-review lens on the whole range (check-lane-close.mjs --review-diff task-516: 7 files, 67,044 characters) in one part, context-r6.md; 5 findings (LOW 3, NIT 2) in FINDINGS.md, untriaged; round 2 grounder owed.
 
 2026-12-06 round 2 fix (grounder Vale-Rule-O516b, #3): red attempt: FW8 also requires 'on disk in its worktree and on the board head' in the Spec 137 7.4 line, committed with the card only, before the spec edit.
+
+2026-12-06 extra output review pass (RR-0853, operator verbatim 'allow one extra review pass for this card only'): the code-review lens on the whole range at HEAD e7ff1935d (check-lane-close.mjs --review-diff task-516: 7 files, 67,137 bytes) in one part, context-r10.md; 4 findings (LOW 2, NIT 2) in FINDINGS.md, untriaged; grounder owed. The last work commit is 920fba64c; STATION PASS bb6d2cb23, records only since. The staged closing content of the refused close is kept in ~/Buildo-scratch/lanes-20261206/mcfix516/close-staged/.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
