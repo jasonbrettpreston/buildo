@@ -22,7 +22,7 @@ plan-compliance-plan-protocol#4 folded:"w-full -mt-5 ${AUTH_PAGE.tagline}"
 plan-compliance-plan-protocol#5 ruling:RR-0785
 plan-compliance-step-132#3 folded:"Wordmark 132 px, tagline 42 px, gap 36 px"
 plan-compliance-step-132#5 folded:"none (miss), deleted (unauthorized): the small lockup"
-plan-compliance-surface-136#1 folded:"Neither §11b.3 (126:969) nor §11b.7 (126:1052"
+plan-compliance-surface-136#1 folded:"Neither §11b.3 (126:971) nor §11b.7 (126:1054"
 plan-compliance-surface-136#2 folded:"Planted defects, each asserted to be found"
 plan-compliance-surface-136#3 folded:"The wordmark has no mt-6 and no semiHeading"
 plan-compliance-surface-136#4 folded:"## 5. Acceptance criteria (red, then green, per commit)"
