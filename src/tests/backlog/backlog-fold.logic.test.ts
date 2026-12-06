@@ -543,7 +543,7 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
   it('FW8: Spec 137 7.4 states the narrowed R5', () => {
     const spec = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
     const line = spec.split('\n').find((l) => l.startsWith('A lane is folded into the board with')) ?? '';
-    for (const s of ['RR-0842', 'whose covered paths the fold changes', 'base_ref, finished_statuses, protected_paths or exempt', 'cannot be read']) expect(line).toContain(s);
+    for (const s of ['RR-0842', 'whose covered paths the fold changes', 'on disk in its worktree and on the board head', 'base_ref, finished_statuses, protected_paths or exempt', 'cannot be read']) expect(line).toContain(s);
   });
   it('FW9: a board commit after the lane tip that adds src/x.ts to the window lane\'s Files line makes the fold of a src/x.ts change refused naming that lane', () => {
     const { b, l2 } = fw1();
