@@ -10,7 +10,7 @@ plan-error-paths#2 folded:"New case (plan-error-paths#2, reality-check#5): front
 plan-error-paths#4 folded:"asserts more than zero for each of the seven o1 row keys (plan-error-paths#4, regression#5)"
 integration#5 folded:".cursor/MCFRONTEND-QUEUE.md (C3, the close commit): the MF-113 row's status line and a stage 2 dated note (DoD #6; integration#5)."
 reality-check#1 ruling:RR-0786
-reality-check#2 folded:"task-508 (mcengine508) has on its Files line report-v2.decl.json"
+reality-check#2 folded:"it had on its Files line report-v2.decl.json"
 reality-check#3 folded:"tracked-golden-capture.ts --write (it writes only with --write, :52; reality-check#3)."
 reality-check#4 folded:"the paths .husky/pre-commit:35 and :42 run; reality-check#4"
 reality-check#5 folded:"front_rear_wall_width_m (layer3-catalogue.json:240) is one base row per type with no roof form"
