@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T16:34:00Z'
+updated_date: '2026-12-06T16:59:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -655,3 +655,9 @@ Dated note 2026-12-06 (M-246, prior text kept; RR-0830 · task-512 · Backlog; o
 
 2026-12-06 output round 2 lens bound: orchestrator decision under RR-0710 (operator standing ruling 2026-12-03, MORNING-DECISIONS.md:3660, verbatim in part "of course - that's part of the protocol ... No need to ask"), not a new operator ruling: task-512 round 2 lens bound 130,000 for mobile/assets/icon.png, the refusal's own named remedy. lens-input refused the round 2 cut at 125,000 (RR-0830) because the grown review context left 84,144 characters of room beside the material and the icon patch is 85,757; the file is unchanged. lens-input runs with --max 130000; the icon part's review call with --max-chars 130000 --ruling RR-0710; every other part bare.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 10 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcapp512/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcapp512/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
