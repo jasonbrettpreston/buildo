@@ -1,0 +1,141 @@
+{
+ "$comment": "Pre-registration, task MB-117 (task-130, joined task-77: the basement suite size on the house with a secondary suite, one pair of rows per roof form, and the roof pairing table fitted_family.headline_pairing; lane mcengine130), prereg 2, round 250 (claimed in ~/Buildo-scratch/ids/round-250 by the orchestrator), committed alone with the task file directly below the build commit D. It supersedes prereg-MB-117-1.json (round 243), which is kept unedited. The commit gate refused D with FAIL:C:not-ruled at arm C (scripts/analysis/mcbylaws/cite-arms.mjs:199-202): rules[] accepts only register rows with status RULED, and prereg 1 also listed the Spec 78 invariant 13, which is never a register row. Ruling of the separate grounder Knot-Rule-S130 (2026-12-05): a superseding second prereg (precedents e3e67c395, c12bae461, 78bd0b30c). rules[] is M-199 only; invariant 13 (suite at most 0.45 x host) is carried by the card, by the tests (increment6-suite-size.logic.test.ts S2) and by Spec 78:1490, not as a rules token. Every other key is copied unchanged from prereg 1 (increment \"1\", rulings, rows, oracle lines, expected_tests, expected_moves [], every total, expected_value_changes []), so nothing pre-registered moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 250,
+ "task": "MB-117",
+ "increment": "1",
+ "rules": [
+  "M-199"
+ ],
+ "rulings": [
+  "2026-11-18 (MD:685, :687, :689): \"It's the basement calculation and we disclose the maximum possible in the disclosure?\", \"we esnure it's not more than 45% of the build\", \"you use the fitted house footprint..\"; the disclosure \"1y 2y\" (MD:706-707) goes to the page card task-132",
+  "RR-0708 (MD:3648, \"... a double check on which report line is reading it.  As per the error.\"): one copy per roof form, so Option 4's suite comes from the headline's roof",
+  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): no stored roof selector row; the pairing is stored when the houseplex pages are built (MD:3871)",
+  "RR-0799 (MD:4201, \"yes add now\"): ladder step 3, the rule behind such a choice is data in the by-law catalogue, not a test and not page code",
+  "RR-0804 (MD:4231, \"yes\"; ruled text MD:4233): the roof pairing table for Options 3 and 4 is stored now as by-law catalogue data (fitted_family.headline_pairing) on task-130, before the dev pass",
+  "RR-0763 (MD:3975, \"yess to all\"): the houseplex floor and its migration are task-508; RR-0744 (MD:3857): task-77 joined into this card"
+ ],
+ "plan_ref": "backlog task-130 Implementation Plan (PLAN-130-v4, folds of plan review round 1 and the binding notes of 2026-12-04, grounder Plover-Rule-P130c); docs/reports/reviews/task-130/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "rows": {
+  "suite_interior_sqm": "flat_or_shallow_roof, increment 6, house_with_secondary_suite: lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2)); clauses 150.10.40.40(1); formula:suite_interior_sqm",
+  "host_interior_sqm": "flat_or_shallow_roof, increment 6, house_with_secondary_suite: lv(compute_maxbld_scenarios_suite_interior_gfa_share) × (gfa_flat_m2 + footprint_fit_m2); formula:host_interior_sqm",
+  "suite_interior_pitched_sqm": "pitched: the suite row with footprint_fit_pitched_m2 and gfa_pitched_m2; formula:suite_interior_pitched_sqm",
+  "host_interior_pitched_sqm": "pitched: the host row with footprint_fit_pitched_m2 and gfa_pitched_m2; formula:host_interior_pitched_sqm",
+  "fitted_family.headline_pairing": "catalogue key, not a row: row gfa_max_m2; building_type detached_houseplex and house_with_secondary_suite; candidates gfa_flat_m2 (flat_or_shallow_roof, fitted base), gfa_pitched_a_m2 (pitched, fitted pitched), gfa_pitched_b_m2 (pitched, fitted null, reason fitted_ridge_runs_other_way); copied verbatim from the card line of 2026-12-04"
+ },
+ "oracle": {
+  "file": "src/tests/fixtures/layer3/increment-6/suite-size.json (new): hand-derived from the approved keys, never from an engine run: suite = s × min(F; p × (G + F)), host = s × (G + F), s = 0.85 (the setting), p = 45 % (the planted share cell, clause 150.10.40.40(1)); tolerance 0.001 m2",
+  "lines": [
+   "S1 flat: all 24 computed house_with_secondary_suite lines of src/tests/fixtures/layer3/increment-5/fitted-alone.json (McProof key v2.1), G = gfa_flat_m2, F = footprint_fit_m2; among them:",
+   "A0175 house_with_secondary_suite flat: G 378.812, F 98.77: suite 83.9545, host 405.9447 (the basement binds)",
+   "A0067 house_with_secondary_suite flat: G 279, F 139.5: suite 118.575, host 355.725 (the basement binds)",
+   "A0553 house_with_secondary_suite flat: G 212.1012, F 60.7743: suite 51.658155, host 231.944175 (the basement binds)",
+   "S1 pitched: the two computed house_with_secondary_suite lines of src/tests/fixtures/layer3/increment-5/fitted-pitched.json (task-495 hand key), G = gfa_pitched_m2 (its work line), F = footprint_fit_pitched_m2:",
+   "A0561 house_with_secondary_suite pitched: G 235.469, F 60.69: suite 51.5865, host 251.73515 (the basement binds)",
+   "A0097 house_with_secondary_suite pitched: G 562.02, F 187.34: suite 159.239, host 636.956 (the basement binds)",
+   "S1 the 45 % arm (planted, both copies; no golden lot reaches it, every computed suite-house line has G >= 2F): G = F = 100: suite 0.85 × 90 = 76.5, host 170",
+   "S2 identities on every S1 line: suite <= l2(suite_interior_share_pct) × host (INV-13, Spec 78:1488); suite <= s × F; host - suite > 0; an engine fed a planted 55 % cell and checked against 45 % turns S2 red",
+   "S3 the same roof: the copy matching the headline word on gfa_max_m2 reads the matching fitted set; a planted flat copy on A0561 (232.764 against 235.469) turns S3 red",
+   "S4 (i) A0553 suite house, flat computed with pitched refused: the flat copies computed; the pitched copies not_evaluated fitted_ridge_runs_other_way, value null",
+   "S4 (ii) A0166: all four not_evaluated with the reason footprint_max_m2 carries",
+   "S4 (iii) a refused share cell (not_evaluated with a Layer 2 reason): the suite copies carry it, value null, never 0 m2; the host copies computed",
+   "S4 (iv) an absent share cell: not_evaluated, missing_input:absent_target",
+   "S4 (v) an unset share setting: all four not_evaluated, missing_input:lv(compute_maxbld_scenarios_suite_interior_gfa_share)",
+   "S4 (vi) gfa_flat_m2 planted not_buildable: the flat copies not_buildable; no 0 m2 suite is shown",
+   "S5 house_with_secondary_suite only, increment \"6\", the four switches present and on, validateCatalogue = [], the D-3 scope guard green and unedited"
+  ]
+ },
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/increment6-suite-size.logic.test.ts (new, red first: S1 to S5 on the fixture src/tests/fixtures/layer3/increment-6/suite-size.json)",
+  "src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (red first: R5 reads fitted_family.headline_pairing through pairingOf, which prefixes headline: to each bare candidate id; the ROOF_PAIRING constant is gone; R5 verdicts, R5_TYPES and R5_REFUSED unchanged; the new R5 ridge rule turns the plant fitted pitched on gfa_pitched_b_m2 red on A0553|detached_houseplex; new lock P1 red at C (no key), green at D, reading the best_of candidates of the live revision of gfa_max_m2 (the latest revision whose switch is on); planted: gfa_pitched_b_m2 dropped, an absent key, candidates {}, gfa_flat_m2 with roof_form pitched)",
+  "named re-pins: layer3-catalogue (150 -> 154, a new band for rows 150 and up: increment 6, house_with_secondary_suite only; two seed shas re-computed from this card's bytes, the catalogue sha including the key and the updated fitted_family.pitched.$comment sentence), switchboard (196 -> 200, the title count words), determinism (369 -> 373, the title count words), customer-report-compute (415 -> 419), runner-plan (2 x 415 -> 2 x 419, three lines), runtime-loader (25 x 415 -> 25 x 419), increment5-work-guard (measured 1,845 -> 1,865, bound 1,870 kept)"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
+  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
+  "catalogue-fields.json, report-v2.decl.json (+4 planned fields), row-labels.json (+4 labels), the three reference schema files, the 104 report golden fingerprints and web_landing.sample.json (MF-117); the report field inventory",
+  "Spec 133 regenerated (the Spec 69a M-199 dated note)",
+  "the test re-pins listed in expected_tests"
+ ],
+ "expected_before_totals_source": "prereg-MB-118-2.json (round 248, the newest MB prereg on the tip carrying totals)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value; the flat and pitched fitted rows; gfa_max_m2 and its headline words; the D-3 scope guard (layer3-catalogue.logic.test.ts:197) unedited; increment6-renovation-seeds green",
+ "expected_value_changes": [],
+ "expected_value_changes_notes": [
+  "dev re-run (its own database card, task-143; not run by this lane): +4 rows per population lot on house_with_secondary_suite; 0 existing values move; catalogue_sha and switchboard_sha move on every row; the suite rows hold a number only after migration 329's Layer 2 night stores suite_interior_share_pct (UNVERIFIED on dev); until then they read not_evaluated missing_input:absent_target",
+  "work guard: A0175's six types 369 -> 373 stored rows; 373 x 5 = 1,865, under the 1,870 bound"
+ ]
+}
