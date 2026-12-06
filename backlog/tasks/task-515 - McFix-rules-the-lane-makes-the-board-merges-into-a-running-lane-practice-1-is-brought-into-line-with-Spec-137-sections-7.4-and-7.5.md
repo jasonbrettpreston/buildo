@@ -3,11 +3,11 @@ id: TASK-515
 title: >-
   McFix rules: the lane makes the board merges into a running lane; practice 1
   is brought into line with Spec 137 sections 7.4 and 7.5
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcfix515'
 created_date: '2026-12-06T00:20:00Z'
-updated_date: '2026-12-06T16:13:00Z'
+updated_date: '2026-12-06T16:20:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -27,6 +27,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-06/mcfix515/REPORT.md
+  - docs/reports/lanes/2026-12-06/mcfix515/GROUNDER.md
+  - docs/reports/lanes/2026-12-06/mcfix515/TRIAGE.md
 priority: medium
 type: fix
 ordinal: 200210
@@ -45,9 +48,9 @@ Files: scripts/analysis/backlog-lane.mjs, docs/specs/00-architecture/137_mcqueue
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The practice 1 sentence in every generated brief says the lane makes the board merges, of a board commit the orchestrator names, and no other brief text changes
-- [ ] #2 Spec 137 carries one dated note with the same statement and RR-0820, prior text kept, and practice 1, section 7.4 and section 7.5 no longer disagree
-- [ ] #3 Red is shown before the change on the test that pins the sentence and green after it; the push station suite passes on the lane tip
+- [x] #1 The practice 1 sentence in every generated brief says the lane makes the board merges, of a board commit the orchestrator names, and no other brief text changes
+- [x] #2 Spec 137 carries one dated note with the same statement and RR-0820, prior text kept, and practice 1, section 7.4 and section 7.5 no longer disagree
+- [x] #3 Red is shown before the change on the test that pins the sentence and green after it; the push station suite passes on the lane tip
 <!-- AC:END -->
 
 ## Definition of Done
@@ -204,4 +207,14 @@ regression#2 MED folded task-492 (line 514)
 2026-12-06 green: work commit ffdb6ec27 landed through the real hooks, pre-commit related run Tests 132 passed (132), GATE OK, POLICY CHECKS OK; evidence docs/reports/lanes/2026-12-06/mcfix515/green-L2.out, committed after the work commit because the station refused an unclean worktree (remedy: commit first).
 
 2026-12-06 stage 1 handback. One deviation from plan section 7 step 3: green-L2.out (the hook output of the work commit ffdb6ec27) landed in the next commit d7328696f, not in the work commit, following the task-509 precedent 7976f4a26 (green-C2.out in its next commit). Station: STATION PASS d7328696f. Two UNVERIFIED assumptions: (1) the station leaves the untracked mobile/node_modules link out of its clean-worktree count (its refusal counted 1 entry of 2 untracked, and the second run passed with the link present); (2) a STATION PASS on d7328696f meets practice 4 for the last work commit ffdb6ec27, since d7328696f adds only green-L2.out and a card note. Also UNVERIFIED by a run: the brief generator outside the repo has no length cap on a practice line (read, not run).
+
+2026-12-06 close: AC1 by backlog-lane.mjs:168 and L2 :400-401 (ffdb6ec27); AC2 by the dated note on 137_mcqueue.md:154, prior text kept, pinned by L2 :407-412; AC3 by red-L2.out (refused, 1 failed) and green-L2.out (132 passed), STATION PASS d7328696f. UNVERIFIED (grounder Dunlin-Rule-O515): the test that caps dated notes was not found by grep; the 2026-12-06 note adds about 520 characters to line 154; the station pass on d7328696f covers that test if it is in the suite.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Practice 1 of every generated brief now says the lane makes the board merges into its own worktree, of a board commit the orchestrator names (RR-0820), matching Spec 137 sections 7.4 and 7.5; Spec 137 line 154 carries the dated note 2026-12-06, prior text kept. Work commit ffdb6ec27 through the real hooks (related run 132 passed, GATE OK, POLICY CHECKS OK); green evidence d7328696f; STATION PASS d7328696f; review inputs c0cdd5130.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/lanes/2026-12-06/mcfix515/GROUNDER.md; triage docs/reports/lanes/2026-12-06/mcfix515/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
