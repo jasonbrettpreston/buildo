@@ -1,28 +1,29 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.121Z file_sha256=b5bbb87dccfbf606e50ba03703ca22557f5ee1e004dc0e0778e7bbd1f6122da9 prompt_sha256=9a89afe002eda1fbd8c36bd442785f418a8784f5fe7719b1bee1ecd103050ee6
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:17:17.574Z file_sha256=550aee07352850b60c055e15b5c65685a072b2b408fb705331bf2b3183268a18 prompt_sha256=0c952b49761cd819f27bf5f4d07f0840416502561dba0752a44ba969a7fa5bc0
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
 
-BUG severity=CRIT — none — NONE — no clause in the pasted list is shown unmet by a built step — n/a
+BUG severity=HIGH — m.398 "The basement is read, not assumed (R4-05)." — plan §2.1 "the house's interior is its above-ground floor area plus a basement under the fitted footprint, times the share" — the suite rows take the whole fitted footprint as basement, read no basement value, and never cite m.398, so a RULED row on this exact quantity is unaddressed — add one named line reconciling m.398 with the 2026-11-18 operator line "you use the fitted house footprint" (fitted footprint is the ruled maximum, disclosed), or add the basement read-from-rows input to the formula.
 
-DEFER severity=MED — m.398 "The basement is read, not assumed (R4-05)." — plan section 2.1 "a basement under the fitted footprint, times the share" — the four rows assume a full basement under the whole fitted footprint, and no plan line cites m.398 or names which reading governs, while the card's own verbatim "you use the fitted house footprint.." is the only authority for the assumption — add one line to section 2.1 naming m.398 and recording the 2026-11-18 "fitted house footprint" verbatim as the governing arm for this calculation
+BUG severity=MED — m.210 "Suite GFA takes the 10.5.40.40 reductions." — plan §2.1 "lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))" — the suite measure is footprint × share with no 10.5.40.40 reduction applied or refused, and 10.5.40.40 is never mentioned in the card that first publishes a suite interior value — add one line stating the reductions ride gfa_flat_m2 and a basement is not GFA, or apply the reductions to the basement measure.
 
-DEFER severity=MED — m.260 "generate-bylaw-handbook.mjs --check (pre-commit)" — plan section 2.3 "If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)" — the cap raise is named by no pasted clause or ruling, so the m.260 check would pass because the limit moved, not because the handbook fits — either shorten the Spec 78/69a notes or put the cap raise to the operator before plan-lock
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief" — NONE (no write_scope token appears anywhere in the pasted plan) — the plan names a Files line but never declares write_scope, so the front-matter gate at 08_agents.md:144 has nothing to check — seed write_scope in the brief from the Files line before plan-lock.
 
-DEFER severity=MED — docs/specs/00-architecture/08_agents.md:144 "The brief file opens with a front-matter block" — NONE (no write_scope field or brief front-matter appears anywhere in the pasted plan; acceptance #3 asks for it) — cannot see the brief, and the plan never declares write_scope — declare write_scope in the brief front-matter at commit A
+DEFER severity=LOW — m.260 "Enforced by: spec133-bylaw-handbook.logic; generate-bylaw-handbook.mjs --check (pre-commit); spec-split-check --check" — plan §6 "133_bylaw_handbook.md | node scripts/generate-bylaw-handbook.mjs --write" — the generator row and the end gate omit spec-split-check, the one check that reads the 122_split_manifest.json why this card may edit for the 140,000 cap — add spec-split-check --check to §6 and to the pre-D end gate.
 
-DEFER severity=LOW — RR-0746 "is stored later, when the houseplex pages are built" — plan section 0 "The pairing TABLE is stored now as catalogue data (line of 2026-12-04; RR-0799 ladder step 3; task-132 PLAN-132-v3, section 2.4 here)" — storage is pulled onto a card that folds before task-132 and the authority cited first is a dated orchestrator line, not an operator verbatim — cite RR-0799 "yes add now" as the authority for storing the table here, beside the line
+REJECT — RR-0746 "the pairing 'is stored later, when the houseplex pages are built'" — accused of storing the pairing now — not a real issue, RR-0804 (2026-12-04) supersedes it and rules the table stored now on this card before the dev pass.
 
-REJECT — m.199 "the stricter reading is disclosed" — deferring the disclosure text and {X} to task-132 is called an unmet disclosure arm — the operator's own ruling states "(the text goes to the page card)", so this card carries the denominator row and task-132 carries the sentence
+REJECT — m.199 "the stricter reading is disclosed" — accused of dropping the stricter-reading disclosure — not a real issue, the 2026-11-18 disclosure line assigns the text to the page card and the card's Not in scope names task-132 for it.
 
-MET — m.199 — plan section 2.1 "l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2)" — the 45 % cap sits on the whole house (above-grade GFA plus the fitted basement), not on the suite alone
-MET — m.376 "every model value is a keyed by-law value or an externalized variable" — plan "The share 0.85 is a stored setting" and "The share cell is planted at 45 (clause 150.10.40.40(1))" — both model values are externalized or clause-keyed, none is hard-coded inside a row
-MET — m.484 "keyed as the design-choice token flat_or_shallow_roof" — plan section 2.1 design_option values flat_or_shallow_roof and pitched — the rows use the ruled token names for the two arms
-MET — m.465 "Roof form is a labelled design option in Phase 2" — plan "the same, with footprint_fit_pitched_m2 (:373) and gfa_pitched_m2 (:276)" — each roof form carries its own labelled copy and the headline word on gfa_max_m2 picks it
+MET — RR-0804 — plan §2.4 "the roof pairing table for Options 3 and 4 is stored now as by-law catalogue data (fitted_family.headline_pairing) on task-130, before the dev pass" — the key, its $comment and the P1/R5 locks are all built on this card.
+MET — m.199 — plan §2.1 "min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))" — the 45 % denominator is the whole house, suite included, and S1/S2 hold it.
+MET — m.159 — plan §2.1 "Four rows on house_with_secondary_suite only." — the new rows govern only their own subject.
+MET — m.376 — plan §1 "The share 0.85 is a stored setting ... the catalogue setting at layer3-catalogue.json:226, from migration 330." — the model values are externalized settings and keyed targets, not code constants.
+MET — m.183 — plan §5 S4(vi) "the flat copies are not_buildable (evaluate-l3.mjs:61-68), so hidden." — a removed candidate answers not_buildable, never not_evaluated.
 
-VERDICT: PASS on compliance with the pasted clauses
-Clauses checked: 20   Unmet: 0
-Rules met: m.199, m.376, m.484, m.465
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 49   Unmet: 3
+Rules met: m.159, m.183, m.199, m.376
 
 ---
-⏱  85609ms (85.6s)
-📊 Tokens — total: 59058, input: 36843, output: 22215, reasoning: 21329
+⏱  114586ms (114.6s)
+📊 Tokens — total: 73767, input: 41295, output: 32472, reasoning: 31498

@@ -1,32 +1,32 @@
 ◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-04T23:16:36.140Z file_sha256=262f1949421256ab39886e7e8860cb1b4dcbb2e330096df425c332425815976d prompt_sha256=5a66ff3b609aaf6a99b2aab71c7b968cf8d0b4132673c5e04b8fcf8688cac4d9
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-06T00:17:17.591Z file_sha256=3b401f9a8de2c85c0ab8c49456598966244c38fb97a7d7ec9cb20f58073db4fe prompt_sha256=45ecdf24998ec3ea03795f5c28289ea45c9c3070ff5ed34a09b14b250312879a
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — 12.12 "Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant." — plan §5 "S2, identities: suite at most l2(suite_interior_share_pct) times host (INV-13, Spec 78:1486); suite ≤ s × F; host − suite > 0." — the new suite/host formula has three stated arithmetic invariants but the plan and the Files line plan only example-based vectors, no `src/tests/property/*.property.test.ts` file, so §12.12 is unmet — add `src/tests/property/suite-interior.property.test.ts` with `forAll` over G, F, s, p asserting suite ≤ p×host, suite ≤ s×F and host − suite > 0, and list it in Files and §6.
+DEFER severity=MED — §2.3 "Before accessing nested object properties, explicitly check for `null` or `undefined`" — "P1 finds the row by id, sorts its revisions by increment with the newest first, and takes the first one whose switch row in switchboard.json is on." — P1's behaviour when the gfa_max_m2 row id is absent, or when no revision's switch is on, is unstated, so the new lock can dereference undefined — state the guard in section 5 (throw the same named error pairingOf throws) for the absent-row and empty-qualifying-revision cases.
 
-BUG severity=MED — 11 "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)" — plan §5 "The share cell is planted at 45 (clause 150.10.40.40(1)) and labelled planted." — the 45% is cited to "migration 329 (:4); layer2-scope.json:46" but the plan adds a new consumer (the catalogue rows and the fixture) and never touches `_contracts.json` or `src/tests/contracts.infra.test.ts`, so drift on this threshold stays uncatchable in CI — add the `suite_interior_share_pct` contracts row and its consumer list entry (layer3-catalogue.json, increment6-suite-size.logic.test.ts fixture) in the same commit.
+DEFER severity=MED — §11 "Before declaring Green Light, generate a 5-10 item self-skeptical checklist" — "Order: catalogue → switchboard → labels → spec notes → tests and re-pins → generators → panel → loop record, last." — no step in the commit sequence produces the mandatory 5-10 item PASS/FAIL self-skeptical checklist (or the WF3 sibling-bug list) before the tests run — add that step to D ahead of the test run and name where its PASS/FAIL output lands.
 
-BUG severity=MED — 11 "Before presenting "PLAN LOCKED", the plan MUST address each applicable item below." / "Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests." — plan §7 "After D: the full station suite (RR-0751); the output review; a separate grounder with the reality check and the report-line check; close at BUILT; fold as a merge." — the plan has no Pre-Review Self-Checklist step and no PASS/FAIL item list, so an always-applies §11 item is unaddressed — add the 5-10 item PASS/FAIL checklist (drawn from Spec 78 P5.10 / the M-199 rule) to the after-D sequence before the station suite.
+DEFER severity=LOW — §12.12 "MUST have at least one `fast-check` property test asserting the invariant" — "- suite at most l2(suite_interior_share_pct) times host (INV-13, Spec 78:1488)" — the new suite/host derivation is pinned only by hand-derived example vectors in a `.logic.test.ts`, with no `src/tests/property/*.property.test.ts` — add one `forAll` property (suite ≤ s × min(F, p × (G+F)), host = s × (G+F), suite ≤ s × F) or record in the plan why this expression is data and not a pure function.
 
-DEFER severity=LOW — 5.1 "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — plan §5 "Fixture: src/tests/fixtures/layer3/increment-6/suite-size.json. The fitted rows are injected from the keys." — the new planted scenario data names no typed factory or typed loader, so §5.1's typed-factory mandate is not shown to be honoured — name the typed builder (or a `factories.ts` entry) that constructs the planted suite-size scenario, or state where the typed shape lives.
+DEFER severity=LOW — §5.2 "Pin a load-bearing behavior a diff must NOT retire" — "the ROOF_PAIRING constant (:291-295) is replaced by pairingOf(CAT())" — the retired constant is a ruled fence (RR-0746) and no `*.regression.test.ts` appears in the Files line, the plants live in `increment5-fitted-family.logic.test.ts` — add the regression-lock file, or state in section 5 why the in-file red-first plants are the lock for this fence.
 
-MET — 5.3 "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code." — plan §7 "C is the red attempt, written before any seed edit ... Refused at S1 and P1. Save red.out." — red on the tip at C, green at D, with the red output saved.
+DEFER severity=NIT — §8.2 "Regex `s` flag (dotAll) requires ES2018+" — "P1 reads the gfa candidates' best_of in the else branch" — P1 parses the gfa_max_m2 expression text and the plan never says the parse avoids the ES2017-forbidden dotAll flag — state the `[\s\S]` form for P1's extraction so the ES2017 target is met.
 
-MET — 5.5 "generated doc ↔ its generator (the drift guard — regenerate to a buffer, diff the committed file)" — plan §0 "four generators, in this order, each followed by its --check" — every generated artifact is regenerated and then checked, and Acceptance line 4 requires all `--check` runs green.
+MET — §5.3 Red-Green Test Cycle — "C is the red attempt, written before any seed edit" — the failing test and the P1 lock are authored and refused before the seed edit that greens them.
 
-MET — 5.2 "`*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic" — plan §5 "New test: src/tests/steps/compute_maxbld_scenarios/increment6-suite-size.logic.test.ts" — the new derivation is proved at the logic layer rather than a lower one.
+MET — §5.2 Test File Pattern — "New test: src/tests/steps/compute_maxbld_scenarios/increment6-suite-size.logic.test.ts" — the new derivation logic lands in a `.logic.test.ts`, the mandated layer for pure derivation.
 
-MET — 14 "A behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit" — plan §7 "Order: catalogue → switchboard → labels → spec notes → tests and re-pins → generators → panel → loop record, last." — Spec 78 note, 69a note and the regenerated Spec 133 land in the same commit D as the rows.
+MET — §5.5 parity battery — "Every --write row is followed by its --check." — each generated artifact (handbook, schema md/json/types, decl, goldens, inventory) carries its own drift guard.
 
-REJECT — 3.2 "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback." — accused of shipping a schema change without a DOWN block — the card adds no migration ("No migration and no engine code"), the houseplex migration 339 belongs to task-508.
+MET — §2.3 Assumption Documentation — "pairingOf throws a named error on an absent key or absent candidates and never returns the old defaults" — the new catalogue key access is explicitly guarded rather than defaulted.
 
-REJECT — 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — accused of editing `scripts/seeds/bylaw/layer3-catalogue.json` and `switchboard.json` — this is an engine-lane build card, not a Frontend WF, and the catalogue and switchboard seeds are its declared deliverable.
+MET — §5.5 "a change that adds ... needs all three" — "planted both ways: dropping gfa_pitched_b_m2 from candidates is red at P1" — the new key and its R5 rule are proven red before green, with the green-by-grep list named.
 
-REJECT — 12.13 "The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface." — accused of changing the mutation surface untested — none of the four modules is touched by this card.
+MET — §3.1, §3.2, §12.8, §12.10 not triggered — "No migration and no engine code" — no schema change, so no UP/DOWN, no SQLFluff gate, no `*.db.test.ts` obligation on this card.
 
-VERDICT: FAIL on the pasted engineering rules
-Clauses checked: 24   Unmet: 4
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 30   Unmet: 0
 
 ---
-⏱  80905ms (80.9s)
-📊 Tokens — total: 52157, input: 32075, output: 20082, reasoning: 18798
+⏱  54815ms (54.8s)
+📊 Tokens — total: 49625, input: 36527, output: 13098, reasoning: 12144

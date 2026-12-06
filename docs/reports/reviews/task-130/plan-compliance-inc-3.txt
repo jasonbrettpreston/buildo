@@ -1,43 +1,32 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.123Z file_sha256=061539fc332559e80ef53434961753d5c5494504686c42ca1e0cd21722827083 prompt_sha256=26e516ae2a75f5c9cfbe5466fe48bf4f0f9cc4c0bb782c1454f62d1e743c2523
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:17:17.585Z file_sha256=5995479d52587db27c00509132bf2721ae8d0fb158ba944fa71c38cb2716d29c prompt_sha256=dc8937e5777521b5bbe8b4be4de94aea227599ad1320b603326701ffc28250b2
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-inc-3.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — acceptance #1, "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — plan section 7 "B carries the hand-derived expected moves (S1, S4 and the vectors above). So commit B holds the expected moves before any code." — the prereg's `rules[]` content is never assigned to commit B, and the round-1 LOW asked the lane to "carry the register row id only ... and say which at the pre-registration commit" — fix: state in section 7 B that prereg-MB-117-1.json records rules[] = ["M-199","INV-13"], with M-451 dropped and item 7 excluded as a token, beside the expected moves.
+BUG severity=NONE — n/a
 
-BUG severity=MED — acceptance #3, "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — pasted brief front-matter "status: LATER · milestone: m-4 · assignee: @lane · labels: 3, plan:3.1, evidence:planned, unverified, comp:PAN, ..." — no write_scope key appears in the front-matter, the file set lives only on the Files line — fix: add write_scope to the brief front-matter, copied from the Files line.
+(no CRIT/HIGH findings)
 
-BUG severity=MED — 2026-12-04 line, "If this card cannot fold before GO-2: STOP and ask the operator; no second arm." — plan section 7 "After D: ... close at BUILT; fold as a merge." — the GO-2 ordering (task-143 card:96, step 5 before step 8) and its STOP condition appear in no plan step — fix: carry the fold-before-GO-2 constraint and the STOP into sections 0 and 7.
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE — the pasted card opens with "## Task / status: LATER · milestone: m-4 ..." and neither card nor plan declares a `write_scope`; the Files line in the Description is the only scope statement and it is a file list, not a front-matter block — add the brief's front-matter block with `write_scope` at commit B, listing the same paths as the Files line, and say so in §7.
 
-BUG severity=MED — ruling 2026-11-18, "It's the basement calculation and we disclose the maximum possible in the disclosure?" with the ruled text "Toronto limits a secondary suite to 45% of the house's interior floor area: {X} m² on this lot." — plan section 8 "host_interior_sqm / host_interior_pitched_sqm | o4 See details (the {X} denominator)" — if {X} is the disclosed maximum possible (45% of the interior) no row carries it; the four rows give min(basement, cap) and the interior only — fix: name in section 8 which row or derived value prints {X}, or record the {X} mapping as an explicit open question for task-132.
+DEFER severity=MED — binding note "3. P1 reads the `best_of` in the live revision of `gfa_max_m2` (`layer3-catalogue.json:238`, revisions[0]), never the one at :276." — plan §5 P1 "At the head that is revisions[1] (increment 3, switch formula:unit_count:increment_3, task-508; layer3-catalogue.json:239, switchboard.json:83)" — the plan takes revisions[1] at :239 without naming binding note 3 as re-read or superseded, so a lane following the note reads revisions[0] at :238 and the lock is red for the wrong reason — record the post-task-508 re-read (which switch is on, and why that makes revisions[1] live) next to P1 and cite note 3, or restore :238.
 
-BUG severity=MED — acceptance, "Every count change is a named re-pin, and every generator --check is green." — plan section 2.3 "D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)" — the cap raise is a limit change no pasted clause or ruling names, and its review is the output review, which happens after D — fix: take an operator ruling for the cap before D, or hold Spec 133 under 140,000 bytes.
+DEFER severity=LOW — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan §7 after D "a separate grounder with the reality check and the report-line check" — the plan names the grounder's two checks but nothing states it re-executes every claim of the fold, which is the clause's whole content — add "the grounder re-executes every claim of the fold" to the §7 after-D list.
 
-DEFER severity=LOW — card Size clause, "Size: GUESS about 107,000 to 118,000 characters (+~3,000 for the pairing line), two review parts" — plan section 9 "| total | ~102,400 |" and "the estimate is about 107,000 to 118,000 with the pairing line" — the table sums to 102,400 while the reported estimate is 107,000 to 118,000, and the pairing line is counted both inside the table total and added on top — fix: state one size and show how the table's 102,400 becomes it.
+DEFER severity=LOW — card dated note "INV-4 (gain_vs_detached_* ≥ 0 ...) and INV-6 ... are pinned not_assessed in scripts/lib/maxbld-lineage.js:31 ... They are owed as engine checks on the suite house rows ... Carried here so they have a home until the operator places the build." and binding note "9. Do not build INV-4 or INV-6 here. They stay not_assessed" — NONE — §10 "Carried from task-77, and what is dropped" names neither INV-4 nor INV-6, so the card's home for them is lost at the fold even though the plan correctly does not build them — add one carried line to §10: INV-4 and INV-6 stay not_assessed (scripts/lib/maxbld-lineage.js:31), owed on the suite house rows.
 
-MET — ruling 2026-11-18 "we esnure it's not more than 45% of the build" — plan section 2.1 "min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))" — the suite cannot exceed 45% of the whole house interior, both copies.
+MET — ruling "we esnure it's not more than 45% of the build" — plan §2.1 row expressions — `min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))`, which at the cap gives suite = 0.45 × host_interior exactly, matching S1 A0175 (214.912 > 98.77) and the 45 % arm (0.85 × 90 = 76.5 of host 170).
+MET — ruling "you use the fitted house footprint.." — plan §2.1 — the basement term is footprint_fit_m2, the pitched copies use footprint_fit_pitched_m2.
+MET — ruling "the text goes to the page card" — plan §10 — "The disclosure text, the Estimate pill, the page section and the binding: task-132".
+MET — RR-0763 "task-130: cut the houseplex floor and its migration into its own card" — plan §10 — "The houseplex floor and its setting: task-508 (RR-0763)".
+MET — RR-0804 "pairing yes" / ruled text at :4233 "stored now as by-law catalogue data on this card, before the dev pass" — plan §2.4 — the key is added on this card, no row, no switch, no engine code, covered by the one catalogue sha re-pin.
+MET — RR-0799 "data in the by-law catalogue, not a test and not page code" — plan §2.4 and §5 P1 — the pairing is a catalogue key and P1 checks it against the engine's computed rows, not against a constant.
+MET — acceptance "Work guard: 373 × 5 = 1,865, under the 1,870 limit" — plan §3 — +4 rows on one type, 369 → 373, 373 × 5 = 1,865.
+MET — acceptance #8 "No McFrontend work starts without its row in" — plan §7 O1 — MB-117 and MF-117 placed at 3ff15d7d4 before commit A (the MF prereg).
 
-MET — ruling 2026-11-18 "you use the fitted house footprint.." — plan section 2.1 "the same, with footprint_fit_pitched_m2 (:373) and gfa_pitched_m2 (:276)" — both copies read the fitted footprint.
-
-MET — RR-0708 "a double check on which report line is reading it." — plan section 8 "suite_interior_sqm / suite_interior_pitched_sqm | the o4 'Suite Size (up to)' tile and See details, taking the copy the headline word picks | task-132" — each report line's reader and binding card are named.
-
-MET — RR-0763 "task-130: cut the houseplex floor and its migration into its own card? ... yess to all" — plan section 10 "The houseplex floor and its setting: task-508 (RR-0763)." — no floor and no migration remain here.
-
-MET — RR-0758 B "the count is dropped from the card" — plan section 10 "The count: task-507." — the count is out of this card.
-
-MET — RR-0799 "The rule behind such a choice is data in the by-law catalogue, not a test and not page code" — plan section 2.4 "No row, switch or engine code ... The catalogue sha re-pin of D covers it." — the pairing lands as catalogue data, not test code.
-
-MET — inc-3 "R+19 | Houseplex See details line: size per unit includes the basement and the circulation share" — plan section 2.1 "host_interior_sqm | flat_or_shallow_roof | lv(compute_maxbld_scenarios_suite_interior_gfa_share) × (gfa_flat_m2 + footprint_fit_m2)" — the new host row uses the same basement-inclusive area times the 0.85 share.
-
-MET — inc-3 "B8 | Av. size per unit (incl. basement) tile (houseplex only)" — plan section 2.1 "Four rows on house_with_secondary_suite only." — the houseplex-only tile and its bindings are not touched.
-
-REJECT — RR-0746 "the pairing 'is stored later, when the houseplex pages are built'" — accused of storing the roof pairing before task-132 builds the pages — not a real issue, RR-0799 "yes add now" makes the rule catalogue data and the pasted Decisions line names task-130 for RR-0799.
-
-REJECT — card Not in scope "The page: the Suite Size tile, the See details disclosure, the Estimate pill and the bindings (task-132)" — accused of not building the tile, disclosure or bindings — not a real issue, the card itself puts the page on task-132.
-
-VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 41   Unmet: 6
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 0
 Rules met: none
 
 ---
-⏱  86023ms (86.0s)
-📊 Tokens — total: 46812, input: 22293, output: 24519, reasoning: 22982
+⏱  81385ms (81.4s)
+📊 Tokens — total: 47592, input: 26745, output: 20847, reasoning: 19677

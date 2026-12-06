@@ -1,39 +1,36 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.117Z file_sha256=e82aa67e84722a3bbe2bfc5e7c7605928a5c65b80d1ca933add07863426e6fe5 prompt_sha256=ec312492a6b8dcdadf309ad637d73e3007a4072ed2a1ebd0a72d6d80dfe180a9
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:17:17.569Z file_sha256=139ae851e09e10d510a2c6a5dd8ad7f09354314534658fb06a7e37003a58bc65 prompt_sha256=4242a8970001633b6cf67f6f261c2161101d5eb0cfcc039117bcd80940212a0e
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — Task card Implementation Notes, fold before GO-2 "If this card cannot fold before GO-2: STOP and ask the operator; no second arm." — PLAN-130-v3 §2.4 "It rides this card's fold before GO-2, so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash." — the STOP and no-second-arm guard is carried by no plan section and section 0's order (task-508, this card, task-507) sets no fold deadline against GO-2 — add the guard verbatim to section 2.4 and a section 0 precondition that the GO-2 dev pass waits for this fold.
+BUG severity=HIGH — m.116 "table_version = <adoption_id>:<sha256 of the LF bylaw-provisions.json>, the same sha oracle C records" and the plan's own quoted rule "Changing an oracle case or a worked example is a ruling: .cursor/MCBYLAWS-QUEUE.md:107" — plan section 6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" — the card adds "the catalogue, the switchboard and the labels" and touches no bylaw-provisions.json, so table_version cannot move, and no pasted ruling authorises an edit to these three records — name the ruling for each of the three edits, or drop them from the Files line and state all three are byte unchanged.
 
-BUG severity=HIGH — lc.41 "The P5.10 table is generated from docs/reference/maxbld-field-lineage.json; every clause, unit, column and logic variable resolves." — PLAN-130-v3 §6 "maxbld-field-lineage.json | node scripts/analysis/bylaw/generate-maxbld-lineage.mjs --check" — four new report columns enter the product by this card while the lineage file is in neither the Files line nor a --write step, so the only lineage step is a --check that the new columns turn red — add generate-maxbld-lineage.mjs --write and docs/reference/maxbld-field-lineage.json to section 6 and the Files line.
+DEFER severity=MED — m.72 "pct a typed quantity (÷ 100 and pct × pct caught statically; *_pct variables declare scale)" — plan 2.1 "lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))" — the formula multiplies a *_pct target straight into m2, no declared scale and no pct to fraction step appears, while the hand numbers use 0.45 and the fixture plants 45 ("The share cell is planted at 45") — declare the scale and write the conversion in the row, with the S1 vector that proves it.
 
-DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — PLAN-130-v3 §6 "seed-report-v2.mjs --write (four files: the decl, report-presentation.json and report-v2.rulings.json beside it, and catalogue-fields.json; +4 fields" — the four fields enter the registry this fold while §8 hands every reader to task-132 ("Option 4 must not bind the flat copies before task-132 binds the roof-matched copy."), so registry and rendered agree only if the regenerated captures carry them and no gate states that — name the capture assertion or the entry condition that holds the registry addition until task-132 binds.
+DEFER severity=MED — m.386 "Flags propagate (R3-02) ... shape test: no headline without its inputs' flags" — plan 5 S4 "S4 asserts a field word of vocab.json:466: a field cannot carry not_permitted ... The tile word is not_evaluated or not_buildable" — every S4 vector tests a status, none tests an input's flag reaching the derived suite or host row, and the rows derive from fitted inputs that can carry flags — add one vector where a fitted input carries a flag and the derived row shows it.
 
-DEFER severity=MED — m.0 "Every field, gate, file and mode names the mistake it prevents or the reader it serves; edge cases are not chased; each change says what it replaces." — PLAN-130-v3 §2.3 "If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)." — a conditional raise of a size gate is behaviour no pasted clause or ruling names and the why offered is growth alone — take a ruling before raising the cap, or hold the Spec 133 note so the generated spec measures at or under 140,000.
+DEFER severity=MED — Acceptance #3 "`write_scope` declared in the brief, 'The brief file opens with a front-matter block' (docs/specs/00-architecture/08_agents.md:144)" — NONE, the pasted plan front matter reads "Lane mcengine130, engine lane. Type build." and "Execution provider: claude." — no write_scope block appears anywhere in the pasted material, and trap 10 relies on the Files line in the Description instead — add the write_scope front-matter block or point to the committed brief that carries it.
 
-DEFER severity=MED — m.116 "table_version = <adoption_id>:<sha256 of the LF bylaw-provisions.json>, the same sha oracle C records." — PLAN-130-v3 §6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind" — this card changes no bylaw-provisions.json and the plan gives no derivation for the edit, so the re-bind is either undefined or contradicts the pasted formula — state the derived value and its source, or drop the edit from section 6.
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered" — plan 6 "catalogue-fields.json, report-v2.decl.json ... +4 fields" beside plan 8 "Option 4 must not bind the flat copies before task-132 binds the roof-matched copy" — four fields enter the registry while their render leg belongs to task-132, and the plan never says which accepted artifact closes the rendered leg for them — name the artifact that closes output, registry and rendered (the regenerated goldens or a G-UNIVERSE arm) for the four fields.
 
-DEFER severity=MED — Acceptance #3 "`write_scope` declared in the brief" — PLAN-130-v3 §7 "B: the MB prereg alone, with the task file." — no commit of the plan opens a brief with the write_scope front-matter, only the card's Files line — open the brief with write_scope naming the same file set at commit A or B.
+DEFER severity=LOW — m.454 "An out-of-bounds setting refuses the run before compute (follows R-G); amends M-428" — plan 5 S4 "(v) An unset share setting: all four not_evaluated, with reason missing_input:lv(compute_maxbld_scenarios_suite_interior_gfa_share)" — the settings path vectors only an unset cell, never an out-of-bounds one, and no bounds for the 0.85 setting are named — add the bounds and one out-of-bounds refusal vector, or say on the row that the bounds belong to another card.
 
-DEFER severity=LOW — Task card dated note "carry the register row id only (or the 69a note's own id) unless the pre-registration check accepts it, and say which at the pre-registration commit." — PLAN-130-v3 §2.1 "The ruling of the 0.85 share (item 7 of the MB-27 increment-6 decision list) is carried by the setting's own citation (layer3-catalogue.json:225), not as a rules[] token." — the instruction is answered by neither named route and commit B records no choice — add the share ruling's register row id to rules[] or state the accepted route in commit B.
+REJECT — m.495 — accused of breaking "One Layer 3 catalogue row per field" by adding four rows for two fields — not a real issue, RR-0708 as pasted requires one copy per roof form ("a double check on which report line is reading it", plan 2.1) and the copies differ by design_option.
 
-DEFER severity=LOW — m.62 "Formula rows are keyed like law rows" — PLAN-130-v3 §5 "Hand-derived oracle lines are worked by hand from the approved keys, never from an engine run" — keyer provenance is present but no agreement record is named for the four new rows — name the second key or the adjudication record for the four rows, or say why G-AGREE does not reach formula rows.
+REJECT — m.371 — accused of a product number resting on a non by-law 0.85 share — not a real issue, the operator ruled the setting ("The share 0.85 is a stored setting: 69a :340, 'RULED 2026-11-13 (operator)'") and m.68 admits admin logic variables.
 
-MET — m.68 — PLAN-130-v3 §2.1 — "`lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))`" carries no numeric literal; both non-law numbers are lv and l2.
-
-MET — m.72 — PLAN-130-v3 §2.1 — l2(suite_interior_share_pct) × a m2 sum resolves to m2, and the pct variable declares its scale in its name.
-
-MET — m.61 — PLAN-130-v3 Description "They are computed as by-law catalogue rows from the fitted house." — the four fields are declared catalogue formulas, not page or test code.
-
-MET — m.117 — PLAN-130-v3 §5 "determinism.logic.test.ts:76-77 | count | 369 → 373" — the recursive determinism lock is re-pinned by name.
-
-MET — m.339 — PLAN-130-v3 §5 S4 (i) to (vi) — each reason the rows can emit (fitted_ridge_runs_other_way, the footprint reason, a Layer 2 cell reason, missing_input:absent_target, the lv reason) has a fixture that produces it.
-
-MET — m.1 — PLAN-130-v3 §6 — every generated JSON in the table is regenerated by its named generator and the table closes "Any drift outside this table: STOP."
+MET — m.61 — plan 2.1 four-row table — the four report fields are declared catalogue formulas run by the one evaluator.
+MET — m.62 — plan 5 "This makes one basement-bound and one cap-bound vector per roof form" — both formula branches carry a vector.
+MET — m.68 — plan 2.1 "lv(compute_maxbld_scenarios_suite_interior_gfa_share)" and "l2(suite_interior_share_pct)" — the two non-law numbers are a logic variable and a Layer 2 target, no literal.
+MET — m.385 — plan 5 S4 "(iii) ... value null, not 0 m2" — undecided is never zero on any path.
+MET — m.449 — plan 5 S4 "(v) ... On a real run the step refuses before compute (compute library :600-601)" — an unseeded setting refuses rather than defaulting.
+MET — m.41 — plan 4 "The rows read the fitted rows of the same run ... and l2(suite_interior_share_pct)" with "UNVERIFIED on dev" — the new Phase 2 dependency is named, not assumed.
+MET — m.246 — plan 2.3 "a `| | *Dated note 2026-12-04 ...*` row after :340, under M-199 and before M-200 (:341)" — the note uses the row-status-cell form.
+MET — m.328 — plan 2.4 "Ruled by RR-0804 ... on this card, before the dev pass" — the scope this card adds shows its ruling.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 34   Unmet: 8
-Rules met: m.1, m.61, m.68, m.72, m.117, m.339
+Clauses checked: 34   Unmet: 1
+Rules met: m.1, m.41, m.61, m.62, m.68, m.246, m.328, m.339, m.385, m.449, m.451
 
 ---
-⏱  102243ms (102.2s)
-📊 Tokens — total: 70626, input: 43520, output: 27106, reasoning: 25668
+⏱  123765ms (123.8s)
+📊 Tokens — total: 80124, input: 49090, output: 31034, reasoning: 29601

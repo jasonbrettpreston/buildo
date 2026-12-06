@@ -1,4 +1,4 @@
-LIST surface-136 sha256:42b097e93a2e03db46e1468e71eee97695f3502e33e2d5e18381f4250a24f2f1 material sha256:94dccc20c43a440d5fd878c89c4f4a771732626013b251536ad100cace06888b part 1 of 1
+LIST surface-136 sha256:7c8841d22eb405aa392dad857cf1b995b29f560f4a8b826a73bd50edcce9b40a material sha256:264736edc5c8905fcf6fa5902a4641231c47f35953ba764f4350ea1d0f7f9002 part 1 of 1
 RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
 
 ## 2. Rules
@@ -16,7 +16,7 @@ RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, secti
   Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
 
 - **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
-  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +3 dated notes
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +4 dated notes
 
 - **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
   Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +3 dated notes
@@ -106,7 +106,7 @@ RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, secti
   Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note
 
 - **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
-  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts · +1 dated note
 
 - **fe.36** Navigation is a route: a control that moves the user uses the platform router (web <Link>, redirect(), router.push/replace after an action; mobile expo-router with canGoBack() before back()); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses window.location.
   Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/nav-by-route.logic.test.ts
@@ -133,7 +133,7 @@ RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, secti
   Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
 
 - **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
-  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +2 dated notes
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +3 dated notes
 
 - **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
   Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
@@ -221,6 +221,7 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - RR-0708 (:3648) "... a double check on which report line is reading it.  As per the error." Hence one copy per roof form.
 - RR-0746 (:3869) "1 yes 2. reco approved": the pairing "is stored later, when the houseplex pages are built" (MD:3871). task-132 is that card, and the rule lands here as catalogue data.
 - RR-0799 (:4201) "yes add now": ladder step 3, "The rule behind such a choice is data in the by-law catalogue, not a test and not page code".
+- RR-0804 (:4230-4233), operator: "yes" (to the orchestrator's question "pairing yes" or "pairing no"); ruled text at :4233: the roof pairing table is stored now as by-law catalogue data on this card, before the dev pass.
 - RR-0744 (:3857) "Proceed with the big board optimization recommendation ..." (the join).
 - RR-0544 (:2808), larger cards.
 
@@ -267,31 +268,34 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-117-1.json, docs
 
 
 ## Implementation Plan
-#### PLAN-130-v3. task-130 (joined: task-77): the basement suite size on the house with a secondary suite, one pair of rows per roof form
+#### PLAN-130-v4. task-130 (joined: task-77): the basement suite size on the house with a secondary suite, one pair of rows per roof form
+- Change note v4 (2026-12-05): a cite and status refresh at board head 4bd964020, after the folds of task-506 (e7d876921), task-498 (51177d4d9), task-513 (712777a37), task-509 (e5e0dd1fb), task-508 (7ee9b9c24) and task-499 (ec383fa77). Moved line cites are corrected and task-508 and task-506 are marked folded. It also makes four named plan corrections: (1) P1 reads the live gfa_max_m2 revision the way the engine does (§5 P1); (2) the count words in two test titles become named re-pins (§5 table); (3) the four rows are appended at catalogue rows 150 to 153, with a new index band re-pin (§2.1, §5 table); (4) the four switch rows are appended at switchboard rows 196 to 199, so P7 stays green (§2.2, §5 green by grep). The Files line and the commit order are unchanged.
 Lane mcengine130, engine lane. Type build.
 - Changes: the catalogue, the switchboard and the labels. No migration and no engine code.
 - Execution provider: claude.
 - The houseplex floor of v2 (sections 2.1-2.2) is task-508 (RR-0763), and the count is task-507. This plan stands alone for its round 2 review.
 
 #### 0. Head and order
-- Board head: ed895ea2e (task-500 folded at ad3a173bd). It replaces the v1 heads 8ecc1c71a and 818fb013c and the grounder's read head d81329b28.
-- Cites were read at 508dbef03 and re-checked at ed895ea2e by file list. task-500's fold touched report-v2.decl.json (generated here) and no other cited file.
-- Build order: task-508, then this card, then task-507, with nothing between them on the engine lane (RR-0763 reading).
-- task-508 goes first because task-507 depends on it and its migration 339 goes earliest to the database card task-143.
+- Board head: 4bd964020 (task-508 folded at 7ee9b9c24; task-500 folded at ad3a173bd; the two commits after e256c0d85, 8c1ca5bef and 4bd964020, touch only task-512's card and triage). It replaces the v3 head ed895ea2e, the v1 heads 8ecc1c71a and 818fb013c, and the grounder's read head d81329b28.
+- Every repo cite was re-read at 4bd964020. The cites that moved since ed895ea2e are corrected in v4.
+- Build order: task-508 (folded at 7ee9b9c24), then this card, then task-507, with nothing between them on the engine lane (RR-0763 reading).
+- task-508 went first (folded at 7ee9b9c24) because task-507 depends on it and its migration 339 goes earliest to the database card task-143.
 - This card's count re-pins start from task-508's folded values: switchboard 196, the others unmoved by task-508.
-- Depends on task-495 (folded) and task-508.
-- Fold order with the report lanes: task-489 (folded at af56aba22) and task-500 (folded at ad3a173bd) are on the board; task-506 (LATER, directly after task-500) and task-508 (it builds first and moves the same declaration and fixture hashes) share report-v2.decl.json, catalogue-fields.json, the schema md/json/types, web_landing.sample.json and the 104 goldens. Whichever card folds second re-runs four generators, in this order, each followed by its --check:
+- Depends on task-495 (folded) and task-508 (folded at 7ee9b9c24).
+- GO-2 order: this card folds before GO-2 (task-143 card:96, step 5 before step 8). If this card cannot fold before GO-2: STOP and ask the operator; no second arm (line of 2026-12-04, card notes).
+- Fold order with the report lanes: task-489 (folded at af56aba22) and task-500 (folded at ad3a173bd) are on the board; task-506 (folded at e7d876921, directly after task-500) and task-508 (folded at 7ee9b9c24; it built first and moved the same declaration and fixture hashes) share report-v2.decl.json, catalogue-fields.json, the schema md/json/types, web_landing.sample.json and the 104 goldens. This card folds after both, so it re-runs four generators, in this order, each followed by its --check:
 1. node scripts/surfaces/_schema/seed-report-v2.mjs --write
 2. node scripts/analysis/report-schema.mjs --write
 3. npx tsx scripts/surfaces/report-capture.ts
 4. npx tsx scripts/surfaces/report-page-capture.ts
 - The landing sample starts from the board's copy, never the lane's (the task-495 fold).
-- The later fold of task-506, task-508 and task-130 re-computes the catalogue and switchboard sha pins (layer3-catalogue.logic.test.ts:46, :59; a sha cannot be merged by arithmetic) and re-runs the declaration and fixture generators. The 104 fixtures are exempt from the review diff (scripts/analysis/rule-lists.json:255).
+- Each of the four generators above is followed by its --check. Any non-zero exit discards that run and restarts at step 1. All four --checks run once more as one end gate before commit D.
+- The later fold of task-506, task-508 and task-130 (this card's; task-506 and task-508 are folded) re-computes the catalogue and switchboard sha pins (layer3-catalogue.logic.test.ts:47, :61; a sha cannot be merged by arithmetic) and re-runs the declaration and fixture generators. The 104 fixtures are exempt from the review diff (scripts/analysis/rule-lists.json:261).
 - Line drift only: rows are named by id, and cites are re-read at the launch head.
 - The source of the join, ~/Buildo-scratch/lanes-20261202/OPT-LANE-ENGINE.md §3 (:170-237):
-- Its item 4 is done by task-495 (storeys_fit_pitched, layer3-catalogue.json:375).
+- Its item 4 is done by task-495 (storeys_fit_pitched, layer3-catalogue.json:376).
 - RR-0696 item 9 (MD:3590), "9 yes = Options 3 and 4 store which roof form leads, per type, now", is the orchestrator's reading, not a ruling (the line opens "Reading (mine, not a ruling)").
-- The ruling is RR-0746 (MD:3869): "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built." So no roof selector ROW is stored. The pairing TABLE is stored now as catalogue data (line of 2026-12-04; RR-0799 ladder step 3; task-132 PLAN-132-v3, section 2.4 here), so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash.
+- The ruling is RR-0746 (MD:3869): "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built." So no roof selector ROW is stored. The pairing TABLE is stored now as catalogue data (ruled by RR-0804, MORNING-DECISIONS.md:4233, the operator's "yes" to the question pairing yes or pairing no; line of 2026-12-04; RR-0799 ladder step 3; task-132's plan; section 2.4 here), so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash.
 
 #### 1. Rules quoted first
 - Suite size. Operator, 2026-11-18, verbatim (MD:684-707):
@@ -301,10 +305,10 @@ Lane mcengine130, engine lane. Type build.
 - Disclosure, ruled "1y 2y": "Basement suite, inside the walls. Toronto limits a secondary suite to 45% of the house's interior floor area: {X} m² on this lot."
 - The 45% denominator is the whole house, suite included: Spec 69a M-199 (:338).
 - The 45% is the Layer 2 target suite_interior_share_pct: migration 329 (:4); layer2-scope.json:46.
-- The share 0.85 is a stored setting: 69a :340, "RULED 2026-11-13 (operator)". It is the catalogue setting at layer3-catalogue.json:225, from migration 330.
-- host_interior_sqm and suite_interior_sqm: Spec 78:1148-1149. INV-13 at Spec 78:1486.
-- Precedent: reno_suite_max_interior_m2, increment "6" (layer3-catalogue.json:354).
-- The D-3 scope guard (layer3-catalogue.logic.test.ts:195): "no catalogue row of the suite house cites 150.10.40.40 or reads suite_interior_sqm before increment 6" (M-379; :194 "owed to increment 6"). Editing it would be a ruling (MCBYLAWS-QUEUE.md:107).
+- The share 0.85 is a stored setting: 69a :340, "RULED 2026-11-13 (operator)". It is the catalogue setting at layer3-catalogue.json:226, from migration 330.
+- host_interior_sqm and suite_interior_sqm: Spec 78:1148-1149. INV-13 at Spec 78:1488.
+- Precedent: reno_suite_max_interior_m2, increment "6" (layer3-catalogue.json:355).
+- The D-3 scope guard (layer3-catalogue.logic.test.ts:197): "no catalogue row of the suite house cites 150.10.40.40 or reads suite_interior_sqm before increment 6" (M-379; :196 "owed to increment 6"). Editing it would be a ruling (MCBYLAWS-QUEUE.md:107).
 - Status words: vocab.json:465 holds the scenario words; :466 the field words (no not_permitted); :468 the written form. Not edited.
 - Same roof: RR-0708 (MD:3648).
 - Changing an oracle case or a worked example is a ruling: .cursor/MCBYLAWS-QUEUE.md:107.
@@ -316,15 +320,16 @@ Lane mcengine130, engine lane. Type build.
 - Four rows on house_with_secondary_suite only. Each has:
 - form expr, unit m2, envelope false;
 - its own formula switch, on;
-- clauses ["150.10.40.40(1)"], rules ["M-199", "INV-13"], and example_ids from the key. The ruling of the 0.85 share (item 7 of the MB-27 increment-6 decision list) is carried by the setting's own citation (layer3-catalogue.json:225), not as a rules[] token.
-- The four suite rows are increment 6, as the D-3 guard requires (layer3-catalogue.logic.test.ts:195). validateCatalogue accepts '6' (:190), and the precedent row is at increment 6.
-- M-451 is dropped from rules[]: it tags LV-7 and LV-8 to the garden suite (69a:598). The share setting keeps its own M-451 (:225).
+- clauses ["150.10.40.40(1)"], rules ["M-199", "INV-13"], and example_ids from the key. The ruling of the 0.85 share (item 7 of the MB-27 increment-6 decision list) is carried by the setting's own citation (layer3-catalogue.json:226), not as a rules[] token.
+- The four suite rows are increment 6, as the D-3 guard requires (layer3-catalogue.logic.test.ts:197). validateCatalogue accepts '6' (:192), and the precedent row is at increment 6.
+- M-451 is dropped from rules[]: it tags LV-7 and LV-8 to the garden suite (69a:598). The share setting keeps its own M-451 (:226).
+- Position: the four rows are appended after the last row, at catalogue rows 150 to 153 (suite_interior_sqm, host_interior_sqm, suite_interior_pitched_sqm, host_interior_pitched_sqm). This follows task-495, which appended its pitched rows at 140 to 149 (layer3-catalogue.logic.test.ts:126). Every row they read is an existing row (footprint_fit_pitched_m2 is row 143), so the row order stays topological. The end is the position that moves the fewest pins: it shifts none of the index bands of layer3-catalogue.logic.test.ts:125-148, so it needs one new band (section 5), and it leaves catalogue rows 0 to 139, which P7 hashes (increment5-fitted-pitched.logic.test.ts:317-320), unchanged. Any earlier position shifts the bands at 107, 128, 131 or 140, and below 140 it also moves P7.
 
 | id | design_option | expression |
 |---|---|---|
 | suite_interior_sqm | flat_or_shallow_roof | `lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))` |
 | host_interior_sqm | flat_or_shallow_roof | `lv(compute_maxbld_scenarios_suite_interior_gfa_share) × (gfa_flat_m2 + footprint_fit_m2)` |
-| suite_interior_pitched_sqm | pitched | the same, with footprint_fit_pitched_m2 (:373) and gfa_pitched_m2 (:276) |
+| suite_interior_pitched_sqm | pitched | the same, with footprint_fit_pitched_m2 (:374) and gfa_pitched_m2 (:277) |
 | host_interior_pitched_sqm | pitched | the same, with footprint_fit_pitched_m2 and gfa_pitched_m2 |
 
 - What the rows mean: the house's interior is its above-ground floor area plus a basement under the fitted footprint, times the share. The suite is the basement, capped at 45% of that interior.
@@ -337,23 +342,26 @@ Lane mcengine130, engine lane. Type build.
 
 #### 2.2 Switchboard
 - Four formula rows (formula:suite_interior_sqm, formula:host_interior_sqm, formula:suite_interior_pitched_sqm, formula:host_interior_pitched_sqm), state on, with the ruling field as at switchboard.json:74-76.
+- Position: the four formula rows are appended after the last row, at switchboard rows 196 to 199 (after reading:pitched_fit_attic_recount, row 195). This follows task-495, which appended its pitched switches and readings at rows 184 to 195. P7 hashes switchboard rows 0 to 182 only (increment5-fitted-pitched.logic.test.ts:320), so it stays green. By contrast, task-508 put its switch in at row 78 and had to re-pin P7 (8bc532fef).
 - No reading row: the suite rows rest on their fitted inputs' readings (pathSwitches, rows.js:414).
 
 #### 2.3 Spec notes (prior text kept)
-- Spec 78: one dated note at the end of P5.10, after task-508's note (itself after the task-495 note at :1234), before P5.10a. It names:
+- Spec 78: one dated note at the end of P5.10, after task-508's note (:1236, itself after the task-495 note at :1234), before P5.10a (:1238). It names:
 - the four rows and the formula as data;
 - the basement reading;
 - the 2026-11-18 lines, verbatim;
 - the roof pairing key fitted_family.headline_pairing (RR-0746, RR-0799).
 - Spec 69a: one placement for the 69a note: a `| | *Dated note 2026-12-04 ...*` row after :340, under M-199 and before M-200 (:341), in the form at :702.
-- Spec 133 is regenerated: node scripts/generate-bylaw-handbook.mjs --write, then --check. It was 139,896 bytes against the 140,000 cap at 60f9ac64d (docs/specs/01-pipeline/122_split_manifest.json:69-70), and task-508 regenerates it first. If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000). Why: a generated spec grows with each built row, the R-GU form the cap's own why names. It is named in the output review.
+- Spec 133 is regenerated: node scripts/generate-bylaw-handbook.mjs --write, then --check. It was 139,896 bytes against the 140,000 cap at 60f9ac64d (docs/specs/01-pipeline/122_split_manifest.json:69-70), and task-508 regenerated it at its fold (7ee9b9c24): 139,949 bytes at 4bd964020. If this card's --write measures above 140,000, D writes a new why in 122_split_manifest.json in the same edit, sized from the measured bytes and recorded in the output review. The cap's why at 122_split_manifest.json:70 says "the cap is raised to 2400 lines / 140,000 bytes", a REVIEWED RAISE of 2026-10-30 that had an operator ruling; this one is a reviewed hand-edit. A measure over 150,000 is a STOP. Pending item if the operator wants to rule it instead: a no changes nothing in the build.
 
 #### 2.4 The roof pairing table (line of 2026-12-04, for task-132)
+- Ruled by RR-0804 (MORNING-DECISIONS.md:4233): "pairing yes: the roof pairing table for Options 3 and 4 is stored now as by-law catalogue data (fitted_family.headline_pairing) on task-130, before the dev pass" (the operator's own word at :4231 is "yes", answering the orchestrator's question). The table is stored now on this card, before the dev pass. This settles the round 2 conflict of RR-0746 against RR-0799 (plan-compliance-step-132#2).
+- Had the answer been no, this section, P1, the R5 ridge rule and re-point, the $comment edit and the prereg pairing line (about 3,000 characters) would have dropped, and task-132 would have stored the key, moving the GO-2 catalogue hash again.
 - Add layer3-catalogue.json fitted_family.headline_pairing exactly as written in the line (row gfa_max_m2; building_type detached_houseplex and house_with_secondary_suite; candidates gfa_flat_m2 → roof_form flat_or_shallow_roof, fitted base; gfa_pitched_a_m2 → pitched, pitched; gfa_pitched_b_m2 → pitched, fitted null, reason fitted_ridge_runs_other_way).
 - No row, switch or engine code. It is not a fingerprinted file and not a report FP file. The catalogue sha re-pin of D covers it.
 - Read by task-132 roofFlags (project.ts) and by R5 of increment5-fitted-family.logic.test.ts.
 - The key is copied verbatim from the line in this card's Implementation Notes, its $comment included. Nothing is reworded or re-ordered.
-- In the same edit, the lane updates the stale sentence in fitted_family.pitched.$comment (layer3-catalogue.json:228):
+- In the same edit, the lane updates the stale sentence in fitted_family.pitched.$comment (layer3-catalogue.json:229):
 - from "The roof pairing for Options 3 and 4 is a test check on this card (RR-0746)";
 - to "The roof pairing for Options 3 and 4 is data in fitted_family.headline_pairing (task-130; RR-0746, RR-0799)".
 - Both bytes changes are covered by the one catalogue sha re-pin of D.
@@ -393,79 +401,99 @@ New test: src/tests/steps/compute_maxbld_scenarios/increment6-suite-size.logic.t
 - No golden lot reaches it: every computed suite-house line has G ≥ 2F.
 - This makes one basement-bound and one cap-bound vector per roof form.
 - S2, identities:
-- suite at most l2(suite_interior_share_pct) times host (INV-13, Spec 78:1486);
+- suite at most l2(suite_interior_share_pct) times host (INV-13, Spec 78:1488);
 - suite ≤ s × F;
 - host − suite > 0.
 - An engine fed a planted 55 % cell and checked against 45 % turns S2 red.
-- S3, same roof: the copy matching the headline word on gfa_max_m2 (headline:<label>, evaluate-l3.mjs:189) reads the matching fitted set. A planted flat copy on A0561 (232.764 ≠ 235.469) turns S3 red.
+- S3, same roof: the copy matching the headline word on gfa_max_m2 (headline:<label>, evaluate-l3.mjs:188) reads the matching fitted set. A planted flat copy on A0561 (232.764 ≠ 235.469) turns S3 red.
 - S4. S4 asserts a field word of vocab.json:466: a field cannot carry not_permitted (vocab.json:466). The tile word is not_evaluated or not_buildable.
 - (i) A0553 on the suite house, flat computed with pitched refused: the flat copies are computed; the pitched copies are not_evaluated fitted_ridge_runs_other_way (fitted-pitched.json:215-219), value null.
 - (ii) A0166: all four not_evaluated, with the reason footprint_max_m2 carries (:239-243).
 - (iii) A refused share cell: the cell is planted not_evaluated with a Layer 2 reason. The suite copies carry it (vocab.json:464), value null, not 0 m2. The host copies are computed.
 - (iv) An absent share cell: not_evaluated, missing_input:absent_target (evaluate-l3.mjs:71-74).
-- (v) An unset share setting: all four not_evaluated. The lv reader's reason is pinned at B. On a real run the step refuses before compute (compute library :600-601).
-- (vi) gfa_flat_m2 planted not_buildable: the flat copies are not_buildable (evaluate-l3.mjs:61-68), so hidden. A 0 m2 suite is never shown: F = G ÷ storeys > 0 when G > 0, and G ≤ 0 is not_buildable (:244).
+- (v) An unset share setting: all four not_evaluated, with reason missing_input:lv(compute_maxbld_scenarios_suite_interior_gfa_share). readLv (evaluate-l3.mjs:400-404) returns neAt with the missing_input: prefix, never the declared default; the prefixes are at layer3-catalogue.json:105 and :107. On a real run the step refuses before compute (compute library :600-601).
+- (vi) gfa_flat_m2 planted not_buildable: the flat copies are not_buildable (evaluate-l3.mjs:61-68), so hidden. A 0 m2 suite is never shown: F = G ÷ storeys > 0 when G > 0, and G ≤ 0 is not_buildable (layer3-catalogue.json:245).
 - S5:
 - type house_with_secondary_suite only, increment "6";
 - the switches are present;
 - validateCatalogue = [];
-- the D-3 scope guard (layer3-catalogue.logic.test.ts:195) stays green, unedited;
+- the D-3 scope guard (layer3-catalogue.logic.test.ts:197) stays green, unedited;
 - increment6-renovation-seeds.logic.test.ts:95-107 stays green.
 - Verified by named lock, no partial green: each lock proven both ways: red at C, green at D.
 
-Re-pins (named), from task-508's folded values:
+Re-pins (named), from task-508's folded values. The bases (rows 150, switchboard 195 to 196 by task-508, determinism 369, customer compute 415, work guard 1,845) are re-read at the launch head (task-508 folded at 7ee9b9c24; all five read so at 4bd964020). If any base differs, the lane STOPs and re-derives this table from the measured value:
 
 | file | what | value |
 |---|---|---|
-| layer3-catalogue.logic.test.ts:121 (row count) | rows | 150 → 154 |
-| layer3-catalogue.logic.test.ts:46, :59 | catalogue and switchboard sha pins | re-computed from this card's bytes, hash-only, after task-508's values |
+| layer3-catalogue.logic.test.ts:123 (row count) | rows | 150 → 154 |
+| layer3-catalogue.logic.test.ts:125-148 (row index bands) | new band | a first branch i >= 150: increment '6', building_type ['house_with_secondary_suite'] (named re-pin, MB-117); the bands at 140, 131, 128 and 107 are unchanged (section 2.1) |
+| layer3-catalogue.logic.test.ts:47, :61 | catalogue and switchboard sha pins | re-computed from this card's bytes, hash-only, after task-508's values |
 | switchboard.logic.test.ts:41 | count | 196 → 200 |
+| switchboard.logic.test.ts:39 (test title) | count words | "one hundred and ninety-six rows" → "two hundred rows", in the same edit as :41, as task-508 did in 7cdc9f5e9 |
 | determinism.logic.test.ts:76-77 | count | 369 → 373 |
-| customer-report-compute.logic.test.ts:293 | count | 415 → 419 |
+| determinism.logic.test.ts:73 (test title) | count words | "three hundred and sixty-nine equal rows" → "three hundred and seventy-three equal rows", in the same edit as :76-77 (the title task-495 set in 2230db3cb) |
+| customer-report-compute.logic.test.ts:315 | count | 415 → 419 |
 | runner-plan.logic.test.ts:116, :143, :144 | count | 2 × 415 → 2 × 419 |
 | runtime-loader.logic.test.ts:122 | count | 25 × 415 → 25 × 419 |
 | increment5-work-guard.logic.test.ts:10, :18 | measured | 1,845 → 1,865 |
 
 - Pairing line (section 2.4), in increment5-fitted-family.logic.test.ts:
-- the ROOF_PAIRING constant (:291-294) is replaced by pairingOf(CAT()). pairingOf prefixes headline: to each bare candidate id before feeding R5 (headline:gfa_flat_m2 and so on, the word evaluate-l3.mjs:188 stores) and maps base → flat, pitched → pitched, null → refuse. R5 verdicts, R5_TYPES and R5_REFUSED are unchanged;
+- The R5 comment (:288-290) gets a dated note. The header lines :13-14 are reworded, and so are the R5 describe title (:323) and its it() titles, from held as test constants to read from fitted_family.headline_pairing.
+- Cites at the board head: the constant is :291-295, the area line :314-315 with its null branch :316, and the comment :288-290.
+- the ROOF_PAIRING constant (:291-295) is replaced by pairingOf(CAT()). pairingOf prefixes headline: to each bare candidate id before feeding R5 (headline:gfa_flat_m2 and so on, the word evaluate-l3.mjs:188 stores) and maps base → flat, pitched → pitched, null → refuse. R5 verdicts, R5_TYPES and R5_REFUSED are unchanged;
 - R5 gains one rule in roofViolations, before the area check: when the pairing says pitched and the case's footprint_fit_pitched_m2 is refused with reason fitted_ridge_runs_other_way, push "R5: <case> pitched set refused fitted_ridge_runs_other_way under <word>".
 - This rule tests the key against the engine's computed rows, which do not come from the key. That makes it a real lock, unlike a P1 rule that would compare the key with the same seed file.
 - With the true pairing no lot trips it: the four R5_REFUSED cases are head-null or take the refuse branch;
-- new lock P1: candidates equal the best_of candidates of gfa_max_m2; building_type equals R5_TYPES; fitted is base, pitched, or null with a reason in refuse_reasons; roof_form is a design_option value;
+- The ridge rule covers only a pitched pairing meeting a ridge-refused set; it is not a general guard. Every other refusal is caught by the exact R5_REFUSED set on the golden lots;
+- new lock P1:
+- candidates equal the best_of candidates of the gfa_max_m2 row's live revision. P1 picks that revision the way the engine does: the latest revision whose switch is on (scripts/lib/compute/maxbld/rows.js:384-388). P1 finds the row by id, sorts its revisions by increment with the newest first, and takes the first one whose switch row in switchboard.json is on. At the head that is revisions[1] (increment 3, switch formula:unit_count:increment_3, task-508; layer3-catalogue.json:239, switchboard.json:83). That expression holds two best_of calls. P1 reads the gfa candidates' best_of in the else branch, which is the one with a ceiling: argument; the floor's best_of inside the condition has none. The candidates are its arguments before ceiling:, the same three as in revisions[0]: gfa_flat_m2, gfa_pitched_a_m2 and gfa_pitched_b_m2. The base expression has no best_of (layer3-catalogue.json:239). P1 never scans the file. The else branch equals revisions[0]'s expression verbatim, and increment3-units-branches.logic.test.ts:267-273 already locks that (ELSE_OF, :96), so P1 adds no second check of it;
+- building_type equals R5_TYPES;
+- fitted is base, pitched, or null with a reason in refuse_reasons;
+- each candidate's roof_form equals the design_option.roof_form of its own row (gfa_flat_m2 flat_or_shallow_roof; gfa_pitched_a_m2 and gfa_pitched_b_m2 pitched; layer3-catalogue.json:245, :257, :272);
+- fitted base goes only with flat_or_shallow_roof, and pitched or null only with pitched.
+- task-132's R0 reads the same live revision;
+- The three existing plants (:340, :341, :345) spread pairingOf(CAT()) in place of ROOF_PAIRING and stay red by their own paths. R5_REFUSED stays the only hard-coded oracle, and the key is checked against engine rows, not a constant.
+- pairingOf throws a named error on an absent key or absent candidates and never returns the old defaults. The exact R5_REFUSED comparison closes the empty-key hole.
 - planted both ways:
 - dropping gfa_pitched_b_m2 from candidates is red at P1;
+- an absent headline_pairing key, and candidates {}, each make pairingOf throw its named error (red);
+- gfa_flat_m2 with roof_form pitched is red at P1;
 - fitted pitched on gfa_pitched_b_m2 is red at the new R5 rule on A0553|detached_houseplex. That lot has a pitched_b headline (the existing pitched_b → flat plant at :340-341), and its footprint_fit_pitched_m2 carries fitted_ridge_runs_other_way, which the refuse branch at :310 already requires.
-- Without the new rule this plant stays green: area is null at :313-314, the case goes to refused, and A0553 is already in R5_REFUSED. So the rule is proven red first.
+- Without the new rule this plant stays green: area is null at :314-316, the case goes to refused, and A0553 is already in R5_REFUSED. So the rule is proven red first.
 - Green by grep:
 - increment3-building-type (:71, :75 count detached_house only); option-runs; golden-25 (key not edited);
 - increment6-no-law-number; increment6-renovation-seeds;
 - report-record.logic, report-record.infra, admin-report-preview-live.
+- increment5-fitted-pitched P7 (:317-320, :328): catalogue rows 0 to 139 and switchboard rows 0 to 182 are unchanged, because the new rows are appended (sections 2.1 and 2.2); increment3-units-branches (j) (:267-273): gfa_max_m2 is not edited.
 - Any other red: STOP.
 
 #### 6. Generated outputs
 | output | generator |
 |---|---|
-| bylaw-layer2-input.json | node scripts/generate-bylaw-layer2-input.mjs --write |
-| maxbld-amendment-index.json | node scripts/analysis/phase3/generate-amendment-index.mjs --write |
+| bylaw-layer2-input.json | node scripts/generate-bylaw-layer2-input.mjs --write, then --check |
+| maxbld-amendment-index.json | node scripts/analysis/phase3/generate-amendment-index.mjs --write, then --check |
 | expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind |
 | catalogue-fields.json, report-v2.decl.json | node scripts/surfaces/_schema/seed-report-v2.mjs --write (four files: the decl, report-presentation.json and report-v2.rulings.json beside it, and catalogue-fields.json; +4 fields; presentation and rulings expected byte-equal, STOP if they move) |
 | schema md / json / types | node scripts/analysis/report-schema.mjs --write |
 | web_landing.sample.json and the 104 goldens | npx tsx scripts/surfaces/report-capture.ts and npx tsx scripts/surfaces/report-page-capture.ts, then --check |
-| maxbld-report-field-inventory.md / .json | node scripts/analysis/report-fields.mjs --write |
+| maxbld-report-field-inventory.md / .json | node scripts/analysis/report-fields.mjs --write, then --check |
 | 133_bylaw_handbook.md | node scripts/generate-bylaw-handbook.mjs --write |
 | maxbld-field-lineage.json | node scripts/analysis/bylaw/generate-maxbld-lineage.mjs --check |
 | loop record round-91 | node scripts/analysis/mcbylaws-loop/loop-gate.mjs, written once, last |
 
 - Not moving: the rule map, the golden-25 key, the addon key, the settings seed. Any drift outside this table: STOP.
+- Every --write row is followed by its --check. Any non-zero exit is a STOP: that run is discarded and the sequence restarts at step 1. Before commit D all generator --checks run once more as one end gate. Acceptance: every generator --check is green.
 
 #### 7. Commits
 - O1, orchestrator:
 - the Description;
-- the rows MB-117 (MCBYLAWS-QUEUE.md:27) and MF-117 (MF-116 belongs to task-501; MCFRONTEND-QUEUE.md:5);
+- the rows MB-117 (MCBYLAWS-QUEUE.md:1063) and MF-117 (MF-116 belongs to task-501; MCFRONTEND-QUEUE.md:480), both placed at 3ff15d7d4;
 - claims for round-242 (MF), round-243 (MB) and round-loop1-91;
 - plan review round 2, then OPT (RR-0695).
 - A: the MF prereg and panel record, with the task file. Message: `docs(135_mcfrontend_decisions_register): MF-117 prereg and panel record (task-130 commit A)`
-- B: the MB prereg alone, with the task file.
+- B: the MB prereg alone, with the task file. prereg-MB-117-1.json records rules M-199 and INV-13 beside the expected moves (MCBYLAWS-QUEUE.md:109-110; Spec 133 CITE-4 stage-6 rules checklist). M-199 and INV-13 are the prereg rules.
+- The 0.85 share ruling is carried by the setting's own citation (layer3-catalogue.json:226), not as a rules token. Item 7 of the MB-27 increment-6 decision list is not a register row id (the round 1 LOW point's answer).
+- These tokens stay in the prereg: no commit subject carries an M-n or INV-n token (Spec 137 §7.6 trap 3; cite-parse.mjs:11-13).
 - B carries the hand-derived expected moves (S1, S4 and the vectors above). So commit B holds the expected moves before any code.
 - B also carries the pairing line's expected move:
 - increment5-fitted-family R5 reads fitted_family.headline_pairing through pairingOf, which prefixes headline:;
@@ -474,7 +502,11 @@ Re-pins (named), from task-508's folded values:
 - P1 is red at C (no key) and green at D;
 - the catalogue sha re-pin of D includes the key and the updated fitted_family.pitched.$comment sentence.
 - Message: `docs(69a_mcbylaw_register): MB-117 prereg 1, committed alone with the task file (task-130)`
-- C is the red attempt, written before any seed edit: the new test, its fixture, the P1 lock, the R5 re-point and its ridge rule with the planted case in increment5-fitted-family.logic.test.ts, and the task file. Refused at S1 and P1. Save red.out.
+- C is the red attempt, written before any seed edit. It holds:
+- the new test and its fixture;
+- in increment5-fitted-family.logic.test.ts: the P1 lock, the R5 re-point, its ridge rule with the planted case, the dated note on the R5 comment (:288-290), the header lines :13-14 and the reworded describe (:323) and it() titles;
+- the task file.
+- Refused at S1 and P1. Save red.out.
 - D:
 - Order: catalogue → switchboard → labels → spec notes → tests and re-pins → generators → panel → loop record, last.
 - Subject: `feat(78_optimal_lot_configuration): MB-117 the basement suite size per roof form (task-130)`
@@ -485,6 +517,7 @@ Re-pins (named), from task-508's folded values:
 - the output review;
 - a separate grounder with the reality check and the report-line check;
 - close at BUILT; fold as a merge.
+- If this card cannot fold before GO-2 (task-143 card:96 step 8): STOP and ask the operator; no second arm. The fallback is the card's own line (the line of 2026-12-04 in the Implementation Notes); RR-0804's reading at MD:4234 agrees.
 
 #### 8. Report-line table (RR-0708)
 | new id | who reads it | binding card |
@@ -539,19 +572,20 @@ Dropped, each to a named home:
 #### 11. UNVERIFIED
 - Whether the unit check accepts min() over m2 and l2(pct) × m2 (the validateCatalogue case at C; STOP if it is refused).
 - Whether dev holds the share cell.
-- The lv reader's reason text.
-- task-508's folded counts.
+- (settled) The lv reader's reason text: section 5 S4 (v).
+- Fold before GO-2 or STOP (sections 0 and 7): whether task-143's order holds is read at the fold.
+- task-508's folded counts (folded at 7ee9b9c24 and read at 4bd964020; re-read at launch; a differing base is a STOP, section 5).
 - The ids.
 - Whether validateCatalogue and the lexicon and name-space checks accept the new fitted_family.headline_pairing key (proven at D; STOP if refused).
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
-1: applies, §5: task-508 moves the switchboard 195→196 first; this card moves 196→200, 150→154, 369→373, 415→419, 1,845→1,865.
+1: applies, §5: task-508 moved the switchboard 195→196 (folded at 7ee9b9c24); this card moves 196→200, 150→154, 369→373, 415→419, 1,845→1,865.
 2: applies, §6 and the Files line.
 3: applies, §7: ids only MB-117/MF-117; the token classes stated.
-4: applies, §0: head ed895ea2e; order 508 → 130 → 507; fold order with task-489, task-500, task-506 and task-508, and the sha pins re-computed by the later fold.
+4: applies, §0: head 4bd964020; order 508 (folded at 7ee9b9c24) → 130 → 507; fold order with task-489, task-500, task-506 and task-508 (all four folded), and the sha pins re-computed by this card's fold, the later one.
 5: not applicable, the card adds engine rows only and no page-table key.
 6: not applicable, the card edits no client component file.
-7: applies, §5: the count pins and the green-by-grep list.
+7: applies, §5: the count pins (the two title count words and the index band included) and the green-by-grep list (P7 included).
 8: applies, §4: fitted rows after the dev re-run; the share cell after migration 329's night.
 9: applies, §6: goldens and landing sample from the board's copy.
 10: applies, the Files line is only in the Description.
@@ -560,51 +594,75 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 13: applies, no new copy; the disclosure is task-132's.
 14: applies, §10: every task-77 item carried or dropped; the floor to task-508, the count to task-507.
 
-Plan review round 1: 39 folded, 8 task, 26 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-130/GROUNDER-PLAN.md; triage docs/reports/reviews/task-130/TRIAGE-PLAN.md
-plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0758
-plan-compliance-agents-s5-1to3#2 HIGH ruling RR-0763
-plan-compliance-agents-s5-1to3#3 MED folded Hand-derived oracle
-plan-compliance-agents-s7-s11#2 MED folded every S1 line is han
-plan-compliance-agents-s7-s11#4 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p1#1 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p1#5 MED folded Q3 of v1 is dropped:
-plan-compliance-bylaw-133-p2#3 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p2#4 MED folded The 45 % arm (plante
-plan-compliance-bylaw-133-p2#5 MED ruling RR-0758
-plan-compliance-bylaw-133-p2#6 MED folded C is the red attempt
-plan-compliance-bylaw-133-p3#2 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p3#3 MED folded each lock proven bot
-plan-compliance-bylaw-133-p3#5 MED folded S4 asserts a field w
-plan-compliance-bylaw-133-p3#8 MED folded B carries the hand-d
-plan-compliance-inc-3#1 HIGH ruling RR-0758
-plan-compliance-inc-3#3 HIGH ruling RR-0763
-plan-compliance-inc-3#6 MED folded Verified by named lo
-plan-compliance-ms-3#1 HIGH ruling RR-0758
-plan-compliance-ms-3#2 HIGH ruling RR-0763
-plan-compliance-ms-3#3 MED folded The failing tests ar
-plan-compliance-plan-protocol#1 HIGH ruling RR-0763
-plan-compliance-step-132#1 HIGH ruling RR-0763
-plan-compliance-step-132#3 MED folded So commit B holds th
-plan-compliance-step-132#4 HIGH ruling RR-0758
-plan-compliance-step-132#7 MED ruling RR-0763
-plan-compliance-surface-136#1 HIGH ruling RR-0763
-plan-compliance-surface-136#5 MED ruling RR-0758
-plan-error-paths#1 HIGH ruling RR-0763
-plan-error-paths#2 MED ruling RR-0763
-plan-error-paths#3 MED folded (iii) A refused shar
-plan-error-paths#4 MED ruling RR-0758
-plan-ux#1 MED folded This makes one basem
-plan-ux#2 MED ruling RR-0763
-integration#1 CRITICAL ruling RR-0758
-integration#2 HIGH folded The four suite rows
-integration#3 HIGH folded MF-117 (MF-116 belon
-integration#5 MED ruling RR-0763
-integration#6 MED folded Whichever card folds
-reality-check#1 HIGH folded the D-3 scope guard
-reality-check#3 MED folded The grounder's resta
-reality-check#4 MED folded vocab.json:465 holds
-regression#1 CRITICAL ruling RR-0758
-regression#2 HIGH ruling RR-0763
-regression#3 HIGH ruling RR-0763
-regression#6 MED folded A0553 on the suite h
+Superseded plan review round 1: 39 folded, 8 task, 26 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-130/GROUNDER-PLAN.md; triage docs/reports/reviews/task-130/TRIAGE-PLAN.md
+Superseded round 1 plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-agents-s5-1to3#2 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-agents-s5-1to3#3 MED folded Hand-derived oracle
+Superseded round 1 plan-compliance-agents-s7-s11#2 MED folded every S1 line is han
+Superseded round 1 plan-compliance-agents-s7-s11#4 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p1#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p1#5 MED folded Q3 of v1 is dropped:
+Superseded round 1 plan-compliance-bylaw-133-p2#3 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p2#4 MED folded The 45 % arm (plante
+Superseded round 1 plan-compliance-bylaw-133-p2#5 MED ruling RR-0758
+Superseded round 1 plan-compliance-bylaw-133-p2#6 MED folded C is the red attempt
+Superseded round 1 plan-compliance-bylaw-133-p3#2 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p3#3 MED folded each lock proven bot
+Superseded round 1 plan-compliance-bylaw-133-p3#5 MED folded S4 asserts a field w
+Superseded round 1 plan-compliance-bylaw-133-p3#8 MED folded B carries the hand-d
+Superseded round 1 plan-compliance-inc-3#1 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-inc-3#3 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-inc-3#6 MED folded Verified by named lo
+Superseded round 1 plan-compliance-ms-3#1 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-ms-3#2 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-ms-3#3 MED folded The failing tests ar
+Superseded round 1 plan-compliance-plan-protocol#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-step-132#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-step-132#3 MED folded So commit B holds th
+Superseded round 1 plan-compliance-step-132#4 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-step-132#7 MED ruling RR-0763
+Superseded round 1 plan-compliance-surface-136#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-surface-136#5 MED ruling RR-0758
+Superseded round 1 plan-error-paths#1 HIGH ruling RR-0763
+Superseded round 1 plan-error-paths#2 MED ruling RR-0763
+Superseded round 1 plan-error-paths#3 MED folded (iii) A refused shar
+Superseded round 1 plan-error-paths#4 MED ruling RR-0758
+Superseded round 1 plan-ux#1 MED folded This makes one basem
+Superseded round 1 plan-ux#2 MED ruling RR-0763
+Superseded round 1 integration#1 CRITICAL ruling RR-0758
+Superseded round 1 integration#2 HIGH folded The four suite rows
+Superseded round 1 integration#3 HIGH folded MF-117 (MF-116 belon
+Superseded round 1 integration#5 MED ruling RR-0763
+Superseded round 1 integration#6 MED folded Whichever card folds
+Superseded round 1 reality-check#1 HIGH folded the D-3 scope guard
+Superseded round 1 reality-check#3 MED folded The grounder's resta
+Superseded round 1 reality-check#4 MED folded vocab.json:465 holds
+Superseded round 1 regression#1 CRITICAL ruling RR-0758
+Superseded round 1 regression#2 HIGH ruling RR-0763
+Superseded round 1 regression#3 HIGH ruling RR-0763
+Superseded round 1 regression#6 MED folded A0553 on the suite h
+
+Plan review round 1: 31 folded, 0 task, 1 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-130/GROUNDER-PLAN.md; triage docs/reports/reviews/task-130/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded the R5 describe titl
+plan-compliance-agents-s5-1to3#4 MED folded prereg-MB-117-1.json
+plan-compliance-agents-s5-1to3#5 MED folded If any base differs,
+plan-compliance-agents-s5-1to3#7 MED folded STOP and ask the ope
+plan-compliance-agents-s7-s11#3 MED folded The bases (rows 150,
+plan-compliance-agents-s7-s11#4 MED folded with reason missing_
+plan-compliance-bylaw-133-p2#1 MED folded If this card cannot
+plan-compliance-inc-3#1 MED folded no commit subject ca
+plan-compliance-inc-3#3 MED folded Fold before GO-2 or
+plan-compliance-ms-3#2 MED folded from held as test co
+plan-compliance-ms-3#3 MED folded GO-2 order: this car
+plan-compliance-plan-protocol#2 MED folded A measure over 150,0
+plan-compliance-plan-protocol#3 MED folded the dated note on th
+plan-compliance-plan-protocol#4 MED folded The fallback is the
+plan-compliance-plan-protocol#5 MED folded Acceptance: every ge
+plan-compliance-plan-protocol#6 MED folded are re-read at the l
+plan-compliance-step-132#2 MED ruling RR-0804
+plan-error-paths#5 MED folded Any non-zero exit di
+integration#2 MED folded the gfa_max_m2 row's
+regression#1 MED folded each candidate's roo
+regression#2 MED folded The three existing p
+regression#3 MED folded pairingOf throws a n
 

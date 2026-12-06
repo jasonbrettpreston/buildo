@@ -1,24 +1,29 @@
 ◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.124Z file_sha256=d94f4a02b4f5bfe76fb6e7c9d9376089e667a8d973765b891ee5084a65c72758 prompt_sha256=ab1873c546fb9a217312edaa8d8659207e8cf2b9bc8bf6ba7290a92d88dbbb78
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:17:17.577Z file_sha256=dc66fbe42f9cd6280a05faf6c3804c2fc741e4527976cb5f1c72acc5859656b9 prompt_sha256=0e7fcb92e66a930c11c6af3522c978d4412d5c9e093bc6608f349ee5e8208a8a
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — core.10 (R-EW) "its compute lock builds that ctx through the real dispatch, stubbing only DB and network answers" — PLAN §5 "The fitted rows are injected from the keys." — the plan never says the new increment6-suite-size lock builds ctx through the runner's real dispatch, so a hand-built ctx can pass while the real run reads zeros — state in §5 that the lock runs compute_maxbld_scenarios' real dispatch and injects only the DB answers.
-DEFER severity=MED — RR-0746 "the pairing 'is stored later, when the houseplex pages are built'" — PLAN §0 "The ruling is RR-0746 (MD:3869): 'the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built.'" against §2.4 "Add layer3-catalogue.json fitted_family.headline_pairing exactly as written in the line" — the plan names RR-0746 as the ruling and then reverses it on the strength of a general ladder step (RR-0799 "yes add now"), never an operator line about this key — cite the operator words that reverse RR-0746 here, or leave the key to task-132.
-DEFER severity=LOW — acceptance #1 "Pre-register the task's `rules[]` and expected moves" — PLAN §7 "B carries the hand-derived expected moves (S1, S4 and the vectors above)." — the pre-registration commit names expected moves but never the rules[] tokens that §2.1 adopts ("rules ["M-199", "INV-13"]") — state that prereg-MB-117-1.json carries rules[] M-199 and INV-13 in commit B.
-DEFER severity=LOW — x-verify.2 "ceilings are never raised (resize instead)" — PLAN §2.3 "D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)" — the plan pre-authorises raising the generated-spec ceiling to make --check pass, and no pasted ruling grants the raise — STOP for a ruling at 140,000 or hold the Spec 133 note under the cap.
-DEFER severity=LOW — RR-0708 "a double check on which report line is reading it" — PLAN §8 "Option 4 must not bind the flat copies before task-132 binds the roof-matched copy." — the double check on the reader is a sentence enforced by a later card, with no check in this card — place the report-line assertion on task-132's card as a named lock so the sentence becomes a gate.
+DEFER severity=MED — RR-0804 "the operator's own word is "yes" (MORNING-DECISIONS.md:4231); "pairing yes" is the orchestrator's question text that his message carried" — plan §2.4 "Ruled by RR-0804 (MORNING-DECISIONS.md:4233): "pairing yes: the roof pairing table for Options 3 and 4 is stored now as by-law catalogue data (fitted_family.headline_pairing) on task-130, before the dev pass"" — presents non-verbatim text as the ruling, carrying the question words in front and inserting the key name inside the quotation marks — quote :4233 verbatim and keep the key name and the citing card outside the quote
+DEFER severity=MED — acceptance #7 "is committed with the work (R-KM)." — plan §7 "A: the MF prereg and panel record", "B: the MB prereg alone", "After D: ... the output review" — no commit names docs/reports/panels/MB-117.json although the Files line lists it, so the MB OUTPUT panel record has no landing point — name the commit that carries docs/reports/panels/MB-117.json (the output review commit) in §7
+DEFER severity=MED — binding note 3 "P1 reads the `best_of` in the live revision of `gfa_max_m2` (`layer3-catalogue.json:238`, revisions[0]), never the one at :276" — plan §5 "At the head that is revisions[1] (increment 3, switch formula:unit_count:increment_3, task-508; layer3-catalogue.json:239, switchboard.json:83)" — the plan contradicts a pasted binding note with no line recording that note 3 is superseded after task-508's fold — add one line saying note 3's revisions[0] cite is stale and why (rows.js:384-388, latest revision whose switch is on)
+DEFER severity=LOW — note item 2 correction "the stale sentence in fitted_family.pitched.$comment (layer3-catalogue.json:228)" — plan §2.4 "the stale sentence in fitted_family.pitched.$comment (layer3-catalogue.json:229)" — two pasted cites for the same edit, one is wrong at the launch head — state which line is the 4bd964020 re-read and correct the other before C
+DEFER severity=LOW — card "Size: GUESS about 107,000 to 118,000 characters (+~3,000 for the pairing line), two review parts." — plan §9 table "| total | ~102,400 |" beside its own line "the estimate is about 107,000 to 118,000 with the pairing line" — the table sums to 102,400, below the card's range, so the 160,000 stop is set against an understated figure — reconcile the table with the range or say the range is measured, not summed
 
-MET — core.7 — PLAN §2.4 "The roof pairing for Options 3 and 4 is data in fitted_family.headline_pairing (task-130; RR-0746, RR-0799)" — the choice rule leaves the test constant and lives in catalogue data with a named why, not in a comment.
-MET — RR-0763 — PLAN §10 "The houseplex floor and its setting: task-508 (RR-0763)." — the cut item and migration 339 are off this card and named to task-508, matching "yess to all".
-MET — RR-0758 — PLAN §10 "The count: task-507." — the count is dropped to its own card as the ruling directs.
-MET — x-captures.5 — PLAN §5 "each lock proven both ways: red at C, green at D." — every new lock is planned red-first, including the new R5 ridge rule shown green without the rule.
-MET — acceptance #6 — PLAN §7 "C is the red attempt, written before any seed edit" — red precedes green on the tip.
-MET — core.8 — PLAN §2.1 "lv(compute_maxbld_scenarios_suite_interior_gfa_share)" and "l2(suite_interior_share_pct)" — the ruled 0.85 share and the 45% cap are read from registered settings, not literals.
+REJECT — RR-0746 — storing the pairing table now is accused of contradicting "the pairing "is stored later, when the houseplex pages are built" (MD:3871)" — RR-0804 (MD:4233) rules the table is stored now on this card, and plan §2.4 cites it as the later ruling
+REJECT — binding note 5 — raising the 140,000 byte Spec 133 cap is accused of needing an operator ruling — note 5 allows a new why in the same edit, recorded in the output review, and makes only a measure over 150,000 a STOP, which plan §2.3 carries
+
+MET — RR-0763 "task-130: cut the houseplex floor and its migration into its own card? ... yess to all" — plan §10 "The houseplex floor and its setting: task-508 (RR-0763)" with "No migration and no engine code"
+MET — 2026-11-18 "we esnure it's not more than 45% of the build" — plan §2.1 `min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))`, the 45% cap on the whole house's interior
+MET — RR-0708 "a double check on which report line is reading it" — plan §2.1 "Two copies, so Option 4's suite comes from the headline's roof."
+MET — RR-0799 "The rule behind such a choice is data in the by-law catalogue, not a test and not page code" — plan §2.4 "Add layer3-catalogue.json fitted_family.headline_pairing"
+MET — binding note 1 "If any base differs from 150, 195→196, 369, 415 or 1,845, STOP" — plan §5 "If any base differs, the lane STOPs and re-derives this table from the measured value"
+MET — binding note 10 "Every generator `--write` is followed by its `--check`." — plan §6 "Every --write row is followed by its --check."
+MET — card acceptance "Work guard: 373 × 5 = 1,865, under the 1,870 limit." — plan §3 "W3b: 373 × 5 = 1,865, under 1,870" with the named re-pin "1,845 → 1,865"
+MET — card acceptance "Refused or missing inputs give a named field status, never a number or 0 m²." — plan §5 S4 (iii) "The suite copies carry it (vocab.json:464), value null, not 0 m2."
 
 VERDICT: PASS on compliance with the pasted clauses
-Clauses checked: 13   Unmet: 0
-Rules met: core.1, core.7, x-captures.5
+Clauses checked: 27   Unmet: 0
+Rules met: core.8, core.17, R-A, R-AY, R-BT
 
 ---
-⏱  109752ms (109.8s)
-📊 Tokens — total: 61592, input: 34610, output: 26982, reasoning: 26067
+⏱  91727ms (91.7s)
+📊 Tokens — total: 63023, input: 39062, output: 23961, reasoning: 22661

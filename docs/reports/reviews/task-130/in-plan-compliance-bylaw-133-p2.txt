@@ -1,672 +1,1066 @@
-LIST bylaw-133 sha256:58e2baa35af764170e20dca1282cea30386e52ac55847712bda24c7030f03ad4 material sha256:94dccc20c43a440d5fd878c89c4f4a771732626013b251536ad100cace06888b part 2 of 3
+LIST bylaw-133 sha256:a64fd09f3ff70ad9d83f61fb08ea36df61b032110c9ab956c481be5c5da67fdb material sha256:264736edc5c8905fcf6fa5902a4641231c47f35953ba764f4350ea1d0f7f9002 part 2 of 3
 RULE LIST bylaw-133 (docs/specs/01-pipeline/133_bylaw_handbook.md, sections 2. Rules by provision family; 3. Rows with an OWED marker), part 2 of 3. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
 
 ### General / cross-cutting
+
 Rows that cite no by-law clause: process, method and cross-cutting rulings.
+
 - **m.0** Simplicity. Every field, gate, file and mode names the mistake it prevents or the reader it serves; edge cases are not chased; each change says what it replaces.
   Status: RATIFIED 2026-10-06 · Enforced by: Process rule — no mechanical gate (declared). Applied at every plan panel; the plan's fold record is the…
+
 - **m.1** The single source of truth is the committed generated JSON
   Status: RATIFIED 2026-10-06 · Enforced by: G-DRIFT
+
 - **m.2** One row per slicer regulation_id; clauses are a generated clauses[] sub-array,
   Status: RATIFIED 2026-10-06 · Enforced by: G-TEXT
+
 - **m.11** Code linkage reports until Phase 3, rather than blocking.
   Status: RATIFIED 2026-10-06 · Enforced by: G-CODE (ii)
+
 - **m.14** Amendment status is tracked and shown, defaulting to not_verified,
   Status: RATIFIED 2026-10-06 · Enforced by: G-PROV, G-CHANGE
+
 - **m.15** Ch.900 exception scope: every exception binding ≥ 100 residential lots, counting INHERITED lots, built in two waves
   Status: RATIFIED 2026-10-06 · Enforced by: Census render (Phase 1); G-UNIVERSE membership arm (Phase 2) · +1 dated note
+
 - **m.17** Double-keying with operator adjudication,
   Status: RATIFIED 2026-10-06 · Enforced by: G-AGREE, G-PROV · +4 dated notes
+
 - **m.20** Ownership across specs. Spec 68/69 own the table; Spec 58 owns ingestion; Spec 65 owns computation; Spec 67 owns methodology — its App.
   Status: RATIFIED 2026-10-06 · Enforced by: S13 locks · +1 dated note
+
 - **m.21** Seed from the page, never from prose.
   Status: RATIFIED 2026-10-06 · Enforced by: One-time S12/S13 migration (legacy-id scan = 0, red-first) · +1 dated note
+
 - **m.22** A code ≠ by-law disagreement is a Phase 3 input, never a table edit.
   Status: RATIFIED 2026-10-06 · Enforced by: G-CODE (ii)
+
 - **m.25** Phase boundaries and the output HOLD.
   Status: RATIFIED 2026-10-06 · Enforced by: G-CODE (ii) report-only; Spec 68 §15 Out-of-Scope · +1 dated note
+
 - **m.26** Input fidelity is recorded rather than assumed: each Ch.800 measurement definition a DSL input maps to records matches · approximates · differs · unknown with why, our field and evidence_ref; differs/unknown forbids modelled.
   Status: RATIFIED 2026-10-06 · Enforced by: G-READ
+
 - **m.27** Who governs the lot. Parcels with no 569-2013 zone polygon (17,829 *[measured]*) are disclosed "not evaluated" rather than evaluated under 569-2013; max-build's envelopes on them are F-5.
   Status: RATIFIED 2026-10-06 · Enforced by: G-READ, G-UNIVERSE
+
 - **m.28** Risk-reference rows, kept to a handful: tree protection (Ch.813), the Ontario Building Code (spatial separation), TRCA regulated areas; heritage and ravine point to Specs 61 / 59.
   Status: RATIFIED 2026-10-06 · Enforced by: G-READ
+
 - **m.30** The faceted archetype model (Spec 68 §7), rather than one overloaded label: ⧉ archetype ∈ {LIMIT, PERMIT, PROHIBIT, REQUIRE, DEFINE, DISAPPLY, INCLUDE, PREVAILING, PROCEDURAL, UNUSUAL}; generated value_form; qualifiers displaces[], condition, applies_to.part, layer; a fixed shape per archetype;…
   Status: RATIFIED 2026-10-06 · Enforced by: G-SHAPE; G-EXC-LIT (Phase 2); handler-registry equality (Phase 3) · +1 dated note
+
 - **m.31** Informational rows are in scope, except ~40 pure-administration rows
   Status: RATIFIED 2026-10-06 · Enforced by: G-UNIVERSE
+
 - **m.32** Pre-commit runs generate-bylaw-provisions.mjs --check,
   Status: RATIFIED 2026-10-06 · Enforced by: .husky/pre-commit + hooks-composition.infra.test.ts (positional lock) · +1 dated note
+
 - **m.33** Sequencing: Phase 1 runs in the L lane, one committer at a time.
   Status: RATIFIED 2026-10-06 · Enforced by: Process rule — no mechanical gate (declared). · +1 dated note
+
 - **m.34** Override binding is keyed on the DSL target, not on a cited regulation id.
   Status: RATIFIED 2026-10-06 · Enforced by: precedence fixtures + G-EVAL (c); G-SHAPE on target · +1 dated note
+
 - **m.35** Prevailing former by-laws are disclosure only,
   Status: RATIFIED 2026-10-06 · Enforced by: G-SHAPE (PREVAILING shape)
+
 - **m.36** Enacted by-laws missing from our pages are captured from the enacting text,
   Status: RATIFIED 2026-10-06 · Enforced by: G-PROV (status legal + shown; source_sha256) · +2 dated notes
+
 - **m.37** The page set is checked against the consolidation's own table of contents.
   Status: RATIFIED 2026-10-06 · Enforced by: G-UNIVERSE · +2 dated notes
+
 - **m.38** Explicit displacement beats layer order.
   Status: RATIFIED 2026-10-06 · Enforced by: precedence fixture via permitted() + G-EVAL (c)
+
 - **m.39** Consolidation ≠ enacting text: the enacting text governs, the unit is flagged and adjudicated — recorded per instance, no generic comparator.
   Status: RATIFIED 2026-10-06 · Enforced by: G-CLAUSE (cited-clause rule); G-PROV (extraction sha)
+
 - **m.40** The regex classifier is a dev-tool pre-sorter only,
   Status: RATIFIED 2026-10-06 · Enforced by: reporting only
+
 - **m.41** New Phase 2 data dependencies are named, not assumed:
   Status: RATIFIED 2026-10-06 · Enforced by: G-SHAPE (applies_to.part, value_form ⇒ ≠ modelled)
+
 - **m.42** R-ZV — zone-assignment trust. McBylaw reads a parcel's parameters from its dominant 569-2013 label + exception key, never from the precedence-aggregated parcels.bylaw_* columns; a residential label's d is the zone FSI.
   Status: RATIFIED 2026-10-06 · Enforced by: Spec 68 §7.6 lot vector (Phase 1); ZV-1..ZV-4 step checks (Specs 58/65)
+
 - **m.43** Executed, not declared: the DSL evaluator and effective() ship in Phase 1
   Status: RATIFIED 2026-10-06 · Enforced by: G-EVAL; the ACCURATE line's code_linkage: declared-only
+
 - **m.44** S0.5 spike before any gate is built, with kill criteria declared up front
   Status: RATIFIED 2026-10-06 · Enforced by: The spike report (docs/reports/mcbylaw-s05-spike.md) recording each measured value against its criterion · +1 dated note
+
 - **m.45** Absent and stale rows are pending, never failed.
   Status: RATIFIED 2026-10-06 · Enforced by: G-SHAPE; fixtures both directions
+
 - **m.46** Model heuristics are a closed row kind,
   Status: RATIFIED 2026-10-06 · Enforced by: G-CODE (iv); G-READ
+
 - **m.48** DSL grammar amendment — Spec 68 §7.4: unlimited; presence tests mapped / labelled / not; absent map arguments dropped in max/min; other in by_type; multi-token conditions; argument-level displacement; enacted(<by-law>).
   Status: RATIFIED 2026-10-07 · Enforced by: DSL parser fixtures (S6); G-EVAL
+
 - **m.49** Rule 3 tie-break: a unit that displaces a precedence rule ranks just above the highest layer that rule ranks — it wins, it does not tie into rule 4a (Spec 68 §7.5).
   Status: RATIFIED 2026-10-07 · Enforced by: precedence fixture, G-EVAL (c)
+
 - **m.50** Building type unknown: evaluate every residential building type; return a value only if all agree, else not_evaluated (needs_user_input:building_type) with the per-type values (Spec 68 §7.5).
   Status: RATIFIED 2026-10-07 · Enforced by: G-EVAL (c), V12 fixture
+
 - **m.51** Spec 67 V1–V4 and V25 (side) are corrected at or before S6b
   Status: RATIFIED 2026-10-07 · Enforced by: G-EVAL (b)
+
 - **m.52** feeds — which MaxBLD output a unit affects
   Status: RATIFIED 2026-10-07 · Enforced by: G-SHAPE, G-CODE (report), render
+
 - **m.53** Three layers, applied in order
   Status: RATIFIED 2026-10-07 · Enforced by: Spec 68 §11; Phase 2 trial · +1 dated note
+
 - **m.55** Provincial additional residential units prevail now (closes R-9)
   Status: RATIFIED 2026-10-07 · Enforced by: G-READ (external arm: precedence active only on a verified_primary provincial row with units); G-EVAL… · +4 dated notes
+
 - **m.56** S5 scope rulings, operator 2026-10-07 — all S5 recommendations accepted as listed
   Status: RATIFIED 2026-10-07 · Enforced by: G-UNIVERSE (scope + TOC arms, ruling_not_ratified); the --accept door
+
 - **m.57** The slice comes from the City page's structure; nothing is merged, nothing is missed silently
   Status: RATIFIED 2026-10-07 · Enforced by: G-TEXT (cell_set_mismatch, inline_split_undeclared, numbering_gap_unproven, unstatused_variant); G-UNIVERSE…
+
 - **m.60** Evaluator hardening rules. (a) Absence (rule 7a) returns unregulated only when no unit of any by-law layer carries the target (keyed or pending) and the lot's exception and every exception in its INCLUDE closure is authored for the target (authored / partial listing the target, every unit…
   Status: PROPOSED · Enforced by: bylaw-harden.logic / .infra, G-EVAL · +1 dated note
+
 - **m.61** Layer 3 report fields are declared formulas, run by the one evaluator.
   Status: RATIFIED 2026-10-07 · Enforced by: Spec 68 §11.1 arms (G-SHAPE, G-EVAL, G-UNIVERSE); the entry-condition gates once built; the step's…
+
 - **m.62** Formula rows are keyed like law rows:
   Status: RATIFIED 2026-10-07 · Enforced by: G-AGREE; G-PROV (keyer provenance); G-EVAL formula arm (red test: a branch with no vector fails)
+
 - **m.64** Only permitted scenarios are shown; every other scenario is recorded, counted and never displayed.
   Status: RATIFIED 2026-10-07 · Enforced by: G-SHAPE status arm (red test: an undeclared reason fails); step checks: status totality, lineage complete…
+
 - **m.65** One CoA method: CoA(s) = AOR(s) × u_form(s), a citywide pure CoA uplift per building form, fitted against the AOR of the same form
   Status: RATIFIED 2026-10-07 · Enforced by: formula rows + G-EVAL vectors; G-DRIFT (u ⇄ pinned audit, AOR(s) version); step checks: fit_basis match, u ∈…
+
 - **m.67** Builder cost is out of Phase 3.
   Status: RATIFIED 2026-10-07 · Enforced by: Spec 78 §2 Out-of-Scope; the owner-spec diff (no Spec 88 file in a Phase 3 diff); G-UNIVERSE: a cost_ref…
+
 - **m.68** Every non-law number a formula uses is an admin logic variable; nothing is hidden.
   Status: RATIFIED 2026-10-07 · Enforced by: G-SHAPE formula-literal arm; G-CODE (iv) blocking over the Phase 3 modules + an inline-literal arm (JS…
+
 - **m.69** Report-field totality: output ⇄ registry ⇄ rendered.
   Status: RATIFIED 2026-10-07 · Enforced by: G-UNIVERSE report-field arm; G-DRIFT (entry condition)
+
 - **m.70** A measured Phase 3 trial precedes the Phase 3 plan lock
   Status: RATIFIED 2026-10-07 · Enforced by: process rule; the trial's committed pre-registration (V-4 ancestry)
+
 - **m.71** No live report column moves before its shadow passes.
   Status: RATIFIED 2026-10-07 · Enforced by: the per-parcel classifier (red test: the g8-probe generic-why case FAILs); the round record (Phase 2 runner,…
+
 - **m.72** The Layer 3 grammar extension (Spec 68 §7.4 block, operator approved in principle 2026-10-07): unit algebra (m2 × storeys, storeys × m; null unit → expression_error); pct a typed quantity (÷ 100 and pct × pct caught statically; *_pct variables declare scale); lv(<id>) and l2(<target>) names and…
   Status: RATIFIED 2026-10-07 · Enforced by: the planned bylaw-p3-dsl.logic.test.ts (red on today's grammar: the 8 probes + R1–R11); G-EVAL
+
 - **m.73** An encroachment with a stated extent is a LIMIT; one without is a PERMIT
   Status: RATIFIED 2026-10-08 · Enforced by: G-SHAPE (§7.3 LIMIT shape), G-CLAUSE (every literal accounted for), G-AGREE (archetype ⧉); keying brief P1…
+
 - **m.74** A count scales a quantity in Layer 1
   Status: RATIFIED 2026-10-08 · Enforced by: dsl.mjs combineUnits (+ red-first probe: 6.0 m × dwelling_units → m, 6.0 m × 2.0 m2 still mismatch),…
+
 - **m.75** A sealed draft is corrected by an adjudication, never by editing it.
   Status: RATIFIED 2026-10-08 · Enforced by: G-AGREE (applies + orphan check), G-PROV (drafts unchanged), G-SHAPE (record schema); Spec 68 §6.5…
+
 - **m.76** Five rule decisions from the agreed-but-flagged findings.
   Status: RATIFIED 2026-10-08 · Enforced by: G-CLAUSE (A1, B4/B5), G-XREF (A2), G-SHAPE (A10), vocab + G-CLAUSE licensing (B8)
+
 - **m.77** The A1 keying conventions are ratified.
   Status: RATIFIED 2026-10-08 · Enforced by: keying brief block (bylaw-keying tests), G-AGREE
+
 - **m.79** A reference to another municipal instrument is a ref with reason other_instrument.
   Status: RATIFIED 2026-10-08 · Enforced by: G-READ (external arm, bylaw-rulings.logic reason-set lock), G-XREF (ref_unresolved)
+
 - **m.80** A sealed, B-keyed shard is re-keyed by a superseding generation, never by editing or deleting it.
   Status: RATIFIED 2026-10-08 · Enforced by: G-PROV (keyer arm, supersedes_mismatch), G-AGREE, G-SHAPE; keying-cli rekey (bylaw-keying tests)
+
 - **m.78** Ch.900 exception rows (pages ch900_2..6, in scope since adoption-4 by SR-IN-K7A) are Phase 2 work (Spec 68 §11; K7 + waves); PHASE 1: DONE is computed over the non-Ch.900 in-scope rows; the validator prints both.
   Status: RATIFIED 2026-10-08 · Enforced by: --validate five lines + PHASE 1 (bylaw-s7-render)
+
 - **m.82** T3 vocabulary and the correction supersede rule.
   Status: RATIFIED 2026-10-08 · Enforced by: G-CLAUSE, G-SHAPE, G-AGREE; vocab.json · +1 dated note
+
 - **m.83** Table label cells and min+max rate cells.
   Status: RATIFIED 2026-10-09 · Enforced by: G-AGREE (adjudications.json), G-SHAPE
+
 - **m.84** Keyer B's out-of-boundary fields are ignored and counted in every batch.
   Status: RATIFIED 2026-10-10 · Enforced by: G-SHAPE, bylaw-s6g.logic M-84
+
 - **m.85** Per-area rate cells and "None" quantity cells.
   Status: RATIFIED 2026-10-13 · Enforced by: G-SHAPE, G-CLAUSE (literals stay accounted)
+
 - **m.86** Reference reason out_of_scope_section.
   Status: RATIFIED 2026-10-13 · Enforced by: G-XREF, G-READ external arm; bylaw-rulings.logic reason-set case
+
 - **m.89** Reason rate_base for a per-area rate cell's stated base.
   Status: RATIFIED 2026-10-13 · Enforced by: G-CLAUSE (literal accounted), G-SHAPE shape_must_be_none (reason set closed)
+
 - **m.93** Displacement trigger phrases "apply to prevent" and "is not subject to the regulations of".
   Status: RATIFIED 2026-10-13 · Enforced by: G-SHAPE displaces[], G-XREF
+
 - **m.97** dsl_target bicycle_space_wall_clearance_m.
   Status: RATIFIED 2026-10-13 · Enforced by: G-SHAPE vocab membership, G-CLAUSE
+
 - **m.100** A use-list PERMIT takes subject non_residential_building.
   Status: RATIFIED 2026-10-13 · Enforced by: G-SHAPE PERMIT subject, G-CLAUSE evidence
+
 - **m.103** Ch.900 [SSP] / [PBS] blocks are keyed at leaf-clause grain.
   Status: RATIFIED 2026-10-14 · Enforced by: Keying planner unit grain (keying.mjs, built separately), G-SHAPE statement_target_mismatch, G-AGREE, G-PROV… · +2 dated notes
+
 - **m.104** Phase 3 entry reads the Phase 1 rows, not the PHASE 1: DONE line.
   Status: RATIFIED 2026-10-14 · Enforced by: None new: the validator's existing PHASE 1 line and pending / failed fields
+
 - **m.105** The wave-1 shard plan is generated.
   Status: RATIFIED 2026-10-14 · Enforced by: --check staleness of w1-shards.json; keying planner
+
 - **m.108** parking_rate licence pattern "rate for calculating effective parking spaces".
   Status: RATIFIED 2026-10-14 · Enforced by: G-CLAUSE variable_unlicensed, vocab_synonym (bylaw-rulings M-87 test)
+
 - **m.109** K7-R class map. Prereg-0 k7r_class_map has the closed classes i · ii · i_if_planned · not_unavailable.
   Status: RATIFIED 2026-10-14 · Enforced by: Prereg-0 k7r_class_map; its totality test
+
 - **m.110** Planned keying = the W1 shard plan.
   Status: RATIFIED 2026-10-14 · Enforced by: k7r_split pin check
+
 - **m.111** needs_user_input is K7-R class (ii) until Q12.
   Status: RATIFIED 2026-10-14 · Enforced by: Prereg-0 k7r_class_map
+
 - **m.112** K3 limits. k3_a: Layer 2 storage ≤ 10 % of the DB.
   Status: RATIFIED 2026-10-14 · Enforced by: Prereg-0 K3 rows
+
 - **m.113** Held-out draw. The salt comes only from env MCBYLAW_HELDOUT_SALT (≥ 32 chars, never written).
   Status: RATIFIED 2026-10-14 · Enforced by: The draw's status field
+
 - **m.114** Oracle D is not_run. D stays not_run:oracle_unavailable on every round, disclosed.
   Status: RATIFIED 2026-10-14 · Enforced by: Round verdict cascade
+
 - **m.115** Oracle C slot. The round runner accepts an oracle-c-round-v1 record.
   Status: RATIFIED 2026-10-14 · Enforced by: Round runner sha check
+
 - **m.116** table_version. table_version = <adoption_id>:<sha256 of the LF bylaw-provisions.json>, the same sha oracle C records.
   Status: RATIFIED 2026-10-14 · Enforced by: Round records; M-115 check
+
 - **m.117** R-DET: the determinism lock is recursive.
   Status: RATIFIED 2026-10-14 · Enforced by: src/tests/bylaw-provisions.infra.test.ts determinism lock
+
 - **m.118** Oracle C comparison scope. Oracle C compares only the REQUIRED (by-law) value of an active coa_notice_variances row with cited_bylaw = 569-2013, citation_kind = chapter_regulation and parse_status = pair.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness (pre-registered round record + sha)
+
 - **m.119** The keyword target is not a tiebreak inside one unit.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness, from round 3
+
 - **m.120** Dating a change without a verified status.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness d8_basis
+
 - **m.121** A citation presumes its unit's condition, with three exceptions.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness
+
 - **m.122** Exception or former-density context is not comparable.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness, from round 3
+
 - **m.123** An end-of-regulation tag is regulation-level for law-at-date.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness D8; census line
+
 - **m.124** Oracle C not_comparable reasons, in evaluation order, first wins.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness reason set + oracle_c_version
+
 - **m.125** coa_mismatch names the wrong side.
   Status: RATIFIED 2026-10-14 · Enforced by: vocab adjudication_kind (bylaw-rulings M-125 test); record shape declared until the first record lands
+
 - **m.126** Oracle C plus an operator law-text sample is the table-accuracy evidence while D is unavailable.
   Status: RATIFIED 2026-10-14 · Enforced by: Round report lines; Phase 3 entry (4)
+
 - **m.127** D7 link and lot inputs for oracle C.
   Status: RATIFIED 2026-10-14 · Enforced by: Oracle C harness link_status
+
 - **m.129** A Ch.900 unit need not account for its own exception's header id.
   Status: RATIFIED 2026-10-14 · Enforced by: G-CLAUSE; exception_header_ids count
+
 - **m.130** A LIMIT may be partly modelled when an inexpressible arm is an additional requirement on the same subject; new target aggregate_side_setback_m.
   Status: RATIFIED 2026-10-14 · Enforced by: vocab literal_not_expressed_reason, dsl_target; G-SHAPE (bylaw-s6g M-130 fixtures); G-CLAUSE
+
 - **m.131** A lead-in limit shared by several leaves is keyed on each LIMIT leaf of the same target.
   Status: RATIFIED 2026-10-14 · Enforced by: G-CLAUSE; G-SHAPE
+
 - **m.132** Phrasing-variant licence patterns, W1 batch.
   Status: RATIFIED 2026-10-14 · Enforced by: G-CLAUSE variable_unlicensed, vocab_synonym (bylaw-rulings M-132 test)
+
 - **m.137** W1 lead-in groups are fixed once a shard is drafted.
   Status: RATIFIED 2026-10-14 · Enforced by: keying-cli plan --batch W1 refusal w1_drafted_shard_moved
+
 - **m.138** Derived named-address fields. Beside the raw applies_to.refs[] and instrument.citation, a pure deterministic parse produces addresses[] (number, suffix, street key, range, parity with parity_basis) and citations[].
   Status: RATIFIED 2026-10-14 · Enforced by: scripts/analysis/bylaw/named-addresses.mjs tests; M-117 lock
+
 - **m.139** Named-address match_status, roll-up and precision bar.
   Status: RATIFIED 2026-10-14 · Enforced by: named-address runner; precision sample record
+
 - **m.140** An applicability oracle replaces the M-29 expert sample for condition, applies_to and application.
   Status: RATIFIED 2026-10-14 · Enforced by: Applicability oracle round record
+
 - **m.141** Applicability conventions. P6: a use is listed in application.uses only when the clause regulates that use itself.
   Status: RATIFIED 2026-10-14 · Enforced by: G-CLAUSE (evidence); applicability oracle cards
+
 - **m.143** In an UNUSUAL unit, a real rate or dimension literal is limit_not_modelled.
   Status: RATIFIED 2026-10-14 · Enforced by: G-SHAPE; G-CLAUSE
+
 - **m.144** CR Development Standard Set scope.
   Status: RATIFIED 2026-10-14 · Enforced by: G-SHAPE; M-149
+
 - **m.146** Space-kind targets are planned for Phase 2.
   Status: RATIFIED 2026-10-14 · Enforced by: G-SHAPE; vocab (Phase 2)
+
 - **m.148** A permission conditioned on a measure is a PERMIT.
   Status: RATIFIED 2026-10-14 · Enforced by: G-SHAPE
+
 - **m.149** Scope before value. A unit whose applicability turns on a fact that no token or input tests (driveway location, drive-aisle width, standard set, stacked spaces, extension, a disjunctive scope such as "a lane or a flanking street") is not a Layer 2 candidate.
   Status: RATIFIED 2026-10-14 · Enforced by: G-SHAPE; triage sweeps
+
 - **m.150** One sweep per relabel rule. A ruling that relabels literals (M-102 now, as M-89 before it) is applied by one mechanical M-75 sweep over every agreed unit, e.g. measured literals under count_or_ordinal_not_a_limit / cross_reference_value on LIMIT / UNUSUAL units.
   Status: RATIFIED 2026-10-14 · Enforced by: M-75 corrections; sweep record
+
 - **m.151** Twins key alike: a report-only G-STANDARD listing.
   Status: RATIFIED 2026-10-14 · Enforced by: G-STANDARD report (report-only)
+
 - **m.152** An arm binds to its area. A statement whose arm names a map area applies only where that area holds.
   Status: RATIFIED 2026-10-14 · Enforced by: G-SHAPE; M-149 · +2 dated notes
+
 - **m.153** K7-R scenario grain. Under a pinned class catalogue, one K7-R item is signature × lot gate × target × permitted class, lot-weighted by the signature's lots.
   Status: RATIFIED 2026-10-14 · Enforced by: prereg-1 grain declaration; round record
+
 - **m.154** no_candidate where a rule carries the target but none applies is an answer.
   Status: RATIFIED 2026-10-14 · Enforced by: prereg-1 k7r_class_map; round record · +1 dated note
+
 - **m.155** "Existed on the day of the enactment" is a value form, never a lot condition: a standing applicability-oracle dismissal.
   Status: RATIFIED 2026-10-14 · Enforced by: Applicability-oracle harness (auto-tag + count)
+
 - **m.156** The pre-1953 rear-addition family carries its lead-in condition on every leaf.
   Status: RATIFIED 2026-10-14 · Enforced by: G-CLAUSE; G-SHAPE; applicability oracle
+
 - **m.160** Dwelling-unit counts of the Layer 2 v1 P classes.
   Status: RATIFIED 2026-10-15 · Enforced by: vocab scenario_class_units
+
 - **m.165** A permission of a non-residential use takes subject non_residential_building.
   Status: RATIFIED 2026-10-15 · Enforced by: G-SHAPE PERMIT subject; G-CLAUSE evidence
+
 - **m.167** A named-road arm under a licensed street-setback lead-in is a LIMIT.
   Status: RATIFIED 2026-10-15 · Enforced by: G-CLAUSE; G-SHAPE
+
 - **m.168** permitted() reads proposed_height_m per P class as the lot's own permitted maximum height.
   Status: RATIFIED 2026-10-15 · Enforced by: evaluator permitted() (P2-0 seat, owed) · +1 dated note
+
 - **m.172** Site facts versus design choices: MaxBLD is theoretical, so a permissive design-choice condition is taken as met and disclosed as how the answer is achieved.
   Status: RATIFIED 2026-10-15 · Enforced by: vocab undetermined_condition_disclosure, design_choice_disclosure (bylaw-rulings M-169 / M-172 tests);… · +1 dated note
+
 - **m.188** McBylaws Airtight is the McBylaw standard.
   Status: RATIFIED 2026-10-18 · Enforced by: Spec 68 §5a (mechanisms per part); the admission lock (OWED, keying lane)
+
 - **m.195** A house with a secondary suite reports 2 units; whether the suite counts toward 'u' is disclosed until M-177(4) rules.
   Status: RATIFIED 2026-10-18 · Enforced by: P2-10 (OWED)
+
 - **m.213** Heritage, ravine, holding and Chapter 900 gate or disclose.
   Status: RATIFIED 2026-10-18 · Enforced by: P5.13 (OWED, ①)
+
 - **m.220** Evaluator defect: no 'u' label gives not_evaluated:label_value_absent:u instead of no cap (reality check §5.2).
   Status: APPLIED 2026-10-18 · OWED · Enforced by: INV-19 (M-220 label arm): bylaw-evaluator-fixes.logic.test.ts › "INV-19 — …" › "M-220: …" (green); the…
+
 - **m.223** Layer 3 vocabulary gaps the reviews found (reality check §5.1 items 3, 4, 9, 10).
   Status: APPLIED 2026-10-20 · Enforced by: vocab + bylaw-rulings tests (OWED, by-law keying/evaluator lane) · +2 dated notes
+
 - **m.226** Priority Retail Streets: a minimum along-frontage length before on_priority_retail is set.
   Status: RULED 2026-10-19 · Enforced by: Spec 65 enrich_parcels (deferred: PIN PR-2, residential focus)
+
 - **m.231** An unauthored exception gates the whole lot, written per target.
   Status: RULED 2026-10-20 · Enforced by: spec134-resolve-bylaws.logic; Spec 134 I4 / I6 at ① (OWED, step lane)
+
 - **m.232** Two closed status sets joined by one declared total map.
   Status: RULED 2026-10-20 · Enforced by: spec134-resolve-bylaws.logic; the layer2-map lock at ① (OWED, step lane)
+
 - **m.233** Layer 2 v1 resolves principal + garden suite + laneway suite; storage is measured against the §6.8 kill line.
   Status: RULED 2026-10-20 · Enforced by: P2-0 round record; Spec 134 storage check at ② (OWED, step lane); spec134-resolve-bylaws.logic
+
 - **m.234** Layer 2 v1 is narrowed to what the scenario step needs.
   Status: RULED 2026-10-20 · Enforced by: spec134-resolve-bylaws.logic; the step's I1 check at ① (OWED, step lane) · +1 dated note
+
 - **m.238** M-223(1) not_buildable scenario status
   Status: RULED 2026-10-20 · Enforced by: bylaw-fix-2.logic.test.ts › "CHAT-10 / M-223(1) — …"
+
 - **m.246** A dated note may be appended inside a row's status cell.
   Status: RULED 2026-10-20 · Enforced by: decision-log.logic (the record)
+
 - **m.295** effective() returns a structured losers[] beside the free-text trace.
   Status: RULED 2026-10-21 · Enforced by: bylaw-losers.logic.test.ts (red first: docs/reports/red-evidence/bylaw/l2-losers-red.json, 11 red)
+
 - **m.296** exceptionClosure(lot, candidates) is the one pure export that lists a lot's exception closure.
   Status: RULED 2026-10-21 · Enforced by: bylaw-exception-closure.logic.test.ts (red first: docs/reports/red-evidence/bylaw/l2-closure-red.json, 7 red)
+
 - **m.298** The scenario class vectors: five Spec 78 P5.1 classes, one new.
   Status: RULED 2026-10-21 · Enforced by: bylaw-layer2-vocab.logic.test.ts › "L2-CLASSES", "PIN L2-KEY-READPATHS"
+
 - **m.265** An INCLUDE to a Ch.900 exception links that exception to the lot, so a site-specific numeric limit reaches the evaluator and outranks the base-zone "no limit".
   Status: RULED 2026-10-21 · OWED · Enforced by: bylaw-fix-4d-a.logic.test.ts › "F-4D-2 / F-4D-18 / F-4D-SC-1462 …" (red first:…
+
 - **m.268** Exceptions authored through the double-keying harness: 1389, 528, 245, 256 complete; 1437, 1436, 1434, 117, 258, 287, 199 keyed with units pending adjudication; 317 held.
   Status: RULED 2026-10-21 · Enforced by: bylaw-fix-4d-a.logic.test.ts › "F-4D-10 / F-4D-16 …" (red first: docs/…
+
 - **m.305** The CoA notice reader and scorecard tools live in scripts/analysis/bylaw-validation/coa-*; data are passed by path.
   Status: RULED 2026-10-21 · Enforced by: src/tests/coa-scorecard.logic.test.ts · +1 dated note
+
 - **m.307** A non-569 zone or an unmatched address is NOT SCORABLE, not a miss.
   Status: RULED 2026-10-21 · OWED · Enforced by: src/tests/coa-scorecard.logic.test.ts › "F-4D-20 …"
+
 - **m.308** Survey dimensions are preferred when held, and a parcel row that disagrees with the survey by more than 5 percent is flagged: an explained data flag, no by-law change.
   Status: RULED 2026-10-21 · Enforced by: src/tests/coa-scorecard.logic.test.ts › "F-4D-9 …", "F-4D-8/9/14 …"
+
 - **m.309** 39 Kirknewton Rd is file A0428/26TEY; A0974/16EYK is an earlier file for the same lot.
   Status: RULED 2026-10-21 · Enforced by: none (data)
+
 - **m.310** A basement without underpinning is not CoA-testable.
   Status: RULED 2026-10-21 · Enforced by: none (data)
+
 - **m.311** 202 Lippincott St (A0375/26TEY) stays semi-detached, as the City notice words it.
   Status: RULED 2026-10-21 · Enforced by: src/tests/coa-scorecard.logic.test.ts › "CHAT-45 …"
+
 - **m.312** OWED: the calculator takes an optional survey override; drafted, not built.
   Status: OWED 2026-10-21 · Enforced by: none · +1 dated note
+
 - **m.317** Building-history conditions are keyed on the existing-building route (keying rule 31), and five numeric adjudications land.
   Status: RULED 2026-10-22 · OWED · Enforced by: bylaw-exc-w2-apply.logic.test.ts (red first: docs/reports/red-evidence/bylaw/bylaw-exc-w2-apply-red.txt) · +3 dated notes
+
 - **m.318** One values-only answer key (oracle C) holds every CoA source.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED with the key)
+
 - **m.319** Values-only oracle C fixtures are committed to the repo; this amends M-305 clause (2).
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED: the fixtures-vs-lock test)
+
 - **m.320** Each City figure is scored against the by-law in force on its decision date.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.321** Each CoA fix round pre-registers the rows it expects to move.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.323** CoA files join the answer key through one fixed intake routine.
   Status: RULED 2026-10-22 · OWED · Enforced by: none (a routine)
+
 - **m.324** CoA findings pages go family first.
   Status: RULED 2026-10-22 · OWED · Enforced by: none (a page rule)
+
 - **m.325** Phase 3 validates against oracle C with two separate sets of floors.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.326** Each CoA document type has one job and an order of authority; this settles M-312.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet
+
 - **m.327** Phase 3 golden cases are keyed on one generated form.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.328** Every by-law rule and decision passes the five words, adds no scope, and shows its handbook ruling.
   Status: RULED 2026-10-22 · Enforced by: spec-split-check.mjs --check arm (iii-b); decision-log.logic
+
 - **m.329** The CoA-to-parcel link gate prints beside every oracle C round and blocks only the Phase 3 switch.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED with Round 0)
+
 - **m.330** Calculation floors are set at Phase 3 Round 0 and then only rise.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.331** "McBylaw P2 closed" and "McBylaw P3 closed" have fixed meanings.
   Status: RULED 2026-10-22 · Enforced by: none (a definition)
+
 - **m.332** The coa_notices chain ingests the new values-only CoA notice batches as soon as possible.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED with the Spec 129 amendment)
+
 - **m.333** Plan facts are ingested as values into a new table coa_plan_facts.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED with the Spec 129 amendment)
+
 - **m.334** Four G-CLAUSE licence patterns are added (pattern growth by ruling, M-132).
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.335** A building-type word followed by a street suffix is not a named type.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.337** 63 Johnston Ave is a scoped DATA flag until the parcel row is fixed.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.338** A garage or ancillary setback is keyed to the yard the clause names.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.339** Every NOT_EVALUATED code the evaluator can emit has a test fixture that produces it.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.340** The R-DET ban list also covers scripts/lib/bylaw-resolution.js.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.341** Layer 3 not-applicable reasons are a closed list.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.342** A Layer 2 target flat_roof_main_wall_height_m (RD 7.2 m) is keyed and pinned.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.343** A register row whose status starts RULED is authority for --accept --ruling.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.344** The houseplex lifted cap is a Layer 2 target keyed from 600.60.40(1)(A).
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.345** Six non-law constants of the Phase 3 modules are registered as model_heuristic.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.346** An absence ruling is not blocked by a unit whose lot condition is known false.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.348** Two Phase 3 gates are fixed: the shadow gate blocks on Layer 2 defects, the hidden-number check blocks at Phase 3 close.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **m.349** Seven G-CLAUSE licence-pattern wordings are added (pattern growth by ruling, M-132; extends M-334).
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
 - **m.351** Rounds 9 to 13 stand as applied.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
 - **m.352** The Phase 3 shadow classifier reads only a drafted closed fact list.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
 - **m.353** A statement cites its clause by the full unit path.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
 - **m.354** A two-arm storey condition may be written as a conditional expression.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
 - **m.355** Corrected rule bases from the citation review.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
 - **m.356** Phase 3 validation also checks against the plan facts, alongside the golden cases.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED: the P4 round)
+
 - **m.358** Phase 3 formulas are proven on calculator-checkable worked examples before golden-case keying is scored.
   Status: RULED 2026-10-24 · OWED · Enforced by: none yet (OWED: the worked-example suite and its operator-checked spreadsheet) · +1 dated note
+
 - **m.359** Phase 2 closes on six items (amends the P2 meaning in M-331).
   Status: RULED 2026-10-29 · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)" · +1 dated note
+
 - **m.361** Maximum build edge cases: no cap only where the zone has no article, a past-date lot is today's lot, no storey limit leaves height alone.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.362** Phase 3 closes on the max build achieved for the case's own building type, plus fixed thresholds set before the results.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.363** P3-HOLD-1 ends: the engine and its 40-test lock return together at MB-14.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.364** The blind harness scores by six rules, fixed before any run.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.367** Old hard-coded zoning values are not shown until each field group is switched.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.368** The night restore disables triggers on the tables it restores, inside the restore transaction.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.370** The notice requirement figure is the number tied to the limit word.
   Status: RULED 2026-10-29 · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.371** Every product zoning number comes from a keyed by-law clause.
   Status: RULED 2026-10-29 · OWED · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.375** P-2 scope check notes: Spec 58 §13 consumers, user inputs, in_force_basis.
   Status: RULED 2026-10-29 · Enforced by: chat-rulings-register.logic.test.ts › "CHAT-199 (batch 2026-10-29-ab)"
+
 - **m.378** One switchboard turns clauses, formulas, scenarios, building types and readings on or off.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: switchboard.logic.test.ts (MB-31); record: chat-rulings-register.logic.test.ts ›…
+
 - **m.379** The house with a secondary suite differs from the detached house only through LC-33 gain reasons; INV-3 is about the rear suite.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: invariant row in the loop set (MB-64); record: chat-rulings-register.logic.test.ts ›…
+
 - **m.380** Expected answers are the authority and are protected.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: protected-path pre-push summary; loop record (MB-64, MB-68); record:…
+
 - **m.381** Before a ruling is recommended, the register is searched for conflicting rows.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-67: decision-log --check arm (MB-67); record: chat-rulings-register.logic.test.ts › "CHAT-211/212…
+
 - **m.382** Definition of done and the held-patch limit.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-67: mcbylaws-queue-check.mjs, once N is ruled; record: chat-rulings-register.logic.test.ts ›…
+
 - **m.383** The five objectives bind every McBylaws phase.
   Status: RULED 2026-10-30 · Enforced by: spec133-bylaw-handbook.logic.test.ts renders the row (text present); record:…
+
 - **m.384** Phase 3 is tables, not code (CARD P3-DATA-MODEL and the narrowed CARD-L3-REBUILD).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: layer3-catalogue.logic.test.ts; record: chat-rulings-register.logic.test.ts › "CHAT-211/212…
+
 - **m.377** The formula catalogue is M-61's formula registry (dated note on M-61 and M-72, as a row because they sit in the frozen M19 block).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: layer3-catalogue.logic.test.ts; loop-record.logic.test.ts; bylaw-p3-dsl.logic.test.ts…
+
 - **m.385** Undecided never means zero (R3-01).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: red fixture: A0067 building_depth_m not_evaluated gives footprint not_evaluated (MB-31);…
+
 - **m.386** Flags propagate (R3-02). Operator approved 2026-10-30 (chat, "0-1 approve, 0-17 approve,0-18 approve s-1 approval to find a citable one.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: shape test: no headline without its inputs' flags (MB-31); record:…
+
 - **m.388** Calibration is tested on held-out data (R3-04).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: disjointness test: the held-out half shares no lot with the fit set; record:…
+
 - **m.389** Options: a dropped option is recorded with its reason (R3-05).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: options fixture: all dropped gives not_permitted/not_evaluated (MB-31); record:…
+
 - **m.390** Ideal split breakpoints are generated (R3-06).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: dense-grid test-lane check never beats the breakpoint answer (MB-31/MB-64); record:…
+
 - **m.392** Shape switch fails closed without a fit (R3-10).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: switch test, once the bounds are ruled; record: chat-rulings-register.logic.test.ts ›…
+
 - **m.393** Unresolved classes answer not_modelled (R3-11).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: fixture: houseplex 5-6 returns not_modelled (MB-31); record:…
+
 - **m.400** Phase 2 stores one result per design option (P2-OPT, O-17).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-18: resolve_bylaws option-key test (MB-18); record: chat-rulings-register.logic.test.ts ›…
+
 - **m.402** Show every feasible option, the largest as the headline.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: options fixtures (MB-31); record: chat-rulings-register.logic.test.ts › "CHAT-211/212…
+
 - **m.403** The rear suite and main house are split at the best breakpoint.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: worked examples + oracle for two lots (MB-31/MB-64); record:…
+
 - **m.396** Precedent is classified before it is shown (R4-03).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-27.L2: precedent classification test (first sixplex increment); record:…
+
 - **m.397** Options and headline (R4-04). Operator approved 2026-10-30 (chat, "approve all recommendations"; card ~/Buildo-scratch/p2close/CARD-wave0-approval.answered.md; the amendments and queue set approved at O-1, CARD-plan-1030-approval.answered.md; 2026-10-30-batch-ak#CHAT-212.R4-04).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: options/headline fixtures (MB-31); record: chat-rulings-register.logic.test.ts ›…
+
 - **m.399** S-1 direction (R4-06). Operator approved 2026-10-30 (chat, "approve all recommendations"; card ~/Buildo-scratch/p2close/CARD-wave0-approval.answered.md; the amendments and queue set approved at O-1, CARD-plan-1030-approval.answered.md; 2026-10-30-batch-ak#CHAT-212.R4-06).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: blocked on the S-1 card (no value is ruled); record: chat-rulings-register.logic.test.ts ›…
+
 - **m.406** Phase 2 stays strict (I10); "the lot is unchanged since 2013" is a disclosed site-fact assumption resolved per option.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-18: resolve_bylaws I10 lock: the assumption is recorded and disclosed per option (MB-18); record:…
+
 - **m.407** LC-68 clarified: 4 stored points is a triangle with no rear lot line; "flagged" is a listed count (dated pointer on LC-68).
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-18: lot-flag golden-lot default test: 4 stored points is a triangle with no rear lot line (MB-18,…
+
 - **m.408** A "rule-choice branch" (Spec 68 SC-14) is a zone-symbol or building-type literal in a Layer 2 closure file.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-18: bylaw-gexclit.logic.test.ts: report-only detector of rule-choice branches, baseline 0…
+
 - **m.409** RB-D10 is closed by dropping only value.ratio of the storage_within_budget audit row from the compared golden.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-18: capture-step-golden.logic.test.ts: only value.ratio of the storage_within_budget audit row is…
+
 - **m.410** The MB-18 claim edits the one lineage line for the fallback target.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-18: the layer2 lineage lock (both ways) stays green with the one added line (MB-18); record:…
+
 - **m.411** Where the increment-1 loop data and pending tests live.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: protected-paths.json lists the three globs; pending/ rule R-KI (MB-67, MB-68); record:…
+
 - **m.412** Increment 1 computes the whole front-yard chain and the corner street-side term.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: increment-1 worked examples FY-1.. and the corner cases A0166, A0375, A0578 (MB-64); record:…
+
 - **m.413** Increment 1 reads building_length_m on the depth axis as G-1 is printed.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: increment-1 footprint examples with building_length_m on the depth axis (MB-64); record:…
+
 - **m.415** The runRow seam and the rounding contract.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: examples-run test through the seam (MB-31 exposes runRow, MB-64 consumes it); record:…
+
 - **m.416** Which applicant notices the comparison fields score.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: compare-25 generator: type_comparable cases (MB-64); record:…
+
 - **m.417** Increment 1 reads the permission word only; permitted is provisional.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: increment-1 inputs file: permitted cells tagged provisional (MB-64); record:…
+
 - **m.418** Settings seeds for increment 1 are corrected.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: settings-block drift test: every increment-1 variable is seeded with its source (MB-31);…
+
 - **m.419** An unlimited storey cap means S-1 applies; unlimited is never a GFA storeys term.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: worked example GFA-9 and the 14 unlimited-storey cases (MB-64); record:…
+
 - **m.420** An absent principal gfa_m2 target drops out of the GFA minimum.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: increment-1 GFA examples with no principal gfa_m2 term (MB-64); record:…
+
 - **m.421** The corner flag the scorer reads is the parcel's, shown beside the keyed golden flag.
   Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-64: o13-input-findings: corner cases A0179, A0553, A0562 scored on the parcel and shown on both…
+
 - **m.422** FS-SB2a: the front-yard placeholder's street term is the mean of the ring lots beyond the abutters (amends FS-SB2).
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the catalogue row front_setback_used_m and the two variables…
+
 - **m.424** L31-13: the street a lot is on is its frontage street (primary_frontage_street_name).
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the neighbour-facts reader filters on primary_frontage_street_name; record:…
+
 - **m.425** L31-14: S-1 storey counts are a disclosed theoretical maximum; both options stay shown.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the flag storeys_from_minimum_ceiling and the invariant a + storeys x f <= height_m in the…
+
 - **m.426** Compliance condition for FS-SB2a: no code in Phase 3.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31 and MB-67: a lock that the evaluator has no front-yard branch and the reader chooses nothing;…
+
 - **m.427** Note for MB-57: the stored street_name_normalized conflicts with the frontage street on 3,336 lots and is absent on 27,680.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-57: the street-name defect; record: src/tests/chat-rulings-register.logic.test.ts › "CHAT-214…
+
 - **m.428** O-19: the reason token not_evaluated:setting_out_of_bounds joins the closed reason list.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the reason word in vocab.json and the out-of-bounds setting test; record:…
+
 - **m.429** O-20: the R3-10 shape switch states are shape_calibrated, setting_not_fitted and switched_off.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the switch states in the switchboard and the R3-10 switch test; record:…
+
 - **m.430** O-21: no cross-bound; a ring minimum above the ring depth falls back to the street median, flagged "ring not used".
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the fallback branch of the front-yard catalogue row and its worked example; record:…
+
 - **m.432** L31-15: the ring walk of FS-SB2a.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the declared ring read in the step descriptor and the ring-walk oracle…
+
 - **m.433** L31-16: fya_placeholder_ring_min_n has bounds 1..4.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the seed bounds, the explicit UPDATE of the four descriptions and the settings drift test;…
+
 - **m.434** L31-18: FS-SB2a is labelled "calibration provisional"; the pinned audit is a split-sample check, the fresh re-fit waits for newly measured lots.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-68: the split-sample audit pinned in the loop; MB-68 names the fresh measured source before the…
+
 - **m.436** McProof (MCPROOF-1): define the questions.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.437** McProof (MCPROOF-2): evidence sweep.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.438** McProof (MCPROOF-3): independence. Text home: Spec 08 §11.7.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.439** McProof (MCPROOF-4): regression sweep.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.440** McProof (MCPROOF-5): six-stage review.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.441** McProof (MCPROOF-6): build validation.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.442** McProof (MCPROOF-7): what stays with the operator.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.443** McProof (MCPROOF-8): after all calculations work.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.444** McProof (MCPROOF-10): sizing by risk.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.445** McProof (MCPROOF-11): the sizing decision is generated, not hand-picked.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.446** McProof (MCPROOF-12): record integrity.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.447** McProof (MCPROOF-13): Gemini tie-break and parking. Text home: Spec 08 §11.7.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-77: sub-items (a) sizing.mjs, (b) the McProof builder changes, (c) the prompt builder (lane T,…
+
 - **m.448** Block python: a Claude Code hook refuses python, python3 and pip for every session and agent.
   Status: RULED 2026-10-31 · Enforced by: Enforced outside the repo by the hook ~/.claude/hooks/block-python.sh (DONE 2026-10-31, MB-77 QUEUE-ENTRY);…
+
 - **m.449** An unseeded setting makes the run refuse to start (SB-4); no silent default.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-31: the step refuses on an unseeded setting (red test); record:…
+
 - **m.450** HT-5 and GFA-13 move to the later options increment.
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-64: the two examples are moved to the options increment (MB-27); record:…
+
 - **m.451** LV-7 and LV-8 are kept, tagged for increment 5 (garden suite).
   Status: RULED 2026-10-31 · OWED · Enforced by: OWED -> MB-64: LV-7 and LV-8 tagged for increment 5; record: src/tests/chat-rulings-register.logic.test.ts ›…
+
 - **m.452** A-2: a Spec 69a row stops being OWED when a dated note in its status cell names a lock that has landed; the register generator reads the note (build owed to a new MB-79 item, lane G).
   Status: RULED 2026-11-01 · OWED · Enforced by: OWED -> MB-79 (a new lane G item; the queue letter is assigned by the orchestrator): the generator read in…
+
 - **m.453** MB-80: post-signing edits to the MB-64 increment-1 key, as one ledger row (cases PERM-5, FY-14, SB-3, SB-6).
   Status: RULED 2026-11-01 · OWED · Enforced by: OWED -> MB-80: the edits P1-P4 and the independent re-check P5 (MB-80/plan.md); OWED -> MB-31 (requested by…
+
 - **m.454** An out-of-bounds setting refuses the run before compute (follows R-G); amends M-428.
   Status: RULED 2026-11-01 · OWED · Enforced by: OWED -> MB-31: the step shell names setting_out_of_bounds in the refusal (config.js:92-93 gives below_min /…
+
 - **m.460** W, the front and rear wall width in the set-back plate, is the narrowest width that fits the footprint.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: the W row, locked by layer3-catalogue.logic.test.ts and golden-25.logic.test.ts; record:…
+
 - **m.462** Roof assembly depth is the smallest Building Code rafter that spans the half-width, plus sheathing and ceiling board, from one cited settings table.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: the settings table (RP-3), the selector row and the reason word, locked by…
+
 - **m.466** The Layer 3 grammar gains sqrt, for unitless arguments only (dated note on M-72, as a row because M-72 sits in the frozen M19 block, the M-377 form).
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> the M-72 sqrt item (lane E): src/tests/bylaw-m72-sqrt.logic.test.ts (new), red first (RP-5); record:…
+
 - **m.467** When one roof form or arm is not evaluated, the headline is the evaluated one as "at least X", flagged headline_lower_bound.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: the headline row, the flag word and its examples, locked by layer3-catalogue.logic.test.ts…
+
 - **m.474** The set-back plate F − 2 × s_up × W is floored at 0: the additional storey is not built, the flat form equals n_w × F, and it is disclosed.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: the plate row with max(0; ...) and the disclosure, locked by layer3-catalogue.logic.test.ts…
+
 - **m.475** Phase 2 stores side_setback_street_m as unregulated by absence where the zone has no street-side article; Layer 3 never reads not_evaluated:no_candidate as unregulated.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27.L2: the Phase 2 storage of unregulated by absence for the zones without the article, with its…
+
 - **m.476** A switched-off increment-2 formula row reverts its target to the increment-1 formula, and the result's trace lists the switch as off.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: the revert behaviour in the formula catalogue and the trace field, locked by…
+
 - **m.479** MCPROOF A7: the increment-2 answer key's 81 re-run examples are re-signed, with 7 one-line wording fixes and ROOF-13 accepted as a note, as one ledger row.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: the answer-key cells of the 81 cases, locked by golden-25.logic.test.ts and…
+
 - **m.480** The Layer 3 grammar gains three forms, refuse(<reason>), flag(<word>; <expr>) and best_of(<rows>; ceiling: <expr>), plus the reason word pitched_form_not_offered and the interim flag headline_lower_bound: main_wall_shares_not_resolved (dated note on M-72, as a row because M-72 sits in the frozen…
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27 (the M-72 forms item, lane E, red first, before the roof-axis night):…
+
 - **m.481** Each reading row of the switchboard carries a confidence (high, medium, medium-low or low) and an evidence pointer, and every result shows the confidence beside each reading it rests on (dated amendment to M-378, as a row, the M-466 form).
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27 (the switchboard confidence item, lane E, red first, with the M-72 forms build):…
+
 - **m.483** Spec 134 type amendment: row_sha, table_version and evaluator_version on bylaw_resolution_lots are stored as bytea(32) at the database boundary (migration 295) and read as hex through the view bylaw_resolution_lot_stamps; the values are unchanged and JavaScript stays hex.
   Status: RULED 2026-11-04 · OWED · Enforced by: OWED -> MB-27.L2 P3 (lane E, the last code push before the axis night): migration 295 (the retype, the three…
+
 - **m.487** The Layer 3 catalogue gains the increment-2 row gfa_pitched_m2 = best_of(gfa_pitched_a_m2; gfa_pitched_b_m2; ceiling: min(storeys_max × footprint_max_m2; l2(fsi) × lot_area_m2; l2(gfa_m2))) (the M-480 form, with the ceiling of gfa_max_m2): the larger pitched arm, the report's one "Pitched, max"…
   Status: RULED 2026-11-04 · OWED · Enforced by: OWED -> MB-27 (lane E, after the M-480 forms build lands): the row in …
+
 - **m.488** McIncrement (MCINC-1): scope and answer key (McProof first). Text home: Spec 08 §11.8.
   Status: RULED 2026-11-06 · OWED · Enforced by: (a) existing gates + second-seat check: the existing loop gate, prereg checker and door already refuse any…
+
 - **m.489** McIncrement (MCINC-2): one impact map, measured on the current origin tip. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-06 · OWED · Enforced by: (a) existing gates + second-seat check: the existing loop gate, prereg checker and door already refuse any…
+
 - **m.490** McIncrement (MCINC-3): one decision list. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-06 · OWED · Enforced by: (a) existing gates + second-seat check: the existing loop gate, prereg checker and door already refuse any…
+
 - **m.491** McIncrement (MCINC-4): build on the tip. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-06 · OWED · Enforced by: (a) existing gates + second-seat check: the existing loop gate, prereg checker and door already refuse any…
+
 - **m.492** McIncrement (MCINC-5): at most one Layer 2 night per increment, from the standard checklist. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-06 · OWED · Enforced by: (a) existing gates + second-seat check: the existing loop gate, prereg checker and door already refuse any…
+
 - **m.493** McIncrement (MCINC-6): close. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-06 · OWED · Enforced by: (a) existing gates + second-seat check: the existing loop gate, prereg checker and door already refuse any…
+
 - **m.494** Increment 3 adds the building type detached_houseplex: every increment-1 and increment-2 row runs on the houseplex class rows, plus the new unit and bedroom rows; it depends on the houseplex roof option rows (D5) on the increment-3 Layer 2 night.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: scripts/seeds/bylaw/building-types.json gains detached_houseplex and…
+
 - **m.495** One Layer 3 catalogue row per field: each row's building_type becomes a list, and a class's Phase 2 rows are read through the building-types table (the houseplex row gets its own units); increment-1 results stay unchanged.
   Status: RULED 2026-11-03 · OWED · Enforced by: OWED -> MB-27: building_type as a list on every row of scripts/seeds/bylaw/layer3-catalogue.json with the…
+
 - **m.496** The houseplex per-unit area rests on two settings: the circulation share 0.10 ("operator value, not a cited OBC figure", confidence low) and the minimum livable unit size 30 m2 net (confidence medium); the OBC 13.5 m2 floor is reference only.
   Status: RULED 2026-11-04 · OWED · Enforced by: OWED -> MB-27: the two settings with their labels (a logic-variable home; a DB mirror is held to its Layer 3…
+
 - **m.498** The increment-3 batch and its one Layer 2 night are planned as one set: the Spec 131 split, then ONE increment-3 batch; the night last; storage carried whole and gated by the 780 MiB stop; the held figures, one migration, the C1 baseline, the 25-lot stop for the houseplex class and the…
   Status: RULED 2026-11-06 · OWED · Enforced by: OWED -> MB-27.L2: the night checklist (night-checklist-inc3 v2) and its prereg name each of these, locked by…
+
 - **m.500** The Layer 3 build of increment 3 is settled for eight items: golden-25 gains the houseplex class (RP-G25H); the uncapped O-3 reading is a Layer 3 reading row and shows its own headline; the unit-count floors, the per-unit area row, the 19 m release depth input and the 2-storey option are fixed as…
   Status: RULED 2026-11-06 · OWED · Enforced by: OWED -> MB-27: the golden-25 houseplex rows (RP-G25H, one oracle-only round with its own prereg), the…
+
 - **m.501** TKT-1 ticket header. Text home: Spec 08 §11.9.
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.502** TKT-2 closed reply status. Text home: Spec 08 §11.9, §10.1.
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.503** TKT-3 McProof answer-first. Text home: Spec 08 §11.9 (§11.7 note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.504** TKT-4 empty or truncated is failed. Text home: Spec 08 §11.9, §9.
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.505** TKT-5 lane-to-lane through the orchestrator, no agent teams. Text home: Spec 08 §C.6 and §11.9.
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.506** ORCH-1 orchestrator split. Text home: Spec 08 §7 rule 9 (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.507** BOARD-1 one open-work list. Text home: Queue lane board (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.508** EXP-1 7-day expiry. Text home: Queue lane board (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.509** PUSH-1 planned push windows. Text home: Queue Process 9 (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.510** CITE-1 stage-1 commit-message pre-check. Text home: Queue Process 1 (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.511** CITE-2 cite by id and anchor. Text home: Spec 08 §7 rule 10 (dated note); dated note on M-381.
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.512** CITE-3 four-line compliance block. Text home: Spec 08 §7 rule 10 (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231…
+
 - **m.513** CITE-4 stage-6 prereg rules[] checklist. Text home: Queue Process 2 (dated note).
   Status: RULED 2026-11-06 · Enforced by: Added check: none (text only; infra frozen); record: chat-rulings-register.logic.test.ts › "CHAT-231… · +13 dated notes
+
 - **m.514** McIncrement (MCINC-7): rehearse every DB job before the go. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-12 · Enforced by: the rehearsal gate ~/Buildo-scratch/rarms/night-tools/rehearsal-gate.zsh (scratch tooling, sourced in each…
+
 - **m.515** McIncrement (MCINC-8): one ID ledger. Text home: Spec 08 §11.8.
   Status: RULED 2026-11-12 · Enforced by: the ledger check ~/Buildo-scratch/ids/check.mjs (scratch tooling, node only): exit 1 when an MF, FE or MB… · +13 dated notes
+
 - **m.516** McStorage strategy ST-3: every Layer 2 night and every Layer 3 write night sizes storage twice on the final tree before the go: the exact G-STOR plus a measured test write. Text home: this row; pointers in Spec 08 §11.8 step 5 and M-492 follow with the build.
   Status: RULED 2026-11-12 · Enforced by: the night tooling (gstor-final.zsh, pgsize.mjs, scratch) and the G-STOR record… · +10 dated notes
+
 - **m.520** The fitted house has seven catalogue rows, not four: the rear distance, the fitted storeys under the main walls and their height join the four of FD-6 (a). Text home: Spec 78 P5 dated note 2026-12-01.
   Status: RULED 2026-12-01 · OWED · Enforced by: OWED -> MB-113: the three rows, the increment-5 fixture fitted-walls-rear.json and the increment-5… · +1 dated note
+
 - **lc.15** The step is born V3, with McBylaws Airtight inputs.
   Status: RULED · OWED · Enforced by: Spec 78 P5.11 V3 plan: step-validate V3, admin-step-registration.logic, step-validate-net-new.logic
+
 - **lc.16** The scenario set (closed): detached house; detached houseplex; semi-detached houseplex; house with a secondary suite; renovation_addition; renovation_interior; renovation_basement; a rear-suite add-on on every row.
   Status: RULED · OWED · Enforced by: P5.11 scenario_totality
+
 - **lc.18** Houseplex unit split. Count = min('u', the cap of 4 / 6, floors including the basement); per-unit area = floor area − circulation share; the basement is livable but outside GFA; bedrooms are capped per 40.1(8)/(7)/(6).
   Status: RULED · OWED · Enforced by: P5.11 units_within_cap; P5.13
+
 - **lc.19** Both roof forms are computed and the larger is headlined:
   Status: RULED · OWED · Enforced by: P5.13 vectors
+
 - **lc.20** The main-wall envelope. Walls ≤ max(7.0 m, H − 2.5 m) on one pair: the side walls for 70 %, or front and rear for 60 / 50 / 40 % by frontage tier.
   Status: RULED · OWED · Enforced by: P5.13; M-29 sample
+
 - **lc.21** Houseplex: no FSI cap and no storey cap; house with a secondary suite: no FSI cap.
   Status: RULED · OWED · Enforced by: M-183 red vectors (P2-0 seat)
+
 - **lc.23** Step decisions D-1, O-1..O-11 are recorded once, in Spec 78 P5.0.
   Status: RULED · Enforced by: Spec 78 P5.0
+
 - **lc.24** Renovation .71(3) rule. An up-addition on a lot of ≤ 12.2 m frontage keeps the existing setbacks; every other lawfully-existing relief is disclosed.
   Status: RULED · OWED · Enforced by: P5.13 vector at 12.0 vs 13.0 m
+
 - **lc.25** User-input-first renovation. The three renovations share one existing-house input (footprint box, storeys, basement).
   Status: RULED · OWED · Enforced by: P5.6; P5.13
+
 - **lc.26** Provenance precedence: user input > pipeline estimate.
   Status: RULED · OWED · Enforced by: P5.10 CHECKs; app spec (APP-RENO)
+
 - **lc.27** The low-confidence threshold. existing_confidence is built on the Spec 65 ES-6 mislink checks, the link confidence and a shared-footprint penalty.
   Status: RULED · OWED · Enforced by: P5.9 variable (R-CV seed); P5.13
+
 - **lc.37** Trust model. New-build rows are high trust by design (by-law + geometry); the existing house is the only low-trust input; a lawfully-existing effect on a new build is a disclosure.
   Status: RULED · Enforced by: INV-22; P5.14
+
 - **lc.38** Trust tier per field; row trust computed, never asserted.
   Status: RULED · OWED · Enforced by: INV-22 (trust_level_computed); INV-24
+
 - **lc.39** Missing-data register ML-1..ML-13: each item has its handling (larger setback, disclosure, not_evaluated) and owner.
   Status: RULED · Enforced by: trust_checks register ids; P5.13
+
 - **lc.40** existing_storeys is user input only
   Status: RULED · OWED · Enforced by: INV-20
+
 - **lc.41** The P5.10 table is generated from docs/reference/maxbld-field-lineage.json; every clause, unit, column and logic variable resolves.
   Status: RULED · Enforced by: INV-24: generate-maxbld-lineage.mjs --check; bylaw-maxbld-trace.infra
+
 - **lc.42** Every operator envelope answer has a verified disposition
   Status: RULED · Enforced by: INV-25: generate-answer-tracker.mjs --check; bylaw-maxbld-trace.infra
+
 - **lc.43** Invariants INV-1..INV-25 are enforced
   Status: RULED · OWED · Enforced by: P5.11 checks; the two generators; evaluator-lane tests (INV-18, INV-19)
+
 - **lc.44** "High trust" only when G-HT-1..G-HT-9 all hold
   Status: RULED · OWED · Enforced by: the G-HT gates
+
 - **lc.45** Forms not modelled are disclosed:
   Status: RULED 2026-10-18 · Enforced by: P5.12 codes; P5.1
+
 - **lc.47** Review corrections (R flat roof, RM 12.0 m, semi cap 4, attic GFA, houseplex 19 m, explicit setbacks, extension, landscaping, laneway arms, suite GFA reductions, renovation caps, R FSI 0.6).
   Status: RULED 2026-10-18 · OWED · Enforced by: P5.13 vectors; INV-5, INV-9, INV-11
+
 - **lc.48** Coxwell generous reading with the mandatory disclosure and a logic-variable switch.
   Status: RULED · OWED · Enforced by: INV-10; P5.13
+
 - **lc.49** CoA tier in the first release by M-65 unchanged, tier precedent_estimate.
   Status: RULED 2026-10-18 · Enforced by: INV-23; lineage coa_status · +1 dated note
+
 - **lc.50** enrich_parcels consumer gate: no max-build column switches or retires until every listed coa / permits / sources / src consumer is migrated or confirmed; value changes recapture in replay-all.
   Status: RULED · Enforced by: Spec 78 O-11 list; R-CZ / R-DQ
+
 - **lc.51** The per-lot CoA list is the one already decided; no new field.
   Status: RULED 2026-10-18 · Enforced by: lineage comparable_builds_ref, nearby_coa_builds_gfa_sqm; generate-maxbld-lineage.mjs --check
+
 - **lc.52** Disclosure wording is plain. Each P5.12 code has one template of at most 45 words in a homeowner's words.
   Status: RULED 2026-10-18 · Enforced by: bylaw-maxbld-trace.infra.test.ts (template lint) · +1 dated note
+
 - **lc.53** Verified by named lock; no partial green.
   Status: RULED 2026-10-19 · Enforced by: INV-25; verifyLock + red arms in bylaw-maxbld-trace.infra
+
 - **lc.57** Validation (2026-10-19). (1) Q1 (y): an optional "may" variation with no value keeps the base limit, disclosed.
   Status: RULED 2026-10-19 · Enforced by: bylaw-validation-fixes.logic.test.ts; G-EVAL
+
 - **lc.58** Front averaging, floored and adjusted for porches (2026-10-19).
   Status: RULED 2026-10-19 · Enforced by: bylaw-front-setback-reliability.logic.test.ts
+
 - **lc.60** CoA u is unfitted at the first release (2026-10-20).
   Status: RULED 2026-10-20 · Enforced by: spec134-resolve-bylaws.logic (record); INV at ① (OWED)
+
 - **lc.61** Scenario cards may show before the shadow passes; the headline may not (2026-10-20).
   Status: RULED 2026-10-20 · Enforced by: spec134-resolve-bylaws.logic (record); app tests at N12 (OWED)
+
 - **lc.62** The renovation section is in v1.
   Status: RULED 2026-10-20 · Enforced by: spec134-resolve-bylaws.logic (record); app tests at N12 (OWED)
+
 - **lc.63** The attic and dormer cross-section model is checked against golden cases.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **lc.64** Maximum bedrooms: 4 per unit at 2 units, 3 per unit at 3 or more.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **lc.65** houseplex_min_units = 2 is a pinned logic variable.
-  Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+  Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED) · landed: settings-drift.logic, control-panel.logic
+
 - **lc.66** A row with no applicable trust checks has row_trust_level = not_applicable.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **lc.67** P5.2 applies the main-wall share caps only where main_wall_height_m is a number.
   Status: RULED 2026-10-22 · OWED · Enforced by: none yet (OWED)
+
 - **lc.68** Layer 2 design-choice flags follow the golden-lot defaults.
   Status: RULED 2026-10-23 · OWED · Enforced by: none yet (OWED)
+
+- **lc.69** Box shape disclosed; footprint_shape_factor hook with the switch off.
+  Status: RULED 2026-10-30 · OWED · Enforced by: OWED -> MB-31: footprint switch test (MB-31); record: chat-rulings-register.logic.test.ts › "CHAT-211/212…
+
+- **lc.1** Market-realized, not legal. Every neighbourhood norm (realized FSI, build ratios, storey p50/p90, CoA approval) is an empirical prior, never a by-law ceiling.
+  Status: RULED · Enforced by: src/tests/build-norms.logic.test.ts
+
+- **lc.2** Norm window and sample floor. Norms use a 5-year permit window (BUILD_NORM_WINDOW_YEARS).
+  Status: RULED · OWED · Enforced by: build-norms.logic; migration 199 partial-unique index
+
+- **lc.3** One observation per (dominant parcel, kind),
+  Status: RULED · OWED · Enforced by: build-norms.logic; compute-build-norms.db
+
+- **lc.4** The existing-ratio method. The pre-reno current-home fraction is clamp(1 − addition_delta ÷ max_build_gfa, 0, 1) (p25/p50), distinct from the new-build build_ratio_p50.
+  Status: RULED · Enforced by: build-norms.logic
+
+- **lc.5** Measuring the existing structure from massing is abandoned for headline answers
+  Status: RULED · Enforced by: Spec 65 ES-6 locks (enrich-parcels-existing-dq.db)
+
+- **lc.6** As-of-right never exceeds the max-build envelope.
+  Status: RULED · Enforced by: optimal-config.logic
+
+- **lc.7** CoA is up, not out: storeys_p90 at the same footprint.
+  Status: RULED · Enforced by: optimal-config.logic
+
+- **lc.8** Garden/laneway constants (P2.1, consolidation 2025).
+  Status: SUPERSEDED (in part) · Enforced by: contracts.infra (optimal_config group); optimal-config.logic
+
+- **lc.9** The 20 % all-ancillary cap is shared
+  Status: RULED · Enforced by: optimal-config.logic
+
+- **lc.10** Suite fit is conservative. It is measured against the current building's rear yard; a shallow yard shrinks the suite rather than failing it.
+  Status: RULED · Enforced by: optimal-config.logic
+
+- **lc.11** Confidence degradation. opt_config_confidence falls with lot-size confidence, FSI absence, a suspected existing accessory and comp count.
+  Status: RULED · Enforced by: optimal-config.logic (confidence degradation)
+
+- **lc.12** Holding zone gates the as-of-right suite;
+  Status: RULED · Enforced by: optimal-config.logic
+
+- **lc.13** comp_fsi_p50 uses new-build comps only,
+  Status: RULED · Enforced by: enrich-parcels-comps.logic
+
+- **lc.14** The McBylaw Phase 3 report (§6): report fields as declared formulas over Layer 2; the scenario catalogue; two closed status levels; PROHIBIT wins at the same rank; the CoA axis; parking never a size constraint.
+  Status: RULED 2026-10-07 · OWED · Enforced by: Spec 78 §6.9 gate table (PLANNED)
+
+- **lc.28** One shared pure calculation. All renovation math lives in src/features/leads/lib/renovation-shared.js, which the step and the app both call (precedent cost-model-shared.js, Spec 83 §7.2).
+  Status: RULED · OWED · Enforced by: compute-closure purity scan (G0–G13, gate E #32); JS/TS parity test
+
+- **lc.29** The ground-truth store. With consent, user-entered dimensions are stored beside the estimate snapshot (existing_house_reports) as an accuracy oracle.
+  Status: RULED · OWED · Enforced by: Spec 78 P5.8
+
+- **lc.30** When the low-confidence label may drop
+  Status: OWED · Enforced by: —
+
+- **lc.31** The enrich_parcels max-build columns are kept
+  Status: RULED · OWED · Enforced by: §6.9 shadow classifier (PLANNED)
+
+- **lc.34** Estimate design choices: the pipeline never reads user entries (O-12); storeys take the upper value (O-13) (superseded by LC-40); basement unknown (O-14); confidence seeds 0.5 / 0.6 are uncalibrated logic variables (O-15).
+  Status: RULED · OWED · Enforced by: Spec 78 P5.0, P5.9
+
 === MATERIAL UNDER REVIEW (everything below this line) ===
 ## Description
 What it brings, in plain words:
@@ -690,6 +1084,7 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - RR-0708 (:3648) "... a double check on which report line is reading it.  As per the error." Hence one copy per roof form.
 - RR-0746 (:3869) "1 yes 2. reco approved": the pairing "is stored later, when the houseplex pages are built" (MD:3871). task-132 is that card, and the rule lands here as catalogue data.
 - RR-0799 (:4201) "yes add now": ladder step 3, "The rule behind such a choice is data in the by-law catalogue, not a test and not page code".
+- RR-0804 (:4230-4233), operator: "yes" (to the orchestrator's question "pairing yes" or "pairing no"); ruled text at :4233: the roof pairing table is stored now as by-law catalogue data on this card, before the dev pass.
 - RR-0744 (:3857) "Proceed with the big board optimization recommendation ..." (the join).
 - RR-0544 (:2808), larger cards.
 
@@ -736,31 +1131,34 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-117-1.json, docs
 
 
 ## Implementation Plan
-#### PLAN-130-v3. task-130 (joined: task-77): the basement suite size on the house with a secondary suite, one pair of rows per roof form
+#### PLAN-130-v4. task-130 (joined: task-77): the basement suite size on the house with a secondary suite, one pair of rows per roof form
+- Change note v4 (2026-12-05): a cite and status refresh at board head 4bd964020, after the folds of task-506 (e7d876921), task-498 (51177d4d9), task-513 (712777a37), task-509 (e5e0dd1fb), task-508 (7ee9b9c24) and task-499 (ec383fa77). Moved line cites are corrected and task-508 and task-506 are marked folded. It also makes four named plan corrections: (1) P1 reads the live gfa_max_m2 revision the way the engine does (§5 P1); (2) the count words in two test titles become named re-pins (§5 table); (3) the four rows are appended at catalogue rows 150 to 153, with a new index band re-pin (§2.1, §5 table); (4) the four switch rows are appended at switchboard rows 196 to 199, so P7 stays green (§2.2, §5 green by grep). The Files line and the commit order are unchanged.
 Lane mcengine130, engine lane. Type build.
 - Changes: the catalogue, the switchboard and the labels. No migration and no engine code.
 - Execution provider: claude.
 - The houseplex floor of v2 (sections 2.1-2.2) is task-508 (RR-0763), and the count is task-507. This plan stands alone for its round 2 review.
 
 #### 0. Head and order
-- Board head: ed895ea2e (task-500 folded at ad3a173bd). It replaces the v1 heads 8ecc1c71a and 818fb013c and the grounder's read head d81329b28.
-- Cites were read at 508dbef03 and re-checked at ed895ea2e by file list. task-500's fold touched report-v2.decl.json (generated here) and no other cited file.
-- Build order: task-508, then this card, then task-507, with nothing between them on the engine lane (RR-0763 reading).
-- task-508 goes first because task-507 depends on it and its migration 339 goes earliest to the database card task-143.
+- Board head: 4bd964020 (task-508 folded at 7ee9b9c24; task-500 folded at ad3a173bd; the two commits after e256c0d85, 8c1ca5bef and 4bd964020, touch only task-512's card and triage). It replaces the v3 head ed895ea2e, the v1 heads 8ecc1c71a and 818fb013c, and the grounder's read head d81329b28.
+- Every repo cite was re-read at 4bd964020. The cites that moved since ed895ea2e are corrected in v4.
+- Build order: task-508 (folded at 7ee9b9c24), then this card, then task-507, with nothing between them on the engine lane (RR-0763 reading).
+- task-508 went first (folded at 7ee9b9c24) because task-507 depends on it and its migration 339 goes earliest to the database card task-143.
 - This card's count re-pins start from task-508's folded values: switchboard 196, the others unmoved by task-508.
-- Depends on task-495 (folded) and task-508.
-- Fold order with the report lanes: task-489 (folded at af56aba22) and task-500 (folded at ad3a173bd) are on the board; task-506 (LATER, directly after task-500) and task-508 (it builds first and moves the same declaration and fixture hashes) share report-v2.decl.json, catalogue-fields.json, the schema md/json/types, web_landing.sample.json and the 104 goldens. Whichever card folds second re-runs four generators, in this order, each followed by its --check:
+- Depends on task-495 (folded) and task-508 (folded at 7ee9b9c24).
+- GO-2 order: this card folds before GO-2 (task-143 card:96, step 5 before step 8). If this card cannot fold before GO-2: STOP and ask the operator; no second arm (line of 2026-12-04, card notes).
+- Fold order with the report lanes: task-489 (folded at af56aba22) and task-500 (folded at ad3a173bd) are on the board; task-506 (folded at e7d876921, directly after task-500) and task-508 (folded at 7ee9b9c24; it built first and moved the same declaration and fixture hashes) share report-v2.decl.json, catalogue-fields.json, the schema md/json/types, web_landing.sample.json and the 104 goldens. This card folds after both, so it re-runs four generators, in this order, each followed by its --check:
 1. node scripts/surfaces/_schema/seed-report-v2.mjs --write
 2. node scripts/analysis/report-schema.mjs --write
 3. npx tsx scripts/surfaces/report-capture.ts
 4. npx tsx scripts/surfaces/report-page-capture.ts
 - The landing sample starts from the board's copy, never the lane's (the task-495 fold).
-- The later fold of task-506, task-508 and task-130 re-computes the catalogue and switchboard sha pins (layer3-catalogue.logic.test.ts:46, :59; a sha cannot be merged by arithmetic) and re-runs the declaration and fixture generators. The 104 fixtures are exempt from the review diff (scripts/analysis/rule-lists.json:255).
+- Each of the four generators above is followed by its --check. Any non-zero exit discards that run and restarts at step 1. All four --checks run once more as one end gate before commit D.
+- The later fold of task-506, task-508 and task-130 (this card's; task-506 and task-508 are folded) re-computes the catalogue and switchboard sha pins (layer3-catalogue.logic.test.ts:47, :61; a sha cannot be merged by arithmetic) and re-runs the declaration and fixture generators. The 104 fixtures are exempt from the review diff (scripts/analysis/rule-lists.json:261).
 - Line drift only: rows are named by id, and cites are re-read at the launch head.
 - The source of the join, ~/Buildo-scratch/lanes-20261202/OPT-LANE-ENGINE.md §3 (:170-237):
-- Its item 4 is done by task-495 (storeys_fit_pitched, layer3-catalogue.json:375).
+- Its item 4 is done by task-495 (storeys_fit_pitched, layer3-catalogue.json:376).
 - RR-0696 item 9 (MD:3590), "9 yes = Options 3 and 4 store which roof form leads, per type, now", is the orchestrator's reading, not a ruling (the line opens "Reading (mine, not a ruling)").
-- The ruling is RR-0746 (MD:3869): "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built." So no roof selector ROW is stored. The pairing TABLE is stored now as catalogue data (line of 2026-12-04; RR-0799 ladder step 3; task-132 PLAN-132-v3, section 2.4 here), so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash.
+- The ruling is RR-0746 (MD:3869): "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are built." So no roof selector ROW is stored. The pairing TABLE is stored now as catalogue data (ruled by RR-0804, MORNING-DECISIONS.md:4233, the operator's "yes" to the question pairing yes or pairing no; line of 2026-12-04; RR-0799 ladder step 3; task-132's plan; section 2.4 here), so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash.
 
 #### 1. Rules quoted first
 - Suite size. Operator, 2026-11-18, verbatim (MD:684-707):
@@ -770,10 +1168,10 @@ Lane mcengine130, engine lane. Type build.
 - Disclosure, ruled "1y 2y": "Basement suite, inside the walls. Toronto limits a secondary suite to 45% of the house's interior floor area: {X} m² on this lot."
 - The 45% denominator is the whole house, suite included: Spec 69a M-199 (:338).
 - The 45% is the Layer 2 target suite_interior_share_pct: migration 329 (:4); layer2-scope.json:46.
-- The share 0.85 is a stored setting: 69a :340, "RULED 2026-11-13 (operator)". It is the catalogue setting at layer3-catalogue.json:225, from migration 330.
-- host_interior_sqm and suite_interior_sqm: Spec 78:1148-1149. INV-13 at Spec 78:1486.
-- Precedent: reno_suite_max_interior_m2, increment "6" (layer3-catalogue.json:354).
-- The D-3 scope guard (layer3-catalogue.logic.test.ts:195): "no catalogue row of the suite house cites 150.10.40.40 or reads suite_interior_sqm before increment 6" (M-379; :194 "owed to increment 6"). Editing it would be a ruling (MCBYLAWS-QUEUE.md:107).
+- The share 0.85 is a stored setting: 69a :340, "RULED 2026-11-13 (operator)". It is the catalogue setting at layer3-catalogue.json:226, from migration 330.
+- host_interior_sqm and suite_interior_sqm: Spec 78:1148-1149. INV-13 at Spec 78:1488.
+- Precedent: reno_suite_max_interior_m2, increment "6" (layer3-catalogue.json:355).
+- The D-3 scope guard (layer3-catalogue.logic.test.ts:197): "no catalogue row of the suite house cites 150.10.40.40 or reads suite_interior_sqm before increment 6" (M-379; :196 "owed to increment 6"). Editing it would be a ruling (MCBYLAWS-QUEUE.md:107).
 - Status words: vocab.json:465 holds the scenario words; :466 the field words (no not_permitted); :468 the written form. Not edited.
 - Same roof: RR-0708 (MD:3648).
 - Changing an oracle case or a worked example is a ruling: .cursor/MCBYLAWS-QUEUE.md:107.
@@ -785,15 +1183,16 @@ Lane mcengine130, engine lane. Type build.
 - Four rows on house_with_secondary_suite only. Each has:
 - form expr, unit m2, envelope false;
 - its own formula switch, on;
-- clauses ["150.10.40.40(1)"], rules ["M-199", "INV-13"], and example_ids from the key. The ruling of the 0.85 share (item 7 of the MB-27 increment-6 decision list) is carried by the setting's own citation (layer3-catalogue.json:225), not as a rules[] token.
-- The four suite rows are increment 6, as the D-3 guard requires (layer3-catalogue.logic.test.ts:195). validateCatalogue accepts '6' (:190), and the precedent row is at increment 6.
-- M-451 is dropped from rules[]: it tags LV-7 and LV-8 to the garden suite (69a:598). The share setting keeps its own M-451 (:225).
+- clauses ["150.10.40.40(1)"], rules ["M-199", "INV-13"], and example_ids from the key. The ruling of the 0.85 share (item 7 of the MB-27 increment-6 decision list) is carried by the setting's own citation (layer3-catalogue.json:226), not as a rules[] token.
+- The four suite rows are increment 6, as the D-3 guard requires (layer3-catalogue.logic.test.ts:197). validateCatalogue accepts '6' (:192), and the precedent row is at increment 6.
+- M-451 is dropped from rules[]: it tags LV-7 and LV-8 to the garden suite (69a:598). The share setting keeps its own M-451 (:226).
+- Position: the four rows are appended after the last row, at catalogue rows 150 to 153 (suite_interior_sqm, host_interior_sqm, suite_interior_pitched_sqm, host_interior_pitched_sqm). This follows task-495, which appended its pitched rows at 140 to 149 (layer3-catalogue.logic.test.ts:126). Every row they read is an existing row (footprint_fit_pitched_m2 is row 143), so the row order stays topological. The end is the position that moves the fewest pins: it shifts none of the index bands of layer3-catalogue.logic.test.ts:125-148, so it needs one new band (section 5), and it leaves catalogue rows 0 to 139, which P7 hashes (increment5-fitted-pitched.logic.test.ts:317-320), unchanged. Any earlier position shifts the bands at 107, 128, 131 or 140, and below 140 it also moves P7.
 
 | id | design_option | expression |
 |---|---|---|
 | suite_interior_sqm | flat_or_shallow_roof | `lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))` |
 | host_interior_sqm | flat_or_shallow_roof | `lv(compute_maxbld_scenarios_suite_interior_gfa_share) × (gfa_flat_m2 + footprint_fit_m2)` |
-| suite_interior_pitched_sqm | pitched | the same, with footprint_fit_pitched_m2 (:373) and gfa_pitched_m2 (:276) |
+| suite_interior_pitched_sqm | pitched | the same, with footprint_fit_pitched_m2 (:374) and gfa_pitched_m2 (:277) |
 | host_interior_pitched_sqm | pitched | the same, with footprint_fit_pitched_m2 and gfa_pitched_m2 |
 
 - What the rows mean: the house's interior is its above-ground floor area plus a basement under the fitted footprint, times the share. The suite is the basement, capped at 45% of that interior.
@@ -806,23 +1205,26 @@ Lane mcengine130, engine lane. Type build.
 
 #### 2.2 Switchboard
 - Four formula rows (formula:suite_interior_sqm, formula:host_interior_sqm, formula:suite_interior_pitched_sqm, formula:host_interior_pitched_sqm), state on, with the ruling field as at switchboard.json:74-76.
+- Position: the four formula rows are appended after the last row, at switchboard rows 196 to 199 (after reading:pitched_fit_attic_recount, row 195). This follows task-495, which appended its pitched switches and readings at rows 184 to 195. P7 hashes switchboard rows 0 to 182 only (increment5-fitted-pitched.logic.test.ts:320), so it stays green. By contrast, task-508 put its switch in at row 78 and had to re-pin P7 (8bc532fef).
 - No reading row: the suite rows rest on their fitted inputs' readings (pathSwitches, rows.js:414).
 
 #### 2.3 Spec notes (prior text kept)
-- Spec 78: one dated note at the end of P5.10, after task-508's note (itself after the task-495 note at :1234), before P5.10a. It names:
+- Spec 78: one dated note at the end of P5.10, after task-508's note (:1236, itself after the task-495 note at :1234), before P5.10a (:1238). It names:
 - the four rows and the formula as data;
 - the basement reading;
 - the 2026-11-18 lines, verbatim;
 - the roof pairing key fitted_family.headline_pairing (RR-0746, RR-0799).
 - Spec 69a: one placement for the 69a note: a `| | *Dated note 2026-12-04 ...*` row after :340, under M-199 and before M-200 (:341), in the form at :702.
-- Spec 133 is regenerated: node scripts/generate-bylaw-handbook.mjs --write, then --check. It was 139,896 bytes against the 140,000 cap at 60f9ac64d (docs/specs/01-pipeline/122_split_manifest.json:69-70), and task-508 regenerates it first. If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000). Why: a generated spec grows with each built row, the R-GU form the cap's own why names. It is named in the output review.
+- Spec 133 is regenerated: node scripts/generate-bylaw-handbook.mjs --write, then --check. It was 139,896 bytes against the 140,000 cap at 60f9ac64d (docs/specs/01-pipeline/122_split_manifest.json:69-70), and task-508 regenerated it at its fold (7ee9b9c24): 139,949 bytes at 4bd964020. If this card's --write measures above 140,000, D writes a new why in 122_split_manifest.json in the same edit, sized from the measured bytes and recorded in the output review. The cap's why at 122_split_manifest.json:70 says "the cap is raised to 2400 lines / 140,000 bytes", a REVIEWED RAISE of 2026-10-30 that had an operator ruling; this one is a reviewed hand-edit. A measure over 150,000 is a STOP. Pending item if the operator wants to rule it instead: a no changes nothing in the build.
 
 #### 2.4 The roof pairing table (line of 2026-12-04, for task-132)
+- Ruled by RR-0804 (MORNING-DECISIONS.md:4233): "pairing yes: the roof pairing table for Options 3 and 4 is stored now as by-law catalogue data (fitted_family.headline_pairing) on task-130, before the dev pass" (the operator's own word at :4231 is "yes", answering the orchestrator's question). The table is stored now on this card, before the dev pass. This settles the round 2 conflict of RR-0746 against RR-0799 (plan-compliance-step-132#2).
+- Had the answer been no, this section, P1, the R5 ridge rule and re-point, the $comment edit and the prereg pairing line (about 3,000 characters) would have dropped, and task-132 would have stored the key, moving the GO-2 catalogue hash again.
 - Add layer3-catalogue.json fitted_family.headline_pairing exactly as written in the line (row gfa_max_m2; building_type detached_houseplex and house_with_secondary_suite; candidates gfa_flat_m2 → roof_form flat_or_shallow_roof, fitted base; gfa_pitched_a_m2 → pitched, pitched; gfa_pitched_b_m2 → pitched, fitted null, reason fitted_ridge_runs_other_way).
 - No row, switch or engine code. It is not a fingerprinted file and not a report FP file. The catalogue sha re-pin of D covers it.
 - Read by task-132 roofFlags (project.ts) and by R5 of increment5-fitted-family.logic.test.ts.
 - The key is copied verbatim from the line in this card's Implementation Notes, its $comment included. Nothing is reworded or re-ordered.
-- In the same edit, the lane updates the stale sentence in fitted_family.pitched.$comment (layer3-catalogue.json:228):
+- In the same edit, the lane updates the stale sentence in fitted_family.pitched.$comment (layer3-catalogue.json:229):
 - from "The roof pairing for Options 3 and 4 is a test check on this card (RR-0746)";
 - to "The roof pairing for Options 3 and 4 is data in fitted_family.headline_pairing (task-130; RR-0746, RR-0799)".
 - Both bytes changes are covered by the one catalogue sha re-pin of D.
@@ -862,79 +1264,99 @@ New test: src/tests/steps/compute_maxbld_scenarios/increment6-suite-size.logic.t
 - No golden lot reaches it: every computed suite-house line has G ≥ 2F.
 - This makes one basement-bound and one cap-bound vector per roof form.
 - S2, identities:
-- suite at most l2(suite_interior_share_pct) times host (INV-13, Spec 78:1486);
+- suite at most l2(suite_interior_share_pct) times host (INV-13, Spec 78:1488);
 - suite ≤ s × F;
 - host − suite > 0.
 - An engine fed a planted 55 % cell and checked against 45 % turns S2 red.
-- S3, same roof: the copy matching the headline word on gfa_max_m2 (headline:<label>, evaluate-l3.mjs:189) reads the matching fitted set. A planted flat copy on A0561 (232.764 ≠ 235.469) turns S3 red.
+- S3, same roof: the copy matching the headline word on gfa_max_m2 (headline:<label>, evaluate-l3.mjs:188) reads the matching fitted set. A planted flat copy on A0561 (232.764 ≠ 235.469) turns S3 red.
 - S4. S4 asserts a field word of vocab.json:466: a field cannot carry not_permitted (vocab.json:466). The tile word is not_evaluated or not_buildable.
 - (i) A0553 on the suite house, flat computed with pitched refused: the flat copies are computed; the pitched copies are not_evaluated fitted_ridge_runs_other_way (fitted-pitched.json:215-219), value null.
 - (ii) A0166: all four not_evaluated, with the reason footprint_max_m2 carries (:239-243).
 - (iii) A refused share cell: the cell is planted not_evaluated with a Layer 2 reason. The suite copies carry it (vocab.json:464), value null, not 0 m2. The host copies are computed.
 - (iv) An absent share cell: not_evaluated, missing_input:absent_target (evaluate-l3.mjs:71-74).
-- (v) An unset share setting: all four not_evaluated. The lv reader's reason is pinned at B. On a real run the step refuses before compute (compute library :600-601).
-- (vi) gfa_flat_m2 planted not_buildable: the flat copies are not_buildable (evaluate-l3.mjs:61-68), so hidden. A 0 m2 suite is never shown: F = G ÷ storeys > 0 when G > 0, and G ≤ 0 is not_buildable (:244).
+- (v) An unset share setting: all four not_evaluated, with reason missing_input:lv(compute_maxbld_scenarios_suite_interior_gfa_share). readLv (evaluate-l3.mjs:400-404) returns neAt with the missing_input: prefix, never the declared default; the prefixes are at layer3-catalogue.json:105 and :107. On a real run the step refuses before compute (compute library :600-601).
+- (vi) gfa_flat_m2 planted not_buildable: the flat copies are not_buildable (evaluate-l3.mjs:61-68), so hidden. A 0 m2 suite is never shown: F = G ÷ storeys > 0 when G > 0, and G ≤ 0 is not_buildable (layer3-catalogue.json:245).
 - S5:
 - type house_with_secondary_suite only, increment "6";
 - the switches are present;
 - validateCatalogue = [];
-- the D-3 scope guard (layer3-catalogue.logic.test.ts:195) stays green, unedited;
+- the D-3 scope guard (layer3-catalogue.logic.test.ts:197) stays green, unedited;
 - increment6-renovation-seeds.logic.test.ts:95-107 stays green.
 - Verified by named lock, no partial green: each lock proven both ways: red at C, green at D.
 
-Re-pins (named), from task-508's folded values:
+Re-pins (named), from task-508's folded values. The bases (rows 150, switchboard 195 to 196 by task-508, determinism 369, customer compute 415, work guard 1,845) are re-read at the launch head (task-508 folded at 7ee9b9c24; all five read so at 4bd964020). If any base differs, the lane STOPs and re-derives this table from the measured value:
 
 | file | what | value |
 |---|---|---|
-| layer3-catalogue.logic.test.ts:121 (row count) | rows | 150 → 154 |
-| layer3-catalogue.logic.test.ts:46, :59 | catalogue and switchboard sha pins | re-computed from this card's bytes, hash-only, after task-508's values |
+| layer3-catalogue.logic.test.ts:123 (row count) | rows | 150 → 154 |
+| layer3-catalogue.logic.test.ts:125-148 (row index bands) | new band | a first branch i >= 150: increment '6', building_type ['house_with_secondary_suite'] (named re-pin, MB-117); the bands at 140, 131, 128 and 107 are unchanged (section 2.1) |
+| layer3-catalogue.logic.test.ts:47, :61 | catalogue and switchboard sha pins | re-computed from this card's bytes, hash-only, after task-508's values |
 | switchboard.logic.test.ts:41 | count | 196 → 200 |
+| switchboard.logic.test.ts:39 (test title) | count words | "one hundred and ninety-six rows" → "two hundred rows", in the same edit as :41, as task-508 did in 7cdc9f5e9 |
 | determinism.logic.test.ts:76-77 | count | 369 → 373 |
-| customer-report-compute.logic.test.ts:293 | count | 415 → 419 |
+| determinism.logic.test.ts:73 (test title) | count words | "three hundred and sixty-nine equal rows" → "three hundred and seventy-three equal rows", in the same edit as :76-77 (the title task-495 set in 2230db3cb) |
+| customer-report-compute.logic.test.ts:315 | count | 415 → 419 |
 | runner-plan.logic.test.ts:116, :143, :144 | count | 2 × 415 → 2 × 419 |
 | runtime-loader.logic.test.ts:122 | count | 25 × 415 → 25 × 419 |
 | increment5-work-guard.logic.test.ts:10, :18 | measured | 1,845 → 1,865 |
 
 - Pairing line (section 2.4), in increment5-fitted-family.logic.test.ts:
-- the ROOF_PAIRING constant (:291-294) is replaced by pairingOf(CAT()). pairingOf prefixes headline: to each bare candidate id before feeding R5 (headline:gfa_flat_m2 and so on, the word evaluate-l3.mjs:188 stores) and maps base → flat, pitched → pitched, null → refuse. R5 verdicts, R5_TYPES and R5_REFUSED are unchanged;
+- The R5 comment (:288-290) gets a dated note. The header lines :13-14 are reworded, and so are the R5 describe title (:323) and its it() titles, from held as test constants to read from fitted_family.headline_pairing.
+- Cites at the board head: the constant is :291-295, the area line :314-315 with its null branch :316, and the comment :288-290.
+- the ROOF_PAIRING constant (:291-295) is replaced by pairingOf(CAT()). pairingOf prefixes headline: to each bare candidate id before feeding R5 (headline:gfa_flat_m2 and so on, the word evaluate-l3.mjs:188 stores) and maps base → flat, pitched → pitched, null → refuse. R5 verdicts, R5_TYPES and R5_REFUSED are unchanged;
 - R5 gains one rule in roofViolations, before the area check: when the pairing says pitched and the case's footprint_fit_pitched_m2 is refused with reason fitted_ridge_runs_other_way, push "R5: <case> pitched set refused fitted_ridge_runs_other_way under <word>".
 - This rule tests the key against the engine's computed rows, which do not come from the key. That makes it a real lock, unlike a P1 rule that would compare the key with the same seed file.
 - With the true pairing no lot trips it: the four R5_REFUSED cases are head-null or take the refuse branch;
-- new lock P1: candidates equal the best_of candidates of gfa_max_m2; building_type equals R5_TYPES; fitted is base, pitched, or null with a reason in refuse_reasons; roof_form is a design_option value;
+- The ridge rule covers only a pitched pairing meeting a ridge-refused set; it is not a general guard. Every other refusal is caught by the exact R5_REFUSED set on the golden lots;
+- new lock P1:
+- candidates equal the best_of candidates of the gfa_max_m2 row's live revision. P1 picks that revision the way the engine does: the latest revision whose switch is on (scripts/lib/compute/maxbld/rows.js:384-388). P1 finds the row by id, sorts its revisions by increment with the newest first, and takes the first one whose switch row in switchboard.json is on. At the head that is revisions[1] (increment 3, switch formula:unit_count:increment_3, task-508; layer3-catalogue.json:239, switchboard.json:83). That expression holds two best_of calls. P1 reads the gfa candidates' best_of in the else branch, which is the one with a ceiling: argument; the floor's best_of inside the condition has none. The candidates are its arguments before ceiling:, the same three as in revisions[0]: gfa_flat_m2, gfa_pitched_a_m2 and gfa_pitched_b_m2. The base expression has no best_of (layer3-catalogue.json:239). P1 never scans the file. The else branch equals revisions[0]'s expression verbatim, and increment3-units-branches.logic.test.ts:267-273 already locks that (ELSE_OF, :96), so P1 adds no second check of it;
+- building_type equals R5_TYPES;
+- fitted is base, pitched, or null with a reason in refuse_reasons;
+- each candidate's roof_form equals the design_option.roof_form of its own row (gfa_flat_m2 flat_or_shallow_roof; gfa_pitched_a_m2 and gfa_pitched_b_m2 pitched; layer3-catalogue.json:245, :257, :272);
+- fitted base goes only with flat_or_shallow_roof, and pitched or null only with pitched.
+- task-132's R0 reads the same live revision;
+- The three existing plants (:340, :341, :345) spread pairingOf(CAT()) in place of ROOF_PAIRING and stay red by their own paths. R5_REFUSED stays the only hard-coded oracle, and the key is checked against engine rows, not a constant.
+- pairingOf throws a named error on an absent key or absent candidates and never returns the old defaults. The exact R5_REFUSED comparison closes the empty-key hole.
 - planted both ways:
 - dropping gfa_pitched_b_m2 from candidates is red at P1;
+- an absent headline_pairing key, and candidates {}, each make pairingOf throw its named error (red);
+- gfa_flat_m2 with roof_form pitched is red at P1;
 - fitted pitched on gfa_pitched_b_m2 is red at the new R5 rule on A0553|detached_houseplex. That lot has a pitched_b headline (the existing pitched_b → flat plant at :340-341), and its footprint_fit_pitched_m2 carries fitted_ridge_runs_other_way, which the refuse branch at :310 already requires.
-- Without the new rule this plant stays green: area is null at :313-314, the case goes to refused, and A0553 is already in R5_REFUSED. So the rule is proven red first.
+- Without the new rule this plant stays green: area is null at :314-316, the case goes to refused, and A0553 is already in R5_REFUSED. So the rule is proven red first.
 - Green by grep:
 - increment3-building-type (:71, :75 count detached_house only); option-runs; golden-25 (key not edited);
 - increment6-no-law-number; increment6-renovation-seeds;
 - report-record.logic, report-record.infra, admin-report-preview-live.
+- increment5-fitted-pitched P7 (:317-320, :328): catalogue rows 0 to 139 and switchboard rows 0 to 182 are unchanged, because the new rows are appended (sections 2.1 and 2.2); increment3-units-branches (j) (:267-273): gfa_max_m2 is not edited.
 - Any other red: STOP.
 
 #### 6. Generated outputs
 | output | generator |
 |---|---|
-| bylaw-layer2-input.json | node scripts/generate-bylaw-layer2-input.mjs --write |
-| maxbld-amendment-index.json | node scripts/analysis/phase3/generate-amendment-index.mjs --write |
+| bylaw-layer2-input.json | node scripts/generate-bylaw-layer2-input.mjs --write, then --check |
+| maxbld-amendment-index.json | node scripts/analysis/phase3/generate-amendment-index.mjs --write, then --check |
 | expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version edit / re-bind |
 | catalogue-fields.json, report-v2.decl.json | node scripts/surfaces/_schema/seed-report-v2.mjs --write (four files: the decl, report-presentation.json and report-v2.rulings.json beside it, and catalogue-fields.json; +4 fields; presentation and rulings expected byte-equal, STOP if they move) |
 | schema md / json / types | node scripts/analysis/report-schema.mjs --write |
 | web_landing.sample.json and the 104 goldens | npx tsx scripts/surfaces/report-capture.ts and npx tsx scripts/surfaces/report-page-capture.ts, then --check |
-| maxbld-report-field-inventory.md / .json | node scripts/analysis/report-fields.mjs --write |
+| maxbld-report-field-inventory.md / .json | node scripts/analysis/report-fields.mjs --write, then --check |
 | 133_bylaw_handbook.md | node scripts/generate-bylaw-handbook.mjs --write |
 | maxbld-field-lineage.json | node scripts/analysis/bylaw/generate-maxbld-lineage.mjs --check |
 | loop record round-91 | node scripts/analysis/mcbylaws-loop/loop-gate.mjs, written once, last |
 
 - Not moving: the rule map, the golden-25 key, the addon key, the settings seed. Any drift outside this table: STOP.
+- Every --write row is followed by its --check. Any non-zero exit is a STOP: that run is discarded and the sequence restarts at step 1. Before commit D all generator --checks run once more as one end gate. Acceptance: every generator --check is green.
 
 #### 7. Commits
 - O1, orchestrator:
 - the Description;
-- the rows MB-117 (MCBYLAWS-QUEUE.md:27) and MF-117 (MF-116 belongs to task-501; MCFRONTEND-QUEUE.md:5);
+- the rows MB-117 (MCBYLAWS-QUEUE.md:1063) and MF-117 (MF-116 belongs to task-501; MCFRONTEND-QUEUE.md:480), both placed at 3ff15d7d4;
 - claims for round-242 (MF), round-243 (MB) and round-loop1-91;
 - plan review round 2, then OPT (RR-0695).
 - A: the MF prereg and panel record, with the task file. Message: `docs(135_mcfrontend_decisions_register): MF-117 prereg and panel record (task-130 commit A)`
-- B: the MB prereg alone, with the task file.
+- B: the MB prereg alone, with the task file. prereg-MB-117-1.json records rules M-199 and INV-13 beside the expected moves (MCBYLAWS-QUEUE.md:109-110; Spec 133 CITE-4 stage-6 rules checklist). M-199 and INV-13 are the prereg rules.
+- The 0.85 share ruling is carried by the setting's own citation (layer3-catalogue.json:226), not as a rules token. Item 7 of the MB-27 increment-6 decision list is not a register row id (the round 1 LOW point's answer).
+- These tokens stay in the prereg: no commit subject carries an M-n or INV-n token (Spec 137 §7.6 trap 3; cite-parse.mjs:11-13).
 - B carries the hand-derived expected moves (S1, S4 and the vectors above). So commit B holds the expected moves before any code.
 - B also carries the pairing line's expected move:
 - increment5-fitted-family R5 reads fitted_family.headline_pairing through pairingOf, which prefixes headline:;
@@ -943,7 +1365,11 @@ Re-pins (named), from task-508's folded values:
 - P1 is red at C (no key) and green at D;
 - the catalogue sha re-pin of D includes the key and the updated fitted_family.pitched.$comment sentence.
 - Message: `docs(69a_mcbylaw_register): MB-117 prereg 1, committed alone with the task file (task-130)`
-- C is the red attempt, written before any seed edit: the new test, its fixture, the P1 lock, the R5 re-point and its ridge rule with the planted case in increment5-fitted-family.logic.test.ts, and the task file. Refused at S1 and P1. Save red.out.
+- C is the red attempt, written before any seed edit. It holds:
+- the new test and its fixture;
+- in increment5-fitted-family.logic.test.ts: the P1 lock, the R5 re-point, its ridge rule with the planted case, the dated note on the R5 comment (:288-290), the header lines :13-14 and the reworded describe (:323) and it() titles;
+- the task file.
+- Refused at S1 and P1. Save red.out.
 - D:
 - Order: catalogue → switchboard → labels → spec notes → tests and re-pins → generators → panel → loop record, last.
 - Subject: `feat(78_optimal_lot_configuration): MB-117 the basement suite size per roof form (task-130)`
@@ -954,6 +1380,7 @@ Re-pins (named), from task-508's folded values:
 - the output review;
 - a separate grounder with the reality check and the report-line check;
 - close at BUILT; fold as a merge.
+- If this card cannot fold before GO-2 (task-143 card:96 step 8): STOP and ask the operator; no second arm. The fallback is the card's own line (the line of 2026-12-04 in the Implementation Notes); RR-0804's reading at MD:4234 agrees.
 
 #### 8. Report-line table (RR-0708)
 | new id | who reads it | binding card |
@@ -1008,19 +1435,20 @@ Dropped, each to a named home:
 #### 11. UNVERIFIED
 - Whether the unit check accepts min() over m2 and l2(pct) × m2 (the validateCatalogue case at C; STOP if it is refused).
 - Whether dev holds the share cell.
-- The lv reader's reason text.
-- task-508's folded counts.
+- (settled) The lv reader's reason text: section 5 S4 (v).
+- Fold before GO-2 or STOP (sections 0 and 7): whether task-143's order holds is read at the fold.
+- task-508's folded counts (folded at 7ee9b9c24 and read at 4bd964020; re-read at launch; a differing base is a STOP, section 5).
 - The ids.
 - Whether validateCatalogue and the lexicon and name-space checks accept the new fitted_family.headline_pairing key (proven at D; STOP if refused).
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
-1: applies, §5: task-508 moves the switchboard 195→196 first; this card moves 196→200, 150→154, 369→373, 415→419, 1,845→1,865.
+1: applies, §5: task-508 moved the switchboard 195→196 (folded at 7ee9b9c24); this card moves 196→200, 150→154, 369→373, 415→419, 1,845→1,865.
 2: applies, §6 and the Files line.
 3: applies, §7: ids only MB-117/MF-117; the token classes stated.
-4: applies, §0: head ed895ea2e; order 508 → 130 → 507; fold order with task-489, task-500, task-506 and task-508, and the sha pins re-computed by the later fold.
+4: applies, §0: head 4bd964020; order 508 (folded at 7ee9b9c24) → 130 → 507; fold order with task-489, task-500, task-506 and task-508 (all four folded), and the sha pins re-computed by this card's fold, the later one.
 5: not applicable, the card adds engine rows only and no page-table key.
 6: not applicable, the card edits no client component file.
-7: applies, §5: the count pins and the green-by-grep list.
+7: applies, §5: the count pins (the two title count words and the index band included) and the green-by-grep list (P7 included).
 8: applies, §4: fitted rows after the dev re-run; the share cell after migration 329's night.
 9: applies, §6: goldens and landing sample from the board's copy.
 10: applies, the Files line is only in the Description.
@@ -1029,51 +1457,75 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 13: applies, no new copy; the disclosure is task-132's.
 14: applies, §10: every task-77 item carried or dropped; the floor to task-508, the count to task-507.
 
-Plan review round 1: 39 folded, 8 task, 26 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-130/GROUNDER-PLAN.md; triage docs/reports/reviews/task-130/TRIAGE-PLAN.md
-plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0758
-plan-compliance-agents-s5-1to3#2 HIGH ruling RR-0763
-plan-compliance-agents-s5-1to3#3 MED folded Hand-derived oracle
-plan-compliance-agents-s7-s11#2 MED folded every S1 line is han
-plan-compliance-agents-s7-s11#4 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p1#1 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p1#5 MED folded Q3 of v1 is dropped:
-plan-compliance-bylaw-133-p2#3 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p2#4 MED folded The 45 % arm (plante
-plan-compliance-bylaw-133-p2#5 MED ruling RR-0758
-plan-compliance-bylaw-133-p2#6 MED folded C is the red attempt
-plan-compliance-bylaw-133-p3#2 HIGH ruling RR-0763
-plan-compliance-bylaw-133-p3#3 MED folded each lock proven bot
-plan-compliance-bylaw-133-p3#5 MED folded S4 asserts a field w
-plan-compliance-bylaw-133-p3#8 MED folded B carries the hand-d
-plan-compliance-inc-3#1 HIGH ruling RR-0758
-plan-compliance-inc-3#3 HIGH ruling RR-0763
-plan-compliance-inc-3#6 MED folded Verified by named lo
-plan-compliance-ms-3#1 HIGH ruling RR-0758
-plan-compliance-ms-3#2 HIGH ruling RR-0763
-plan-compliance-ms-3#3 MED folded The failing tests ar
-plan-compliance-plan-protocol#1 HIGH ruling RR-0763
-plan-compliance-step-132#1 HIGH ruling RR-0763
-plan-compliance-step-132#3 MED folded So commit B holds th
-plan-compliance-step-132#4 HIGH ruling RR-0758
-plan-compliance-step-132#7 MED ruling RR-0763
-plan-compliance-surface-136#1 HIGH ruling RR-0763
-plan-compliance-surface-136#5 MED ruling RR-0758
-plan-error-paths#1 HIGH ruling RR-0763
-plan-error-paths#2 MED ruling RR-0763
-plan-error-paths#3 MED folded (iii) A refused shar
-plan-error-paths#4 MED ruling RR-0758
-plan-ux#1 MED folded This makes one basem
-plan-ux#2 MED ruling RR-0763
-integration#1 CRITICAL ruling RR-0758
-integration#2 HIGH folded The four suite rows
-integration#3 HIGH folded MF-117 (MF-116 belon
-integration#5 MED ruling RR-0763
-integration#6 MED folded Whichever card folds
-reality-check#1 HIGH folded the D-3 scope guard
-reality-check#3 MED folded The grounder's resta
-reality-check#4 MED folded vocab.json:465 holds
-regression#1 CRITICAL ruling RR-0758
-regression#2 HIGH ruling RR-0763
-regression#3 HIGH ruling RR-0763
-regression#6 MED folded A0553 on the suite h
+Superseded plan review round 1: 39 folded, 8 task, 26 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-130/GROUNDER-PLAN.md; triage docs/reports/reviews/task-130/TRIAGE-PLAN.md
+Superseded round 1 plan-compliance-agents-s5-1to3#1 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-agents-s5-1to3#2 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-agents-s5-1to3#3 MED folded Hand-derived oracle
+Superseded round 1 plan-compliance-agents-s7-s11#2 MED folded every S1 line is han
+Superseded round 1 plan-compliance-agents-s7-s11#4 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p1#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p1#5 MED folded Q3 of v1 is dropped:
+Superseded round 1 plan-compliance-bylaw-133-p2#3 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p2#4 MED folded The 45 % arm (plante
+Superseded round 1 plan-compliance-bylaw-133-p2#5 MED ruling RR-0758
+Superseded round 1 plan-compliance-bylaw-133-p2#6 MED folded C is the red attempt
+Superseded round 1 plan-compliance-bylaw-133-p3#2 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-bylaw-133-p3#3 MED folded each lock proven bot
+Superseded round 1 plan-compliance-bylaw-133-p3#5 MED folded S4 asserts a field w
+Superseded round 1 plan-compliance-bylaw-133-p3#8 MED folded B carries the hand-d
+Superseded round 1 plan-compliance-inc-3#1 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-inc-3#3 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-inc-3#6 MED folded Verified by named lo
+Superseded round 1 plan-compliance-ms-3#1 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-ms-3#2 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-ms-3#3 MED folded The failing tests ar
+Superseded round 1 plan-compliance-plan-protocol#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-step-132#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-step-132#3 MED folded So commit B holds th
+Superseded round 1 plan-compliance-step-132#4 HIGH ruling RR-0758
+Superseded round 1 plan-compliance-step-132#7 MED ruling RR-0763
+Superseded round 1 plan-compliance-surface-136#1 HIGH ruling RR-0763
+Superseded round 1 plan-compliance-surface-136#5 MED ruling RR-0758
+Superseded round 1 plan-error-paths#1 HIGH ruling RR-0763
+Superseded round 1 plan-error-paths#2 MED ruling RR-0763
+Superseded round 1 plan-error-paths#3 MED folded (iii) A refused shar
+Superseded round 1 plan-error-paths#4 MED ruling RR-0758
+Superseded round 1 plan-ux#1 MED folded This makes one basem
+Superseded round 1 plan-ux#2 MED ruling RR-0763
+Superseded round 1 integration#1 CRITICAL ruling RR-0758
+Superseded round 1 integration#2 HIGH folded The four suite rows
+Superseded round 1 integration#3 HIGH folded MF-117 (MF-116 belon
+Superseded round 1 integration#5 MED ruling RR-0763
+Superseded round 1 integration#6 MED folded Whichever card folds
+Superseded round 1 reality-check#1 HIGH folded the D-3 scope guard
+Superseded round 1 reality-check#3 MED folded The grounder's resta
+Superseded round 1 reality-check#4 MED folded vocab.json:465 holds
+Superseded round 1 regression#1 CRITICAL ruling RR-0758
+Superseded round 1 regression#2 HIGH ruling RR-0763
+Superseded round 1 regression#3 HIGH ruling RR-0763
+Superseded round 1 regression#6 MED folded A0553 on the suite h
+
+Plan review round 1: 31 folded, 0 task, 1 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-130/GROUNDER-PLAN.md; triage docs/reports/reviews/task-130/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded the R5 describe titl
+plan-compliance-agents-s5-1to3#4 MED folded prereg-MB-117-1.json
+plan-compliance-agents-s5-1to3#5 MED folded If any base differs,
+plan-compliance-agents-s5-1to3#7 MED folded STOP and ask the ope
+plan-compliance-agents-s7-s11#3 MED folded The bases (rows 150,
+plan-compliance-agents-s7-s11#4 MED folded with reason missing_
+plan-compliance-bylaw-133-p2#1 MED folded If this card cannot
+plan-compliance-inc-3#1 MED folded no commit subject ca
+plan-compliance-inc-3#3 MED folded Fold before GO-2 or
+plan-compliance-ms-3#2 MED folded from held as test co
+plan-compliance-ms-3#3 MED folded GO-2 order: this car
+plan-compliance-plan-protocol#2 MED folded A measure over 150,0
+plan-compliance-plan-protocol#3 MED folded the dated note on th
+plan-compliance-plan-protocol#4 MED folded The fallback is the
+plan-compliance-plan-protocol#5 MED folded Acceptance: every ge
+plan-compliance-plan-protocol#6 MED folded are re-read at the l
+plan-compliance-step-132#2 MED ruling RR-0804
+plan-error-paths#5 MED folded Any non-zero exit di
+integration#2 MED folded the gfa_max_m2 row's
+regression#1 MED folded each candidate's roo
+regression#2 MED folded The three existing p
+regression#3 MED folded pairingOf throws a n
 

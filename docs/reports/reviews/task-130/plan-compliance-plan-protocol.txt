@@ -1,23 +1,27 @@
 ◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:16:36.119Z file_sha256=6b8bdb9b9952f1e6e9a76143147809290c19295aaf3eef8c308abb128ee981e7 prompt_sha256=faeb2bc189948b4fc2d2c40b1bbee1d90ec0d6a870d5ee55742da0f698d95820
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:17:17.575Z file_sha256=67d182f1a292b81fdb4089a09e1bd8f52efdaf1ab89e80a461dac2fbd5abc739 prompt_sha256=586f0d8a98de23696417e7c9a77b47b3396d8d5b13c77404538fef168baaca2b
 🔍 Lens review of docs/reports/reviews/task-130/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — Acceptance #3 (docs/specs/00-architecture/08_agents.md:144) "The brief file opens with a front-matter block" — §7 O1/A "A: the MF prereg and panel record, with the task file" — the plan names a "task file" but no brief file and no `write_scope` front-matter anywhere, and the Files line carries none, so acceptance #3 is unmet — name the brief path with its `write_scope` front-matter in commit A and add it to the Files line.
-BUG severity=HIGH — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — §2.3 "If this card's --write measures above 140,000, D carries a reviewed cap raise in 122_split_manifest.json (max_bytes 140000 → 150000)." — the plan self-authorises raising a governed cap at build time, no operator ruling and no quoted search, and "reviewed" means the output review, not the operator — either get an explicit ruling for 140000→150000 before D, or drop the Spec 133 note growth so the cap holds, and quote the search either way.
-DEFER severity=MED — card Implementation Notes item 2 "The comment at :289-290 gets a dated note: the pairing is now stored as data" — §5 "the ROOF_PAIRING constant (:291-294) is replaced by pairingOf(CAT())" — the required dated note at :289-290 is never scheduled; only layer3-catalogue.json:228 is updated — add the :289-290 note to §2.4 and to commit D's order list.
-DEFER severity=MED — card line of 2026-12-04 "If this card cannot fold before GO-2: STOP and ask the operator; no second arm." — §0 "so the one dev pass (RR-0786 c, task-143 card:96 step 8) stamps the final catalogue hash." — the plan asserts the fold-before-GO-2 ordering but drops the mandated STOP fallback — add "If this card cannot fold before GO-2, STOP and ask the operator, no second arm" to §0.
-DEFER severity=MED — card Acceptance "Every count change is a named re-pin, and every generator --check is green." — §6 "bylaw-layer2-input.json | node scripts/generate-bylaw-layer2-input.mjs --write" — three rows (bylaw-layer2-input, maxbld-amendment-index, field inventory) name --write with no --check step, so the acceptance line is unenforced — add "then --check" to each of those §6 rows with the same STOP-on-drift rule as the report generators.
-DEFER severity=MED — card "this card's counts are re-pinned from task-508's folded values" — §0 "This card's count re-pins start from task-508's folded values: switchboard 196, the others unmoved by task-508." — the 196→200 re-pin rests on a value §11 lists as UNVERIFIED, with no control if task-508 folds a different switchboard count — add "if task-508's folded values differ from 196, STOP and re-derive" beside the re-pin.
-MET — Acceptance #6 "Red tests first, then the code, through the real hooks." — §7 C "C is the red attempt, written before any seed edit ... Refused at S1 and P1. Save red.out."
-MET — card Implementation Notes correction item 2 "New rule in roofViolations, before the area check" — §5 "R5 gains one rule in roofViolations, before the area check".
-MET — card Not in scope "vocab.json; any migration; any engine code" — §1 "Status words: vocab.json:465 holds the scenario words; :466 the field words (no not_permitted); :468 the written form. Not edited." and §0 "No migration and no engine code."
-MET — RR-0763 (:3975) "cut the houseplex floor and its migration into its own card" — §0 "Build order: task-508, then this card, then task-507, with nothing between them on the engine lane".
-MET — 2026-11-18 disclosure (:706-707) "the text goes to the page card" — §10 "The disclosure text, the Estimate pill, the page section and the binding: task-132."
+DEFER severity=MED — acceptance #3 — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan 7 D "Order: catalogue → switchboard → labels → spec notes → tests and re-pins → generators → panel → loop record, last." — no brief file carrying a write_scope front-matter appears in the Files line or any commit, so the build brief's write surface is unstated — add the brief file with its write_scope front-matter to the Files line and to commit D.
 
-VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 26   Unmet: 6
+DEFER severity=LOW — plan-protocol section 4 — "PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — plan 7 "O1, orchestrator:" then "A: the MF prereg and panel record, with the task file." — the commit list gives contents, trailers and ids but no single push-review line naming each push's suite, gates and operator tty step — add one push-review line per commit with suite, gates and tty step.
+
+DEFER severity=LOW — acceptance #1 — "Pre-register the expected moves, committed alone" — plan 7 "MB-117 prereg 1, committed alone with the task file (task-130)" — the commit bundles the task file into the "alone" prereg commit, so it is not literally alone — confirm the task file is exempt or split it into its own commit.
+
+MET — operator 2026-11-18 "we esnure it's not more than 45% of the build" — plan 2.1 and 5 S2 — suite = s x min(F, 0.45 x (G+F)) yields suite at most 0.45 x host, and S2 pins the identity.
+
+MET — RR-0708 "a double check on which report line is reading it" — plan 2.1 and 8 — two copies per roof form, each bound to its own fitted set and report line.
+
+MET — RR-0763 "cut the houseplex floor and its migration into its own card" — plan 10 — floor moved to task-508, count to task-507, this card stands alone.
+
+MET — RR-0804 "pairing yes" — plan 2.4 — fitted_family.headline_pairing added as catalogue data before the dev pass, no row or engine code.
+
+MET — acceptance work guard "373 × 5 = 1,865, under the 1,870 limit" — plan 3 — the work guard re-pin to 373 x 5 = 1,865 is stated.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 0
 Rules met: none
 
 ---
-⏱  73602ms (73.6s)
-📊 Tokens — total: 42063, input: 22504, output: 19559, reasoning: 18548
+⏱  138851ms (138.9s)
+📊 Tokens — total: 63873, input: 26956, output: 36917, reasoning: 36315
