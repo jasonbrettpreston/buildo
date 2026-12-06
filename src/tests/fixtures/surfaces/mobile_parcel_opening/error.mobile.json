@@ -59,7 +59,7 @@
                 "props": {
                   "key": "tagline",
                   "testID": "parcel-opening-tagline",
-                  "className": "mt-1 w-full text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted",
+                  "className": "mt-[4px] w-full text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted",
                   "role": "header"
                 },
                 "children": [

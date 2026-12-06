@@ -208,9 +208,9 @@ describe('task-512 the Opening lockup per state', () => {
       expect([k, Object.hasOwn(tg.props, 'accentTail')]).toEqual([k, false]);
       const centred = size === 'big' ? { flexGrow: 1, justifyContent: 'center' } : {};
       expect([k, scroll(t).props.contentContainerStyle]).toEqual([k, { paddingBottom: expect.any(Number), alignItems: 'center', ...centred }]);
-      // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small 24 then 4, big 0 then 12 (opening.html:84-87).
+      // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small mt-6 (as before) then 4 px, big 0 then 12 px (opening.html:84-87); the new keys are px classes because NativeWind's rem is 14 here.
       const margins = (n: PropsNode) => String(n.props.className).split(/\s+/).filter((c) => /^-?m[tby]-/.test(c));
-      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-3' : 'mt-1']]);
+      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-[12px]' : 'mt-[4px]']]);
     }
   });
   it('the loading status node has the Opening status class (16 below the tagline)', () => {
@@ -225,10 +225,10 @@ describe('task-512 the Opening lockup per state', () => {
   it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
     expect(OPENING_LOCKUP).toEqual({
       wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
-      tagline: `mt-1 w-full ${AUTH_PAGE.tagline}`,
+      tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
       wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
-      taglineBig: 'w-full text-center mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
-      status: 'mt-4 text-base font-normal text-report-muted',
+      taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
+      status: 'mt-[16px] text-base font-normal text-report-muted',
       tail: 'font-black text-report-wordmark',
       columnCentre: 'w-full px-4 items-center',
     });

@@ -1,0 +1,9 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/surfaceRenderer.smoke.test.tsx
+
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        0.625 s, estimated 5 s
+Ran all test suites matching __tests__/surfaceRenderer.smoke.test.tsx.

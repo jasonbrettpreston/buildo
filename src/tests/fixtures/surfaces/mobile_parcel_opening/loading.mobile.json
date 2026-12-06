@@ -61,7 +61,7 @@
                 "props": {
                   "key": "tagline",
                   "testID": "parcel-opening-tagline",
-                  "className": "w-full text-center mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted",
+                  "className": "w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted",
                   "role": "header"
                 },
                 "children": [
@@ -75,7 +75,7 @@
                 "props": {
                   "key": "loading-text",
                   "testID": "parcel-opening-loading",
-                  "className": "mt-4 text-base font-normal text-report-muted",
+                  "className": "mt-[16px] text-base font-normal text-report-muted",
                   "role": "status"
                 },
                 "children": [
