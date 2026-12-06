@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T15:40:00Z'
+updated_date: '2026-12-06T16:34:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -652,4 +652,6 @@ Dated note 2026-12-06 (M-246, prior text kept; RR-0824 · task-512 · Backlog; o
 2026-12-06 output round 1 ruled by the separate grounder Godwit-Rule-O512 (GROUNDER.md saved by rule-lists.mjs save-report): 13 CONFIRMED, 3 REJECTED; p3#1 (MED) fixed, p3#2 and p3#3 fixed in the same commit, ten LOW/NIT to the pile. Fix: SurfaceRenderer.tsx brandSplit now splits on a capturing group (no lookbehind) and keys each tail by its occurrence (the length Array.push returns); the orchestrator's sketch (a global scan slicing at match.index and match[0].length, a counter) was not taken literally because report-no-maths (FE-05) reads this binding module and bans the + and += it needs; the output and the pieces are as before. authPage.ts:146 comment now says mt-6 is 21 px at rem 14 (class unchanged, deviation 1). The web copy (src/components/surfaces/web/StaticBinding.tsx) is untouched. Red: docs/reports/lanes/2026-12-06/mcapp512/red-6.out (the duplicate-key warning on two brand words, and the lookbehind in the source). Green: green-6.out (smoke, openingScreens, maxbldAppGate.behaviour, signIn.behaviour; 120 pass); mobile tsc clean.
 
 Dated note 2026-12-06 (M-246, prior text kept; RR-0830 · task-512 · Backlog; operator, verbatim: "1y", his answer to the orchestrator's question "Task-512 size: accept the four-part review as a one-off, and let the 125,000 icon bound cover the re-made review? I recommend yes."): the four-part output review is accepted once for this card, and the 125,000 bound for mobile/assets/icon.png also covers the review re-made after the round 1 fix (lens-input --max 125000; the icon part's review call --max-chars 125000 --ruling RR-0830). Station note: the run on f9f2526b5 passed every step but failed on 'worktree changed during the run' (fail file ~/Buildo-scratch/push-station/fail/f9f2526b5fe5734fea125203a2710b6c1ddb6ac7.fail): context-r15.md was written into docs/reports/reviews/task-512/ at 10:28 by the s8 ticket generation, not by the lane; it is committed here and the station is run again.
+
+2026-12-06 output round 2 lens bound: orchestrator decision under RR-0710 (operator standing ruling 2026-12-03, MORNING-DECISIONS.md:3660, verbatim in part "of course - that's part of the protocol ... No need to ask"), not a new operator ruling: task-512 round 2 lens bound 130,000 for mobile/assets/icon.png, the refusal's own named remedy. lens-input refused the round 2 cut at 125,000 (RR-0830) because the grown review context left 84,144 characters of room beside the material and the icon patch is 85,757; the file is unchanged. lens-input runs with --max 130000; the icon part's review call with --max-chars 130000 --ruling RR-0710; every other part bare.
 <!-- SECTION:NOTES:END -->

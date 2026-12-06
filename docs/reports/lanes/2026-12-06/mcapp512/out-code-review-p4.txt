@@ -1,22 +1,18 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T15:17:11.604Z file_sha256=1b32a8f995ad3f7c13a857697345500ec74a3b3306f39d90391ba51feee57db9 prompt_sha256=d8ccb213ce59f44695750790cf77c6b5e86a71699fced536a8e5b1709080a3d3
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T16:36:50.669Z file_sha256=1b32a8f995ad3f7c13a857697345500ec74a3b3306f39d90391ba51feee57db9 prompt_sha256=1da415b0c5b836968d7ea1999a8cd0b1d0cdf3186d9239d839193cfb71c9ae18
 🔍 Lens review of docs/reports/lanes/2026-12-06/mcapp512/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — scripts/surfaces/brand-images.ts "    return { max, width: x1 - x0 + 1, box: [x0, y0, x1, y1] };" — `box` is never read by any caller (`ink` results are used only as `.width` and `.max`), so `box` plus `y0`/`y1` exist only to build it — drop `box` and the `y0`/`y1` tracking, keep `max` and `width`.
-
-DEFER severity=LOW — scripts/surfaces/brand-images.ts "sharp({ create: { width: px, height: px, channels: 4, background: g.paper } } as never)" — the `as never` cast silences all type checking of the sharp create-options object, so a misspelled option would still compile — type the local `sharp` param as `Buffer | { create: ... }` (or `as unknown as Buffer` with a comment) instead of `as never` (same at the second `{ width: canvas, ... } as never`).
-
-DEFER severity=LOW — scripts/surfaces/brand-images.ts "const fail = (msg: string): never => { console.error(`brand-images: STOP: ${msg}`); process.exit(1); };" — a STOP raised after `browser.launch()` (e.g. the adaptive/splash circle checks) exits the process without ever reaching `await browser.close()`, so the script itself never shuts the Chromium child down — wrap the post-launch body in try/finally that closes the browser, or close before each `fail`.
-
-DEFER severity=NIT — scripts/surfaces/brand-images.ts "      if (data[(y * info.width + x) * 4 + 3] === 0) continue;" — the channel count is hardcoded to 4 rather than `info.channels`; it holds only because `ensureAlpha()` precedes `.raw()`, so a future change dropping ensureAlpha silently misreads — use `info.channels` or assert it equals 4.
-
-DEFER severity=NIT — scripts/surfaces/brand-images.ts "out.push(`${kind}: a rect other than the icon's full paper ground`)" — for `kind === 'adaptive'` the allowed ground is `[]`, so this STOP message claims a "paper ground" the adaptive image must not have, misdescribing the failure the operator reads — make the expected-text per kind (icon: full paper ground; adaptive/splash: no rect).
-
-REJECT — scripts/surfaces/brand-images.ts "  const hb = [Math.min(...xs) - half, Math.min(...ys) - half, Math.max(...xs) + half, Math.max(...ys)];" — the bottom edge looks like it omits `+ half` while the other edges add it — it is correct: the two lowest path points are butt caps (stroke-linecap butt, so ink stops exactly at max y), while the top is a round join at the apex which extends by half the stroke, and the left/right verticals extend by half in x.
-
+```
+DEFER severity=MED — scripts/surfaces/brand-images.ts:92 "const hb = [Math.min(...xs) - half, Math.min(...ys) - half, Math.max(...xs) + half, Math.max(...ys)];" — the bottom edge omits the + half that the other three edges carry, so the stroked house's foot is declared 30 px (strokeWidth*scale/2) above its real ink, and clearSpaceOutside and adaptiveOutside both under-measure the bottom of the house — fix: "Math.max(...ys) + half"
+DEFER severity=LOW — scripts/surfaces/brand-images.ts:165 "return { max, width: x1 - x0 + 1, box: [x0, y0, x1, y1] };" — no caller reads box (only .width and .max are consumed), dead value built on every ink() call — fix: drop box, keep x0..y1 local
+DEFER severity=LOW — scripts/surfaces/brand-images.ts:191 "for (const k of Object.keys(measured) as Array<keyof typeof measured>) if (measured[k] > g.maxInkWidth[k]) fail(...)" — a render with no ink yields width Infinity math, x1 - x0 + 1 = -Infinity at line 165, which is never greater than the bound, so a blank wordmark or tagline passes the width check silently — fix: "if (!(measured[k] > 0) || measured[k] > g.maxInkWidth[k]) fail(...)"
+DEFER severity=NIT — scripts/surfaces/brand-images.ts:224 "await sharp({ create: { width: px, height: px, channels: 4, background: g.paper } } as never)" — as never accepts any argument and defeats the one place a sharp options type could have been kept, alongside the (b: Buffer) => any declaration at line 144 — fix: type it as sharp.Create (or withParameters) instead of as never
+DEFER severity=NIT — scripts/surfaces/brand-images.ts:237 "const opening = await draw(W > H ? W : H, frame, true);" — with W = 390 * 3 and H = 844 * 3 the W branch is unreachable, a dead ternary — fix: draw(Math.max(W, H), frame, true) or draw(H, frame, true)
+DEFER severity=NIT — scripts/surfaces/brand-images.ts:101 ".map(([x, y, d]) => `adaptive corner ${r2(x)},${r2(y)} at ${r2(d)} > ${r}`)" — x,y are the unscaled corners while d is scaled about the centre, so a reported failure names coordinates the anchor is not at — fix: print r2(c + (x - c) * g.adaptive.scale) and the same for y
+REJECT — scripts/surfaces/brand-images.ts:204 "const dir = argv[1] ?? fail('--preview needs a folder');" — looks like a missing throw on the nullish branch — fail is typed "(): never" and calls process.exit(1), so dir is a string and the branch terminates, which is correct
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL): none, the above are LOW/NIT deferrals only; the SVG builders, unfilter/decode logic, face checks and the pinned splash/clear-space tests check out.
+```
 
 ---
-⏱  137486ms (137.5s)
-📊 Tokens — total: 61127, input: 26477, output: 34650, reasoning: 33924
+⏱  96034ms (96.0s)
+📊 Tokens — total: 51334, input: 27043, output: 24291, reasoning: 23585

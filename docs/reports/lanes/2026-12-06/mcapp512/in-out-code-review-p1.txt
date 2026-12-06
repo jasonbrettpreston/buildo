@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7706906d03b5317a804296ad7c11ba966b988a45db153fa3df620b747b476a7f part 1 of 1 chunk 1 of 4
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:828464e7052963bfa22322393aca66e61749e7781116b55524400df9a94462f6 part 1 of 1 chunk 1 of 4
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/panels/MF-103.json","docs/specs/00-architecture/117_maxbld_brand.md","mobile/__tests__/appIcon.test.ts","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/app.json","mobile/assets/adaptive-icon.png"]
 
 
@@ -239,7 +239,7 @@ index 167f6b3a30c50ba7e2300ec74dbc67a147bac661..367aa7512fc3c8fe21b168019269b374
 +  });
 +});
 diff --git a/mobile/__tests__/surfaceRenderer.smoke.test.tsx b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
-index 177f28b8f8261689e5f92d3fd25339e7e1f6a484..cb12c7c9786cbdb566361535f5231acdb7ddd715 100644
+index 177f28b8f8261689e5f92d3fd25339e7e1f6a484..af9f61372328a2b4bf43eb22aa5689886601d13d 100644
 --- a/mobile/__tests__/surfaceRenderer.smoke.test.tsx
 +++ b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
 @@ -13,6 +13,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
@@ -250,7 +250,7 @@ index 177f28b8f8261689e5f92d3fd25339e7e1f6a484..cb12c7c9786cbdb566361535f5231acd
  import type { SearchSituation } from '@/lib/parcelSearchMatch';
  import situations from './fixtures/parcelSearch.situations.json';
  
-@@ -214,3 +215,37 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
+@@ -214,3 +215,53 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
      expect(r({ component: 'Button', props: { onPress: { action: 'track' } }, children: [] })).toThrow('unknown action "track"');
    });
  });
@@ -286,6 +286,22 @@ index 177f28b8f8261689e5f92d3fd25339e7e1f6a484..cb12c7c9786cbdb566361535f5231acd
 +    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: ['Lot Intelligence'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
 +    expect(texts().map((t) => t.className)).toEqual([undefined]);
 +    expect(screen.getByText('Lot Intelligence')).toBeTruthy();
++  });
++  // task-512 output round 1 (grounder Godwit-Rule-O512: out-code-review-p3#1 MED, p3#2 LOW): the split has no lookbehind (the phone engine's support for
++  // one cannot be shown in the repo), and two brand words in one text child give two tails with distinct keys; the pieces and their order are as before.
++  it('two brand words in one child: each head stays, each tail is a nested Text, the keys differ, the text around them is kept', () => {
++    const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);
++    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: ['MaxBLD, then MaxBLD.'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
++    const outer = screen.UNSAFE_getAllByType(VText)[0]!;
++    const kids = React.Children.toArray(outer.props.children as React.ReactNode).map((c) => (typeof c === 'string' ? c : `<${String((c as React.ReactElement<{ className?: string }>).props.className)}>`));
++    expect(kids).toEqual(['Max', '<x>', ', then ', 'Max', '<x>', '.']);
++    expect(texts().filter((t) => t.className === 'x').map((t) => t.children)).toEqual([['BLD'], ['BLD']]);
++    expect(err.mock.calls.filter((c) => /same key/.test(String(c[0])))).toEqual([]);
++    err.mockRestore();
++  });
++  it('the shared renderer carries no lookbehind in its source', () => {
++    const src = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(require.resolve('@/components/surfaces/SurfaceRenderer'), 'utf8');
++    expect(src).not.toMatch(/\(\?<[=!]/);
 +  });
 +});
 diff --git a/mobile/app.json b/mobile/app.json
