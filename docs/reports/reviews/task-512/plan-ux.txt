@@ -1,20 +1,18 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-04T20:22:28.081Z file_sha256=ae6c7356e5653fa74659e1192f8b37dc8567b761d53d3f72234c91cbd3de21e4 prompt_sha256=f5180e637158613dcde41e5bdd876887e2b0d2172f05ffaeef7b93efdafa6662
-🔍 Lens review of docs/reports/reviews/task-512/context-r1.md (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-06T00:05:09.541Z file_sha256=c0a41badf05e711606d32c8d967f98d559d1e042c684bc596b5af0d8ec1c6965 prompt_sha256=6659abbca9329442479f48b9bba9615fe1d8ae8df24d47db3bc335313c1f7922
+🔍 Lens review of docs/reports/reviews/task-512/context-r3.md (model: deepseek-reasoner)
 
-BUG severity=HIGH — PLAN §10 Risks "The hand-off from the native splash (screen-centred) to the Opening (centred in the ScrollView below the safe area) may shift a few points." vs design "Platform splash (expo-splash-screen) holds the same picture so there is no jump" — the person sees the MaxBLD lockup move the instant the native launch screen hands to the Opening, the exact jump the approved frame rules out, and it is left to an on-device check, not proven — centre the Opening splash-state lockup at the same screen position and size the native splash draws it, with no late-arriving Connecting… line, and overlay the two frames on the S1 still.
+BUG severity=HIGH — PLAN-512-v3 C1 "centre spreads `{ flexGrow: 1, justifyContent: 'center' }` onto the literal only when it is set." vs design "The Opening page draws the same two-tone lockup at the mock's large size (44/50), centred, 12 above "Lot Intelligence", so there is no jump from the launch screen." — the centred group includes the Connecting… row, so the lockup sits about 16 pt above the splash image's lockup and the person sees the brand jump on every cold start, an offset the plan only measures ("Hand-off offset between the screen-centred splash and the ScrollView-centred Opening: shown on the S1 overlay") — compose splash-lockup.png so the lockup lands where the Opening draws it, or centre the lockup row alone, and show a zero offset on the S1 overlay.
 
-DEFER severity=MED — PLAN §3 C1 "Offline, error, no_plan, none and deleted draw AUTH_PAGE.wordmark and AUTH_PAGE.tagline, with no semiHeading on those two lines." vs design "Every other Opening state draws the same small lockup as Log in." — a person landing on the empty, miss or unauthorized Opening is never asserted to see the small lockup, and those goldens are regenerated rather than checked, so a wrong or unstyled lockup would be locked in silently — add empty, miss and unauthorized to the small-lockup assertion, or state why they cannot reach the Opening.
+DEFER severity=MED — PLAN-512-v3 Implementation Notes "3. P5 Android splash circle may trip (grounder's estimate, UNVERIFIED: the tagline is about 187 pt wide)" — the ends of "LOT INTELLIGENCE" can fall outside the 96 pt Android 12+ splash circle while P5 is declared "BUILT: arm A, one image for both platforms, the per-line circle assertion green", and the assertion as worded can read half-width and offset separately and pass, so an Android person can see a clipped tagline on launch — check the farthest glyph corner against 96 pt and land P5 arm B (an android.image at 0.9 scale) before lock.
 
-DEFER severity=MED — PLAN §10 Risks "Android 12+ masks the splash image to a circle (UNVERIFIED, platform docs, not in repo). The 600 px lockup on its 288 canvas is checked on the still." vs design "holds the same picture so there is no jump" — the person on Android 12+ may see the MaxBLD and Lot Intelligence lockup cropped into a circle, and the still does not preview that mask — render the splash on the still under the 12+ circular mask before the operator approves the asset.
+DEFER severity=MED — PLAN-512-v3 C1 "tail: 'font-black text-report-wordmark'" — in the large lockup "BLD" renders at 900 while "Max" is 800, against the design's "wordmark 44/50 800 at -0.03em", so the person sees a heavier "BLD" than the approved wordmark — keep font-black for the small Log-in lockup only and give the big lockup an 800 tail.
 
-DEFER severity=MED — PLAN §10 Risks "About 5 pt at Spotlight (40 pt), about 3.5 pt in Settings (29 pt) and about 2.4 pt at 20 pt notifications: not readable there; the house carries those sizes." vs design "the brand MAxBld will appear beneath the icon as part of it" — the person sees the brand as an illegible smudge in Settings, Spotlight and notifications, and the 20 pt notification case is not in the operator's still — add the 20 pt notification render to the still so the smallest real case is judged.
-
-REJECT — PLAN §3 Scope 2 "the two-tone MaxBLD (src.html:89-90, --wm #b45309 at :67)" beside §7 "with the splash image also plain so there is no colour jump at hand-off" — the icon showing MaxBLD in two-tone while the splash and Opening show it plain looks like an inconsistency to the person — harmless: RR-0508 colours BLD in the icon, RR-0503 item 3 A rules the plain text name on the Opening and splash, so each surface follows its own ruling.
+REJECT — PLAN-512-v3 section 11 "about 2.4 pt at 20, where only the house reads" — at the smallest launcher size the brand text inside the icon is an illegible smudge — the preview geometry is approved at RR-0786 "This is approved as well." and S1 shows the 20 pt still to the operator before any asset is replaced.
 
 VERDICT: FAIL on the person's experience
-States checked: launching (native splash), hand-off, loading (splash state), offline, error, no plan, empty, miss, unauthorized, deleted, none, home screen icon (Settings, Spotlight, notifications), Android 12 splash   Dead ends found: 0
+States checked: first open launch screen, loading, offline, error, no plan, deleted, keeping, repeat visit, home screen icon (iOS and Android), Android 12+ launch   Dead ends found: 0
 
 ---
-⏱  50290ms (50.3s)
-📊 Tokens — total: 40583, input: 28226, output: 12357, reasoning: 11639
+⏱  146338ms (146.3s)
+📊 Tokens — total: 68998, input: 35097, output: 33901, reasoning: 33317

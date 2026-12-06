@@ -1,34 +1,27 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.077Z file_sha256=9d2a631e3281f80bf65e3570fae053ca8fd57c57c82034672b140a4f26caddbd prompt_sha256=0862715d502e8a77eb696be506b975a6462bfd9f225e18ded1ef60e8770e5d3b
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:05:09.533Z file_sha256=12683a267326ac0537a975ce511f0887ba3bbceddc69845ea94130fe95255965 prompt_sha256=ce13d5e99c8c6548f86e2a7f2a04e5868b8e8efb0eb87fc6db74472d3eb6e3aa
 🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-inc-7.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — card scope 3 "The lockup picture matches the Opening's splash state" — PLAN-512-v1 C2 "the splash canvas is square at 600 px (3 times imageWidth 200)" — the only splash assertions are canvas size and transparency, so nothing in the plan checks that the picture carries the Opening's 44/50 wordmark, 14/20 tagline and 12 apart lockup — put the lockup ratio (44:14:12) in one shared geometry constant in brand-images.ts used by splashSvg(), and assert it against the Opening's big classes.
-
-BUG severity=MED — card scope 1 "These are the same classes as Log in (AUTH_PAGE.wordmark and AUTH_PAGE.tagline, mobile/src/constants/authPage.ts:54-58; RR-0583)" — PLAN-512-v1 C1 "The gap is a negative top margin on the tagline: -mt-3 (24 to 12) for loading and -mt-5 (24 to 4) for the small lockup" — if the -mt-5 lands on the shared authPage constants the small lockup stops being the same class as Log in and Log in's own layout moves, which the card's not-in-scope puts out of this card — apply the offset through the builder's optional style field and pin AUTH_PAGE.wordmark and AUTH_PAGE.tagline byte-identical in the test.
-
-BUG severity=MED — P1 "with the splash image also plain so there is no colour jump at hand-off" — PLAN-512-v1 C2 "Max is #1d1b18 and BLD is #b45309, weight 800" — the plan never says which of the three images is two-tone, and a two-tone splash beside a plain Opening wordmark is the exact colour jump P1 exists to prevent — name the colour per image in C2 and make splashSvg single colour, or get QUESTIONS 1 answered before launch.
-
-DEFER severity=LOW — card scope 3 "the launch screen shows the MaxBLD lockup on the paper colour instead of plain white" — PLAN-512-v1 C3 "appIcon.test.ts :51-57 is re-pinned to backgroundColor, resizeMode, image './assets/splash-lockup.png' and imageWidth 200" — the paper value is never named, so the re-pin can carry today's background unchanged — pin backgroundColor '#f4f1eb' in the re-pinned case.
-
-DEFER severity=LOW — card scope 5 "A measured list of phone files still dark, each with an owner" — PLAN-512-v1 section 2 "Owner: a dead-code line for an existing card (RR-0694); not built here" — that row names no owning card, and RR-0694 is not in the pasted context — name the owning card id or record that the operator ruling itself owns the row.
-
-REJECT — RR-0508 "We want the MaxBLD within the icon - just above the top of the image of the house in the same square." — the plan puts the wordmark beneath the house — not a real issue: RR-0783 (MD:4104) "The MaxBLD logo goes beneath it" is the later ruling and the card records the supersession.
-
-REJECT — inc-7 R+27 "Renovation cards on a semi half, with costs" and R+28, R+29, R+30 (all NOT BUILT) — the plan builds none of them — not this card: each row carries its own deliverer (7.25, MF-89, 8.15a, MF-90) and the material under review delivers no semi element.
-
-MET — RR-0575 (a) "make the MaxBLD bigger and tighten the spacing with LOT Intelligence" — PLAN-512-v1 C1 — 18/24 heading to 44/50 800 and 48 apart to 12 apart via wordmarkBig, taglineBig and -mt-3.
-MET — RR-0508 "should not be black but our agreed colour" — PLAN-512-v1 C2 — icon wordmark BLD is #b45309, weight 800.
-MET — RR-0783 "the brand MAxBld will appear beneath the icon as part of it" — PLAN-512-v1 C2 — house above the wordmark inside icon.png and adaptive-icon.png, app name untouched.
-MET — card scope 2 "The operator approves one still before any asset is replaced" — PLAN-512-v1 STOP S1 — lane stops after --preview and writes the yes verbatim on the card before C3.
-MET — card scope 4 "Its census row is fixed and the two 127 registry pages are regenerated" — PLAN-512-v1 C4 — census edit plus generate-surface-registry write mode on the descriptor and both 127 pages.
-MET — RR-0605 item 4 "keep system font" — PLAN-512-v1 section 2 and P2 arm A — D1 stands, system face through librsvg.
-MET — card scope 1 "Rows and content are unchanged" — PLAN-512-v1 section 4 — emit-mobile-surfaces "stamps by those inputs", rows, content and config unchanged.
-MET — RR-0499 "1a" (lead-app screens stay unreachable) — PLAN-512-v1 section 2 — every dark file has a lead-app, task-499 or no-reader owner.
+BUG severity=HIGH — card Scope 3 "The expo-splash-screen entry gains image ./assets/splash-lockup.png and imageWidth 200." — PLAN §8 P5 "Arm B: if the assertion fails at the approved sizes, an android.image at 0.9 scale is set in the same entry" — the plan keeps a live alternative that adds an entry key and a fourth asset the pasted scope does not name, and C3 re-pins the entry to an exact object with no android key, so the card's splash clause is not satisfied by a single defined entry — delete arm B and define the entry once, exactly as C3 pins it
+BUG severity=HIGH — Implementation Notes binding note 3 "it does not edit the Files line or add the android image file itself." — PLAN §8 P5 "that file joins the Files line before lock" — clause unmet, the plan reserves a path that edits the card's Files line, which the pasted note forbids — replace with "the lane STOPS and reports to the orchestrator; no file is added and the Files line is not edited"
+DEFER severity=MED — card Scope 2 "transform translate(92,-18) scale(30) with stroke 2 units ... at 170 px weight 800 and letter-spacing -5.1, centred at x 512 with the baseline at 822" — PLAN C2 "GEOMETRY holds the approved preview's numbers" — the approved numbers exist only as constants, the red test asserts the house path, stroke colour, grounds, two-tone and the splash sizes but no transform, baseline, weight or tracking, so a builder that drops them still passes — add assertions on the emitted transform, font-size, letter-spacing and text baseline for icon, adaptive and splash
+DEFER severity=LOW — card Scope 1 "Offline, error, no plan and deleted: the small lockup, 24/28 and 12/16, 4 apart" — PLAN C1 "tagline: `w-full -mt-5 ${AUTH_PAGE.tagline}` (24 to 4)" — the 24/28 and 12/16 of the small lockup inherit from AUTH_PAGE, which the plan quotes nowhere and no assertion pins, so the mock's small sizes are not shown met — add one assertion that AUTH_PAGE.wordmark is 24/28 and AUTH_PAGE.tagline is 12/16, or quote them in C1
+DEFER severity=LOW — card Scope 5 "A measured list of dark phone files, each with an owner." — PLAN §2 "The lead screens of (app) and (onboarding), and src/components/feed, paywall and settings." — these entries carry no owner token, only the group heading "Lead app only (RR-0499)" — name RR-0499 as the owner on each line, or drop them as unreachable, so every listed file has an owner
+REJECT — card Scope 1 "two optional style fields of the shared page-table builder" — accused of adding a third builder field `centre` — the pasted binding note already accepts it ("centre, the big headings, the loading status class and columnCentre only in the LOADING table") and centring is named in the card Description
+REJECT — card Scope 1 "Rows and content are unchanged." — accused of editing the descriptor and census text — the same Scope 1 line requires "The descriptor line that calls the wordmark plain text is corrected, with its census copy and the 127 pages"
+MET — doc-10 "The semi question page (R+26) is built on mobile" — PLAN C1 "the account, wall and semi-question trees equals the same trees built today" — the shared builder and renderer change is guarded by an equality case and by the unedited semi-question golden, so the built semi page's tree does not move
+MET — RR-0785 item 1 "1 the Opening wordmark is two-tone" — PLAN C1 "The wordmark row carries accentTail in every state."
+MET — RR-0785 item 2 "2 the mock's large size" — PLAN C1 "wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px]"
+MET — RR-0785 item 4 "4 the card may add a script under scripts/surfaces" — PLAN "scripts/surfaces/brand-images.ts"
+MET — RR-0786 "MaxBLD app icon approved. This is approved as well." — PLAN C2 "GEOMETRY holds the approved preview's numbers"
+MET — RR-0508 "Also \" BLD\" of MaxBLD - should not be black but our agreed colour." — PLAN C2 "BLD in #1d1b18" is a planted defect and "Max #1d1b18 and BLD #b45309 in separate tspans"
+MET — RR-0575 (1) "make the MaxBLD bigger and tighten the spacing with LOT Intelligence" — PLAN C1 "taglineBig: 'w-full text-center -mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted' (24 to 12)"
+MET — card Scope 4 "Its why texts and its sign-in.tsx evidence pointers moved to useProviderSignIn.ts." — PLAN C4 "The why texts and evidence point at useProviderSignIn.ts and sign-in.tsx :116 and :587"
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 12   Unmet: 3
+Clauses checked: 42   Unmet: 2
 Rules met: none
 
 ---
-⏱  68926ms (68.9s)
-📊 Tokens — total: 28733, input: 11863, output: 16870, reasoning: 15665
+⏱  70425ms (70.4s)
+📊 Tokens — total: 35104, input: 17207, output: 17897, reasoning: 16680

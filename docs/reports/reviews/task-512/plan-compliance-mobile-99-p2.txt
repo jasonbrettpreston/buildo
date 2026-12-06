@@ -1,31 +1,43 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T20:22:28.064Z file_sha256=015e1e035e9691d3d4f5a5935dacc05cde60df64685639d5fa67f115a93c8fe8 prompt_sha256=850933b56f677541ae65ec7b4e43ce9545ffd56c6f028e12e6572f524a157f6b
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T00:05:09.520Z file_sha256=6b5d3922fb7229d90cfdf3cbdd659e3f0657767e6fb5e42d2b35881aeb1e5611 prompt_sha256=655699d727f79ee8e6ecae8ed5188395c413598c78776c4f4feefb3e74b58d51
 🔍 Lens review of docs/reports/reviews/task-512/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — card scope 1 "These are the same classes as Log in (AUTH_PAGE.wordmark and AUTH_PAGE.tagline, mobile/src/constants/authPage.ts:54-58; RR-0583)" and not-in-scope "Log in and Create account (task-479)" — plan C1 "The gap is a negative top margin on the tagline: -mt-3 (24 to 12) for loading and -mt-5 (24 to 4) for the small lockup" — the plan never says whether -mt-5 lands on the shared AUTH_PAGE.tagline; if it does, Log in's tagline re-spaces (a page the card puts out of scope) and no Log in golden appears in the section 5 must-stay-green list — apply -mt-5 from OpeningBinding's class table or a new authPage key, and add an "AUTH_PAGE.wordmark and AUTH_PAGE.tagline unchanged" assertion to the C1 red test and to section 5.
+BUG severity=none — no CRIT or HIGH finding: every pasted clause I walked is either met by a plan step or not engaged by the change.
 
-DEFER severity=MED — RR-0782 "use the right labels on this one - high priority optimized since its lamost finished" — task front matter "status: LATER · milestone: m-9 · assignee: none · labels: LANE-PHONE, McApp" — no priority label is on the card and no commit step adds one, C0 only records the rulings verbatim — set the high-priority label in C0 and record it in the dated card note.
+DEFER severity=LOW — card scope 3 "The expo-splash-screen entry gains image ./assets/splash-lockup.png and imageWidth 200." — plan C3 "re-pinned to the exact entry `['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain', image: './assets/splash-lockup.png', imageWidth: 200 }]`" — the pinned entry also carries resizeMode 'contain', a third member the card does not name, and appIcon.test.ts:56 is not pasted so I cannot see whether it is pre-existing — fix: state in C3 which members exist at :56 today, and cite the ruling if resizeMode is new.
 
-DEFER severity=LOW — card scope 5 "A measured list of phone files still dark, each with an owner (PLAN section 2)" — plan section 2 "Gaps with no owner (no phone frame built): update-app, ask-for-a-link, set-password." — three of the measured files carry no owner, so "each with an owner" is unmet for them — name an owner per file, or record an explicit operator ruling that these three may ship ownerless (the not-in-scope line excuses the build, not the owner).
+DEFER severity=LOW — card scope 5 "**A measured list of dark phone files, each with an owner.**" — plan §2 "**Lead app only (RR-0499):**" and "mobile/app/_layout.tsx :285-326 (decideAuthGateRoute.ts:77-79 skips those arms for parcel_tool)" — those rows carry a ruling reference, not an owning card, so "each with an owner" is met only for the task-270, task-499 and task-510 rows — fix: add the owning card per lead row, or one explicit line "no owner owed: RR-0499 keeps these unreachable".
 
-DEFER severity=LOW — card scope 1 "44/50 800 with \"Lot Intelligence\" at 14/20 600, 0.16em, capitals, 12 apart (opening.html:87, :264, :64)" — plan C1 "authPage.ts: wordmarkBig 'text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink text-center'" — the wordmark's -1.32px tracking is named by no pasted clause; 0.16em is named only for the tagline — cite the opening.html:87 letter-spacing in the card note and plan, or drop the tracking so the built class is exactly 44/50 800.
+DEFER severity=LOW — mobile-99 §8.3 "Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate." — plan C1 "A new case loops all six situations and checks classes per state" — the Opening's loading arm is exercised only by varying s.kind; no case toggles isFetching, and §6.5 is not pasted so I cannot see whether the Opening gate is a §6.5 gate — fix: add an isFetching=true/false twin-render case to maxbldAppGate.behaviour or openingScreens.golden and record identical trees.
 
-REJECT — RR-0509 — the icon carries the MaxBLD name inside it — the pasted list itself marks it "Superseded on the name by RR-0783 (MD:4106)", and RR-0783 says "the brand MAxBld will appear beneath the icon as part of it".
+DEFER severity=LOW — card scope 4 "Its why texts and its sign-in.tsx evidence pointers moved to useProviderSignIn.ts." — plan C4 "The why texts and evidence point at useProviderSignIn.ts and sign-in.tsx :116 and :587, re-read at the lane head." — two evidence pointers stay in sign-in.tsx, so the move is partial against the card's wording — rationale: :116 and :587 are the hook call and the sheet mount, so pointing at them is accurate and the descriptor is generator-written either way.
 
-REJECT — RR-0508 — the wordmark sits beneath the house rather than "just above the top of the image of the house" — the pasted list records RR-0509 as one that "replaces RR-0507 and RR-0508", and RR-0783 reinstates the name, beneath, at MD:4104.
+REJECT — mobile-99 §7.6 "A fixed enumeration of product flow events MUST fire at canonical sites" — accused of owing a funnel event for the Opening page's six states — the enumeration is fixed and names only lead detail, flight job, save, paywall and CTA sites, so no Opening event is owed.
 
-MET — Spec 99 section 10 Out-of-Scope Files "All `mobile/src/store/*.ts` ... All `mobile/app/**/_layout.tsx` ... `mobile/src/hooks/useUserProfile.ts`" — Files line — none of the store, layout, onboarding-screen, useUserProfile or stateDebug files appears; the mobile files touched are PageTableBinding, OpeningBinding, authPage, two tests, three assets and app.json.
+REJECT — RR-0508 "We want the MaxBLD within the icon - just above the top of the image of the house in the same square." — accused of inverting RR-0508 by drawing the house above the text — the plan cites RR-0508 "for the BLD colour only", and placement is ruled by RR-0783 "The MaxBLD logo goes beneath it" plus RR-0786's approved preview.
 
-MET — Spec 99 section 10 "Authorized amendment process: any change to §3 (Field Ownership Matrix), §4 (Bridge Patterns), or §5 (Routing Authority Rules) requires a WF1 amendment" — plan C1 "Spec 117 section 6 dated note: RR-0575 (a) and RR-0583" — the only spec edit is Spec 117, no section 3, 4 or 5 of Spec 99 moves.
+REJECT — mobile-99 §7.5 "`Sentry.setUser(null)` MUST be called inside `clearLocalSessionState()`" — accused of leaving the signout fan-out without attribution clearing — no auth file is on the plan's Files line, so this clause is not engaged by the change.
 
-MET — Spec 99 section 10 "This spec is a dependency of: every future mobile WF that adds state, a store, or a router." — plan C1 "PageTableBinding.tsx: two optional fields (about 10 lines)" — the two optional builder fields are presentational, no state, store or router is added.
+MET — mobile-99 §10 Out-of-Scope Files "All `mobile/src/store/*.ts` — modified in §9.3 / §9.5 followups, not here" — plan "Files: ... mobile/src/components/surfaces/PageTableBinding.tsx, ..." — no file on the Files line is a store, an app/**/_layout.tsx, an onboarding screen, useUserProfile.ts or stateDebug.ts.
 
-MET — card scope 4 "Its census row is fixed and the two 127 registry pages are regenerated" — plan C4 "Run scripts/violations/generate-surface-registry.mjs (write mode) for the descriptor and the two 127 pages" — both generated pages are on the Files line and re-run with --check.
+MET — mobile-99 §8.6 — plan C1 "Census row of mobile_parcel_opening :16120" — no userProfile.schema.ts key and no §3.1 row moves, so the setEqual drift check has nothing new to assert.
+
+MET — mobile-99 §8.5 — plan C1 "three optional fields" and C2 "pure builders" — no `mobile/src/store/*.ts` file is created or edited, so the store-enumeration glob gains no store to reset.
+
+MET — mobile-99 §8.1 — plan C1 "a conditional spread on the :159 literal" — no §4 bridge is added or altered, so no new idempotency test is owed.
+
+MET — RR-0785 item 1 "1 the Opening wordmark is two-tone" — plan C1 "The wordmark row carries accentTail in every state" with "tail: 'font-black text-report-wordmark'".
+
+MET — RR-0785 item 2 "2 the mock's large size" — plan C1 "wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink'".
+
+MET — RR-0786 "MaxBLD app icon approved. This is approved as well." — plan C2 "GEOMETRY holds the approved preview's numbers" (house translate(92,-18) scale(30), text x 512 baseline 822, adaptive 0.71).
+
+MET — card scope 2 "The script's own still is shown to the operator once before any asset is replaced." — plan "**STOP S1 (the script's own still, shown once).**" placed after C2 and before C3 "Assets and splash".
 
 VERDICT: PASS on compliance with the pasted clauses
-Clauses checked: 22   Unmet: 3
+Clauses checked: 26   Unmet: 0
 Rules met: none
 
 ---
-⏱  76263ms (76.3s)
-📊 Tokens — total: 35103, input: 16262, output: 18841, reasoning: 17738
+⏱  69326ms (69.3s)
+📊 Tokens — total: 41977, input: 24832, output: 17145, reasoning: 15822
