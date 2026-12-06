@@ -1,0 +1,441 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ec139ec3b005bf2cca8aafacca6ac669eaf97c36c123d7db435ca17c2f7f2306 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-fold.mjs","scripts/analysis/backlog-lane.mjs","scripts/analysis/rule-lists.json","src/tests/backlog/backlog-fold.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/rule-lists-table.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index 084614e545a037ab9005b16f0c90cde401ead6cd..1232607c6a8dbb02af17632f36bcf6ed5b55043a 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -151,7 +151,7 @@ Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTC
+ 
+ Dated note 2026-11-25 (M-246, prior text kept; RR-0477, decision-259; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2496 "batch items that touch the same files or the same kind of file and need no database step. Keep anything with a database step or its own operator question on its own card."): one card may hold several similar items under that test.
+ 
+-Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them. Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both"): (4) the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit; said in build and fix briefs. Dated note 2026-12-06 (M-246, prior text kept; task-515, lane mcfix515; operator, verbatim, RR-0820, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327` "frozen yes - lane merges yes"): practice 1's last clause now reads "the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names", as sections 7.4 and 7.5 say.
++Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them. Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both"): (4) the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit; said in build and fix briefs. Dated note 2026-12-06 (M-246, prior text kept; task-515, lane mcfix515; operator, verbatim, RR-0820, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327` "frozen yes - lane merges yes"): practice 1's last clause now reads "the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names", as sections 7.4 and 7.5 say. Dated note 2026-12-06 (M-246, prior text kept; task-516 part A, lane mcfix516; operator, verbatim, RR-0751, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3899 "yes to both" to "lanes run the full station suite before their output review, not after", and RR-0839 (:4435) "There should be absolute clairty here.. a question shouldnt be asked and ruled if the protocol already covers it"): practice (4) now reads "the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live"; the earlier wording of practice (4) named the orchestrator as the runner and had no ruling behind it.
+ 
+ ## 5. The weekly snapshot
+ 
+@@ -215,7 +215,7 @@ What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/che
+ A hook outside the repo (LOCAL `~/.claude/hooks/lane-guard.mjs`) refuses before the tool runs: an env file read, written or named in a command (R1, W1, B3); a lock, HELD or STOP file written, moved or removed (W1, B2); code written in a worktree whose `.cursor/active_task.md` is not Implementation, or a lane whose write scope names one (G1, A3); an Agent call whose model is not sonnet or opus (fable only for a planner) (A1); a lane Agent without a brief made by brief.mjs (A2); a forbidden step name written whole (B1); git reset, stash, commit --amend, --no-verify, push, worktree remove, and rm of a worktree (B4); git switch, checkout or restore in a protected or unclaimed worktree (B5); the full suite from a session (B6). Python is refused by `block-python.sh`. In the repo every commit goes through the real hooks (Spec 08 §11.8 MCINC-4); a refusal is met by its own named remedy or the work stops, and no tool gets round the intention of a rule (RR-0672).
+ 
+ ### 7.4 Fold
+-A lane is folded into the board with `node scripts/analysis/backlog-fold.mjs --lane <name>` (task-498), in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first and grounder first: it folds only a lane whose task is BUILT or DONE in the lane's tree, whose close commit holds the lane's GROUNDER.md and after which only records changed; there is no fold before the close (RR-0762 D3 b). Before any write it refuses a board not on wf2/board; a dirty board (backlog/ edits not yet committed, a staged file, an index lock file or a MERGE_HEAD included); a missing or already folded branch; a lane that is not closed; a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close; a card edited on the board since the branch point; two ids of one kind among the McBylaws-Task or McFrontend-Task trailers; an owed Spec-diff N-A line no lane commit carries; and a conflict in a hand-written file, which is resolved by hand in a merge commit of the same form. A leading lane commit that registers a pre-registration alone with the card (and its panel record) is folded first as its own merge. It regenerates the generated files on the merged tree (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map, and the report family: the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check) and commits through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. On any failure after the merge began (a refused commit, a failed writer or check, INT or TERM) it undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a). It prints the station run and the queue row owed and writes neither; `--dry-run` runs the same refusals and writes nothing. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip. A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.
++A lane is folded into the board with `node scripts/analysis/backlog-fold.mjs --lane <name>` (task-498), in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first and grounder first: it folds only a lane whose task is BUILT or DONE in the lane's tree, whose close commit holds the lane's GROUNDER.md and after which only records changed; there is no fold before the close (RR-0762 D3 b). Before any write it refuses a board not on wf2/board; a dirty board (backlog/ edits not yet committed, a staged file, an index lock file or a MERGE_HEAD included); a missing or already folded branch; a lane that is not closed; a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close whose covered paths the fold changes (its Files entries at its launch commit and at its tip, and its own card, against the paths the lane's diff changes and the outputs the fold's writers rewrite), any such lane when the fold changes base_ref, finished_statuses, protected_paths or exempt in scripts/analysis/rule-lists.json, which its close compares with the board's, and any lane whose stage or covered paths cannot be read (dated 2026-12-06, task-516 part C; operator, verbatim, RR-0842 "Q2 yes"; before it every fold waited for any lane in that window; the intention kept, RR-0672: no fold makes a lane in its window review again or its close refuse; no override flag, and --dry-run refuses the same); a card edited on the board since the branch point; two ids of one kind among the McBylaws-Task or McFrontend-Task trailers; an owed Spec-diff N-A line no lane commit carries; and a conflict in a hand-written file, which is resolved by hand in a merge commit of the same form. A leading lane commit that registers a pre-registration alone with the card (and its panel record) is folded first as its own merge. It regenerates the generated files on the merged tree (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map, and the report family: the landing sample from the board's side, then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check) and commits through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. On any failure after the merge began (a refused commit, a failed writer or check, INT or TERM) it undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a). It prints the station run and the queue row owed and writes neither; `--dry-run` runs the same refusals and writes nothing. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip. A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.
+ 
+ ### 7.5 Push
+ The operator pushes (B4). No push while any live lane (a RUNNING or BUILT card whose branch is checked out in a worktree and whose tip is not in the board) has build work not yet folded into the board (RR-0762 D2, widening RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); `node scripts/analysis/backlog-fold.mjs --push-check` prints each blocking lane with its stage (building, output review, grounded, closed with the fold owed) and the push station runs it before every push. After a push every running lane merges the pushed tip before its next station run, so a push is planned like a fold.
+diff --git a/scripts/analysis/backlog-fold.mjs b/scripts/analysis/backlog-fold.mjs
+index 4b9f820ffa9267b03944f31f7f19ca48233a383e..9775e8522477641e71f49ac0098eba485747ded1 100644
+--- a/scripts/analysis/backlog-fold.mjs
++++ b/scripts/analysis/backlog-fold.mjs
+@@ -17,7 +17,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
+-import { dirtyOutside, gitFreeEnv } from './rule-lists.mjs';
++import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv } from './rule-lists.mjs';
+ import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
+ import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
+ 
+@@ -68,7 +68,7 @@ export function liveLanes(board) {
+     const anc = g('merge-base', '--is-ancestor', tip, head.stdout.trim());
+     if (anc.status === 0) continue; // the tip is in the board
+     if (anc.status !== 1) { errors.push({ lane, worktree, error: `git merge-base failed: ${first(anc.stderr)}` }); continue; }
+-    lanes.push({ lane, task: t.id, label, branch, worktree, tip, ...laneStage({ worktree, lane, task: t.id, cardFile: path.relative(board, t.file).split(path.sep).join('/') }) });
++    { const cardFile = path.relative(board, t.file).split(path.sep).join('/'); lanes.push({ lane, task: t.id, label, branch, worktree, tip, cardFile, ...laneStage({ worktree, lane, task: t.id, cardFile }) }); }
+   }
+   return { lanes, errors };
+ }
+@@ -196,11 +196,11 @@ function planFold({ board, lane, branchArg, bodyText }) {
+   if (after.length) return refuse(`R4: code changed after the close commit ${C.slice(0, 9)}: ${after.slice(0, 5).join(', ')}${after.length > 5 ? ', ...' : ''} (the close check ran on ${C.slice(0, 9)} only; close again)`);
+   const grounder = g('ls-tree', '-r', '--name-only', C, '--', 'docs/reports/lanes/').stdout.split('\n').filter((p) => new RegExp(`^docs/reports/lanes/\\d{4}-\\d{2}-\\d{2}/${lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/GROUNDER\\.md$`).test(p));
+   if (!grounder.length) return refuse(`R4: grounder first: the close commit ${C.slice(0, 9)} holds no docs/reports/lanes/<date>/${lane}/GROUNDER.md`);
+-  // R5: the review-to-close window of the other live lanes
++  // R5 (RR-0842; Spec 137 7.4): a window lane blocks the fold only when the fold changes its covered paths or a close-check key, or its state cannot be read
+   const live = liveLanes(board);
+   if (live.errors.length) return refuse(`R5: cannot read lane ${live.errors[0].lane} (${live.errors[0].worktree}): ${live.errors[0].error}; the window cannot be proved empty`);
+   const win = live.lanes.filter((l) => l.lane !== lane && inWindow(l));
+-  if (win.length) return refuse(`R5: lane(s) in the review-to-close window: ${win.map((l) => `${l.lane} ${l.task} ${l.stage}${l.folder ? ` (${path.relative(l.worktree, l.folder)})` : ''}`).join('; ')} (Spec 137 7.5; fold after their close)`);
++  { const w5 = windowRefusal({ board, head, T, win, showAt }); if (w5) return refuse(w5); }
+   // R6: the card edited on the board since the branch point
+   const mb = g('merge-base', head, T).stdout.trim();
+   const blob = (rev) => g('rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
+@@ -407,4 +407,87 @@ async function main() {
+   return 0;
+ }
+ 
++/** The four keys of the table a lane's close compares with the board's (check-lane-close.mjs:1013-1015, :1060). */
++const CLOSE_KEYS = ['base_ref', 'finished_statuses', 'protected_paths', 'exempt'];
++const TABLE = 'scripts/analysis/rule-lists.json';
++/** task-516 part C: the launch commit of a lane, the same command as launchCommitOf (check-lane-close.mjs:172-174), run in the board: the first first-parent commit of wf2/board that holds @lane-<lane> on its card, else null. */
++export function laneLaunchOf({ board, lane, cardFile }) {
++  const r = gitIn(board, 'log', `refs/heads/${BOARD_BRANCH}`, '--first-parent', '--reverse', '--format=%H', `-S@lane-${lane}`, '--', cardFile);
++  return r.status === 0 ? (r.stdout.split('\n').filter(Boolean)[0] ?? null) : null;
++}
++/**
++ * task-516 part C (RR-0842 "Q2 yes"; Spec 137 7.4; the intention kept, RR-0672: no fold makes a lane in its window review again or its close refuse): R5 for the window lanes `win`, read-only.
++ * Returns one refusal line or null. Refused: a fold whose changed paths (the lane diff, every output of the generated set, and the report family when the diff or a conflict hits it) a window lane
++ * covers (its Files entries at its launch commit, at its tip, on disk in its worktree and on the board head; and its own card); a fold that changes base_ref, finished_statuses, protected_paths or exempt
++ * of the table; and any read that fails (fail closed). Order: unreadable, then the four keys, then covered paths. No override flag; --dry-run calls the same code.
++ */
++export function windowRefusal({ board, head, T, win, showAt }) {
++  if (!win.length) return null;
++  const g = (...a) => gitIn(board, ...a);
++  const unread = (step, err) => `R5: cannot read the fold's changed paths (${step}: ${first(err) || 'no output'}); the window cannot be proved untouched (fail closed)`;
++  const names = (ls) => ls.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ');
++  // the fold's touched set P
++  const mbR = g('merge-base', head, T);
++  if (mbR.status !== 0) return unread('git merge-base', mbR.stderr);
++  const df = g('diff', '--name-only', '--no-renames', mbR.stdout.trim(), T);
++  if (df.status !== 0) return unread('git diff', df.stderr);
++  const lanePaths = df.stdout.split('\n').filter(Boolean);
++  const mt = g('merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
++  if (mt.status > 1) return unread('git merge-tree', mt.stderr);
++  const mtLines = mt.stdout.split('\n').filter(Boolean);
++  const conflicts = mt.status === 1 ? mtLines.slice(1) : [];
++  const gs = generatedSet((p) => showAt(head, p));
++  const P = new Set([...lanePaths, ...gs.set.flatMap((w) => w.outputs)]);
++  if ([...lanePaths, ...conflicts].some((p) => gs.family.some((w) => inSet(p, w)))) {
++    for (const w of gs.family) for (const o of w.outputs) P.add(o);
++    if (gs.landing) P.add(gs.landing);
++    for (const d of gs.family.flatMap((w) => w.dirs ?? [])) for (const rev of [head, T]) {
++      const ls = g('ls-tree', '-r', '--name-only', rev, '--', d);
++      if (ls.status !== 0) return unread('git ls-tree', ls.stderr);
++      for (const p of ls.stdout.split('\n').filter(Boolean)) P.add(p);
++    }
++  }
++  // each window lane: its covered entries, unreadable first
++  const hits = [];
++  for (const w of win) {
++    const bad = (why) => `R5: cannot read the covered paths of lane ${w.lane} ${w.task} (${w.worktree}): ${why}; the fold cannot be proved to leave its window untouched (fail closed)`;
++    const L = laneLaunchOf({ board, lane: w.lane, cardFile: w.cardFile });
++    if (!L) return bad('no launch commit');
++    const atHead = showAt(head, w.cardFile);
++    if (atHead === null) return bad('card unreadable at head');
++    const atL = showAt(L, w.cardFile);
++    if (atL === null) return bad(`card unreadable at ${L.slice(0, 9)}`);
++    const atTip = showAt(w.tip, w.cardFile);
++    if (atTip === null) return bad(`card unreadable at ${String(w.tip).slice(0, 9)}`);
++    let onDisk = null;
++    try { onDisk = fs.readFileSync(path.join(w.worktree, w.cardFile), 'utf8'); } catch { onDisk = null; }
++    const sets = [atL, atTip, onDisk, atHead].filter((x) => x !== null).map(filesEntries);
++    if (sets.every((s) => s === null)) return bad('no Files line');
++    const entries = sets.flatMap((s) => s ?? []);
++    const own = [];
++    for (const p of P) {
++      if (!p.startsWith('backlog/tasks/')) continue;
++      const h = showAt(head, p); const t2 = showAt(T, p);
++      if (h === null && t2 === null) return bad(`card unreadable at ${p}`);
++      if (`${h ?? ''}\n${t2 ?? ''}`.includes(`@lane-${w.lane}`)) own.push(p);
++    }
++    const ps = [...new Set([...[...P].filter((p) => coveredBy(entries, p)), ...own])];
++    if (ps.length) hits.push({ w, ps });
++  }
++  // the four keys, read only when the fold touches the table
++  if (P.has(TABLE)) {
++    if (conflicts.includes(TABLE)) return `R5: the fold conflicts in ${TABLE} while lane(s) are in the review-to-close window: ${names(win)}; the four keys cannot be compared (resolve by hand in a merge commit of the same form; Spec 137 7.4)`;
++    const read = (text, where) => { try { const j = JSON.parse(text ?? ''); if (!j || typeof j !== 'object') throw new Error('not an object'); return { j }; } catch (e) { return { err: unread(`${TABLE} at ${where}`, e.message) }; } };
++    const a = read(showAt(head, TABLE), 'head');
++    if (a.err) return a.err;
++    const tree = mtLines[0] ?? '';
++    const b = read(tree ? showAt(tree, TABLE) : null, 'the merged tree');
++    if (b.err) return b.err;
++    const changed = CLOSE_KEYS.filter((k) => JSON.stringify(a.j[k]) !== JSON.stringify(b.j[k]));
++    if (changed.length) return `R5: this fold changes ${changed.join(', ')} of ${TABLE} while lane(s) are in the review-to-close window: ${names(win)} (their close compares these keys with the board's, check-lane-close.mjs:1060; Spec 137 7.4; fold after their close)`;
++  }
++  if (hits.length) return `R5: lane(s) in the review-to-close window whose covered paths this fold changes: ${hits.map(({ w, ps }) => `${w.lane} ${w.task} ${w.stage}${w.folder ? ` (${path.relative(w.worktree, w.folder)})` : ''}: ${ps.slice(0, 5).join(', ')}${ps.length > 5 ? ', ...' : ''}`).join('; ')} (Spec 137 7.4; fold after their close)`;
++  return null;
++}
++
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });
+diff --git a/scripts/analysis/backlog-lane.mjs b/scripts/analysis/backlog-lane.mjs
+index 562276c8b562a24b8b3312c7405eb306cb10dcf1..878532b6f6aa9d7adead6513f6a6f5816e11b2c4 100644
+--- a/scripts/analysis/backlog-lane.mjs
++++ b/scripts/analysis/backlog-lane.mjs
+@@ -171,7 +171,7 @@ const PRACTICE_LINES = [
+ ];
+ // task-509 C2 (plan section 1(c)): the board-merge sentence of Spec 137 7.4 (137_mcqueue.md:218), in every brief; L3 reads it from 7.4 so the two copies cannot drift
+ const MERGE_LINE = "Board merges into a lane (Spec 137 7.4, task-509): A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.";
+-const PRACTICE_4 = 'Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit.';
++const PRACTICE_4 = 'Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live.';
+ const sectionFlags = CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
+ const lensLine = (task, ctx, lists) => {
+   const ctxArgs = `--context ${ctx} ${sectionFlags}`;
+diff --git a/scripts/analysis/rule-lists.json b/scripts/analysis/rule-lists.json
+index 03a6e9fd6eaccf8b2663c7cc17a7acb67c1fb512..13e9dc9f1a437373c7e7c4108d952392a288f7ce 100644
+--- a/scripts/analysis/rule-lists.json
++++ b/scripts/analysis/rule-lists.json
+@@ -21,7 +21,10 @@
+     "exempt docs/reports/generated/127-surface-review-queue.md: proved by generate-surface-registry.mjs --check (scripts/violations/generate-surface-registry.mjs: the file is rebuilt from the census and compared, DRIFT and exit 1 otherwise; run at commit by .husky/pre-commit and at push by the suite through src/tests/surface-registry.infra.test.ts, red proof its tampered-census canary; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-475, RR-0550 MORNING-DECISIONS.md:2844)",
+     "exempt mobile/package-lock.json: proved by npm ci in Mobile CI (.github/workflows/mobile-ci.yml: its three jobs run npm ci --legacy-peer-deps in mobile/; npm ci exits with an error, and does not rewrite the lockfile, when mobile/package.json and the lockfile disagree; it runs on a pull request or a push to main that touches mobile/** and at every clean install, not in the pre-commit hook or the push suite; it is not a byte-for-byte rebuild like the checks above; the file is written by npm from mobile/package.json, which stays in the review) (task-477, RR-0564 MORNING-DECISIONS.md:2915)",
+     "exempt docs/reports/loop-records/**: proved by loop-gate-eval.mjs record_differs_from_run (scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs:307-331: it compares the newest record only, for the cases the run covers, each such case's status and got_sha against a fresh run of the scorer, record_differs_from_run:<id> otherwise; a case of a group the run did not run is skipped, an accepted case that a named finding covers may differ from a fresh fail, and the comparison is not run in CI (:287, :369), on a metadata-only commit (:380) or on an out-of-scope commit (:385); what proves a record when the comparison does not run: for the newest record the shape and binding hash (loop-record.mjs checkRecordShape :138-159), the bound inputs (checkBound :180-195) and the decision (loop-decide.mjs checkDecision :90-99), for every record add-only (checkRecordsAddOnly :198, writeRecordExclusive :214); CI (gate.mjs --ci on pull requests to main and pushes to main) runs these record stages without a scorer run; an older record rests on add-only and the checks it passed when written; run at commit by .husky/pre-commit:19 gate.mjs --staged through the loop arm (scripts/analysis/mcbylaws/gate.mjs:45, :280) and at push (:481); a record that reaches a branch by a clean merge commit skips pre-commit and is judged at push: externalArmLines (gate.mjs:158-176) passes the push base and the pushed tip, the arm reads the range base..tip, a merge included (loop-gate-context.mjs:463-470), and scores the tip's committed tree (:586-597); behaviour pinned in src/tests/mcbylaws-loop-gate-eval.logic.test.ts:1063-1076 (got_sha and status); no run rebuilds the free text reason, accepted_findings and decision, which only checkDecision checks) (task-490, RR-0690 decision 1, MORNING-DECISIONS.md:3559)",
+-    "exempt docs/reports/generated/rule-lists-by-kind.md: proved by rule-lists.mjs page --check (scripts/analysis/rule-lists.mjs:866-874: the page is rebuilt by renderPage (:552) from this table and the documents it names and compared byte for byte, exit 1 otherwise; run at commit by .husky/pre-commit:44 (pinned in src/tests/hooks-composition.infra.test.ts:344) and at push by the suite through src/tests/backlog/rule-lists.logic.test.ts:478; gate J registry row scripts/analysis/gates/generated-docs.mjs:53; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-490, RR-0690 decision 6, MORNING-DECISIONS.md:3559)"
++    "exempt docs/reports/generated/rule-lists-by-kind.md: proved by rule-lists.mjs page --check (scripts/analysis/rule-lists.mjs:866-874: the page is rebuilt by renderPage (:552) from this table and the documents it names and compared byte for byte, exit 1 otherwise; run at commit by .husky/pre-commit:44 (pinned in src/tests/hooks-composition.infra.test.ts:344) and at push by the suite through src/tests/backlog/rule-lists.logic.test.ts:478; gate J registry row scripts/analysis/gates/generated-docs.mjs:53; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-490, RR-0690 decision 6, MORNING-DECISIONS.md:3559)",
++    "exempt mobile/assets/icon.png: proved by brand-images.logic.test.ts (g) (src/tests/surfaces/brand-images.logic.test.ts: the written file is decoded with node:zlib and held to the drawing's rules: 1024 RGB, paper corners, every non-paper pixel inside the clear space, not the task-313 file; with mobile/__tests__/appIcon.test.ts: size, colour type, not an Expo template file; this is the shape-only kind of exempt row, weaker than the rows proved by a rebuild: it is not a rebuild compared with the file and no hash is pinned, so a hand-made PNG of the right shape would pass; the image is rasterised on macOS by Chromium and the generator only reports whether its bytes repeat (scripts/surfaces/brand-images.ts:197-199); the SVG builders stay in the review with their tests (a) to (f)) (task-516, RR-0840 Q1, MORNING-DECISIONS.md:4440)",
++    "exempt mobile/assets/adaptive-icon.png: proved by brand-images.logic.test.ts (g) (src/tests/surfaces/brand-images.logic.test.ts: the written file is decoded with node:zlib and held to the drawing's rules: 1024 RGBA, alpha 0 outside the 626 px circle; with mobile/__tests__/appIcon.test.ts: size, colour type, not an Expo template file; this is the shape-only kind of exempt row, weaker than the rows proved by a rebuild: it is not a rebuild compared with the file and no hash is pinned, so a hand-made PNG of the right shape would pass; the image is rasterised on macOS by Chromium and the generator only reports whether its bytes repeat (scripts/surfaces/brand-images.ts:197-199); the SVG builders stay in the review with their tests (a) to (f)) (task-516, RR-0840 Q1, MORNING-DECISIONS.md:4440)",
++    "exempt mobile/assets/splash-lockup.png: proved by brand-images.logic.test.ts (g) (src/tests/surfaces/brand-images.logic.test.ts: the written file is decoded with node:zlib and held to the drawing's rules: 600 RGBA, alpha 0 outside radius 288 px, imageWidth 200 in app.json; with mobile/__tests__/appIcon.test.ts: size, colour type, not an Expo template file; this is the shape-only kind of exempt row, weaker than the rows proved by a rebuild: it is not a rebuild compared with the file and no hash is pinned, so a hand-made PNG of the right shape would pass; the image is rasterised on macOS by Chromium and the generator only reports whether its bytes repeat (scripts/surfaces/brand-images.ts:197-199); the SVG builders stay in the review with their tests (a) to (f)) (task-516, RR-0840 Q1, MORNING-DECISIONS.md:4440)"
+   ],
+   "contract_version": 1,
+   "base_ref": "wf2/board",
+@@ -258,7 +261,7 @@
+       "why": "ADDED by COMPLY.2 (not in the starting rows): test files are governed by the engineering standards (testing, section 5). V2.LIST (task-406): the standards are attached whole (eng-all); also tests/**, scripts/tests/** and supabase/tests/** (coverage review 2026-11-20: unmatched)"
+     }
+   ],
+-  "exempt": ["docs/reports/lanes/**", "docs/reports/reviews/**", "src/tests/fixtures/surfaces/*/*.mobile.json", "src/tests/fixtures/surfaces/*/*.web.json", "src/tests/fixtures/surfaces/*/*.admin.json", "src/tests/fixtures/surfaces/*/*.pdf.json", "src/tests/fixtures/report-page/*.mobile.json", "src/tests/fixtures/report-page/*.web.json", "src/tests/fixtures/report-page/*.admin.json", "src/tests/fixtures/report-page/*.pdf.json", "src/tests/fixtures/report-page/props/*.mobile.json", "mobile/__tests__/fixtures/surfaces/*.goldens.json", "docs/reports/generated/127-surface-registry.md", "docs/reports/generated/127-surface-review-queue.md", "mobile/package-lock.json", "docs/reports/loop-records/**", "docs/reports/generated/rule-lists-by-kind.md"],
++  "exempt": ["docs/reports/lanes/**", "docs/reports/reviews/**", "src/tests/fixtures/surfaces/*/*.mobile.json", "src/tests/fixtures/surfaces/*/*.web.json", "src/tests/fixtures/surfaces/*/*.admin.json", "src/tests/fixtures/surfaces/*/*.pdf.json", "src/tests/fixtures/report-page/*.mobile.json", "src/tests/fixtures/report-page/*.web.json", "src/tests/fixtures/report-page/*.admin.json", "src/tests/fixtures/report-page/*.pdf.json", "src/tests/fixtures/report-page/props/*.mobile.json", "mobile/__tests__/fixtures/surfaces/*.goldens.json", "docs/reports/generated/127-surface-registry.md", "docs/reports/generated/127-surface-review-queue.md", "mobile/package-lock.json", "docs/reports/loop-records/**", "docs/reports/generated/rule-lists-by-kind.md", "mobile/assets/icon.png", "mobile/assets/adaptive-icon.png", "mobile/assets/splash-lockup.png"],
+   "no_files_default": { "types": ["record"], "row": "queue-records" },
+   "increment_docs": {
+     "F": "inc-F", "S": "inc-S", "1-2": "inc-1-2", "1": "inc-1", "3": "inc-3", "4": "inc-4", "5": "inc-5", "6": "inc-6",
+diff --git a/src/tests/backlog/backlog-fold.logic.test.ts b/src/tests/backlog/backlog-fold.logic.test.ts
+index 238ec0818d6fef760246368fe121da163e10b6c3..a4e2aee1846a0b0e7825be62a6f2dd48496a8b76 100644
+--- a/src/tests/backlog/backlog-fold.logic.test.ts
++++ b/src/tests/backlog/backlog-fold.logic.test.ts
+@@ -108,12 +108,13 @@ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
+     refused(fold(b), /R4: close first: task-\d+ is RUNNING in the lane tip/);
+     unchanged(b, before);
+   });
+-  it('F3: another live RUNNING lane with an untracked in-out-code-review-p1.txt is refused naming it; controls: that lane BUILT with its tip in the board, a branch with out files but no worktree, a lane with no review files', () => {
+-    const mkOther = (b: B) => { const t2 = mk(b.board, 'Other card', ['-d', 'Files: src/y.ts', '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
+-    const b = makeBoard(); const l2 = mkOther(b); closedLane(b);
++  // task-516 part C (RR-0842): the first block's other lane covers src/x.ts, which the fold changes, so the narrowed R5 still refuses it
++  it('F3: another live RUNNING lane with an untracked in-out-code-review-p1.txt whose Files line covers a path the fold changes is refused naming it and the path; controls: that lane BUILT with its tip in the board, a branch with out files but no worktree, a lane with no review files', () => {
++    const mkOther = (b: B, files = 'src/y.ts') => { const t2 = mk(b.board, 'Other card', ['-d', `Files: ${files}`, '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
++    const b = makeBoard(); const l2 = mkOther(b, 'src/y.ts, src/x.ts'); closedLane(b);
+     write(l2.wt, `${LD('t2')}/TASK`, `${l2.task}\n`); work(l2, { 'src/y.ts': 'y\n' }); write(l2.wt, `${LD('t2')}/in-out-code-review-p1.txt`, 'input\n');
+     const before = stateOf(b);
+-    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\)`));
++    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): src/x\\.ts \\(Spec 137 7\\.4; fold after their close\\)`));
+     unchanged(b, before);
+     // control 1: the other card BUILT on the board with its tip in the board is not live
+     const c = makeBoard(); const o = mkOther(c); write(o.wt, `${LD('t2')}/out-code-review.txt`, 'x\n');
+@@ -189,10 +190,10 @@ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
+     const b = makeBoard(); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n' });
+     write(b.board, 'stray.txt', 'x');
+     refused(fold(b), /R2: /);
+-    const c = makeBoard(); const t2 = mk(c.board, 'Other card', ['-d', 'Files: src/y.ts', '--type', 'build']); G(c.board, 'add', '-A'); G(c.board, 'commit', '-q', '-m', 'other'); const o = take(c, t2, 't2');
++    const c = makeBoard(); const t2 = mk(c.board, 'Other card', ['-d', 'Files: src/y.ts, src/x.ts', '--type', 'build']); G(c.board, 'add', '-A'); G(c.board, 'commit', '-q', '-m', 'other'); const o = take(c, t2, 't2'); // task-516 part C: t2 covers src/x.ts, which t1 changes
+     closedLane(c); write(o.wt, `${LD('t2')}/TASK`, `${t2}\n`); work(o, { 'src/y.ts': 'y\n' }); write(o.wt, `${LD('t2')}/out-code-review.txt`, 'x\n');
+     backlog(c.board, ['task', 'edit', c.task, '--append-notes', 'board edit']); G(c.board, 'add', '-A'); G(c.board, 'commit', '-q', '-m', 'board edit');
+-    refused(fold(c), /R5: /);
++    refused(fold(c), /R5: lane\(s\) in the review-to-close window whose covered paths this fold changes: t2 /);
+   });
+ });
+ 
+@@ -435,3 +436,119 @@ describe('task-498 C4: liveLanes and the push check (RR-0762 D2 wide)', () => {
+     expect(p.wt).toMatch(/wt-p1$/);
+   });
+ });
++
++// task-516 part C (RR-0842 "Q2 yes"; Spec 137 7.4): R5 refuses a fold only for a window lane whose covered paths the fold changes, a change to one of the four close-check keys of
++// scripts/analysis/rule-lists.json, or a lane whose state cannot be read; no override flag, and --dry-run refuses what a live run refuses; the push check is unchanged
++describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
++  const TABLE = 'scripts/analysis/rule-lists.json';
++  const tableWith = (extra: Record<string, unknown>) => `${JSON.stringify({ ...extra, lists: { gen: { file: 'docs/gen.md', whole: true, generated_by: 'scripts/gen.mjs' } } }, null, 2)}\n`;
++  const other = (b: B, files: string) => { const t2 = mk(b.board, 'Other card', ['-d', `Files: ${files}`, '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card'); return take(b, t2, 't2'); };
++  const review = (l: L) => { write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`); work(l, { 'src/y.ts': 'y\n' }); write(l.wt, `${LD(l.name)}/in-out-code-review-p1.txt`, 'input\n'); };
++  const cardOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;
++  type WR = (a: { board: string; head: string; T: string; win: unknown[]; showAt: (rev: string, p: string) => string | null }) => string | null;
++  const mod = async () => await import(SCRIPT) as { windowRefusal: WR; laneLaunchOf: (a: { board: string; lane: string; cardFile: string }) => string | null };
++  const fw1 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const l1 = closedLane(b); review(l2); return { b, l1, l2 }; };
++  const fw4 = () => { const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const rel = cardOf(b, l2.task); const l1 = take(b, b.task, 't1'); work(l1, { 'src/x.ts': '2\n', [rel]: `${fs.readFileSync(path.join(b.board, rel), 'utf8')}\nedited by t1\n` }); close(l1); review(l2); return { b, l2, rel }; };
++  it('FW1: a window lane whose Files line covers none of the fold\'s paths does not block it (two parents); the push check still names that lane (exit 3)', () => {
++    const { b, l1, l2 } = fw1(); const T = headOf(l1.wt); const old = headOf(b.board);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(parents(b.board)).toEqual([old, T]);
++    const p = run('node', [SCRIPT, '--push-check', '--board', b.board], { env: b.env });
++    expect(p.status, p.stdout + p.stderr).toBe(3);
++    expect(p.stderr).toContain(`t2 ${l2.task} output review`);
++  });
++  for (const key of ['base_ref', 'finished_statuses', 'protected_paths', 'exempt']) {
++    it(`FW2: a fold that changes ${key} of the table is refused while a lane is in the window, naming the key`, () => {
++      const b = makeBoard(); const l2 = other(b, 'src/y.ts'); closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: tableWith({ [key]: ['changed'] }) } }); review(l2);
++      const before = stateOf(b);
++      refused(fold(b), new RegExp(`R5: this fold changes ${key} of scripts/analysis/rule-lists\\.json while lane\\(s\\) are in the review-to-close window: t2 ${l2.task} output review`));
++      unchanged(b, before);
++    });
++  }
++  it('FW2 control: a fold that changes only lists in the table is not refused by R5', () => {
++    const b = makeBoard(); const l2 = other(b, 'src/y.ts');
++    closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: `${JSON.stringify({ lists: { gen: { file: 'docs/gen.md', whole: true, generated_by: 'scripts/gen.mjs' }, more: { file: 'docs/src.txt', whole: true } } }, null, 2)}\n` } }); review(l2);
++    const r = fold(b);
++    expect(r.stderr).not.toMatch(/R5: /);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++  });
++  it('FW3: a window lane covering docs/gen.md is refused although the lane changes only src/x.ts, because the fold\'s writer rewrites docs/gen.md on every fold', () => {
++    const b = makeBoard(); const l2 = other(b, 'docs/gen.md'); closedLane(b); review(l2);
++    const before = stateOf(b);
++    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): docs/gen\\.md \\(`));
++    unchanged(b, before);
++  });
++  it('FW4: a fold whose diff edits the window lane\'s own card is refused naming the card path', () => {
++    const { b, l2, rel } = fw4();
++    const before = stateOf(b);
++    const r = fold(b);
++    refused(r, new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review`));
++    expect(r.stderr).toContain(rel);
++    unchanged(b, before);
++  });
++  it('FW5: a window lane whose branch deletes its card is refused as unreadable; a listed worktree with a deleted branch ref gives the liveLanes R5 line', () => {
++    const b = makeBoard(); const l2 = other(b, 'src/y.ts'); const rel = cardOf(b, l2.task); closedLane(b); review(l2);
++    G(l2.wt, 'rm', '-q', rel); { const e = G(l2.wt, 'commit', '-q', '-m', `drop card\n\nTask: ${l2.task}\n`); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    const before = stateOf(b);
++    refused(fold(b), new RegExp(`R5: cannot read the covered paths of lane t2 ${l2.task} \\(\\S+\\): card unreadable at [0-9a-f]{9}; the fold cannot be proved to leave its window untouched \\(fail closed\\)`));
++    unchanged(b, before);
++    const c = makeBoard(); const m2 = other(c, 'src/y.ts'); closedLane(c); review(m2);
++    G(c.board, 'update-ref', '-d', 'refs/heads/wf2/t2');
++    refused(fold(c), /R5: cannot read lane t2 \(\S*wt-t2\): branch wf2\/t2 does not resolve; the window cannot be proved empty/);
++  });
++  it('FW5c: the fold changes the table and the board copy is not valid JSON: refused as unreadable', () => {
++    const b = makeBoard(); write(b.board, TABLE, '{ not json\n'); G(b.board, 'commit', '-qam', 'board table broken');
++    const l2 = other(b, 'src/y.ts'); closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: tableWith({ base_ref: 'x' }) } }); review(l2);
++    const before = stateOf(b);
++    refused(fold(b), /R5: cannot read the fold's changed paths \(scripts\/analysis\/rule-lists\.json at head: .*\); the window cannot be proved untouched \(fail closed\)/);
++    unchanged(b, before);
++  });
++  it('FW5d: the lane and the board edit the same key line of the table: refused with the conflict line, not the parse line', () => {
++    const b = makeBoard(); const l2 = other(b, 'src/y.ts'); closedLane(b, { files: { 'src/x.ts': '2\n', [TABLE]: tableWith({ base_ref: 'lane' }) } }); review(l2);
++    write(b.board, TABLE, tableWith({ base_ref: 'board' })); G(b.board, 'commit', '-qam', 'board table edit');
++    const before = stateOf(b);
++    const r = fold(b);
++    refused(r, new RegExp(`R5: the fold conflicts in scripts/analysis/rule-lists\\.json while lane\\(s\\) are in the review-to-close window: t2 ${l2.task} output review`));
++    expect(r.stderr).not.toMatch(/cannot read the fold's changed paths/);
++    unchanged(b, before);
++  });
++  it('FW5e: windowRefusal on a folder that is not a repository, with a lane in the window, refuses as unreadable; with an empty window it returns null', async () => {
++    const m = await mod();
++    const win = [{ lane: 't2', task: 'task-2', stage: 'output review', worktree: '/nowhere', tip: 'c'.repeat(40), cardFile: 'backlog/tasks/task-2 - x.md', folder: null }];
++    expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win, showAt: () => null })).toMatch(/^R5: cannot read the fold's changed paths/);
++    expect(m.windowRefusal({ board: tmp('empty'), head: 'a'.repeat(40), T: 'b'.repeat(40), win: [], showAt: () => null })).toBeNull();
++  });
++  it('FW6: --dry-run refuses exactly what a live run refuses (FW4: exit 3 both, same stderr); on FW1 it exits 0 and writes nothing', () => {
++    const { b } = fw4();
++    const dr = fold(b, ['--dry-run']); const live = fold(b);
++    expect(dr.status).toBe(3); expect(live.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
++    const c = fw1().b; const before = stateOf(c);
++    const r = fold(c, ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stdout).toContain('dry run: nothing written');
++    unchanged(c, before);
++  });
++  it('FW7: the launch commit R5 reads for a window lane equals launchCommitOf of the close check, run in the fixture board', async () => {
++    const { b, l2 } = fw1(); const rel = cardOf(b, l2.task);
++    const mine = (await mod()).laneLaunchOf({ board: b.board, lane: 't2', cardFile: rel });
++    const clc = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
++    const r = run('node', ['--input-type=module', '-e', `import { launchCommitOf } from ${JSON.stringify(clc)}; process.stdout.write(String(launchCommitOf({ ref: 'refs/heads/wf2/board', laneAssign: '@lane-t2', file: ${JSON.stringify(rel)} })));`], { cwd: b.board });
++    expect(r.status, r.stderr).toBe(0);
++    expect(mine).toMatch(/^[0-9a-f]{40}$/);
++    expect(mine).toBe(r.stdout.trim());
++  });
++  it('FW8: Spec 137 7.4 states the narrowed R5', () => {
++    const spec = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
++    const line = spec.split('\n').find((l) => l.startsWith('A lane is folded into the board with')) ?? '';
++    for (const s of ['RR-0842', 'whose covered paths the fold changes', 'base_ref, finished_statuses, protected_paths or exempt', 'cannot be read']) expect(line).toContain(s);
++  });
++  it('FW9: a board commit after the lane tip that adds src/x.ts to the window lane\'s Files line makes the fold of a src/x.ts change refused naming that lane', () => {
++    const { b, l2 } = fw1();
++    { const e = backlog(b.board, ['task', 'edit', l2.task, '-d', 'Files: src/y.ts, src/x.ts']); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board widens t2');
++    const before = stateOf(b);
++    refused(fold(b), new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): src/x\\.ts`));
++    unchanged(b, before);
++  });
++});
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index 5df8a8f61e3a80fa8d232bbb4694cd7c79e79f2d..572e2ce6b79c12ad0fa98d391f61efc4d60dfd5f 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -422,12 +422,28 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+   it('SO1: build and fix briefs hold lane practice 4 (only after STATION PASS); a record-only brief does not', () => {
+     for (const ty of ['build', 'fix']) {
+       const e = lensBrief(ty, 'scripts/analysis/x.mjs, src/tests/');
+-      expect(e, ty).toContain('Lane practice 4 (RR-0751; Spec 137 note 2026-12-02, dated 2026-12-04): the orchestrator runs the station suite on the last work commit');
++      // task-516 part A (RR-0751, RR-0839): the lane runs the station suite, not the orchestrator
++      expect(e, ty).toContain('Lane practice 4 (RR-0751, RR-0839; Spec 137 note 2026-12-02, dated 2026-12-04, corrected 2026-12-06): the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>)');
++      expect(e, ty).toContain('with the worktree clean (everything committed, saved reports included)');
++      expect(e, ty).toContain('writes and commits nothing until the run ends');
++      expect(e, ty).toContain('one suite at a time');
++      expect(e, ty).toContain('never run two at once');
+       expect(e, ty).toContain('only after STATION PASS on that commit');
++      expect(e, ty).toContain('read with station.sh status <lane worktree>');
++      expect(e, ty).toContain('the orchestrator writes nothing into the lane worktree while the run is live');
++      expect(e, ty).not.toContain('the orchestrator runs the station suite');
+     }
+     const r = lensBrief('record', 'docs/specs/00-architecture/08_agents.md');
+     expect(r).not.toContain('Lane practice 4');
+     expect(r).not.toContain('only after STATION PASS');
++    // the Spec 137 note: prior text kept, one dated note of task-516 part A appended on the same line
++    const specText = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
++    expect(specText.split('(M-246, prior text kept; task-516 part A, lane mcfix516;').length - 1).toBe(1);
++    const note = specText.split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a')) ?? '';
++    expect(note).toContain('(4) the orchestrator runs the station suite');
++    expect(note).toContain('RR-0839');
++    expect(note).toContain('the lane runs the station suite on its last work commit (bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>) with the worktree clean (everything committed, saved reports included), and writes and commits nothing until the run ends (the station refuses a dirty worktree and fails a run whose worktree changed); the station allows one suite at a time, so a refusal for a held lock means wait and run it again, never run two at once; the lane makes its review inputs only after STATION PASS on that commit, read with station.sh status <lane worktree>; the orchestrator writes nothing into the lane worktree while the run is live');
++    expect(specText.split('the orchestrator runs the station suite').length - 1).toBe(1);
+   });
+   // task-375 FIX.TOOLS D11 (Spec 08 section 7 rule 4 dated note, 08_agents.md:338; scripts/deepseek-review.js:189 fills "(no pasted context provided)" when --context is absent):
+   // every plan lens command carries --context, as the output lens commands do.
+diff --git a/src/tests/backlog/rule-lists-table.logic.test.ts b/src/tests/backlog/rule-lists-table.logic.test.ts
+index 914146f64bad820d9b31b98a8f4c764eba3ca87a..9f49a90fd6deb5149973356ff3cb949ca7b83eb8 100644
+--- a/src/tests/backlog/rule-lists-table.logic.test.ts
++++ b/src/tests/backlog/rule-lists-table.logic.test.ts
+@@ -148,21 +148,21 @@ describe('V2.LIST round 5: an in-scope census entry with no route file is skippe
+ // the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed. task-475 (RR-0550, MORNING-DECISIONS.md:2844): it also lists the two generated 127 surface reports (generated reports, not goldens), which generate-surface-registry.mjs --check proves. task-477 (RR-0564, MORNING-DECISIONS.md:2915): it also lists mobile/package-lock.json, written by npm from mobile/package.json, which npm ci in Mobile CI checks against package.json (not a byte-for-byte rebuild). task-490 (RR-0690 decisions 1 and 6, MORNING-DECISIONS.md:3559): it also lists the loop round records docs/reports/loop-records/** (proved by the loop gate's newest-record fresh-run comparison record_differs_from_run, with the record shape, binding hash and add-only; not a rebuild of the file) and the generated page docs/reports/generated/rule-lists-by-kind.md (rule-lists.mjs page --check).
+ describe('V2.LIST round 7: golden snapshot files are exempt from the review material, each glob names the check that proves it', () => {
+   const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check', 'generate-surface-registry.mjs --check'];
+-  // task-477: a glob whose check is its own; no other glob may borrow the name, and this glob may name no other check; task-490: the loop records and the rules page
+-  const OWN: Record<string, string> = { 'mobile/package-lock.json': 'npm ci in Mobile CI', 'docs/reports/loop-records/**': 'loop-gate-eval.mjs record_differs_from_run', 'docs/reports/generated/rule-lists-by-kind.md': 'rule-lists.mjs page --check' };
++  // task-477: a glob whose check is its own; no other glob may borrow the name, and this glob may name no other check; task-490: the loop records and the rules page; task-516 part B (RR-0840 Q1): the three brand images
++  const OWN: Record<string, string> = { 'mobile/package-lock.json': 'npm ci in Mobile CI', 'docs/reports/loop-records/**': 'loop-gate-eval.mjs record_differs_from_run', 'docs/reports/generated/rule-lists-by-kind.md': 'rule-lists.mjs page --check', 'mobile/assets/icon.png': 'brand-images.logic.test.ts (g)', 'mobile/assets/adaptive-icon.png': 'brand-images.logic.test.ts (g)', 'mobile/assets/splash-lockup.png': 'brand-images.logic.test.ts (g)' };
+   const raw = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { exempt: string[]; $comment: string[] };
+   const matcher = async () => (await import(path.join(ROOT, 'scripts/analysis/mcbylaws/paths.mjs'))) as { matchesAny: (globs: string[], p: string) => boolean };
+   it('a real golden file of each folder is exempt (the surface folders, the report folder, the report-page captures and their mobile views)', async () => {
+     const { matchesAny } = await matcher();
+     const ex = raw().exempt;
+-    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md', 'mobile/package-lock.json', 'docs/reports/loop-records/1/round-85.json', 'docs/reports/generated/rule-lists-by-kind.md']) {
++    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md', 'mobile/package-lock.json', 'docs/reports/loop-records/1/round-85.json', 'docs/reports/generated/rule-lists-by-kind.md', 'mobile/assets/icon.png', 'mobile/assets/adaptive-icon.png', 'mobile/assets/splash-lockup.png']) {
+       expect(matchesAny(ex, p), p).toBe(true);
+     }
+   });
+   it('a code file, the manifest, a script or a nested golden-looking file is NOT exempt', async () => {
+     const { matchesAny } = await matcher();
+     const ex = raw().exempt;
+-    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md', 'mobile/package.json', 'package-lock.json', 'package.json', 'mobile/x/package-lock.json', 'mobile/package-lock.json.bak', 'docs/reports/generated/x/rule-lists-by-kind.md', 'docs/reports/generated/rule-lists-by-kind.md.bak', 'docs/reports/loop-records.md', 'docs/reports/loop-records-x/1.json', 'docs/reports/x/loop-records/1/round-1.json', 'docs/reports/red-evidence/INC7/inc7-panel-red.txt']) {
++    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md', 'mobile/package.json', 'package-lock.json', 'package.json', 'mobile/x/package-lock.json', 'mobile/package-lock.json.bak', 'docs/reports/generated/x/rule-lists-by-kind.md', 'docs/reports/generated/rule-lists-by-kind.md.bak', 'docs/reports/loop-records.md', 'docs/reports/loop-records-x/1.json', 'docs/reports/x/loop-records/1/round-1.json', 'docs/reports/red-evidence/INC7/inc7-panel-red.txt', 'mobile/assets/favicon.png', 'mobile/assets/splash-icon.png', 'scripts/surfaces/brand-images.ts', 'mobile/app.json']) {
+       expect(matchesAny(ex, p), p).toBe(false);
+     }
+   });
+@@ -203,7 +203,7 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
+     const text = t.$comment.join('\n');
+     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+     const golden = t.exempt.filter((g) => g !== 'docs/reports/lanes/**' && g !== 'docs/reports/reviews/**');
+-    expect(golden.length).toBe(15);
++    expect(golden.length).toBe(18);
+     const unnamed = (globs: string[], comment: string) => globs.filter((g) => !(OWN[g] ? [OWN[g]] : CHECKS).some((c) => new RegExp(esc(g) + '[^\\n]*proved by[^\\n]*' + esc(c)).test(comment)));
+     expect(unnamed(golden, text)).toEqual([]);
+     expect(unnamed([...golden, 'src/tests/fixtures/zzz/*.json'], text)).toEqual(['src/tests/fixtures/zzz/*.json']);
+@@ -229,6 +229,22 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
+     expect(honest(line!)).toBe(true);
+     expect(honest(`${line} compared byte for byte`)).toBe(false);
+   });
++  // task-516 part B (RR-0840 Q1, MORNING-DECISIONS.md:4440): the three brand images the generator scripts/surfaces/brand-images.ts writes are exempt, each proved by the decoded-pixel case (g)
++  // of brand-images.logic.test.ts (shape, colour type, clear space), not by a rebuild; their comment lines must say they are the shape-only kind and never claim byte for byte
++  it('the named check of the brand images exists: brand-images.logic.test.ts decodes each of the three files (planted defect: a test without one fails); each comment line is the shape-only kind and does not claim a byte-for-byte rebuild', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/tests/surfaces/brand-images.logic.test.ts'), 'utf8');
++    const decodes = (s: string) => ['icon.png', 'adaptive-icon.png', 'splash-lockup.png'].every((n) => s.includes(`decodePng(ASSET('${n}'))`));
++    expect(decodes(src)).toBe(true);
++    expect(decodes(src.split("decodePng(ASSET('splash-lockup.png'))").join('null'))).toBe(false);
++    const honest = (l: string) => !/byte.for.byte/i.test(l) && /shape-only kind/.test(l);
++    for (const n of ['icon.png', 'adaptive-icon.png', 'splash-lockup.png']) {
++      const line = raw().$comment.find((l) => l.startsWith(`exempt mobile/assets/${n}:`));
++      expect(line, n).toBeDefined();
++      expect(honest(line!), n).toBe(true);
++      expect(honest(`${line} compared byte for byte`), n).toBe(false);
++      expect(honest(line!.replace('shape-only kind', 'rebuilt kind')), n).toBe(false);
++    }
++  });
+   // task-490 (RR-0690 decision 6): the rules page is proved by page --check, run at commit.
+   it('the named check of docs/reports/generated/rule-lists-by-kind.md exists: the pre-commit hook runs rule-lists.mjs page --check (planted defect: a hook that writes instead, or comments it out, fails)', () => {
+     const hook = fs.readFileSync(path.join(ROOT, '.husky/pre-commit'), 'utf8');
+
