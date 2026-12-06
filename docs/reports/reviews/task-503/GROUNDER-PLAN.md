@@ -90,4 +90,4 @@ regression#12 REJECTED docs/reports/reviews/task-503/context-r4.md:87 "At launch
 - exploit: none (no sensitive file read for exploit paths in a plan review)
 - red-green: none (no test was run; red and green claims were read, not executed)
 
-Plan: task-503 sha256:6e6dcf7851ed
+Plan: task-503 sha256:aad8d4a44bf0
