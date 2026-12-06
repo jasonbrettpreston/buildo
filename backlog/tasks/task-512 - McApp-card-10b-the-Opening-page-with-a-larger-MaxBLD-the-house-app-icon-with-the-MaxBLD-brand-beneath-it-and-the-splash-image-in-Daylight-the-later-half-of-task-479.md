@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T01:08:00Z'
+updated_date: '2026-12-06T01:20:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -628,4 +628,6 @@ C3 (assets and splash). Red: red-3-mobile.out (appIcon: the re-pinned splash ent
 C4 (the account-linking sheet descriptor). generate-surface-registry --check on the unedited tree: clean (c4-registry-clean-before.out). Red: the census row alone edited, --check refused (red-4.out, 127-surface-registry.md stale). Then the writer and --emit-descriptors; --check clean (green-4.out). The row's why texts (outputs, the linking_email_guard check, emits) and its evidence (gate, emits, outputs, guards.session, errors, emits) now point at mobile/src/hooks/useProviderSignIn.ts (handleAuthError :150-176, linkPendingIdentity :95-148, the events :166 shown, :126 completed, :105 failed) and sign-in.tsx :116 (the hook call) and :587 (the sheet mount), re-read at the lane head. Only 127-surface-registry.md moved; the review queue page is unchanged. surface-conformance.logic first runs at the station.
 
 2026-12-05 session 4: current-checks at 7942e5043 clean (docs/reports/lanes/2026-12-06/mcapp512/current-checks.out); records committed before the station suite.
+
+2026-12-05 session 4: STATION FAIL on 82910d023 (~/Buildo-scratch/push-station/fail/82910d0238ca6baad63a876ead15110df540566b.fail). All gates before the suite passed (mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests). Four suite failures, one cause: SV-SBIND (scripts/surfaces/screen-checks.mjs:360-361) judges the new golden props as display values: 'raw string at .../props/accentTail' on all six Opening goldens, and on loading.mobile.json 'non-string display value at /props/children/0/props/contentContainerStyle/flexGrow' and 'raw string at .../contentContainerStyle/justifyContent'. Failing: contract-binding.logic (FE-32 b), mcfront-proof.infra (canary b control), surface-conformance.logic (C-1; its first run, at the station), surface-validate.logic (FE-13). The fix by precedent (tasks 465, 271, 474) is three keys, accentTail, flexGrow and justifyContent, on non_display_keys in scripts/surfaces/_schema/bindings.json with a dated note; that file is not on this card's Files line and the plan's trap 1 did not foresee it, so the lane STOPS for the orchestrator (no edit made).
 <!-- SECTION:NOTES:END -->
