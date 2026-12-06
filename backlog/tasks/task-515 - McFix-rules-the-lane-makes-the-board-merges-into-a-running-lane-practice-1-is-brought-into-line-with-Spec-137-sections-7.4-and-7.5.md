@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-06T00:20:00Z'
+updated_date: '2026-12-06T15:19:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -47,3 +48,120 @@ Files: scripts/analysis/backlog-lane.mjs, docs/specs/00-architecture/137_mcqueue
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Planner: planner seat for task-515 (Opus)
+Plan id: PLAN-515-v1
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+Head read: wf2/board b47ab56b16987faf4cb5c5922d045f7e4aa88f55 (/Users/brettpreston_macmini/Buildo-wt-board). Read-only. I wrote no files and ran no tests, hooks or generators. I ran read-only git and grep, the backlog CLI view, and `rule-lists.mjs resolve`.
+
+## 1. Rules quoted first
+- RR-0820, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327: "frozen yes - lane merges yes". Ruled (:4329): "the lane makes the board merges into a running lane (Spec 137 sections 7.4 and 7.5 stand; practice 1's last clause is corrected to agree)".
+- RR-0819, same file :4321: "practice 1 says the orchestrator merges (docs/specs/00-architecture/137_mcqueue.md:154), and sections 7.4 and 7.5 say the lane does (137_mcqueue.md:218, :221)."
+- RR-0821, same file :4332: "let's run it and get this right." Ruled (:4334): task-515 runs through the lean review set and folds after tasks 512, 130 and 503 have launched. At b47ab56b1 all three are RUNNING, with worktrees on wf2/mcapp512, wf2/mcengine130 and wf2/mcreport503, so that condition already holds.
+- RR-0539, same file :2783: "A small fix card through a lane: the three one-line changes, the full suite". This is the small-fix path that task-471 and task-513 ran.
+- Spec 137 7.4, 137_mcqueue.md:218: "A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths ... it merges a named board commit, never the latest tip."
+- Spec 137 7.5, 137_mcqueue.md:221: "After a push every running lane merges the pushed tip before its next station run".
+- Spec 137 rule 10, 137_mcqueue.md:125: "A ruling enters a row as a verbatim dated note."
+- Spec 124a, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:992: "no change adds a tool, field or rule its card or ruling did not name".
+- Spec 08, docs/specs/00-architecture/08_agents.md:500: "Every lock is proven in BOTH directions". :528: "Red tests first, then the code, through the real hooks."
+
+## 2. What the text says today
+- scripts/analysis/backlog-lane.mjs:168 is entry 1 of PRACTICE_LINES (:167). It goes into every brief through `extra` at :216. It ends: "...through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane.'"
+- docs/specs/00-architecture/137_mcqueue.md:154 is the dated note of 2026-12-02. Its practice (1) ends: "the orchestrator sends rulings as text and makes the board merges into the lane;". Practices (2) to (4) follow on the same line. The next line is :155 (blank), then :156 "## 5. The weekly snapshot".
+- src/tests/backlog/backlog-lane.logic.test.ts:399 (case L2, :397-405) pins only the head of the sentence: 'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file'. No test pins the last clause today.
+
+## 3. The change (three files)
+(a) scripts/analysis/backlog-lane.mjs:168. Only the end of the string changes. The head stays as it is, so :399 stays green.
+Old: `the orchestrator sends rulings as text and makes the board merges into the lane.',`
+New: `the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names (RR-0820; Spec 137 7.4, 7.5).',`
+Nothing else in the file changes: not the :166 comment, not practices 2 to 4, not MERGE_LINE.
+
+(b) docs/specs/00-architecture/137_mcqueue.md. Line :154 is kept byte for byte (prior text kept). Insert one blank line and one new line after :154, so "## 5." moves from :156 to :158. Use the date of the work commit; 2026-12-06 if it is built today.
+New line: `Dated note 2026-12-06 (M-246, prior text kept; task-515, lane mcfix515; operator, verbatim, RR-0820, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327` "frozen yes - lane merges yes"): practice 1's last clause now reads "the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names", as sections 7.4 and 7.5 say.`
+Sections 7.4, 7.5 and 7.6 do not change, so the Known traps hash dd765dcdab10 does not move.
+
+(c) src/tests/backlog/backlog-lane.logic.test.ts, case L2 (:397-405). Add assertions to the existing case; add no new it().
+Inside the for loop, after :399:
+`expect(e).toContain('the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names');`
+`expect(e).not.toContain('makes the board merges into the lane');`
+After the loop (fs, path and ROOT are already used by L3 in this file):
+`const note = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8').split('\n').find((l) => l.startsWith('Dated note ') && l.includes('task-515')) ?? '';`
+`expect(note).toContain('RR-0820');`
+`expect(note).toContain('the lane makes the board merges into its own worktree, of a board commit the orchestrator names');`
+
+## 4. Tests: red first, then green
+- Red: stage only the test change, with the task file, and commit through the real hooks. The pre-commit related run fails L2 at the first new toContain with: AssertionError: expected '<brief text>' to contain 'the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names'. The summary is "× ... L2: every brief, build or record-only, holds lane practice lines 1 to 3; ..." and "Tests 1 failed". The commit is refused. Keep that output as docs/reports/lanes/<date>/mcfix515/red-L2.out, in the form task-509 used for red-C2.out. Do not run the test file or the suite from the session (lane-guard B6).
+- Green: make edits (a) and (b), then commit all three files with the task file. The related run passes L2: all four new assertions pass, along with :399 to :403. Keep the output as green-L2.out.
+- Survive both ways:
+  - backlog-lane L3 reads the 7.4 merge sentence, and 7.4 does not change.
+  - backlog-brief.logic.test.ts SP3 (:325) finds the line that starts 'Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a' and checks it holds '(4) the orchestrator runs the station suite'. That line is kept.
+  - backlog-brief KT1 (:138) caps the 7.6 lines, and 7.6 does not change.
+- No test count and no exact-list pin moves.
+
+## 5. Every other place that states or pins the sentence (git grep at b47ab56b1)
+- scripts/analysis/backlog-lane.mjs:168: changes (section 3a).
+- docs/specs/00-architecture/137_mcqueue.md:154: kept as prior text; the dated note is added after it (section 3b).
+- src/tests/backlog/backlog-lane.logic.test.ts:399: unchanged, because it pins only the head of the sentence, which is kept. L2 gains the new assertions.
+- backlog/tasks/task-483, task-491 and task-509 quote the old clause. They are records of earlier cards and do not change.
+- Records under docs/reports quote the old clause and do not change:
+  - lane records: docs/reports/lanes/2026-12-02/mctool483/in-out-code-review-p1.txt; 2026-12-04/mctool498/red-C1.out and in-out-code-review-p1.txt; 2026-12-03/mctool493/red-A1.out, red-A1-R3-draft.out, red-A2.out and red-A4.out;
+  - review records: docs/reports/reviews/task-483, task-491 and task-509 (context-rN.md, in-plan-*.txt, FINDINGS-PLAN.md, GROUNDER-PLAN.md, seat-regression-1.md).
+  These are dated evidence (lane brief snapshots and review inputs), never rewritten.
+- The briefs already made for the running lanes 512, 130 and 503 keep the old line until they are relaunched. Sections 7.4 and 7.5 and this note govern. Nothing is regenerated for them.
+- docs/reports/generated/rule-lists-by-kind.md: does not change. It holds no queue-137 row, because no row of rule-lists.json attaches queue-137 (its only entry is the definition at :54), and the page has no characters column.
+- scripts/analysis/rule-lists.json: does not change. It names the spec, not the sentence.
+- No other script, src/tests file, .cursor file, CLAUDE.md or docs/specs file states who makes the board merges. backlog-fold.mjs:207 says "merge the board into the lane first" without naming who does it, and it does not change.
+
+## 6. Generated outputs
+None moves. The fold regenerates the rule lists, the rule-lists page and 00_system_map.md, and expects no change:
+- the 137 row of the system map (:22) reads the spec's number, title and status, none of which change;
+- the rule-lists page does not list queue-137.
+If the fold's --check shows any of them moving, stop (section 8).
+
+## 7. Order of work
+0. Commit 0: none. The card names no MF, MB or .cursor queue row; the fold prints any queue row owed and the orchestrator writes it (7.4).
+1. Record this plan with the backlog CLI. The plan gets a review in the lean set (RR-0821). Launch: `node scripts/analysis/backlog-lane.mjs --task task-515 --lane mcfix515`.
+2. Red (section 4): run the test-only commit attempt; it is refused; keep red-L2.out.
+3. Work commit: the three files, the task file (red and green evidence on the card through the backlog CLI), and red-L2.out and green-L2.out under docs/reports/lanes/. Through the real hooks.
+ - Subject: `fix(137_mcqueue): practice 1 says the lane makes the board merges into its own worktree, as sections 7.4 and 7.5 do`.
+ - Trailer: `Task: task-515` only, as on 3d41d1bb6.
+ - The body names the rulings in words or by RR number only. It carries no M-, LC-, R-XX, INV- or BOOT-1 token, so it does not quote the note's "M-246".
+ - `git diff --stat` shows 3 work files and the task file.
+ - Spec-diff: the spec changes in this commit, so no N-A line is owed.
+4. The orchestrator runs the station suite on the work commit: `bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree>`. The lane makes its review inputs only after STATION PASS on that commit (practice 4).
+5. Output review: the lean set, one code-review lens on the whole diff, unsplit. Then the separate output grounder and TRIAGE.md if GROUNDER.md holds a CONFIRMED or CONFLICT id.
+6. Close: the two-commit close. The closing commit carries only the lane report dir and records; the task goes to BUILT.
+7. Fold onto wf2/board with `node scripts/analysis/backlog-fold.mjs --lane mcfix515`, which holds because 512, 130 and 503 have launched. The running lanes merge the fold only per 7.4, as a named board commit; 137_mcqueue.md is on none of their Files lines.
+8. Station suite on the board tip: acceptance criterion 3.
+
+## 8. Stops
+- Stop if line :168 or :154 at the lane base differs from the text quoted in section 2.
+- Stop if red does not show: if L2 passes before edit (a), the test is wrong.
+- Stop if, after the change, any test other than L2 fails in the related run or the station. No re-pin outside the three files.
+- Stop if the commit gate asks for a McBylaws-Task or McFrontend-Task trailer, or if the Files-line check refuses a path.
+- Stop if the fold's regeneration moves any generated output.
+- Do not touch sections 7.4, 7.5 or 7.6, practices 2 to 4, MERGE_LINE, fold code or hooks. Add no tool, field or rule.
+
+## 9. Rule lists
+`resolve --files "<the Files line>" --type fix --letter 1` (m-3 is "[1]") gives: agents-s5-1to3, agents-s7-s11 (lane-tools row), eng-all (lane-tools, specs-docs, tests), plan-protocol, inc-1 and ms-1. exempt and unmatched are empty. queue-137 is not attached.
+
+## Known traps
+1: not applicable, no test is added or removed; four assertions join the existing L2 case so no count moves in any commit
+2: applies, sections 5 and 6 (no generated output moves; the fold's regeneration is a stop if it does)
+3: applies, section 7 step 3 (the commit body names rulings by RR number or in words and carries no M-246 or other gated id)
+4: applies, sections 1 to 3 (every cite re-read at b47ab56b1; lanes 512, 130 and 503 change none of the three files, their merge-base diffs are empty)
+5: not applicable, no page-table key is added or removed by a sentence change in a brief and a spec note
+6: not applicable, no new file under any chk3 component glob; the red and green outputs go in the lane report dir
+7: applies, sections 4 and 5 (grep census: only L2 pins the sentence; SP3, L3 and KT1 survive both ways)
+8: not applicable, no flag is added; the sentence is a constant string in PRACTICE_LINES read by no data source
+9: not applicable, no golden or capture is touched by a text change in a brief line and a spec note
+10: applies, the Files line stays in the Description only and this plan does not repeat it
+11: not applicable, no tool-written round record is part of this one-commit text fix; red and green outputs are written once each
+12: not applicable, no UI changes; the three paths are a script, a spec and a test
+13: not applicable, no no-value or placeholder copy is written or changed by this fix
+14: not applicable, task-515 is a fresh card and no earlier fold carried items to it
+<!-- SECTION:PLAN:END -->
