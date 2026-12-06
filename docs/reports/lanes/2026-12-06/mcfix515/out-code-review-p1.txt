@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T16:14:18.158Z file_sha256=ca12cd46aff531f115e6a737b53040cfd935780d11589c2b6703c160fa0d6991 prompt_sha256=6b1a30a176268f28d3757ef82ca840f8c9c4245e3bfab518f15726427bc9b7c7
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcfix515/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=NIT — src/tests/backlog/backlog-lane.logic.test.ts:409 "const note = specText.split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a')) ?? '';" — the `?? ''` converts a lookup miss into an empty string, so a reflowed or renamed note reports as "'' does not contain ..." instead of "line not found" — assert the find result first (`expect(note).toBeDefined()`, or throw naming the file and the prefix) before the three toContain checks.
+DEFER severity=NIT — src/tests/backlog/backlog-lane.logic.test.ts:397 "it('L2: every brief, build or record-only, holds lane practice lines 1 to 3; practice 4 is in build and fix briefs only', () => {" — the title no longer describes the three Spec 137 assertions added after the loop, so a spec-doc failure is reported under a brief-only title — extend the title (", and Spec 137 carries the matching dated note") or move the spec read and its checks into their own `it`.
+DEFER severity=LOW — src/tests/backlog/backlog-lane.logic.test.ts:407 "const specText = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');" — this is a second, independent read of the same file; the L3 test at :414 ("one parity assertion reads it from 7.4, so the two copies cannot drift") already reads Spec 137, so two hand-written `path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md')` literals can drift — hoist one `const SPEC_137 = path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md')` and read that in both tests.
+DEFER severity=NIT — src/tests/backlog/backlog-lane.logic.test.ts:411 "expect(note).toContain('RR-0820');" — this passes off the citation list alone, so it holds even if the new clause and RR-0820 are unrelated — pair it with the clause end, e.g. also expect "of a board commit the orchestrator names" in the same `note`.
+DEFER severity=LOW — scripts/analysis/backlog-lane.mjs:168 "'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names (RR-0820; Spec 137 7.4, 7.5).'" — the removed tail "and makes the board merges into the lane" may still be pinned by tests or snapshots outside this chunk (cannot see the tree) — grep the tree for that tail before merge; the card's "any test that pins the sentence" is met here only for this one file.
+REJECT — src/tests/backlog/backlog-lane.logic.test.ts:401 "expect(e).not.toContain('makes the board merges into the lane');" — looks like it contradicts the prior wording deliberately kept in Spec 137:154 — it is correct: `e` is a generated brief built only from PRACTICE_LINES, and the retained old sentence lives in the spec body, which no brief embeds.
+REJECT — src/tests/backlog/backlog-lane.logic.test.ts:408 "expect(specText.split('(M-246, prior text kept; task-515, lane mcfix515;').length - 1).toBe(1);" — the `- 1` reads like an off-by-one — it is correct: splitting on a marker yields occurrences + 1 segments, so this counts the note header exactly once.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  47227ms (47.2s)
+📊 Tokens — total: 17921, input: 5103, output: 12818, reasoning: 11899

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix515'
 created_date: '2026-12-06T00:20:00Z'
-updated_date: '2026-12-06T16:01:00Z'
+updated_date: '2026-12-06T16:13:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -202,4 +202,6 @@ regression#2 MED folded task-492 (line 514)
 2026-12-06 red shown: the test-only attempt was refused by the pre-commit related run, L2 failing at the first new toContain (Tests 1 failed | 131 passed); evidence docs/reports/lanes/2026-12-06/mcfix515/red-L2.out. Work commit: edits (a) backlog-lane.mjs:168 end of the practice 1 string and (b) the dated note appended to 137_mcqueue.md:154 after one space (one changed line, file stays 238 lines), with the six L2 assertions (c). Green is this commit's hook output, kept as docs/reports/lanes/2026-12-06/mcfix515/green-L2.out; it cannot be inside the commit that produces it, so it lands with the lane's next records commit (deviation from plan section 7 step 3 wording, as task-509 carried green-C2.out in its next commit).
 
 2026-12-06 green: work commit ffdb6ec27 landed through the real hooks, pre-commit related run Tests 132 passed (132), GATE OK, POLICY CHECKS OK; evidence docs/reports/lanes/2026-12-06/mcfix515/green-L2.out, committed after the work commit because the station refused an unclean worktree (remedy: commit first).
+
+2026-12-06 stage 1 handback. One deviation from plan section 7 step 3: green-L2.out (the hook output of the work commit ffdb6ec27) landed in the next commit d7328696f, not in the work commit, following the task-509 precedent 7976f4a26 (green-C2.out in its next commit). Station: STATION PASS d7328696f. Two UNVERIFIED assumptions: (1) the station leaves the untracked mobile/node_modules link out of its clean-worktree count (its refusal counted 1 entry of 2 untracked, and the second run passed with the link present); (2) a STATION PASS on d7328696f meets practice 4 for the last work commit ffdb6ec27, since d7328696f adds only green-L2.out and a card note. Also UNVERIFIED by a run: the brief generator outside the repo has no length cap on a practice line (read, not run).
 <!-- SECTION:NOTES:END -->
