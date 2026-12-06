@@ -9,13 +9,15 @@
 //      339 x 5 = 1,695; 1,695 x 1.10 = 1,864.5, rounded up). An added run trips W3a first.
 // MB-116 (task-495, card B; RR-0708, RR-0707) · measured text refreshed: 369 x 5 = 1,845; bound 1,870 kept (25 row-runs of room, which is
 //      5 more stored rows on A0175's six types). The bound and the assertions are unchanged; the O3 100-lot timing belongs to task-496.
+// MB-117 (task-130, named re-pin) · measured text refreshed: 373 x 5 = 1,865 (+4: the four suite rows on house_with_secondary_suite);
+//      bound 1,870 kept (5 row-runs of room, one more stored row on A0175's six types).
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { ROOT, req, readJson, seeds, goldenLots, parcelInput, type Json } from './golden25-harness';
 
 const LONG = 1_800_000;
 const W1 = { evaluated_per_type: 400, evaluated_per_lot: 1_100, runner_calls_per_lot: 5_000 };
-const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_845 }; // measured: 369 stored rows (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
+const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_865 }; // measured: 373 stored rows (A0175, six types) x 5 runs after MB-117 (+4: the four suite rows on house_with_secondary_suite); 369 (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
 let S: Json;
 let SPLIT: Json;
 let R: Json;

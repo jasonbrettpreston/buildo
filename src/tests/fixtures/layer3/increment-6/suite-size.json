@@ -1,0 +1,291 @@
+{
+ "$comment": "MB-117 (task-130, joined task-77; Spec 78 P5.10 dated note 2026-12-04; Spec 69a M-199, INV-13): the hand-derived oracle for the four suite rows on house_with_secondary_suite. Never from an engine run: suite = s x min(F; p x (G + F)) and host = s x (G + F), with s = 0.85 (the setting compute_maxbld_scenarios_suite_interior_gfa_share, layer3-catalogue.json settings) and p = 45 % (the share cell suite_interior_share_pct, planted, labelled planted, clause 150.10.40.40(1)). flat: every computed house_with_secondary_suite line of increment-5/fitted-alone.json (McProof key v2.1), G = gfa_flat_m2, F = footprint_fit_m2. pitched: every computed house_with_secondary_suite line of increment-5/fitted-pitched.json (the task-495 hand key), G = gfa_pitched_m2 as its work line states, F = footprint_fit_pitched_m2. cap_arm: a planted vector where the 45 % cap binds (no golden lot reaches it: every computed suite-house line has G >= 2F). Tolerance 0.001 m2.",
+ "share_setting": {
+  "id": "compute_maxbld_scenarios_suite_interior_gfa_share",
+  "value": 0.85
+ },
+ "share_cell": {
+  "target": "suite_interior_share_pct",
+  "value": 45,
+  "clause": "150.10.40.40(1)",
+  "source": "planted"
+ },
+ "tolerance_m2": 0.001,
+ "flat": [
+  {
+   "lot": "A0067",
+   "headline_form": "flat",
+   "G": 279,
+   "F": 139.5,
+   "suite": 118.575,
+   "host": 355.725,
+   "binds": "basement",
+   "work": "interior 418.5 = G + F; cap 188.325 = 0.45 x interior; suite = 0.85 x min(139.5; 188.325); host = 0.85 x 418.5"
+  },
+  {
+   "lot": "A0094",
+   "headline_form": "flat",
+   "G": 254.485,
+   "F": 127.2425,
+   "suite": 108.156125,
+   "host": 324.468375,
+   "binds": "basement",
+   "work": "interior 381.7275 = G + F; cap 171.777375 = 0.45 x interior; suite = 0.85 x min(127.2425; 171.777375); host = 0.85 x 381.7275"
+  },
+  {
+   "lot": "A0097",
+   "headline_form": "pitched_a",
+   "G": 531.164,
+   "F": 187.34,
+   "suite": 159.239,
+   "host": 610.7284,
+   "binds": "basement",
+   "work": "interior 718.504 = G + F; cap 323.3268 = 0.45 x interior; suite = 0.85 x min(187.34; 323.3268); host = 0.85 x 718.504"
+  },
+  {
+   "lot": "A0170",
+   "headline_form": "flat",
+   "G": 243.47,
+   "F": 121.735,
+   "suite": 103.47475,
+   "host": 310.42425,
+   "binds": "basement",
+   "work": "interior 365.205 = G + F; cap 164.34225 = 0.45 x interior; suite = 0.85 x min(121.735; 164.34225); host = 0.85 x 365.205"
+  },
+  {
+   "lot": "A0175",
+   "headline_form": "pitched_a",
+   "G": 378.812,
+   "F": 98.77,
+   "suite": 83.9545,
+   "host": 405.9447,
+   "binds": "basement",
+   "work": "interior 477.582 = G + F; cap 214.9119 = 0.45 x interior; suite = 0.85 x min(98.77; 214.9119); host = 0.85 x 477.582"
+  },
+  {
+   "lot": "A0179",
+   "headline_form": "pitched_a",
+   "G": 221.0715,
+   "F": 79.1505,
+   "suite": 67.277925,
+   "host": 255.1887,
+   "binds": "basement",
+   "work": "interior 300.222 = G + F; cap 135.0999 = 0.45 x interior; suite = 0.85 x min(79.1505; 135.0999); host = 0.85 x 300.222"
+  },
+  {
+   "lot": "A0182",
+   "headline_form": "flat",
+   "G": 417.52,
+   "F": 208.76,
+   "suite": 177.446,
+   "host": 532.338,
+   "binds": "basement",
+   "work": "interior 626.28 = G + F; cap 281.826 = 0.45 x interior; suite = 0.85 x min(208.76; 281.826); host = 0.85 x 626.28"
+  },
+  {
+   "lot": "A0193",
+   "headline_form": "pitched_a",
+   "G": 617.924,
+   "F": 217.94,
+   "suite": 185.249,
+   "host": 710.4844,
+   "binds": "basement",
+   "work": "interior 835.864 = G + F; cap 376.1388 = 0.45 x interior; suite = 0.85 x min(217.94; 376.1388); host = 0.85 x 835.864"
+  },
+  {
+   "lot": "A0203",
+   "headline_form": "flat",
+   "G": 395.08,
+   "F": 197.54,
+   "suite": 167.909,
+   "host": 503.727,
+   "binds": "basement",
+   "work": "interior 592.62 = G + F; cap 266.679 = 0.45 x interior; suite = 0.85 x min(197.54; 266.679); host = 0.85 x 592.62"
+  },
+  {
+   "lot": "A0205",
+   "headline_form": "flat",
+   "G": 388.62,
+   "F": 194.31,
+   "suite": 165.1635,
+   "host": 495.4905,
+   "binds": "basement",
+   "work": "interior 582.93 = G + F; cap 262.3185 = 0.45 x interior; suite = 0.85 x min(194.31; 262.3185); host = 0.85 x 582.93"
+  },
+  {
+   "lot": "A0229",
+   "headline_form": "flat",
+   "G": 498.1,
+   "F": 249.05,
+   "suite": 211.6925,
+   "host": 635.0775,
+   "binds": "basement",
+   "work": "interior 747.15 = G + F; cap 336.2175 = 0.45 x interior; suite = 0.85 x min(249.05; 336.2175); host = 0.85 x 747.15"
+  },
+  {
+   "lot": "A0277",
+   "headline_form": "flat",
+   "G": 394.74,
+   "F": 197.37,
+   "suite": 167.7645,
+   "host": 503.2935,
+   "binds": "basement",
+   "work": "interior 592.11 = G + F; cap 266.4495 = 0.45 x interior; suite = 0.85 x min(197.37; 266.4495); host = 0.85 x 592.11"
+  },
+  {
+   "lot": "A0289",
+   "headline_form": "flat",
+   "G": 266.22,
+   "F": 88.74,
+   "suite": 75.429,
+   "host": 301.716,
+   "binds": "basement",
+   "work": "interior 354.96 = G + F; cap 159.732 = 0.45 x interior; suite = 0.85 x min(88.74; 159.732); host = 0.85 x 354.96"
+  },
+  {
+   "lot": "A0354",
+   "headline_form": "pitched_a",
+   "G": 383.19,
+   "F": 135.15,
+   "suite": 114.8775,
+   "host": 440.589,
+   "binds": "basement",
+   "work": "interior 518.34 = G + F; cap 233.253 = 0.45 x interior; suite = 0.85 x min(135.15; 233.253); host = 0.85 x 518.34"
+  },
+  {
+   "lot": "A0375",
+   "headline_form": "flat",
+   "G": 216.92,
+   "F": 54.23,
+   "suite": 46.0955,
+   "host": 230.4775,
+   "binds": "basement",
+   "work": "interior 271.15 = G + F; cap 122.0175 = 0.45 x interior; suite = 0.85 x min(54.23; 122.0175); host = 0.85 x 271.15"
+  },
+  {
+   "lot": "A0388",
+   "headline_form": "pitched_a",
+   "G": 266.016,
+   "F": 69.36,
+   "suite": 58.956,
+   "host": 285.0696,
+   "binds": "basement",
+   "work": "interior 335.376 = G + F; cap 150.9192 = 0.45 x interior; suite = 0.85 x min(69.36; 150.9192); host = 0.85 x 335.376"
+  },
+  {
+   "lot": "A0399",
+   "headline_form": "pitched_a",
+   "G": 500.316,
+   "F": 176.46,
+   "suite": 149.991,
+   "host": 575.2596,
+   "binds": "basement",
+   "work": "interior 676.776 = G + F; cap 304.5492 = 0.45 x interior; suite = 0.85 x min(176.46; 304.5492); host = 0.85 x 676.776"
+  },
+  {
+   "lot": "A0457",
+   "headline_form": "flat",
+   "G": 265.71,
+   "F": 88.57,
+   "suite": 75.2845,
+   "host": 301.138,
+   "binds": "basement",
+   "work": "interior 354.28 = G + F; cap 159.426 = 0.45 x interior; suite = 0.85 x min(88.57; 159.426); host = 0.85 x 354.28"
+  },
+  {
+   "lot": "A0461",
+   "headline_form": "flat",
+   "G": 266.73,
+   "F": 88.91,
+   "suite": 75.5735,
+   "host": 302.294,
+   "binds": "basement",
+   "work": "interior 355.64 = G + F; cap 160.038 = 0.45 x interior; suite = 0.85 x min(88.91; 160.038); host = 0.85 x 355.64"
+  },
+  {
+   "lot": "A0464",
+   "headline_form": "flat",
+   "G": 342.04,
+   "F": 85.51,
+   "suite": 72.6835,
+   "host": 363.4175,
+   "binds": "basement",
+   "work": "interior 427.55 = G + F; cap 192.3975 = 0.45 x interior; suite = 0.85 x min(85.51; 192.3975); host = 0.85 x 427.55"
+  },
+  {
+   "lot": "A0553",
+   "headline_form": "pitched_b",
+   "G": 212.1012,
+   "F": 60.7743,
+   "suite": 51.658155,
+   "host": 231.944175,
+   "binds": "basement",
+   "work": "interior 272.8755 = G + F; cap 122.793975 = 0.45 x interior; suite = 0.85 x min(60.7743; 122.793975); host = 0.85 x 272.8755"
+  },
+  {
+   "lot": "A0561",
+   "headline_form": "pitched_a",
+   "G": 232.764,
+   "F": 60.69,
+   "suite": 51.5865,
+   "host": 249.4359,
+   "binds": "basement",
+   "work": "interior 293.454 = G + F; cap 132.0543 = 0.45 x interior; suite = 0.85 x min(60.69; 132.0543); host = 0.85 x 293.454"
+  },
+  {
+   "lot": "A0562",
+   "headline_form": "flat",
+   "G": 434.01,
+   "F": 144.67,
+   "suite": 122.9695,
+   "host": 491.878,
+   "binds": "basement",
+   "work": "interior 578.68 = G + F; cap 260.406 = 0.45 x interior; suite = 0.85 x min(144.67; 260.406); host = 0.85 x 578.68"
+  },
+  {
+   "lot": "A0578",
+   "headline_form": "pitched_a",
+   "G": 339.04,
+   "F": 88.4,
+   "suite": 75.14,
+   "host": 363.324,
+   "binds": "basement",
+   "work": "interior 427.44 = G + F; cap 192.348 = 0.45 x interior; suite = 0.85 x min(88.4; 192.348); host = 0.85 x 427.44"
+  }
+ ],
+ "pitched": [
+  {
+   "lot": "A0561",
+   "G": 235.469,
+   "F": 60.69,
+   "suite": 51.5865,
+   "host": 251.73515,
+   "binds": "basement",
+   "work": "interior 296.159 = G + F; cap 133.27155 = 0.45 x interior; suite = 0.85 x min(60.69; 133.27155); host = 0.85 x 296.159"
+  },
+  {
+   "lot": "A0097",
+   "G": 562.02,
+   "F": 187.34,
+   "suite": 159.239,
+   "host": 636.956,
+   "binds": "basement",
+   "work": "interior 749.36 = G + F; cap 337.212 = 0.45 x interior; suite = 0.85 x min(187.34; 337.212); host = 0.85 x 749.36"
+  }
+ ],
+ "cap_arm": {
+  "source": "planted",
+  "G": 100,
+  "F": 100,
+  "suite": 76.5,
+  "host": 170,
+  "binds": "cap",
+  "work": "interior 200 = G + F; cap 90 = 0.45 x interior; suite = 0.85 x min(100; 90); host = 0.85 x 200"
+ },
+ "s3": {
+  "lot": "A0561",
+  "gfa_flat_m2": 232.764,
+  "gfa_pitched_m2": 235.469,
+  "why": "the headline word on A0561 names ridge a (fitted-alone.json headline_form pitched_a); a copy fed the flat floor area 232.764 instead of the pitched 235.469 is red"
+ }
+}

@@ -592,7 +592,7 @@ First clause cited: 150.15, 150.7, 150.50, 150.48, 150.10, 150.8.
   Status: RATIFIED 2026-10-18 · Enforced by: lot-line classification (OWED, Spec 130 lane); P5.13 (OWED, ①) · +5 dated notes
 
 - **m.199** A secondary suite may be up to 45 % of the interior floor area of the WHOLE house it sits in; the stricter reading is disclosed.
-  Status: RATIFIED 2026-10-18 · Enforced by: Spec 78 P5.10 suite_interior_sqm, INV-13 (OWED, step commit ①) · +2 dated notes
+  Status: RATIFIED 2026-10-18 · Enforced by: Spec 78 P5.10 suite_interior_sqm, INV-13 (OWED, step commit ①) · +3 dated notes
 
 - **m.208** Suite soft landscaping is disclosed, not binding.
   Status: RATIFIED 2026-10-18 · Enforced by: P5.13 (OWED, ①)
