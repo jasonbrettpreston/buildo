@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -55,3 +56,9 @@ Size: not measured; set at the plan stage (yesterday's estimates ran low: tasks 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06 TKT-1 audit: 339 is taken (ids/mig-339, task-508); 340 is planned by task-507; this card's number is claimed at plan stage (341 or later).
+<!-- SECTION:NOTES:END -->

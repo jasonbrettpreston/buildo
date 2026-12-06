@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T19:12:48.921Z file_sha256=540831b3025a3f531e19895f57555f58cf3a3255213d866496ee408fdf498473 prompt_sha256=6b9ed01f6ef95be8a40ff489f1ee034794da753a48a738d29c8d6746589fe466
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0845 "the GO-2 dev session applies migration 340 first, then the recompute" — §2.4 "variable_value_json NULL" and "the runner refuses a null or out-of-range value", with §6 "the value equals the seed default" and "variable_value_json NULL" — 340 is specified to write a NULL value while the same section says the runner refuses a null, and the infra test asserts one INSERT both equals the seed default 50 and is NULL, so the cap has no value after 340 and both the c2 capture and the recompute 340 gates may be refused — state that a NULL variable_value_json resolves to the seed default 50 (or insert 50), drop the contradictory assertion, and add a check that after 340 the step config resolves the cap to 50.
+
+DEFER severity=MED — acceptance criterion #2 "Tests first: the houseplex-below-2 lot and a lot narrower than its side setbacks are counted once each; a buildable scenario is not counted" — §8 "the two red test files with the task file; red.out saved." — §6 names three new test files (scenario-census.logic.test.ts, the migration-340 infra test, scenario-census.property.test.ts) but B carries two and no C step carries a test file, so the third is authored after the implementation and has no red run — name all three test files in B, or state which is deferred and where its red output is saved.
+
+DEFER severity=LOW — RR-0845 "the once-per-card size ruling is two parts, bound 110,000, stop at 200,000" — §10 "about 99,100 to 110,000" for Part 2 and "The total is about 202,400 to 213,300 with the margin on Part 1" against "Each part is projected under 110,000 characters of diff." — the plan's own projection puts Part 2 at the bound and the total past the 200,000 stop while asserting each part is under, leaving the cut to after C — state now the file boundary at which the two parts split and which files stop the run if the measured total passes 200,000.
+
+REJECT — acceptance criterion #3 "No user-facing number and no page file changes" — the change adds a person-visible number (the scenario_census audit row carrying the five counts in the admin timeline) — RR-0844 "a" "the full design now: the five counters and the two breakdowns" and 124a R-EP "It travels as the `detail` of the declared check row" leave the check row as the only permitted home, no report page, PDF, app, landing value or page file moves, so the criterion reads as customer-facing surfaces and is not breached.
+
+MET — Spec 78 §P5.11 "`scenarios_computed`, `scenarios_permitted`; `scenarios_not_permitted` (by clause), `scenarios_not_buildable`, `scenarios_not_evaluated` (by reason)" — plan §2.1, §2.2, §2.4 — five flat records_meta counters under those names plus the by-clause and by-reason tallies in the scenario_census detail.
+
+MET — RR-0844 "the full design now: the five counters and the two breakdowns, with the setting and migration 340" — plan §2.4, §2.5, §8 C5 — the setting compute_maxbld_scenarios_max_detail_keys, migration 340, seed, registry and groups entries are all declared.
+
+MET — RR-0786 e "a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage" — plan §4 — MB119-RECAP, "about 2.5 (estimate)", "about 1,758 MiB projected" with the pass under RR-0843.
+
+MET — acceptance criterion #1 "The run writes scenarios_not_buildable as Spec 78:556 and :1299 name it, for every scenario type the run computes: the six new-build types of building-types.json" — plan §2.1 types array of six, §2.2 not_buildable rule, S3 and S10.
+
+MET — Spec 132 core.11 "`emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable" — plan §2.4 "Tallies never reach records_meta", §2.5 five number emits and one INFO check.
+
+MET — Spec 124a R-EP "capped by a step-owned `<slug>_max_detail_keys` logic variable …, with a `<key>_truncated` flag" — plan §2.4 "compute_maxbld_scenarios_max_detail_keys, default 50" and the declared truncated names, cap applied once in the check.
+
+MET — Spec 132 core.3 "every declared emit present on every run and an empty cursor reading 0" — plan §2.5 "An empty page gives the five at 0 and the tallies as {}" and S14.
+
+MET — Spec 78:742-746 renovation out — plan §2.2 "Renovation (Q4): left out. Those types are produced only with an existing-house input (78:742-746)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 2
+Rules met: none
+
+---
+⏱  118923ms (118.9s)
+📊 Tokens — total: 49264, input: 19967, output: 29297, reasoning: 28114

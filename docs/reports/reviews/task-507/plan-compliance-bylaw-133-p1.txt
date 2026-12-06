@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T19:12:48.912Z file_sha256=d44b9e2ff1835999e3bf82cd094948eab66d8442bb5808e834546df00a6d6c60 prompt_sha256=cf4b7f336d8477782c6386783ee6459666f2d8df6c8f8813a2bb7f5e4714884f
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Spec 78 §P5.11 (quoted in the card) "`scenarios_not_permitted` (by clause), `scenarios_not_buildable`, `scenarios_not_evaluated` (by reason)" — plan §2.6 "The by-clause breakdown therefore holds clause keys and lot_gate:<gate> keys; P5.11 names it by clause and the gate keys are those lots' own stored reasons." — the pasted clause names the breakdown by clause, and a lot gate is not a clause; the plan itself records that Spec 78 §6.6 rule 5 and 124a CHAT-140 say `not_evaluated:<gate reason>`, and it resolves the conflict by a line on task-264 plus a grounder reading, not by an operator ruling — get the operator to rule the gated-lot bucket before C, or count gated lots in the by-reason tally as rule 5 reads.
+
+DEFER severity=MED — m.183 "An exemption that removes every candidate answers 'does not apply', never 'not evaluated'." — plan §2.2 "A P.status outside permitted, not_permitted and not_evaluated ... is counted as not_evaluated at P level, key P.reason when it has one, else the status word itself, so no scenario escapes the partition" and S12 "a P outside the three words (not_applicable)" — a scenario whose permission row reads not_applicable is reported as undecided, the exact "does not apply" to "not evaluated" collapse m.183 forbids, and the plan plants it in a test — give not_applicable its own named outcome, or drop the impossible plant and assert in S2 that a P.status is one of the three words.
+
+DEFER severity=LOW — card Description "Its stored value is its detail object: the five counts and the two capped breakdowns (by clause, by reason) with their truncated flags (verdict.js:306-308)" — plan §2.4 "The observation it reports carries value = scenarios_computed and the detail below" with S16 "The check value = computed." — the pasted clause says the stored row value is the detail object while the plan and S16 assert a value of computed, so the same test can pass against either and the stored row is not pinned — state that S16 reads detail.scenarios_computed and that the stored row value is the detail object.
+
+DEFER severity=LOW — plan §1 quoting 124a:992 "no change adds a tool, field or rule its card or ruling did not name" — plan §2.1 "It requires that every type exists, ... every row of building-types.json that is not in renovation.ids appears exactly once in types" and "throws one Error carrying the JSON of the object when any array is non-empty" — a mandatory-coverage rule over a shared seed file, enforced by a hard throw in the compute path, is a rule the card does not name and it will refuse any later card that adds a building type — name the rule in the card and the Spec 78 dated note, or report the violation as a counted check instead of a throw.
+
+MET — Acceptance #1 — plan §2.2 "computed: t emitted at least one row for the lot" with S1 "The six ids (detached_house, detached_houseplex, house_with_secondary_suite and their three garden-suite types)" and S10 "addon_main_gfa_m2 not_buildable counts 1, including detached_houseplex_garden_suite below 2" — not_buildable is counted for all six new-build types, renovation types left out per 78:742-746.
+
+MET — Acceptance #2 — S3 "A 1-unit detached_houseplex, permitted: not_buildable 1, permitted 1, computed 1", S4 "detached_house not_buildable 1, whatever clause it cites", S5 "0, asserted with the key present (toBe(0)) in the same run as S3's 1-unit houseplex", S9 "Two not_buildable rows count 1" — the two named lots counted once each and a buildable scenario not counted.
+
+MET — Acceptance #3 — Files line "Files: scripts/seeds/bylaw/building-types.json, scripts/lib/compute/compute-maxbld-scenarios.js, ..." plus §10 "Expected NOT to move, run with --check: report-v2.decl.json ... The report-page fixtures, web_landing.sample.json" — no page file is edited and the check list names the page outputs that must not move.
+
+MET — card Scope "The two breakdowns (by clause, by reason) as the capped detail of one INFO check row, `scenario_census` (RR-0844 a)" — §2.5 "one check {id: scenario_census, severity INFO, blocking false, when post, in the rows_written form}" and §2.4 "the tallies ... in the detail of one INFO check row" — the breakdowns ride the declared check detail, not an emit.
+
+MET — card Scope "One step setting, compute_maxbld_scenarios_max_detail_keys (default 50, bounds 1 to 200), with migration 340" — §2.4 "default 50 ... bounds [1, 200] ... with migration 340" and §8 C step 5 "migration 340, logic_variables.json, the registry" — the setting, its bounds and the migration are built as written.
+
+MET — RR-0845 "the once-per-card size ruling is two parts, bound 110,000, stop at 200,000" — §10 "Part 1: every code, test, seed, generated and record file plus recapture.json, about 103,300" and "Stop if the measured range passes 200,000 or either part passes 110,000 at file boundaries" — two parts, the 110,000 bound and the 200,000 stop with a measurement at C.
+
+MET — RR-0843 "this card's capture may report storage over 1,650 MiB and still pass. ... the storage yes stands." — §4 "Storage: about 1,758 MiB projected ... RR-0843 'yes': report and pass, for this job" — the over-line storage is reported and passed for this one job.
+
+MET — RR-0786 "e: ... a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage." — §4 "Job MB119-RECAP. A tracking card in the task-511 form, with a start-time ruling." / "Hours: about 2.5 (estimate)." / "about 1,758 MiB projected" — the capture job, its hours and its storage are named.
+
+REJECT — card Not in scope "Hiding rows (task-508, task-132) and any report text for a hidden scenario (task-132)." — the change is accused of counting not_buildable scenarios without hiding them, so Spec 78 §6.6 rule 8's "never shown as a scenario" is unmet — hiding already landed with task-508 (folded, 7ee9b9c24, §0) and the card puts both hiding and report text out of scope, so the counter stands alone as ruled.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 0
+Rules met: m.63, m.94, m.189
+
+---
+⏱  69327ms (69.3s)
+📊 Tokens — total: 52563, input: 36070, output: 16493, reasoning: 14864

@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-06T19:12:48.930Z file_sha256=9103484293e28f8502bf2c381440c44065b1d6a79c94196ee86ecc145bd6ad90 prompt_sha256=ab34126cc48bdbf4ccad15e023364bf84264c80fed2eacf9e11cd748013d3707
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11 Plan Compliance Checklist, Cross-Layer Contracts Check "If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure" — §2.4 "the bounds live in the seed and the descriptor, min 1, max 200, on_invalid fail" — the new threshold (default 50, bounds 1 and 200) is duplicated as literals across scripts/seeds/logic_variables.json, the descriptor and migration 340's infra test, with no `_contracts.json` key and no `contracts.infra.test.ts` row, so seed/descriptor drift is not a CI failure — add the contracts row and source the default and bounds from `docs/specs/_contracts.json`.
+
+BUG severity=MED — 2.3 "Before accessing nested object properties, explicitly check for `null` or `undefined`." — §6 S16 "materializeRows still returns a lot's rows when the cap setting is absent from ctx.config, because the cap is read only in the check" — the plan asserts an absent setting for materializeRows but never states or tests what the check itself does when `ctx.config[<cap_setting>]` is undefined, so the cap would be applied to an undefined bound — name the absent-value branch (declared default 50, or no cap) in the check and assert it in S16.
+
+DEFER severity=MED — 3.2 "Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file." — §2.4 "one INSERT ... ON CONFLICT (variable_key) DO NOTHING, variable_value_json NULL, a comment-only -- DOWN block" — a comment-only DOWN carries no SQL and cannot reverse the UP row insert, so the rollback is manual — put the reversing DELETE (or a stated no-reverse rationale) in the DOWN block.
+
+DEFER severity=MED — 5.1 "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — §6 "Inputs are planted in the increment5-narrow-lot form and in the increment3-units-branches form of cases (e) to (k)" — no plan step names `src/tests/factories.ts` for the S3 to S18 scenario rows, so the likely form is inline literals — name the factory helper each scenario row (permission row, envelope row, lot) is built from.
+
+MET — 5.3 — §6 "Red at B ... Every case S1 to S18 is red at B at its own designed assertion ... Output saved to docs/reports/lanes/<date>/mcengine507/red.out" — failing tests precede code and the run output is kept.
+
+MET — 12.12 — §6 "New src/tests/property/scenario-census.property.test.ts (fast-check ...): for any mixed set of permission and envelope statuses, computed = permitted + ..." — the arithmetic identities get a fast-check property test in the mandated location.
+
+MET — 12.8 — §8 "`npm run sql:lint` on migration 340 (validate-migrations.sh and validate-migration.js run at pre-commit, .husky/pre-commit:51)" — SQLFluff and validate-migration are both gated before C.
+
+MET — 5.2 — §6 new `scenario-census.logic.test.ts`, new `migration-340-...infra.test.ts`, new `property/scenario-census.property.test.ts` — each layer of the change lands in the file pattern the table mandates.
+
+MET — 11 Pre-Review Self-Checklist — §8 "the lane writes the 5 to 10 item PASS/FAIL self-checklist from Spec 78 §6.6 and P5.11 against the diff (00_engineering_standards.md:288)" — the always-applies self-checklist is scheduled before Green Light.
+
+MET — 6.1 — §2.1 "throws one Error carrying the JSON of the object when any array is non-empty" and no `console.error` is added — server-side failure surfaces as a throw, not a bare console log.
+
+REJECT — 13.5 — "Any new user-facing feature MUST be wrapped in a feature flag check at the route level" — nothing user visible changes (acceptance #3, "No user-facing number and no page file changes"), so no flag is due.
+
+REJECT — 12.10 — "Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/`" — 340 adds one seed row and no CHECK, FK cascade or PostGIS expression, and its apply is rehearsed on the real test stack (§4 c2 `migrate --only` 339 if absent, and 340).
+
+REJECT — 4.1 — "All endpoints within `src/app/api/` must be analyzed for protection" — no `src/app/api/` route is created or modified; the new `scenario_census` row is a step audit row written by the runner.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 31   Unmet: 4
+
+---
+⏱  60499ms (60.5s)
+📊 Tokens — total: 45327, input: 31304, output: 14023, reasoning: 12849

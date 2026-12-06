@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-06T19:30:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -86,3 +87,9 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06 line from task-507 (plan grounders Cobalt-Rule-P507 and Linden-Rule-P507b, GROUNDER-PLAN.md; RR-0694): a gated lot's stored permission row reads not_permitted:lot_gate:<gate> (scripts/seeds/bylaw/layer3-catalogue.json:231), while the 124a CHAT-140 note (124a:1004) and Spec 78 section 6.6 rule 5 say not_evaluated:<gate reason>. task-507's counters follow the stored row; the word mismatch is this card's to settle.
+<!-- SECTION:NOTES:END -->

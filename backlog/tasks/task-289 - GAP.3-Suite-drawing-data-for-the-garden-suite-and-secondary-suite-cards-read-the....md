@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:25:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 due_date: '2026-11-26'
 labels:
   - '4'
@@ -19,7 +19,7 @@ labels:
 milestone: m-5
 dependencies:
   - TASK-288
-  - TASK-133
+  - TASK-132
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#4/GAP.3
   - >-

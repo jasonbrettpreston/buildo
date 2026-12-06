@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T19:12:48.909Z file_sha256=c47d1b456784e48174b7bcec98bb2d06c1dc55c5900ac7b7478e8374f2a4e406 prompt_sha256=84d1ba406a45a1569439baf313a316b111489db4745674922c68b5da08150c1c
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — none meets (downgraded below) — n/a
+
+DEFER severity=MED — doc-4 F-PREVIEW "Admin report preview (/admin/report-preview) + internal preview producer (stored rows -> v21 page payload): ON ORIGIN" and card Not-in-scope "Any admin UI code change" — PLAN §3 "the report page and tracked lots, through readCurrentSettingsSha (src/lib/report-projection/settings-sha.ts:58-64 runs resolveConfig over this descriptor; report-page.ts:63 and tracked.ts:202 call it and fail closed)" — the new descriptor logic_variables entry makes the report page, tracked lots and admin preview refuse any database without the 340 row until GO-2, behaviour no pasted clause or ruling names; the plan justifies the window with "the window is compliant under RR-0845 as ruled" while RR-0845 only rules "the GO-2 dev session applies migration 340 first, then the recompute", and §2.1 contradicts §3 ("go stale, not refuse: every stored dev report record stamps stale ... and the building-types-changed notice stays on") against §3's "nothing runs against dev from a tree holding commit C" — get one operator ruling line for the interim window, or keep the cap setting out of the settings check that report reads run, so report surfaces keep serving before GO-2.
+
+DEFER severity=MED — card Scope "The two breakdowns (by clause, by reason) as the capped detail of one INFO check row" and the plan's own quote "Spec 78 §6.6 rule 5 say `not_evaluated:<gate reason>`" — PLAN §2.6 "The by-clause breakdown therefore holds clause keys and lot_gate:<gate> keys; P5.11 names it by clause and the gate keys are those lots' own stored reasons." — a gated lot is counted in scenarios_not_permitted with a key that is not a clause, although the rule the plan itself quotes puts that lot in not_evaluated, and the divergence is carried to task-264 on a grounder reading ("the stored-row reading is the grounder ruling ... not an operator ruling") with no operator ruling — get the operator's ruling on the gated-lot key now, or route gate keys to the by-reason tally so the by-clause tally stays clauses only.
+
+DEFER severity=LOW — RR-0845 "the once-per-card size ruling is two parts, bound 110,000, stop at 200,000" — PLAN §10 "The total is about 202,400 to 213,300 with the margin on Part 1 and about 189,100 to 200,000 without it, so the 200,000 stop can be reached" — the plan's own projection can breach the ruled stop and no file-boundary cut is named before C, so the card can stop mid-run — name now which files move or leave the range if the measured total passes 200,000 (for example recapture.json or the Spec 78 note to Part 2).
+
+MET — acceptance #1 — PLAN §2.2 "not_buildable: P is permitted and H.status is `not_buildable`. It counts once per scenario." — the all-type coverage is held by the six declared types and "Renovation (Q4): left out. Those types are produced only with an existing-house input".
+
+MET — acceptance #2 — PLAN §6 S3 "A 1-unit detached_houseplex, permitted: not_buildable 1", S4 "detached_house not_buildable 1", S5 "toBe(0)", S9 "Two not_buildable rows count 1".
+
+MET — RR-0844 "a" — PLAN §2.4 "compute_maxbld_scenarios_max_detail_keys, default 50 ... with migration 340" and §2.5 "one check {id: scenario_census, severity INFO" — the five counters plus two capped tallies, the setting and migration 340 are all present.
+
+MET — RR-0843 "d and yes" (storage yes stands) — PLAN §4 "about 1,758 MiB projected ... about 108 MiB over. RR-0843 \"yes\": report and pass, for this job."
+
+MET — RR-0786 e "a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage" — PLAN §4 "Job MB119-RECAP", "Hours: about 2.5" and the 1,758 MiB figure.
+
+MET — RR-0845 part 1 — PLAN §3 "The GO-2 job folder (task-496, widened) applies 340 first and then runs the one recompute. Both are rehearsed together on the test stack as one job."
+
+MET — doc-4 F-LOTSIZE "entry switch OFF" — PLAN §5 trap 5 "the card adds no page-table key, response field, page golden or landing-sample value anywhere", and no lot-size file is on the Files line.
+
+MET — acceptance #3 — PLAN §2.5 "An empty page gives the five at 0" plus §9 "Expected NOT to move, run with --check: report-v2.decl.json ... catalogue-fields.json ... the report-page fixtures" — no page file and no user-facing number is written by the change itself.
+
+VERDICT: PASS
+Clauses checked: 24   Unmet: 0
+Rules met: F-REPORT-CORE, F-REPORT-MOBILE, F-REPORT-TREE, F-SUMMARY, F-LOTVIEW, F-DETAILS-SHEET, F-IMAGES, F-ADSLOT, F-CHECKED, F-LOTSIZE, F-DAYLIGHT
+
+---
+⏱  125144ms (125.1s)
+📊 Tokens — total: 53254, input: 23717, output: 29537, reasoning: 28295

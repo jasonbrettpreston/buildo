@@ -5,6 +5,7 @@ status: WAITS
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 due_date: '2026-11-22'
 labels:
   - L
@@ -19,7 +20,7 @@ labels:
   - comp:REN
 milestone: m-13
 dependencies:
-  - TASK-98
+  - TASK-97
   - TASK-100
   - TASK-254
 references:

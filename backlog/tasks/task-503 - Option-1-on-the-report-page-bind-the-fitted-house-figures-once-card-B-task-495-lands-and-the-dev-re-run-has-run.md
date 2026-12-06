@@ -7,11 +7,12 @@ status: RUNNING
 assignee:
   - '@lane-mcreport503'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-06T15:13:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
   - R02
+  - OPT(2026-12-06)
 milestone: m-3
 dependencies:
   - TASK-495
