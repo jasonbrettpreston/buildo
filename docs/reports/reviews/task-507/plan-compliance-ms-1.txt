@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T18:24:03.792Z file_sha256=fdcfe069eb68e186379e5d85b3417956eccf89ef798d104c35e144ba9ea76bce prompt_sha256=fba993bd6e38f8f2e0f6f139ce860cdfbee374c3ff9338212bac06ca8e809451
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Files line plus plan §8 rule "Any output that moves and is not on the Files line: STOP." — Files: "Files: scripts/seeds/bylaw/building-types.json, ... src/tests/control-panel.logic.test.ts" (no settings-sha file) — plan §2.1 "CURRENT_BUILDING_TYPES_SHA moves (settings-sha.ts:25)." — the design requires that constant to move, yet the file is on no Files line, no §9 writer row and no §6 re-pin, so C either stops on the plan's own rule or ships a stale sha — add settings-sha.ts to the Files line, to §6 re-pins and to the §10 size table, with its writer named.
+
+BUG severity=HIGH — Spec 08 §11.3 "Every lock is proven in BOTH directions … Red must land at the DESIGNED assertion" — plan §6 "S5 and S17's 'absent' arm are green both ways." — the only test behind acceptance #2's third limb ("a buildable scenario is not counted") and the declaration-off arm never goes red at B, so those locks are unproven — rewrite S5 and S17's off arm so each fails at B at the designed assertion, for example by requiring the counter key to exist and read 0, and drop them from the green-both-ways list.
+
+DEFER severity=MED — Spec 78 §6.6 rule 5 as the plan itself quotes it, plan §2.6 "The 124a CHAT-140 note (124a:1004) and Spec 78 §6.6 rule 5 say `not_evaluated:<gate reason>`." — plan §2.2 "They are counted by the stored row under not_permitted, key `lot_gate:<gate>`." — the build ships the classification two named texts reject, on a grounder answer alone, with an O1 line standing in for a ruling — get the operator ruling id at O1 and cite it in §2.2 and S18, or carry the rule 5 classification, before C.
+
+DEFER severity=LOW — RR-0844 "the full design now: the five counters and the two breakdowns, with the setting and migration 340" — plan §2.4 "compute_maxbld_scenarios_max_detail_keys, default 50, bounds [1, 200] (a guess)" — the default that decides whether the by-clause breakdown is complete is a guess, and §11 lists "the cap default against real key counts" as UNVERIFIED — read the real clause-key count at MB119-RECAP c1 and set the default from it, or record that 50 is fixed by ruling.
+
+DEFER severity=LOW — Spec 124a R-JP "CMS-D3 (records counters read the upsert target)" — plan §5 "The counters read only the run's own emitted rows." — the five records_meta counters are summed in the pre-upsert per-lot census of in-memory rows and nothing reconciles them with the upsert target the cited rule names — state the slice where emitted rows equal the upsert target, or count after upsert.
+
+MET — RR-0786 e "a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage" — plan §4 "Job MB119-RECAP." / "Hours: about 2.5 (estimate)." / "about 1,758 MiB projected" — job, hours and storage all named.
+MET — RR-0843 "this card's capture may report storage over the 1,650 MiB line and still pass" — plan §4 "RR-0843 'yes': report and pass, for this job." — overage reported and passed.
+MET — RR-0844 "the five counters and the two breakdowns, with the setting and migration 340" — plan §2.4 and §2.5: one INFO check row, the cap setting, migration 340.
+MET — RR-0845 "the GO-2 dev session applies migration 340 first, then the recompute, after both are rehearsed together on the test stack" — plan §3 "The GO-2 job folder (task-496, widened) applies 340 first and then runs the one recompute. Both are rehearsed together on the test stack as one job."
+MET — RR-0845 size "two parts, bound 110,000, stop at 200,000" — plan §10 "Each part is under 110,000. The total is about 185,300, under the 200,000 stop."
+MET — acceptance #3 "No user-facing number and no page file changes" — Files line carries no page file, §11 trap 5 "not applicable, the card adds no page-table key ... anywhere".
+MET — Spec 124a R-EP "capped by a step-owned `<slug>_max_detail_keys` logic variable …, with a `<key>_truncated` flag" — plan §2.4 detail holds "not_permitted_by_clause_truncated, not_evaluated_by_reason_truncated" under the step-prefixed variable.
+MET — "we need one plan - we can only execute one plan" — plan header "PLAN-507-v5 ... Supersedes PLAN-507-v4."
+
+REJECT — acceptance #1 "for every scenario type" — that the six renovation types get no counter — 78:742-746 produces them only from an existing-house input, so no declared new-build scenario of those types exists to count.
+REJECT — "Increment 1 adds the detached house core numbers only" — that counting houseplex and garden-suite scenarios is scope creep — these are hidden-scenario counts, not new report numbers, and acceptance #1 names every scenario type.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 2
+Rules met: none
+
+---
+⏱  81889ms (81.9s)
+📊 Tokens — total: 35361, input: 15279, output: 20082, reasoning: 18796

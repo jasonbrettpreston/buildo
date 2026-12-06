@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-06T18:24:03.783Z file_sha256=5c9684f033ca1ecd9ce17e5f3598b988f135638c1a91dfa061bb16496e81653d prompt_sha256=9ce45435ccdf83c9104eaa75ca44f771e19be6dee7ac1cf972368f256aa9c894
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 3.2 Migration Rollback Safety "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback." — plan §2.4 "Cap: `compute_maxbld_scenarios_max_detail_keys`, default 50, bounds [1, 200] (a guess), with migration 340." plus §6 "one INSERT … ON CONFLICT (variable_key) DO NOTHING; no DELETE, DROP, TRUNCATE or UPDATE" — the plan never states migration 340's `-- DOWN` block, and the only content it lists for the migration test forbids the DELETE that would reverse a seed INSERT, so DOWN is either absent or cannot reverse UP — add the `-- DOWN` block to migrations/340_… and assert both blocks in the infra test.
+
+BUG severity=HIGH — 11. Plan Compliance Checklist, Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files" — plan §2.4 "`compute_maxbld_scenarios_max_detail_keys`, default 50, bounds [1, 200] (a guess)" and §9 "logic-variables-registry.md | npm run logic-vars-docs" — the default 50 and bounds [1,200] are duplicated into migration 340, scripts/seeds/logic_variables.json, the descriptor config and the registry doc with no `_contracts.json` source and no `contracts.infra.test.ts` row — source the two values from `_contracts.json` and add a contracts.infra.test.ts row naming every consumer file.
+
+BUG severity=HIGH — 12.12 Property-Based Tests "Pure functions with arithmetic invariants … MUST have at least one `fast-check` property test asserting the invariant." — plan §2.2 "Identities, held by tests: computed = permitted + Σnot_permitted + (P-level not_evaluated); permitted ≥ not_buildable + (H-level not_evaluated)" — the new census and its per-batch sum carry arithmetic invariants, yet the only new test file is scenario-census.logic.test.ts with example cases S12/S13 and no `src/tests/property/*.property.test.ts` — add a fast-check property test asserting both identities and sum preservation across batches.
+
+DEFER severity=MED — 12.8 SQL Linting & Migration Safety "All NEW migrations must pass `scripts/validate-migration.js`" — plan §8 "Before C: the literal scan, `npm run step:registry -- compute_maxbld_scenarios`, every R-DJ `--check`, step-validate --staged, gate --ci" — neither `sqlfluff lint --dialect postgres` nor `validate-migration.js` is named as a gate for migration 340 — name both commands against migrations/340_… in the Before-C list.
+
+DEFER severity=MED — 12.10 Real-DB Integration Tests "Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/`" — plan §2.4 "bounds [1, 200] (a guess), with migration 340" — if the 1..200 bounds land as a table CHECK the plan owes a DB-replay test, and the only DB test named is the file-shape infra test — state whether the bounds are a CHECK, and if so add the `*.db.test.ts` run under BUILDO_TEST_DB=1 before push.
+
+DEFER severity=MED — 11. Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change … Output PASS/FAIL per item in the response BEFORE running tests." — plan §8 "After C: the lane runs the station suite (RR-0751); output review (Observability, Reality-Check, Regression Guardian, Idempotency for the migration)" — the plan never schedules the pre-test PASS/FAIL self-checklist nor the WF3 sibling-bug list — insert both into the After-C sequence before the station suite.
+
+DEFER severity=LOW — 5.1 Typed Factories Only "You MUST always import typed factories from `src/tests/factories.ts`." — plan §6 "Inputs are planted in the increment5-narrow-lot form and in the increment3-units-branches form of cases (e) to (k)." — the plan does not name factories.ts for the planted lot and row inputs, and untyped inline literals in a new test are exactly what the rule bans — name the factory functions the new logic test imports.
+
+MET — 5.3 Red-Green Test Cycle — plan §6 "Red at B: … Green at C." — failing tests are committed at B before any implementation at C.
+MET — 5.2 Test File Pattern — plan §6 "New src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts" — pure census logic lands as `.logic.test.ts`, the migration as `.infra.test.ts`.
+MET — 4.1 Route Guarding — plan §2.6 and the scope line "Any admin UI code change" excluded — no `/api/` handler is created or modified, so no guard arm applies.
+MET — 8.1 API Route Export Rule — plan §5 "The descriptor gains" and §2.1 — no `route.ts` file is touched, so no non-handler export is introduced.
+MET — 3.1 Zero-Downtime Migration Pattern — plan §2.4 "with migration 340" — the migration adds a seed row, no `ALTER COLUMN` on a 100K+ row table.
+MET — 3.3 Pagination Enforcement — plan §2.3 "One more pass over the lot's own `out` in oneParcel's census" — no new unbounded `SELECT *` route or query is added.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 6
+
+---
+⏱  32126ms (32.1s)
+📊 Tokens — total: 35518, input: 26616, output: 8902, reasoning: 7563

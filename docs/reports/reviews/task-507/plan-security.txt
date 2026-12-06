@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-06T18:24:03.791Z file_sha256=282c4fe402d4689dc32b1d2d05dab3e080636aec20d5e7e5472b4fe0d2101009 prompt_sha256=85190d06bf5b83842fa8f60ee5ccfe92a78d4693203287c9a351a105b9d32529
+🔍 Lens review of docs/reports/reviews/task-507/context-r1.md (model: deepseek-reasoner)
+
+Surfaces touched: admin (one step-setting row via migration 340 and one admin audit check row). No money, auth, entitlements or PII path exists in this change: the counters are counts of by-law outcomes over lots, not user records, and no request handler is edited.
+
+REJECT — plan §2.4 "Cap: `compute_maxbld_scenarios_max_detail_keys`, default 50, bounds [1, 200] (a guess), with migration 340." — a DB-read setting sizes an object written to the audit table, so a tampered row could enlarge every run's detail — bounded to 1 to 200, and reaching the row means write access to logic_variables, which is already admin; no user or request path supplies it. Grounder should confirm the read clamps (cannot see the compute code).
+REJECT — plan §2.2 "The tally key is P.reason, which is the clause, or `lot_gate:<gate>`" — by-law strings become detail object keys rendered in the admin audit row, which looks like a stored-XSS shape — the keys originate from the seeded by-law catalogue and the run's own rows, never from a request, and the admin renderer is unchanged (out of scope), so this change adds no sink.
+REJECT — plan §3 "no dev step run and no dev report compute starts from a tree holding this card" — a gate that refuses every run against a database lacking the 340 row looks like a denial lever — it fails closed, requires a DB state the attacker would already control, and a blocked pipeline run is a lens-error-paths concern, not a gain of money, auth, PII or admin.
+REJECT — card Scope "Five flat records_meta counters, one per declared new-build scenario" — counters summed across batches could double-count on a replayed or retried batch — the values are telemetry only; nothing bills, gates or authorises off them, and the declared-equals-witnessed identity is a lens-compliance question.
+REJECT — plan §6 "one INSERT … ON CONFLICT (variable_key) DO NOTHING; no DELETE, DROP, TRUNCATE or UPDATE" — a new migration can rewrite or destroy settings rows — cannot see the SQL, but the plan binds it to an additive insert and its infra test asserts no destructive verb; the grounder should read the file.
+
+VERDICT: PASS on exploitability
+Surfaces touched: admin
+
+---
+⏱  11902ms (11.9s)
+📊 Tokens — total: 36329, input: 33872, output: 2457, reasoning: 1941

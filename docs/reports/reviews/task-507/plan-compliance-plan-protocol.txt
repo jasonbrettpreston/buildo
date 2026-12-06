@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T18:24:03.786Z file_sha256=65860bc7c1c411246f2e1dcdedf03c9d9977364c59a43907d68a0a702feabcc4 prompt_sha256=e9d00169cbb74dfd7fd6b0ce4c4696818a21182362d00033e09c4cb7497b70df
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Card Files line, scope — "Files: scripts/seeds/bylaw/building-types.json, scripts/lib/compute/compute-maxbld-scenarios.js ... src/tests/control-panel.logic.test.ts" — plan §2.1 "CURRENT_BUILDING_TYPES_SHA moves (settings-sha.ts:25). Its test readers compute it at run time, so no other pin moves (grep)." — settings-sha.ts appears on neither the pasted Files line, the §9 writer table, nor the §8 C commit order, so the asserted move has no scheduled writer; cannot see whether it is a hand edit or build-computed — add settings-sha.ts to the Files line, §9 writer and §8 C order, or state it is computed at build so no write is owed.
+DEFER severity=MED — Spec 78 §6.6 rule 5 (as quoted in plan §2.6) — "The 124a CHAT-140 note (124a:1004) and Spec 78 §6.6 rule 5 say `not_evaluated:<gate reason>`." — plan §2.6 "The counter follows the stored row." — the plan knowingly counts gated lots under not_permitted while the clause it quotes says not_evaluated, and defers to O1 without a quoted search, so the counts do not yet satisfy the quoted rule — record the O1 ruling before build, or count gated lots per 78 §6.6 rule 5.
+DEFER severity=MED — plan-protocol dated note item 4 — "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan §8 "output review (Observability, Reality-Check, Regression Guardian, Idempotency for the migration)" — the plan is a single lane task but names four output lenses and a grounder, never the Spec 08 section 7 lens set or the two enforcement scripts, so compliance with item 4 cannot be confirmed — name the section 7 lens set explicitly (or state the four named lenses are that set) plus the grounder.
+
+MET — RR-0786 a "yes, with the two breakdown counters designed in the plan first" — plan §2.4 "Each breakdown is a flat count emit plus a capped tally in the detail of one INFO check row, `scenario_census`" — both breakdowns designed in the plan.
+MET — RR-0786 e "a plan that touches one of the four fingerprinted files of a converted step names its capture job, hours and storage" — plan §4 "Job MB119-RECAP ... Hours: about 2.5 ... Storage: about 1,758 MiB" — capture job, hours and storage all named.
+MET — RR-0844 a "the full design now: the five counters and the two breakdowns, with the setting and migration 340" — plan §2.4 "with migration 340" and §2.5 five emits — full design built.
+MET — RR-0845 "the GO-2 dev session applies migration 340 first, then the recompute, after both are rehearsed together on the test stack" — plan §3 "Both are rehearsed together on the test stack as one job. The dev run happens only on the operator's own typed GO" — order and rehearsal honored.
+MET — RR-0845 size "two parts, bound 110,000, stop at 200,000" — plan §10 "Part 2 ... about 97,600 ... total is about 185,300, under the 200,000 stop" — two parts under bound.
+MET — RR-0843 "this card's capture may report storage over 1,650 MiB and still pass" — plan §4 "RR-0843 'yes': report and pass, for this job." — storage overage ruled to pass.
+MET — Acceptance #2 "the houseplex-below-2 lot and a lot narrower than its side setbacks are counted once each; a buildable scenario is not counted" — plan §6 "S3 houseplex below 2 ... S4 narrow lot ... S9 once. Two not_buildable rows count 1" — tests first cover both once and the buildable-zero arm.
+MET — Acceptance #1 "The run writes scenarios_not_buildable as Spec 78:556 and :1295 name it, for every scenario type" — plan §2.2 "not_buildable: P is permitted and H.status is not_buildable. It counts once per scenario" and "types ... × 6" — covered for every declared type.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 0
+Rules met: none
+
+---
+⏱  82568ms (82.6s)
+📊 Tokens — total: 38790, input: 17045, output: 21745, reasoning: 20688

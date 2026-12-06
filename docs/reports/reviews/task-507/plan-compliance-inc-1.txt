@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T18:24:03.810Z file_sha256=42f6aba2b33bc6b93fbf433b648cb5fc2f678dba28e4a0df838f4b36183ac6b9 prompt_sha256=59fc753865eeb32259d93e81eaf4dae63c5a7670716200f4eb61b76d24799658
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — arm L, "SHRINK-ONLY baseline (R-LA): a listed file may keep the literals counted at the base, never add one" and Spec 137 §7.3, "no tool gets round the intention of a rule" — Plan §2.1, "The five counter names, the two tally names, the check id and the setting name have no baseline. They come from the declaration" against "Before C: node scripts/analysis/mcbylaws/literal-scan.mjs --scan on both files." — the eight new literals are written into building-types.json while only the compute module and catalogue.js are scanned, so either building-types.json is in literal_scope and pre-commit FAIL:L, or it is outside it and the placement is the exact dodge §2.1 itself disclaims ("Using a file outside literal_scope as a by-law data store to avoid arm L would go round the rule's intention (§7.3)") — Fix: cite protected-paths.json on building-types.json's literal_scope status, add it to the pre-C scan, and if in scope state how the eight names add no literal (or re-place the declaration) before lock.
+
+BUG severity=MED — card Scope, "One step setting, compute_maxbld_scenarios_max_detail_keys ... applied on the test stack in the capture job" — Plan §4, "then undo 340, and 339 only if this job applied it (the RR-0779 item 3 form)" against §5, "Test stack: after MB119-RECAP with 340 applied." — after c4 the test stack holds neither 340 nor 339, so §5's data-holding statement is false and, by the plan's own §3 refusal path ("the step config read (scripts/lib/step/config.js:257-267)"), that database refuses the next step run — Fix: state the test-stack end state in one place and, if 340 is undone, name the job and step that re-applies it before any later test-stack run, and correct §5.
+
+BUG severity=MED — Spec 78 §6.6 rule 1, "`not_permitted`, `not_evaluated` and `not_applicable` are counted, never displayed (M-64)" — Plan §2.2, "not_evaluated, in three ways:" and "computed = permitted + Σnot_permitted + (P-level not_evaluated)" — a permission row whose status is not_applicable lands in no counter and breaks the S12 identity on any run that holds one — Fix: declare which counter or tally key a not_applicable row receives, or state with a cite that it cannot occur on a declared new-build type.
+
+BUG severity=MED — card Files line, "Files: scripts/seeds/bylaw/building-types.json, scripts/lib/compute/compute-maxbld-scenarios.js, ..." — Plan §2.1, "CURRENT_BUILDING_TYPES_SHA moves (settings-sha.ts:25)" against §8, "Any output that moves and is not on the Files line: STOP." — a pin that moves in a file that is neither on the Files line nor in the §9 writer table stops commit C — Fix: add src/...(settings-sha.ts) to the Files line and §9, or state at §2.1 that the value is computed at run time and no edit occurs.
+
+DEFER severity=LOW — card Description, "Its value is the number of scenarios computed. Its detail holds the other four counts and the two capped breakdowns (by clause, by reason)." — Plan §2.4, "Its detail is {the five counts, not_permitted_by_clause, ...}" — the detail re-carries computed, a number the card assigns to the value alone, so the two can drift and no test ties them — Fix: detail carries the four non-value counts, with S16 asserting the value equals the computed emit.
+
+DEFER severity=LOW — card Not in scope, "Any admin UI code change." — Plan §9, "logic-variable-groups.json | its generator (lane names it before lock; precedent a3bee88bd)" with the same file on the Files line — an admin-controls file ships with its writer still unnamed, so neither the admin-UI exclusion nor the plan's "each with its writer" claim is discharged — Fix: name the generator in §9 before lock and state in §2.1 that the file is a generated registry artifact, not admin UI code.
+
+MET — RR-0844 a — Plan §2.4 "Cap: `compute_maxbld_scenarios_max_detail_keys`, default 50, bounds [1, 200] (a guess), with migration 340." — setting and migration 340 both present in the full design.
+
+MET — RR-0845 — Plan §3 "applies 340 first and then runs the one recompute. Both are rehearsed together on the test stack as one job." — dev ordering and joint rehearsal stated.
+
+MET — RR-0845 size — Plan §10 "Each part is under 110,000. The total is about 185,300, under the 200,000 stop." — two-part bound honored with captures counted.
+
+MET — RR-0786 e — Plan §4 "Job MB119-RECAP", "Hours: about 2.5 (estimate)", "about 1,758 MiB projected" — capture job, hours and storage named for a plan touching two of the four fingerprinted files.
+
+MET — RR-0786 a — Plan §2.4 "not_permitted_by_clause_truncated, not_evaluated_by_reason" — five counters and both breakdown counters designed in the plan first.
+
+MET — Spec 132 core.11 — Plan §2.4 "Each breakdown is a flat count emit plus a capped tally in the detail of one INFO check row, `scenario_census`." — dynamic-keyed data rides a check detail, emits stay flat.
+
+MET — Spec 132 core.3 — Plan §2.5 "An empty page gives the five at 0 and the tallies as {} (core.3)." — declared emits present with 0 on an empty run.
+
+MET — acceptance #2 — Plan §6 "S3 houseplex below 2 ... S4 narrow lot. detached_house not_buildable 1 ... S5 buildable 12 m lot: 0" — both named counted cases and the not-counted case are locked.
+
+REJECT — RR-0843 — that the capture passing at about 1,758 MiB over the 1,650 MiB line breaches the storage gate — the card reads "this card's capture may report storage over the 1,650 MiB line and still pass (RR-0843)", so reporting and passing is the ruled behaviour.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 32   Unmet: 5
+Rules met: none
+
+---
+⏱  95267ms (95.3s)
+📊 Tokens — total: 43340, input: 19029, output: 24311, reasoning: 22818

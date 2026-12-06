@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-06T18:24:03.784Z file_sha256=0641928d7fb87fc0e47167dc50cddba85f757e8e63ed1421717df672eb927e7a prompt_sha256=496ca767bfec7137cedb5e34741717340d91954a62886adaa824ba0704815507
+🔍 Lens review of docs/reports/reviews/task-507/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "The run writes scenarios_not_buildable as Spec 78:556 and :1295 name it, for every scenario type" — plan §2.2 "Renovation (Q4): left out. Those types are produced only with an existing-house input (78:742-746)." — the census counts not_buildable only for the six types in the declaration ("types: [ {type, permission_of, principal_row} × 6 ]"), so a renovation scenario run with an existing-house input has its not_buildable counted nowhere and criterion #1 is unmet — add the six renovation types to the scenario_census declaration with their permission_of and principal_row, or bring the narrowing of #1 back to the operator as RR-0786 a requires.
+BUG severity=HIGH — m.183 "An exemption that removes every candidate answers 'does not apply', never 'not evaluated'." — plan §2.2 "not_evaluated, in three ways: P.status is `not_evaluated` (key P.reason); P is permitted and H.status is `not_evaluated` (key H.reason); P or H is absent" — no counter takes a `not_applicable` permission or envelope status, so such a scenario lands in computed and in no other counter, breaking the S12 identity and dropping the "does not apply" answer m.183 names — add a fourth way keyed `does_not_apply:<row>`, or a declared arm, and a test for it.
+BUG severity=MED — Spec 78 §P5.11 "'scenarios_not_permitted' (by clause)" — plan §2.2 "The tally key is P.reason, which is the clause, or `lot_gate:<gate>`" — the by-clause breakdown publishes a non-clause key, `lot_gate:<gate>`, so the breakdown is not by clause — either tally gated lots under their own declared counter or take the §6.6 rule 5 reading the plan itself cites and key them under not_evaluated.
+BUG severity=MED — 124a:992 "no change adds a tool, field or rule its card or ruling did not name" — plan §2.1 "`outcome_words: { not_permitted, not_buildable }`" justified by "'not_buildable' (2 of 2) and 'not_permitted' (1 of 1) are at baseline in the compute module, so they come from outcome_words" — outcome_words is a declaration field neither the card (which names only the permission-row and principal-row selection) nor RR-0844 names, and the words already sit at baseline so nothing requires moving them — drop outcome_words and read the baseline literals, or have the field named in a ruling first.
+DEFER severity=MED — m.63 "A closed scenario catalogue; every scenario is computed for every parcel; no user choice." — plan §2.2 "computed: t emitted at least one row for the lot" — a declared type that emits zero rows for a lot is counted by none of the five counters, so the census cannot witness the closed catalogue and a wholly missing scenario stays invisible, which is the failure task-508 was about — increment computed once per declared type per lot in the census pass and assert the per-lot identity.
+DEFER severity=LOW — AC #3 "No user-facing number and no page file changes" — plan "the step's audit table gains one INFO row, `scenario_census`. Its value is the number of scenarios computed" — the card's own scope puts a new number on the admin audit surface while #3 says no user-facing number, and no pasted line fixes the boundary — add one line to the Spec 78 note stating that the admin audit row is not the user-facing surface #3 protects.
+DEFER severity=LOW — AC #2 "the houseplex-below-2 lot and a lot narrower than its side setbacks are counted once each" — plan §2.1 "principal_row is gfa_max_m2" with §2.2 "not_buildable: P is permitted and H.status is `not_buildable`" — the row that decides the narrow-lot case AC #2 names is buildable_width_m, and the plan never states that a buildable_width_m not_buildable reaches gfa_max_m2; cannot see that propagation, so S4's expected 1 is unproven — state the propagation in §2.2 or declare buildable_width_m as a second envelope row and test it.
+
+MET — RR-0844 — plan §2.1, §2.4 — the five counters plus the two breakdowns, the setting compute_maxbld_scenarios_max_detail_keys and migration 340 are all built.
+MET — RR-0845 — plan §3, §10 — migration 340 first then the one recompute in the GO-2 session, both rehearsed together on the test stack, dev on the operator's typed GO; two parts about 87,700 and 97,600 under the 110,000 bound, total under the 200,000 stop.
+MET — RR-0843 storage yes — plan §4 — "about 1,758 MiB projected (measured 1,747.70 at 415 rows per lot, MB118-RECAP job.log:1030), about 108 MiB over. RR-0843 'yes': report and pass, for this job."
+MET — RR-0786 e — plan §4 — the capture job MB119-RECAP is named with "Hours: about 2.5 (estimate)" and the storage figure.
+MET — Spec 78 §6.6 rule 8 — plan §2.2, not in scope — not_buildable counted once per scenario; hiding rows stays with task-508 and task-132.
+MET — Spec 132 core.11 and 124a R-EP — plan §2.4 — breakdowns ride the capped detail of one check row with `_truncated` flags, never an emit.
+MET — Spec 08 §11.3 — plan §6 — red at B lands at the designed assertion, green at C, with the two-way arms in S5 and S17.
+MET — m.260 — plan §9 — Spec 133 is on the expected-not-to-move list run with --check, "Moved anyway: STOP."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: m.260
+
+---
+⏱  76707ms (76.7s)
+📊 Tokens — total: 50527, input: 31382, output: 19145, reasoning: 17751

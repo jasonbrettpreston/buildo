@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-06T18:24:03.810Z file_sha256=282c4fe402d4689dc32b1d2d05dab3e080636aec20d5e7e5472b4fe0d2101009 prompt_sha256=bcb1854011e8f7a5e39c452d200170532e7e399c01dc519ff6d4d632cf19b257
+🔍 Lens review of docs/reports/reviews/task-507/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §1, Spec 78 §6.6 rule 1 "`not_permitted`, `not_evaluated` and `not_applicable` are counted, never displayed (M-64)" — `not_applicable` is a named status but §2.2 gives only four buckets (permitted, not_permitted, three not_evaluated ways, not_buildable), so a permission row reading not_applicable falls through every branch: it is in scenarios_computed, in none of the other four, the identity "computed = permitted + Σnot_permitted + (P-level not_evaluated)" breaks with no error raised, and no case S1 to S18 plants that status — make an unknown or unmapped status throw at the census pass (fail closed, like scenarioCensusViolations) or add a fifth bucket, and add not_applicable to S12's mixed set.
+
+DEFER severity=MED — plan §2.2 "computed: t emitted at least one row for the lot." — a type whose evaluation faults and emits no row is counted in none of the five and carries no reason key, so the only visible effect is a silently smaller scenarios_computed; the six censusOf fault counts sit beside it but nothing ties the two, so the GO-2 reader cannot see scenarios lost to faults — count a faulted type as scenarios_not_evaluated with its fault reason, or add an S-case asserting computed equals lot times declared types on a faulted run.
+
+DEFER severity=MED — plan §2.3 "materializeParcels sums the counts (:446-457)." — the initialiser placement relative to oneParcel's early returns is not stated, so a lot refused before the census block at :316-343 returns no counter keys and the cross-lot sum adds undefined into pipeline_runs.records_meta as NaN, and S14 covers only the whole empty page, not one empty lot inside a populated page — run the declaration-driven initialiser before every early return and add a case with one lot emitting zero rows beside one lot with counts.
+
+DEFER severity=MED — plan §6 S17 "With the declaration absent, all five are 0 and the tallies are {}." — a missing scenario_census key (data file lost it, wrong deploy) degrades open to five zeros that the c3 and GO-2 reports read as real counts, while a malformed declaration throws through lookupsFor; the two failure modes of the same data file are opposite — make the absent declaration throw the same refusal as a malformed one, or stamp a `declared: false` marker in the check detail so a reader can tell 0 from not counted.
+
+DEFER severity=MED — plan Description "after that database's next run, the step's audit table gains one INFO row, `scenario_census`" — no dedup key is named for a retried or re-run step, so a timeout and retry, or the capture's two runs (run 1 POP|0|moved, run 2 POP|0|0), can leave two INFO rows with different values and nothing says which is the run's (the audit table's key cannot be seen from here) — name the key (run id, or check id per run) in §2.4 and assert in S16 that a second run over the same cohort writes one row.
+
+DEFER severity=MED — plan §2.3 "The runner sums numbers and adds objects per key across batches (step/index.js:3363)." — the plan does not say where the cap runs; if cappedTally truncates inside a batch before the merge, a key ranked below the cap in its own batch but inside the global top N is lost for good, and S16's "With cap 1, a 2-key tally shows 1" exercises one batch only — apply the cap once after the cross-batch merge and add a two-batch case where the losing key is the global winner.
+
+DEFER severity=LOW — plan §5 "The cap reads ctx.config, which is the logic_variables DB row." — the fallback for a row that exists but holds null, empty or an out-of-bounds value (bounds 1 to 200 are a gate on the declaration, not a runtime clamp) is unstated, so a 0 or null cap empties the breakdown while truncated reads true — clamp the read to [1, 200] with default 50 and assert it in S16.
+
+REJECT — plan §6 "one INSERT … ON CONFLICT (variable_key) DO NOTHING; no DELETE, DROP, TRUNCATE or UPDATE" — a second apply of migration 340 looks like it could double-insert the setting or overwrite an operator value — handled: the conflict clause makes the repeat a no-op and neither form updates an existing row, and the capture's run 2 POP|0|0 witnesses the same no-op shape for the row table.
+
+VERDICT: FAIL on error-path safety
+Paths walked: malformed declaration (throws), unmapped status value, type with an evaluation fault, lot with zero emitted rows, empty page, absent P/H row, step re-run and retry, per-batch tally merge, cap truncation, absent declaration, 340 row absent at step config read, migration re-apply, capture crash before c4   Unguarded: 3
+
+---
+⏱  46324ms (46.3s)
+📊 Tokens — total: 44071, input: 33882, output: 10189, reasoning: 9047
