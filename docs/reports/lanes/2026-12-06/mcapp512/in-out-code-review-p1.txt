@@ -1,0 +1,408 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7706906d03b5317a804296ad7c11ba966b988a45db153fa3df620b747b476a7f part 1 of 1 chunk 1 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/panels/MF-103.json","docs/specs/00-architecture/117_maxbld_brand.md","mobile/__tests__/appIcon.test.ts","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/app.json","mobile/assets/adaptive-icon.png"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/panels/MF-103.json b/docs/reports/panels/MF-103.json
+index 7f0c70b53b4bd2db3054aace571bd0e01ebdd5c9..3efd42093d31c545daea346061a2e57f878c60f2 100644
+--- a/docs/reports/panels/MF-103.json
++++ b/docs/reports/panels/MF-103.json
+@@ -26,11 +26,13 @@
+     "the picture-pair index seen by the orchestrator before the card is called ready (plan section 4, RR-0581)"
+   ],
+   "followups": [
+-    "the later half: Opening page, icon, splash image (prereg MF-103-2, RR-0575 (a) and (c))",
++    "the later half: Opening page, icon, splash image (prereg MF-103-2, RR-0575 (a) and (c)): task-512 (prereg MF-103-2, round 249)",
+     "census line cites into the auth pages refreshed after task-474 and task-480 fold (plan question 4)",
+     "recording the terms tick: card 9 server check (task-474, RR-0594)",
+     "Confirm your email first, Email confirmed, Send a new link: task-476 (departures D8, D9)"
+   ],
+   "evidence": "docs/reports/lanes/2026-11-30/BL-MCAPP479/",
+-  "notes": []
++  "notes": [
++    "Dated 2026-12-05 (task-512, the later half under prereg MF-103-2, round 249; lane mcapp512): the Opening page two-tone lockup (large on loading, small elsewhere), the house icon with the two-tone MaxBLD beneath it, the adaptive icon and the splash image (RR-0785, MORNING-DECISIONS.md:4117, \"All of these are approved\"; RR-0786, :4123, \"This is approved as well.\"). Plan PLAN-512-v4 on the task-512 card, reviewed by the repo review tool (plan lens set and the integration, reality-check and regression seats, two rounds); every finding ruled by separate plan grounders in docs/reports/reviews/task-512/GROUNDER-PLAN.md. OUTPUT review owed at the lane output stage after the station suite: the code-review lens on the whole task-512 diff, filed in docs/reports/lanes/2026-12-06/mcapp512/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT."
++  ]
+ }
+diff --git a/docs/specs/00-architecture/117_maxbld_brand.md b/docs/specs/00-architecture/117_maxbld_brand.md
+index 7870a0e18d1f053ad7d8118b8983dec04b6e91c3..8efaddb59383575f090f208358497b3be7256558 100644
+--- a/docs/specs/00-architecture/117_maxbld_brand.md
++++ b/docs/specs/00-architecture/117_maxbld_brand.md
+@@ -193,6 +193,8 @@ Both real surfaces (mobile, Spec 74 web tokens) are dark-mode-only today — the
+ 
+ > Dated note 2026-11-26 (task-313, McApp card 1; M-246, prior text kept; operator RR-0506, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2633 "the only other missing piece on the McApp is the phone icon logo - this should be added as well to the existing task"; RR-0509, :2645 "just the icon with out the name", replacing RR-0507 and RR-0508): the phone icon art lands with card 1 as renders of the approved House Mark alone (`~/Buildo-scratch/mcfrontend/brand/house-mark.svg`, operator option C on 2026-11-11), the rename having executed (`app.json` name MaxBLD, bundle `ca.maxbld.app`): `mobile/assets/icon.png` 1024 opaque on the paper colour #f4f1eb, the tile 683 px; `adaptive-icon.png` 1024 transparent, the tile 443 px inside the Android safe circle, background #f4f1eb; `favicon.png` 48 px. The placeholder lines below are prior text. The splash keeps #09090b and drops the template image (no splash PNG); no monochrome variant is made here.
+ 
++> Dated note 2026-12-05 (M-246, prior text kept; MF-103 · McFrontend queue · lane mcapp512, task-512 commit C3; RR-0575 (c), `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971`, operator, verbatim: "I want to use a new icon - the one located beside Lot Intelligence on MaxBLD Lot Inteeligence artifact and landing page with the \"MaxBLD\" logo beneath the 2 dimensional house"; RR-0783, `:4104`, operator, verbatim: "The MaxBLD logo goes beneath it - this is the apple icon - the brand MAxBld will appear beneath the icon as part of it. As well as the name beneath the app itself."; RR-0786, `:4123`, operator, verbatim: "This is approved as well."; RR-0785 item 4, `:4117`): the phone icon is the approved preview (`~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html:27-32`): the landing-v11 house (path only, no square), stroke #b45309, above "Max" #1d1b18 and "BLD" #b45309 at 170 px weight 800, on the paper #f4f1eb, no border. RR-0575 (c) and RR-0783 govern placement; RR-0508 (`:2642`) is cited for the BLD colour only, the landing-v11 `--wm` #b45309; RR-0509 (`:2646`, "just the icon with out the name") replaced RR-0508 and is superseded on the name by RR-0783, so this note supersedes the task-313 note above for the icon (the house mark alone) and the interim line of section 7 that left the splash without an image (prior text kept). Files, all made by `scripts/surfaces/brand-images.ts` (RR-0785 item 4): `mobile/assets/icon.png` 1024 opaque on paper; `adaptive-icon.png` 1024 transparent, the same stack scaled 0.71 about the centre so it stays inside a 626 px circle (626 = 66/108 x 1024, Android's adaptive-icon safe zone, a platform guideline outside the repo); `splash-lockup.png` 600 transparent, the Opening's large two-tone lockup at 3 px per pt, named in the `expo-splash-screen` entry of `mobile/app.json` with `imageWidth` 200, so the iOS launch screen now paints the paper colour too. The images are rasterised by the Chromium the repo declares (playwright) in the macOS system face at weight 800, the face of the approved preview; sharp only converts and flattens (task-512 binding note 4). The clear-space rule above holds on the icon (every ink pixel inside [123, 901]), checked with the circles by the brand images logic test. favicon.png and the monochrome and dark or tinted variants are not made here.
++
+ **Not designed yet.** `mobile/assets/{icon,adaptive-icon,splash-icon,favicon}.png` exist today under the Buildo name/scheme and were not evaluated for reuse (art review, not text grounding — out of scope for this pass).
+ 
+ ### Requirements for the eventual mark
+@@ -221,6 +223,8 @@ Both real surfaces (mobile, Spec 74 web tokens) are dark-mode-only today — the
+ 
+ > Dated note 2026-11-11 (M-246, prior text kept; MF-53 · McFrontend queue · lane E; operator, verbatim: ""choose your lot" and "address issues" screens should be built now and we should only be using the new report obviosuly"): the "choose your lot" map page (S-071) reuses the search page's classes for its screen, pill, notices, cards and button (`mobile/src/constants/lotMap.ts`); the matched lots are outlined in the §3.2 primary amber (the chosen lot filled), neighbours in the zinc scale; the map tiles are dark: iOS `userInterfaceStyle` dark, Android the app's existing `DARK_MAP_STYLE` (`mobile/src/constants/tokens.ts`), no new hex outside §3.2 roles and the search-page shades.
+ 
++> Dated note 2026-12-05 (M-246, prior text kept; MF-103 · McFrontend queue · lane mcapp512, task-512 commit C1; RR-0575 (1), `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971`, operator, verbatim: "APP SLpash page in Daylight on MaxBLD Small Pages with one addition make the MaxBLD bigger and tighten the spacing with LOT Intelligence"; RR-0785 items 1-2, `:4117`, operator, verbatim: "All of these are approved"): the phone Opening page (S-097 `mobile_parcel_opening`) draws the two-tone lockup, "Max" in report-ink and "BLD" in report-wordmark #b45309, in every state. While the first plan read runs (the loading state) it draws the large lockup of Small Pages v8 opening.html (`.wm.big`, :87): the wordmark 44/50 800 at -0.03em, "Lot Intelligence" 14/20 600 at 0.16em in capitals 12 below, centred in the screen (:64, :263-264), "Connecting…" 16 below (:65, :273). Every other state draws Log in's small lockup (:84-86, :299): 24/28 and 12/16, 4 apart. The classes live in `mobile/src/constants/authPage.ts` OPENING_LOCKUP; RR-0583 (`:3010`, a ruling about the web pages, "MAX BLD logo and tagline line need to be in the same place - modularize the build") is applied to the phone by reading, as authPage.ts already does. This replaces RR-0503 3 A's plain wordmark for the Opening (prior text kept).
++
+ ### 6.1 Surface application — S-002 `mobile_parcel_search`
+ 
+ The first surface to apply this brand deliberately rather than inherit it. Registry entry: [`S-002`](../../reports/generated/127-surface-registry.md#s-002) `mobile_parcel_search`; review card in `docs/reports/generated/127-surface-review-queue.md`; archetype **SEARCH** per `docs/specs/02-web-admin/126_maxbld_surface_standard.md` §3.1; the surface's own spec is `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md` §4. Descriptor: `scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json`. Implementation: `mobile/app/(app)/parcel-tool/index.tsx`.
+diff --git a/mobile/__tests__/appIcon.test.ts b/mobile/__tests__/appIcon.test.ts
+index db5949a99a9b26a88fbe1422c4d6ef6584a5c547..a159f2c1ee065be3dddc86816eca214e8bbe5813 100644
+--- a/mobile/__tests__/appIcon.test.ts
++++ b/mobile/__tests__/appIcon.test.ts
+@@ -45,15 +45,16 @@ describe('the phone icon (task-313 M9)', () => {
+   it('the three files exist, none is a template, icon.png is 1024 opaque, the adaptive foreground is 1024', () => {
+     expect(iconProblems(REAL)).toEqual([]);
+   });
+-  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour, still no image (the image is RR-0575 (a), the later half).
++  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour. task-512 (PLAN-512-v4 C3; RR-0575 (1), RR-0785 items 1-2, MORNING-DECISIONS.md:4117):
++  // the later half adds the image, the two-tone lockup at the Opening's splash size (./assets/splash-lockup.png, 600 px at 3 px per pt, imageWidth 200).
+   // RR-0605 item 2 (MORNING-DECISIONS.md:3109, "2. Add"): SDK 58 reads the splash only from the expo-splash-screen plugin entry (withSplashScreen does
+   // nothing without props; @expo/prebuild-config has no splash step), so the colour lives there and the root splash key is gone.
+-  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb and no image', () => {
++  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb with the lockup image at imageWidth 200', () => {
+     const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { splash?: unknown; plugins: unknown[] };
+     expect(app.android.adaptiveIcon.backgroundColor).toBe('#f4f1eb');
+     expect(raw.splash).toBeUndefined();
+     const entries = raw.plugins.filter((p) => Array.isArray(p) && p[0] === 'expo-splash-screen');
+-    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain' }]]);
++    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain', image: './assets/splash-lockup.png', imageWidth: 200 }]]);
+   });
+   // RR-0605 item 2: both packages at the versions SDK 58 pins (expo/bundledNativeModules.json, what `npx expo install` picks), in package.json and the
+   // lock; expo-system-ui has no app.json entry (prebuild applies it once installed); nothing hides the splash by hand (it hides on the first render).
+@@ -71,6 +72,14 @@ describe('the phone icon (task-313 M9)', () => {
+     const layout = fs.readFileSync(path.join(MOBILE, 'app/_layout.tsx'), 'utf8');
+     expect(layout).not.toMatch(/preventAutoHideAsync|hideAsync/);
+   });
++  // task-512 C3: the splash image exists, is a PNG, 600 square with an alpha channel (colour type 6), and is not an Expo template file.
++  it('the splash image splash-lockup.png is a 600 x 600 PNG with alpha, not a template file', () => {
++    const b = read('assets/splash-lockup.png');
++    expect(b).not.toBeNull();
++    const h = ihdr(b!);
++    expect([h.png, h.width, h.height, h.colourType]).toEqual([true, 600, 600, 6]);
++    expect(TEMPLATE.has(sha(b!))).toBe(false);
++  });
+   it('planted: a copy of a template file under the icon name is found', () => {
+     const tmpl = read('assets/splash-icon.png');
+     expect(tmpl).not.toBeNull();
+diff --git a/mobile/__tests__/openingScreens.golden.test.ts b/mobile/__tests__/openingScreens.golden.test.ts
+index ac1d03bc928ae7620029666d1a46dbf33982d62f..40ce097b18d4f0a9dd86bcf885985bc20aa4e84b 100644
+--- a/mobile/__tests__/openingScreens.golden.test.ts
++++ b/mobile/__tests__/openingScreens.golden.test.ts
+@@ -13,6 +13,7 @@ import path from 'node:path';
+ import { OPENING_SLICE, openingData, openingProps, type OpeningSituation } from '@/components/surfaces/OpeningBinding';
+ import type { PropsNode } from '@/components/surfaces/SearchBinding';
+ import { LOT_MAP_LAYOUT } from '@/constants/lotMap';
++import { AUTH_PAGE, OPENING_LOCKUP } from '@/constants/authPage';
+ 
+ type Json = Record<string, unknown>;
+ const MOBILE = path.resolve(__dirname, '..');
+@@ -107,7 +108,7 @@ describe('mobile_parcel_opening goldens (FE-31)', () => {
+ 
+ describe('the Opening rules (named cases)', () => {
+   const testIDs = (t: PropsNode): string[] => nodes(t).map((n) => String(n.props.testID ?? '')).filter(Boolean);
+-  it('every state opens with the two header lines: the plain wordmark and the tagline', () => {
++  it('every state opens with the two header lines: the two-tone wordmark and the tagline', () => {
+     for (const k of ['loading', 'offline', 'error']) {
+       const t = openingProps(situation(k));
+       const heads = nodes(t).filter((n) => n.props.role === 'header').map((n) => refs(n, 'content')[0]);
+@@ -187,3 +188,56 @@ describe('task-271 the no-plan page and Keep your account? (PLAN-271-v2 M4, T10)
+     expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
+   });
+ });
++
++// task-512 C1 (PLAN-512-v4 C1; RR-0785 items 1-2, MORNING-DECISIONS.md:4117; RR-0575 (1), :2971; Small Pages v8 opening.html:64-65, :84-87): the loading state
++// draws the large two-tone lockup (44/50, Lot Intelligence 12 below, Connecting… 16 below, centred); every other state draws Log in's small lockup (24/28
++// and 12/16, 4 apart). The wordmark row carries the two-tone tail in every state; rows and content are unchanged.
++describe('task-512 the Opening lockup per state', () => {
++  const byId = (t: PropsNode, id: string): PropsNode => nodes(t).find((n) => n.props.testID === `parcel-opening-${id}`)!;
++  const scroll = (t: PropsNode): PropsNode => nodes(t).find((n) => n.component === 'ScrollView')!;
++  const STATES: Array<[string, 'big' | 'small']> = [['loading', 'big'], ['offline', 'small'], ['error', 'small'], ['no_plan', 'small'], ['none', 'small'], ['deleted', 'small']];
++  it('the six situations: the big lockup on loading, the small lockup on the rest, the two-tone tail on every wordmark', () => {
++    for (const [k, size] of STATES) {
++      const t = openingProps(situation(k));
++      const [w, tg, col] = [byId(t, 'wordmark'), byId(t, 'tagline'), byId(t, 'column')];
++      const want = size === 'big'
++        ? [OPENING_LOCKUP.wordmarkBig, OPENING_LOCKUP.taglineBig, OPENING_LOCKUP.columnCentre]
++        : [OPENING_LOCKUP.wordmark, OPENING_LOCKUP.tagline, LOT_MAP_LAYOUT.column];
++      expect([k, w.props.className, tg.props.className, col.props.className]).toEqual([k, ...want]);
++      expect([k, w.props.accentTail]).toEqual([k, OPENING_LOCKUP.tail]);
++      expect([k, Object.hasOwn(tg.props, 'accentTail')]).toEqual([k, false]);
++      const centred = size === 'big' ? { flexGrow: 1, justifyContent: 'center' } : {};
++      expect([k, scroll(t).props.contentContainerStyle]).toEqual([k, { paddingBottom: expect.any(Number), alignItems: 'center', ...centred }]);
++      // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small mt-6 (as before) then 4 px, big 0 then 12 px (opening.html:84-87); the new keys are px classes because NativeWind's rem is 14 here.
++      const margins = (n: PropsNode) => String(n.props.className).split(/\s+/).filter((c) => /^-?m[tby]-/.test(c));
++      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-[12px]' : 'mt-[4px]']]);
++    }
++  });
++  it('the loading status node has the Opening status class (16 below the tagline)', () => {
++    expect(nodes(openingProps(situation('loading'))).find((n) => n.props.role === 'status')!.props.className).toBe(OPENING_LOCKUP.status);
++  });
++  it('the third header of no plan, still no plan and deleted keeps L.semiHeading', () => {
++    for (const k of ['no_plan', 'none', 'deleted']) {
++      const third = nodes(openingProps(situation(k))).filter((n) => n.props.role === 'header')[2]!;
++      expect([k, third.props.className]).toEqual([k, LOT_MAP_LAYOUT.semiHeading]);
++    }
++  });
++  it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
++    expect(OPENING_LOCKUP).toEqual({
++      wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
++      tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
++      wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
++      taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
++      status: 'mt-[16px] text-base font-normal text-report-muted',
++      tail: 'font-black text-report-wordmark',
++      columnCentre: 'w-full px-4 items-center',
++    });
++    expect(OPENING_LOCKUP.columnCentre).toBe(`${LOT_MAP_LAYOUT.column} items-center`);
++    expect([AUTH_PAGE.lockup, AUTH_PAGE.wordmark, AUTH_PAGE.tagline]).toEqual([
++      'items-start gap-[4px]',
++      'text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink',
++      'text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted',
++    ]);
++    expect([LOT_MAP_LAYOUT.semiLoadingText, LOT_MAP_LAYOUT.semiHeading]).toEqual(['mt-6 text-base font-normal text-report-muted', 'mt-6 w-full text-lg font-bold leading-6 text-report-ink']);
++  });
++});
+diff --git a/mobile/__tests__/pageTable.logic.test.ts b/mobile/__tests__/pageTable.logic.test.ts
+index 167f6b3a30c50ba7e2300ec74dbc67a147bac661..367aa7512fc3c8fe21b168019269b37444e5a028 100644
+--- a/mobile/__tests__/pageTable.logic.test.ts
++++ b/mobile/__tests__/pageTable.logic.test.ts
+@@ -13,6 +13,13 @@
+ //   B6 an unknown button target, choices select or screen target throws by name; the choices payload key is a row field;
+ //   B5 a part inside a notice shows under its own flag; the redirect value joins the root only when set.
+ import { pageProps, type PageScreen, type PageStyles } from '@/components/surfaces/PageTableBinding';
++import fs from 'node:fs';
++import path from 'node:path';
++import { accountProps, type AccountSituation } from '@/components/surfaces/AccountBinding';
++import { wallProps, type WallSituation } from '@/components/surfaces/WallBinding';
++import { semiQuestionProps } from '@/components/surfaces/SemiQuestionBinding';
++import { buildSemiQuestionSituation } from '@/lib/semiQuestion';
++import { ApiError, RateLimitError } from '@/lib/errors';
+ 
+ const S: PageStyles = {
+   screen: 's', scroll: 'sc', column: 'col', bottomPadding: 7, maxWidth: 9, bar: 'bar', back: 'back', backIconSize: 3, iconColor: '#000',
+@@ -176,3 +183,57 @@ describe('B7 the bar title part', () => {
+     for (const v of [null, '']) expect(() => pageProps(TITLED, {}, { address: v }, S)).toThrow('page table: a bar title needs the barTitle class');
+   });
+ });
++
++// task-512 C1 (PLAN-512-v4 C1; RR-0785 items 1-2, MORNING-DECISIONS.md:4117): three optional style fields. headings (a class per text row id, the rest fall
++// back to heading), accentTail (the class of the two-tone tail, passed to that row's Text as the data prop accentTail; SurfaceRenderer.tsx draws it) and
++// centre (the scroll content grows and centres). Absent, every tree is the tree built before the fields existed, byte for byte.
++
++describe('B8 task-512: headings, accentTail and centre', () => {
++  const rjf = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8'));
++  type Fx = { goldens: Record<string, { situation: string }>; inputs: Record<string, unknown> };
++  const same = (fx: string, gold: string, build: (s: never) => unknown): void => {
++    const f = rjf(fx) as Fx;
++    const g = (rjf(gold).goldens ?? {}) as Record<string, { situation: string; props: unknown }>;
++    expect(Object.keys(g).length).toBeGreaterThan(0);
++    for (const [name, golden] of Object.entries(g)) {
++      expect([name, JSON.stringify(build(f.inputs[golden.situation] as never))]).toEqual([name, JSON.stringify(golden.props)]);
++    }
++  };
++  it('(a) absent fields: the account, wall and semi-question trees equal their committed goldens byte for byte (key order included)', () => {
++    same('fixtures/account.situations.json', 'fixtures/surfaces/mobile_parcel_account.goldens.json', (s) => accountProps(s as AccountSituation));
++    same('fixtures/wall.situations.json', 'fixtures/surfaces/mobile_parcel_wall.goldens.json', (s) => wallProps(s as WallSituation));
++    // The semi inputs are built as semiQuestionScreens.golden.test.ts and scripts/surfaces/semi-question-golden-capture.ts build them.
++    type SemiIn = { parcelId: string; data?: never; error?: string; isFetching?: boolean; selected?: never; submitting?: boolean };
++    const errorOf = (kind: string | undefined): unknown =>
++      kind === 'rate_limited' ? new RateLimitError(30) : kind === 'entitlement' ? new ApiError(403, 'forbidden') : kind === 'unexpected' || kind === 'schema_drift' ? new Error('boom') : null;
++    same('fixtures/semiQuestion.situations.json', 'fixtures/surfaces/mobile_parcel_semi_question.goldens.json', (i: SemiIn) => semiQuestionProps(buildSemiQuestionSituation({
++      parcelId: i.parcelId, data: i.data, error: errorOf(i.error), isFetching: i.isFetching ?? false, schemaDrift: i.error === 'schema_drift', selected: i.selected ?? null, submitting: i.submitting ?? false,
++    })));
++  });
++  it('(a) absent fields: the planted screen carries no accentTail prop and the plain scroll style', () => {
++    const t = pageProps(SCREEN, { ...FLAGS, ask: true }, { ...VALUES, answers: [] }, S);
++    expect(JSON.stringify(t)).not.toContain('accentTail');
++    expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center' });
++  });
++  it('(b) a text row takes headings[id] and falls back to heading; key, testID and role are unchanged', () => {
++    const plain = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, S));
++    const named = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, { ...S, headings: { question: 'hq' } }));
++    const pick = (ns: N[], k: string) => ns.find((n) => n.props.key === k)!;
++    expect(pick(named, 'question').props.className).toBe('hq');
++    expect(pick(named, 'both').props.className).toBe('head');
++    for (const k of ['question', 'both']) {
++      const [a, b] = [pick(plain, k), pick(named, k)];
++      expect([b.props.key, b.props.testID, b.props.role]).toEqual([a.props.key, a.props.testID, a.props.role]);
++      expect(b.children).toEqual(a.children);
++    }
++  });
++  it('(c) accentTail[id] adds the prop accentTail only to that row\'s Text', () => {
++    const col = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, { ...S, accentTail: { both: 'acc' } }));
++    expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
++    expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
++  });
++  it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
++    const t = pageProps(SCREEN, FLAGS, VALUES, { ...S, centre: true });
++    expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center', flexGrow: 1, justifyContent: 'center' });
++  });
++});
+diff --git a/mobile/__tests__/surfaceRenderer.smoke.test.tsx b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+index 177f28b8f8261689e5f92d3fd25339e7e1f6a484..cb12c7c9786cbdb566361535f5231acdb7ddd715 100644
+--- a/mobile/__tests__/surfaceRenderer.smoke.test.tsx
++++ b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+@@ -13,6 +13,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
+ import { resolveValue, SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { SEARCH_SLICE, searchData, searchProps } from '@/components/surfaces/SearchBinding';
+ import { SEARCH_MAX_WIDTH, SEARCH_BOTTOM_PADDING } from '@/constants/parcelSearch';
++import { Text as VText } from '@/vendor/rnr/components/ui/text';
+ import type { SearchSituation } from '@/lib/parcelSearchMatch';
+ import situations from './fixtures/parcelSearch.situations.json';
+ 
+@@ -214,3 +215,37 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
+     expect(r({ component: 'Button', props: { onPress: { action: 'track' } }, children: [] })).toThrow('unknown action "track"');
+   });
+ });
++
++// task-512 C1 (PLAN-512-v4 C1; RR-0785 item 1, MORNING-DECISIONS.md:4117, the Opening wordmark is two-tone): a Text node carrying the data prop accentTail
++// draws each brand word of its string children (the web split, StaticBinding.tsx BRAND_EDGE and BRAND_WORD) as the head, then a nested Text of the
++// accentTail class holding the tail. The prop never reaches the component; a node without it renders as before; a string with no brand word is drawn as is.
++describe('task-512 the accentTail split', () => {
++  const data = () => searchData(S.static as SearchSituation);
++  const texts = () => screen.UNSAFE_getAllByType(VText).map((t) => ({ className: t.props.className as unknown, accentTail: t.props.accentTail as unknown, children: t.props.children as unknown }));
++  it('"MaxBLD" with accentTail x: an outer Text with "Max" and a nested Text of class x holding "BLD"; getByText finds the whole word', () => {
++    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', testID: 'w', className: 'big', accentTail: 'x' }, children: ['MaxBLD'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
++    const all = texts();
++    expect(all.length).toBe(2);
++    expect(all[0]!.className).toBe('big');
++    expect(all[0]!.accentTail).toBeUndefined();
++    expect(all[1]!.className).toBe('x');
++    expect(all[1]!.children).toEqual(['BLD']);
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    expect(screen.getByText('BLD')).toBeTruthy();
++  });
++  it('a content ref child is split the same way', () => {
++    const content = { ...SEARCH_SLICE.content, 't512.word': 'MaxBLD' };
++    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: [{ content: 't512.word' }] } as SurfaceTree} content={content} data={data()} actions={actions()} />);
++    expect(texts().map((t) => t.className)).toEqual([undefined, 'x']);
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++  });
++  it('without the prop the tree is unchanged: one Text holding "MaxBLD"', () => {
++    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', className: 'big' }, children: ['MaxBLD'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
++    expect(texts()).toEqual([{ className: 'big', accentTail: undefined, children: ['MaxBLD'] }]);
++  });
++  it('a string with no brand word is drawn as it is', () => {
++    render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: ['Lot Intelligence'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
++    expect(texts().map((t) => t.className)).toEqual([undefined]);
++    expect(screen.getByText('Lot Intelligence')).toBeTruthy();
++  });
++});
+diff --git a/mobile/app.json b/mobile/app.json
+index 013a7044684929c50d368fe4ae63e6ec39f84383..3c3ba0b4773b8d83a0ef1fef1854e6783dc4ea27 100644
+--- a/mobile/app.json
++++ b/mobile/app.json
+@@ -42,7 +42,9 @@
+         "expo-splash-screen",
+         {
+           "backgroundColor": "#f4f1eb",
+-          "resizeMode": "contain"
++          "resizeMode": "contain",
++          "image": "./assets/splash-lockup.png",
++          "imageWidth": 200
+         }
+       ],
+       [
+diff --git a/mobile/assets/adaptive-icon.png b/mobile/assets/adaptive-icon.png
+index 49074b636a2fda90bd4e5bbd52dbc66b7a3d70e1..1d27cb23addeb64f7245b1735fdf9f00205c6f0e 100644
+--- a/mobile/assets/adaptive-icon.png
++++ b/mobile/assets/adaptive-icon.png
+@@ -1,68 +1,29 @@
+ �PNG
+ 
+-   IHDR         +�   	pHYs  �  ��{Rk    IDATx���{l][~��Ď3N��#P����M�mڤ�$@�R#�cԈ�)�����)�A��Z�ic�vl��̝�3w�H�z?HQ��)R���|�CR�s�8�"�'E���*��s��Pg�M��6������$��}�o���G                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ��������ѡ?7���lq,����^�~c*�=Y�e;����b>��L�ٹh��`�s|����L�ߣ��\���˜��g�U1����χ\�?�����蹑��  �11��c���_*���0���b.�Q�g&�.<��=�;���c,s������X����e�b.����0  |`S��?Y�g�~�ۻ\�^!�)�]0��{`o��\f����-�3_/�2��������  [,����ScٿS�~V�g'�.��=��~��x!���8���gc��5  x����0���B.{%��M���r�vA���b~��?��  5LL����|��b����p����2�|��  �[��2�}ӟv�5=>�'F��=����ԃ�r�9>��D�;  �����m�W�g�m[A?1f����xx���_΅�����«���VV���j) ��j�T��_^Z(?��A�\x�X~NDϋ�����g�|���C�Q��`  �V!�?T��\!�����h��|v2̿�-O�K+�i��.=?��H�<��+��e��\�sr|𿈞�^=  ���م��?*�C[����Px:���?)Oңo� �S����7�s'z�l�҂B.�)�3�2::�G�~V �{����#��v+�z^�������ԭ���7�����0[|��0`,S,泿*  `W	��?��\vl�m���τ��7i��j��S��j��r��Sc�_���~� @M����*�3#���_��f�KQ��<{��١����� ��3=����\��}��?{2^n��K�e�f&�π�`{!���i?� ࣹ����|���.otb�d�A���Ri%�9:����s��.z�G7�ra,�{3CC�k �TD���\&��6�G峷�M� ��蹷0����
+-(�3����� �S��Ӆ\��F'�фw��˴�� ;B�<|� �h����k �mU��b!���X����~�� �E�9�� `,;S�g~�+ �-��I��c��6����3�~�u����# ��b���{� �%
+-�?S�g�wB�v��ٓ��Z2�؀�����N(��S����+ �M)���Fv����[Y^2�؄�9��I~#� o������ ���r����﮻�b���5 [�?@�|�@�����?� ���?]�g�w��|v�|�5 [/z�>�����������Oy� PSq<󗋹̓�~��X?�#z�n�`v:7�W��  �jz<������z&�O�s���l��E�����Y,�2�+ �
+-��̯r���	��P�1g�������O>)����_�� ��򙯯���AXZ|m���Y�_���\�w��� �>B��S��w�3y�+�i�؁K���:7<=��~�  �����)���g��bn*����=������Ʋ�cC��a/] �}U�gάg���Ō	7�.���̺B��\��  `��?����	���PX���|�X|����^�r��  ���>M.��˛K��D���9��06�- �Q���zb8,���?�n=ǣ�y�� ��I�� �+�2�{�1#a��B��V �������	���^�  {D!��{�\f5���&� ���˔�ǳ;�w  �4=6�W���bR���o��l0��	�Y(�g���. �.U��t1��M��Ϛ�}�'@�ƀ�̓��ٟL�� �MM��c�|�~�Qv��O��>"������r_�� �E�r��%m��0�<��( �����M��Ci��  X�B>��$M�^��1�؇^=�Y���� ������.՚ؽ��J{�	@���N%� o��e�b��4  b�����ך�����ꪉ7�~��Z~�z_L�<y��q/] ��0����d���PZYN{�	����B�N���o��n `�b>�5'q�Cai�u��M v�� �|����_�� �!�������֚�Ϳ�K{�	�4�b6� ;355��~� ���2'jMޞ>ɧ=�`{:�K��. @ʦ��f�u�#������H��0�����y  ����П(�2�Z���/L{H���e�  ���{��'�~� �K�|��&k��LyX�糓���2���� `ߙ|<��r�嚭���^ �-zo�Z
+-�w�r��A��@ �}��϶���fa^�? �0�<��-�w  ��Q���Z��gO��yxo��1��3������� `���?R�gFb'e�Caeyɴ�������>�� B���N ��
+-�̯��V���'�� l��g�IK�A��D �=��������؍�&��Rɴ�M[]-��+�@�q�^J�� �'s����������e^�zV�����wi� ��\.��B>;7	�-<2�`��L=��@&744��i�# ���x���f�c� ���N�e9�w$ ��B��b.3����9/ �&z��> ���ߕ  {Ba,�s���i������j����C#�w% ��0��t���4������v��� ���Ǉ����H��WOkv�C�a��L �]�8��F�d+:�yuu5�9! �@����;�Gf?�w& �.?�/�4n����L��A ��W�gj �g�?��� `W*�2� vå�P*��=`)�,���P�� �u��N �]���^��d=��H{�>���t��� �u
+-cC?U�eV�&Yo�Ӟ��YxU+ X����i�C v�b~��M�f��=�`��|X�H��?M�
+- ��r�;���=�� �y��I�� n�� �5��3�^�����ޘ�����Z�b���I�]
+- �+�2�7��-������£Z!����. ��cٞ�����H_��i   ������B.�7�ZY��@���h5�X�{��'L  j��������=���D���/���> @S����&S/�M;�1^<-�
+- >�� ����N�M��,�J{� _Y\xY�$��> @����O�M��Ǉ���i' ;��j��~�{w����/} �*
+-��ߏ�D=�Υ=��w�M�� Ѿ6^�  Uǲ߈=����N v��Ϟ�:���� �(����`7���� r��^�  kLL��X!�Y��D��Ji�� ���J� `%��}�K �-���_��@�FM9رf�bC�'c��� �-�\��M���N�=��X�{*�8���/y� ��0��������Y�N v��356���> �[��l� ؍^�w �2m^�  o��g��&O����v kee��F�y/| ��vH.�2��&N�æ� �x���q@ihh�G�� � F���  ث'�?� ��GM�?7iz63��� =}��_06�׼� �� ��M�^>-�v��xZ�u��x� D@>��c� |9��� EG��/��_^�  _t |7iZ�a�	���0��V�x� DG �'�&Mo^�=��D��*�(��c^�  _t t�M���M;���,�/��{� | ��M�VV�Ӟ�@��� ��^�  _ cq���Ւi' ;�j�Tc��> �� �&M ������0;� ��G��9  �]l�Xv� ��% ��M��ǇҞ���Eﭘ= ^z� |��T5 �6�`ט��x� �� U'LO&FҞ���Eﭸw�> �  �=B   �@  {�    �  ��@   �@  �^    H   `/   $  �     �   	  �  �  �  @  {�    �  ج�����󰼴�b�  @ �^�����b����Z��Bv�n(�J.*�    �  بRi%�>Ȇ��s�������	    ����.���ڪ�o��Ϟ��|P  � `=^�xn߸[�w4�����wo��|P  � ��hc��������Ο
+--��BK����>�߿z����   $  լ��B��H���T���3���Hh���W���x��&� >  @ Pm�����1��u���Xh�;PQ�G�Z���W.0  ��@  |����p����u��N�����E@Ӊ��O����   `'  KKoj��6�k=�yՂ���@�.��������Ef�Y  �@  ��j��ȅ������;�mOG]�xx/\l>���dş34x/��}@   �@  ����p��3��?�Я�:�hD���k�i�Ayݿ����;] ��i���q  � �_^���[����ǯ�om8�z;����W�4f'�CgSe�@����>�O�Gg�   $ �����Ff���ǯ�?�� �^n
+-ӹLE����޽��p.,�YL�2��	    `o[]]��D��n���K]h����B���~l���.��p��H�.�G#�i_�0  @ �]/�?��w��:���#a��'�MU������*� �~^��]�h
+-��Ki_�(  @ �=o������p�T�E���~_��^w��嘙��p���~�p(���%   H  ���TZ	c�#��Bc��~�����7�C!7��������r��5] �;χ���/{�    �  ����B�z�-�ݿ.�5�m���v*�F�l����`"��}^��\����   	 ���|�,ܹy9~�Ӊ�s�_���ޕ��u��}7:�x���t���ܭ [I   �@  ����R���u���Ý���o뷲���`<Z�V���1�o���cӾ��1  � �]J�R�x��Qk��F|o�k]ajls���3�]o�����R�Y`�    `���}n�tƶ��5�]���x�������1�˼Ӂ��`"?��%e   $ ��7?�2ܿ}-���t2�Ĭ�o?w8d�v����]翞q�Z�.�#�] ݭ� �2  � ������m����O��٫z�_݁p�jKx2�=���3����RWLt4����&ri_f�  @ �D�������u�u�����u�=�a�ѽ�
+-��ǭ���.�s�] �.����մ/8{�    �  v��s3��Ջ���5�_��|,<��z����z�_�F����@y�·���xڗ�=@   �@  ;����0�w+~����u��g����0;�����g�^n�����;Z�EF]�  � HW��FfCW{�u��c�����h�����Zcr�oM�»] 3�SnE6E   �@  �ֽ��~��RW��<n�����!��N���z���ƚ] Ѳ{�  � ��?{n߸�ο�Dh�i��h<��zR9�o3c���R������I���{   $ ���fq!���gc���
+--����W(ܿ�f&�R/��w\�j��h���u����{   $ ��[]-�����}�1�X�3���Hl�����P�O��ߎ.�h����":އ    �  ���t�|�}�v����x,�X���S!7�{���g�t֯�8VqM��^qK�^   	 �=^�|�ݺ�^������ݻn��zFn��;'DA������Y�%&   H  �����&gm���w4�
+--g?�Z���w�����l���vt�����ے   $ ��(�Ja"�8\�<������R/�?�x�����������S�&  ��$ �͛�}n�tƶ��Z���|<<��L�(���ʅ3���W\��{7ݚ   ��  ����W�v����B����ο���=��=�Q�ƚcV\�h	E����%   	 �q�KK���@�jo�Y�:�Ƭ�o�;n_m	��L�Ex�#
+->.����h:Qq�n�=   l l�j��ȅ+]�1���B빣������&�K���)�����.����nQ�E  @ ��ӹ'����u����u�����ݴ�7FBWˉ�] ��;nQ   [A  �-..�[����p>~��ك���3�N��u��#�WkvD�,^ϻM�  �Y ��TZ	�����\�:��X�����������:���uHTv����Ù�nS   �% �J����X�W�[����ԅ��:������O���;��������5ʡw� �,.�U��   	 �/�?�n\�_��t"4Ǵ�w4	�}=��X�͌�����T�yb����k�`�߭�   `3 ��:������5n����������7����P��n�;�jvt_8޼Yt��  �}	 ��VWK!?�0\�h�9�/Z�$�X�k]�0֟z�F�Q��#5� =Ȥ}˰�Y  �@ �~53]�.�Ǵ�ׅ��c����[O�܈u�[��Zs����K�,//�}�C	    �o�_��o_���?�X��s����n����`fr�J������á�o!v(  @ ���қ�qr۪���h>]�ƹZ��Z0ܹ�j��X
+-���f����aee9�ۉH   �@ �~8�o"��\8��:����09z?�5��e�Ld˝] ͕] c�#i�V�@  � �����p��#�ݿ�x�:����a4{3��x?���] �+>�+]͡TZI��b�   $ ����݌-����c��7|nw�������:fƳ��l屋���?��ܣ�o3v  @ {���r}�]�^�u�^n
+-O��`�A�w��f@OWK(�Ji�r�   � ���05�+��W�ֿ�.��;���j����=��
+-�s��R_� ���$   H  `�{�l.ܼz���_<,<��z�kT����] G*>۫��ʛ<BD   �@ �n6��=�/:?~�7�?8Z�Py�����{ű��RW�WCG��    IDAT��9����    � ����á�u�ѱ~����_i��`�ŭ��kp���2�9W�p��] �	    �m�������ƶ�_j;��(�wY�0��?�T|�BGKe@qj<�ے@   �@ �n��Z
+-�{cw��V�_h<��z�ܔv��:��*�j<w�⳿��Y���M   �@ �n�����^���/k[�{:����p����k0����Ύw� f��ҾEI�    � ���͛Ś;����T�7������|�7�kv�^�J�6%e  � v�ׯ�õKm���W] g?�(�nv�^�����] u���L1�ە	    ��^�|�t�����������s����"|׺�Vv4Vvܺޝ�-K�   	 �TO�f¥���q] ��R/^��_�����:F�?���?�{���KJ   	 �D��D�joXW��R[���^�p����H����!z:��t��죍"ٟ   	 �4�G���캊�����Ņ���&t_��h9{��P���N�x56r#���h��x�t6�ۘ    �I�FG�����^^Z����`h�f@G�`D����x�Z] ��\O�>&  � v����04xo��ߝ�TZ��3�,.���s�] ��] C�.�^�������] ���x��ij�3�   $ ��R���\w��S��ޯ�hZ��t4�M+��@q�5�<���������2�   $ ���������.����h?������(����^����27*>��s~�s��v6�z���ϤK   �@ @Z޼Y7�v����������s��V�ۛNT�����){��"��[OUv4���黽��1;�    � �4���]n_g�������Q`P������Xc�������.��~`   $ �=�4\�ؼ�⿻�1��7�wd�o��h9�t��b$t�������-�1;�    � ����p��i]�������ų��{�_����� ^����k0��S� �ba������<  � >����;�ō�������M�}�.�] ��+
+-�h��� v }�Ѿ�] '+>����-��ٹ   	 |�G�|#7n�t�w�߬W/�'v�fo�^���C��vz����S�l  � �Std���캏���\^^޲������] ��O+��@1;9:��V|��Wv<�߲���I   �@ �v�ف;�.������ʖ��=*O��k� Ɔo�^����;�jvt_8W>z��K   �@ �v(�J���5�� 
+-���[=W[c�z�z�!f'G�#5� =�l�=��    H  `�-//��7.���8<����gsk�κ�\w��P̏��c�NW���z���>:�"�?ٛ   	 l�h�W/����Z�'���s�J�.�kR/^��_����*] �*>�hO
+-�&  @ [e�����ݺ��?ڕ}�0��.���t忡�J�����=D��v����y>��l�F��  � ��OÕ���*��;����vYB۹�]�ot7�^�[�01��}^��\��{<���?��    � �͚�}�/4����B�hg�4�L*�-k� Z���G��{ �軹���p�}�ռ�'N�>  @ �15�+����v�=������U���rS�ū�] ���z�P�g��|��Ϗ=J�^d�	    x_��������
+-�p{��@e���.��a�q�"|�n�����j	����oI��    � ��Z]]-菉�c���^�AG���=���s����^iN�x56�s��R_�`"�8��-$   H  `#J�R���^w�?p�w�}�-[���Z0r��]D�M���uk� ��Y�r!�ۑ-$   H  `��M��߾���8s����N�`��#��h����Ӓzk��5��[NV|�?�8S��/..�}K�E   	 ����R�u�{]��/��G�;��NM�Uv4������`��*�wY��p��l�¿<��ֆ���ӹ��oG��    � �$���Y7_�����.Z���ݺ��pE�x�z{����k03��������U�������#�����>�{����   $ P�����q#:0�e��=��m �$�Q���u��}=�¹�1����uG>.���M   �@ @��Og�����*�/u4�gOgw݆��Qp�� �߸�z�kT���;�R۩�v�����7�*� {�    � �j�b���ܺ����~��Ů�����tT�m�����;'�(����M���@l�Éo�S� �>  @ �v�_������׻�"�������z�󊂲��3���xf'�C_ogyiF\���b��'   H  `�ׯ��U�G�,-�����á����������3�C����?�:�����������u�o��� �	  @ k=�4����j���`yy9\�l����6�́�]����w��gj�w0�=�����o����B�s�}B   �@ �F��;����%��?c{Ӊ�B�B��r�V�S�O�3�VO���Ů��N�¿��ǡ���0r�rx��z/5
+- �	  @  &�{�-/-��ƚ] ����mo�.w[D�/��Mg������H�ܾX.����C   �@ �Z�1 �<����x$�N����<t+\l9�_��Pw��c���|����_ ��    Xk� o�9�pm�н��-.����kj��?��$v���φ}W��: �  @ k��  2��_��x���騽 ���Ȇ�7�CK���v�s'?�Y�����r<��-� ��    � ���s ���.�5T���N�o��}=� 6U������#����3b����=z/$���G   �@ �Z�9 �d�T��mk� .6+�M�D���cC�BW���u�����W+�ϟ�n��s~݅� `�   $ ��~ ^Ͽ
+-����x�M ��u���fwc�:��[��ǫ��?{�[�Zg}�u� "  � ���@d��֚.�ck�-v�ʮ a���p�����_�_w��p���0t'y�� ��    � �� !̿z:[kw�fn b
+-�h�Dy����1;�������ك������    ��  @u�n���n=e/�*���û�r���Z��x�ۡ�R�{���`�  �@ �Z: ���ųw��
+-ط� �7u|��/�C���R �ݿ��wb����8����M �  @ k	 ~����� ����������� �N���]����v��S�U/��|:���̝�-/� ��    � �� �] �O��UQ���N�Ok�fn����b����,�Պ����m�V� �  @ k	 *ݽ�S�p��oU�=u��zL<�W�������?{�[���ot�����_ ��	    XK P���ي ���x8꓊�7?�?� fƳ����вf/����u�uG�.����.}��_��#   H  `-���ܼ\��ZWC���v�����mq�����ߍ)��.4�[��� �?  � � �knf�" ��x4�?���"8:�.�B};��[�bˉ�v��g�W�v�Z������ՖT
+-��#   H  `-@u�o\��8R�p��1�b}+���p�bC�:���u��?	�/�ݖc�    ޓ  ���L*���á���o�s L>��z��13��o��������'����[���{ݩ�: �   	 �� ^ﵮ�{�^nJ���1��zB{��c��N�ο��0�ۑz�/ ؿ   	 �% �W,LTv4��|�] uʭ���_���r2��?_w ���ο�ԧ�֕��    	  6b5����8���] W�S/��;�c宅�u����T-����=gv�: :   �A � `c
+-��� ��|����Ca�?��֘�}���k�u�C��O����8\<4��9��    �A � `cVWWõ��!@k�g����������Hx0p-t4���?:����k���w�=��^ @5�   $   ظ�� �Bӻ] ӹ������û�ʅ3U�h�s�~=��z�¿�ķC����_mD��������ӹ'{�    � ��l��T*��ݭ�d˚.�{��S/�������ݯV�7��P����W�O��{�S/�    6I � ������8V�p�`��gRl���ݡ�졪���?g������Cgӑ��ӕz/ `�t   $   x�.�+]-5��y!��4s3t�?V����'������A�⿥�{�����w %   H  @ ��r�#�] ����5|f&���xx?�t�U����g���o���/v����s�r��a��C   �@ �Z� X����p�b� �[Qx��vn{�?3�-�<��ο�迬���Rˉ0|�R�ź    �6   ؜Ǐ��t�(���3�C�R��N~�ο���:��3���C�Y���ƅ��!s�b�E� ���   � �� u���tE�;�u�޲��.u6���ݵ����[���d�¿�p��'����U��?w���^� �J  � ��ͧC{Ӊp���  ���L�5���� ��i���ߊ��q_���S�/4��N8{�z��p��p���=�οְ��!   H  `���'����! H����/4���޽��u��o�����1���ǿ���q�n9��v�^� �.  � �T*-�7��B^ ����h<f'Gޣ�	�}=�}��o���t�[�����
+-���� ��    � ���RXz�:,�~^���fq1t����0t�ʆ����ۡ��Tl���S��1�өOí+�S/��� �  ���l5,/-~U� 6o8s������b��07��P���j���4v���c�=g��:   @������,�x����9���Ŷ�� ڑ���=j�u�__og�u��NTo��?�q�x��\�/  "   H  �_VK+ai�U��_ �5�w*���Ck� ������BG���c��N~�Vo�o�?�n��^l�% �������>��sO��'m  ���auu5,���_ �}^Ͽ
+-�ξԽ����W����p����c��O|�\�j�_ �t���[�?Y�l {�    � `�[Y���Wo���=�n���l��j9���p�jKh�;���ih8V�X����W�O��{�S��}� _����~�~  �������,�\w�o	��y��E�l}����|\��~K]�:����;���읮�� 'G��aD�b��	    ��:���w���lL��v����H�v�(@��-��z/ _�>�Y|J��pw�   	 {l����{�: ����*�����c�������O���s�a�c��; �rD�eD�O�.  ���ae�MX�9�O ���w�Ut���8���p<n����u���.��-�~ �/���b�w%   H  ��J��[���x�l�" �l�v��� >�'���F�كa��#��y �_��2���+    v���RXz3����% ��� �ֿ.f���3��{W[R/����l ��XZ����6�%l  @�.S^翸-�� `{��+���N��p��p��lx�g��N ��`i�� ;�    � `���)��+���?O
+-���B�v"?����Uf��j ѱ~C��S��|��� �#:6p�Mڷk    v�:�M�' ���ݞ�ԋ�<�% ��`9�;�/	    v�:�������p04�u �  ػ@�� ��H�    � `'��u�I@[���t��g~㯇�o��& �~ ��� ��/�   $ ��u�������>���jy 6G ��hD���H�    � `gX-����ο�x9y;����p�����_ �y�� |,�
+-����A��    �  ]�ѱ~)��{�~6���0��?�~�#� �� �˱��� �    �  =+��:���矆�������r������ �; �b�(��a��%   H  ��câ�������Hc���W���!  T����Mw  �����~:����0��?T����� ;+ �����ֺ�|���a��!   H  �@���R-���X��/�[� �� `g g��߆���?��?����S	 �����!   H  �^�q`����,���^x��?�X� �� ` �?���o�l����~���~�? �%   H  ���X�?���u���! ع@4n��O�ǟ������T_��E�� �"   H  �Z����_i�3Ca�������7\��`�	 v~ �Ž�Ca��χ���T���j��w��'   H  �"�u����f���_#����U� �� `� _������~/���>G���`c   	 ���f��t�hx�͟�T�_- ���m'�:[���-�j�� `w _������?N��:�?$�G��   $ lr�������rG�ږ�o g~㯇����~��Å�� l� `w _���%������7s�  ���]����g�Σ㺯�k_��;��ر�I��bgS�Ǚ�n'q:�����c{��;���LN��x�Ew��H�IP��cᎅ$@�$H��V;P�jA�*�
+-����{$eK�+���
+-��s����N$�z�߽�w��A>���/�w����UK����́5Rh��H ����N Xk�}���R����`�   �,H �Q�_u�)l_'�����_-��	ɹ�H���k�?	�� X	��e��&f�SRIj���G    pGH ,�:���V�_�����K��Z5�E�Y$ �N�����aI�h}���H    � �MOMʸ�:�\��O�t��[�VI�UFC���$ �G`�% ^�������%���ќLMM��'w�   `$ f��oMh��/d�qd�Տ8[��������I � � ��;� ��O+��q2a�ϋ�1��    �	�7��Pu�:��g��c�?��[��Ώ�H׎ $ �C����R���9� x�F��wH���i|v[}J�k     � �#j̖���-^6�$��~����o�{%}�钁?	�����J ߿�jnyr���z�_8� ���_���O��09.�	   �Y� ��:�|�e��<w����o�cb���������y$ *3�֙�����ŷ��$�Z��?�\�Ko"`��    0�� ���ǋZ���5V̷�1g��Jd�'��=<����� P�	 �̞Z�����ޕ�;�=��yT�_�B&��9������RG   `�5��g�j���'�-�w��c��ߔ���8�'0?H T~��g��e1v;_��������?��E   `�-05����h�`�p>���nI�� ���I �^�?����u�;��q����QϿ�%��   �,�K`zz�����]�ƅyV8|�x��b���O����y$ _@-�7#Q�U�~�����Y�>
+-�>�ϣ�ѼLOM�RB   `�' �:�Q��bn��[�V��(�+��(y�>G ���L �^y���s�����_ߚ��y�I)�$�>�T����   �2N �1Xj���u�S-}������?"�k��I � �;p{e�o���_s��ܷ�C��ܩ�9�����(�	   �e� ���5���]��?q<X��6�����%���y$ �F��j�ԅ���n����G�*�?��,V$    �Q�f�A��ԲUG    IDAT�1��_�U9xW>`�)+���[�O`~� XJ	�[��NX}7��{=�E)���0����    X	 �u����$/���w:�f0����kϼ�$ �	��� ����R}?��Ϋ�z����� ���X�    X�	�J��/d�z���[?(����� �$ �n��R�S�}u�,��OX��Ϸ�E��   �M LOMʸ�:��+|�Ϝ}���'%��u�/x�V����������t�k+����Q!�� �
+-�[�[��u�Ё?�����9����JF   `�% Ը�	�u�?���c���+���+y������ �L �������>;�lP��Ϻ�k|�r��    XB	��	U�������r�o���~Ik�O`~� Л h?_��	��K}���ډ�z��~ֽ~[}W*�? 	   �%� ����S�?��y��E���{%u�_��$ �	 =����EZ�H��-Z ���~��yYe �B��n�����V"�2�    X	��LB���2V�7�h���~��[�$�*��i���Z� p	���/��'���_�/t@}���Z}��}F���g�W���X�-)ӐJA   `�$ b���ʤ�2VAe �������>I_z��C`�����r�z׌��Z5{7H��R��9�۳R��[#]�R68��S�c�}v�٠�3��u��J��!q_?o-    ��bK ��H~8Y� �#I���!��j�_Fzvq`� 0�����99{b�T��b�o�ꪕrd�3�[�{V���J�mU�i�D;J��ZҞ��?s��A��U�_'�����3��uj�d���n{-�'   ��,��핈xe4��~(����w9z�&T���[�L	��#0�����Hͫ/��W��$5{־)�W���g���v+��[}_��~�w���NF3�����:���*z�]��E�3���H�����   �"�� �א�^�7{$|�8z���uo����GFC�^Q&�pH �O���q9vh�:�꽛�v�z+ȟ)�?��j�j�Q2��[��=��On���8�5�}���}�<Q������ό�?	   �Eh)$ n��t\Ɗzo����Qǃ��m�(٫k+"ꯜ��b@������A�Ԕ��߷Ѫ�)�zN.�|A�m��*����:�=i[�9��������S�˵��'�O�+�g�����K�u@�sL=G3�Qqw���)   Xd�R�G�Rzߚ�Ӓ��E|���� ��	ɹ�hM �=S#=7�e�X���XH 8�{n���S�M��uݿjՌ���g�|��\�Uv��m\/�?!���k���j�������������+=�n?п�m�h{F�9�ϯ\6)�����$    ��� ���R�g���Co��xW=�h���a��~V
+-�:-	���|�1�6��Ԕ�HE#P^��� ���H������k^Y7c�V��u�{��_�����<�ج������U%��_���>�y�A	�}A
+-����z^��9�$    ��� xml`2,���F�W�x�������:������xO�.`%j_��SGfL\l>#I3��cR�H �}��픜8���������gg�O�]%�^,;�W���_������ui���]���h�+Ɂ��$�`7��Ō�8�'   �-����-#S O��m��㉀������&.���$@��M�XW5c@��WZ%72���RqH �y���$u{����X��+m��/����x����O�P.��U���}@�N���R���)F�K�р��k�cϤ�d�b�C�?	   �%by$ n�4\R�iMs�V��o��'���OJ�{Й2 �1i:���I ��n���gL�� ^W�L�����T s��7����A��g3�o�&��Zm;�O���[��?�E�n�����C���|�c�W��}q���n��%葁�_Ͱ�M)��w�*�I��^V��   �Eh9% ~�@o��u ���/�g���&|�����ґR�k;gN�������-M'$b�����,w$ f��]��:�;������X#�g_*�οu�\��yi�nyu�o^J���oG�]������:�H�ˑ��   �"� ��HEe���,`8t^�UO8�`�o�(�6@��FZ��P`���P�S�N��?@K�&㲜� (�w^:-'��T��9���c���+��9W���{��qͯ��y׼�v+�Hnx�zΨ�ܠr4�'   �-���Bݒ�&�FX:��}��>����)Ý��NC��rH�Uo�9px�4{�D���-�� $ f���������f�_;�rt�
+-۱~�u��׺����}f�\^�1�����#]� ~׵���n�_��g���7���:/��Z)ӐJ��-�=M�^  P�}�V"@������l~J|k��D����
+-��e'F��HO�i8��D�3&�����01!�		�7^�o���#%��k�����׳�td�Cu�/Xu���~�������I���.����ynX������2��!�s]����   �"D��7���2��?@>�H�g��~���}\�S_�b�tى���P��}��������M�%
+-,�� $ ~T���	9vp�:��+�f~3�'���Φ���_�%�����|�펿������s�؂_�W���k�����B�y�I    ,B$ *�?@����m�������/��#�b�5�rl�m�ƺݶ����J&����@�t��˩�]wU�_W�B�Onu�O��'m�}����m�G��܋��ݒI�o��g�Ο   �A��?@<�#�a5w[c" ��Ե-����y��q�~Ɂ� ��~P���pd�4�k����yY��s��qNΟ�/G_����$ջW�����l���{�WI��'�����;���o��uu���wZ# o_��$��ݶ��?=     �7
+-LD�2z렭k211�>)�U;��x@bG>-������i�n�*16p�4�<h��N��\���c��}A.����W�ٌ�Su�km���Z'��_.�ο�E���w���G�����#ru����ټ�o�������	z;��$    ! s�0d���ĮI��_;~���'%Q�U՗�t�K�v���Ȍ���s�d j,�� �-��<�����_�w}�:�U��X~���m�t��������6���/Z����J6m�zK��h�I    ,B$ �|t�p:.cE�����F����㉀�m���u������/،�$�uU�eW/��lfH��� ��$uU�u��6J������T=+�o_k�������������s������{�d0qs��z�d���l���    X�H ���f�m]��K�`�:��� ��	ɹ^);PՋ���xx�}���$j��몌���b�� ����9�w��X��U�u��7��B���M�K��O��o>�l��So���__ϥ������K[��\6)����~    �	�����_�y}I ����N~Y<+�w�?��%^�Y)����Jn��-����(M'͘8�P'��LMM�b�T j���suR�ߦ��ͱ~vu�g���s/�?֯e�tT}VZ�z�ٷ��zH�w��x�7,�[�H�c5��}���N�>	   �%`1$ &�G%�++P��˨沀��e1��'�o�7�KR矔Q���D��S'm'�ێl�}ٶ?�Ŗz1�QYl�b���Sr��K%��������1�?��J���@���T��\x�g������ն����[Rɛ���2#~�~��c��j߲��t�   a1$ n-�H"���ۯnɘ���{�I��_p�?���"��6��P��е�r�f�}�c{l�\��*��aY,�R�u�I���-]�ۦ��s�vl���ʿ��:�C������-O�G���@��k��ynHr xs�_qX�C1�VP��W�����RiH    ,��ezڪ�uW@�?�J���ti�0��D�3�[������Jd�'��=Tv" �wFܭ{���?�ѭ�xb��I��gj��{]��Ǥ�-���F��6��}[���U������4Y/��������"W�ʺ��d����cұ�+�뾸�o��!��n�)�I�ծ=��[��V�bz�2�qH    ,��-S��ME%�ߥ=�[��I ��I�D�}Q<+�s4�[�ǿ �ੲi�	�ְ�~l`�i:5s���*zl��N \�+�Ǥ�M��������:P�ߺS�����<���o���m"�+'����[2��̈́]>+�@�� �Ԋ��21Q�	7    K4p��X�
+-�u��V&���޲�l�w���e}��+��q�,�Q�ݵ�zܾ?@c�ni:}t�D��2�4�-�@��z9}tg�:�rt�s3�u{VH�ɭ�������>�~ǯ�_\�k�{����<�2h�����0h����V��!�\V    K<p�z��~n����
+-uK.��Q�����:w��{O�v~L��^,l`�A���٣�l�l��c�����$�|N*�bK �����'�I��X�������X�ֺM�k-���]�J.��m����3�Y����Wk �U���M�v�VD�?�R#�ϸ��    X&	 Eե�d�@�n�����<��xW?�h���~��s)��8��^z��؏<�M�N��P+^W�LL�K%X,	 W�\l���W�ڏ�۳f��_u�o:�N\�����*/��4�ag����\��9���B�F�W�i�:�>�����t�H"�'SS��ؐ    XF	��&'�%�4����P�_�t�H�J��3���}\�_��P}ى�������a���%i:ux�D@�SUjH��q1$ ��p�������ѝ3��;�o��h|���������W��{ow�����$������]2��9֯X�Zu���R+��-�cEY�H    ,��m�yI��ڃ�J�������|�-���g�묑�l�J��z�d�)m��JN �\i��ջ����:�]3���ު�w�O�7�m��[W���4nZ��?�.�h@������:�5)�2�ؑ    X�	��ԕ۸ѫ=ط[�P�䇓z��Ӓ��E|Ͽ��D�Q���z��� T/�K��M�#[���>۱�=7�e�XX��_%& ������rԮ�ߦ�u�-5�ۺ������}�'�n�����r��7��{e���H�##�}�Z�w�i�햯�M��k��R@   `�!p�?�p:.����xe4��z��1$��5�z��� H�ȧ��WWv" 8-7���Pm��\}���255�, ��r�l�Ծj7�o���Yk;֯�к�����׼C:v��U��h����+;�^�7�<���%��yݿ��X��u�v�s�Ÿ�����    ��rI �61>&C���`��2���FbW�x�O����;e��e4�Pv"`�uL.�|Ѿ?@���t����Ο����� �s���wY�Jn48P�߶[��/iy����i��xp��>�I��~�O��h�K-#�)cż,E$    f�� ��G$�j�K-uca���?��Z����㉀���H���e'��	];,�7���$�uU�c;�[dd8�� �W����ʾ��F�޵b�����Y�x|��Z��������_q<��������Պ���NY���`Tܝ-�|���j�\V_/��@   `�5`����pj�HiMs��h{F|k��p"�^���Cɻ�����{�Ui<�q�D�����~�D@��v]���%� �v6K��u�ժοj�m�����P~�?��re����r����Ǥc�W��si����%��[ߏ\6)����|���j����%R�_
+-	   �Y,��-j�u6�X���K1�/	`�5�K��ų�~g��~X��_�b�ɲ�I�Ѵ˾,��Ei:yh�D@s�q	���~�9�� ���I݁���U��,5�����?s`�t�}��:�;����K�ws������)ގz��;e�[����Q]����Zj���ĸ,$    fA�G&�G%���Z�dXF5��������nI�ґ��fw���f��(�;m�^ji��d|Q& :/����_.Q����X�㯬������WIO��ȅ����������wk��?�K!7d���р���2��2Z��rC   `$ �l�0"��G{�o��e$cj����'�-�s<z�7e��6�4J��!9_�Ŧ?�fi<��m��W.Hn$�( ��M�t|o�:��vu��I۱��k+����~�\^�1�����#]� ~׵��@�dӦ�x���[�u����2�N�rE   `$ lLO[����
+-�g^	�u덤�� �q1���ڟp6��^�������N���HO�۱��G���8W_+^W�LLLTd���"��G�z���~U�m��?+MG֋�eg�u��^���?e��s2�o��cұ�����u��~o�&n�����]{�o����IN��,6$    fA�45'����&��']�������D�o�cb������pB�ֿd���%i:uض?@8��Fj� Pu�W��I��m6��:���WK������W�QZ��v���_��G�r|�����ģ)��V�$Х=����bb쮃楄   �,H ���X�
+-�u��V&���޲�l�I�w���e}��+�KO;� �Y#-u/��h��m��������& �.���;K��o��;g��۳B�Onu�ο����g����m��I�Z��#A��d���h�i�K���C
+-��KT�    � pg�A�;��ۮP��	�Q��D@FR׶��O;�`��e����� �`�����G7Ϝ8�E������qI����& ��������f�_�^U��v�_k�&�_��_%��p������G�!~�����nI%�uU�oZ%�|��F��$    �	�;��lG2��������P��y�I�z��$�w�;�i)j�N�����P�M�N��P'o�LNN�k���"����խ�c����1�?��Yi:�N\���7�(;�N�����u��~D����x;�<���ܰj��X?U��红=��[��I������7    f��gJ$�^Θ����t���ZC�~�� ���v�6�o�[%Q�U՗�H����S/���Ȍ���s�d j��('���co���u��rt�3��^]-7_,���n�:�i��;�i����!-���!��SR,d�:z�~����"��Y$"�7�e���   u�p�fL D<6�h|4/ɘ_{�_��2�Z��'��~X�W�:����nl��Pe[p��9�f�I �\i��ջJ��;�k�:��=+�����X��ߓ�Uq<�o]�!�iؠ%���%��[������\�B.óx�Ծ5�~7��l�   7o ٕ�Ψ+�q�W{�o���'��(�R2ؾN|���� ��	ɹ^)�?@�^��H��M����1	p�L��v]���ѻJ xo4K�rԮ��&�:u�|���*����Ҿ�r��:[����K�����粆���2h�����џ��M{�o�|]m2��X�H1wv{�r��  ���O p���� ��+wl��&;��h��O�$v���]����V=,���J!PWv" 8-7��.��Ei:yh�D���:��ejjjN	 _��t�Fj����n*9֯��:�=�r�c��wHG�g��ǜ}�����}�_��z����a�����X��u�v�s�Ÿ�?�;}�N�& �aw�  �f	@��Ф�Yܝ��1J����֐�^0mc�'����$u�I5�N�=u�vb�}�ڗm�\l�O	������wU�r�Cu�j�_��ȅ���:��'��Z#�+ٴi�z��~�e:e�8���!05e ��g�  � �v�&���+�Xu�����0VԛH�]�    IDAT���p<������� �vX��،<��d�R	 �:k�ߊ�������Ƿ������u�rq��:��<�s�u�Z�~o�&"��:3wg�� �n���%�M�-��ĸ� �u�  ���F�C��8]�1=-���"��Қ(�%�����>�p"�^������N����ua�4�8s"��Vi<���@���Z5c�_��Yi��(����m���?e]�w4��1����u_\��?�.�h@����I��\���-_W��̰���5%����:Æ  �� �v���b�3�����l**����08��b>��?��G�Ǿ(��9��~D��_�b�ɲ�I�Ѵ˾,�D �@�z�_���́5�}�����[w�������w����Ҿ�O�{外�����j�>��:�� ��Rc�k8G�W�% �{��  ���{�ݡI�Ἁ�QI�����V&�Q�e��9	V=�xY@`��I��w8�U#�m�Il��ڝ�t��	�ڽ�ێ�;��J���L���I�3�s����5�.��wj	���nI%#V��h�K-��)�$V�گJ4|�  ������#o�i�F��պ�}��-#Ss���:wJ`��;���[2ܹ��$@1�(�+��\�]���x� 5����k����c��׺����}f�\^��y���Y����]�<���ܐ�@P�*Y4o��z/�p:��s凇J� p=ņ  p��W�M#i��|���j�B��ϼ�����?@6.��'Ż�QG� ޕ�K�ПK�{��D�H��i�c?6��p�J �:����6�����#����D�����_I�v4�o�Σru����yA�[�h�+��F�$�j���-��QI
+-&�̿�Y�	��Kl�   ��sO"���ݡ)3Y�c5�����&�� 	�Dj>c5�s2�_��$�*����)�qi?�ö?�郛��+��f��7��;�ߙ:�n�:�i����y����1-�(�#�!Ӻ�	ti�g����@�ɰ} ���l�   *u��ݡIթca���@[w�_jeRQ+h��;&�;�7���6�Oҗ�q�?@��FZl��xB`�4� �=�~HBW��Y��Mi{����+?,=����}�N4�2��ʠ�ܗZAo�r�OYh�x_�) ݿȆ  p�=���h�pM�thR�롷���`�v��%�MX�״%�iI]�"��v<`T=!��*�4H_�Ai:�i����F�^|U
+-��7���NK�]'�#�v@�.�R���zi��	������~��w]����Rȥ�7���V���R#��=����Tww�Cl�   ��î�ݛu5z���L����ψ�� ��!񆯉w����X�Ď|Z
+-}ue'���r��ni<��f�d����'�|��xO�`o��8l��6�(;�Ϊ�w���ۏȕ�/�MZ#�+ٴi�����h�햧�E�>k�'���/Q��2��  ~�i��Oj�2�n�IC{�_j��eLs���51�������)�M�,�oxK7+�wF�<ǭ��_f�`�3T7 z��^���{��������/-�*/�����}�����%�����_����K�H_���yDj6Z)5�>  ��1�Z�Q��)�g;�2>��d̯=د�� O��m���m�$٫��P����%��%^׳�H������'�O�/�߹�:��>(]�Vj	����d4���:�5)�2<�*D.;Xb�{%>  �������)���>��ԕ�ѫ=ط[�P�䇓Z�s�2ؾN|���p"�^���Cɹ�j	����Bϊ����~��o�<�v�8�u��\��G��$���n���-_W�%#��NT5A�6��>  �����a���0���@�r���\����� �tPb'�,��;�`��b���O,H�_����ּ�لƊ����#�[2���i_5�S��"���%��H!��������F��?=Q*Tj�~@"��16|  ��^yK�pM�����t��`cb|L�!��~�5d���D.���?9�`û$u�I������J`��:_Ұ�?ʰ�b�"���ȫ ]]�Wo��8>'�>�I�i1ã=�/��@���<�*�j�h� �=����>  ���u.^c�kl��`��R7Ɗz��}��~��C�olu4��~I�ݿ�|�b�{�񉣅����IIzp@���]�������`Tܝ-�|���j�\�(�����f  0�xص����&u��0��V�����Қ(�$%�����>��u�{%���R�*���_m�T�����k��R�;�;��m����*3P��E����u�J��4u����j� �ױ�  � n����!*�0t��p�WbUS�X���[׿u&�I�D�}��@۷�11O}I��SwV�:m����I����+��-9�{�ǹᛷ��Q�k��N�;�/����ɉq�7�Ȑ*� ��l�   3��z�o�D)ⱚ�aq��T�_{�_je�a�\�6Ip��9~վo�{%u�;s
+-�3�+��_p�g���������U� �h@{p_j�N-�teq�Ծ��'��k0�y/>  ��x����3Z�ɺ�}��-#Ss���:w��{�C;?.#];f����%F���3�~��8���;-Kv(&�
+-���^��4%N���f��?��g�  (!v�dw�N���z(���U{=ꮀ��0\R�iXY)d�:y��GȽ+��?����5���xW>��?g����B&���82$W�� �ny;/XS�ٴ��K5 |�  �U/i{�r�O�Y���X�Z�W�r�%|��3�[�6���N���ϫ~n��7��!����V�?11��d	P�
+-���o��  JȄ:߮�&��&94/�c��;�/�2������x��ŏ:�;����������Կ�A3�=�/���)䲺�zp�ǉm�v�z<oe�  �E�p�؏��Ĩ7��߭�`�v��%�MX�䴽�Υ$yi��ֿC{�����~.����U��)��V���R#�ψ�E�4����&6{  �90ý�fw�R���:h5K����ϟ�� �tH�_慎��ޕX����:�>�����t�H"�g���ғ�O ���ʆ  0f���]�eb��٥jrr\�IC{�_j��eLcЫ�H������?��'d8ܪ��_,d�:z�~�����4\��� �~�  `����} #����Ѽ$c~��~���TK��_^��?���֘B�^�x��:�5)�2��B�y�?��f  p̰��� n�	u�;n�j��V<�#���� #I1[����������_�st�#����۴�v���&CɈ5�K�`�D�������  ��@����ᚶ;`�s��X�� ��+wl`"��|Fk�\���/�g����J��3����s�3V�|�����h3��[byP����?�t,��~6|   �d��πX`���P"�=�/��̠�����y	V�AY����p��u�"fx����蔱b�g�2����w��  �.�!��Y�������XqDQ��`��R7Ɗz��}��;
+-���#�k[d���6�������E{�o��\�˦t����aF<� �c�  ��a<���� 9 /W�ӒN-�� )�I�b6.f�������~�/X�D��������� �n��Z%e�e�:�e�T�?�_E�W�  p�®Mv��d��A|�S�ճ����+�?���_�y}A�Zy�G"G�V<+�{}��>�W���DE>k]����Zj���ĸ�<4R�5��nO�׳�  ���x~�Ԭe�m��L�T�_{�_je�a�\��wI��J�m����Ϻ���h@{p_j�N��(�T�\���?������  ��4�M�#�8��5���?��`�~u�H���@�*Kv(&�
+-���^��t�o^��O ��l�   �Ez���[�?vOת�uW@�?�J.)���VadH�v����v^��@�?	�(�8\��"��>  �D�^�p�����o`�nݕ� �= _�:�H�K{�?[����_&���g������>ņ  ��x��?K��Ȋ���@[w�_jeRQ+,Ͳ ��4Cڃ�R+��B.�73RɫR��Y�f  ����G�aW�� � 0�C��`�v��%�MX�,�A�3K�����l���-5rP��@)��L���������  f�*����p�EI��{$���� 7�[-�:�>�����t�H"�g��JQ�fJv�7<_b�  �r�ʃf��gwKF}2=E�.�nrr\�IC{�_j��e���;Y�B֪����Z��n+�5���~���K% �y�  0���K��Qow���[|���b��_��f���J��,Y��|�  `�o���vS�#��pqGԕ��ѫ=ط[�P�䇓�`$�w�� �n���d(��Cs591f�'����GD�g�  �g�H�_�z+�N�9�����2�ܱ���WF��A�Z�|�ꞯ;��[��bF��8H�N�}������l�   d �:Q�!`��^�;�c2�i�K�!3��,`Xb�G{�_j�N+��
+-��������  `��=���K5��7�1V�Dԫ=�/�ԍ����$�?'3wg�� �n���%�M���]S���?J$ ƒa�G��  X<�^W�-M6���LOK~8����5��e��﹨=��[��VI�a���eR�F���l�   z<o�.��aM]W�x+�ME%�_���V鋓���������RK���'����Y���L��16|   M̰��J�Q�5�p�������ڃ�R+��h�e�bFڃ�R��w�h1��P�"g��/�-�=  �fq���R������-�X#�t���ۚa~���Ò��������e8��G�F��!�n�{   T����f�=X��j�GMO[����
+-�g^	�%��М���Ȑ\��|���� Ɂ�5�pR.;8��W"�  �B����ҸIƸ.�y�:\��%��#�.��lu�c|~ḱ��lM�$r���=   o0v�X�g�����y1>V�m��~��IEe�p�,@�u�i�K���C
+-�,�X��f��3���f  P���D�p{J�0��i�Ә7�\Z̰K{�o��n�F��٪=��[��K�M'��bި}@�%���]>��  T���f�=V�P��X�y���G2�������ϴ<�-���Yc���M�f���MD���{O  �,L����j:U�'`!������1$ "}�2>V�C�y��w�Z�ox��f  �H�î��T�3`!���%�k�+1�\�B.�����!�w�ҽ�  �D�W�7\�yj��� ,5j/n�� �~^|]m2��X����&���,u��+������  ,2�烦�J�Nx����B�N�e ص,o xn4��3�j|�`=�Kw�w��X��u�]   (�)��ΗLD�2A�1����%B�*`:e�ȭ,�wmT����
+-�H�l�   ��q�C�pM�:��Y��,��∕�Z�	�>W��)>\Xp깮����O���O�ޫ   �3���l���"��C��i���?�B% |]��2���u`���]�������f  �Ę�{��I z@���Iɦ���Z�	�X�-��|����?�K����	   �@D�5C�[gMD�L��k˩x��L �N-��Ak��Y�YM�ܛվ��  �D��}f�]5{�#�|�#<�-�X��Ő �^��t�O�*�2��������t�I   �g"M�n�e9�C��i�e�2�����$��xC@'�=��s=n��}��  `�P����P+�������p�?�S	 U�?11��W�eN5�̦bs
+-�o��'�  XvT�g<�~~.��T<HC3T���& ��)�(�Ae$Ɔ��܂ý�k�   ˽1�����I���u�w��Q�>�� ��\��ɿTL���������   `1C������k^;P	T��H&q���4��l�D��ST՟e���S�����   �:f���f�U�ˡ2�0���@%���tҘ�@��[�Ǌ����eR]�Os��vB���V  ��ý�o�\�\����Q��(�yI���$ ��kR�et���׌��|���͐�?��  ��x�������&5% ��hT��Ȑč޻J ���d(���@��̹���z�+�X����   0'�����a���8Q�ri��d�u���qv�)��,f�Oi�[��5����+oa�  �3�?�a��\��dX&���
+-21>&C�P��蔱".P9�sT=O���5îѸ���   ʒ�~;n�=s��X�٧��t���׌G��?� �s�K.�TT��T�O������D��[lu   p�����0îms嶚��Dez��{e(�i��Q1��2�;��o-ý�+�   ��Q����P��  6��������ߕ��\�V  �y50�{���{G�հ[R�~�� �f��T����*󾋭   �{��4ܡ;=�$?2dui��D���7�w����h<��k�9   h�L�7ךx�=~��YU�걧&'t��`^��z��q����_=_W�f�clu   �Ό���i�k��*���	�Vy�4a�%cl4/����w�����gb����~�   o�{�K�p��60H.����Q��v �+����cj��>M��k�?e�  @Eiz�4\��v�����j�g]��#�(��ԝv��r�H�D�~��r   `��ʕͰ��ց����Ɓ�Cq�L`z�� �RML����L��G��T�o��x���<��l3   X�ԁv ��f��S�!Y�D�#C���d�2V����$��y555)��+�W��r�yf�.uc����!��j   �1"r�с����P.�ME%?������C ���ĸ�����݌�u�\���S��6  �%�{~#vm��]i�֯��J*�/�dD�Ӧ�G����*A01V��� ��}W���X�z��J��C:�}����t�?������_��   �a��a��9v�����:x�-a��D���w�g`)}�1��S�o���a��x������G�f   �{�'���j�7\-��,~|���P=O\�5C��   J��<4��o�׹�� #�3�g��?�{�4�Mf���A�x�   wa(�I3��[3��f��>���>������q��7��[y�   {�;`x>�������$ # �3�g`^��ᾪ�����u���w   `���Zɐ��f���xص�4\g�+7\S��|��Y��R��9��'!�ў���   �`��������?��]�����5zp���7\�Ͱ+�bj<��h>H�L��d>�:���n�]1�������v틇]Ͱ�{��!����y����]                                                                                                                                                                                                                                                                                                                                                                                                                                                                     � (  +IDAT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ��ۃc   �A��>@                                                                                                                                                                                                                                                                                                                                                                                                                                                                                �4�U�K��    IEND�B`�
+\ No newline at end of file
++   IHDR         +�   	pHYs     ��    IDATx���}�,g}���=�Ë�+�3ݧg/�	�bc����KPI�t��8ql^Ɖ1!!���X�8.R8v��,����}��Z��oQ����[��z��V�ъH�A[}�$d�^�9s��癙ϧ��KU3�<����}�_g                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @m����7�����:G�7~�~���m�N�7�^`�  `�߰�������]=��f���������Ӈ���2��   O��ƻ]����οv���	�f��ݍ�Yl   Hșk�˺z��]��(���F���S�v��  �����Mm=��A�?�������   �{�U]��6T��� ����n  ���7�/m��K+�90��o7   t˩l����?j��#����}w]�s�   ��=���ߏV�?n���ɍ  �����������$���4  ��j����4  �Uj���i   `��-~@�@   X�F�  `��-:4  �Ul����   �M�j��>�A    �h��-~@�@   6��4�[th  ��[�F�  XKk��oѡA    �bo�߷��O���?>��g��   ��F�  XE�-h  ����ћ����C�@   ���_��֯i��
++   �ho�_���{c{�n�_�~mm5   ���oIa@=~��  @�-�D��   ,YW�n:۬.�1�M  ��%24  `(�%v@�@   B��/� _����:;f�  �0��Veh  ���f�F��V�'MGo��  ��F+>4  �B4�[��   p.���I   �:���}h  ����F;~�j,�D�����  6�F:h  �94���A   ����/~�̨���w]���/  H����$��   k�mFol����M#�58�7Fo��O  X�F��  �������z�'ыJc��@�@  ������.$��^��A`�}  �yh�7�7��{����������؅v�C�@  ��t���cڣmƧ���ٙk�˺f��c_W�C�@  �Dh�7g1[�?p�5���:�?v��zx�^��X��  �@{c���H{��0����/��t�-�_�Oo��gb_o�C�@  �%��T�u��ο�(Ly�M~��{�d�u���Ү��m���ړu���A�]Wgǆ��   N��y
++��+]=z�k��8~��\���{1��  �@ی�xP���8�Q���m=�[�o���=�|  ��߼�����#B�}���`��_�]l'=���G?]  �h���ߢ�:�/x��   �-���i����A`���X��'<	�A   �ah�7O�eo�����j��я�'=4  � �����oQ�q2�B�����r׌��  $K��x���_���?���=�A   ��i����Q�Gޣډ7ܯ�ľW   ���d���웧�.�R�j�����Ύ��蟸�Op5  6U���߲'P`�;�4�[T�-������\ƾW   K��_����� ���{��$ݡA   ��4�[�F�گG?�����.��  �H���m���������  �A���h�w���� �	O|�_�~�b�/  ��h��~����\{A�@  `�h�������\'A��5�7ľW   ��ۜF����Mg��:4  R���5�;R���D�B;�A   ���6��ߢ웹Nh  �A������nB��E992O��A   �Fs����(�#���ݧ<��	m3z}�{  l���,���͛��oQ]=zs�h���v�C�@  `מ�Z�����J��c����KB}�  �a��Ǵ5����ѿmOyh  ��ٹ�1����7zy�"z����   @�������?:Q��'ރ  ��o�c��-KW��ڟ����{�C�@  �04��p���_�7l=�m���Nxh  \�FsX�Eu�5Y���?�]h'=4  �G����*���A�<a��  ��h�7W��_��:�_����   ��o�������,����?�6��]l'=4 �ͤ��ߜ��/���c�+�A�\{���:�=  @����M��/�}�X�A��۞��   ֟FsG����]������Nzh  kI������������ �����  �F��ˮ����1����6l��vM�_�ﱔ��  ��4��p���f8�{~W矏^h'<4 ���ߜ�F��.{RW��]h'=4 �ա��\E�W�f�����84�'�   ����\ſF�m���k�o� @�4���x�������ix0�.n��]�?��Nzh  i��o�o2����F/�}�H��s}��ݯ�ľW  ��4������e�����h�KѿmOyh  ˧��\ŊF,�٪�&���I `)�f���ɿ�Hxh��Q>c����O��   ��߼ſFk��5�`�v[��ɞ �@4��p��C8]�K]��_�O�$<4 � 4��� ���y*{J[��]h'=4 ��i�7Wѡ�Km�6����I �P4������>$��X��:z[�?��Nwh  s��o�c�O��G�T�p˩��:��m��������  pn��Q���/��^n����޻_�/�}�   	��}������I���m�5�������  ��ߜŃF$o���f[��G/�� ��4�����菕�A��?� �Q4����B��X��m�����n��ƾ_  0�ۮ=�����?�����u��8~Q׌�C��Sң���M�}�   �vo�W�&�/�?���N�\�]�A��>��}�����
++  ���ۺ�of��Nvh��ۯ�W�M��蟳TG����ѵ��  ٙz����k�d�:4�ctu�m3�L��[����o�����	  �'�+�z�'��q����Mr�5٥m���@�<������쩱�  ,��t��Nqh��&{�A����8�f���  ZW����)����A��t��c��mF��G  X�ޱ��5���餆F�8]���k�����ȿ��m}�� �Jh�q��	���4|�ߌ���- @��ݩl�6��^t'24����ף�h��ߍ�˷�ʶ�  ��ߌ�Z�;���,����_�A��!��I{ ���u�?�.�c��`q>"���  HZW��g�<ڨ��O?�}`tu�����t����  �y=�euu����c���z�����Y]�6��;ʨ��%  ���:�����O�&�c�?����Ύu��g�:����m�.;{� ��ړ�^�Q�8��_����v��4l��?��g�cϷ�  H�~��lL���wܾ�Mb�9l�;����:�-��i�]{� ���&�f����OW�n��w`c��_c� ���z�C�]�k��؈�u����   h��6�m
++   H�: �A���e�@   �Z� @�?Xk� P   @��& ��v�譱�8����k�D�;"   `��C ����no�9]��~�'GN   ��� ����yM��^G��n9�mu�����   XG� h�k� ���Jz   �Z� @�?X��e�����   ���R�F�q�f��������z]�5 �sj������<��U�6O�ُ��g���M��^  ��' N��m�ͳ�{A��?�'   H�  H�      �   @   u   @  �N    ���k�7͚s�<��n:l�U
++ �����  ��	  u� x
++   �  �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   �  H�      �   @   u   @  �N     ��	      �:      R'   �  @�   ����m���J�f�,76�m׏���Ϝ���{�                                                                                                                                                                                                                                                                                                                                               �@v�╳���`㪫��t�f;�f���N�WĞ#iگG?�6�6����u���&WW���ۺ�L=��ӧ�g����ɫ�V]��j�n9�]�����'�:����tu��no���ݴߌ���[ϻ�T�{�  x��i���i��Pc�S��Z�fUy�� ������8�z�Ů�?��7z�2
++��kU�d+`�Ο�b��޶��	�`��볧�^C ��6t 0���dYvq��j��!�b�h����]��VR���l�k% X^(Ќ?�5�;O7[�bo  1 8(z��w��M�� �em��|����eOJz� �N4����  D f��WR�Ǐ�|�up�M Ύ���O�  X�џi������W `���`vٕ)��ݪ�[ bZ� ��h�񧺽��$�VN ��G����y*{J�O  Q�ݪ�)奟M�O	 �i��ܣ�Nj� �����I�>]  ,�����T�|V�[J�	 O`��f���z��E7� `CF�߶*+��  X� ��9�o��N�^ �mZ ���?/>��r ��6��N�Ǿ%�' `-3 �U��Yb��e��*� �� w��̟}� ��������|�  6Ȓ����J�qO�r�ƥ��� ��& g����:;v��! ���6�7�# �*?�C�����t�fU�q )�� ��� �;��� �3��g�O! ��[v �[���Q��3�:w' x� ���Oes?*T ����  V% �O̶���۝N�� �Tlt �uM�c���	�����������a?�  k(F 0�)~2���,�d6-� ��M �&��hk% X���w�T�=� `�D9P�f��~�VU��Z����� u��?�5�G�f���q�E��f���@��;�Q���_ ����BxZD}��nU|T @JR,jo9�]��}(����mFo\յZ��:z��;����uC�� �2b �U��\��v�9k�
++�gN��\[�mЂ��u�j�����p���<�����㛻:�&�l?[��k�˒z�, @�� �8q��1�YU�I @jV���n̿��	� �\���Nk�' ����rMf�E�^�Um3~[��!R�p� ��b ����Q�\�� ��U*j�:��a
++���u[�u �L=�ֶ�?2THt�q�T�̐�  XKQO L��gYv�2�;+��o�O@�{˜oU=����Uϩ��oۭ&'gU��YU���N��ٴ��lZt�i��Ӫ��Y5y�nU�4���feyͬ(�w�ĉ�eߣM�jEm��<@1��:��& ��T����ji!@=��!� �V� 僻;�߾�������hZ��1�&?3�ʻC=�aV7���k��
++�tT�  IDAT[۪*�g:-_zTUq}PQ�!��i�_~|���������<�jk���#׼7z�RN����,{�s Xy�����e�u{{�)Q�:P PUW��v��̪�c˹g���N���}�r�C^o�!��N��gZ�W�zQ{�\�B��M��rk��@��G�����Foz.  +-z 0-|�7�C�N'߿N@�4�YU�\��̦�'�I���E��᮫�p�5��6�5V�'�,�xՋڶ�\�kn��K��*��& �3�f�uM��a���1 ���B 0ݙ�n)s��O�C ��,�w���U����sPlW��ӝ�Y�m��L�wv]��gu�w�Ż����,��Em[�4p ��󾫸V� ��:;���{����%˚ ��I! ح�O=��Hx�y= ��Aߴ�'�<�YpW��}��Ç���YU���:��.�r��*~z]������ ��<ﻊkª ��� t���˜ �JI" ����/9Ͼ)ފ ���b_������,�dމ�V��u-�����g�|m��=EQ<y]�ڮ�1��U\��! �u�������p�� X� ���}Ns+��� ���i�}��p����"�:�����g���n��ڶ�oy�gN��:A��kº w^��m=�w��̩l{�s X	� }�5�e�A�X7Ğ��KgU��׽�=��yC��:��������YU�h�k���\���̵�(������y�*�U(� ���k�
++ �&��s H^*��B���!�8�]�- ۭ��ƾ棌Y5y����*��0�P�|������������SQ�5��
++y�m���!�{��*�u
++ �z���9�?kN  IK) ح��9����+g��` �J߂�����9�<�	rW]5�{�w����ۓ��NE�C�t�J��������Wi�BZ� ���w �kN  IK* 8bӶs�UŏŞ�"@���5�#����;c����2��{��wU~�?ͱ.Em�(���;lі��a�aU�*�u Μ��A�f���Yvq�y �} �?r-���0��.�ȼ[B	�7 X������N�3�޴ݪ�WC\É'v.�������߷�&/^����볧vM����9�B{]���\�*���- �M�GC �O�ό9/ �5 &?�[��|��)��߅�۴,�#HWM^�� `V�/� �=�j�y�[\������z+P`��G"�EQ��_�6��Bj�'�}�%��: ���=C ]=��� X� `g�ۃ�����C�-ģ������2�ݪ��p�џ���Mw��qeY���`�i���󽿪�zbU�����f�m��t[��8L�6��E�-��Z�� N��!�V[���= �9B �#�5q���z��Y�/+ ��9q���#�iZ�Nľ�_��x󬚼���FU|r����W\q�s��c�o�C��t�8_��K��è��Z�>�Y��5�Ou���o�z|kW�wR�?�ښ���>���  ��%�+ � }��zEQL�2�P���"�� `�*o
++]��������]��4dp���N�<�f�]��u/�7��T�'�Y�  �Q���m�p��|� Q�]��g�ŝ � }��P~�Q�5����;���-) ����7����r����:�c���0�����pI��Ί�y�!mB ����t}�[�6���  ���~���.�  6  8xͪ���_����I�"s
++u�~:-^! ل�y?w[�U����w���\���v�DB�z}��Ț�L�%7ܸ �o��7��������k% ��m�m�}�6�  6$ ���w-�k�cͪ���O#XF �?�.`�}�Q����s�sB��*?w��ح�7��i�·^�� �E�o{�b���O��y���-}� Quu����Ɲ �� G�|�=��~��TU�����*�ѣ_w@� X!�S�6`�*)d��P�rX��,���������B������۾6@��ۮ����z΢k��� D�5�� ��"k  ��@@6�ʷ�xݾH;�|5s+��� ����
++Ѣ(��0�����i񭡯�ߣ�i��`���� <�[�����@����o���}�C�� D�6��߃M���� ؠ `�ĉ*ƣ�f���!~��� �������~�Q��Ή#7Y�s�� �v�UŇB_K�Q��3���� ���n������7e�[+@T��V=Ğ�;+ �
++ z���ؑ_wZ�μs�moc���L�s�e)M S��� eYn��£���G���k ���l|W_�%�V+R,����(�+���:����Z���� ج �ܾ6�k�e��y�2�ʟ8�<���,=n. ;�  ���,����[G]�	 ��z�,������'D �wV   4o��{X�d��z����� i 5����cg�%Y  <Ԩ��f�/D_+@T���=��W=�'�  6/ �f��]C}+�h�i��!�QU'�}�y��	���?~�A߁�������`�(N��_笚�gVI, �vwN� z����_
++uC61 x$hF���V���:���T�ĝ � ;;;O�w����w>��J p�쪫�U5y�lg�7v����}cóߜ���;�� �ݪ�g1�pv��E1	s�6; x�]�� D�6���@=�T�Y l` ЛM�3��3�{�'N�)�╫ ���l�xM���E�]/+ ��.�2v�1��Wgm| �m'��0�Z	 �j��g� M~G�Y lh �[MN�x��:��s�a�#���g�l�
++@���:��o� ����U�����).���=�{�a�~s�퍣��7��m�ћ�&Wی}Y�D�������� ��S ����O��c�� ��@�!=L]���}Q�9�{�uJ  �d:�|���@_���x�9�&�C7�[������3�c�m��Ѡ!@=��;��.]�ʺ>�d� �z��' l�% ������1-��Η<�u�j�ۂ\Q</� �oз[���]�' ����˾�9�Jqh�R�>�euM�}}����:�:�Uh� ���}�{��˿?�  6: �moc�zZ��ϼnU�b���Yj@Y��ح���.�S z����˺��Q�'N�xj6�U+j�\���f��R�5���Z���@W��b�?g�9/ �� z�i�o`y�����+����U� �i��U	 �v��Ǘ�pV�o���E��dy�m}���^�m�V!�i p����S�Sb�  �� `:-O)��O�����}�����~JJ������.�W) ��� `Z�SUՓ��jQ{�˲'����p�VG�n@��q�f��� ��e �Ȳ<H�V�o�_/D�YU�<�:-+ ��ɋb� ̦ů,��gU��� V����Ǉ(�n�>+�m��b���:�����wŚ @Җ ��jG~���\߅=�u����T�ݝ/�]��Z �������V���������.���F/_��:�u �&�}�  w�9 $m�@Y��m�"�*>y��(?=�:-! �h6-~/vq�b�hV�wǘ�lZ��x��V���@ی޴�k��u
++ N�ʟ9H����_�1' ��-; 8x��{�k�)^�J 0+����g�cqo�b�*?1�����P�t�xG���&'��V�����W� �[ǵZ�: ]�r� ��x0�.�1' ��� f;��]������' L���y�nU�ޝ?=�N���~'2N����خ�o) ���b�~M��xrȪ�]��k�b�[ǵ�� ���r���l�ۗ= ��# ��eum?��:�: L��;����g����lA� �i���?��Ϫ��,�U/j����(N�^ǵ�� �̵�e}����s�l �H@oV�Z�M�oM% 88jz�U�ѣ�) ���^̽3TC�U/j�z�������V� tM��C���x��,s>  +%V PU�ϏV�U���N� ����������Y EQ<3� `{{�)}
++b�s����!�zՋڶ��]̵M��V� tM�C�m�o�	 �Vb �]���R�U�
++ �����������y�]�פ ��,ʞ�к�L���֫\��yM������V� <�e���C�������� ��b ��xu�bm:}�U� ���o:��8}ع-�- ̊�y1�˲�rQ���_������m�6- ��eٓ�������=C� `-� �����"j^d��
++ ���!�w��,*�� ^��OB�ʻSj��Em{]������9|h��j��3�x�6�^��c��� �6b g߿����^gY�w�\�`' v���_U�]U'�=�=X$ �N�W\������iy*���5[t�W��m����u���i�6% �n��k�.��?���/�'B� `�� fe��!��s���?( ؝N�r��i�+���<s��������F��F���C/}�lZ�^*W�����5�/Y؝n���k�	@������?������#��s  X{���k���Qh>~L޶�5 T�+��ŽY�ˎ��Ρ��a�ٴ�`�'@\��kWUq]*W������m=��A��:��,�x��*� �z�-���y�{�U�'�}���������l[����w-�������ƾ/  +#� `:y�P���d2)R �j������<�UyӐ��0@���&'�ͦ�Rh�zQ���{��w��c�)��.m�R�ih7�	�}r� ����]~��!γ�_q�b"j����3������3Ǫ�rw6-����!�cA��W�ϵ&U5���s��?�% �����������K�$W��1s�E�����s����h�g�%8fnu.�$��¸|���A�� à�+��T� �a6n���q��l��Ȑ���N?N��������Ω���S��>���=0�j?2l�|Te����g��[���گ�v��;��La' ��Y� `�:B�L�Mg��-b P/Go�C�R���������|�_���&�?M {�I��X|i��ť��p��	�a��O�����J 0F����'[�<c  koQ�:�7�p�K������ �ԟ��sl�ke̟/C�t?v��^��2�*cq��3��sO �x�L<��w���J_��6\��v�#{t�k% ����r+L�| �@+ v��n���Y�� ��'�݄�1N ЏŹ����:Ʊ�N}�e�[�;�V����߿�kQ+��sd���q�+  3 H���浝89 ��=ݔ/R P�:_Lzΐ�0��z��%�{!m�W���Xe�^�Z	 �	G���y�  X� �(�N�3�H1�M �~�Ѝ�����⇷���7k�Ϗ=α8P
++ v�����
++����k�>�  ,x P+C~v^�-R c��n�! (C����Iƹ(��5q��l��@��w�V�VV ������S''y� X�  ����˯[��[�! hj'�5�0� �n���C�s��仌��bC��oj~�m�k% xC=�ׇ�}t�� �% ���ջ�'����y �����ؕ���j��{N���!.������ƺ�{gC��oj�8����n���]� 7�Fվr���9�s �r �2�兩��(޵L@-���h>�9z���77�<�~�I}����v����ͼ7\��v���ξx_�Ф��Z� �ʮ���oM:/  X�  E�Y�-���+ ع��=������y� �=z4�ʇYǿ�/3�?]ۦ����g��������: U��v�.��  ,Y P������Z� �c���4��7��
++ �1�e�s�E1�;���?5�W�����]�^��l{s�|��2 �.ooe��e^  ��@�99����Z���e v���~�����hBw�[,^	�s˿�M ;�����?�b�;�N�H���p՛�� �˟j�S�ͪ�j���}��C�ߟb^  ��@�{�����'S�A ��Q/o���i.�9v�ؑ�O�p �2WR�~�%|>�}��֡�������ߓjLV�Vk �cTm<1<݊)�  � ���{f�k);��P p��y��~,Υo���B�~a��6 �^���_�e��{�������|���}5����p��틧[EʱX�Z�I P�_��U�+�N�n��  ,a c����6�Fle,.���	,C��,�qϑ#�b,�^�n�k�V�������/u P7�7;/%o�Ǹ�I�c���׹���������ٿ�U����U�_����A�������-C�f�s��K T��zN���ʮ�����*��h���V��zi���i_� ����~��鲗�ݟ�!?����]���Ý2��߉/C�۲�?��x�n��                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    �Vz�0�&w�B    IEND�B`�
+\ No newline at end of file
+

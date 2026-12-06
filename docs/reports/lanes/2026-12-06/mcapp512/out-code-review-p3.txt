@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T15:15:44.423Z file_sha256=56713209417840de56297981002eb63aacec82649f3dfc347238bdd448f1bea4 prompt_sha256=3cc4129fc44884487c6b63d5af95b921e78c50c088934f0c317c87a80d9ee732
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcapp512/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/src/components/surfaces/SurfaceRenderer.tsx "const BRAND_EDGE = /(?=\b[A-Z][a-z]+[A-Z]{2,}\b)|(?<=\b[A-Z][a-z]+[A-Z]{2,})\b/;" — this lookbehind assertion is copied from the web binding (StaticBinding.tsx) into the shared mobile renderer, and if the React Native JS engine (Hermes) lacks lookbehind support it throws at module import and no surface renders at all; only Node/Jest would pass — verify on a device/Hermes build (engine target not visible here) or split without lookbehind by matching the word with exec and slicing on match.index and match[0].length.
+
+DEFER severity=LOW — mobile/src/components/surfaces/SurfaceRenderer.tsx "return [head, renderNode({ component: 'Text', props: { key: `${key}-tail-${piece}`, className: accentTail }, children: [tail] }, ctx)];" — the tail key is `${key}-tail-${piece}`, so a single text child that contains the same brand word twice produces two sibling elements with identical keys (React duplicate-key warning and stale reconciliation on update) — carry a per-word occurrence counter into the key (e.g. `${key}-tail-${n}-${piece}`).
+
+DEFER severity=LOW — mobile/src/constants/authPage.ts "wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`" — the doc comment says "24 below the column top", but at NativeWind's rem of 14 (the file's own dated note) mt-6 is 1.5rem = 21px, not 24, so this line lands 3px short of the stated 24 — use mt-[24px] if the mock's 24 is intended, or correct the comment to 21.
+
+DEFER severity=NIT — mobile/src/constants/authPage.ts "status: 'mt-[16px] text-base font-normal text-report-muted'" — every sibling size is an explicit px value (text-[44px], text-[14px]) but status uses text-base, which at rem 14 is 14px, so if the mock's Connecting… is 16px this renders 2px small — use text-[16px] if 16 is intended, otherwise record why 14 is correct.
+
+REJECT — mobile/src/components/surfaces/SurfaceRenderer.tsx "return accentTail === null ? [text] : brandSplit(text, accentTail, String(n.props.key ?? n.component), ctx);" — switching the kid loop from map to flatMap looks like it changes every text child, but for nodes without accentTail it returns the same single element (or the same String(resolveValue(...) ?? '') text) in the same order, so non-lockup surfaces are byte-identical to before.
+
+REJECT — mobile/src/components/surfaces/PageTableBinding.tsx "className: styles.headings?.[s.id] ?? styles.heading" — the fallback looks like it could drop the class for unnamed rows, but styles.heading is still the required field and the optional headings map only overrides named ids, so unnamed rows (no-plan, deleted) keep the previous L.semiHeading.
+
+VERDICT: PASS on code correctness (no CRIT/HIGH: the tree is typed, the new optional PageStyles fields are guarded with ?? fallbacks, absent accentTail/centre leave props unchanged, and no catch/async/dead code is introduced; the MED lookbehind item is engine-dependent and needs device confirmation).
+
+---
+⏱  86990ms (87.0s)
+📊 Tokens — total: 59859, input: 39860, output: 19999, reasoning: 19230

@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T15:17:11.604Z file_sha256=1b32a8f995ad3f7c13a857697345500ec74a3b3306f39d90391ba51feee57db9 prompt_sha256=d8ccb213ce59f44695750790cf77c6b5e86a71699fced536a8e5b1709080a3d3
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcapp512/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/brand-images.ts "    return { max, width: x1 - x0 + 1, box: [x0, y0, x1, y1] };" — `box` is never read by any caller (`ink` results are used only as `.width` and `.max`), so `box` plus `y0`/`y1` exist only to build it — drop `box` and the `y0`/`y1` tracking, keep `max` and `width`.
+
+DEFER severity=LOW — scripts/surfaces/brand-images.ts "sharp({ create: { width: px, height: px, channels: 4, background: g.paper } } as never)" — the `as never` cast silences all type checking of the sharp create-options object, so a misspelled option would still compile — type the local `sharp` param as `Buffer | { create: ... }` (or `as unknown as Buffer` with a comment) instead of `as never` (same at the second `{ width: canvas, ... } as never`).
+
+DEFER severity=LOW — scripts/surfaces/brand-images.ts "const fail = (msg: string): never => { console.error(`brand-images: STOP: ${msg}`); process.exit(1); };" — a STOP raised after `browser.launch()` (e.g. the adaptive/splash circle checks) exits the process without ever reaching `await browser.close()`, so the script itself never shuts the Chromium child down — wrap the post-launch body in try/finally that closes the browser, or close before each `fail`.
+
+DEFER severity=NIT — scripts/surfaces/brand-images.ts "      if (data[(y * info.width + x) * 4 + 3] === 0) continue;" — the channel count is hardcoded to 4 rather than `info.channels`; it holds only because `ensureAlpha()` precedes `.raw()`, so a future change dropping ensureAlpha silently misreads — use `info.channels` or assert it equals 4.
+
+DEFER severity=NIT — scripts/surfaces/brand-images.ts "out.push(`${kind}: a rect other than the icon's full paper ground`)" — for `kind === 'adaptive'` the allowed ground is `[]`, so this STOP message claims a "paper ground" the adaptive image must not have, misdescribing the failure the operator reads — make the expected-text per kind (icon: full paper ground; adaptive/splash: no rect).
+
+REJECT — scripts/surfaces/brand-images.ts "  const hb = [Math.min(...xs) - half, Math.min(...ys) - half, Math.max(...xs) + half, Math.max(...ys)];" — the bottom edge looks like it omits `+ half` while the other edges add it — it is correct: the two lowest path points are butt caps (stroke-linecap butt, so ink stops exactly at max y), while the top is a round join at the apex which extends by half the stroke, and the left/right verticals extend by half in x.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, the above are LOW/NIT deferrals only; the SVG builders, unfilter/decode logic, face checks and the pinned splash/clear-space tests check out.
+
+---
+⏱  137486ms (137.5s)
+📊 Tokens — total: 61127, input: 26477, output: 34650, reasoning: 33924
