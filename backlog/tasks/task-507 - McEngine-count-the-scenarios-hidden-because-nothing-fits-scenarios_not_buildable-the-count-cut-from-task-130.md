@@ -3,11 +3,10 @@ id: TASK-507
 title: >-
   McEngine: count the scenarios hidden because nothing fits
   (scenarios_not_buildable), the count cut from task-130
-status: RUNNING
-assignee:
-  - '@lane-mcengine507'
+status: LATER
+assignee: []
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-06T19:30:00Z'
+updated_date: '2026-12-06T19:44:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
