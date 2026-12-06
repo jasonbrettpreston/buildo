@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T00:29:00Z'
+updated_date: '2026-12-06T00:32:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -596,4 +596,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0785 · task-512 · Backlog; o
 2026-12-04 Grounder re-read of plan v2 (Slate-Rule-P5): RE-READ PASS, all 54 kept findings and the six ruled conflicts folded. Binding notes for the lane: 1. integration#2 deviation accepted by the grounder: headings sits in both style tables; centre, the big headings, the loading status class and columnCentre only in the LOADING table; SMALL carries headings (wordmark, tagline) and accentTail (wordmark); unnamed rows fall back to L.semiHeading. 2. SurfaceRenderer accentTail: copy the web regexes with no index arithmetic; consume accentTail in renderNode so it never reaches the component; give the synthetic tail node a unique key; run surface-conformance.logic and surfaceRenderer.smoke in C1. 3. P5 Android splash circle may trip (grounder's estimate, UNVERIFIED: the tagline is about 187 pt wide): if the per-line assertion fails at the approved sizes the lane STOPS and reports to the orchestrator; it does not edit the Files line or add the android image file itself. 4. Re-read every cite at the lane head; StaticBinding.tsx is under src/components/surfaces/web/. 5. static-page.json line 2 is a comment only: leave it untouched.
 
 2026-12-06 taken on the board at lane launch (lane mcapp512, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp512, branch wf2/mcapp512), RR-0240
+
+2026-12-05 session 1 (lane mcapp512), commit 0: prereg-MF-103-2.json, round 249 (claimed in ~/Buildo-scratch/ids/round-249), alone with this card; totals copied by script from prereg-MB-118-2.json (round 248, the newest prereg on this tip). Deviation from plan C0 wording: the MF-103 panel record update moves to C1, because the prereg commit may hold only the prereg and the card file (scripts/analysis/mcbylaws-loop/loop-task-file.mjs soleOrWithOwnTaskFile); the record docs/reports/panels/MF-103.json already exists with plan and output, so arm P passes before C1.
+Rulings verbatim: as on the card Description (RR-0785, RR-0786, RR-0782, RR-0783, RR-0575, RR-0508, RR-0509, RR-0503, RR-0545, RR-0546, RR-0499, RR-0605 item 4, RR-0694). Section 2 list: as plan section 2 (no MaxBLD page dark; the three ownerless pages and the parcelSearch.ts dead tables are task-510 lines the orchestrator writes).
+Green Light checklist (PASS or FAIL, walked at Green Light; drawn from Spec 117 sections 5 and 6): G1 icon.png is 1024 opaque on paper #f4f1eb with no border; G2 Max is #1d1b18 and BLD is #b45309 in the icon, the adaptive icon and the splash image; G3 the icon content keeps the M-height clear space (Spec 117 section 5, clear-space rule); G4 the adaptive foreground lies inside the 626 px circle; G5 the splash image on paper lies inside the 192 dp circle on its 288 canvas; G6 the Opening loading state draws the two-tone lockup at 44/50 and Lot Intelligence 12 below, centred; G7 the other Opening states draw the small two-tone lockup at Log in's size; G8 system font only (RR-0605 item 4); G9 no MaxBLD phone page is dark (RR-0546); G10 the app name still sits under the icon on the home screen (RR-0783).
 <!-- SECTION:NOTES:END -->
