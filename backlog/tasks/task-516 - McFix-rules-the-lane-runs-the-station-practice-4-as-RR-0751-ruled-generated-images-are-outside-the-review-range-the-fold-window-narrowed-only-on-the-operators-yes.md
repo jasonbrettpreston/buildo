@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix516'
 created_date: '2026-12-06T16:56:00Z'
-updated_date: '2026-12-06T18:59:00Z'
+updated_date: '2026-12-06T19:36:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -435,4 +435,6 @@ regression#1 MED folded with the worktree cl
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r1/GROUNDER.md (round 1 as ruled and re-issued by Marten-Rule-O516, committed in the lane folder at 31336554f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r1/TRIAGE.md (committed in the lane folder at 578a6f4bc)
+
+Review round 2: 1 fixed, 0 task, 0 ruling, 4 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r2/GROUNDER.md (round 2 as ruled and re-issued by Vale-Rule-O516b, committed in the lane folder at 8db7cbc6c); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261206/mcfix516/grounder-r2/TRIAGE.md (committed in the lane folder at bb6d2cb23)
 <!-- SECTION:FINAL_SUMMARY:END -->
