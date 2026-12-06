@@ -312,7 +312,8 @@ describe('MF-106 the favourite heart on the web page', () => {
 // form): the From above and From the side faces of Options 1 and 2, drawn with no drawing, on every target. F20: the 430 px page column is the layout contract, so
 // a face carries no fixed or minimum width and no breakpoint class (mobile-first; engineering standards 375 px case, precedent search-web-binding.ui.test.tsx).
 describe('task-497 the two faces (T7)', () => {
-  const ROWS: Record<string, string[]> = { above: ['Footprint', 'Depth', 'Width', 'Front', 'Sides', 'Rear'], side: ['Storeys', 'Storeys below the main walls', 'Height', 'Walls'] };
+  // task-503 N4 (MF-113; RR-0794, RR-0797, draft v3 B-current.html:1105, :1176), dated 2026-12-06, prior pin: the side label 'Walls'.
+  const ROWS: Record<string, string[]> = { above: ['Footprint', 'Depth', 'Width', 'Front', 'Sides', 'Rear'], side: ['Storeys', 'Storeys below the main walls', 'Height', 'Main wall height'] };
   const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
   for (const target of TARGETS as string[]) {
     // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.

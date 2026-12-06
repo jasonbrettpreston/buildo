@@ -343,7 +343,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -375,7 +375,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -639,7 +639,7 @@
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
@@ -1402,7 +1402,7 @@
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
@@ -2618,7 +2618,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o5.title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "size.badge",
@@ -2710,7 +2710,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o6.title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "size.badge",

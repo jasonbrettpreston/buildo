@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport503'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-06T15:24:00Z'
+updated_date: '2026-12-06T15:28:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -504,4 +504,8 @@ Dated note 2026-12-06 (lane mcreport503, session 1; launch cite re-read, the pla
 2026-12-06 C1 (the binding): tests T1 to T9 written first in report-page.logic.test.ts, report-page.ui.test.tsx, admin-report-preview-live.logic.test.ts, customer-report-read.logic.test.ts and report-record.logic.test.ts; red proven by a refused commit attempt with only those test files and the task file staged (lane folder c1-red.out).
 
 2026-12-06 C1 built: the 16 Option 1 value parts of report-page.json bound in the o2 twin form (9 face, 7 All the numbers rows) and one dated note added to its $comment (prior text kept). Fixtures: the 16 o1 keys hand-set from A0175's pitched set in the 32 page goldens and 5 props page files (null on page_all_null); deviation recorded: o1.row.front ('14.3 ft (4.37 m)', A0175's front_setback_used_m) is also hand-set, because the fixtures carried no o1.row.front and T5 checks o1.above.front against its twin o1.row.front; 17 keys per fixture, not 16. The page capture rewrote the 37 goldens and the landing fingerprint; the props member of the 5 page props was set by a scratch tsx run of reportProps under mobile/tsconfig.json, first proved to reproduce all five committed props at HEAD (REPRODUCED x5), then written; deviation recorded: the props run is made in C1 as well as C2 so each commit's props equal its views (the plan said once, last). Checks current: report-page-capture --check, report-capture --check (72, 0 stale), report-schema --check, report-fields --check (RF-4, RF-7, RF-9 report-only, as at C0), rule-lists page --check, generate-surface-registry --check.
+
+2026-12-06 C2 (the names and the side label): tests N1, N4 (report-page.logic.test.ts; report-page.ui.test.tsx side row 'Main wall height') and N2 (trackedScreens.golden.test.ts:143 area) written first; red proven by a refused commit attempt with only those test files and the task file staged (lane folder c2-red.out). N3 is task-499's BC5, unchanged.
+
+2026-12-06 C2 built: page-text.json option.o5.title, option.o6.title and side.walls changed with one dated note in its $comment (prior text kept); F17 and F02 content names; regenerated in the plan order: seed-report-v2 --write (presentation, decl provenance), report-schema and report-fields --check (unchanged), report-capture (72), tracked-golden-capture --write (8), emit-mobile-surfaces --write (F17, F02, tracked goldens phone copy), report-page-capture (goldens and landing: fingerprint and the side.walls text only; landing names unchanged); the props scratch run again (REPRODUCED x5 at HEAD, then written). Spec 126 gains one dated note after the MF-106 note. Checks current: report-page-capture, report-capture, seed-report-v2, emit-mobile-surfaces, rule-lists page, generate-surface-registry --check. N2 and N3 are phone (jest) tests the pre-commit related run does not run; their red-green evidence is the station's mobile-tests step (N2 red at the parent is by inspection: line 143 pinned the old names; UNVERIFIED by a run).
 <!-- SECTION:NOTES:END -->

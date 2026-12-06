@@ -844,3 +844,27 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
     expect(v['o5.nbr.answer']).toMatch(/within 2,460\.6 ft \(750\.00 m\)/);
   });
 });
+
+// task-503 C2 (MF-113; RR-0777 a "task 503 a) yes"; RR-0772 "yes Question: shall Option 6 become"; RR-0732, RR-0654, RR-0655; RR-0794 "obviously the current one",
+// RR-0797 the approved draft v3 side label, B-current.html:1105, :1176): the Option 5 and Option 6 report names and the From the side label of the walls row.
+describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height', () => {
+  const NAMES = { 'option.o5.title': 'Garden Suite + Detached House', 'option.o6.title': 'Laneway Suite + Detached House' };
+  /** Every way the page texts differ from the ruled names and side label (empty = they hold). */
+  const nameProblems = (page: Record<string, string>): string[] => [
+    ...Object.entries(NAMES).filter(([k, want]) => page[k] !== want).map(([k]) => `${k}: ${JSON.stringify(page[k])}`),
+    ...(page['side.walls'] === 'Main wall height' ? [] : [`side.walls: ${JSON.stringify(page['side.walls'])}`]),
+  ];
+  it('N1 and N4: option.o5.title, option.o6.title and side.walls read the ruled texts', () => {
+    expect(nameProblems(reportCtx.content.page)).toEqual([]);
+  });
+  it('N1 and N4 RED (planted): the old names and the old side label are refused', () => {
+    const planted = { ...reportCtx.content.page, 'option.o5.title': 'Garden Suite + Detached house', 'option.o6.title': 'Laneway Suite', 'side.walls': 'Walls' };
+    expect(nameProblems(planted)).toHaveLength(3);
+  });
+  it('N4: the o1 and o2 walls rows keep the content side.walls (no part or key moves)', () => {
+    for (const id of ['o1', 'o2']) {
+      const ps = ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+      expect(ps.filter((p) => p.role === 'side.row.label' && p.brief === 'B9.18').map((p) => p.content), id).toEqual(['side.walls']);
+    }
+  });
+});
