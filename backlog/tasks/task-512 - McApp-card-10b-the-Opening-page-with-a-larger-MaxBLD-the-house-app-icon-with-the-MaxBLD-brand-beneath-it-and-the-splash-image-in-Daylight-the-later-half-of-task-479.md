@@ -4,10 +4,11 @@ title: >-
   McApp card 10b: the Opening page with a larger MaxBLD, the house app icon with
   the MaxBLD brand beneath it, and the splash image, in Daylight (the later half
   of task-479)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcapp512'
 created_date: '2026-12-04T20:08:00Z'
-updated_date: '2026-12-06T00:28:00Z'
+updated_date: '2026-12-06T00:29:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -21,6 +22,19 @@ references:
   - docs/reports/reviews/task-512/seat-integration-1.md
   - docs/reports/reviews/task-512/seat-reality-check-1.md
   - docs/reports/reviews/task-512/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-7 backlog/docs/increments/doc-10 -
+    Increment-7-requirements.md
+  - >-
+    compliance:ms-7 backlog/milestones/m-9 -
+    increment-7-semi-detached-(renovation-only)-[7].md
 priority: high
 type: build
 ordinal: 3003
@@ -580,4 +594,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-512 · Backlog; o
 Dated note 2026-12-04 (M-246, prior text kept; RR-0785 · task-512 · Backlog; operator, verbatim: "All of these are approved")
 
 2026-12-04 Grounder re-read of plan v2 (Slate-Rule-P5): RE-READ PASS, all 54 kept findings and the six ruled conflicts folded. Binding notes for the lane: 1. integration#2 deviation accepted by the grounder: headings sits in both style tables; centre, the big headings, the loading status class and columnCentre only in the LOADING table; SMALL carries headings (wordmark, tagline) and accentTail (wordmark); unnamed rows fall back to L.semiHeading. 2. SurfaceRenderer accentTail: copy the web regexes with no index arithmetic; consume accentTail in renderNode so it never reaches the component; give the synthetic tail node a unique key; run surface-conformance.logic and surfaceRenderer.smoke in C1. 3. P5 Android splash circle may trip (grounder's estimate, UNVERIFIED: the tagline is about 187 pt wide): if the per-line assertion fails at the approved sizes the lane STOPS and reports to the orchestrator; it does not edit the Files line or add the android image file itself. 4. Re-read every cite at the lane head; StaticBinding.tsx is under src/components/surfaces/web/. 5. static-page.json line 2 is a comment only: leave it untouched.
+
+2026-12-06 taken on the board at lane launch (lane mcapp512, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp512, branch wf2/mcapp512), RR-0240
 <!-- SECTION:NOTES:END -->
