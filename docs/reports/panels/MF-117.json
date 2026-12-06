@@ -1,0 +1,31 @@
+{
+  "task": "MF-117",
+  "item": "The generated surface files of task-130 (MB-117, the basement suite size per roof form on the house with a secondary suite, and the roof pairing table): catalogue-fields.json and report-v2.decl.json gain the four new suite catalogue rows as planned fields, row-labels.json their labels, the reference schema files, the report field inventory and the report golden fingerprints and the web landing sample follow their generators. No page part is bound or changed; task-132 binds the Suite Size tile and See details.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-06",
+  "head": "prereg 1 (round 242) and this record in commit A (records only); the generated files land in the build commit",
+  "cards": [
+    "Operator, verbatim (2026-11-18, MD:685): \"It's the basement calculation and we disclose the maximum possible in the disclosure?\"",
+    "Operator, verbatim (2026-11-18, MD:687): \"we esnure it's not more than 45% of the build\"",
+    "Operator, verbatim (2026-11-18, MD:689): \"you use the fitted house footprint..\"",
+    "Operator, verbatim (RR-0708): \"... a double check on which report line is reading it.  As per the error.\"",
+    "Operator, verbatim (RR-0804): \"yes\"",
+    "Operator, verbatim (RR-0763): \"yess to all\""
+  ],
+  "plan": "The task-130 Implementation Plan (PLAN-130-v4: the folds of plan review round 1 and the binding notes of 2026-12-04), reviewed by the repo review tool on the task-130 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-130/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 5.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-06/mcengine130/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-132: the o4 Suite Size (up to) tile, See details with the 45 % disclosure and the Estimate pill bind the copy the headline word picks; task-143: the dev re-run stamps the final catalogue hash (RR-0786 c); the share cell suite_interior_share_pct is on a database only after migration 329's Layer 2 night"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-06/mcengine130/",
+  "notes": []
+}

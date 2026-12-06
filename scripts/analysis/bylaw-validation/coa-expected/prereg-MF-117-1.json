@@ -1,0 +1,102 @@
+{
+ "$comment": "Pre-registration, task MF-117 (task-130, joined task-77: the basement suite size on the house with a secondary suite, one pair of rows per roof form, and the roof pairing table fitted_family.headline_pairing; lane mcengine130), prereg 1, round 242 (claimed in ~/Buildo-scratch/ids/round-242), committed in the MF-117 records commit (commit A) before any surface path of task-130 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-117-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed: the declaration gains the four new suite catalogue rows as planned fields (seed-report-v2.mjs), row-labels.json their four labels, the reference files follow their generators, and the 104 report golden fingerprints and the web landing sample re-read the declaration sha. Every CoA total is copied from prereg-MB-118-2.json (round 248, the newest MB prereg on the tip carrying totals), not typed. rules[] holds RULED Spec 135 rows only, as prereg-MF-118-1.json: FE-05, FE-06, FE-18, FE-24, FE-30.",
+ "schema": "coa-round-prereg-v1",
+ "round": 242,
+ "task": "MF-117",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-24",
+  "FE-30"
+ ],
+ "rulings": [
+  "2026-11-18 (MD:685, :687, :689): \"It's the basement calculation and we disclose the maximum possible in the disclosure?\", \"we esnure it's not more than 45% of the build\", \"you use the fitted house footprint..\"; the disclosure text (MD:706-707, \"1y 2y\") goes to the page card task-132",
+  "RR-0708 (MD:3648, \"... a double check on which report line is reading it.  As per the error.\"): one copy per roof form",
+  "RR-0746 (MD:3869, \"1 yes 2. reco approved\"): no stored roof selector row; the pairing is stored when the houseplex pages are built",
+  "RR-0804 (MD:4231, \"yes\"; ruled text MD:4233): the roof pairing table is stored now as by-law catalogue data (fitted_family.headline_pairing) on task-130, before the dev pass",
+  "RR-0763 (MD:3975, \"yess to all\"): the houseplex floor and its migration are task-508, cut from this card"
+ ],
+ "plan_ref": "backlog task-130 Implementation Plan (PLAN-130-v4, folds of plan review round 1 and the binding notes of 2026-12-04, grounder Plover-Rule-P130c); docs/reports/reviews/task-130/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_tests": [
+  "E (commit D, carries McFrontend-Task: MF-117): catalogue-fields.json and report-v2.decl.json gain one field per new effective-ON catalogue row (the four suite rows suite_interior_sqm, host_interior_sqm, suite_interior_pitched_sqm, host_interior_pitched_sqm) by seed-report-v2.mjs --write, --check clean, report-presentation.json and report-v2.rulings.json byte-equal; row-labels.json gains their four labels; report-schema.mjs --write, --check clean; the 104 report golden fingerprints and web_landing.sample.json re-captured (report-capture.ts, report-page-capture.ts, --check clean); the report field inventory regenerated (report-fields.mjs --write, --check clean) (FE-24, FE-30)"
+ ],
+ "expected_other_moves": [
+  "four planned fields in the declaration and the reference schema, markdown and types; no page part binds them (report-line locks R1, R2, R2b and R5 in increment5-fitted-family.logic.test.ts; Option 4 binds the roof-matched copy on task-132, plan section 8); the catalogue key fitted_family.headline_pairing is not a row and adds no field; no value on any golden lot moves on any report target (the share cell is not in the golden fixtures, so the four rows read not_evaluated in the in-memory golden run)"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure",
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
