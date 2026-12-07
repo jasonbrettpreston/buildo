@@ -6607,6 +6607,14 @@
       "consumer": "src/lib/report-projection/read-stored.ts",
       "producer": "enrich_parcels",
       "kind": "table",
+      "key": "parcels.neighbourhood_id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
       "key": "parcels.on_policy_road",
       "value": "any",
       "source": "src_sql"
@@ -6696,6 +6704,22 @@
       "producer": "link_coa_to_parcels",
       "kind": "table",
       "key": "coa_applications.longitude",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "neighbourhoods",
+      "kind": "table",
+      "key": "neighbourhoods.id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "neighbourhoods",
+      "kind": "table",
+      "key": "neighbourhoods.name",
       "value": "any",
       "source": "src_sql"
     },
