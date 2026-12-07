@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T21:27:21.593Z file_sha256=ac1563c95a4da9ee40c1efcc0ad4f6f6c64c91163346567cc86a1fe3fe10b1bb prompt_sha256=dc94a9bb36d7f8e273915b162cd2e3f17b6dba376ae3b6e4702f8c8c31936fd2
+🔍 Lens review of docs/reports/reviews/task-524/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #7 "At the fold, task-188 and task-496 carry dated notes naming the record path, the p95 and the head; task-82 carries both figures." — plan §4 "**task-496:** a dated note that O3 is answered." — the task-496 fold note is not required to name the record path, the p95 and the head, so AC #7 is unmet at the fold — write the task-496 note as naming docs/reports/lanes/2026-12-07/mcdb524/O3-RECORD.json, summary.first_open_ms.p95 and head PIN.
+
+DEFER severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — plan "One is conditional at close, only if record_rows_total = 0 on dev: may the long-form read p95 stand in for "stored-record reads p95 ≤ 1 s" until records are written?" — the conditional storage ruling is put without a quoted search of the record, which §3 and §5.3 ("anything already ruled recorded not asked (search quoted)") require — quote the search first, or record the ruling already found and drop the question.
+
+DEFER severity=MED — AC #4 "REHEARSAL.pass exists with a test-stack target, hooks_rc=0, origin_tip=PIN and the current blocks digest; teststack/PASS.txt reads readonly=PASS." — plan §1 rehearse.zsh "REHEARSAL.pass is written once, last: blocks_sha256, target=127.0.0.1:55322/postgres, hooks_rc=0, origin_tip=PIN, table_version, timings, readonly=PASS." — no step names or produces teststack/PASS.txt, so AC #4 rests on the restated acceptance line only — name the test-stack output path and the step that writes it.
+
+DEFER severity=MED — plan-protocol §4.3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — plan §5 "1. Lane: C1, tests first. 2. Lane: the job folder, the dry test, the output review. 3. Operator: the tree line." — the order has no push review listing contents, suite, gates, commit-msg trailers, ids and the operator tty step before C1 or C2 — add the push review item for the C1 and C2 pushes.
+
+DEFER severity=LOW — plan-protocol §2 step D "Build pass: Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — plan §1 "$CLEAN_DB PGOPTIONS='-c default_transaction_read_only=on' $NODE -r dotenv/config --import tsx $WT/scripts/analysis/first-open-timing.mts …" — the CLI command is elided with an ellipsis, so the exact-commands gate is not met — write the full argv, including --out and the seed.
+
+MET — plan-protocol §5.1 "one DB job at a time (Spec 137 rule 9)" — plan §1 "idle_or; no other non-idle client session; no suite process ... dblock and SUITE.lock free" — quiet checks and both locks are taken before any database contact.
+MET — AC #3 "dry/dry.zsh shows the five rc 2 refusals with no database contact" — plan "five rc 2 refusals (JOB_TARGET unset, JOB_TARGET unknown, wrong GO, a BLOCKS mismatch on a copy, dev without REHEARSAL.pass)" — five refusals, all before contact.
+MET — AC #5 "dev/PASS.txt carries TARGET 127.0.0.1:54322/postgres ... errors=0" — plan §4 dev/PASS.txt list — every named field is in the PASS format.
+MET — AC #6 "each byte-equal to the job folder by sha256" — plan C2 "copies dev/O3-RECORD.json, dev/O3-LOTS.json and dev/PASS.txt into the lane folder ... sha256-checked" — byte-equal copies with the check named.
+MET — AC #8 "No stored row, setting or migration changes, and the job tree is clean after the run." — plan item 10 "The after snapshot must equal the before snapshot, or STOP" plus "the job tree must still be clean" — snapshot equality and a clean tree gate.
+MET — RR-0897 "the typed GO is asked once the job is rehearsed" — plan §2 "Read REHEARSAL.pass and tell the operator the job is ready." then §3 the operator's GO — GO is asked only after the rehearsal.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 5
+Rules met: none
+
+---
+⏱  159703ms (159.7s)
+📊 Tokens — total: 35506, input: 10554, output: 24952, reasoning: 23861

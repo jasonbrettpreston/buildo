@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T21:27:21.594Z file_sha256=40a34c9f3c169eb672d3a2434a7c8be116b2da72fc1bb062fcd131b0f7f2c974 prompt_sha256=7ff64b036054fa3b9c05ded1ebb314147838e40734f44c1a7a3a946bde7fcd88
+🔍 Lens review of docs/reports/reviews/task-524/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-366 note "refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:`" — plan: "C2, the lane close. It reads the job folder and makes no database contact." and "The card goes to BUILT with PIN, the PASS line, the record sha and the rehearsal digest." — C2 plans only the three record copies into docs/reports/lanes/2026-12-07/mcdb524/, with no compliance lens output for either attached list (lane-tools, tests) and no GROUNDER.md, so the BUILT commit is refused — Fix: add one lens output per attached list plus a GROUNDER.md carrying one CONFIRMED|REJECTED line per BUG or DEFER finding to that folder and to C2.
+
+BUG severity=HIGH — task-366 note "The lane that wrote the work leaves the task RUNNING with "grounder owed"." — plan: "The card goes to BUILT with PIN, the PASS line, the record sha and the rehearsal digest." — the lane moves its own card to BUILT, which the ruling reserves for after the separate grounder has ruled — Fix: C2 commits the lane folder and leaves the card RUNNING marked "grounder owed"; BUILT follows the grounder's CONFIRMED lines.
+
+BUG severity=HIGH — task-410 note "takes the task's launch commit L (the first board commit on the base ref, first-parent, that holds the lane assignee on the task file; refused when none or not an ancestor of HEAD)" — pasted card "status: LATER · milestone: m-3 · assignee: none" and plan "The card goes to BUILT with PIN, the PASS line, the record sha and the rehearsal digest." — no step ever sets lane assignee mcdb524 on the board copy or names L, so the close finds no launch commit and is refused — Fix: plan the board commit that sets assignee mcdb524 (the launch commit L) before C1, and name L in C2.
+
+DEFER severity=MED — 2026-12-02 note 5c "one file over the room is never cut inside" and "a generated file with a check that proves it may get an exempt row by the operator's ruling" — plan: "dev/O3-RECORD.json, written once, holds" "the per-lot rows; p50, p95 and max, each with its lot, for first_open_ms, compute_ms, core_ms, stored_record_read_ms and stored_rows_read_ms" — no byte estimate or exempt row is planned for a 100-lot record with five summaries and both snapshots, so a record over the room alone refuses the close naming it — Fix: state the record's byte budget and, if it exceeds the room, take the operator's exempt row before C2.
+
+DEFER severity=MED — pasted card Acceptance #8 "No stored row, setting or migration changes, and the job tree is clean after the run." — plan: "It runs as `node -r dotenv/config --import tsx` with cwd = the job tree" and "7. Writes only `--out`." — the plan never places --out outside $WT nor adds a post-run cleanliness check on dev, so #8 is unprovided for — Fix: name --out as a path in ~/Buildo-scratch/dbjobs/O3-524/ and add `git -C $WT status --porcelain` empty after the run.
+
+DEFER severity=LOW — pasted card ONE-4 "first-open p95 well under 35 s on 100 random lots" — plan: "`gate_30s=UNDER|AT_OR_OVER`" — a 30 s line no pasted clause names (the card's line is 35 s, the 40 s line cited from RR-0707 is not pasted), so a passing 30 s figure can be read as the ONE-4 answer — Fix: report against the card's 35 s line or cite the ruling that fixes 30 s.
+
+MET — pasted card "Type: fix, the card's own type. A card that names scripts/ or src/ paths must be build or fix" — plan: "Type: fix, the card's own type." — the card stays fix, which the scripts/ and src/ Files paths require.
+MET — pasted card Acceptance #3 "dry/dry.zsh shows the five rc 2 refusals with no database contact." — plan: "dry/dry.zsh, no database: five rc 2 refusals (JOB_TARGET unset, JOB_TARGET unknown, wrong GO, a BLOCKS mismatch on a copy, dev without REHEARSAL.pass)." — five rc 2 refusals with no database contact are planned.
+MET — pasted card Acceptance #6 "each byte-equal to the job folder by sha256" — plan: "It copies dev/O3-RECORD.json, dev/O3-LOTS.json and dev/PASS.txt into the lane folder as O3-RECORD.json, O3-LOTS.json and O3-PASS.txt, sha256-checked." — the three copies are planned and hash-checked.
+MET — 5.1 HARD DEPENDENCY "Run Ground-truth (§5.2) FIRST" — plan: "#### 0. Head and facts (every cite re-read at board HEAD 3e3e4c3807ae)" — the load-bearing cites are re-read before any clause is claimed, and step 6 re-checks the dev pins live and STOPs on mismatch.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 6
+Rules met: none
+
+---
+⏱  65715ms (65.7s)
+📊 Tokens — total: 28735, input: 12648, output: 16087, reasoning: 14805
