@@ -126,6 +126,11 @@
               "buildable_width_m",
               "card_image",
               "coa",
+              "coa_factor",
+              "coa_form",
+              "coa_gfa_max_m2",
+              "coa_increment_sqm",
+              "coa_status",
               "depth_fit_m",
               "depth_fit_pitched_m",
               "depth_room_m",
@@ -192,6 +197,9 @@
               "storeys_fit",
               "storeys_fit_pitched",
               "storeys_max",
+              "suite_coa_gfa_sqm",
+              "suite_coa_increment_sqm",
+              "suite_coa_status",
               "suite_interior_pitched_sqm",
               "suite_interior_sqm",
               "total_floor_area_pitched_a_m2",
@@ -1082,6 +1090,58 @@
                   }
                 }
               },
+              "coa_factor": {
+                "description": "coa_factor",
+                "x-source": "catalogue:coa_factor",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "coa_form": {
+                "description": "coa_form",
+                "x-source": "catalogue:coa_form",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "coa_gfa_max_m2": {
+                "description": "coa_gfa_max_m2",
+                "x-source": "catalogue:coa_gfa_max_m2",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "coa_increment_sqm": {
+                "description": "coa_increment_sqm",
+                "x-source": "catalogue:coa_increment_sqm",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "coa_status": {
+                "description": "coa_status",
+                "x-source": "catalogue:coa_status",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "depth_fit_m": {
                 "description": "depth_fit_m",
                 "x-source": "catalogue:depth_fit_m",
@@ -1824,6 +1884,38 @@
                 "x-render": "rendered",
                 "type": [
                   "number",
+                  "null"
+                ]
+              },
+              "suite_coa_gfa_sqm": {
+                "description": "suite_coa_gfa_sqm",
+                "x-source": "catalogue:suite_coa_gfa_sqm",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "suite_coa_increment_sqm": {
+                "description": "suite_coa_increment_sqm",
+                "x-source": "catalogue:suite_coa_increment_sqm",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "suite_coa_status": {
+                "description": "suite_coa_status",
+                "x-source": "catalogue:suite_coa_status",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "type": [
+                  "string",
                   "null"
                 ]
               },

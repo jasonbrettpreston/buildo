@@ -472,6 +472,7 @@
     "not_permitted_reason": ["requires_severance"],
     "scenario_not_evaluated_reason": ["ambiguous_zone", "coa_factor_unfitted"],
     "field_not_evaluated_reason": ["layer2_conflict", "no_producer", "insufficient_comps", "target_not_keyed"],
+    "not_applicable_reason": ["no_coa_form", "no_suite"],
     "propagates": "not_evaluated_reason",
     "trial_name_map": { "layer1_unit_missing": "target_not_keyed", "lot_data_unavailable": "missing_input", "lot_flag_missing": "missing_input", "map_area_membership_unavailable": "map_area_not_held" },
     "derived_unit": { "m2/unit": "Layer 3 report targets only (avg_unit_gfa_sqm): m2 ÷ units; never a literal, dsl_target or Layer 1 unit (Spec 69 M-72 note)" }

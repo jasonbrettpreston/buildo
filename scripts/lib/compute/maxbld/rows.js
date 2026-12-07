@@ -358,6 +358,10 @@ function l3Env(seeds, row, inputs, state, shared, run, runName) {
   // building-types row of the type being run (building_types.units_floor), never from the caller
   const btRow = findById(isObject(seeds.buildingTypes) ? seeds.buildingTypes.rows : null, inputs.buildingType || 'detached_house');
   if (btRow && typeof btRow.units_floor === 'number') facts = { ...(facts || {}), bt_units_floor: btRow.units_floor };
+  // task-188 (MB-120; beside the M-344 precedent above): a declared fact's per-type map (by_type) gives the value of the type being run,
+  // over a caller's entry; an unmapped type or a non-object value leaves the fact absent, so it reads missing_input and fails closed;
+  // it reads the shared static env's fact map (fixed.factDecls, built once per runner), not the catalogue, per MB-114 W6
+  for (const f of Object.values(fixed.factDecls)) if (isObject(f) && isObject(f.by_type) && has(f.by_type, inputs.buildingType) && isObject(f.by_type[inputs.buildingType])) facts = { ...(facts || {}), [f.id]: f.by_type[inputs.buildingType] };
   return l3.makeL3Env({
     cells,
     targetUnits: fixed.targetUnits,

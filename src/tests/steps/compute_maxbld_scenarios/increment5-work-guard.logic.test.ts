@@ -11,13 +11,18 @@
 //      5 more stored rows on A0175's six types). The bound and the assertions are unchanged; the O3 100-lot timing belongs to task-496.
 // MB-117 (task-130, named re-pin) · measured text refreshed: 373 x 5 = 1,865 (+4: the four suite rows on house_with_secondary_suite);
 //      bound 1,870 kept (5 row-runs of room, one more stored row on A0175's six types).
+// MB-120 (task-188, named re-pin; RR-0906, with RR-0904) · measured text refreshed: 397 x 5 = 1,985 (+24: the eight CoA rows on A0175's six types);
+//      bound 1,870 -> 2,190 (1,985 x 1.10 = 2,183.5, rounded up to the next ten; 205 row-runs of room, which is 41 more stored rows on
+//      A0175's six types); counts, not time: set WITHOUT a recorded 100-lot first-open timing; that timing is owed to task-524 (it carries
+//      O3; task-496 never did), to be recorded on a head holding task-495 and under 30 s (derived: RR-0750 item 2's 35 s less 5 s) before
+//      reports are switched on; RR-0707's 40 s stays.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { ROOT, req, readJson, seeds, goldenLots, parcelInput, type Json } from './golden25-harness';
 
 const LONG = 1_800_000;
 const W1 = { evaluated_per_type: 400, evaluated_per_lot: 1_100, runner_calls_per_lot: 5_000 };
-const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_865 }; // measured: 373 stored rows (A0175, six types) x 5 runs after MB-117 (+4: the four suite rows on house_with_secondary_suite); 369 (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
+const W3 = { runs: 5, rows_times_runs: 2_190, measured: 1_985 }; // measured: 397 stored rows (A0175, six types) x 5 runs after MB-120 (+24: the eight CoA rows; bound 1,870 -> 2,190 set without a recorded first-open timing, owed to task-524 before reports are switched on; RR-0906); 373 stored rows (A0175, six types) x 5 runs after MB-117 (+4: the four suite rows on house_with_secondary_suite); 369 (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
 let S: Json;
 let SPLIT: Json;
 let R: Json;
