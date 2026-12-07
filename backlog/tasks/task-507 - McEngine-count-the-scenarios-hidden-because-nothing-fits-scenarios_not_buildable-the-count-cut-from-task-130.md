@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T05:28:00Z'
+updated_date: '2026-12-07T05:29:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -509,4 +509,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-07 lane mcengine507: the station suite on b97750f6a failed at the McBylaws gate, verbatim: "FAIL:Q:id-no-row:mig-340:migrations/340_compute_maxbld_scenarios_max_detail_keys.sql" "GATE FAIL" (fail file ~/Buildo-scratch/push-station/fail/b97750f6a396d7ebecc089562c8cb25e448589ae.fail). Cause: no McBylaws queue row named migration 340; the queue row MB-119 was the orchestrator step O1 of the plan, owed at launch and written late on the board, not a lane defect. Remedy: the board commit b046bd1d9 (the queue row) merged into this lane as 7ef25cf0b (Spec 137 section 7.4, RR-0820), without conflict, through the real hooks.
 
 2026-12-07 lane mcengine507, Rule 13 scorecard refresh (D-91, pre-approved, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:509-512; precedents 354274f68, 5ff4923c5, 3b60c8470, and b1bdee676 for a registry row riding along). The station on 320576a6b failed: src/tests/step-conformance.infra.test.ts, 29 failed (R-R / Rule 13, the generated scorecard block is not stale), each committed block row 1 "migrations count=321" against a fresh 322 (migration 340). Each of the 29 reports was run alone with step-validate.mjs --step=<slug> --fast --write (no --all, no database); every report moved two lines and no other: row 1 (migrations count 321 to 322) and the registry row 53 (VARIABLE-EFFECT 222 to 223 take effect at cutover: this card adds one badge, compute_maxbld_scenarios_max_detail_keys, in logic-variable-effect.json). 17 runs exited 2 after writing (the data-validator step that refuses with no explicit database target, as 354274f68 records); no sidecar file moved. No report hand-edited. Grounder ruling of 2026-12-07 (~/Buildo-scratch/lanes-20261206/mcengine507/GROUNDER-SCORECARD.txt): compliant with both rows moved. The one Files line gains the 29 report paths.
+
+2026-12-07 lane mcengine507, records: the Rule 13 refresh landed as dbb72f266; the review context files context-r12.md and context-r13.md written by the ticket generator are committed in a separate records commit so the worktree is clean for the station.
 <!-- SECTION:NOTES:END -->
