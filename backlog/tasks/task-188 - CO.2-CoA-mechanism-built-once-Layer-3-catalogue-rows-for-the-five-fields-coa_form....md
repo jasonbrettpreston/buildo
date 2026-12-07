@@ -3,11 +3,11 @@ id: TASK-188
 title: >-
   CO.2 CoA mechanism, built once: Layer 3 catalogue rows for the five fields
   (coa_form,...
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcengine188'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T20:52:00Z'
+updated_date: '2026-12-07T21:01:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -47,6 +47,17 @@ references:
   - docs/reports/reviews/task-188/seat-integration-1.md
   - docs/reports/reviews/task-188/seat-reality-check-1.md
   - docs/reports/reviews/task-188/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -548,4 +559,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-188-v2 posted. Th
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-188-v3 posted, the fold of plan review round 1 (docs/reports/reviews/task-188/GROUNDER-PLAN.md). The plan grounder's fold check step 1 passed on conditions B1 to B8, all applied by the planner; no question for the operator. Posted on the operator's word of 2026-12-07 (RR-0894 list, 'Do all these tasks'). Next: the grounder's triage, the round record, the fold check on the posted text. Launch order unchanged: after task-345 folds unless the operator rules otherwise; the 100-lot timing check on dev with the operator present comes before the build.
 
 DATED NOTE 2026-12-07 (board record by the orchestrator): the dependency edge to task-187 is removed; task-187 carries the dead label (RR-0852) and the plan's Dependencies text already says it is dropped. Flagged by the plan grounder Dunlin-Rule-P188 at the triage step as the orchestrator's edit.
+
+2026-12-07 taken on the board at lane launch (lane mcengine188, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine188, branch wf2/mcengine188), RR-0240
 <!-- SECTION:NOTES:END -->
