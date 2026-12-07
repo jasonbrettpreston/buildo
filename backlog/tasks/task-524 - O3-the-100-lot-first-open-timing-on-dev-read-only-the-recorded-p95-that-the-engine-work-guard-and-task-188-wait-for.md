@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T21:08:00Z'
-updated_date: '2026-12-07T21:27:00Z'
+updated_date: '2026-12-07T21:35:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -287,4 +287,6 @@ DATED NOTE 2026-12-07 evening (board record by the orchestrator): PLAN-524-v1 po
 DATED NOTE 2026-12-07 evening (board record by the orchestrator): PLAN-524-v1 re-posted in the planner's third pass. The plan review tool refused the second pass ("the Files line of a build task resolves to no rule list"); the planner moved the timing tool to scripts/analysis with a logic test in the suite and wrote the Files line with the card file first. Not yet reviewed. Next: plan review round 1.
 
 DATED NOTE 2026-12-07 evening (board record by the orchestrator): PLAN-524-v1 re-posted in the planner's fourth pass: the known-traps line moved under the plan heading, where the posting step keeps it; nothing else changed. Not yet reviewed. Next: plan review round 1.
+
+DATED NOTE 2026-12-07 evening (board record by the orchestrator; RR-0902, operator, verbatim: "recommendation accepted"): this card is parked together with task-188. The measurement is taken once, on the real route, when the report is being switched on for launch. PLAN-524-v1 is posted; round 1 lens outputs (44 findings) and the seat reports are kept in docs/reports/reviews/task-524/ unruled; no grounder or planner is started. The reality-check seat's findings (the figure is a lower bound; the draw does not guarantee the large pools; the record read cannot be timed while no records are stored) are to be read first when the card is picked up.
 <!-- SECTION:NOTES:END -->
