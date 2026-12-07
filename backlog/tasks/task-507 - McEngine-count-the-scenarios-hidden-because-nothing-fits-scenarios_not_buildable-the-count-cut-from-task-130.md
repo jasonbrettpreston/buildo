@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T12:30:00Z'
+updated_date: '2026-12-07T12:34:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -523,4 +523,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-07 lane mcengine507: lens-input at --max 173400 with the current context context-r16.md refused (verbatim in the hand-back): explained-diffs.json is 139,609 characters of diff and at most 138,831 fit beside the context at bound 173400; context-r16.md is 1,172 characters longer than context-r15.md used in the dry run. No lens input written; no lens call. Handed back.
 
 2026-12-07 lane mcengine507, output review round 1 inputs (RR-0859; orchestrator decision under RR-0859, MORNING-DECISIONS.md:4561, the smallest --max in steps of 500 from 174,000 at which explained-diffs.json fits): --max 175500 (refused at 174000, 174500 and 175000), --ruling RR-0859, context docs/reports/reviews/task-507/context-r17.md, review diff 386,488 characters (check-lane-close.mjs --review-diff task-507). The tool own four parts, characters of diff: p1 64,776 (34 files: the reference files and the 29 scorecard reports), p2 139,609 (explained-diffs.json alone), p3 138,379 (17 files: the capture files with the code, migration, seeds and records), p4 43,588 (7 files: the tests and two generated admin files); total 386,352 within the file sections. Inputs in docs/reports/lanes/2026-12-06/mcengine507/in-out-code-review-p1..p4.txt.
+
+2026-12-07 lane mcengine507, output review round 1: four code-review lens outputs (out-code-review-p1..p4.txt, each call exit 0) and FINDINGS.md by rule-lists.mjs findings: 17 findings (4 MED, 6 LOW, 6 NIT, 1 with no severity: p1#1, the lens empty BUG header line); untriaged; grounder owed. The task stays RUNNING.
 <!-- SECTION:NOTES:END -->
