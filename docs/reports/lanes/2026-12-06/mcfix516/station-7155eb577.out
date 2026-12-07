@@ -1,0 +1,18 @@
+station: suite on 7155eb577 (origin/wf1/mb-rulings e256c0d85) -> /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/7155eb577-20261206-134043
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=0
+STATION PASS 7155eb577 -> /Users/brettpreston_macmini/Buildo-scratch/push-station/pass/7155eb5772c31cf8557d902773bce2412e0fed43.pass
