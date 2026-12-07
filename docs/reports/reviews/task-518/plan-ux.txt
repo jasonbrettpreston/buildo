@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-07T17:09:53.517Z file_sha256=93c9975d7c4dc3af18320b41ead0473eb52377c8897d98dde2597117674a947b prompt_sha256=7453c0436cba7a789c857236abcde6773fa98fc38897ae44e1fb2c063dd0116f
+🔍 Lens review of docs/reports/reviews/task-518/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-518-v2 C3 "The renderers draw size.panel.notes as a list (web: an ol of T parts; phone: one P.text per part)." vs design "the notes are a numbered list" — on the phone the person gets unnumbered paragraphs under a heading that says "Notes (4)", so the count has nothing to match and the phone and web read differently — render the phone notes as one ordered list with the same numbers as the web and assert the numbering in reportPage.behaviour.
+
+BUG severity=HIGH — PLAN-518-v2 C2 "three lot rows: labels lot.heritage, lot.ravine, lot.corner" vs design "three new rows: Heritage, Ravine protection area and Corner lot (Yes / No / dash)" and "a Buildable width row" — the plan binds the four new rows by content key only; C2's page-text step names row.front_yard alone, so the design's words for these four labels have no stated home and a missing registry entry leaves the person a blank label or an empty row — add page-text rows row.heritage "Heritage", row.ravine "Ravine protection area", row.corner "Corner lot", row.buildable_width "Buildable width" and a test that each label key resolves.
+
+DEFER severity=MED — PLAN-518-v2 C2 "B7 cost.sub becomes content tile.cost.sub" vs design "Cost to Build (estimate)" — the "(estimate)" suffix is made a content part but no page-text row is named for it, so the tile can lose the ruled word and read "Cost to Build" — name the page-text entry for the suffix in C2 and pin it in the tile test.
+
+DEFER severity=MED — PLAN-518-v2 C2 "joined to the B9.14 row by its sub-id" vs design "with '(estimated)' after the value" — the plan fixes that a sub-part joins the Front yard row but never that it renders after the value, so the row can read "(estimated) 7.5 m" — state the join renders after the value in both renderers and cover it in report-page.ui and the mobile golden.
+
+DEFER severity=LOW — PLAN-518-v2 C3 "(a) the existing reason value part (permitted, reason_text), with when reason_<o>" vs design "the existing not-evaluated reason, only when it has a sentence" — the not-evaluated reason becomes note 1 while the design text lists it after the fixed notes and the exception note, so the numbered list on screen departs unless v3 numbers it first — confirm v3's note order and record it against the pasted line.
+
+DEFER severity=LOW — PLAN-518-v2 C3 "panel.note.exception "This lot is in zoning exception area x{number}; some of its rules may replace the base rules."" vs design "This lot is in zoning exception area x604; some of its rules may replace the base rules." — the literal x is fixed in the page text while the stored field supplies the number, so a stored value that carries its own x reads "xx604" to the person — pin the stored form of exception_number in format.logic with a planted 604.
+
+REJECT — PLAN-518-v2 trap "13: applies, the Description: null shows the dash (FE-64 form)" — a null neighbourhood or a lot with no by-law results could look like a vanished row — the plan pins the dash for both, which is the design's "A lot outside every neighbourhood polygon shows the dash" and "a lot with no by-law results row shows the dash".
+
+REJECT — PLAN-518-v2 C1 "the phone copyright role is already drawn (:369)" — the phone footer copy could drift from the shared web footer — the plan adds the RED plant that a copyright text differing from footer.copyright fails, which holds the design's "© MaxBLD" on both.
+
+VERDICT: FAIL on the person's experience
+States checked: About this lot answered, About this lot with no neighbourhood, Options 1 and 2 answered, exception lot, no by-law results row, Option 2 extra note, 375 px phone, tablet and wide web; loading, error, offline, back and repeat visit are not drawn by this change   Dead ends found: 0
+
+---
+⏱  64333ms (64.3s)
+📊 Tokens — total: 44827, input: 30283, output: 14544, reasoning: 13617

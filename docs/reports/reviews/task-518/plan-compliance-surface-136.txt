@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:09:53.515Z file_sha256=1f5835b47259a5b970435a5e25e1b92287c2120dc86019cf9b8b5c45484b9fd9 prompt_sha256=fbcb272c5c73aafbc9dafc910e792821f3ca66d9af0f473bdbdef81c12147c7f
+🔍 Lens review of docs/reports/reviews/task-518/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.64 "The data_date rule binds this source only and this source only that rule." — PLAN-518-v2 C2 "seed-report-v2.mjs declares bylaw_version (source bylaw_resolution_lots:table_version, rule version_line)." — the plan binds version_line to the bylaw_resolution_lots source, which fe.64 closes to data_date only — add a new source kind for table_version or get an operator ruling that amends FE-64, because a lane dated note is not an operator ruling.
+
+BUG severity=HIGH — fe.18 "The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json." — PLAN-518-v2 C1 "kind neighbourhoods {register FE-66" — the plan adds a seventh source kind without amending the pasted closed-set clause — add a dated operator ruling or note on FE-18 extending the closed set to seven and naming neighbourhoods, or bind the value through an existing source.
+
+BUG severity=HIGH — fe.07 "mobile, web, admin and PDF render the same declaration; parity compares each target's real output." — PLAN-518-v2 C1 "ReportPage.tsx draws row.source after the F2 value in report-soft; ReportBinding.tsx draws it in the lot_facts case (:356-360)" — the plan names only web and mobile renderers and the Files line omits parity.golden.test.ts, so admin and PDF are not shown to render the new part — name the admin and PDF renderers and update parity.golden.test.ts and its goldens for the new rows, notes and counts.
+
+DEFER severity=MED — fe.44 "The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths; ... one toggle covers every area and length and is remembered per user; the default is imperial." — PLAN-518-v2 C2 "B9.21: label row.buildable_width "Buildable width", value front_rear_wall_width_m, rule len_ft_m_paren" — a single len_ft_m_paren string is not the two server-formatted parts plus the remembered toggle — bind the length as two server-formatted parts and wire the existing ui.format.area_unit toggle, or cite the operator ruling that defers FE-44.
+
+DEFER severity=MED — fe.15 "the McFront proof canaries a-f, EXECUTABLE ... are in the plan's acceptance criteria." — PLAN-518-v2 section 3 "canaries a to f" and Acceptance criteria #1-#11 (no canary) — the canaries are only mentioned as a kept-green test, not in the acceptance criteria — add the executable canaries a-f to the acceptance criteria.
+
+DEFER severity=MED — task-518 Description "The notes are a numbered list." — PLAN-518-v2 C3 "phone: one P.text per part" — the mobile renderer draws each note as a separate paragraph, not a numbered list — render an ordered or numbered list on mobile and add a mobile golden for it.
+
+DEFER severity=MED — fe.34 "A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only)." — PLAN-518-v2 C1 "F2.1, a new lot_facts part, takes role row.source, content sheet.now, after F2's value" — F2.1 sits in the lot-size box area but no details gate is named — tie F2.1 to the same collapsed details value as F2 and test that it is absent on expanded rows.
+
+DEFER severity=LOW — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — PLAN-518-v2 section 1 "Spec 126 §5.0 (126:373): "There is one source, and everything else is emitted from it."" — the plan cites other Spec 126 rules but no step reads §11b.3 and §11b.7 for the report page — add a launch step that re-reads and records the report page row in §11b.3 and §11b.7.
+
+MET — fe.05 — PLAN-518-v2 section 1 — "Both counts are made by the server", so the UI does no maths.
+MET — fe.08 — PLAN-518-v2 C1 — the FE-66 row goes into Spec 135 and Spec 136 is regenerated, keeping 135 the register and 136 the handbook.
+MET — fe.09 — PLAN-518-v2 C1 — FE-66 carries its lock and policy-ledger row.
+MET — fe.45 — PLAN-518-v2 C3 — the counts are filled in core.ts on the server, the client only draws.
+MET — fe.56 — PLAN-518-v2 section 3 — the new tests are written red at the parent and then green.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 8
+Rules met: fe.05, fe.08, fe.09, fe.45, fe.56
+
+---
+⏱  116981ms (117.0s)
+📊 Tokens — total: 50517, input: 22602, output: 27915, reasoning: 26756

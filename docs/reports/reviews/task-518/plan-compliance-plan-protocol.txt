@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:09:53.511Z file_sha256=7fb6d3b340aa9aeb70d1a11805dc532771501d658dba58538d5248119d847dd6 prompt_sha256=da4bfaba95a55267059c449b3b1d863ca9dece870d7904598f67d3e128970ff6
+🔍 Lens review of docs/reports/reviews/task-518/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §4 per-increment step 3 — "3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)." — implementation plan §0 order "3. The push." — the plan names the push but has no push review: no contents, suite, gates, commit-msg trailers, ids or operator tty step is stated for it — add a push-review block at §0 item 3 listing each push's contents, suite, gates, trailers, ids and the operator tty step.
+
+DEFER severity=MED — dated note 2026-11-20 item 4 (narrow lens set and grounder) — "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder (Spec 08 section 7 rules 5 and 7, docs/specs/00-architecture/08_agents.md:339 and :341)." — §6 "Output review: per Spec 08 :359, plus a Self-checklist (00_engineering_standards.md:288)." — the lane task's required §7 lens set and its separate grounder are not named in the output review; only :359 and a self-checklist are — name the Spec 08 §7 lens set and the grounder (08_agents.md:339, :341) in §6.
+
+DEFER severity=MED — card Scope 3 — "Page-only rows and words over declared fields and content keys." — C2 "values bound to is_heritage_designated, is_in_ravine_protection_area, is_corner_lot with rule yes_no" and "value front_rear_wall_width_m, rule len_ft_m_paren" — four newly bound fields carry no stated declaration site, while neighbourhood_name and bylaw_version both get one, so "over declared fields" is unevidenced for these four — name each field's declaration (seed-report-v2.mjs) or cite where it already exists.
+
+DEFER severity=MED — plan-protocol §2 step D gate — "red-first tests named, exact commands. | PASS lines" — C1 "Regenerate, each followed by --check: seed-report-v2.mjs; report-schema.mjs --write; src-sql-ledger.mjs;" — the plan names scripts, not exact commands, and commits to no PASS lines anywhere in §6 — state the exact commands and the PASS lines output in §6.
+
+DEFER severity=LOW — plan-protocol §3 rulings guard — "Rulings: only when a search of the record finds none; the search is quoted." — "Questions: none, except one size ruling if plan-prep measures over 160,000 (recommended: a 240,000 stop in three parts, the RR-0803 form)." — a ruling is asked for with no quoted search of the record — quote the search or state the rule under which the size question is put.
+
+DEFER severity=LOW — AC #9 — "The tile reads "(N details)", equal to the rows shown plus the notes shown." — "fill details is the number of its built size.row.label parts plus that notes number" — the fill counts label parts, not rows shown, so any shown row that is not a size.row.label part makes the number differ from AC #9 — derive the fill from the rows the sheet builds and pin it with the extra-row RED test.
+
+MET — AC #10 — §3 C1/C2/C3 E-GAP lines — "rows 171 → 168", "168 → 158", "158 → 154 rows, gaps 125, with a task 74, NO TASK 51" give 154/125/74/51 with 6 retirements, 23 not a gap.
+MET — card Scope 5 — C1 "Regenerate, each followed by --check" and C2/C3 "Same regenerations as C1." — report-schema.mjs --write runs in every gap-closing commit.
+MET — RR-0868 — §8 "OP-1 is ruled by RR-0868: nothing retired in task-518."
+MET — RR-0871 — §0 order "5. task-518 (this card). 6. Then task-519, task-521, task-132 (re-planned) and task-520" — task-520 runs after its parent task-518.
+MET — RR-0866 — C1 "kind neighbourhoods" with member naming "the join neighbourhoods.id = parcels.neighbourhood_id".
+MET — AC #5 — C2 "content becomes row.front_yard" plus page-text key removal and "RED: a page-text key row.front_setback that comes back".
+MET — card Dependencies — §0 "STOP at launch if task-345 or task-503 has not folded."
+MET — card Not in scope note 1 — C3 "rewritten to note 1 only, tagged "NO TASK (no stored field holds the floor-area limit sentence)"".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 6
+Rules met: none
+
+---
+⏱  92137ms (92.1s)
+📊 Tokens — total: 36174, input: 15356, output: 20818, reasoning: 19696

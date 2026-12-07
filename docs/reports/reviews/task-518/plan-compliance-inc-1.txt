@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:09:53.525Z file_sha256=4cafbe75c8e00254b0888e11ddb96143a1d02e431c866834629df97632ba8486 prompt_sha256=5f0b6428a29c243ecdc2ff5c5b44b8a88978962bd335fe3f9d8d9e14f6d40e0d
+🔍 Lens review of docs/reports/reviews/task-518/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope 3 "Page-only rows and words over declared fields and content keys" — plan C2 "values bound to is_heritage_designated, is_in_ravine_protection_area, is_corner_lot with rule yes_no" — the plan gives neighbourhood_name and bylaw_version an explicit declaration, source and read step but gives these three fields and front_rear_wall_width_m none, while doc-4 built state says "no field is declared or served" for the setback parts and lists Heritage, Ravine and Corner as STORED-NOT-SERVED, so AC #4 rows would bind undeclared fields and no read carries them — fix: declare the four fields on their parcels columns in seed-report-v2.mjs, add them to the PARCEL_SQL block in read-stored.ts, and pin them in report-page.logic.
+
+DEFER severity=MED — card description "the existing not-evaluated reason, only when it has a sentence" (listed after the exception note) — plan C3 "in v3 order ... (a) the existing reason value part (permitted, reason_text), with when reason_<o>; (b) the fixed content notes; (c) one value part bound to exception_number" — the plan's numbered-list order puts the reason first and the exception note last, the reverse of the pasted card order, and draft v3 (RR-0794) is not pasted so the claimed order cannot be verified — fix: cite the v3 order source for the plan, or move the reason note last to match the card text.
+
+DEFER severity=MED — card description "Dead task-127 (GAP.4: version line, disclosure_count, B9.23) and dead task-128 (GAP.5: neighbourhood) join it with the dead label" — NONE — the plan closes only the version line and never states the disposition of disclosure_count or B9.23 (the calculated line's Back to the report link), so scope 5's "Each closed gap removes its task-518 tag or owed entry in the same commit" has no step for them and the 23 not-a-gap figure cannot be tied to a step — fix: add one step naming each row's final tag and its effect on the E-GAP not-a-gap count.
+
+DEFER severity=LOW — open-questions.md ":1087" "Final: cost tile keeps its ... label" — plan C2 "B7 cost.sub becomes content tile.cost.sub ... (estimate)" — the operator's final label is delivered only through a content key plus the mobile goldens; no test in section 3 names AC #7, so AC #11's red-then-green cannot be shown for the one label he called final — fix: name one assertion (web report-page or mobile behaviour) on the tile text.
+
+MET — card scope 2 "one declared field bylaw_version (source bylaw_resolution_lots:table_version)" — plan C2 — field declared with that exact source, both columns read from the one row, the guard tightened both ways (data_date on table_version refused, version_line on resolved_at refused), and the FE-64 dated note records the second member.
+MET — card scope 1 "the member text names the join neighbourhoods.id = parcels.neighbourhood_id" — plan C1 — member text names the join and PARCEL_SQL reads "(SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id)", with a RED plant for the wrong key at 013:6.
+MET — AC #10 "154 rows: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap" — plan C3 "E-GAP: 158 → 154 rows, gaps 125, with a task 74, NO TASK 51" — the three commit figures add up (125 = 74 + 51; 154 = 125 + 6 + 23) and end exactly on the card figure.
+MET — RR-0868 "nothing retired" — plan section 8 "OP-1 is ruled by RR-0868: nothing retired in task-518" — retirements stay 6 and not-a-gap stays 23 through C1, C2 and C3; the two note owed entries are rewritten, not removed.
+MET — card scope 4 "a server count through the existing core.ts fill mechanism, widened from the summary to the option sheets" — plan C3 "core.ts widens the existing fill mechanism (:563-575, summary fill: count)" — both counts are server fills on content parts, and report-no-maths and the FE-05 pin of 15 are kept green.
+MET — card scope 5 "that commit re-runs node scripts/analysis/report-schema.mjs --write (task-345 R6)" — plan C1 "Regenerate, each followed by --check: ... report-schema.mjs --write", repeated as "Same regenerations" in C2 and C3 — the schema write runs in the commit that strips each tag.
+MET — open-questions.md ":1088" "why do we only have 5 notes" (met by task-520's list) — plan Not in scope "Sides and the By-laws that apply list (task-520)" with RR-0871 — the by-law list is left to task-520, which runs after its parent, and no by-law list is built here.
+MET — card Dependencies "task-345 folded. task-503 folded." — plan section 0 "STOP at launch if task-345 or task-503 has not folded" — the order and the stop condition both encode the dependency.
+
+REJECT — doc-4 element "B9.14 Front setback (detached)" — accused of renaming a spec element to Front yard — the card, approved by RR-0867 item 3 "scope - yes", names the rename and later rulings govern, so the label change is authorised.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 2
+Rules met: none
+
+---
+⏱  101953ms (102.0s)
+📊 Tokens — total: 39472, input: 17340, output: 22132, reasoning: 20821

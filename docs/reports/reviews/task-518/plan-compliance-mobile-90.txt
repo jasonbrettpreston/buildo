@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:09:53.511Z file_sha256=1c63123efa46ebd1fa6f1aa54fdaf5d275ada55907e5880f779d092303a5eff8 prompt_sha256=5b463e3cdda9094eff8c71753083abecb2b9347bd50415699ea28af77497bc79
+🔍 Lens review of docs/reports/reviews/task-518/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Spec 90 §13 Zod Boundary "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift." — PLAN-518 C1 "ReportBinding.tsx draws it in the lot_facts case (:356-360)" — the plan adds report fields and a new kind that the phone now draws (neighbourhood_name, bylaw_version, exception_number, new parts) and names no mobile-side schema or parse update, while Spec 90 §4 records "mobile/src/lib/schemas.ts uses .passthrough()/z.record five times" — fix: name the mobile schema file and its re-pin on the Files line, or state where the report payload is Zod-parsed on the phone.
+DEFER severity=MED — Acceptance #1 "About this lot on A0175 shows a neighbourhood name, and a lot with no neighbourhood shows the dash." — PLAN-518 C1 tests "null sends no value;" and PLAN-518 §1 "fe.41: a part with no data gives no part. This is why the flags exist." — no named test or renderer step produces the FE-64 dash for a null neighbourhood, and the fe.41 rule the plan imports elsewhere would drop the row instead of showing the dash, so the second half of AC #1 is unverified — fix: add a red assertion that F16 with a null name renders the dash in ReportPage.tsx and ReportBinding.tsx.
+DEFER severity=MED — Spec 137 §7.1 as quoted by the plan "about 80,000 per part, two parts at most; a size ruling once per card" — PLAN-518 §5 "Over 160,000. At plan-prep, if measured over, the orchestrator takes one size ruling" — the plan states 180,000 to 235,000 characters in three parts yet records the required operator size ruling as conditional and not yet held — fix: record the size ruling (RR-0803 form) before plan-lock, or cut to two parts inside the cap.
+DEFER severity=LOW — Acceptance #7 "Options 1 and 2 tiles read" Cost to Build (estimate) — PLAN-518 C2 "B7 cost.sub becomes content tile.cost.sub" — the only named change is the sub content key and tag removal; no test in C2 asserts the two tile labels, so AC #7 is not covered by any named red test required by AC #11 — fix: add a report-page.logic assertion on the two tile labels.
+DEFER severity=LOW — RR-0871 "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." — PLAN-518 §0 "Then task-519, task-521, task-132 (re-planned) and task-520, in the orchestrator's lane order" — the ordering is met but the lane and priority the ruling asks for on the new by-law card are not named anywhere in the plan and are left to the orchestrator's queue row — fix: state task-520's lane label and priority in section 7.
+MET — Spec 90 §3 Dumb Glass — PLAN-518 §2 C3 "the server counts both"/"FE-05 (Spec 135:27): no maths in the UI. Both counts are made by the server." — counts and flags are produced in project.ts and core.ts, the phone only draws the parts.
+MET — RR-0866 — PLAN-518 §2 C1 "the member text names the join neighbourhoods.id = parcels.neighbourhood_id" — the neighbourhood gap is closed through the neighbourhoods table, not the City id.
+MET — RR-0867 item 1 — PLAN-518 §0 "STOP at launch if task-345 or task-503 has not folded." — lane (LANE-REPORT), dependencies and the learnings of section 7 are present on the card.
+MET — RR-0868 — PLAN-518 §8 "OP-1 is ruled by RR-0868: nothing retired in task-518." — no row is retired and the v3-undrawn rows are kept as not a gap.
+REJECT — Spec 90 §2 Theme Constraint "NativeWind dark: variants are required for all UI components" — accused of adding phone UI with no dark: work — the dated note of 2026-11-30 states "must natively support System Dark Mode above does not hold for MaxBLD pages".
+REJECT — Spec 90 §2 Tablet "UI must be responsive. Use NativeWind breakpoints" — accused of keeping a single column at tablet and wide — the sheet is not a stacked card list and the layout is the approved design line "Tablet and wide: the same single column as today."
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 0
+Rules met: none
+
+---
+⏱  121838ms (121.8s)
+📊 Tokens — total: 44011, input: 17653, output: 26358, reasoning: 25307

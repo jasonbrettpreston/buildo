@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:09:53.514Z file_sha256=fd9202d53902309ebb91b0b508bf5d02fe82ec868f023627e8d404d735aa41c5 prompt_sha256=3b5080c32cdabad753232272edd62183fff992cd013da022db0726dc6f019b19
+🔍 Lens review of docs/reports/reviews/task-518/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Not in scope "The This-lot box and the options sheet (task-521)" (and Description "The This-lot box and the phone options sheet left it for task-521 (RR-0864; RR-0871 Reading)") — plan C2 "This is the form task-132 :435 and :1038 plan; task-518 now builds the join in both renderers first." and C3 "The renderers draw size.panel.notes as a list (web: an ol of T parts; phone: one P.text per part)." — the plan builds the phone options sheet (ReportBinding o1/o2 lot rows, the B9.14.1 estimated join, the phone notes list, and a mobile behaviour test for "(estimated) on the Front yard row") that RR-0864/RR-0871 cut to task-521, and section 7 names task-503, task-132, task-519, task-345 but never task-521 — confine C2/C3 renderer work to ReportPage.tsx and hand the ReportBinding rows, notes list and join to task-521, or take an operator ruling extending task-518 to the phone sheet.
+
+BUG severity=HIGH — Acceptance #9 "The tile reads "(N details)", equal to the rows shown plus the notes shown." — plan C3 "fill details is the number of its built size.row.label parts plus that notes number" and test "the count on a planted A0175-like tree: o1 "(21 details)" and "Notes (4)"" — the equality clause is proved only on a hand-planted tree; on the committed o1 section the new "(estimated)" content part (B9.14.1) may itself carry role size.row.label and make 18 rows, so "(22 details)" on the real table — run the fill over the committed report-page.json o1 and o2 sections and assert 21/Notes (4) for o1 and the measured figure for o2.
+
+DEFER severity=MED — Acceptance #7 "Options 1 and 2 tiles read "Cost to Build (estimate)"." — plan C2 "B7 cost.sub becomes content tile.cost.sub "(estimate)"" — no step or test says how the label and the content join into one tile string, while the analogous B9.14.1 join is spelled out with a sub-id, so the tile can render "Cost to Build" and "(estimate)" apart or unspaced — name the join (sub-id or content-append) and add a tile-text assertion to report-page.logic and the mobile behaviour test.
+
+DEFER severity=MED — Description "the existing not-evaluated reason, only when it has a sentence." — plan C3 "project.ts sets them beside the nbr flags (:426-430), from the lot's exception_number and the reason sentence." — the flag's truth predicate is not stated (null vs empty string vs whitespace) and no named test covers the no-sentence case, so an empty reason_text can still render a note part — state the predicate (trimmed non-empty) and add a planted empty-reason case asserting no part.
+
+DEFER severity=MED — Description "on a lot with a zoning exception: "This lot is in zoning exception area x604; some of its rules may replace the base rules."" — plan C3 "panel.note.exception "This lot is in zoning exception area x{number}; some of its rules may replace the base rules.";" — no named test pins the substituted text, and format.logic gains no exception_note case, so the x{number} fill and the "x" prefix are unverified against the clause's "x604" form — add a format.logic case producing "This lot is in zoning exception area x604; ..." from a planted exception_number.
+
+DEFER severity=MED — Acceptance #10 "The generated gap table reads 154 rows: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap (re-derived at launch)." — plan section 0 "At launch the lane re-reads "Next free id" (Spec 135:17, FE-66 at this head)." and section 0 step 6 "Each later card re-derives E-GAP and TG4 at launch" — no launch step re-derives E-GAP/TG4 for task-518 itself, and its 171-row baseline is taken at 0f7da1866 before the task-345 fold it depends on, so the 154/125/74/51 figures can be stale at launch — add a launch step that re-derives E-GAP and TG4 after the task-345 fold and re-stamps AC #10's numbers.
+
+DEFER severity=LOW — Scope 5 "Each closed gap removes its task-518 tag or owed entry in the same commit" — plan C2 "TG4: 74 → 68 (o1 10 → 7, o2 11 → 8)." vs C3 "TG4 stays 68: the two owed entries stay and are rewritten." — C2 lowers TG4 by the six rows it closes while C3 closes four rows (size.count and notes_h, o1 and o2) and flips two entries to NO TASK yet holds TG4 flat, and C1 closes three tasked rows for a one-point fall, so the three TG4 deltas cannot all be right — restate TG4's counting rule and recompute C1, C2 and C3 against it.
+
+MET — RR-0866 "We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap." — plan C1 member — the member names the join neighbourhoods.id = parcels.neighbourhood_id, not the 013:6 City key.
+MET — RR-0868 "TASK 345 recommendations approved." — plan section 8 "OP-1 is ruled by RR-0868: nothing retired in task-518." — no row retired, the two owed entries are rewritten only, R+15.C stays NO TASK.
+MET — RR-0871 "ensure it runs after the parent task." — plan section 0 steps 5 and 6 — task-518 runs before task-520, which carries Sides and the By-laws that apply list.
+MET — Scope 2 "the pairing guard tightened both ways" — plan C2 guard — data_date only with resolved_at, version_line only with table_version, with three RED tests.
+MET — Scope 5 "Each closed gap removes its task-518 tag or owed entry in the same commit" — plan C1/C2/C3 "Same regenerations as C1" — each commit closes its tags and re-runs report-schema.mjs --write.
+MET — Spec 98 §4 dated note 2026-11-10 "a screen-behaviour test [is] not [a snapshot]" — plan C1 "mobile reportPage.behaviour: the footer shows "© MaxBLD"" — the phone footer clause is proved by a behaviour test rather than a snapshot.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  117192ms (117.2s)
+📊 Tokens — total: 41724, input: 16467, output: 25257, reasoning: 23716

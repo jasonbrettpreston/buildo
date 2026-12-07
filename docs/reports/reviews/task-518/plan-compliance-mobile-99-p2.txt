@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:09:53.532Z file_sha256=3ba1ed6e79f4a9724f1a4f1b8fdedc9d9e43e06e433d38f944b11ebe8dfef7e8 prompt_sha256=9718205f6d746376a59187cf4305fa4f7b9c9cc166699a763d55683aa0cb720b
+🔍 Lens review of docs/reports/reviews/task-518/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=MED — card Description, dead-task fold: "Dead task-127 (GAP.4: version line, disclosure_count, B9.23) and dead task-128 (GAP.5: neighbourhood) join it with the dead label, in the RR-0863 item 1 form." — PLAN-518-v2 "Element ids delivered: F16, F2.1, G4, R+15 (o1, o2), B9.21 (o1, o2), B9.14.1 (o1, o2), B7 cost.sub (o1, o2), B9 size.panel.ver (o1, o2), B6 size.count (o1, o2), B9 size.panel.notes_h (o1, o2), B9 size.panel.notes (o1, o2)." — dead task-127 carries three GAP.4 items but the plan delivers only version line; disclosure_count and B9.23 appear in no commit, no Not-in-scope bullet and no delivered id, so RR-0868's "the rows v3 does not draw are kept and marked not a gap" is unmet for those two rows and AC#10's "51 NO TASK ... 23 not a gap" is not derivable for them — name disclosure_count and B9.23 in Not in scope with the RR-0868 label and state which gap-table bucket each falls in, or add them to the delivered ids.
+
+DEFER severity=LOW — plan section 1 "Rules quoted first (DoD #1)": "Spec 126 §5.0 (126:373): 'There is one source, and everything else is emitted from it.'" — these governing lines it rests on, "Spec 126 §5.0", "FE-05 (Spec 135:27)", "FE-64 (Spec 135, the footer date row)", "fe.41", "Spec 08 §11.3", "Spec 137 §7.1 (:209)", "124a R-IZ (:988)", are pasted nowhere in this bundle — cannot see them; clause-by-clause judgment of the plan's load-bearing rules is impossible in this run — paste Spec 126 §5.0, Spec 135 FE-05/FE-64, fe.41, Spec 08 §11.3, Spec 137 §7.1 and 124a R-IZ, or accept that those clauses were judged in another run.
+
+REJECT — Spec 99 §7.1-§7.7 and §8.1-§8.6 — the plan is implicitly exposed to the observability and test mandates — not a real issue: the plan creates no Zustand store, no router call, no `queryClient.invalidateQueries` site, no auth-listener branch and no funnel event site ("ReportBinding.tsx draws it in the lot_facts case (:356-360)" is pure rendering), so §7 and §8 have no site in this change.
+
+REJECT — Spec 99 §10 Operating Boundaries, "Out-of-Scope Files" — the change is exposed to the boundary list — not a real issue: every edited path in the plan's Files line ("src/lib/report-projection/read-stored.ts, project.ts, format.ts", "src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx") falls outside the pasted out-of-scope set (stores, `_layout.tsx`, `useUserProfile.ts`, `stateDebug.ts`).
+
+MET — card Scope 1, one new source kind with register row, ledger row and panel — PLAN-518-v2 C1 "kind neighbourhoods {register FE-66, member 'the name column of the neighbourhoods row whose id is parcels.neighbourhood_id; read inside the page producer's one static parcels statement', resolver migration_column, table neighbourhoods, file migrations}" with "policy-ledger.json: {rule chk3-binding-source ...}" and C4 "MF-121.json".
+
+MET — card Scope 2, pairing guard tightened both ways — PLAN-518-v2 C2 "the guard (:156) becomes both ways: (kind === 'bylaw_resolution_lots') === (rule is data_date or version_line); data_date only with column resolved_at; version_line only with column table_version".
+
+MET — card Scope 4, server count through the existing fill mechanism widened to the option sheets — PLAN-518-v2 C3 "core.ts widens the existing fill mechanism (:563-575, summary fill: count) to option sections".
+
+MET — card Scope 5, each closed gap drops its tag and the commit re-runs the schema write — PLAN-518-v2 C1 "Regenerate, each followed by --check: ... report-schema.mjs --write" and C2 "Same regenerations as C1."
+
+MET — RR-0871 "ensure it runs after the parent task", Sides and By-laws list to task-520 — PLAN-518-v2 section 7 "task-132:179 B9.22 belongs to task-520" and "Its :61 'By-laws that apply list (task-518)' becomes task-520".
+
+MET — RR-0866 "We have a nieghborhood table - every lot has an neighborhood id" — PLAN-518-v2 section 4 "neighbourhood_name: neighbourhoods.name through parcels.neighbourhood_id, read at page request in readLotFacts".
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 58   Unmet: 1
+Rules met: none
+
+---
+⏱  59366ms (59.4s)
+📊 Tokens — total: 34820, input: 21244, output: 13576, reasoning: 12375

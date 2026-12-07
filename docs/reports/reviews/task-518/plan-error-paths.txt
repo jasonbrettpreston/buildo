@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T17:09:53.534Z file_sha256=93c9975d7c4dc3af18320b41ead0473eb52377c8897d98dde2597117674a947b prompt_sha256=bcf83aaff089cd805c4d6c180df752ecd65b9f5e80d9175cf0ac099cb1f46b00
+🔍 Lens review of docs/reports/reviews/task-518/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/lib/report-projection/read-stored.ts "PARCEL_SQL gains (SELECT encode(l.table_version,'hex') FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS table_version" / same statement "(SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name" — neither scalar subquery has LIMIT 1 or an ORDER BY, and the plan cites no unique constraint on bylaw_resolution_lots.parcel_id ("the lot's one bylaw_resolution_lots row"); a re-run that leaves two rows raises 21000 "more than one row returned by a subquery", which fails the one static parcels statement, so F2, the size rows and the whole page error out, and read-stored.ts:186-188 is also the compute read; fix: LIMIT 1 with a deterministic ORDER BY (resolved_at DESC, then a stable tiebreak) on the bylaw subquery and a RED test planting two rows for one parcel asserting a value, not an error.
+
+BUG severity=MED — project.ts branch "Null sends no value." — the guard covers null only; an absent columns key (undefined, e.g. the load-time NEIGHBOURHOOD_SELECTED check passes but readLotFacts did not copy p.neighbourhood_name) or a stored empty-string name flows into formatTextRule('text', raw) and renders a blank row instead of the FE-64 dash; fix: treat null, undefined and '' identically and add the empty-string case as a RED member of report-neighbourhood-source.logic.test.ts.
+
+BUG severity=MED — report-page.logic "RED: a page-text key row.front_setback that comes back." — this test guards one direction only; nothing fails if a part still binds row.front_setback after page-text.json drops the key (mobile binding, task-520/521 reuse, a later card), and the sheet then renders an empty label rather than failing; fix: add an assertPage rule that every bound content key exists in page-text.json, red at a planted dangling reference, in the same commit as the key rename.
+
+BUG severity=MED — core.ts "fill notes is the number of its built size.panel.notes parts; fill details is the number of its built size.row.label parts plus that notes number" — the widened fill runs for two option sections in one tree but the plan does not say the value is stored per section node; if it rides the shared page state that today serves the summary fill (:563-575), Option 2's note count overwrites Option 1's and both tiles read one number; fix: set the fill per section and add a test where o1 and o2 differ in the same build (o1 4 notes, o2 5).
+
+BUG severity=MED — report-page.json "one value part bound to exception_number (the declared field), rule exception_note, when lot_exception." with page text "This lot is in zoning exception area x{number}; some of its rules may replace the base rules." — if lot_exception is set truthily from exception_number, a stored 0, '' or whitespace produces the sentence "in zoning exception area x" with no number, a wrong sentence rather than the dash; fix: set the flag only on a non-empty formatted value and add a RED case for exception_number '' and 0.
+
+DEFER severity=LOW — trap 5 "plus the six hand edits of the landing sample." — the same six sites are rewritten by report-page-capture.ts, so a re-run order that captures after the hand edit is a silent revert; the --check drift test catches it, so a dated note in the commit body naming the capture as the last writer is enough.
+
+REJECT — "The server counts both." — a second open or a retried read re-derives both numbers from the built parts, there is no write and no counter row, so nothing can be counted twice; only the per-section keying above is open.
+
+REJECT — "otherwise no value (the dash)" — looks like a half-filled version line, but the branch requires both resolved_at and table_version from the same row, and a re-read is pure, so a partial "Calculated …" cannot show.
+
+VERDICT: FAIL on error-path safety
+Paths walked: neighbourhood read (null, missing link, >1 row), version-line read (either column null, >1 row, bytea assumption), producer null/undefined/empty value, page-text key rename (dangling reference), exception note flag (blank number), counts fill across two option sections, regeneration order (capture vs hand edits), double-open and retry (no write in scope)   Unguarded: 5
+
+---
+⏱  56154ms (56.2s)
+📊 Tokens — total: 40662, input: 30284, output: 10378, reasoning: 9372
