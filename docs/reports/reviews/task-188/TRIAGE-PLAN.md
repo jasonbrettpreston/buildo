@@ -45,7 +45,7 @@ plan-engineering-eng-all#4 folded:"For an unmapped type or a non-object value, t
 plan-error-paths#1 folded:"For both coa_gfa_max_m2 and coa_increment_sqm there are three planted gfa_max_m2 cases"
 plan-error-paths#2 folded:"It asserts status not_evaluated, the exact reason coa_factor_unfitted:<form>, and value NULL wherever gfa_max_m2 is computed."
 plan-error-paths#3 folded:"an unmapped type reads missing_input (planted: a type with no map entry, red)."
-plan-error-paths#5 folded:"If the record is absent, or not from that head, or the p95 is 30 s or more: STOP, no re-pin."
+plan-error-paths#5 folded:"No timing is read to set the bound, so a missing or stale timing record has no path in this card."
 plan-ux#2 folded:"(the page's current text, not ruled at RR-0762 D2)"
 plan-ux#3 folded:"The per-form display words are owned by task-518, task-132 and task-135."
 plan-ux#4 folded:"The display word for no_coa_form and no_suite is owed by whichever row first emits them."
