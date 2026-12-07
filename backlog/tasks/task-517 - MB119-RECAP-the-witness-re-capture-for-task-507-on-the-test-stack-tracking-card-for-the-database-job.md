@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-07T02:09:00Z'
-updated_date: '2026-12-07T02:31:00Z'
+updated_date: '2026-12-07T05:40:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -61,4 +61,6 @@ Rulings: RR-0855 (start the capture), RR-0843, RR-0844, RR-0845, RR-0786, RR-077
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-06: steps 1 to 6 done. Job folder built by lane mcdb517 (REPORT.md STATUS: DONE; blocks pin 8da89c81c6e16aab); patch pin a8f09c151cba on a8e422cdb, 25 files, equal to the lane index at the start; PREFLIGHT.out all wanted values met (797215|1921|415, fingerprint 9ef9b208, 313 migrations, neither 339 nor 340, no sessions, 40 GiB free); the re-run-safety seat read the pinned blocks (IDEMPOTENCY-LENS.md: 0 CRITICAL, 0 HIGH, 1 MED, 2 LOW, 2 NIT; verdict SAFE TO START on this pin; the MED is a wasteful-not-unsafe case the preflight q15 shows does not arise). Started detached by start.zsh (RR-0855, RR-0856), driver pid 32430, log ~/Buildo-scratch/dbjobs/MB119-RECAP/teststack/job.log. Lanes hold station runs; no push until it ends.
+
+2026-12-07 (orchestrator): step 7 done. PASS read (teststack/PASS.txt, 2026-12-06 23:34:56); explained-diffs.json and recapture.json written (capture-extras/); hooks-only rehearsal REHEARSAL.pass; after the lane's build commit b10aeffc1 landed, migrations 340 and 339 undone on the test stack (undo PASS 2026-12-07 00:02:26, teststack/undo.console, UNDO.txt; 804,899 rows and the job's two runs kept). Step 8 in part: lane mcengine507 copied the four files, wrote loop record round-92, committed C as b10aeffc1 (GATE OK) after a second pre-registration 9304f4228; station PASS on 8eb5115bd (push-station/pass/8eb5115bd2d62a6c7664abd2727d282c23d0422a.pass). Still owed on step 8: the lane's output review (waits for the operator's size ruling), close and fold.
 <!-- SECTION:NOTES:END -->
