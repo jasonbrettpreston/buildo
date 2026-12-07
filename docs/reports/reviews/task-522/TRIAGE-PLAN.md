@@ -26,7 +26,7 @@ plan-compliance-plan-protocol#7 folded:"Search for the count wording (2026-12-07
 plan-compliance-step-132#3 folded:"conformance (staging comment)"
 plan-compliance-step-132#4 folded:"the K2 comment at read-stored.ts :40-43 is extended, with a dated note, to name the corner read"
 plan-compliance-step-132#5 folded:"Both names join the closed flags list in report-page.json"
-plan-compliance-surface-136#4 folded:"FE-41 and FE-34 each get a dated note (prior text kept)"
+plan-compliance-surface-136#5 folded:"the owner-measurement case is named for a later card"
 plan-engineering-eng-all#1 folded:"Standards 10.2 (eng#1): the scripts/ files edited are the report surface single-source declaration"
 plan-engineering-eng-all#3 folded:"a fast-check property"
 plan-error-paths#1 folded:"RED: a lot with no bylaw_resolution_lots row (resolved_at and table_version null) sends no size.ver value"

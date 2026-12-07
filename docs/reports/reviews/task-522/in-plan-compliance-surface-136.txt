@@ -1,4 +1,4 @@
-LIST surface-136 sha256:7c8841d22eb405aa392dad857cf1b995b29f560f4a8b826a73bd50edcce9b40a material sha256:0556063f0557a4d4e5ae84ac72055502f58bfd8aab01d8187408dce7405d97c2 part 1 of 1
+LIST surface-136 sha256:47c78e5ea0c9081e8512e8c554802ddab6e39359172e83598e2b7467ec7d7e87 material sha256:0556063f0557a4d4e5ae84ac72055502f58bfd8aab01d8187408dce7405d97c2 part 1 of 1
 RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
 
 ## 2. Rules
@@ -197,6 +197,9 @@ RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, secti
 
 - **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
   Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
+
+- **fe.66** The About this lot Neighbourhood row (brief F16) reads the lot's stored neighbourhood name, neighbourhoods.name of the row whose id (the serial key, migration 013:5) is parcels.neighbourhood_id (196:8; the City id neighbourhoods.neighbourhood_id, 013:6, is the wrong key), through one new source kind of the closed binding set, neighbourhoods (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and sends it as stored with the text rule (a City name with a trailing "(NN)" keeps it); a lot outside every neighbourhood polygon (parcels.neighbourhood_id null, 196:23), an empty or a whitespace name sends no value (the ruled dash), never a sample. The neighbourhoods source binds the text rule and the name column only.
+  Status: RULED 2026-12-07 · Enforced by: src/tests/surfaces/report-neighbourhood-source.logic.test.ts
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 ## Description

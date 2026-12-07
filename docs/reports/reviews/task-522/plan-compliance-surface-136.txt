@@ -1,35 +1,39 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.451Z file_sha256=255c2b3e440f48d99c58167435056bd4ab5f7bbb932d12a8ff670c8d31fbf74e prompt_sha256=11056385626f97beafcda51330916c140d5a8be3b9042fb6875d034cd7ada6f5
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T23:31:15.319Z file_sha256=b26f4d5884f7fe85f2913557fdf35af78b9f7fc7f7014dc597dc3bfe5285579a prompt_sha256=52c1e97d6e8a19d590e1792499b5b2c2db0e8db1e8c2fbf8a21e4247e02f7851
 🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH, fe.64 "The data_date rule binds this source only and this source only that rule." , plan C1 "a dated note on the FE-64 row records the second member and states that it amends \"rule binds this source only and this source only that rule\" to two rules" , a second rule (version_line) is put on bylaw_resolution_lots and a RULED clause is amended by a lane-authored dated note whose only backing is RR-0867 item 3, a scope word, which is no authority to change a binding rule , fix: obtain an operator ruling that amends FE-64 to two rules (with the register row and the panel, Spec 126:782) or bind table_version as its own ruled source kind.
+BUG severity=HIGH — fe.64 "The data_date rule binds this source only and this source only that rule." — plan C1 "Spec 135: a dated note on the FE-64 row records the second member table_version ... and states that it amends ... to two rules, data_date and version_line, citing RR-0867 item 3 as a Reading" — the plan amends a RULED clause with its own dated note; fe.53 says a later note amends a rule only where it is the later operator ruling, and RR-0867 item 3 ("scope - yes") plus the orchestrator's Reading is not that — fix: get an operator ruling that FE-64 now carries two rules, or give the version line its own register row, before C1 writes the note.
 
-BUG severity=HIGH, RR-0867 item 3 "scope = what v3 draws plus later rulings. v3 draws \"4.37 m (estimated)\", the version line, the fixed notes and the counts." , plan "Note 1, the floor-area limit sentence (B-current.html:1810). No declared field or catalogue row holds it." with C2 "v3 orders floor-area, front yard, simple box, storeys, exception (B-current.html:1809)" , a note inside the operator-approved design (RR-0794, B-current.html:1809 to :1811) is dropped from the card and parked as "NO TASK" with no pasted ruling deferring it , fix: get the operator word to defer note 1, or build it as the ruled pending text of fe.34 (Q-G4 a, never a value).
+BUG severity=HIGH — fe.05 "every number from McBylaws; no maths in the UI" — plan C2 "the phone replaces P.text at ReportBinding.tsx:235 with one row per note whose marker is `${[...all.slice(0, i), p].length}.`, the array-length form (no plus, no numeral)" — the displayed note ordinal is a number computed in the renderer from the array index (browser list counter on web), so it is client-derived and only sidesteps the no-maths walk, against fe.45 "The client is just glass ... everything else is server-projected" — fix: have the producer send each note's marker text or an index slot filled server-side and let both renderers draw it.
 
-BUG severity=MED, fe.05 "the front end may show more, never derive differently; every number from McBylaws; no maths in the UI" , plan C2 "the marker is `${[...all.slice(0, i), p].length}.`, the array-length form (no plus, no numeral; ReportBinding.tsx:13-14)" , the phone computes each note's displayed number from array position in component code, outside the no-maths lock's scan ("report-no-maths.logic.test.ts:28 scans src/lib/surfaces/report"), and no deviations row is written as fe.45 requires , fix: have the server send each note's number or marker as a part, or record a deviations[] row with an adjudicator and date.
+BUG severity=MED — fe.34 "each part is one shown text bound to a declared field (the server-formatted string as sent)" — plan C1 "the page text panel.size.ver through versionLine with formatDateDmyFixed" and "a check that it holds {date} and {version}" — one page part carries two slots filled from two declared fields (resolved_at, table_version), a form neither fe.34 nor fe.37 ("one {value} slot") names — fix: split the version line into two server-filled parts, or have the two-slot form ruled into the FE-64 note.
 
-DEFER severity=MED, fe.41 "the heading is a content template filled with the count of items (a derived value, server-built)" , plan C2 "core.ts widens the existing fill mechanism (:563-575, summary fill: count, built as a Set size at :570) to option sections" , no pasted clause or ruling names a fill inside an option section, the fill grant in FE-41 is the summary heading only , fix: record the widening as a dated note or ruling on FE-34 and FE-41 before the option-sheet fills are built.
+DEFER severity=MED — fe.42 "The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers" — plan C1 "B9.21 after Footprint: ... value front_rear_wall_width_m (a catalogue scenario value, report-v2.decl.json:398-404, status planned; not a lot column) ... shown as stored, never clamped" — the plan binds a row named Buildable width to a stored scenario value and never cites fe.42 — rationale: the row may be a different element from the drawing dimension, but nothing pasted says so and the launch step re-reads only Spec 126 sections, so the distinction must be written or the derived kind bound.
 
-DEFER severity=LOW, fe.44 "one toggle covers every area and length and is remembered per user; the default is imperial" , plan C1 "B9.21 after Footprint: label row.buildable_width, value front_rear_wall_width_m ... rule len_ft_m_paren" plus the landing fill "19.1 ft (5.81 m)" , the new length row ships both units in one string with no toggle wiring, so this length sits outside the one-toggle clause until the owed units lock lands , rationale: FE-44 is OWED, the row reuses the existing ruled paren form, and the toggle is its own build.
+DEFER severity=LOW — fe.06 "confidence ... always shown; oracle = catalogue flags" — plan C1 "no stored flag exists or is needed now ... the fixed text is true for every report lot until an owner measurement feeds it" — the (estimated) text rides the yard flag rather than the value's provenance, so a surveyed value would still read (estimated) — rationale: no owner-measured lot exists yet and the later card is named, so record the tie to front_setback_used_m provenance instead of the row flag.
 
-DEFER severity=LOW, fe.64 "The date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed" , plan C1 "versionLine gives \"Calculated 11 Nov 2026 ...\" ... {date} = formatDataDate(resolvedAt, dmy) (:97-101)" against "fills the page text panel.size.ver through versionLine with formatDateDmyFixed" , two different formatter names are given for the same value, so it cannot be read which one ships , fix: name one function, the D Mon YYYY form, for both the footer date and the version line.
+DEFER severity=LOW — fe.44 "the client only switches which is shown ... the default is imperial" — plan C1 fills "size.row.value#B9.21" with 19.1 ft (5.81 m) in both units — the new length row shows both units in one bracket string rather than the ruled per-user toggle — rationale: fe.44's lock is owed and len_ft_m_paren is the existing rule, so note that the row joins ui.format.area_unit when that is built.
 
-MET, fe.06, plan C2 "the existing reason value part (permitted, reason_text) first, keeping its key, when reason_<o>" , the not-evaluated reason is kept and stays first on a not-evaluated option.
+MET — fe.09 — plan C1 "report-footer-date: a new test (not a red re-pin) pins the exact list of bylaw_resolution_lots field names, ['bylaw_version', 'resolved_at']" — the FE-64 row's Lock column still resolves with the added member.
 
-MET, fe.15, Acceptance "#8 The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15)" , the canaries are in the acceptance criteria.
+MET — fe.15 — plan section 3 "Kept green: canaries a to f" — the executable proof canaries stay in the acceptance path.
 
-MET, fe.27, plan C1 "values bound to the declared is_heritage_designated, is_in_ravine_protection_area, is_corner_lot (seed-report-v2.mjs:474-476)" , the three lot rows bind existing declared parcels columns.
+MET — fe.41 — plan C2 "sheet_o1, sheet_o2: true only when the option's shown_as is shown" and "fill details is [...labels, ...notes].length" — a hidden option is in neither list nor count and the count is server-built.
 
-MET, fe.34, plan C1 "one content part, role size.row.sub, brief B9.14.1, content row.estimated \"(estimated)\"" , the new non-field text is a content page part, one of the allowed part forms.
+MET — fe.48 — plan Not in scope "Its owed entry stays, rewritten to 'NO TASK (no stored field holds the floor-area limit sentence)'" — the v3 line with no source is left out and not raised as a decision.
 
-MET, fe.53, plan section 0 "Re-read Spec 126 §11b.3 (126:971) and §11b.7 (126:1054), as fe.53 asks (Spec 136:190), and record it" , the pointer read is a launch step.
+MET — fe.53 — plan section 0 "Re-read Spec 126 §11b.3 (126:971) and §11b.7 (126:1054), as fe.53 asks (Spec 136:190), and record it".
 
-MET, fe.56, Acceptance "#10 Every named test went red at the parent, then green, and the station suite passed." , each lock is proven red before green.
+MET — fe.56 — plan C1 "New REDs (project.ts guard): data_date on table_version refused; version_line on resolved_at refused; version_line on parcels refused; a text rule on bylaw_resolution_lots refused".
+
+MET — RR-0882 "one card ... two review parts cut at the commit lines, stop 200,000" — plan section 5 "part 1 = C0 + C1; part 2 = C2 + C3" with total GUESS 140,000-185,000, under the stop.
+
+MET — RR-0794 / RR-0867 item 3 "scope = what v3 draws plus later rulings" — plan C1/C2 build the rows, the version line, the fixed notes and the counts that v3 draws and nothing retired (RR-0868 kept).
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 36   Unmet: 5
-Rules met: fe.06, fe.15, fe.27, fe.34, fe.53, fe.56
+Clauses checked: 66   Unmet: 3
+Rules met: fe.09, fe.15, fe.41, fe.48, fe.53, fe.56
 
 ---
-⏱  96317ms (96.3s)
-📊 Tokens — total: 50698, input: 27581, output: 23117, reasoning: 21842
+⏱  173134ms (173.1s)
+📊 Tokens — total: 65541, input: 27820, output: 37721, reasoning: 36383
