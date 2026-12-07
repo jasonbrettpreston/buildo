@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.089Z file_sha256=2cf4f0655f87ae75ce73bbd991f935129467cd47e417890b428e1ec20eed71eb prompt_sha256=2e87787c1347b5c831f6d9ce26d237962da319c83bfee3a62af32f9eae7126a8
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #5 "Nothing on the report page changes." — PLAN-188-v2 §6 "web_landing.sample.json, the 104 goldens | report-capture.ts and report-page-capture.ts (the named writers)" — the plan rewrites the 104 report goldens and the landing sample while the same section says "So no recapture is owed", and the only guard given is "Each --write is followed by its --check. A non-zero exit restarts the sequence", which accepts moved golden bytes rather than stopping, so a moved golden is a report page change the plan does not forbid — make both captures --check only, or add "bytes equal else STOP" to that row and reconcile the witness sentence with the Files line, before plan lock.
+
+BUG severity=HIGH — 5.2 "HARD DEPENDENCY: Compliance is only meaningful if the spec is TRUE. Run Ground-truth (§5.2) FIRST; a stale spec makes compliance-checking a check against fiction" — PLAN-188-v2 §0 "Re-read every base at the launch head: rows 154, switchboard 200, determinism 373, the core rows 419, work measured 1,865, bound 1,870, and the three seed sha pins" — the launch re-read covers counts and sha pins only, and no step re-reads the lines the plan rules on (LC-60 131:90, Q-4 78:1259, M-65 78:1246-1250, M-341 69a:486, INV-23 78:1502) against the tree with a drift STOP, so the twelve citations are trusted as pasted — add a §0 line: re-read each cited line, differing text is a STOP and a drift note to review_followups.md.
+
+DEFER severity=MED — acceptance #4 "Every generator --check is green." — PLAN-188-v2 §9 "labels 1,000" and §7 "vocab → labels →" while §6's generated-output table gives no row for scripts/surfaces/_schema/report-v2-seed/row-labels.json, which is on the Files line — add row-labels.json to the §6 table with its writer and its --check, and say whether its bytes may move under acceptance #5.
+
+DEFER severity=MED — RR-0696 "Item 4: a separate database card for a recompute." — PLAN-188-v2 "The dev recompute (a line on the next database card)." — the ruling's separate database card is never named, so no card id shows the recompute is owned — name the card id in Not in scope, or state it is not yet cut and where that is recorded.
+
+DEFER severity=LOW — 5.2 "the manual's single most-cited failure (§8.3) is planning against a stale spec" — PLAN-188-v2 §10 "Spec 78 :1229 and :1237: stale against Q-4, so no edit, noted only" — two lines the plan itself calls stale are left standing while this card edits Spec 78 anyway, so the next card reads them as current — file them to review_followups.md, or fold them into the dated note this card already places at Spec 78 :1244.
+
+DEFER severity=LOW — 5.3 "Rejected findings are written to the plan with reasons so they don't return every round" — PLAN-188-v2 §7 "Then: the station suite (RR-0751), the output review, a separate grounder, close BUILT, fold." — the close names a grounder but not the per finding record the 2026-11-20 note requires, one CONFIRMED|REJECTED line with a file:line and a reason per BUG or DEFER finding in docs/reports/lanes/<date>/<lane>/GROUNDER.md — add that sentence to §7 so a rejection carries its reason rather than returning next round.
+
+DEFER severity=LOW — RR-0697 "8 (a) = Q-COAN: the size row is coa_gfa_max_m2; the other four keep the Spec 78 names." — PLAN-188-v2 §2.2 "suite_coa_gfa_sqm | 3 garden | m2 | coa_unfitted_m2" — the suite size row keeps the *_sqm name for the quantity the plan's own §2.5 note calls the same quantity as coa_gfa_max_m2, so a reader cannot tell which naming rule governs which rows — state in the Spec 78 note that RR-0697 covers the three principal rows and Q-4 with task-190 fixed the suite names, or align the suite name.
+
+MET — LC-60 — PLAN-188-v2 §2.2 "coa_status always reads the unfitted reason (LC-60)" — coa_status reads coa_factor_u, whose per type value is a not_evaluated object with the coa_factor_unfitted:<form> reason, so every form ships the ruled status and no number.
+MET — RR-0696 item 7 — PLAN-188-v2 §2.2 "Eight expr rows, increment '6', appended after row 153" — the answer rows are built now and every one is stored not_evaluated with the reason.
+MET — RR-0697 8(a) — PLAN-188-v2 §2.2 "coa_gfa_max_m2 | 3 principal | m2 | gfa_max_m2 x coa_factor_u" — the size row carries the ruled name and the other four keep the Spec 78 names.
+MET — RR-0863 — PLAN-188-v2 §0 "Launch on the board head after task-345 folds" — task-345 is placed before this engine work.
+MET — RR-0856 1B — PLAN-188-v2 §0 "task-503's fold, then the push, then task-345" — no push before task-503 folds.
+MET — RR-0707 — PLAN-188-v2 §3 "If it shows no room under 40 s (RR-0707): STOP" — the work bound re-pin is gated on task-496's hundred lot timing against the 40 second line.
+MET — acceptance #2 — PLAN-188-v2 §5 "L1 (INV-23, first half)" and "R1 (reachability)" — no-borrow, INV-23, unreachable-applies and reachability each name a planted red case and the green build.
+
+REJECT — RR-0868 — the plan's §8 binding table lists task-132 next to the houseplex and secondary suite rows — RR-0868's second half is recorded as asked, not ruled, and the card already places the bindings after task-345.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 2
+Rules met: none
+
+---
+⏱  90889ms (90.9s)
+📊 Tokens — total: 38203, input: 15668, output: 22535, reasoning: 21042

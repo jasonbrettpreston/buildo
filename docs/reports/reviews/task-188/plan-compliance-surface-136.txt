@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.096Z file_sha256=c68c4c9b41c3c1f00cd45ce5b849f39127393e94351ec3fe979b67411bbd8102 prompt_sha256=fb0a4dca122007f2c8400b37a5dfa6e02da839a42b2255c94c1c9788d352a388
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.30(1) "Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none" — PLAN-188-v2 §2.3 "+8 formula rows, appended at 200 to 207, state on" — the eight new rows are switched on and §6 adds "+8 fields", so they are report fields now, but the Description and acceptance #5 assert "Nothing on the report page changes" and defer them to task-518/132/135/138, leaving the rendered status of the eight auto-fields unstated — state for each row whether it is a detail field shown by row id or left undrawn, and reconcile acceptance #5 with fe.30(1).
+
+BUG severity=HIGH — fe.24 "A new catalogue row reaches mobile, web, admin and PDF with zero front-end code; the renderer throws on an unknown field or status." — PLAN-188-v2 §8 "coa_status, coa_gfa_max_m2, coa_increment_sqm on detached_house | o1, o2 "Can you build bigger?" | task-518" — the plan defers the new rows' arrival on all four targets to later binding cards, so this card adds eight effective-ON rows that do not reach mobile, web, admin or PDF, and it does not name new-row-zero-code.golden.test.ts in the green-by-grep list — add the page-table or declaration entry that makes each row reach all four targets now, or record the deferral as a ruling and list the lock.
+
+DEFER severity=MED — fe.06 "closed status list; oracle = catalogue flags" — PLAN-188-v2 §2.4 "coa_factor_unfitted is not added at field level: nothing reads vocab.json:474" — every new row emits coa_factor_unfitted:<form> (LC-60) but the plan adds only no_coa_form and no_suite to vocab and explicitly omits coa_factor_unfitted, so the closed status list does not contain the reason the rows emit — register coa_factor_unfitted in the vocabulary or quote the line that already carries it, with a vocab lock.
+
+DEFER severity=MED — RR-0697 "the size row is coa_gfa_max_m2; the other four keep the Spec 78 names" — PLAN-188-v2 §2.5 "Spec 78: one dated note after :1244. It records: RR-0697 (the size row is coa_gfa_max_m2, the same quantity as coa_gfa_sqm)" — the plan records only the size-row half of the ruling and cites no Spec 78 line for coa_form, coa_factor, coa_increment_sqm and coa_status, so the four-name half is asserted, not shown — cite the four Spec 78 names and lines in §2.2 and in the dated note.
+
+DEFER severity=LOW — fe.30(4) "Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed." — PLAN-188-v2 §6 "catalogue-fields.json, report-v2.decl.json | seed-report-v2.mjs (+8 fields; presentation and rulings byte-equal, else STOP)" — the plan adds eight rows but never states they are detail rows with row ids and labels owed, and row-labels.json is listed in the Files line with no stated change — state headline or detail per row and name the GEN-ROW-NO-LABEL run.
+
+MET — fe.05 — PLAN-188-v2 §2.2 — the CoA expressions run in rows.js and the plan changes no client code.
+
+MET — fe.18 — PLAN-188-v2 §2.1 — the two facts and eight rows are catalogue data, so the fields bind to the catalogue source.
+
+MET — fe.03 — PLAN-188-v2 §5 — K2 checks the golden-25 key lines and L1 and L2 are both-directions locks.
+
+MET — fe.56 — PLAN-188-v2 §5 — K1, L1, L2, L3 and R1 each have a planted-defect red case and a green build.
+
+MET — fe.44 — PLAN-188-v2 §2.2 — the new size rows are stored metric (m2) and no imperial value is stored.
+
+REJECT — RR-0696 item 7 — the change is accused of showing "not yet estimated"/"Not yet available" instead of "Not yet evaluated" — RR-0762 D2 (pasted, naming this task) rules "Not yet available" on Options 4 to 8 and the later operator ruling governs (fe.53).
+
+REJECT — fe.40 — the change is accused of typing the work bound 2,184 instead of reading it — fe.40's "Limits and budgets are read from DB fields or admin settings" governs the McTest catalogue (tests/e2e/scenarios.json), not the increment5 work guard in src/tests/steps.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 74   Unmet: 5
+Rules met: fe.03, fe.05, fe.18, fe.44, fe.56
+
+---
+⏱  153329ms (153.3s)
+📊 Tokens — total: 58673, input: 20820, output: 37853, reasoning: 36709

@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.119Z file_sha256=1343b2430f97871fe954b6e6f5aa3c64399c26b9b77382613f8168f0db2d43cc prompt_sha256=aa480bb6f6428a8c1914a792f5da61365c828c8923d4947a102e8df107fb4119
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — TKT-1, 2026-11-21 note (task-375) point 2 "the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md" — PLAN-188-v2 §7 "the dependency edits; plan review; then OPT (RR-0695)." — the plan names no Integration, Reality-Check or Regression seat and no GROUNDER-PLAN.md, and the Files line names tracked code (rows.js, tests) so Regression is owed too, so the launch gate has nothing to read — add a plan-stage step writing docs/reports/reviews/task-188/GROUNDER-PLAN.md with the Integration, Reality-Check and Regression Seat lines, and put that path on the Files line.
+
+BUG severity=HIGH — §11.2 note 2026-11-23 "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan; no separate fold-check agent is run" and 2026-11-21 "the launch check and the plan-prep commit require it" — PLAN-188-v2 change note "Folds grounder items 1 to 9 (grounder-planner-check.txt)" — the fold's evidence is a scratch path cited once and docs/reports/reviews/task-188/FOLD-CHECK.md appears nowhere in the plan or the Files line, so the launch check and plan-prep commit have no record — make FOLD-CHECK.md the plan grounder's committed output after the v2 fold and add it to the Files line.
+
+DEFER severity=MED — rule 3 "**Round-2 always** for money/pipeline-critical work (§5.3): panel → DeepSeek+Integration adjudicate the findings → fold survivors, file rejections with reasons." — PLAN-188-v2 §7 "Then: the station suite (RR-0751), the output review, a separate grounder, close BUILT, fold." — this card edits the compute pipeline (rows.js, catalogue, work bound) and no round 2 is scheduled at either stage, and no clause is cited to exempt it — name the round-2 step per stage or cite the exemption.
+
+DEFER severity=MED — rule 6, 2026-11-20 note "the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md ... has one outcome line in the lane's TRIAGE.md" and "The task's Final Summary carries the round line and one line per CRITICAL, HIGH or MED finding." — PLAN-188-v2 §7 "close BUILT, fold." — the close step names no TRIAGE.md outcome lines and no Final Summary round line plus per-finding line — add both to the §7 close step.
+
+DEFER severity=MED — LC-60 (131:90) "Every CoA form ships coa_status = not_evaluated:coa_factor_unfitted:<form>" with the plan's own quote "M-65 form map (78:1246-1250): D single, H/S multiplex, 2 single_suite." — PLAN-188-v2 §2.1 "house_with_secondary_suite {…:single_suite}" — the quoted map puts multiplex on H and S, yet single_suite is assigned to the secondary-suite type and no type is shown as the S of H/S, so the shipped `<form>` word is unverified — state which of D, H, S or 2 each of the three types is and reconcile the map or the assignment.
+
+DEFER severity=LOW — TKT-2 "Every reply ends with one line `STATUS: ready|blocked|failed|dropped` and carries at most one question." — PLAN-188-v2 end "Questions: none (grounder ruling: E1 by RR-0694, RR-0864, RR-0867; E2 a plan item; E3 by Spec 137 rule 9 and RR-0696 item 4; E4 by LC-60)." — the plan reply ends with no STATUS line — append the STATUS line and keep the single question field.
+
+DEFER severity=LOW — rule 10 (C2) "a rule is cited by its id and anchor first, with the line number as a hint dated by the commit sha (form: `R-KG (124a; :1015 at <sha>)`)" — PLAN-188-v2 §1 "INV-23 (78:1502, :1257)." — every line-number hint in §1 is undated, so a moved line cannot be told from a stale cite — add the commit sha to each line-number hint in §1.
+
+MET — §11.4 "the failing tests ... are written INTO the plan and reviewed at PLAN altitude" — PLAN-188-v2 §5 — K1, K2, L1, L2, L3, R1 and V1 are stated with cases, fixture and expectations.
+
+MET — §11.3 "Every lock is proven in BOTH directions" — PLAN-188-v2 §5 — each lock names its planted red case and the green build at commit D.
+
+MET — acceptance #3 "Every count change is a named re-pin, including the work bound 2,184" — PLAN-188-v2 §5 re-pin table — eight named re-pins with old and new values, including 1,870 to 2,184.
+
+MET — acceptance #4 "Every generator --check is green. Spec 133 is unchanged." — PLAN-188-v2 §2.5 and §6 — handbook --check at 0 bytes with STOP, and each write followed by its check.
+
+MET — RR-0863 "We should do this before any more report or engine work" — PLAN-188-v2 §0 — launch on the board head after task-345 folds, order GO-2, task-503 fold, push, task-345 (RR-0856 1B also held).
+
+MET — RR-0707 "we still need the report to be calculated within 40 seconds" — PLAN-188-v2 §3 — the bound raise is gated on task-496's 100-lot timing with STOP if there is no room.
+
+MET — LC-60 "Every CoA form ships coa_status = not_evaluated:coa_factor_unfitted:<form>" — PLAN-188-v2 §2.2 "coa_status always reads the unfitted reason (LC-60)." — every row stored not_evaluated with value NULL and the fact object turning into the reason at evaluate-l3.mjs:455-458.
+
+MET — RR-0697 "8 (a) = Q-COAN: the size row is coa_gfa_max_m2; the other four keep the Spec 78 names" — PLAN-188-v2 §2.2 table — size row is coa_gfa_max_m2 with gfa_max_m2 × coa_factor_u, the other four keep the Spec 78 names.
+
+REJECT — acceptance #5 "Nothing on the report page changes" — accused of changing the page by regenerating web_landing.sample.json and the 104 goldens — those are generated capture fixtures, the plan requires presentation and rulings byte-equal else STOP, and no page or client component file is in the Files line.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 41   Unmet: 7
+Rules met: none
+
+---
+⏱  74841ms (74.8s)
+📊 Tokens — total: 42885, input: 24709, output: 18176, reasoning: 16546

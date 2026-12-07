@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.091Z file_sha256=41304474458d2315c0e89cf6352d5cb33ee13950ccfbd93106c784f3b8b512bb prompt_sha256=ea600cf1c54f52a45f011f406864a9c9323a9022706e667b9aa366428bab8545
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — LC-60 "Every CoA form ships coa_status = not_evaluated:coa_factor_unfitted:<form>" — PLAN-188-v2 §10 "Carried: ... the suite rows on the garden types with not_applicable:no_suite in the closed list" — the carried line has the Option 5 suite rows shipping not_applicable:no_suite, which LC-60, acceptance #1 (form suite) and §2.4 "no row emits these words yet" forbid — strike the carried line and state the suite rows ship not_evaluated:coa_factor_unfitted:suite, or name those rows as the out-of-scope main-building rows.
+DEFER severity=MED — acceptance #1 "Every row reads 'not evaluated, CoA factor not fitted, <form>' with no number" — PLAN-188-v2 §5 K1 "A planted not_buildable gfa_max_m2 gives the size row that status and keeps coa_status unfitted" — K1 requires coa_gfa_max_m2 to read not_buildable on some lots, a status acceptance #1 does not allow — get a one-line ruling (or an amended acceptance line) that the INV-23 propagated reason wins on non-buildable lots, and state it in §2.2.
+DEFER severity=MED — acceptance #2 "The no-borrow, INV-23, unreachable-applies and reachability locks each go red on their planted case and green on the build" — PLAN-188-v2 §7 "Refused at K1, L2, L3, R1 and V1" — the C refusal list omits L1, the INV-23 first half whose planted gfa_max_m2 copy reading coa_increment_sqm is red, so the red-first proof for INV-23 is incomplete — add L1 to the refused set at C and save its red.out.
+DEFER severity=LOW — acceptance #5 "Nothing on the report page changes" — PLAN-188-v2 §6 "web_landing.sample.json, the 104 goldens | report-capture.ts and report-page-capture.ts (the named writers)" — the write table runs the page writers while the same section says "So no recapture is owed", and no byte-equality gate is stated for the 104 goldens — add a byte-equal check for the goldens and the landing sample, or drop them from the write table.
+DEFER severity=LOW — acceptance #3 "Every count change is a named re-pin" — PLAN-188-v2 §2.1 "Two declared catalogue facts, coa_factor_u (ratio) and coa_unfitted_m2 (m2)" — no re-pin names a fact count and the catalogue test's fact assertion cannot be seen — name the fact count re-pin in the §5 table, or state there that the test counts rows only.
+MET — RR-0697 item 8(a) — PLAN-188-v2 §2.2 "coa_gfa_max_m2 | 3 principal | m2 | gfa_max_m2 × coa_factor_u" — the size row keeps coa_gfa_max_m2 and the other four keep the Spec 78 names.
+MET — RR-0696 item 4 — PLAN-188-v2 Not in scope "The dev recompute (a line on the next database card)" — the recompute is a separate database card.
+MET — RR-0863 — PLAN-188-v2 §0 "Launch on the board head after task-345 folds" — task-345 precedes this engine work.
+MET — RR-0856 1B — PLAN-188-v2 §0 "then task-503's fold, then the push, then task-345" — no push before task-503 folds.
+MET — RR-0707 — PLAN-188-v2 §3 "If it shows no room under 40 s (RR-0707): STOP" — the card stops if task-496's timing leaves no room under 40 seconds.
+MET — Q-4 — PLAN-188-v2 §2.2 "suite_coa_gfa_sqm | 3 garden" — the suite CoA rows are kept on the three garden-suite types.
+MET — RR-0762 D2 — PLAN-188-v2 trap 13 "page text unchanged (RR-0762 D2 'Not yet available' o4-o8, 'not yet estimated' o1-o3)" — the page words are unchanged.
+MET — RR-0359 — PLAN-188-v2 §7 "the output review, a separate grounder, close BUILT, fold" — the fold follows the grounder.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 5
+Rules met: none
+
+---
+⏱  174755ms (174.8s)
+📊 Tokens — total: 59238, input: 16540, output: 42698, reasoning: 41665

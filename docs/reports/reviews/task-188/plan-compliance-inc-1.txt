@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.092Z file_sha256=bb4470fa20de98a14ce4f73c7d016e576d2fb8c3dcae8d47b0049e238b07e2ae prompt_sha256=2058b227db161f84a03ed7d34d8d0ed21d9aa8cc5d93a827975bff1fccf6c584
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #5 "Nothing on the report page changes." — PLAN-188-v2 §6 "web_landing.sample.json, the 104 goldens | report-capture.ts and report-page-capture.ts (the named writers)" — the plan re-writes the 104 report goldens and the landing sample, while its own witness line says "So no recapture is owed", so the clause is neither held nor proven — Fix: make the goldens and landing sample --check only with byte equality, or name the payload key that moves and get a ruling on that move
+
+BUG severity=HIGH — AC #1 "Every row reads 'not evaluated, CoA factor not fitted, <form>' with no number." — PLAN-188-v2 §10 "the suite rows on the garden types with not_applicable:no_suite in the closed list" — §2.4 says "Data only; no row emits them yet", so the carried line and §2.4/AC #1 cannot both be true for the three garden-suite rows — Fix: state plainly that the suite rows read coa_unfitted_m2 and emit coa_factor_unfitted:suite, and move the not_applicable:no_suite line to its named later home (task-191 or CO.6)
+
+DEFER severity=MED — RR-0696 item 4 "Item 4: a separate database card for a recompute." — PLAN-188-v2 Not in scope "The dev recompute (a line on the next database card)." — the recompute is parked on an unnamed card; no database card id appears in the plan or in the O1 queue rows — Fix: name the recompute database card id when O1 writes the queue rows (RR-0696 item 4)
+
+DEFER severity=MED — Q-4 "does the COA grant variances to these suites if so then we should keep it" — PLAN-188-v2 §1 "The suite form is suite (78:1259, Q-4)." — Q-4 is a conditional question and no pasted ruling answers its premise, yet three of the eight rows and the suite_coa_* names rest on it — Fix: record the operator answer to Q-4, or move the three suite rows to a card that carries that answer
+
+DEFER severity=LOW — RR-0697 "8 (a) = Q-COAN: the size row is coa_gfa_max_m2; the other four keep the Spec 78 names." — PLAN-188-v2 §2.2 "coa_form | coa_factor | coa_increment_sqm | coa_status" — Spec 78 is not pasted, so equality of the four names to the Spec 78 names cannot be checked from this material — Fix: quote the four Spec 78 names with their line numbers in §1
+
+MET — RR-0696 item 7 "build the CoA answer rows now, each option Not yet evaluated until the CoA factor is fitted" — PLAN-188-v2 §2.2 — eight expr rows stored status not_evaluated with the unfitted reason, value NULL
+MET — LC-60 "Every CoA form ships coa_status = not_evaluated:coa_factor_unfitted:<form>" — PLAN-188-v2 §2.1 — the per-type map yields single, multiplex, single_suite, suite with no grammar change
+MET — RR-0697 "8 (a) = Q-COAN" — PLAN-188-v2 §2.2 — the size row is named coa_gfa_max_m2 with expression gfa_max_m2 × coa_factor_u
+MET — RR-0707 "we still need the report to be calculated within 40 seconds" — PLAN-188-v2 §3 — "If it shows no room under 40 s (RR-0707): STOP" at launch
+MET — RR-0856 "No push before task-503 folds" — PLAN-188-v2 §0 — order is GO-2 (task-496), task-503 fold, then the push, then task-345
+MET — RR-0863 "We should do this before any more report or engine work" — PLAN-188-v2 §0 — "Launch on the board head after task-345 folds"
+MET — AC #2 "The no-borrow, INV-23, unreachable-applies and reachability locks each go red on their planted case" — PLAN-188-v2 §5 — K1, L1, L2, L3 and R1 each name a planted red case before the build
+MET — AC #4 "Every generator --check is green. Spec 133 is unchanged." — PLAN-188-v2 §2.5 — handbook --check must stay green with 0 bytes moved, STOP if it would move
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 5
+Rules met: none
+
+---
+⏱  60724ms (60.7s)
+📊 Tokens — total: 30370, input: 15558, output: 14812, reasoning: 13750

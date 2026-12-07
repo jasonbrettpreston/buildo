@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.090Z file_sha256=d2d553aeb0e43db1e038c1c7a6dd63ee33b2c17f5c0411d772f783f57d8bec12 prompt_sha256=0a101279ad39a204ee66f2620245bd28f3af76e2776ba265246b99ece481c848
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — m.344 "The houseplex lifted cap is a Layer 2 target keyed from 600.60.40(1)(A)." — PLAN-188-v2 §2 "rows.js injects them beside the existing building-type fact injection (the M-344 precedent, rows.js:357-360)." — the plan's sole authority for a new catalogue-fact injection path in rows.js is a pasted rule that says nothing about catalogue facts or per-type value maps; no pasted clause or ruling names that path, and m.68 homes a non-law number in an admin logic variable — cite the row that actually licenses a per-type catalogue fact, or obtain a ruling, or home coa_factor_u and coa_unfitted_m2 as named admin logic variables with the per-type map declared beside them
+
+BUG severity=HIGH — Acceptance #4 "Every generator --check is green. Spec 133 is unchanged." — PLAN-188-v2 §2.5 "Spec 69a: one `| | *Dated note …*` row under M-341, in the :702 form." plus "It is at 139,949 against 140,000 (122_split_manifest.json:69)." — the card adds a dated-note row to the register that generate-bylaw-handbook.mjs renders (m.452 "the register generator reads the note") against 51 bytes of handbook headroom, so AC #4 holds only if the note is excluded from the render, and the plan's only guard is a STOP at commit D — prove the 0-byte move at plan time, or put the note inside M-341's status cell (m.246 "A dated note may be appended inside a row's status cell"), or get a ceiling ruling
+
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — PLAN-188-v2 §6 "catalogue-fields.json, report-v2.decl.json | seed-report-v2.mjs (+8 fields; presentation and rulings byte-equal, else STOP)" — eight fields enter the registry and the declaration while nothing is rendered and the plan's green-by-grep list omits the G-UNIVERSE report-field arm that enforces m.69 — declare the eight fields as payload-only with their binding card in the registry, and add the report-field arm to the gates
+
+DEFER severity=MED — Q-4 "does the COA grant variances to these suites if so then we should keep it" — PLAN-188-v2 §1 "The suite form is suite (78:1259, Q-4)." — the fourth form word rests on a pasted question with no pasted answer, and m.65's form map enumerates only single, multiplex and single_suite — name the ruling that fixes suite as a form word, or key the garden-suite form under the M-65 letter map
+
+DEFER severity=MED — Acceptance #3 "including the work bound 2,184, gated on task-496's timing" — PLAN-188-v2 §3 "bound 1,870 → 2,184, by the header's rule (:8-9, measured × 1.10; 1,985 × 1.10 = 2,183.5, rounded up)" — the stated rule does not reproduce the base pair, since 1,865 × 1.10 is 2,051.5 and not 1,870, so the new bound is derived by a rule the existing bound does not follow — re-read increment5-work-guard.logic.test.ts:8-9 at launch and derive both bounds from it, or state the real delta rule
+
+DEFER severity=MED — m.65 "CoA(s) = AOR(s) × u_form(s), a citywide pure CoA uplift per building form, fitted against the AOR of the same form" — PLAN-188-v2 §5 "no row or revision reads lv(u_*)" — the lock as written forecloses the u read the ratified method needs, and the plan says task-276 "replaces them" without naming who amends L3 — scope L3 explicitly to the pre-audit state and name the successor lock and owner at task-276
+
+DEFER severity=MED — m.363 "P3-HOLD-1 ends: the engine and its 40-test lock return together at MB-14." — PLAN-188-v2 §0 "The order before it is GO-2 (task-496), then task-503's fold, then the push, then task-345 (RR-0856 1B, RR-0863)." — the launch order for an engine card that edits rows.js names no MB-14 and no 40-test lock — add MB-14 to the §0 order, or record at launch that MB-14 has landed with its 40-test lock
+
+DEFER severity=MED — m.72 "unit algebra (m2 × storeys, storeys × m; null unit → expression_error); pct a typed quantity" — PLAN-188-v2 §2.2 "coa_gfa_max_m2 | 3 principal | m2 | gfa_max_m2 × coa_factor_u" — the ratio × m2 product is never exercised because the fact short-circuits to not_evaluated, and the commit-C proof names only "the new fact key and the rows.js line", so the product's unit legality is unproven until task-276 — add acceptance of ratio × m2 to the commit-C proof with a numeric stub fact, or cite the ruling that licenses the unit pair
+
+MET — m.385 — PLAN-188-v2 §2.2 "every row is status not_evaluated with a reason, value NULL" — undecided is stored as not_evaluated with a form word, never as 0
+MET — m.341 — PLAN-188-v2 §5 V1 "layer3.not_applicable_reason equals [no_coa_form, no_suite]" — the closed reason list grows by a locked data change, no row invents a word
+MET — m.378 — PLAN-188-v2 §2.3 "+8 formula rows, appended at 200 to 207, state on, with the ruling field" — every added formula gets its one switchboard switch
+MET — m.61 — PLAN-188-v2 §2.2 "Eight expr rows" — the fields are declared formulas run by rows.js/evaluate-l3, with no separate value path
+MET — m.495 — PLAN-188-v2 §2.2 "coa_form | 3 principal" and §3 "373 → 397" — one row per field with building_type as a list, the +24 stored rows matching eight rows by three types
+MET — lc.60 — PLAN-188-v2 §4 "They never hold a number until task-276 replaces them" — u stays unfitted at first release
+MET — lc.53 — PLAN-188-v2 §5 "Re-pins (named; bases re-read at launch, STOP if different)" — every count change is a named lock, red first
+MET — LC-60 — PLAN-188-v2 §2.2 "coa_status always reads the unfitted reason (LC-60)" — every CoA form ships the unfitted reason with its own form word
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 8
+Rules met: m.1, m.61, m.341, m.378, m.385, m.386, m.495, lc.43, lc.53, lc.60
+
+---
+⏱  136741ms (136.7s)
+📊 Tokens — total: 68582, input: 35708, output: 32874, reasoning: 31224

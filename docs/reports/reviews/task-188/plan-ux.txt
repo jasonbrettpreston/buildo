@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-07T16:57:09.116Z file_sha256=c78a83e2487f673bf2ddd2629b712304d70448fde866b7d87ae78dd610e33a19 prompt_sha256=5ad296f5833fa414944049a75790c7668b9e1aea80f427f0d3cb0c4ff2167e87
+🔍 Lens review of docs/reports/reviews/task-188/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan "the page keeps its current text: \"not yet estimated\" on Options 1 to 3 and \"Not yet available\" on Options 4 to 8" vs design "R+7 | Status word for a number with no row: \"Not yet evaluated\" (page, every scenario) | main | ruled after the brief | CO.3 | BUILT" — the same no-number state reaches the person under three different words on one report page (Options 1 to 3, Option 4, and the See details reason slot), so they cannot tell whether the states differ — before lock, name which ruling sets each option range's word and keep one word per state across the four binding cards — bounded because this card changes no page string.
+
+DEFER severity=MED — plan "RR-0762 D2 \"Not yet available\" o4-o8, \"not yet estimated\" o1-o3" vs pasted ruling "D1 yes, D2 yes Task 498 D1 yes D2 wide D3 a) yes b) No D4 a) yes b) yes Task 130 yes" (its title covers only "Not yet available on Options 4 to 8") — the word the person sees on Options 1 to 3 is credited to a ruling whose pasted words never mention it, so four downstream cards may each pick a different source — cite the ruling that gives o1-o3 its word or record that word as unruled.
+
+DEFER severity=MED — plan "Each answer is stored as \"not evaluated, CoA factor not fitted\" with its form word (single, multiplex, single_suite, suite)" vs design "R+15 | Heritage, ravine, corner and confidence parts and the not-evaluated reason in See details (page, every scenario) | details | ruled after the brief | MF-85 | BUILT" — See details already has a built slot for the not-evaluated reason and the only string this card supplies is the machine reason coa_factor_unfitted:<form>, so the person will read engine jargon unless a display word exists — name the card that owns the display word for coa_factor_unfitted before these rows bind.
+
+DEFER severity=LOW — plan "vocab.json gains layer3.not_applicable_reason = [no_coa_form, no_suite]. This is data only: no row emits these words yet (M-341, \"build OWED\", 69a:486)" — a lot with no CoA form or no suite will later read "not evaluated, CoA factor not fitted", which tells the person a number is coming when the answer is that it does not apply — safe to defer because no page binding exists yet and LC-60 is the operator's stored word, but the display word for no_coa_form and no_suite should be named by whichever row first emits them.
+
+DEFER severity=LOW — plan "| coa_form | 3 principal | ratio | coa_factor_u | the fact only |" — coa_form carries a word (single, multiplex, single_suite, suite) under unit ratio, so any later binding that prints its unit label shows the person a word beside a ratio marker, and "single_suite" already reads as a raw token — design is silent on units here; the binding card for the See details lineage should not render a unit for this field.
+
+DEFER severity=LOW — plan "Not in scope: ... The main-building CoA rows on the garden-suite types." with "| suite_coa_* on the garden types | o5 | task-135 |" — on Option 5 the person can be answered for the suite but never for the main building, and no card is named to answer it — design is silent on whether Option 5 poses a main-building build-bigger question, so defer; if it does, the person meets a line with no owner.
+
+REJECT — "After this card is pushed and before the dev recompute, stored lots read out of date, because the catalogue and switchboard stamps move (project.ts:333-334). The web is not live (MAXBLD_WEB_LIVE false, src/lib/surfaces/maxbld-web.ts:22)." — looks like a person opens a stored lot and sees figures that no longer match the engine — harmless here because no customer surface is live by the same line, and RR-0328 "The app is not in use, in development" means no person reaches that state.
+
+REJECT — "What a person sees: - Nothing new on the report page." — looks like a card that ships nothing the person can use — it matches the approved design "Nothing on the report page changes" and the stored rows are what task-518, task-132, task-135 and task-138 bind later.
+
+VERDICT: PASS on the person's experience
+States checked: report page first view (Options 1 to 3 no-number), Option 4 no-number, Options 4 to 8, Option 5 suite line, See details not-evaluated reason, stored lot after push before recompute, admin preview, repeat visit   Dead ends found: 0
+
+---
+⏱  53828ms (53.8s)
+📊 Tokens — total: 45439, input: 33530, output: 11909, reasoning: 10816

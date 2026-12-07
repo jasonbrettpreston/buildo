@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.092Z file_sha256=ee8e61e4f33c8e5a3c426ee9d3c22541c5a275cef6adc3c973d5b9c1a2b67402 prompt_sha256=de8dafede719b6a4ec886a789f390bbe3dd9d1229a1b3fe4d62623bb7982c9dc
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §4 item 3 — "3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)." — PLAN-188-v2 §7 "Then: the station suite (RR-0751), the output review, a separate grounder, close BUILT, fold." — the required push review has no place in the plan, no push contents, suite, gates, commit-msg trailers, ids or operator tty step is stated for O1, A, B, C or D — add a push-review block naming each push, its file contents, the suite and gates it runs, its trailers and ids (MB-120, MF-123), and the operator tty step.
+
+DEFER severity=MED — dated note 2026-11-20 (M-246, item 4) — "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — PLAN-188-v2 §7 "Then: the station suite (RR-0751), the output review, a separate grounder, close BUILT, fold." — the separate grounder is named and the Spec 08 section 7 lens set is not, so the lane's review gate cannot be checked against the note — name the lens set (rule-lists.mjs lensSet) and check-lane-close expressly as the review gate.
+
+DEFER severity=MED — plan-protocol §2 step D — "Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — PLAN-188-v2 §5 "New test coa-mechanism.logic.test.ts (SPEC LINK Spec 78 P5.10a; 131 LC-60)." — red-first tests and files are named but no exact command is given for any test, re-pin or generator, and no PASS line is owed anywhere — add the exact commands per test and generator and the PASS lines to capture.
+
+DEFER severity=MED — plan-protocol §3 — "One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it." — PLAN-188-v2 §2.2 "Eight expr rows, increment '6', appended after row 153" with §Scope "Three catalogue rows on the three garden-suite types: suite_coa_gfa_sqm, suite_coa_increment_sqm, suite_coa_status (Q-4; joined task-190)." — data for increments 3, 4 and 5 is built ahead of those increments and the plan does not quote what supersedes the ordering — quote RR-0696 item 7 as the supersession or hold the six later-increment rows for their own slices.
+
+DEFER severity=LOW — plan-protocol §0 — "Every existing task stays until a step below removes it with a cited reason." — PLAN-188-v2 Dependencies "TASK-187 is dropped. It is dead (RR-0852), and no CoA row reads the headline row." — the cited ruling is not among the pasted rulings, so the cited reason cannot be verified — paste RR-0852 verbatim with the card note or keep task-187 on the board.
+
+DEFER severity=LOW — Acceptance #5 — "Nothing on the report page changes." — PLAN-188-v2 §6 "| web_landing.sample.json, the 104 goldens | report-capture.ts and report-page-capture.ts (the named writers) |" — the page goldens are regenerated with no byte-equality gate, while catalogue-fields carries one in the same table — add "byte-equal to the current goldens, else STOP" beside the two capture writers.
+
+MET — RR-0697 — PLAN-188-v2 §2.2 — "| coa_gfa_max_m2 | 3 principal | m2 | gfa_max_m2 × coa_factor_u | gfa_max_m2 AND the fact |" gives the size row as coa_gfa_max_m2 and keeps the other four names.
+
+MET — LC-60 — PLAN-188-v2 §2.2 — "coa_status always reads the unfitted reason (LC-60)."
+
+MET — RR-0863 — PLAN-188-v2 §0 — "Launch on the board head after task-345 folds."
+
+MET — RR-0856 1B — PLAN-188-v2 §0 — "then task-503's fold (RR-0856 1B: no push before task-503 folds), then the push, then task-345."
+
+MET — RR-0707 — PLAN-188-v2 §3 — "Gate: the lane reads task-496's recorded 100-lot timing at launch. If it shows no room under 40 s (RR-0707): STOP."
+
+MET — Acceptance #3 — PLAN-188-v2 §3 — "measured 1,865 to 1,985, bound 1,870 to 2,184" (1,985 × 1.10 = 2,183.5, rounded up).
+
+MET — RR-0696 item 4 — PLAN-188-v2 Not in scope — "The dev recompute (a line on the next database card)."
+
+MET — plan-protocol §5 item 5 — PLAN-188-v2 §9 — "Size (GUESS; task-130 ran +5 to +15%)" is labelled GUESS with its source.
+
+REJECT — RR-0696 item 7 — the plan is accused of not building CoA rows for Options 6 to 8 — Acceptance #1 pasted fixes eight rows and task-191 and task-195 own the renovation and sixplex rows, so the exclusion is not a breach.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 1
+Rules met: none
+
+---
+⏱  125161ms (125.2s)
+📊 Tokens — total: 44058, input: 13574, output: 30484, reasoning: 29176

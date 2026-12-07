@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.091Z file_sha256=6863583dda62c655c253ed859d2666f6e99d2c54d539d836398bc4a9fff05c07 prompt_sha256=f25959ce776c02ce1033a1e343ec844b2551c1c1e700f6b78fbefd31c2c71e73
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #4 "Every generator --check is green. Spec 133 is unchanged." — plan §2.5 "Spec 133: node scripts/generate-bylaw-handbook.mjs --check must stay green with 0 bytes moved. It is at 139,949 against 140,000 (122_split_manifest.json:69). If it would move: STOP." against "Spec 78: one dated note after :1244" and "Spec 69a: one `| | *Dated note …*` row under M-341" — the plan edits the two specs the handbook generator reads and at the same time requires the generated handbook to move 0 bytes with only 51 bytes of headroom, so the mandated notes and #4 cannot both hold and the STOP rule blocks the card instead of resolving it, and the plan never shows 133 is sourced from anywhere other than 78 and 69a — pick one: place the dated notes where the generator does not read, or take a ruling to regenerate 133 with a raised cap, and delete the other branch.
+
+BUG severity=HIGH — plan §1 "Changing an oracle case is a ruling (MCBYLAWS-QUEUE.md:107)" — plan §6 "expected-172.json, expected-4d.json, MB-27L2-G-STOR.json | table_version re-bind" — three expected/oracle files are re-bound with no ruling id and no stated value delta, so the rule the plan itself quotes first is unmet for its own §6 row — name the ruling that authorises the new table_version, or gate the re-bind on byte-equality apart from the version stamp.
+
+BUG severity=HIGH — Acceptance #5 "Nothing on the report page changes." — plan §6 "web_landing.sample.json, the 104 goldens | report-capture.ts and report-page-capture.ts (the named writers)" with the only byte gate stated as "presentation and rulings byte-equal, else STOP" on the decl alone — the plan rewrites the 104 report-page goldens and the landing sample and sets no unchanged-or-explained gate on them, so #5 is asserted, not proven — add a gate that the 104 goldens and web_landing.sample.json are byte-identical after regeneration, otherwise an explained-diff entry per file.
+
+DEFER severity=MED — RR-0696 "Item 4: a separate database card for a recompute." — plan Not in scope "The dev recompute (a line on the next database card)." — no card id names the recompute card, so the operator's separate-card instruction is carried by a pointer only and cannot be checked — name the recompute card id at O1 (§7) or file it before D.
+
+DEFER severity=MED — Acceptance #1 "Every row reads "not evaluated, CoA factor not fitted, <form>" with no number." — plan §2.2 "When gfa_max_m2 is itself not_buildable or not_evaluated, the row carries that status: no AOR, no CoA (78:1257)." and §5 "A planted not_buildable gfa_max_m2 gives the size row that status" — #1 is absolute, the plan carves an inherited-status case out of it and locks the carve-out red-first, so the green lock contradicts the acceptance wording — amend #1 to name the inherited-status case or drop the carve-out.
+
+DEFER severity=LOW — Acceptance #4 "Every generator --check is green." — plan §6 "maxbld-field-lineage.json | --check only" — this row has no writer and no disposition if the check wants to write, unlike the --write rows ("A non-zero exit restarts the sequence") and 133 ("If it would move: STOP"), while eight new catalogue fields are being added — state the generator for the lineage file or add a STOP on a non-zero check.
+
+REJECT — core.1, core.9, core.12, ingestor.1, link.1, matcher.1, enricher.1, materializer.1, backfill.1, assert.1, recorder.1 — the plan is accused of adding behaviour with no descriptor, no pure compute and no archetype — task-188 adds by-law catalogue seed rows, one generic rows.js line and tests, not a pipeline step, so the step standard's descriptor, compute and archetype clauses do not touch this change.
+
+REJECT — Q-4 — the plan is accused of building three garden-suite rows on an unanswered question — Q-4 is pasted in the Rulings block and Acceptance #1 already counts the three suite rows in its eight, so the card, not the plan, fixes that scope.
+
+MET — x-tooling.1 — plan §6 "Each --write is followed by its --check. A non-zero exit restarts the sequence." — every generator runs its own check before D.
+MET — RR-0707 — plan §3 "Gate: the lane reads task-496's recorded 100-lot timing at launch. If it shows no room under 40 s (RR-0707): STOP." — the count raise is gated on the 40-second line.
+MET — LC-60 — plan §2.2 "coa_status always reads the unfitted reason (LC-60)." with §2.1 "evaluate-l3.mjs:455-458 already turns that object into the exact reason" — every form ships not_evaluated:coa_factor_unfitted:<form> with no grammar change.
+MET — RR-0697 — plan §2.2 "coa_gfa_max_m2 | 3 principal | m2 | gfa_max_m2 × coa_factor_u" — the size row carries the ruled name.
+MET — RR-0863 — plan §0 "Launch on the board head after task-345 folds. The order before it is GO-2 (task-496), then task-503's fold, then the push, then task-345 (RR-0856 1B, RR-0863)." — both ordering rulings are honoured.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 5
+Rules met: x-tooling.1
+
+---
+⏱  77950ms (78.0s)
+📊 Tokens — total: 43989, input: 25680, output: 18309, reasoning: 16969

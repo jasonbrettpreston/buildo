@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:57:09.092Z file_sha256=3ec9452c822aa6d5e8835cf0aa8a28ff48a53f136468217e8ad1961ebf110125 prompt_sha256=28b252f5c23840ab60d1df318f62f9556a0ad7196e5f51dd33e3406d5af37d22
+🔍 Lens review of docs/reports/reviews/task-188/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Not in scope "Any grammar change, any migration, building-types.json, and Spec 133." — plan §2.1 "If any refuses: STOP. There is no other route without a ruling. A grammar change needs a register row, as M-480 had (69a:629)." — the whole mechanism rests on a per-type value map on a declared fact being accepted by the catalogue schema, which the plan only proves at commit C while the card bars the only fallback (a grammar/schema change), so the lane can strand on its first line — before plan-lock, read validateCatalogue and the catalogue schema and cite the lines that accept a per-type map on a fact, or raise the register row now as part of the plan
+
+DEFER severity=MED — AC #1 "Every row reads \"not evaluated, CoA factor not fitted, <form>\" with no number." — plan §2.2 "When gfa_max_m2 is itself not_buildable or not_evaluated, the row carries that status: no AOR, no CoA (78:1257)." — two of the eight rows are permitted to ship a different status word, so AC #1's absolute is not what the build does — name the status-carry case in AC #1 as a stated exception, or have coa_gfa_max_m2 and coa_increment_sqm also read the unfitted reason
+
+DEFER severity=MED — AC #5 "Nothing on the report page changes." — plan §6 "web_landing.sample.json, the 104 goldens | report-capture.ts and report-page-capture.ts (the named writers)" — the 104 report-page goldens are rewritten with no byte-equal gate, so a page-surface change can land while AC #5 reads satisfied — require the two capture scripts' --check to be byte-equal, else STOP, in the same form §6 uses for the declaration ("presentation and rulings byte-equal, else STOP")
+
+DEFER severity=MED — m.260 "The by-law handbook is Spec 133 — By-law Handbook, a generated reading spec." — plan §2.5 "It is at 139,949 against 140,000 (122_split_manifest.json:69). If it would move: STOP." — the plan bets 0 bytes moved on 51 bytes of headroom without showing the generator ignores layer3-catalogue.json, and §6 "One end gate runs before D" places the only check ahead of the seed edit it guards — prove at C, on a scratch catalogue edit, that generate-bylaw-handbook.mjs output is independent of the new rows and facts, and re-run its --check after the D seed edits
+
+DEFER severity=MED — LC-60 "Every CoA form ships coa_status = not_evaluated:coa_factor_unfitted:<form>" — plan §10 "the suite rows on the garden types with not_applicable:no_suite in the closed list." against §2.4 "no row emits them yet" — the plan states two different stored words for the same three garden-suite status rows, and one of them would break LC-60 — state that suite_coa_status stores not_evaluated:coa_factor_unfitted:suite and that no_suite is data only
+
+DEFER severity=LOW — Q-4 "does the COA grant variances to these suites if so then we should keep it" — plan §1 "The suite form is suite (78:1259, Q-4)." — a pasted question is cited as the authority for the suite form word and for three rows, and no pasted ruling answers it — cite the ruling that answered Q-4 or mark the suite rows as pending that answer
+
+REJECT — RR-0696 item 7 "build the CoA answer rows now, each option Not yet evaluated until the CoA factor is fitted" — accused of leaving the page on "not yet estimated" instead of "Not yet evaluated" — RR-0762 D2 rules the page words o1-o3 and o4-o8 and the card puts the bindings on task-518/132/135/138, so the stored rows are the whole of this card's duty
+
+REJECT — m.183 "An exemption that removes every candidate answers \"does not apply\", never \"not evaluated\"." — accused of shipping not_evaluated where does-not-apply is owed — no exemption arm is at issue, the factor is unfitted, and LC-60 mandates not_evaluated for every CoA form
+
+MET — RR-0697 — plan §2.2 row table — size row is coa_gfa_max_m2 and coa_form, coa_factor, coa_increment_sqm, coa_status keep the Spec 78 names
+MET — RR-0863 — plan §0 "Launch on the board head after task-345 folds." — task-345 precedes this card, with RR-0856 1B order stated beside it
+MET — RR-0707 — plan §3 "If it shows no room under 40 s (RR-0707): STOP." — the 40 second line gates the work re-pin
+MET — AC #2 — plan §5 K1, L1, L2, L3, R1 — no-borrow, INV-23 both halves, unreachable-applies and reachability each red first then green
+MET — m.176 — card Dependencies "no CoA row reads the headline row" — the maximum-build answer is not overwritten by a CoA row
+MET — m.360 — plan §5 re-pin table and §3 — every moved count is a named line and all moves come from one cause, the 24 stored rows
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 3
+Rules met: m.176, m.183, m.360
+
+---
+⏱  107260ms (107.3s)
+📊 Tokens — total: 53059, input: 27911, output: 25148, reasoning: 23882

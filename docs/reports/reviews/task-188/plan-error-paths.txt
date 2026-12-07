@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T16:57:09.129Z file_sha256=c78a83e2487f673bf2ddd2629b712304d70448fde866b7d87ae78dd610e33a19 prompt_sha256=e81b6bbafd9e17629fa96196472ad3b8a8e2a35b25d10918a55782b1f530eba3
+🔍 Lens review of docs/reports/reviews/task-188/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-188-v2 §2.2 "coa_increment_sqm | 3 principal | m2 | coa_gfa_max_m2 − gfa_max_m2" — when gfa_max_m2 is itself not_buildable or not_evaluated, coa_gfa_max_m2 carries a status and this row subtracts a status-carrying NULL from a NULL; the plan states the size row's status path ("A planted not_buildable gfa_max_m2 gives the size row that status and keeps coa_status unfitted.") and is silent on this row's, so the path yields NULL with no reason, an error, or 0 against "There is no number and never 0" — add a planted not_buildable gfa_max_m2 case for coa_increment_sqm asserting the same status, value NULL, never 0, and state the propagation rule.
+
+BUG severity=HIGH — §2.1 "evaluate-l3.mjs:455-458 already turns that object into the exact reason." with §5 "Its fixture coa-rows.json is a hand key, never an engine run." — the whole card rests on a reason object being a valid operand inside the multiply gfa_max_m2 × coa_factor_u; the only named assertion of the eight rows' words is against a hand key, and K2 ("task-189's key lines on golden-25") does not state that it asserts the exact reason string or NULL, so a NaN, 0 or a bare number from the real evaluator has no planted case — add one test that runs the real catalogue through runAllRows with a computed gfa_max_m2 and an unfitted factor and asserts each of the eight rows is not_evaluated with the exact <form> reason, value NULL.
+
+BUG severity=MED — §2.1 "a declared fact with a per-type map gets its value for inputs.buildingType." — the empty path is unstated: when inputs.buildingType is not a key of the fact's map there is no stated fallback, so the row can receive undefined, which is NULL with no reason or a throw, and no planted absent-key case exists — define the miss behaviour (return the not_evaluated object or a named reason) and plant a type with no map entry.
+
+DEFER severity=MED — §2.1 "FIRST THING THE LANE PROVES, at commit C: validateCatalogue, the catalogue schema and lexicon checks and literal arm L accept the new fact key and the rows.js line." — the commit C proof shows the new key is accepted but never shows the generic line is a no-op for pre-existing declared facts that already carry a per-type map, so one of those now resolves into rows that ignored it and a stored value moves silently — add the no-op proof for existing per-type-map facts, or state that none exists.
+
+BUG severity=MED — §3 "Gate: the lane reads task-496's recorded 100-lot timing at launch. If it shows no room under 40 s (RR-0707): STOP." — only the "no room" branch is defined; if the timing record is missing, stale, or not for the launch head, the empty path falls through to proceed and the 2,184 bound lands ungated — add "record absent or not from the launch head: STOP."
+
+REJECT — Description "After this card is pushed and before the dev recompute, stored lots read out of date, because the catalogue and switchboard stamps move (project.ts:333-334). The web is not live (MAXBLD_WEB_LIVE false, src/lib/surfaces/maxbld-web.ts:22)." — looks like stale stored records could be served after the push — fails closed: no route is live and the stale record is never served, so no wrong number reaches a person.
+
+REJECT — §6 "Each --write is followed by its --check. A non-zero exit restarts the sequence." — a second or third run of the generators looks like it would duplicate output — the writers derive from the committed seeds, so a rerun is a rewrite of the same bytes, not a second copy; a moved byte trips --check.
+
+REJECT — §5 "L3 ("applies" unreachable): every per-type value of both facts is a {not_evaluated} object, and no row or revision reads lv(u_*)." — coa_status reads coa_factor_u, so a later fitted factor could reach a computed value before the audit — the lock makes any non-object fact value red on the planted case, so the reachability path cannot pass silently.
+
+VERDICT: FAIL on error-path safety
+Paths walked: error (arithmetic operand carries reason, generic fact miss, validator refusal), empty (absent per-type key, empty timing record, NULL operands), retry and time-out (generator --write restart, work-guard 40 s gate, no run-time timeout touched), double-submit (seed re-apply, commit replay, generator rerun), degrade-safe (stale stored lots with web off), idempotency (seed rows keyed by id, count re-pins caught by tests)   Unguarded: 3
+
+---
+⏱  38737ms (38.7s)
+📊 Tokens — total: 41778, input: 33531, output: 8247, reasoning: 7138
