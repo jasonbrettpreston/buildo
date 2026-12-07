@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T22:04:31.816Z file_sha256=9bc295ac126b0be14a925c24a414f6fb51374123a59f4859bdecfa310d4f0139 prompt_sha256=98d2b2bdaba25d1294cb9829e7278e1c572c3f76a25d54fc8a8aea29d8961a50
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport518/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12023 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24781 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 37425 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 49158 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 62592 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 75853 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 89174 chars, answer 0 chars, 105s
+DEFER severity=LOW — src/tests/surfaces/report-neighbourhood-source.logic.test.ts "const rs1 = (inputs: Json): Json => RS.evaluate(inputs).gates.find((g: Json) => g.id === 'RS-1');" — the declared `Json` return hides that `find` can be `undefined`, so `rs1(inp).failing` at case (b) throws a bare "cannot read 'failing' of undefined" instead of failing with the gate name — assert the gate exists first and return it.
+
+DEFER severity=LOW — src/tests/surfaces/report-neighbourhood-source.logic.test.ts "const facts = async (row: Json) => readLotFacts({ query: (async () => ({ rows: [row] })) as never }, 'T518-LOT');" — the `as never` cast defeats the `Queryable` contract: any second query added to `readLotFacts` (the stamp read already exists as `STAMP_SQL`) silently receives the parcel row back — give the stub the `Queryable` shape and reject/assert on the SQL string it is called with.
+
+DEFER severity=LOW — src/tests/surfaces/report-neighbourhood-source.logic.test.ts "const key = (): string => (pageBindings().find((b) => b.field === FIELD) as { key: string }).key;" — the cast over a possibly-undefined `find` hides a real null; if the F16 binding ever disappears the test dies with a TypeError rather than naming the missing binding — assert found with a named message, then read `.key`.
+
+DEFER severity=NIT — src/lib/report-projection/project.ts "const text = formatTextRule('text', lot.columns[`neighbourhoods.${b.source.column}`]);" — the rule literal is duplicated from the invariant `pageBindings` just checked instead of read from the binding, so a later relaxation of that guard would leave this branch formatting as text with no error — pass `b.rule`.
+
+REJECT — src/tests/report-schema.logic.test.ts "expect(text).toContain('139 gaps, 90 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 168 rows.');" — 90 + 49 + 6 + 23 looks like it should exceed 168 (188) — the 90 and 49 partition the 139 gaps (90 + 49 = 139) and only 139 + 6 + 23 = 168 are rows, so the count line is consistent with the 171 to 168 drop of the three closed rows (F16, F2.1, G4).
+
+VERDICT: PASS on code correctness
+
+---
+⏱  107212ms (107.2s)
+📊 Tokens — total: 61055, input: 35193, output: 25862, reasoning: 25265

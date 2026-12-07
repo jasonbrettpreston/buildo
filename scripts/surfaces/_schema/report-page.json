@@ -1,5 +1,5 @@
 {
-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit.",
+  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522.",
   "layout": "v21",
   "pending_texts": {
     "estimated": "pending.estimated",
@@ -80,20 +80,14 @@
     {
       "brief": "RR.2",
       "section": "summary",
-      "task": "task-518",
+      "task": "task-521",
       "why": "This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked)"
     },
     {
       "brief": "OS.1",
       "section": "summary",
-      "task": "task-518",
+      "task": "task-521",
       "why": "Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked)"
-    },
-    {
-      "brief": "F2.1",
-      "section": "lot",
-      "task": "task-518",
-      "why": "City lot record: the words under Lot size in About this lot; fixed words not in the page table (hand-walked)"
     },
     {
       "brief": "GAL",
@@ -116,31 +110,31 @@
     {
       "brief": "R+15",
       "section": "o1",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
     },
     {
       "brief": "B9.21",
       "section": "o1",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
     },
     {
       "brief": "B9.14.1",
       "section": "o1",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
     },
     {
       "brief": "B9.22",
       "section": "o1",
-      "task": "task-518",
+      "task": "task-520",
       "why": "By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page"
     },
     {
       "brief": "B9",
       "section": "o1",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
     },
     {
@@ -176,31 +170,31 @@
     {
       "brief": "R+15",
       "section": "o2",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
     },
     {
       "brief": "B9.21",
       "section": "o2",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
     },
     {
       "brief": "B9.14.1",
       "section": "o2",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
     },
     {
       "brief": "B9.22",
       "section": "o2",
-      "task": "task-518",
+      "task": "task-520",
       "why": "By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page"
     },
     {
       "brief": "B9",
       "section": "o2",
-      "task": "task-518",
+      "task": "task-522",
       "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
     },
     {
@@ -616,7 +610,8 @@
     "lot_facts": [
       "heading",
       "row.label",
-      "row.value"
+      "row.value",
+      "row.source"
     ],
     "legal": [
       "line"
@@ -1070,7 +1065,7 @@
           "role": "above.row.value",
           "brief": "B9.16",
           "pending": "available",
-          "task": "task-518",
+          "task": "task-520",
           "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113"
         },
         {
@@ -1185,7 +1180,7 @@
           "role": "size.count",
           "brief": "B6",
           "pending": "estimated",
-          "task": "task-518",
+          "task": "task-522",
           "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
         },
         {
@@ -1204,7 +1199,7 @@
           "role": "cost.sub",
           "brief": "B7",
           "pending": "estimated",
-          "task": "task-518",
+          "task": "task-522",
           "why": "open item 19 (\"(estimate)\", W9)"
         },
         {
@@ -1240,7 +1235,7 @@
           "role": "size.panel.notes_h",
           "brief": "B9",
           "pending": "estimated",
-          "task": "task-518",
+          "task": "task-522",
           "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
         },
         {
@@ -1415,7 +1410,7 @@
           "role": "size.panel.ver",
           "brief": "B9",
           "pending": "available",
-          "task": "task-518",
+          "task": "task-522",
           "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
         },
         {
@@ -1787,7 +1782,7 @@
           "role": "above.row.value",
           "brief": "B9.16",
           "pending": "available",
-          "task": "task-518",
+          "task": "task-520",
           "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113"
         },
         {
@@ -1902,7 +1897,7 @@
           "role": "size.count",
           "brief": "B6",
           "pending": "estimated",
-          "task": "task-518",
+          "task": "task-522",
           "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
         },
         {
@@ -1921,7 +1916,7 @@
           "role": "cost.sub",
           "brief": "B7",
           "pending": "estimated",
-          "task": "task-518",
+          "task": "task-522",
           "why": "open item 19 (\"(estimate)\", W9)"
         },
         {
@@ -1957,7 +1952,7 @@
           "role": "size.panel.notes_h",
           "brief": "B9",
           "pending": "estimated",
-          "task": "task-518",
+          "task": "task-522",
           "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
         },
         {
@@ -2132,7 +2127,7 @@
           "role": "size.panel.ver",
           "brief": "B9",
           "pending": "available",
-          "task": "task-518",
+          "task": "task-522",
           "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
         },
         {
@@ -3279,6 +3274,11 @@
           "key": "lot.size"
         },
         {
+          "role": "row.source",
+          "brief": "F2.1",
+          "content": "sheet.now"
+        },
+        {
           "role": "row.label",
           "brief": "F3",
           "content": "lot.fd"
@@ -3454,9 +3454,9 @@
         {
           "role": "row.value",
           "brief": "F16",
-          "pending": "available",
-          "task": "task-518",
-          "why": "task-489 (MF-106): Neighbourhood shows Not yet available (RR-0661 A2); the name is neighbourhoods.name, not a parcels column, and is not brought in on this card (RR-0738, RR-0742 item 2)"
+          "field": "neighbourhood_name",
+          "rule": "text",
+          "key": "lot.neighbourhood.value"
         }
       ]
     },
@@ -3490,9 +3490,7 @@
         {
           "role": "copyright",
           "brief": "G4",
-          "pending": "available",
-          "task": "task-518",
-          "why": "task-332: the shared footer carries the copyright on the web (MF-91); the phone part waits the same wording (open item 25)"
+          "content": "footer.copyright"
         }
       ]
     },

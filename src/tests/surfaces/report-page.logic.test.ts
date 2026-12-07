@@ -17,6 +17,8 @@ import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
 import { pageBindings, projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
 import { makeLotStamp, makeStoredScenarioRow } from '../factories';
+import { pickFooterText } from '../../components/surfaces/web/footerNode';
+import { SEARCH_CONTENT } from '../../lib/surfaces/maxbld-web';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
 const ROOT = process.cwd();
@@ -61,9 +63,12 @@ describe('P1 the page table covers the brief and binds only what exists', () => 
     expect(placedIds(table())).toEqual([...BRIEF_IDS].sort());
   });
   // task-345 (MF-120): P1 checks the set of ids only, both ways; each plant is a mutated copy of the committed table.
-  it('task-345: dropping the only owed entry holding F2.1, or adding an id not in the list, breaks P1', () => {
+  // task-518 (MF-121 commit 1b, dated 2026-12-07; plan C1b, integration#5): F2.1 is now a content part, not an owed entry, so the plant drops the owed
+  // entries holding R+15.C (Options 1 to 4), which stay owed after task-522 (NO TASK, RR-0868 OP-2); prior plant: the only owed entry holding F2.1.
+  it('task-345: dropping the owed entries holding R+15.C, or adding an id not in the list, breaks P1', () => {
     const drop = clone(table());
-    drop.owed = (drop.owed as Json[]).filter((o) => o.brief !== 'F2.1');
+    expect((drop.owed as Json[]).filter((o) => o.brief === 'R+15.C').map((o) => o.section)).toEqual(['o1', 'o2', 'o3', 'o4']);
+    drop.owed = (drop.owed as Json[]).filter((o) => o.brief !== 'R+15.C');
     expect(placedIds(drop)).not.toEqual([...BRIEF_IDS].sort());
     const add = clone(table());
     (add.owed as Json[]).push({ brief: 'ZZ.9', section: 'o1', task: 'NO TASK', why: 'Planted: an id outside the list' });
@@ -148,16 +153,58 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
   });
 });
 
-describe('TG4 task-345: the 75 owed entries by section', () => {
-  const PINNED = { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-  it('the owed list holds 75 entries, pinned by section', () => {
+// task-518 (MF-121 commit 1b, dated 2026-12-07): the F2.1 owed entry is closed (City lot record is a content part), so 75 -> 74 and lot 1 -> 0;
+// prior pin: { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 75 entries.
+describe('TG4 task-345: the 74 owed entries by section', () => {
+  const PINNED = { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 74 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(75);
+    expect((table().owed as Json[]).length).toBe(74);
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
     (t.owed as Json[]).pop();
     expect(owedBySection(t)).not.toEqual(PINNED);
+  });
+});
+
+// task-518 (MF-121 commit 1b; RR-0866, RR-0867 item 1; FE-05 no maths in the UI): the lot section and the footer. F2 shows the City's lot_size_sqm as
+// stored, with the fixed words City lot record (F2.1, the existing page text sheet.now) after it; G4 is the page text footer.copyright, the same words as
+// the shared web footer (footerNode.ts pickFooterText of SEARCH_CONTENT, the source the web report footer draws), so the two copies cannot drift.
+const pageTexts = (): Record<string, string> => (reportCtx as unknown as { content: { page: Record<string, string> } }).content.page;
+/** Every content part of a table whose page text is missing or empty, one line each. */
+const contentProblems = (t: Json, texts: Record<string, string>): string[] =>
+  parts(t).filter((p) => p.content !== undefined && (typeof texts[p.content] !== 'string' || texts[p.content] === '')).map((p) => `${String(p.brief)} ${String(p.role)}: no page text ${String(p.content)}`);
+/** The phone copyright differs from the shared web footer's copyright. */
+const copyrightProblems = (texts: Record<string, string>): string[] =>
+  texts['footer.copyright'] === pickFooterText(SEARCH_CONTENT)['footer.copyright'] ? [] : [`footer.copyright ${JSON.stringify(texts['footer.copyright'])} is not the shared footer's`];
+describe('task-518 the lot section and the footer', () => {
+  const sec = (id: string): Json[] => ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+  it('F2 still binds lot_size_sqm (area_sqft_m2_dot, key lot.size); F2.1 is a content part, row.source with sheet.now, right after it, with no field', () => {
+    const lot = sec('lot');
+    const i = lot.findIndex((p) => p.brief === 'F2' && p.role === 'row.value');
+    expect([lot[i]?.field, lot[i]?.rule, lot[i]?.key]).toEqual(['lot_size_sqm', 'area_sqft_m2_dot', 'lot.size']);
+    expect(lot[i + 1]).toEqual({ role: 'row.source', brief: 'F2.1', content: 'sheet.now' });
+    expect(pageTexts()['sheet.now']).toBe('City lot record');
+    expect((table().kinds as Json).lot_facts).toContain('row.source');
+  });
+  it('G4 is the content part footer.copyright, "© MaxBLD"', () => {
+    const g4 = sec('footer').find((p) => p.brief === 'G4') as Json;
+    expect([g4.role, g4.content, g4.pending, g4.task]).toEqual(['copyright', 'footer.copyright', undefined, undefined]);
+    expect(pageTexts()['footer.copyright']).toBe('© MaxBLD');
+  });
+  it('every content part of the page table resolves to a non-empty page text', () => {
+    expect(contentProblems(table(), pageTexts())).toEqual([]);
+    const t = clone(table());
+    (t.sections as Json[]).find((s) => s.id === 'lot')!.parts.push({ role: 'row.source', brief: 'F2.1', content: 'no.such.key' });
+    expect(contentProblems(t, pageTexts())).toEqual(['F2.1 row.source: no page text no.such.key']);
+  });
+  it('RED (planted): a page-text footer.copyright that differs from the shared footer text fails', () => {
+    expect(copyrightProblems(pageTexts())).toEqual([]);
+    expect(copyrightProblems({ ...pageTexts(), 'footer.copyright': '© MaxBLD Inc.' })).toHaveLength(1);
+  });
+  it('no waiting part or owed entry of the page table reads task-518 any more (closed or retagged task-520, task-521 or task-522)', () => {
+    expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-518')).map((x) => x.brief)).toEqual([]);
   });
 });
 

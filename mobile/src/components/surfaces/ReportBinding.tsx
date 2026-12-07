@@ -108,16 +108,24 @@ function picker(s: PageSection) {
     return [node('Text', { key, className: allPending ? `${cls} ${REPORT_PENDING}` : cls, ...extra }, idx.map(ref))];
   };
   /** task-484: About this lot rows: each label with the value parts whose brief is its element id or a sub-id of it (F3 -> F3.1 to F3.3). */
-  const groupRows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
+  /** task-518 (MF-121): `source` names a role whose parts (F2.1 City lot record) sit under the row's value, joined by brief only, in one column. */
+  const groupRows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
     const vs = at(value);
+    const ss = source ? at(source.role) : [];
     return at(label).map((li, k) => {
       used.add(li);
       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
       const b = String(s.parts[li]!.brief);
-      // vi comes from at(value), which only returns indexes of s.parts, so the part exists (§2.3 why).
-      const mine = vs.filter((vi) => { const vb = String(s.parts[vi]!.brief); return vb === b || vb.startsWith(`${b}.`); });
+      // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
+      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
+      const mine = vs.filter(ofRow);
+      const mineSrc = ss.filter(ofRow);
       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
-      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...line(mine, `${key}-v-${mine[0] ?? li}`, vc)]);
+      const vcells = line(mine, `${key}-v-${mine[0] ?? li}`, vc);
+      const right = source && mineSrc.length > 0
+        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
+        : vcells;
+      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...right]);
     });
   };
   const mark = (role: string): void => { const i = one(role); if (i !== undefined) used.add(i); };
@@ -356,7 +364,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
     case 'lot_facts':
       out = node('View', { key: s.id, testID: `report-${s.id}` }, [
         ...P.text('heading', `${s.id}-heading`, L.h2, { role: 'header' }),
-        node('View', { key: `${s.id}-box`, className: L.facts }, P.groupRows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst)),
+        node('View', { key: `${s.id}-box`, className: L.facts }, P.groupRows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst, { role: 'row.source', col: L.factValueCol, cls: L.factSource })),
       ]);
       break;
     case 'legal':

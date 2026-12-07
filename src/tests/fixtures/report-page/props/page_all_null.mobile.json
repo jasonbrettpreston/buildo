@@ -65,6 +65,7 @@
       "o3.row.storeys": null,
       "o3.row.units_flat": null,
       "lot.size": null,
+      "lot.neighbourhood.value": null,
       "lot.through.value": null,
       "lot.irregular.value": null,
       "lot.sixplex.value": null,
@@ -2994,6 +2995,13 @@
             "text": "—"
           },
           {
+            "role": "row.source",
+            "brief": "F2.1",
+            "kind": "content",
+            "content": "sheet.now",
+            "text": "City lot record"
+          },
+          {
             "role": "row.label",
             "brief": "F3",
             "kind": "content",
@@ -3225,9 +3233,11 @@
           {
             "role": "row.value",
             "brief": "F16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "neighbourhood_name",
+            "key": "lot.neighbourhood.value",
+            "rule": "text",
+            "text": "—"
           }
         ]
       },
@@ -3267,9 +3277,9 @@
           {
             "role": "copyright",
             "brief": "G4",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "content",
+            "content": "footer.copyright",
+            "text": "© MaxBLD"
           }
         ]
       },
@@ -7767,14 +7777,35 @@
                           ]
                         },
                         {
-                          "component": "Text",
+                          "component": "View",
                           "props": {
-                            "key": "lot-row-v-2",
-                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                            "key": "lot-row-c-1",
+                            "className": "shrink items-end"
                           },
                           "children": [
                             {
-                              "part": "lot.2.row.value"
+                              "component": "Text",
+                              "props": {
+                                "key": "lot-row-v-2",
+                                "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "lot.2.row.value"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "lot-row-s-3",
+                                "className": "text-right text-[13px] leading-[18px] font-normal text-report-soft"
+                              },
+                              "children": [
+                                {
+                                  "part": "lot.3.row.source"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -7783,37 +7814,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-3",
+                        "key": "lot-row-4",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-3",
+                            "key": "lot-row-l-4",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.3.row.label"
+                              "part": "lot.4.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-4",
+                            "key": "lot-row-v-5",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
-                            {
-                              "part": "lot.4.row.value"
-                            },
                             {
                               "part": "lot.5.row.value"
                             },
                             {
                               "part": "lot.6.row.value"
+                            },
+                            {
+                              "part": "lot.7.row.value"
                             }
                           ]
                         }
@@ -7822,31 +7853,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-7",
+                        "key": "lot-row-8",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-7",
+                            "key": "lot-row-l-8",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.7.row.label"
+                              "part": "lot.8.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-8",
+                            "key": "lot-row-v-9",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.8.row.value"
+                              "part": "lot.9.row.value"
                             }
                           ]
                         }
@@ -7855,31 +7886,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-9",
+                        "key": "lot-row-10",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-9",
+                            "key": "lot-row-l-10",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.9.row.label"
+                              "part": "lot.10.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-10",
+                            "key": "lot-row-v-11",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.10.row.value"
+                              "part": "lot.11.row.value"
                             }
                           ]
                         }
@@ -7888,31 +7919,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-11",
+                        "key": "lot-row-12",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-11",
+                            "key": "lot-row-l-12",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.11.row.label"
+                              "part": "lot.12.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-12",
+                            "key": "lot-row-v-13",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.12.row.value"
+                              "part": "lot.13.row.value"
                             }
                           ]
                         }
@@ -7921,31 +7952,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-13",
+                        "key": "lot-row-14",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-13",
+                            "key": "lot-row-l-14",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.13.row.label"
+                              "part": "lot.14.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-14",
+                            "key": "lot-row-v-15",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.14.row.value"
+                              "part": "lot.15.row.value"
                             }
                           ]
                         }
@@ -7954,31 +7985,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-15",
+                        "key": "lot-row-16",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-15",
+                            "key": "lot-row-l-16",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.15.row.label"
+                              "part": "lot.16.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-16",
+                            "key": "lot-row-v-17",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
                           },
                           "children": [
                             {
-                              "part": "lot.16.row.value"
+                              "part": "lot.17.row.value"
                             }
                           ]
                         }
@@ -7987,31 +8018,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-17",
+                        "key": "lot-row-18",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-17",
+                            "key": "lot-row-l-18",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.17.row.label"
+                              "part": "lot.18.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-18",
+                            "key": "lot-row-v-19",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.18.row.value"
+                              "part": "lot.19.row.value"
                             }
                           ]
                         }
@@ -8020,31 +8051,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-19",
+                        "key": "lot-row-20",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-19",
+                            "key": "lot-row-l-20",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.19.row.label"
+                              "part": "lot.20.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-20",
+                            "key": "lot-row-v-21",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.20.row.value"
+                              "part": "lot.21.row.value"
                             }
                           ]
                         }
@@ -8053,31 +8084,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-21",
+                        "key": "lot-row-22",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-21",
+                            "key": "lot-row-l-22",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.21.row.label"
+                              "part": "lot.22.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-22",
+                            "key": "lot-row-v-23",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.22.row.value"
+                              "part": "lot.23.row.value"
                             }
                           ]
                         }
@@ -8086,31 +8117,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-23",
+                        "key": "lot-row-24",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-23",
+                            "key": "lot-row-l-24",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.23.row.label"
+                              "part": "lot.24.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-24",
+                            "key": "lot-row-v-25",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.24.row.value"
+                              "part": "lot.25.row.value"
                             }
                           ]
                         }
@@ -8119,31 +8150,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-25",
+                        "key": "lot-row-26",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-25",
+                            "key": "lot-row-l-26",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.25.row.label"
+                              "part": "lot.26.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-26",
+                            "key": "lot-row-v-27",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.26.row.value"
+                              "part": "lot.27.row.value"
                             }
                           ]
                         }
@@ -8152,31 +8183,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-27",
+                        "key": "lot-row-28",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-27",
+                            "key": "lot-row-l-28",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.27.row.label"
+                              "part": "lot.28.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-28",
+                            "key": "lot-row-v-29",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.28.row.value"
+                              "part": "lot.29.row.value"
                             }
                           ]
                         }
@@ -8185,31 +8216,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-29",
+                        "key": "lot-row-30",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-29",
+                            "key": "lot-row-l-30",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.29.row.label"
+                              "part": "lot.30.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-30",
+                            "key": "lot-row-v-31",
                             "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.30.row.value"
+                              "part": "lot.31.row.value"
                             }
                           ]
                         }
@@ -8218,31 +8249,31 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "lot-row-31",
+                        "key": "lot-row-32",
                         "className": "flex-row justify-between gap-[12px] border-t border-report-line py-[12px]"
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-l-31",
+                            "key": "lot-row-l-32",
                             "className": "flex-1 text-[16px] leading-[24px] font-normal text-report-muted"
                           },
                           "children": [
                             {
-                              "part": "lot.31.row.label"
+                              "part": "lot.32.row.label"
                             }
                           ]
                         },
                         {
                           "component": "Text",
                           "props": {
-                            "key": "lot-row-v-32",
-                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                            "key": "lot-row-v-33",
+                            "className": "text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums"
                           },
                           "children": [
                             {
-                              "part": "lot.32.row.value"
+                              "part": "lot.33.row.value"
                             }
                           ]
                         }
@@ -8309,7 +8340,7 @@
                   "component": "Text",
                   "props": {
                     "key": "footer-copyright",
-                    "className": "text-[14px] leading-[20px] font-normal text-report-soft text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                    "className": "text-[14px] leading-[20px] font-normal text-report-soft"
                   },
                   "children": [
                     {

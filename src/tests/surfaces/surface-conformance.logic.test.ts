@@ -47,7 +47,9 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // prior pin { C-2b 91, C-8 175 }.
   // task-497 (dated 2026-12-03; MF-113, plan fold F13 "re-measure"; RR-0703 item 4, the two faces reuse the existing row form): the Face block
   // (a div, its label and its rows) adds hand-built elements; re-measured on the changed tree: C-2b 94 -> 97, C-8 181 -> 186; prior pin { C-2b 94, C-8 181 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 97, 'C-8': 186 },
+  // task-518 (dated 2026-12-07; MF-121, plan section 3 "surface-conformance: re-pinned"; RR-0867 item 1): the lot row's source line (F2.1 City lot record,
+  // one T under the row value) adds one hand-built element; re-measured in station run 2 on 8b742cf53: C-8 186 -> 187, C-2b unchanged; prior pin { C-2b 97, C-8 186 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 97, 'C-8': 187 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
 };

@@ -1,0 +1,502 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:53e5e57dcc9ae69edd4b5b128eaeafdaf66f183d65f6e60018e030fdddb7e4bb part 1 of 1 chunk 1 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/panels/MF-121.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-121/lot-footer-red.txt","docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt","docs/specs/00-architecture/00_system_map.md","docs/specs/01-pipeline/57_source_neighbourhoods.md","docs/specs/01-pipeline/65_enrich_parcels.md","docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md","docs/specs/01-pipeline/78_optimal_lot_configuration.md","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/constants/reportPage.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 71725a7777c529f182e2aff6d8de46b1f5e20f96..f04026aef17a75c6c47b6451cadf9b3d4e9b745c 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -8,7 +8,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ ## Totals
+ 
+-239 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
++240 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+ 
+ | Source | Fields |
+ |---|---|
+@@ -17,6 +17,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | `catalogue` | 154 |
+ | `coa_neighbours` | 1 |
+ | `content` | 35 |
++| `neighbourhoods` | 1 |
+ | `parcels` | 42 |
+ | `user_input` | 2 |
+ 
+@@ -40,25 +41,25 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+ 
+-142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.
++139 gaps, 90 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 168 rows.
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+ | summary | Tile pictures | Tile pictures: the small picture on each option tile of the summary; no tile picture is stored or served yet (hand-walked against draft v3) | task-485 |
+-| summary | This lot box | This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked) | task-518 |
+-| summary | Phone options sheet | Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked) | task-518 |
++| summary | This lot box | This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked) | task-521 |
++| summary | Phone options sheet | Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked) | task-521 |
+ | options | picture and its caption | picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 "y to all as built", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default "Illustrative — not this lot", which replaces the v21 "Illustration" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing) | task-485, task-502 |
+-| o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-518 |
+-| o1 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-518 |
++| o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
++| o1 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-522 |
+ | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
+-| o1 | Cost to Build | open item 19 ("(estimate)", W9) | task-518 |
++| o1 | Cost to Build | open item 19 ("(estimate)", W9) | task-522 |
+ | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+ | o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
+-| o1 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-518 |
++| o1 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-522 |
+ | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
+-| o1 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-518 |
++| o1 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-522 |
+ | o1 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+ | o1 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+ | o1 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+@@ -75,24 +76,24 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+ | o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+ | o1 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+-| o1 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-518 |
+-| o1 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-518 |
+-| o1 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-518 |
+-| o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-518 |
+-| o1 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-518 |
++| o1 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-522 |
++| o1 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-522 |
++| o1 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-522 |
++| o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
++| o1 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-522 |
+ | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
+ | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
+-| o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-518 |
+-| o2 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-518 |
++| o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
++| o2 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-522 |
+ | o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
+-| o2 | Cost to Build | open item 19 ("(estimate)", W9) | task-518 |
++| o2 | Cost to Build | open item 19 ("(estimate)", W9) | task-522 |
+ | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+ | o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
+-| o2 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-518 |
++| o2 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-522 |
+ | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
+-| o2 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-518 |
++| o2 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-522 |
+ | o2 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+ | o2 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+ | o2 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+@@ -108,11 +109,11 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+ | o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+ | o2 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+-| o2 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-518 |
+-| o2 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-518 |
+-| o2 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-518 |
+-| o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-518 |
+-| o2 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-518 |
++| o2 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-522 |
++| o2 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-522 |
++| o2 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-522 |
++| o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
++| o2 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-522 |
+ | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
+ | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
+ | o2 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
+@@ -210,9 +211,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o8 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; the sixplex engine is not built | task-186, task-187 |
+ | o8 | By-law specifications, How? and the sheets | By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table | task-186, task-187 |
+ | lot | Backs onto a laneway | MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13 | NO TASK (held: RR-0661 Q3) |
+-| lot | Neighbourhood | task-489 (MF-106): Neighbourhood shows Not yet available (RR-0661 A2); the name is neighbourhoods.name, not a parcels column, and is not brought in on this card (RR-0738, RR-0742 item 2) | task-518 |
+-| lot | City lot record | City lot record: the words under Lot size in About this lot; fixed words not in the page table (hand-walked) | task-518 |
+-| footer | G4 copyright | task-332: the shared footer carries the copyright on the web (MF-91); the phone part waits the same wording (open item 25) | task-518 |
+ | footer | Sources sentence | Sources sentence: the footer line naming the sources, drawn by v3 and left off the page as ruled (fe.64; task-127) | NO TASK (not a gap: ruled, fe.64, task-127) |
+ | sheet | Add your lot size | MF-19: the server sends the refusal text in the entry response (D-2 range in the typed unit, D-3 City ratio); the page carries no value; prior why: lot_range_error FE-05 FLAG; bounds have no field (MB-42); open item 22 | NO TASK (not a gap: the server sends the refusal text, MF-19) |
+ 
+@@ -264,6 +262,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | Heritage designated | `parcel.lot.is_heritage_designated` | boolean |  | live | rendered | `parcels:is_heritage_designated` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
+ | In a ravine protection area | `parcel.lot.is_in_ravine_protection_area` | boolean |  | live | rendered | `parcels:is_in_ravine_protection_area` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
+ | Corner lot | `parcel.lot.is_corner_lot` | boolean |  | live | rendered | `parcels:is_corner_lot` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
++| Neighbourhood | `parcel.neighbourhood.neighbourhood_name` | text |  | live | rendered | `neighbourhoods:name` | MF-121: About this lot, the neighbourhood name as stored (rule text); a lot outside every neighbourhood polygon sends no value (the dash) |
+ | Frontage | `parcel.lot.frontage_m` | number | m | live | rendered | `parcels:frontage_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+ | Depth | `parcel.lot.depth_m` | number | m | live | rendered | `parcels:depth_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+ | Zone | `parcel.lot.zone_label` | text |  | live | rendered | `parcels:zoning_zn_string` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
+diff --git a/docs/reference/maxbld-report-v2.sample.json b/docs/reference/maxbld-report-v2.sample.json
+index 16af3c8e2a48ec247bc4b7a9df87786cd3c2d8fb..cf39019de1bc0fca707db0dbf022151701fd73b0 100644
+--- a/docs/reference/maxbld-report-v2.sample.json
++++ b/docs/reference/maxbld-report-v2.sample.json
+@@ -88,6 +88,7 @@
+               "compFsiP50": null
+             },
+             "comparableBuilds": null,
++            "neighbourhood_name": null,
+             "summary": {
+               "headline": null
+             }
+diff --git a/docs/reports/panels/MF-121.json b/docs/reports/panels/MF-121.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc5b5439a06592d77fb5237742e68f37ae896d89
+--- /dev/null
++++ b/docs/reports/panels/MF-121.json
+@@ -0,0 +1,34 @@
++{
++  "task": "MF-121",
++  "item": "task-518 (card F, cut by section under RR-0864): the footer and lot information of the built report. The About this lot Neighbourhood row (F16) reads the lot's stored neighbourhood name through one new binding source, neighbourhoods (resolver migration_column, table neighbourhoods; the Spec 135 neighbourhoods source row and lock); the City lot record words (F2.1) after the Lot size value; the phone copyright (G4) as content. The other task-518 tags of the page table are retagged task-520, task-521 or task-522.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-07",
++  "head": "prereg-MF-121-1 (round 255) in commit 0 (ea68ef270, records only); the neighbourhoods source, its register row, lock, declaration field, stored read, producer branch and generated files in commit 1a (5453c403b), the consumer registry and Target Files in its follow-up (58eec764d); the lot section, the footer, the retag and the renderers in commit 1b",
++  "cards": [
++    "Operator, verbatim (RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): \"1. Approved - for the new task F - ensure it has a lane assigned, dpenedancies and our leanrings above ... 3. scope - yes\".",
++    "Operator, verbatim (RR-0866, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4597): \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"",
++    "Operator, verbatim (RR-0664, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3400): \"1. Go 2. why is this protected? What are you talking about. approved\" (the binding-sources.json sign-off form).",
++    "Operator, verbatim (RR-0868): \"TASK 345 recommendations approved.\" (nothing retired in task-518)."
++  ],
++  "plan": "The task-518 Implementation Plan (PLAN-518-v3, the fold of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-518/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-518/GROUNDER-PLAN.md.",
++  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-07/mcreport518/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "task-522: the Options 1 and 2 size sheet (lot rows, buildable width, front yard, version line, cost sub-line, notes and counts) and dead task-127",
++    "task-520: Sides on the faces and the By-laws that apply list",
++    "task-521: the summary This-lot box and the phone options sheet",
++    "task-519: takes FE-67 (Spec 135 Next free id)"
++  ],
++  "notes": [
++    "Dated note 2026-12-07 (task-518 commit 1a; RR-0866, RR-0867 item 1; register row FE-66; Spec 126:782 \"Adding a source or a member needs a register row and a panel.\"): the panel record of the new binding source, written in the same commit as binding-sources.json. The kind neighbourhoods (resolver migration_column with table neighbourhoods; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs table_columns) carries one member, name, joined on the serial key neighbourhoods.id = parcels.neighbourhood_id inside the producer's one static parcels statement; the producer binds it with the text rule and the name column only.",
++    "Dated note 2026-12-07 (task-518 commit 1b; RR-0866, RR-0867 item 1, RR-0868): the page parts. F16 (Neighbourhood) binds neighbourhood_name (rule text, key lot.neighbourhood.value); F2.1 (City lot record, page text sheet.now) is a new lot_facts content part, role row.source, after the F2 value, drawn on its own line under the value on web (ReportPage.tsx) and phone (ReportBinding.tsx, two new classes in mobile/src/constants/reportPage.ts); G4 binds the page text footer.copyright \"© MaxBLD\", held equal to the shared web footer by report-page.logic. The F2.1 owed entry and the F16 and G4 task-518 tags are removed; the other task-518 tags are retagged: B9.16 and B9.22 of Options 1 and 2 to task-520; RR.2 and OS.1 to task-521; R+15, B9.21, B9.14.1 and the B9 notes owed entries and the B6, B7 and B9 notes_h and ver parts of Options 1 and 2 to task-522. The gap table reads 168 rows: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap."
++  ]
++}
+diff --git a/docs/reports/policy/policy-ledger.json b/docs/reports/policy/policy-ledger.json
+index daa392b1786c34640b9dc4c01d05d74e7a830c21..08b0d7e5b62eed36cef52f00c5e0ef82e64a2d0a 100644
+--- a/docs/reports/policy/policy-ledger.json
++++ b/docs/reports/policy/policy-ledger.json
+@@ -54,6 +54,12 @@
+       "item": "binding-sources.json",
+       "ruling": "MD:2026-12-01:3418",
+       "quote": "ASK 1 approved."
++    },
++    {
++      "rule": "chk3-binding-source",
++      "item": "binding-sources.json",
++      "ruling": "MD:2026-12-07:4599",
++      "quote": "Approved - for the new task F"
+     }
+   ]
+ }
+diff --git a/docs/reports/red-evidence/MF-121/lot-footer-red.txt b/docs/reports/red-evidence/MF-121/lot-footer-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..61f262f729dcf901d5b140ed22f3eeb70eddf43b
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-121/lot-footer-red.txt
+@@ -0,0 +1,30 @@
++# MF-121 (task-518 commit 1b): red evidence for the lot section, the footer and the tags
++# A refused commit attempt with only the test files and the task file staged (lane mcreport518, 2026-12-07, after 58eec764d; message: test(126_maxbld_surface_standard): the lot section and footer cases, red first (task-518 commit 1b)).
++# The pre-commit related run refused it: 23 failed of 267 in 6 files. The mobile behaviour block (mobile/__tests__/reportPage.behaviour.test.tsx) is outside the web related run; it is proven at the station (mobile-tests). Excerpt of the hook output:
++
++   × task-489 the parcels read of the About this lot rows > F13, F15 and F16 are field parts (text; yes_no; text); F8 alone is pending available
++   × T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
++   × T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
++   × T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page
++   × T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent
++   × T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter
++   × task-518 the lot rows as stored > a row whose frontage × depth (10 m × 30 m = 300 m²) differs from lot_size_sqm (395.6 m²) shows each value as stored
++   × T11 fe.27: a parcels column the page binds but the static parcels read does not select fails at load (task-442) > (b) control: the real module imports, and the scripted read returns exactly the parcels columns the page binds
++   × P1 the page table covers the brief and binds only what exists > task-345: dropping the owed entries holding R+15.C, or adding an id not in the list, breaks P1
++   × TG4 task-345: the 74 owed entries by section > the owed list holds 74 entries, pinned by section
++   × task-518 the lot section and the footer > F2 still binds lot_size_sqm (area_sqft_m2_dot, key lot.size); F2.1 is a content part, row.source with sheet.now, right after it, with no field
++   × task-518 the lot section and the footer > G4 is the content part footer.copyright, "© MaxBLD"
++   × task-518 the lot section and the footer > RED (planted): a page-text footer.copyright that differs from the shared footer text fails
++   × task-518 the lot section and the footer > no waiting part or owed entry of the page table reads task-518 any more (closed or retagged task-520, task-521 or task-522)
++   × (e) the F16 value part is bound, and a lot with no name shows the dash > F16 binds neighbourhood_name with the text rule under lot.neighbourhood.value, is not pending and carries no task tag
++   × (e) the F16 value part is bound, and a lot with no name shows the dash > RED: F16 with no neighbourhood value is built as the ruled dash (states.null_value), never a sample
++   × (f) the stored read and the producer send the name as stored; no name, no value > a planted parcels row with neighbourhood_name reaches the lot facts as neighbourhoods.name, and the page as stored
++   × (f) the stored read and the producer send the name as stored; no name, no value > RED: a null neighbourhood_id (the subselect gives null), an empty name and a whitespace name each send no value
++   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and 168 rows; the face Sides rows read task-520 and no row reads task-518
++   × T8 task-518: City lot record and the neighbourhood name in About this lot > mobile: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
++   × T8 task-518: City lot record and the neighbourhood name in About this lot > web: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
++   × T8 task-518: City lot record and the neighbourhood name in About this lot > admin: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
++   × T8 task-518: City lot record and the neighbourhood name in About this lot > pdf: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
++
++ Test Files  6 failed (6)
++      Tests  23 failed | 244 passed (267)
+diff --git a/docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt b/docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06abb0203a0f76ab7b206fcf3b63e3bfb4236999
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt
+@@ -0,0 +1,10 @@
++# MF-121 (task-518 commit 1a): red evidence for the neighbourhoods source row lock
++# A refused commit attempt with only the lock file, the report-binding and report-shell-fields pins and the task file staged (lane mcreport518, 2026-12-07; message: test(126_maxbld_surface_standard): the neighbourhoods source lock, red first (task-518 commit 1a)).
++# The pre-commit typecheck refused it: project.ts has no neighbourhoods source kind yet (the lock src/tests/surfaces/report-neighbourhood-source.logic.test.ts). The report-binding pin (nine to ten sources) is a pin update; the new lock carries the red-first proof. Excerpt of the hook output:
++
++> buildo@0.1.0 typecheck
++> tsc --noEmit
++
++src/tests/surfaces/report-neighbourhood-source.logic.test.ts(91,77): error TS2367: This comparison appears to be unintentional because the types '"bylaw_resolution_lots" | "catalogue" | "coa_neighbours" | "parcels" | "user_input"' and '"neighbourhoods"' have no overlap.
++src/tests/surfaces/report-neighbourhood-source.logic.test.ts(92,41): error TS2367: This comparison appears to be unintentional because the types '"bylaw_resolution_lots" | "catalogue" | "coa_neighbours" | "parcels" | "user_input"' and '"neighbourhoods"' have no overlap.
++src/tests/surfaces/report-neighbourhood-source.logic.test.ts(92,75): error TS2339: Property 'column' does not exist on type 'never'.
+diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
+index 6aad377f8f0fb0078657d4e108b1006be2317305..7624d6bc2ce05252e26be6a8e17fbbd0d6ee533e 100644
+--- a/docs/specs/00-architecture/00_system_map.md
++++ b/docs/specs/00-architecture/00_system_map.md
+@@ -97,7 +97,7 @@
+ | 126 | `02-web-admin/126_maxbld_surface_standard.md` | MaxBLD Surface Standard (the surface descriptor as contract) | `scripts/violations/generate-spec-mirror.mjs`, `src/surfaces/_schema/surface.schema.json`, `src/surfaces/_schema/contract.schema.json`, `src/surfaces/_schema/job.schema.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/system-map.infra.test.ts`, `src/tests/golden-fingerprint.infra.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surface-registry.infra.test.ts`, `src/tests/logic-variable-groups.infra.test.ts`, `src/tests/parcel-cost-line-keys.logic.test.ts`, `src/tests/admin-lead-schemas.contract.test.ts`, `src/tests/surface-schema-drift.infra.test.ts`, `src/tests/contracts.infra.test.ts`, `src/tests/admin-placements-seed.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/parcels-lot-size-route.infra.test.ts`, `src/tests/surfaces/error-class-409.logic.test.ts`, `src/tests/surfaces/search-parity.golden.test.ts`, `src/tests/surfaces/search-web-binding.ui.test.tsx`, `src/tests/maxbld-web-pages.logic.test.ts`, `src/tests/host-policy.logic.test.ts`, `src/tests/maxbld-auth.logic.test.ts`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/safe-redirect.logic.test.ts`, `src/tests/migration-322-plan-checkout.infra.test.ts`, `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-webhook.infra.test.ts`, `src/tests/db/mf47-checkout.db.test.ts` | DRAFT |
+ | 127 | `02-web-admin/127_surface_conversion_procedure.md` | Surface Conversion Procedure (assessment, gates, commit form) | `scripts/violations/generate-spec-mirror.mjs`, `scripts/violations/generate-surface-registry.mjs`, `scripts/surfaces/_schema/surface.schema.json`, `scripts/surfaces/_schema/census/*.json`, `scripts/surfaces/{surfaces,contracts,jobs}/*.descriptor.json`, `src/lib/surfaces/generated/surface-descriptor.d.ts`, `src/lib/surfaces/generated/validate-descriptor.mjs`, `scripts/surfaces/_schema/features.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/surface-registry.infra.test.ts`, `src/tests/surface-conformance.infra.test.ts` | DRAFT |
+ | 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
+-| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts` | DRAFT |
++| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts` | DRAFT |
+ | 136 | `02-web-admin/136_mcfrontend_handbook.md` | McFrontend Handbook | `scripts/surfaces/generate-surface-handbook.mjs`, `scripts/analysis/gates/rule-map.mjs`, `scripts/analysis/mcbylaws/cite-parse.mjs`, `scripts/surfaces/_schema/surface-rule-map.json` | `src/tests/surfaces/handbook-rule-map.logic.test.ts` | GENERATED |
+ | 20 | `02-web-admin/20_stripe_web_checkout.md` | Stripe Web Checkout & Billing | `src/lib/stripe/parcel-checkout.ts`, `src/lib/stripe/client.ts`, `src/app/api/webhooks/stripe/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/lib/admin/subscription-ops-schemas.ts` | `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-checkout-actions.infra.test.ts` | ACTIVE |
+ | 21 | `02-web-admin/21_admin_user_management.md` | Admin User Management | `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[uid]/route.ts`, `src/lib/admin/user-management-schemas.ts`, `src/lib/admin/admin-audit.ts` | `src/tests/admin-set-plan.infra.test.ts` | IMPLEMENTED (P24-24B, 2026-07-11) |
+diff --git a/docs/specs/01-pipeline/57_source_neighbourhoods.md b/docs/specs/01-pipeline/57_source_neighbourhoods.md
+index 0981ab816dd5e6a40bc3ecf477965ef3e9c8edea..e5f47412534c4226e88098ab231295de0c26855b 100644
+--- a/docs/specs/01-pipeline/57_source_neighbourhoods.md
++++ b/docs/specs/01-pipeline/57_source_neighbourhoods.md
+@@ -98,7 +98,7 @@ A NON-NUMERIC key still throws at acquisition (`/positive integer/`, legacy halt
+   - data (descriptor): `neighbourhoods` writes (migrations/013_neighbourhoods.sql)
+   - upstream: none
+   - downstream: assert_data_bounds · assert_global_coverage · enrich_parcels · link_neighbourhoods
+-  - consumers: src/app/api/permits/[id]/route.ts (table neighbourhoods: 19 columns) · src/components/FreshnessTimeline.tsx (records_meta audit_table) · src/features/leads/lib/get-lead-feed.ts (table neighbourhoods: 2 columns) · src/lib/leads/lead-detail-query.ts (table neighbourhoods: 5 columns) · src/lib/leads/lead-inspect-query.ts (table neighbourhoods: 4 columns) · src/lib/market-metrics/queries.ts (table neighbourhoods: 3 columns)
++  - consumers: src/app/api/permits/[id]/route.ts (table neighbourhoods: 19 columns) · src/components/FreshnessTimeline.tsx (records_meta audit_table) · src/features/leads/lib/get-lead-feed.ts (table neighbourhoods: 2 columns) · src/lib/leads/lead-detail-query.ts (table neighbourhoods: 5 columns) · src/lib/leads/lead-inspect-query.ts (table neighbourhoods: 4 columns) · src/lib/market-metrics/queries.ts (table neighbourhoods: 3 columns) · src/lib/report-projection/read-stored.ts (table neighbourhoods: 2 columns)
+ <!-- /generated:target-files -->
+ - `src/lib/leads/lead-detail-query.ts` — implementation file this spec already names in its body; declared explicitly 2026-09-14 (was only reaching the system map through the generator's whole-document fallback scan, which an explicit Target Files list suppresses)
+ - `src/lib/leads/lead-inspect-query.ts` — implementation file this spec already names in its body; declared explicitly 2026-09-14 (was only reaching the system map through the generator's whole-document fallback scan, which an explicit Target Files list suppresses)
+diff --git a/docs/specs/01-pipeline/65_enrich_parcels.md b/docs/specs/01-pipeline/65_enrich_parcels.md
+index 1c6de50bfde3f36b5b294f6271becc44965e9075..014656306f94a2fe3ebb89b5d6b8e3c01dde9a5d 100644
+--- a/docs/specs/01-pipeline/65_enrich_parcels.md
++++ b/docs/specs/01-pipeline/65_enrich_parcels.md
+@@ -339,7 +339,7 @@ Every test file carries the `SPEC LINK` header.
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 8 columns)
+ <!-- /generated:target-files -->
+ - `scripts/lib/zoning-precedence.js` (NEW)
+ - `scripts/lib/max-build.js` (NEW v1.1 — setback table, constants, `MAX_BUILD_COLS`, SQL fragments)
+diff --git a/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md b/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
+index 883bc292f8911608cb489948bd01d903de525b83..5e0377b6c89d2ab27c5d2309a32a50a843f07037 100644
+--- a/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
++++ b/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
+@@ -2481,7 +2481,7 @@ A Committee-of-Adjustment MaxBuild will derive from the §5 MaxBuild result, wit
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 8 columns)
+ <!-- /generated:target-files -->
+ - `scripts/lib/max-build.js` — as-built constants + generators (`SETBACK_DEFAULTS`, `COVERAGE_DEFAULTS`, `buildSetbackCase`, `buildCoverageCase`, `buildSideCountCase`, `MAX_BUILD_COLS`) — documented here, owned by Spec 65
+ - `scripts/seeds/logic_variables.json` — the max-build / zoning-pass tunables of §3.3
+diff --git a/docs/specs/01-pipeline/78_optimal_lot_configuration.md b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+index 4d14eda47e38943f7bcbe89097ca4cf1bc5aa305..14d90d8031e86ae455ab77a996c6bda0d42b4834 100644
+--- a/docs/specs/01-pipeline/78_optimal_lot_configuration.md
++++ b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+@@ -1615,7 +1615,7 @@ Unsure DeepSeek items left open for the keying lane: a3 (status for "clause exis
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 8 columns)
+ <!-- /generated:target-files -->
+ - `scripts/load-permits.js` (occupancy ingest), `scripts/lib/build-norms.js` (NEW, pure),
+   `scripts/compute-build-norms.js` (NEW, Mutator), `scripts/manifest.json` (chain wiring),
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 9fcc408da1705fe4cf988e0a065bbb27af9aeeb6..c4c20e2fcb134ce2c1406e9db76cdd0cc7e4db47 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -14,7 +14,7 @@
+ 4. `Six` cell: letters D P F S H E (the six principles of Spec 126 §0a), `pass`/`n/a`/`FAIL` (Spec 128 §4.9). Applies to FE rows only.
+ 5. Locks: a RULED row's lock paths must exist; an OWED row's lock path must be a valid `src/tests/surfaces/*.test.ts` that does NOT yet exist; a `.db.test.ts` lock must be named in a CI step (test.yml). Lock: `register-locks-resolve.infra.test.ts` (FE-09).
+ 
+-**Next free id:** `FE-66`. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
++**Next free id:** `FE-67`. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
+ 
+ ## Register
+ 
+@@ -85,6 +85,7 @@
+ | FE-63 | The report option frame carries one favourite heart per option section, top right of the option card and not on its picture (RR-0652). It is drawn from HOST state only (the caller's own Tracked Lots list, the Track this lot pattern), never from the shared page response, which carries no user key; it is drawn only on a saved (tracked) lot. A press writes `user_tracked_lots.favourite_scenario_key` (the page option section id from a closed server list, or null to clear) through PATCH `/api/parcels/tracked`, waits for the server's 200 with a busy state and updates the list cache on 200; no offline queue and no instant flip (RR-0662: a dated exception to Spec 90 sections 7 and 14 for the heart). The hearted option does not move to the top on this card (RR-0661 Q1). The heart reuses the existing Button node (no new component kind, no new library). | 126 §11a.7 report sub-note; FE-34; FE-31; Spec 90 §7, §14 and Spec 99 parcel-tracked row by dated note | D pass (one page-text name, one host prop), P pass (the write is scoped by the session user; no user key in the shared page or the stored record), F pass (one PATCH verb, one existing column), S pass (the Track this lot pattern reused), H pass (busy, failed and not-loaded states drawn), E pass (phone and web read the same page texts) | Operator, verbatim (2026-11-30, RR-0641, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3273): "the favorite heart on the option you user likes the best - I bleieve that is on a card somethwere and should be added to the report"; (2026-12-01, RR-0652, :3336): "the favorite button location - It should be located on the option not on the mian image - top right corner"; (2026-12-01, RR-0661, :3376): "A1 yes ... Q1 Not on this card"; (2026-12-01, RR-0662, :3384): "1. reco approved" (the Track pattern, waits for the server, busy state, no offline queue). | RULED 2026-12-01 (RR-0661 A1, RR-0662), lock landed with the task-484 commit 5 (red evidence `docs/reports/red-evidence/MF-106/heart-row-lock-red.txt`). Lock: `src/tests/surfaces/report-favourite.logic.test.ts` |
+ | FE-64 | The report footer's "Data as of" date (brief G2) reads the lot's by-law results date, `bylaw_resolution_lots.resolved_at` (the lot's one by-law results row, keyed by `parcels.id`; the date the loading screen shows as By-law results dated), through one new source kind of the closed binding set, `bylaw_resolution_lots` (resolver migration_column with its own `table`: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and formats it (rule data_date: the Toronto day, en-CA; SUPERSEDED 2026-12-02, M-246, prior text kept, task-484 round 2: the date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed) into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date. The data_date rule binds this source only and this source only that rule. The Sources sentence stays dropped (task-127). | 126 §11a.1 closed binding set; FE-18; FE-27; FE-05; FE-34 | D pass (one field, one page text, one rule), P pass (a lot-level date, no user key), F pass (one column read inside an existing statement; no new statement), S pass (the migration_column resolver reused with a table name), H pass (no row shows the dash), E pass (phone and web draw the same footer part) | Operator, verbatim (2026-12-01, RR-0661, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376): "A1 yes A2 yes Q1 Not on this card 2. Yes approve it ..." (question 2: the footer date source); (2026-12-01, RR-0664, :3400): "1. Go 2. why is this protected? What are you talking about. approved" (the binding-sources.json sign-off). | RULED 2026-12-01 (RR-0661 Q2, RR-0664), lock landed with the task-484 footer date commit (red evidence `docs/reports/red-evidence/MF-106/footer-date-lock-red.txt`). Lock: `src/tests/surfaces/report-footer-date.logic.test.ts`. Dated note 2026-12-01 (M-246, prior text kept; FE-64 · McFrontend queue · lane mcreport484, task-484 round 1 fix; grounder G8-2 of the round 1 output review; the approved report, RR-0634 frozen, `~/Buildo-scratch/mcfrontend/report-themes/pub/B.html` line 962 "Data as of 11 Nov 2026"): the date form reads the report's own D Mon YYYY form ("30 Nov 2026"), not the en-CA form of the rule text above ("the Toronto day, en-CA"); the day is still the Toronto day. The producer passes the existing formatter `formatDateDmyFixed` (`src/lib/parcels/lot-size-entry.ts`) to the data_date rule, so `format.ts` still imports nothing. The cell text above is kept. |
+ | FE-65 | The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, `coa_neighbours` (resolver contract_id; its file `scripts/surfaces/_schema/coa-neighbours-contract.json`: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (`src/lib/report-projection/neighbours.ts`) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506. | 126 §11a.1 closed binding set; 126 items 9, 12, 13 and the 2026-12-04 note (items 14 to 18); FE-18; FE-05 | D pass (one source, one contract file), P pass (no user key; counts are server counts), F pass (no read, no statement on this card), S pass (the contract_id resolver reused, as user_input and ad_slot), H pass (no page change; a bad contract is refused by the lock), E pass (no renderer moves) | Operator, verbatim (2026-12-01, RR-0667, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418): "ASK 1 approved.  ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy ASK 3 Approved. DEFAULTS APPROVED" (ASK 1 as put, :3419: the new source coa_neighbours). | RULED 2026-12-04 (RR-0667 ASK 1), lock landed with the task-500 commit 3 (red evidence `docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt`). Lock: `src/tests/surfaces/report-neighbours-source.logic.test.ts` |
++| FE-66 | The About this lot Neighbourhood row (brief F16) reads the lot's stored neighbourhood name, `neighbourhoods.name` of the row whose id (the serial key, migration 013:5) is `parcels.neighbourhood_id` (196:8; the City id `neighbourhoods.neighbourhood_id`, 013:6, is the wrong key), through one new source kind of the closed binding set, `neighbourhoods` (resolver migration_column with its own `table`: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and sends it as stored with the text rule (a City name with a trailing "(NN)" keeps it); a lot outside every neighbourhood polygon (parcels.neighbourhood_id null, 196:23), an empty or a whitespace name sends no value (the ruled dash), never a sample. The neighbourhoods source binds the text rule and the name column only. | 126 §11a.1 closed binding set; FE-18; FE-27; FE-64; FE-05 | D pass (one field, one source, one rule), P pass (a lot-level name, no user key), F pass (one subselect inside the existing statement; no new statement), S pass (the migration_column resolver reused with a table name, as FE-64), H pass (no name shows the dash), E pass (phone and web draw the same About this lot row) | Operator, verbatim (2026-12-07, RR-0866, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4597): "We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap."; (2026-12-07, RR-0867, :4599): "1. Approved - for the new task F - ensure it has a lane assigned, dpenedancies and our leanrings above ... 3. scope - yes" (card F, task-518, the binding-sources.json sign-off in the RR-0664 form). | RULED 2026-12-07 (RR-0866, RR-0867 item 1), lock landed with the task-518 commit 1a (red evidence `docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt`). Lock: `src/tests/surfaces/report-neighbourhood-source.logic.test.ts` |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index b967be854e1d59fd02c60b8e5ff89a292190d5c9..01ef8c538879af79d470e5cfb3f7a24ccc31462b 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 65 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 66 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 65**: 65 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 66**: 66 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -226,6 +226,9 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ - **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
+   Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
+ 
++- **fe.66** The About this lot Neighbourhood row (brief F16) reads the lot's stored neighbourhood name, neighbourhoods.name of the row whose id (the serial key, migration 013:5) is parcels.neighbourhood_id (196:8; the City id neighbourhoods.neighbourhood_id, 013:6, is the wrong key), through one new source kind of the closed binding set, neighbourhoods (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and sends it as stored with the text rule (a City name with a trailing "(NN)" keeps it); a lot outside every neighbourhood polygon (parcels.neighbourhood_id null, 196:23), an empty or a whitespace name sends no value (the ruled dash), never a sample. The neighbourhoods source binds the text rule and the name column only.
++  Status: RULED 2026-12-07 · Enforced by: src/tests/surfaces/report-neighbourhood-source.logic.test.ts
++
+ ## 3. History
+ 
+ Rows retired or struck. Listed only so old citations resolve. Nothing here is a rule you must follow.
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index c2e30108a94059e3df43698ac9cacb8c13aac92c..d08128bf62dd6c7f7c8968a9fbb92ab1b158a68c 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -11,7 +11,7 @@ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { BackHandler } from 'react-native';
++import { BackHandler, View } from 'react-native';
+ import BottomSheet from '@gorhom/bottom-sheet';
+ import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+@@ -19,6 +19,7 @@ import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+ import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type HeartState, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
++import { ReportPageViewSchema } from '@/lib/schemas';
+ 
+ // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+@@ -374,3 +375,53 @@ describe('T9 the favourite heart (MF-106)', () => {
+     });
+   });
+ });
++
++// task-518 (MF-121 commit 1b; RR-0866, RR-0867 item 1): About this lot and the footer on the phone. "City lot record" (F2.1, the page text sheet.now) is drawn
++// after the Lot size value inside its row; the Neighbourhood row with no stored name shows the dash; the footer copyright is the content "© MaxBLD"
++// (G4), no longer the pending "Not yet available" (mobile-90#1, mobile-99-p1#3).
++describe('task-518 About this lot and the footer on the phone', () => {
++  const PAGE_TEXT = (rj('scripts/surfaces/_schema/report-presentation.json').page as Record<string, string>);
++  const lotTexts = (): string[] => within(screen.getByTestId('report-lot')).getAllByText(/.+/).map((n) => String(n.props.children));
++  const partText = (state: string, brief: string, role: string): string => {
++    const lot = view(state).sections.find((s) => s.id === 'lot');
++    return String(lot?.parts.find((p) => p.brief === brief && p.role === role)?.text);
++  };
++  it('page_v21: "City lot record" is drawn right after the Lot size value', () => {
++    show('page_v21');
++    const texts = lotTexts();
++    const at = texts.indexOf(PAGE_TEXT['lot.size'] as string);
++    expect(at).toBeGreaterThanOrEqual(0);
++    expect(texts.slice(at, at + 3)).toEqual([PAGE_TEXT['lot.size'], partText('page_v21', 'F2', 'row.value'), 'City lot record']);
++  });
++  it('page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash', () => {
++    show('page_v21');
++    let texts = lotTexts();
++    expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe(partText('page_v21', 'F16', 'row.value'));
++    expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet available');
++    screen.unmount();
++    show('page_all_null');
++    texts = lotTexts();
++    expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe('—');
++  });
++  it('the footer reads "© MaxBLD", with no pending text', () => {
++    show('page_v21');
++    const footer = within(screen.getByTestId('report-footer')).getAllByText(/.+/).map((n) => String(n.props.children));
++    expect(footer).toContain('© MaxBLD');
++    expect(footer).not.toContain('Not yet available');
++  });
++  it('375 px: the lot row holds "City lot record" inside the About this lot section', () => {
++    render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
++    // The Add lot size sheet also shows its own "City lot record" line (sheet.now, H0), so the About this lot one is found inside the lot section and
++    // its row: the Text sits in the value column View, which sits in the row View, whose parent is the lot box.
++    const src = within(screen.getByTestId('report-lot')).getByText('City lot record');
++    let column = src.parent;
++    while (column && !String(column.props.className ?? '').includes('items-end')) column = column.parent;
++    expect(column).toBeTruthy();
++    expect(within(column as never).getByText(partText('page_v21', 'F2', 'row.value'))).toBeTruthy();
++  });
++  it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
++    const parsed = ReportPageViewSchema.parse(view('page_v21'));
++    const lot = parsed.sections.find((s) => s.id === 'lot');
++    expect(lot?.parts.filter((p) => p.brief === 'F2.1').map((p) => [p.role, p.kind, p.text])).toEqual([['row.source', 'content', 'City lot record']]);
++  });
++});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 8b19a0e1db49b69e2d07e2233f6cff90bda2de41..3533a601d8109443ff51018f7be1bfcf8c0a8b3f 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -108,16 +108,24 @@ function picker(s: PageSection) {
+     return [node('Text', { key, className: allPending ? `${cls} ${REPORT_PENDING}` : cls, ...extra }, idx.map(ref))];
+   };
+   /** task-484: About this lot rows: each label with the value parts whose brief is its element id or a sub-id of it (F3 -> F3.1 to F3.3). */
+-  const groupRows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
++  /** task-518 (MF-121): `source` names a role whose parts (F2.1 City lot record) sit under the row's value, joined by brief only, in one column. */
++  const groupRows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
+     const vs = at(value);
++    const ss = source ? at(source.role) : [];
+     return at(label).map((li, k) => {
+       used.add(li);
+       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
+       const b = String(s.parts[li]!.brief);
+-      // vi comes from at(value), which only returns indexes of s.parts, so the part exists (§2.3 why).
+-      const mine = vs.filter((vi) => { const vb = String(s.parts[vi]!.brief); return vb === b || vb.startsWith(`${b}.`); });
++      // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
++      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
++      const mine = vs.filter(ofRow);
++      const mineSrc = ss.filter(ofRow);
+       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
+-      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...line(mine, `${key}-v-${mine[0] ?? li}`, vc)]);
++      const vcells = line(mine, `${key}-v-${mine[0] ?? li}`, vc);
++      const right = source && mineSrc.length > 0
++        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
++        : vcells;
++      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...right]);
+     });
+   };
+   const mark = (role: string): void => { const i = one(role); if (i !== undefined) used.add(i); };
+@@ -356,7 +364,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+     case 'lot_facts':
+       out = node('View', { key: s.id, testID: `report-${s.id}` }, [
+         ...P.text('heading', `${s.id}-heading`, L.h2, { role: 'header' }),
+-        node('View', { key: `${s.id}-box`, className: L.facts }, P.groupRows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst)),
++        node('View', { key: `${s.id}-box`, className: L.facts }, P.groupRows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst, { role: 'row.source', col: L.factValueCol, cls: L.factSource })),
+       ]);
+       break;
+     case 'legal':
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 8d4b26c7759fa8b7ccf022f3abbf0bc4054df118..562353e723d9f5188174da114faa06be6fa4e529 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -182,6 +182,10 @@ export const REPORT_PAGE_LAYOUT = {
+   factLabel: 'flex-1 text-[16px] leading-[24px] font-normal text-report-muted',
+   factRowFirst: 'flex-row justify-between gap-[12px] py-[12px]',
+   factValue: 'text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums',
++  // task-518 (MF-121): a row value with its source words under it (F2.1 City lot record, the approved report's .src line: 13/18, soft); the column
++  // shrinks so a long value wraps inside the row at 375 px.
++  factValueCol: 'shrink items-end',
++  factSource: 'text-right text-[13px] leading-[18px] font-normal text-report-soft',
+   legal: 'text-[14px] leading-[20px] font-normal text-report-muted',
+   footer: 'gap-[8px] border-t border-report-line pt-[16px]',
+   footerText: 'text-[14px] leading-[20px] font-normal text-report-soft',
+
