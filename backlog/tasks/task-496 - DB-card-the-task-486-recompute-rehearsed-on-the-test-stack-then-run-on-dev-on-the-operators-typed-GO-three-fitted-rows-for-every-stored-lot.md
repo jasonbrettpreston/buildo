@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdb496'
 created_date: '2026-12-03T14:58:00Z'
-updated_date: '2026-12-07T14:04:00Z'
+updated_date: '2026-12-07T14:21:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -657,4 +657,7 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v4 replaces v
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v5 replaces v4 after the plan grounder Marlin-Rule-P496 fold-checked v4 and found one new HIGH (N1): the job blocks are always run by absolute path, because the alive check of the long step matches the block path in the running command; three one-sentence points (N2 to N4) are folded with it. Operator rulings today: RR-0861 (storage over the 1,650 line on dev, this job only: yes) and RR-0862 (one read-only look at dev before the rehearsal: yes; run 08:58, start state as the plan assumed, ~/Buildo-scratch/lanes-20261207/mcdb496/dev-read/dev-read.out).
 
 2026-12-07 taken on the board at lane launch (lane mcdb496, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb496, branch wf2/mcdb496), RR-0240
+
+2026-12-07 stage 1 build (lane mcdb496): job folder ~/Buildo-scratch/dbjobs/MB119-GO2 built from MB119-RECAP/blocks per PLAN-496-v5 section 3 (form B, no driver); MB119-RECAP read only. New: blocks/p0.zsh, rehearse.zsh, blocks/moves.cjs, blocks/audit-count.sql.txt, the keys files (inc6-517df6c22.json byte copy, pin-cc64627fb.json, new-keys.json 94 a lot, census-want.json, moves-want.tsv, settings-want.json, audit-want.txt). Dry tests on files: 58 PASS, 0 FAIL (dry/out/SUMMARY.txt). Waits on the orchestrator: the two expected audit counts (catalogue :144 and :148) from blocks/audit-count.sql.txt on the test stack post rows; until then audit-want.txt holds a PENDING placeholder that makes keys_ok refuse, and BLOCKS.sha256 is not pinned.
+Deviations from the plan text, recorded: (1) the audit query is one pinned file, blocks/audit-count.sql.txt, used by the orchestrator now and by c3; (2) census.cjs derive takes --want-computed (pin CENSUS_COMPUTED 11526) for idem#1; (3) keys_ok also refuses while audit-want.txt holds a placeholder; (4) the lot 173273 check reads c3-rows.tsv (rear_yard_fit_m at 5 decimal places) so it is testable on files; (5) a marker must name r-restore on both targets, the test-stack drill runs r-restore from step verified with no marker; (6) the warn-row count reads status computed and value above the catalogue bound, a lane reading, recorded only, not pinned.
 <!-- SECTION:NOTES:END -->
