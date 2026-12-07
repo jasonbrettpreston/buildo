@@ -1,0 +1,111 @@
+{
+ "$comment": "Pre-registration, task MF-121 (task-518, card F: finish the built report sections, the footer and lot information: the Neighbourhood row of About this lot bound to the lot's stored neighbourhood name through one new source kind, the City lot record words after Lot size, and the phone copyright; lane mcreport518), prereg 1, round 255 (claimed in ~/Buildo-scratch/ids/round-255 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-518 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-121-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched (the new read is the neighbourhood name, a lot fact, never a by-law number), so every CoA total below is copied by script from prereg-MF-120-1.json (round 253, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: the lot size is shown as stored, frontage x depth is never compared with it), FE-15 (the McFront proof canaries a to f), FE-18 (every displayed field binds to a source in the closed set), FE-34 (the page contract: report-page.json is the one page table), FE-64 (the precedent: a stored source kind with its own table, read inside the one static parcels statement, no value shows the dash). The new register row of the neighbourhoods source lands with its lock in commit 1a and is named in words in the messages. The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 255,
+ "task": "MF-121",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-15",
+  "FE-18",
+  "FE-34",
+  "FE-64"
+ ],
+ "rulings": [
+  "RR-0867 (MD:4599, \"1. Approved - for the new task F - ensure it has a lane assigned, dpenedancies and our leanrings above ... 3. scope - yes\"): card F, task-518; scope = what draft v3 draws plus later rulings",
+  "RR-0866 (MD:4597, \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"): the Neighbourhood row reads the stored neighbourhood name",
+  "RR-0871 (MD:4607): Sides and the By-laws that apply list leave for task-520; the This-lot box and the phone options sheet are task-521 (the orchestrator Reading)",
+  "RR-0868 (2026-12-07, \"TASK 345 recommendations approved.\"): nothing retired in task-518",
+  "RR-0864 (MD:4589): section by section; the split of task-518 into task-518 and task-522 is the orchestrator Reading under it (MD:4621), not an operator ruling",
+  "RR-0794 (MD:4170, \"obviously the current one\"): the approved design is draft v3",
+  "RR-0664 (MD:3400, \"1. Go 2. why is this protected? What are you talking about. approved\"): the protected-file sign-off form for binding-sources.json"
+ ],
+ "plan_ref": "backlog task-518 Implementation Plan (PLAN-518-v3, plan review round 1); docs/reports/reviews/task-518/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit 1a: src/tests/surfaces/report-neighbourhood-source.logic.test.ts (new lock: the kind, RS-1 both ways, the parcels statement joins neighbourhoods.id = parcels.neighbourhood_id, pageBindings refuses a rule other than text or a column other than name); report-binding (ten sources), report-shell-fields (the subselect), surface-conformance, customer-report-read (the lot-columns pin); red first by a refused commit",
+  "commit 1b: the lock gains F16 bound with rule text and the projection cases (stored name as stored, null, empty and whitespace send no value); report-page.logic (F2.1 a content part, G4 content, every bound content key resolves, the footer copyright equals the shared footer text, P1 plant re-pointed, TG4 75 to 74); report-schema.logic E-GAP (168 / 139 / 90 / 49 / 6 / 23); report-page.ui and the mobile behaviour test (City lot record after Lot size, the copyright, the dash, 375 px); red first by a refused commit"
+ ],
+ "expected_other_moves": [
+  "binding-sources.json: the kind neighbourhoods (resolver migration_column, table neighbourhoods) joins the closed set, by dated note; the policy ledger gains its chk3-binding-source row; the panel MF-121 is written",
+  "Spec 135 gains the neighbourhoods source row and the Next free id line moves to FE-67 by dated note; Spec 136 and surface-rule-map.json follow their generator",
+  "report-v2.decl.json gains the field neighbourhood_name (parcel.neighbourhood.name, source neighbourhoods:name, rule text); the 72 report goldens move by the decl hash only",
+  "read-stored.ts: the one static parcels statement gains the neighbourhood name subselect; src-sql-ledger.json follows its generator",
+  "report-page.json: F16 bound, F2.1 a new lot_facts content part (row.source, sheet.now), G4 bound to content footer.copyright; their task-518 tags and the F2.1 owed entry removed; every other task-518 tag retagged task-520, task-521 or task-522; page-text.json gains footer.copyright",
+  "the page goldens gain lot.neighbourhood.value in each response fixture by hand and their trees by capture; the landing sample loses its footer copyright illustrative key; the schema reference page prints the gap table over 168 rows"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
+}
