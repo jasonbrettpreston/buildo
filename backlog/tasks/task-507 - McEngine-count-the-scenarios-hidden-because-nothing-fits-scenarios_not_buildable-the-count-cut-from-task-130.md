@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T04:57:00Z'
+updated_date: '2026-12-07T05:03:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -503,4 +503,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-06 lane mcengine507, deviation note (prereg 2; ruled by a separate grounder, ~/Buildo-scratch/lanes-20261206/mcengine507/GROUNDER-PREREG2.txt). The third commit C attempt passed the related run and was then refused by the McBylaws gate cite arm, verbatim: "FAIL:C:not-ruled:core.3" "FAIL:C:not-ruled:core.11" "GATE FAIL" (docs/reports/lanes/2026-12-06/mcengine507/refused-C-3.out). Cause: commit A (a8e422cdb) listed the two Spec 132 handbook clause ids core.3 and core.11 in the prereg rules list, and they are not register rows (cite-arms.mjs:200-201). Remedy: prereg-MB-119-2.json, round 252 (claimed by the orchestrator in ~/Buildo-scratch/ids/round-252), rules M-64, M-246, M-476, R-EP, R-JP, the two clauses named as text in plan_ref, committed alone with this card directly below C; prereg-MB-119-1.json is not edited. Precedents: a76f2aa7c (prereg-MB-117-2) and 78bd0b30c (prereg-MB-118-2). The Files line gains the prereg-2 path. The loop record round-92 is re-written after the prereg-2 commit, its reason naming prereg-MB-119-2 (round 252).
 
 2026-12-06 lane mcengine507: prereg 2 landed as 9304f4228 (round 252, alone with this card; the card file carried the C notes already written in it, being one file). Loop record round-92 re-written after it with the same loop-gate run --write command (decision revert), its reason naming prereg-MB-119-2 (round 252); re-staged with C.
+
+2026-12-07 lane mcengine507, records: correction to the migration-340 test note above: in the migration 340 infra test (src/tests/migration-340-*.infra.test.ts) the check is at line 40 and the TRUNCATE RED plant at line 74 (not :41 and :73). Review diff measured on b10aeffc1 with node scripts/hooks/check-lane-close.mjs --review-diff task-507 (exit 0): total 331,649 characters, over the 200,000 stop; the step's golden explained-diffs.json alone 139,609, over the 110,000 part bound. The output review is not started; the size goes to the operator under the plan's section 10 (RR-0845, RR-0688).
 <!-- SECTION:NOTES:END -->
