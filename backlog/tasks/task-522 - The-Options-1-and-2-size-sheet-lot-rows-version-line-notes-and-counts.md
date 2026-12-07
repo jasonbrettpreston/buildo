@@ -1,10 +1,11 @@
 ---
 id: TASK-522
 title: 'The Options 1 and 2 size sheet: lot rows, version line, notes and counts'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport522'
 created_date: '2026-12-07T18:32:00Z'
-updated_date: '2026-12-07T21:38:00Z'
+updated_date: '2026-12-07T23:42:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -17,6 +18,17 @@ references:
   - docs/reports/reviews/task-522/seat-integration-1.md
   - docs/reports/reviews/task-522/seat-reality-check-1.md
   - docs/reports/reviews/task-522/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 1012
@@ -520,4 +532,6 @@ v1 sentences kept whole, with text appended after them:
 - the C1 report-page.ui line
 - the C1 mobile reportPage.behaviour line (its "checked unchanged" became "checked, not edited")
 - the C2 not-evaluated test line
+
+2026-12-07 taken on the board at lane launch (lane mcreport522, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport522, branch wf2/mcreport522), RR-0240
 <!-- SECTION:NOTES:END -->
