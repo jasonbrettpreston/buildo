@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.452Z file_sha256=51bd029560bb450f9f156043cedfa111492a9434943035b7437f5a67eac0f76b prompt_sha256=78ba1ce7c5c34cc54ee485bb53037bb5f2b19a02e8e873591ad9bcdf5b59f5d5
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — inc-1 Built state "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served" and AC #2 "Options 1 and 2 show "Front yard … (estimated)"" — plan C1 "one content part, role size.row.sub, brief B9.14.1, content row.estimated" — no C1 step declares or serves a value for the Front yard row (the label is renamed, the B9.14 value part is untouched, and inc-1 records B9.14 as NOT-BOUND), so the sub part's gate never fires and the "(estimated)" half of AC #2 cannot render on any option — name the declaration and read that serves front_setback_used_m (or a lot column) for row.front_yard in C1, with one planted lot that has a value and one that does not.
+BUG severity=MED — AC #2 "a lot with no value shows the dash alone" — plan C2 "true only when the producer sent o<o>.row.front." — the key is written row.front (not row.front_yard) and "the producer sent" is the same predicate as the row part being built, which happens on a dash lot too, so the sub part can attach to a dash and the flag cannot express the dash-alone clause — gate yard_o<o> on a non-empty parsed row.front_yard value and spell the key in full.
+BUG severity=MED — Description "Option 2, when it shows a wall width, adds "The front and rear walls are taken at the narrowest width of the lot."" — plan C2 "true only when sheet_o2 and the producer sent o2.row.buildable_width" — C1 builds the B9.21 row on every option with "the dash wherever the option has no stored row", so if "sent" means the part is built, Option 2 adds the narrowest note while showing a dash, which the clause forbids — condition width_o2 on a non-dash front_rear_wall_width_m value and add a dash-lot test.
+BUG severity=MED — Not in scope "Footer and lot information (task-518)." — plan C1 "The existing F7 row and its goldens move: a never-enriched lot reads the dash there too." — F7 Corner lot is an About-this-lot (lot information) row and no pasted clause names a change to it, so C1 moves another card's surface and goldens by side effect — record the F7 dash on task-518's card (or an operator ruling) before the golden movement ships.
+DEFER severity=LOW — AC #8 "The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15)." — plan C2 "Kept green: canaries a to f" — the clause rests on an assertion only, no launch step or PASS line in Section 6 runs mcfront-proof.infra.test.ts — add the command and its PASS line to Section 6.
+DEFER severity=LOW — AC #10 "Every named test went red at the parent, then green" — plan C2 "report-honest-k2b: checked green; the reason part stays first and keeps its key" — named tests are kept green at the parent, so the clause read literally does not hold for them — restate AC #10 as red-first for the tests this card adds or re-pins and list the kept-green ones as unchanged.
+MET — AC #1 — plan C1 — "becomes CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END" gives the Corner lot dash on a never-enriched lot, with the Heritage, Ravine and B9.21 rows added.
+MET — AC #3 — plan C1 page-text.json — "Calculated {date} · by-law data version {version}" with versionLine returning null when either column is absent, which is the dash case.
+MET — AC #4 — plan C1 — "B7 cost.sub becomes content tile.cost.sub" from open-questions.md:1087.
+MET — AC #5 — plan C2 — "exception_o1, exception_o2: true only when sheet_<o> and the formatted exception number" ties the exception note to a shown option of an exception lot.
+MET — AC #6 — plan C2 — "fill details is [...labels, ...notes].length, the length of the combined list" is rows shown plus notes shown, computed server-side.
+MET — RR-0742 item 3 — plan C2 — "This lot is in zoning exception area x{number}" built "as the default pending RR-0742 item 3", matching the ruled v3 wording default.
+MET — RR-0868 — plan Section 2 and C2 — "Retiring rows: nothing (RR-0868)" and the two five-notes owed entries rewritten, not retired.
+MET — RR-0882 — plan Section 5 — "Review parts: part 1 = C0 + C1; part 2 = C2 + C3" cut at the commit lines within the 200,000 stop.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 4
+Rules met: none
+
+---
+⏱  125101ms (125.1s)
+📊 Tokens — total: 52859, input: 22319, output: 30540, reasoning: 29392

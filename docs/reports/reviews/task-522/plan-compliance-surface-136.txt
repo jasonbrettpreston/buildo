@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.451Z file_sha256=255c2b3e440f48d99c58167435056bd4ab5f7bbb932d12a8ff670c8d31fbf74e prompt_sha256=11056385626f97beafcda51330916c140d5a8be3b9042fb6875d034cd7ada6f5
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH, fe.64 "The data_date rule binds this source only and this source only that rule." , plan C1 "a dated note on the FE-64 row records the second member and states that it amends \"rule binds this source only and this source only that rule\" to two rules" , a second rule (version_line) is put on bylaw_resolution_lots and a RULED clause is amended by a lane-authored dated note whose only backing is RR-0867 item 3, a scope word, which is no authority to change a binding rule , fix: obtain an operator ruling that amends FE-64 to two rules (with the register row and the panel, Spec 126:782) or bind table_version as its own ruled source kind.
+
+BUG severity=HIGH, RR-0867 item 3 "scope = what v3 draws plus later rulings. v3 draws \"4.37 m (estimated)\", the version line, the fixed notes and the counts." , plan "Note 1, the floor-area limit sentence (B-current.html:1810). No declared field or catalogue row holds it." with C2 "v3 orders floor-area, front yard, simple box, storeys, exception (B-current.html:1809)" , a note inside the operator-approved design (RR-0794, B-current.html:1809 to :1811) is dropped from the card and parked as "NO TASK" with no pasted ruling deferring it , fix: get the operator word to defer note 1, or build it as the ruled pending text of fe.34 (Q-G4 a, never a value).
+
+BUG severity=MED, fe.05 "the front end may show more, never derive differently; every number from McBylaws; no maths in the UI" , plan C2 "the marker is `${[...all.slice(0, i), p].length}.`, the array-length form (no plus, no numeral; ReportBinding.tsx:13-14)" , the phone computes each note's displayed number from array position in component code, outside the no-maths lock's scan ("report-no-maths.logic.test.ts:28 scans src/lib/surfaces/report"), and no deviations row is written as fe.45 requires , fix: have the server send each note's number or marker as a part, or record a deviations[] row with an adjudicator and date.
+
+DEFER severity=MED, fe.41 "the heading is a content template filled with the count of items (a derived value, server-built)" , plan C2 "core.ts widens the existing fill mechanism (:563-575, summary fill: count, built as a Set size at :570) to option sections" , no pasted clause or ruling names a fill inside an option section, the fill grant in FE-41 is the summary heading only , fix: record the widening as a dated note or ruling on FE-34 and FE-41 before the option-sheet fills are built.
+
+DEFER severity=LOW, fe.44 "one toggle covers every area and length and is remembered per user; the default is imperial" , plan C1 "B9.21 after Footprint: label row.buildable_width, value front_rear_wall_width_m ... rule len_ft_m_paren" plus the landing fill "19.1 ft (5.81 m)" , the new length row ships both units in one string with no toggle wiring, so this length sits outside the one-toggle clause until the owed units lock lands , rationale: FE-44 is OWED, the row reuses the existing ruled paren form, and the toggle is its own build.
+
+DEFER severity=LOW, fe.64 "The date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed" , plan C1 "versionLine gives \"Calculated 11 Nov 2026 ...\" ... {date} = formatDataDate(resolvedAt, dmy) (:97-101)" against "fills the page text panel.size.ver through versionLine with formatDateDmyFixed" , two different formatter names are given for the same value, so it cannot be read which one ships , fix: name one function, the D Mon YYYY form, for both the footer date and the version line.
+
+MET, fe.06, plan C2 "the existing reason value part (permitted, reason_text) first, keeping its key, when reason_<o>" , the not-evaluated reason is kept and stays first on a not-evaluated option.
+
+MET, fe.15, Acceptance "#8 The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15)" , the canaries are in the acceptance criteria.
+
+MET, fe.27, plan C1 "values bound to the declared is_heritage_designated, is_in_ravine_protection_area, is_corner_lot (seed-report-v2.mjs:474-476)" , the three lot rows bind existing declared parcels columns.
+
+MET, fe.34, plan C1 "one content part, role size.row.sub, brief B9.14.1, content row.estimated \"(estimated)\"" , the new non-field text is a content page part, one of the allowed part forms.
+
+MET, fe.53, plan section 0 "Re-read Spec 126 §11b.3 (126:971) and §11b.7 (126:1054), as fe.53 asks (Spec 136:190), and record it" , the pointer read is a launch step.
+
+MET, fe.56, Acceptance "#10 Every named test went red at the parent, then green, and the station suite passed." , each lock is proven red before green.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 36   Unmet: 5
+Rules met: fe.06, fe.15, fe.27, fe.34, fe.53, fe.56
+
+---
+⏱  96317ms (96.3s)
+📊 Tokens — total: 50698, input: 27581, output: 23117, reasoning: 21842

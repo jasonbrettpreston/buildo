@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.462Z file_sha256=ef29a4a1b881b04d82e953392700a37fea41f4da302a70e1b9edf3e0f9d36d8c prompt_sha256=ba6f16c696a4a38507792988c4e1162fd9709a3ffc3f8bf66dc5aa9dfeba5ede
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #2 "a lot with no value shows the dash alone" — plan §2 C2 "width_o2: true only when sheet_o2 and the producer sent o2.row.buildable_width" and "yard_o1, yard_o2 (built in C1): true only when the producer sent o<o>.row.front" — both flags test that the part was sent, not that a value is present, so a dash row still draws the "(estimated)" sub part and the narrowest note, which the card forbids ("When the value is absent the row shows the dash with no "(estimated)" beside it" and "Option 2, when it shows a wall width, adds") — fix: predicate yard_<o> and width_o2 on a non-empty formatted value, as reason_<o> ("a non-empty string") and exception_<o> ("is non-empty") already are, and add a RED test on a dash row.
+
+BUG severity=HIGH — card Not in scope "Footer and lot information (task-518)" — plan §2 C1 "The existing F7 row and its goldens move: a never-enriched lot reads the dash there too." — the plan changes the rendered value of an existing row (F7) that no pasted clause, acceptance criterion or ruling names, inside the area the card hands to task-518, so behaviour is added and an out-of-scope surface moves — fix: keep the corner CASE behind an alias read only by the o1 and o2 Corner lot bindings, or move F7's display change to a named owed entry owned by task-518.
+
+DEFER severity=MED — card Description "Dead task-127 (GAP.4: version line, disclosure_count, B9.23) joins it with the dead label, in the RR-0863 item 1 form" — plan §7 "task-127 (GAP.4): closed by this card (dead label, RR-0863 item 1 form)" — no commit, no backlog command and no lane-report record applies the dead label; C3 names only "review records and MF-127.json finished" — fix: add the backlog CLI step that writes the dead label and record its output in C3.
+
+DEFER severity=MED — Acceptance #5 "Options 1 and 2 show their fixed notes only when shown" — plan §2 C2 "sheet_o1, sheet_o2: true only when the option's shown_as is shown" against "A not-evaluated option still builds its sheet (project.ts:381): it shows the reason note when worded and no fixed, narrowest or exception note." — both hold only if shown_as is never the shown value on a not-evaluated option, which the plan never states, so such an option can carry 4 notes where the C2 test expects "Notes (1)" — fix: state the shown_as values or add an evaluated predicate to the fixed, narrowest and exception note flags.
+
+DEFER severity=MED — Spec 99 §6.5 "gate conditions must be stable; never gate on `isFetching`" — plan §2 C2 "the count chip is already drawn when not pending on both (ReportPage.tsx:86, :98; ReportBinding.tsx:212-218); the phone UNSHOWN entry (:64) stays for a pending chip" — the plan keeps a visibility gate on the files this card edits without naming the signal behind "pending", which is the banned shape if it is a fetch status — fix: name the projection-pending flag the chip reads and assert it in reportPage.behaviour.
+
+DEFER severity=LOW — card Scope 4 "Each closed gap removes its task-518 tag or owed entry in the same commit, and that commit re-runs node scripts/analysis/report-schema.mjs --write (task-345 R6)" — plan §2 C1 "Same regenerations as task-518 (section 6)." and C2 "Same regenerations." — the required report-schema.mjs --write run is inherited by pointer, not named in either gap-closing commit, so nothing pins it to C1 or C2 — fix: name node scripts/analysis/report-schema.mjs --write and its PASS line inside C1 and C2.
+
+MET — Acceptance #3 — plan §2 C1 "a pure versionLine(resolvedAt, hex, text, dmy) that returns text with {date} = formatDataDate(resolvedAt, dmy) (:97-101) and {version} = the first 8 of hex, or null when either is absent" — the lot's by-law row date in Toronto day, the first 8 of 64 hex, and the dash when the row is absent.
+
+MET — Acceptance #1 — plan §2 C1 "is_corner_lot (:44, read bare; NOT NULL DEFAULT false, migration 174:18) becomes CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot" — a never-enriched lot reads the dash instead of a false No on the Corner lot row.
+
+MET — Acceptance #7 — plan §2 C1 "E-GAP: 168 → 158 rows, gaps 129, with a task 80, NO TASK 49." with C2 "E-GAP: 158 → 154 rows, gaps 125, with a task 74, NO TASK 51." — the two commits land the card's 154 rows, 125 gaps, 74 with a task, 51 NO TASK.
+
+MET — RR-0882 "one card in two review parts cut at the commit lines, stop 200,000" — plan §5 "Review parts: part 1 = C0 + C1; part 2 = C2 + C3." and "Total | | 140,000-185,000" — one card, two parts cut at the commit lines, under the 200,000 stop.
+
+MET — RR-0742 item 3 "not answered ("he asks what it means"); the exception sentence is built in v3 wording as the default, pending it" — plan §2 C2 "the x{number} sentence is v3 wording, approved by RR-0794, built as the default pending RR-0742 item 3" — built as the v3 default with the open item named.
+
+MET — Spec 99 §3 "Adding a field to the mobile app requires adding a row here" — plan Files "mobile/src/lib/schemas.ts, mobile/src/components/surfaces/ReportBinding.tsx" and C2 "the phone replaces P.text at ReportBinding.tsx:235 with one row per note" — the mobile edits are renderer and schema only, no new store, MMKV field or routed field, so no §3 row and no §4 query-key row is owed.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 6
+Rules met: none
+
+---
+⏱  84300ms (84.3s)
+📊 Tokens — total: 54632, input: 33248, output: 21384, reasoning: 19882

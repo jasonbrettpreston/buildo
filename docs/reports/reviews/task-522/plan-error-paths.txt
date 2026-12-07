@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T20:48:51.466Z file_sha256=73fcfbb806b7ea2f93bac3e10fc5d1cff67717ac7229689dd4919b8f4c2eb96a prompt_sha256=efad7e91ad1656a4cbc97b749f570752f64e8fcf352ac9400f1419ee6aff5bd7
+🔍 Lens review of docs/reports/reviews/task-522/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=MED — plan C1 report-page.logic tests "the version line reads the exact string on a planted tree." — only the bound version-line case is pinned at page level; the no-results dash the Description requires (a lot with no by-law results row shows the dash) is never rendered in any test, and the landing capture throws on a dash, so an empty or literal-placeholder render passes green — add a RED that plants a lot with no bylaw_resolution_lots row and asserts the dash alone on o1/o2 web and phone.
+
+DEFER severity=MED — plan C1 read-stored.ts "PARCEL_SQL (:44-53) gains (SELECT encode(l.table_version,'hex') FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS table_version" — the plan does not pin which statement supplies the hex to versionLine while the date comes from "RESOLUTION_SELECTED (:58) becomes ['resolved_at','table_version']", so if the pair is read by two statements a by-law re-run between them shows an old date with a new hex and no guard catches it — state one statement that selects resolved_at and table_version together and read the pair from it.
+
+BUG severity=MED — plan C1 project.ts "The page text is read once at load with a check that it holds {date} and {version} (the NBR_TEXT check form, :230-231)." — no equivalent load check that panel.note.exception holds {number}, even though "one value part bound to exception_number, rule exception_note, when exception_<o>" substitutes it on an exception lot, so a missing placeholder ships a literal {number} to a customer — add the same NBR_TEXT check for {number} on panel.note.exception.
+
+DEFER severity=LOW — plan C1 read-stored.ts "parcel_id is the key of bylaw_resolution_lots (282:56), so it is the same one row as resolved_at" — if parcel_id is not unique the scalar subquery raises more than one row returned on every lot read, cannot see migration 282:56 — grounder confirms the unique key before C1 relies on the scalar subquery.
+
+DEFER severity=LOW — plan C2 flags "yard_o1, yard_o2 (built in C1): true only when the producer sent o<o>.row.front" — sent is undefined; if the producer emits row.front with a dash the (estimated) sub renders beside a dash, against the requirement that an absent value shows the dash with no (estimated) beside it — define the flag as a non-dash front value and add a RED plant where row.front is a dash.
+
+REJECT — plan C2 counts "fill details is [...labels, ...notes].length, the length of the combined list (the FE-05 form, no PlusToken)" — looks like a re-render could double count — handled: the length is recomputed per section and never shared, so a repeat render is a no-op.
+
+VERDICT: FAIL on error-path safety
+Paths walked: version_line null/dash render; version_line date+hex pairing; Corner lot null lineage; Buildable width absent row; exception note {number}; not-evaluated reason note and count; count fill recompute (double render); flag gating on a not-shown option; capture on a dash; retry/time-out (none present); double-submit of counts (read-only)   Unguarded: 2
+
+---
+⏱  67591ms (67.6s)
+📊 Tokens — total: 49492, input: 34228, output: 15264, reasoning: 14525

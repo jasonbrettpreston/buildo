@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.453Z file_sha256=e49693ac63586de1dfe675546a41aab5441bf14b3e021824742ae909d7dd50bd prompt_sha256=f5560445dc82c8e132a4f0668a627de3d47cc64c87aa965fc5f02077fd08e934
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — "Footer and lot information (task-518)." — plan section 2 C1 "The existing F7 row and its goldens move: a never-enriched lot reads the dash there too." — the plan changes F7, a lot-information row, which the card puts out of scope for task-518 — remove the F7 change from this card, keep the Corner lot guard limited to the Options 1 and 2 sheet rows, or defer F7 to task-518
+
+BUG severity=HIGH — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan section 3 C1 "report-page.ui and the mobile goldens via the captures." — the plan relies on mobile golden snapshots, which Spec 98 §4 excludes, and the dated note exempts only render smoke and screen-behaviour tests — drop the mobile golden test from this card and rely on the screen-behaviour test, or obtain an operator ruling that allows goldens
+
+DEFER severity=MED — Acceptance #10 "Every named test went red at the parent, then green, and the station suite passed." — plan section 3 "Kept green: canaries a to f; report-no-maths; the FE-05 pin of 15; the MF-106 heart-row word lock ...; the --check drift tests; the mobile suite." — the plan never mentions the station suite, so acceptance #10's station-suite pass is unverified — add a station-suite run and its PASS line to section 6
+
+DEFER severity=MED — Acceptance #7 "The generated gap table reads 154 rows: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap (re-derived at launch)." — plan section 3 C2 "E-GAP: 158 → 154 rows, gaps 125, with a task 74, NO TASK 51." — the plan's E-GAP line omits the 6 retirements and does not state how they are verified, so acceptance #7 is at risk — add the 6 retirements to the E-GAP line and assert the full table
+
+DEFER severity=LOW — "Options 1 and 2 notes, a numbered list, in this order:" — plan section 2 C2 "v3 orders floor-area, front yard, simple box, storeys, exception (B-current.html:1809); the card's list is a list, not an order." — the plan's rationale contradicts the card's explicit order requirement, though its step order happens to match the card — delete "not an order" and state the card's order is followed
+
+MET — Acceptance #5 "Options 1 and 2 show their fixed notes only when shown, the exception note only on an exception lot, the reason note first only on a not-evaluated option, and 'Notes (N)' equal to the notes shown." — plan section 2 C2 — plan C2 defines sheet_o, reason_o, exception_o, width_o, yard_o and counts notes from built parts
+MET — Acceptance #6 "The tile reads '(N details)', equal to the rows shown plus the notes shown." — plan section 2 C2 — plan C2 fills details with [...labels, ...notes].length
+MET — RR-0882 "one card" — plan section 5 "two review parts at the commit lines, stop 200,000" — plan has one card, two review parts, total 140,000-185,000 under 200,000
+MET — RR-0867 item 3 "scope - yes" — plan section 2 C1/C2 — plan builds the version line, fixed notes, counts and "(estimated)" that v3 draws
+MET — RR-0742 item 3 "not answered ... the exception sentence is built in v3 wording as the default, pending it." — plan section 2 C2 — plan builds the exception note in v3 wording, pending the ruling
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 3
+Rules met: none
+
+---
+⏱  146101ms (146.1s)
+📊 Tokens — total: 64366, input: 21446, output: 42920, reasoning: 42039

@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.458Z file_sha256=6150ff6438ba04a7d6cc0a8bf64bc43cf67809ea17fdbedb4a82788863231508 prompt_sha256=b0cc4382d0c962004577345a17edeb58ef8196b313812ea03a564a1a3cddf4d2
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-522 Dependencies "at 5784c2010 it bound none of row.estimated, B9.14.1, row.front_yard or row.buildable_width" — plan section 0 "- Launch grep so C1 reuses what exists: git grep -n -e \"row.estimated\" -e \"B9.14.1\" -e \"row.front_yard\" -- scripts src mobile." — the plan promises a check over four keys but the command greps three, so a pre-existing row.buildable_width binding would escape the reuse check and B9.21 would duplicate it — add -e "row.buildable_width" to the launch grep.
+
+BUG severity=MED — Card Not in scope "- Footer and lot information (task-518)." — plan C1 "The existing F7 row and its goldens move: a never-enriched lot reads the dash there too." — the corner CASE changes an existing F7 row (and its goldens) that no acceptance criterion names and that the card assigns to the closed parent task-518, so this card alters another card's delivered surface — keep the CASE off the F7 read or move the F7 change into task-518's record with its own acceptance line.
+
+DEFER severity=MED — Card Scope 3 "the sheet, reason, exception and width flags" with Not in scope "A stored flag for \"(estimated)\": none is needed now" — plan C2 "yard_o1, yard_o2 (built in C1): true only when the producer sent o<o>.row.front." — two page flags (and their hand edit of the landing response_fixture) sit outside the card's enumerated flag list and no pasted clause names them — add them to the card's Scope 3 before lock, or have the producer omit the sub part when the value is absent so no flag is needed.
+
+DEFER severity=MED — plan-protocol dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder" — plan section 6 "Per Spec 08 :359, plus a Self-checklist (00_engineering_standards.md:288)." — this card's own review names neither the Spec 08 section 7 lens set nor the separate grounder step (and the card record says "three seats") — name the lens-set command and the grounder step in section 6.
+
+DEFER severity=MED — Acceptance #10 "Every named test went red at the parent, then green, and the station suite passed." — plan section 3 C2 "Kept green: canaries a to f; report-no-maths; the FE-05 pin of 15; ... the mobile suite." — no station-suite command or PASS line appears in the section 6 command list, so the last clause of #10 has no implementer — add the station suite to section 6 with its PASS line and a launch record.
+
+DEFER severity=LOW — plan-protocol section 4 item 3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — plan section 6 "The review is run in the two parts above under RR-0882 (stop 200,000)." with traps only "Trailers: Task task-522, McFrontend-Task MF-127." — no push review covering C0 to C3's contents, suite, gates, ids and operator tty step is written — add a push paragraph naming the four commits, their suite and gates, the ids and the tty step.
+
+DEFER severity=LOW — plan-protocol section 3 "Rulings: only when a search of the record finds none; the search is quoted." — plan "derived from the v3 formula (rows plus notes), not a quoted ruling" — the count rule is stated as neither a ruling nor a quoted search, so the section 3 form is not shown for it — quote the search (the grep of the decisions record for the details/count wording) in section 5 beside the size search.
+
+MET — Acceptance #6 "The tile reads \"(N details)\", equal to the rows shown plus the notes shown" — plan C2 "fill details is [...labels, ...notes].length, the length of the combined list" — both counts come from the built parts on the server.
+
+MET — RR-0882 "one card" — plan section 5 "two review parts at the commit lines, stop 200,000" and section 6 "The review is run in the two parts above under RR-0882 (stop 200,000)."
+
+MET — RR-0868 "the rows v3 does not draw are kept and marked not a gap; nothing retired" — plan C1 "which both stay in From above" and Description "Retiring rows: nothing (RR-0868)."
+
+MET — RR-0871 "Sides and the By-laws list are task-520's." — plan C1 "the version line is bound, B9.16 stays pending until task-520".
+
+MET — RR-0742 item 3 "not answered ... the exception sentence is built in v3 wording as the default, pending it" — plan C2 "the x{number} sentence is v3 wording, approved by RR-0794, built as the default pending RR-0742 item 3."
+
+MET — plan-protocol section 5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan section 5 "Size (GUESS, not measured; the search quoted: ...)" and "Time: GUESS two lane days."
+
+MET — Card Scope 4 "that commit re-runs node scripts/analysis/report-schema.mjs --write (task-345 R6)" — plan C1 "Same regenerations as task-518 (section 6)" with section 6 "report-schema.mjs --write / --check".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: none
+
+---
+⏱  91954ms (92.0s)
+📊 Tokens — total: 43662, input: 20335, output: 23327, reasoning: 22004
