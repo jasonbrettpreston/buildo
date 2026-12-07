@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T23:26:12.230Z file_sha256=a02eb3098d2bda9d4cb4d65f9a18b8c3ea5164893d6dee77fa5783f4a3afcde6 prompt_sha256=cb273c56b442b446946ab9515f2c1f6e1b68e2cd73566ce71de01b1a736dfa9f
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcrecords502/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13619 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 28222 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 41524 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 55211 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 68909 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 82271 chars, answer 821 chars, 90s
+DEFER severity=MED — migrations/341_media_assets_picture_role_blueprint.sql:34 "SELECT conname INTO cname FROM pg_constraint WHERE conrelid = 'public.media_assets'::regclass AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%kind%' AND pg_get_constraintdef(oid) LIKE '%ad_creative%';" — a plain SELECT INTO takes an arbitrary first row when more than one CHECK matches, so a second kind-bearing CHECK (or a wider definition) makes the migration drop the wrong constraint in silence and leave the 300 kind CHECK in place, which then refuses the first blueprint insert and loses an unrelated constraint, fix: use INTO STRICT plus an exact-definition match, or RAISE unless count(*) = 1 as the neighbouring NULL guard already RAISEs at :37.
+
+DEFER severity=MED — docs/reference/logic-variables-registry.md:1081 "Bounds 1 to 100000; the five edges must rise strictly." — the rising invariant is asserted in prose only: no CHECK can express it, the migration has no guard, and each key's own 1 to 100000 range accepts edge2 below edge1, so an operator edit can invert the bands with nothing refusing it, fix: validate the five together at the point they are read (a helper that rejects a non-rising set, the way the neighbouring readReportCheckPace row at :1078 "a missing or out-of-bounds value ... skips the screen" already does for the pace vars) or in the admin save.
+
+DEFER severity=LOW — migrations/341_media_assets_picture_role_blueprint.sql:15 "Idempotent: ON CONFLICT (variable_key) DO NOTHING keeps any operator-set value." — the word is stated in a file that cannot be re-run: a second run aborts at the ADD COLUMN at :25 and at the DO block at :31, so an operator reading this as a whole-file property will be surprised, fix: scope the sentence to the INSERT ("the insert is idempotent") and let the file itself stay non-re-runnable.
+
+DEFER severity=LOW — migrations/341_media_assets_picture_role_blueprint.sql:60 "IF TG_OP = 'UPDATE' AND OLD.role = 'concept' AND NEW.role <> 'concept'" — reading OLD on an INSERT is only avoided because AND happens to short-circuit, which the expression-evaluation rules do not guarantee, and if OLD is evaluated the trigger raises "record old is not assigned yet" on every media_assets insert including the upload route, fix: nest it, IF TG_OP = 'UPDATE' THEN IF OLD.role = 'concept' ... END IF; END IF;.
+
+REJECT — migrations/341_media_assets_picture_role_blueprint.sql:49 "CHECK (kind = 'blueprint' OR concept_asset_id IS NULL);" — looks like a duplicate of media_assets_blueprint_shape at :47 — the two constrain opposite directions, shape says a blueprint must have the link and link_blueprint_only says every other kind must not, so neither is dead.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  92027ms (92.0s)
+📊 Tokens — total: 57076, input: 35637, output: 21439, reasoning: 20747
