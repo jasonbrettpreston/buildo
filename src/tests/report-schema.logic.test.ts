@@ -268,13 +268,17 @@ describe('E-GAP the Report gaps by section table', () => {
     for (const line of lines.slice(head + 2)) { if (!line.startsWith('|')) break; out.push(line); }
     return out;
   };
-  it('the schema page holds the section, its count line and 171 rows; the Neighbourhood row reads task-518', () => {
+  // task-518 (MF-121 commit 1b, dated 2026-12-07): F16, F2.1 and G4 are closed and the other task-518 tags retagged; prior pin: 142 gaps, 93 with a task,
+  // 49 NO TASK, 6 retirements, 23 not a gap over 171 rows, and the Neighbourhood row read task-518.
+  it('the schema page holds the section, its count line and 168 rows; the face Sides rows read task-520 and no row reads task-518', () => {
     const text = page();
     expect(text).toContain('## Report gaps by section');
-    expect(text).toContain('142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.');
+    expect(text).toContain('139 gaps, 90 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 168 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(171);
-    expect(rows.filter((r) => r.includes('| Neighbourhood |'))).toEqual([expect.stringMatching(/\| task-518 \|$/)]);
+    expect(rows).toHaveLength(168);
+    expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
+    expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
+    expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
   });
   it('an untagged waiting part makes render throw a named error', () => {
     const inp = fresh();

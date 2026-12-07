@@ -384,6 +384,9 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
     case 'lot_facts': {
       const ls = all(s, 'row.label');
       const vs = all(s, 'row.value');
+      // task-518 (MF-121; RR-0867 item 1): the source words of a row (F2.1 City lot record, the approved report's .src line) sit on their own line under
+      // the row's value, joined by brief only (F2.1 is a sub-id of F2).
+      const ss = all(s, 'row.source');
       return (
         <section data-section="lot_facts" aria-labelledby="report-lot">
           <H2 p={one(s, 'heading')} id="report-lot" />
@@ -391,7 +394,7 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
             {ls.map((l) => (
               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
                 <T p={l} className="text-report-muted" />
-                <span className="text-right font-semibold"><Line ps={vs.filter(ofRow(l))} /></span>
+                <span className="text-right font-semibold"><Line ps={vs.filter(ofRow(l))} />{ss.filter(ofRow(l)).map((p) => <T key={p.brief} p={p} className="block text-[13px]/[18px] font-normal text-report-soft" />)}</span>
               </div>
             ))}
           </div>

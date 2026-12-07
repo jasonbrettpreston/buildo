@@ -1,0 +1,30 @@
+# MF-121 (task-518 commit 1b): red evidence for the lot section, the footer and the tags
+# A refused commit attempt with only the test files and the task file staged (lane mcreport518, 2026-12-07, after 58eec764d; message: test(126_maxbld_surface_standard): the lot section and footer cases, red first (task-518 commit 1b)).
+# The pre-commit related run refused it: 23 failed of 267 in 6 files. The mobile behaviour block (mobile/__tests__/reportPage.behaviour.test.tsx) is outside the web related run; it is proven at the station (mobile-tests). Excerpt of the hook output:
+
+   × task-489 the parcels read of the About this lot rows > F13, F15 and F16 are field parts (text; yes_no; text); F8 alone is pending available
+   × T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
+   × T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
+   × T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page
+   × T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent
+   × T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter
+   × task-518 the lot rows as stored > a row whose frontage × depth (10 m × 30 m = 300 m²) differs from lot_size_sqm (395.6 m²) shows each value as stored
+   × T11 fe.27: a parcels column the page binds but the static parcels read does not select fails at load (task-442) > (b) control: the real module imports, and the scripted read returns exactly the parcels columns the page binds
+   × P1 the page table covers the brief and binds only what exists > task-345: dropping the owed entries holding R+15.C, or adding an id not in the list, breaks P1
+   × TG4 task-345: the 74 owed entries by section > the owed list holds 74 entries, pinned by section
+   × task-518 the lot section and the footer > F2 still binds lot_size_sqm (area_sqft_m2_dot, key lot.size); F2.1 is a content part, row.source with sheet.now, right after it, with no field
+   × task-518 the lot section and the footer > G4 is the content part footer.copyright, "© MaxBLD"
+   × task-518 the lot section and the footer > RED (planted): a page-text footer.copyright that differs from the shared footer text fails
+   × task-518 the lot section and the footer > no waiting part or owed entry of the page table reads task-518 any more (closed or retagged task-520, task-521 or task-522)
+   × (e) the F16 value part is bound, and a lot with no name shows the dash > F16 binds neighbourhood_name with the text rule under lot.neighbourhood.value, is not pending and carries no task tag
+   × (e) the F16 value part is bound, and a lot with no name shows the dash > RED: F16 with no neighbourhood value is built as the ruled dash (states.null_value), never a sample
+   × (f) the stored read and the producer send the name as stored; no name, no value > a planted parcels row with neighbourhood_name reaches the lot facts as neighbourhoods.name, and the page as stored
+   × (f) the stored read and the producer send the name as stored; no name, no value > RED: a null neighbourhood_id (the subselect gives null), an empty name and a whitespace name each send no value
+   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and 168 rows; the face Sides rows read task-520 and no row reads task-518
+   × T8 task-518: City lot record and the neighbourhood name in About this lot > mobile: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
+   × T8 task-518: City lot record and the neighbourhood name in About this lot > web: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
+   × T8 task-518: City lot record and the neighbourhood name in About this lot > admin: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
+   × T8 task-518: City lot record and the neighbourhood name in About this lot > pdf: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap
+
+ Test Files  6 failed (6)
+      Tests  23 failed | 244 passed (267)

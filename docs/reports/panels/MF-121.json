@@ -4,7 +4,7 @@
   "class": "E",
   "stage": 1,
   "date": "2026-12-07",
-  "head": "prereg-MF-121-1 (round 255) in commit 0 (ea68ef270, records only); the neighbourhoods source, its register row, lock, declaration field, stored read, producer branch, generated files and this record in commit 1a",
+  "head": "prereg-MF-121-1 (round 255) in commit 0 (ea68ef270, records only); the neighbourhoods source, its register row, lock, declaration field, stored read, producer branch and generated files in commit 1a (5453c403b), the consumer registry and Target Files in its follow-up (58eec764d); the lot section, the footer, the retag and the renderers in commit 1b",
   "cards": [
     "Operator, verbatim (RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): \"1. Approved - for the new task F - ensure it has a lane assigned, dpenedancies and our leanrings above ... 3. scope - yes\".",
     "Operator, verbatim (RR-0866, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4597): \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"",
@@ -28,6 +28,7 @@
     "task-519: takes FE-67 (Spec 135 Next free id)"
   ],
   "notes": [
-    "Dated note 2026-12-07 (task-518 commit 1a; RR-0866, RR-0867 item 1; register row FE-66; Spec 126:782 \"Adding a source or a member needs a register row and a panel.\"): the panel record of the new binding source, written in the same commit as binding-sources.json. The kind neighbourhoods (resolver migration_column with table neighbourhoods; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs table_columns) carries one member, name, joined on the serial key neighbourhoods.id = parcels.neighbourhood_id inside the producer's one static parcels statement; the producer binds it with the text rule and the name column only."
+    "Dated note 2026-12-07 (task-518 commit 1a; RR-0866, RR-0867 item 1; register row FE-66; Spec 126:782 \"Adding a source or a member needs a register row and a panel.\"): the panel record of the new binding source, written in the same commit as binding-sources.json. The kind neighbourhoods (resolver migration_column with table neighbourhoods; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs table_columns) carries one member, name, joined on the serial key neighbourhoods.id = parcels.neighbourhood_id inside the producer's one static parcels statement; the producer binds it with the text rule and the name column only.",
+    "Dated note 2026-12-07 (task-518 commit 1b; RR-0866, RR-0867 item 1, RR-0868): the page parts. F16 (Neighbourhood) binds neighbourhood_name (rule text, key lot.neighbourhood.value); F2.1 (City lot record, page text sheet.now) is a new lot_facts content part, role row.source, after the F2 value, drawn on its own line under the value on web (ReportPage.tsx) and phone (ReportBinding.tsx, two new classes in mobile/src/constants/reportPage.ts); G4 binds the page text footer.copyright \"© MaxBLD\", held equal to the shared web footer by report-page.logic. The F2.1 owed entry and the F16 and G4 task-518 tags are removed; the other task-518 tags are retagged: B9.16 and B9.22 of Options 1 and 2 to task-520; RR.2 and OS.1 to task-521; R+15, B9.21, B9.14.1 and the B9 notes owed entries and the B6, B7 and B9 notes_h and ver parts of Options 1 and 2 to task-522. The gap table reads 168 rows: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap."
   ]
 }

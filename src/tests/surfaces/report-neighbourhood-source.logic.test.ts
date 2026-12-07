@@ -10,13 +10,25 @@
 //     not a column of that table, or the same member under the parcels kind, fails RS-1 (red on a planted declaration);
 // (c) the stored read takes the name inside the one static parcels statement, joined on the serial key neighbourhoods.id (migration 013:5) =
 //     parcels.neighbourhood_id (migration 196:8), never on the City id neighbourhoods.neighbourhood_id (013:6);
-// (d) the producer's binding check: the neighbourhoods kind binds the text rule only and the name column only.
+// (d) the producer's binding check: the neighbourhoods kind binds the text rule only and the name column only;
+// commit 1b (task-518, the lot section):
+// (e) the page table's F16 value part is bound to neighbourhood_name with the text rule (no longer pending), and a lot with no name shows the dash;
+// (f) the stored read and the producer send the name as stored ("Annex (95)" keeps its "(95)"); a null neighbourhood_id (the subselect gives null), an
+//     empty and a whitespace name each send no value.
 // No DB, no network.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pageBindings } from '@/lib/report-projection/project';
+import { pageBindings, projectStoredPage, type LotStamp } from '@/lib/report-projection/project';
+import { readLotFacts } from '@/lib/report-projection/read-stored';
+import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+import { buildPage } from '@/lib/surfaces/report/core';
+import { reportCtx } from '@/lib/surfaces/report/data';
+import { makeStoredParcelRow } from '../factories';
+
+// The stored read is called with its own scripted query below; the shared pool is never used (no DB).
+vi.mock('@/lib/db/client', () => ({ pool: {} }));
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON and an untyped .mjs module under test
 const ROOT = process.cwd();
@@ -96,5 +108,40 @@ describe('(d) the neighbourhoods kind binds the text rule and the name column on
   });
   it('RED: the neighbourhoods kind with a column other than name is refused', () => {
     expect(() => pageBindings(pageWithF16('text'), fieldsWithSource(`${KIND}:neighbourhood_id`))).toThrow(/neighbourhoods source binds the text rule and the name column only/);
+  });
+});
+
+describe('(e) the F16 value part is bound, and a lot with no name shows the dash', () => {
+  const lotParts = (): Json[] => ((readJson('scripts/surfaces/_schema/report-page.json').sections as Json[]).find((s) => s.id === 'lot') as Json).parts as Json[];
+  it('F16 binds neighbourhood_name with the text rule under lot.neighbourhood.value, is not pending and carries no task tag', () => {
+    const v = lotParts().find((p) => p.brief === 'F16' && p.role === 'row.value') as Json;
+    expect([v.field, v.rule, v.key, v.pending, v.task]).toEqual([FIELD, 'text', 'lot.neighbourhood.value', undefined, undefined]);
+  });
+  it('RED: F16 with no neighbourhood value is built as the ruled dash (states.null_value), never a sample', () => {
+    const response = structuredClone(JSON.parse(read('src/tests/fixtures/report-page/v21.web.json')).response_fixture) as Json;
+    delete response.values['lot.neighbourhood.value'];
+    const lot = (buildPage(response, reportCtx).sections as Json[]).find((s) => s.kind === 'lot_facts') as Json;
+    const f16 = (lot.parts as Json[]).find((p) => p.brief === 'F16' && p.role === 'row.value') as Json;
+    const dash = readJson('scripts/surfaces/_schema/report-presentation.json').states.null_value;
+    expect(dash).toBe('—');
+    expect([f16.kind, f16.text]).toEqual(['value', dash]);
+  });
+});
+
+describe('(f) the stored read and the producer send the name as stored; no name, no value', () => {
+  const STAMP: LotStamp = { lot_gate: null, table_version: 'T518', evaluator_version: 'T518' };
+  const key = (): string => (pageBindings().find((b) => b.field === FIELD) as { key: string }).key;
+  const facts = async (row: Json) => readLotFacts({ query: (async () => ({ rows: [row] })) as never }, 'T518-LOT');
+  const project = (name: unknown) => projectStoredPage({ lot: { id: 518, parcel_id: 'T518-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', 'neighbourhoods.name': name } }, stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS }).response.values;
+  it('a planted parcels row with neighbourhood_name reaches the lot facts as neighbourhoods.name, and the page as stored', async () => {
+    const lot = await facts(makeStoredParcelRow({ parcel_id: 'T518-LOT', neighbourhood_name: 'Annex (95)' }));
+    expect(lot?.columns['neighbourhoods.name']).toBe('Annex (95)');
+    expect(key()).toBe('lot.neighbourhood.value');
+    expect(project('Annex (95)')[key()]).toBe('Annex (95)');
+  });
+  it('RED: a null neighbourhood_id (the subselect gives null), an empty name and a whitespace name each send no value', async () => {
+    const lot = await facts(makeStoredParcelRow({ parcel_id: 'T518-LOT', neighbourhood_name: null }));
+    expect(lot?.columns['neighbourhoods.name']).toBeNull();
+    for (const v of [null, '', '   ']) expect(Object.hasOwn(project(v), key()), JSON.stringify(v)).toBe(false);
   });
 });

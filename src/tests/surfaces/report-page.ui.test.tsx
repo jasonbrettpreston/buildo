@@ -371,3 +371,29 @@ describe('T8 task-506: the neighbours answer wraps inside the question box at 37
     });
   }
 });
+
+// task-518 (MF-121 commit 1b; RR-0866, RR-0867 item 1; plan section 3, integration#3, ms-1#3): "City lot record" (F2.1) is drawn in About this lot after the
+// Lot size value on every target, and at 375 px it and the neighbourhood name wrap inside their row. jsdom draws no layout, so the class case is asserted
+// (the T8 form above): from the F2.1 element and from the F16 value up to the lot section, no element fixes a width, forbids wrapping or scrolls sideways.
+describe('T8 task-518: City lot record and the neighbourhood name in About this lot', () => {
+  const NO_WRAP = /^(min-|max-)?w-(\d|\[)|^whitespace-nowrap$|^truncate$|^overflow-x-|^text-nowrap$/;
+  for (const target of TARGETS as string[]) {
+    it(`${target}: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap`, () => {
+      const { container } = mount(target);
+      const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
+      const src = lot.querySelector('[data-part="row.source"]') as HTMLElement;
+      expect(src?.textContent).toBe('City lot record');
+      const parts = (view(target).sections as Json[]).find((s) => s.kind === 'lot_facts')!.parts as Json[];
+      const size = parts.find((p) => p.brief === 'F2' && p.role === 'row.value') as Json;
+      const f16 = parts.find((p) => p.brief === 'F16' && p.role === 'row.value') as Json;
+      expect(src.previousElementSibling?.textContent ?? src.parentElement?.previousElementSibling?.textContent).toBe(size.text);
+      const value = [...lot.querySelectorAll('[data-part="row.value"]')].find((e) => e.textContent === f16.text) as HTMLElement;
+      expect(value, target).toBeDefined();
+      for (const el of [src, value]) {
+        for (let n: HTMLElement | null = el; n && n !== lot; n = n.parentElement) {
+          expect([target, String(n.className).split(' ').filter((c) => NO_WRAP.test(c))]).toEqual([target, []]);
+        }
+      }
+    });
+  }
+});

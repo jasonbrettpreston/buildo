@@ -34,8 +34,7 @@
         "row.value#F16": "Sample Park"
       },
       "footer": {
-        "sources": "Sources: City of Toronto open data and Zoning By-law 569-2013, November 2026.",
-        "copyright": "© MaxBLD"
+        "sources": "Sources: City of Toronto open data and Zoning By-law 569-2013, November 2026."
       }
     },
     "common": {
@@ -5578,6 +5577,13 @@
             "text": "3,057 sq ft · 284 m²"
           },
           {
+            "role": "row.source",
+            "brief": "F2.1",
+            "kind": "content",
+            "content": "sheet.now",
+            "text": "City lot record"
+          },
+          {
             "role": "row.label",
             "brief": "F3",
             "kind": "content",
@@ -5806,6 +5812,7 @@
             "role": "copyright",
             "brief": "G4",
             "kind": "content",
+            "content": "footer.copyright",
             "text": "© MaxBLD"
           }
         ]
@@ -5817,10 +5824,10 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "dc3ca16123f25f79",
+      "scripts/surfaces/_schema/report-presentation.json": "948f59d434cf14ca",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "fe7585ed93752c53",
-      "scripts/surfaces/_schema/report-page.json": "cb434d71f6d4353a",
+      "scripts/surfaces/_schema/report-v2.decl.json": "c7314fa3bdb75a27",
+      "scripts/surfaces/_schema/report-page.json": "cb958da96e840911",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

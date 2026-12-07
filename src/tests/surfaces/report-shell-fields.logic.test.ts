@@ -22,7 +22,8 @@ const FRAME_ROLES = ['label', 'title', 'tag', 'size.badge', 'size.label', 'size.
 const OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
 const OWNER = /\b(task-\d+|MF-\d+|MB-\d+)\b/;
 // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + bylaw_resolution_lots, the lot's by-law results row (the footer date); prior: catalogue|parcels.
-const STORED_SOURCE = /^(catalogue|parcels|bylaw_resolution_lots):[a-z0-9_]+$/;
+// task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): + neighbourhoods, the lot's stored neighbourhood name (F16); prior: catalogue|parcels|bylaw_resolution_lots.
+const STORED_SOURCE = /^(catalogue|parcels|bylaw_resolution_lots|neighbourhoods):[a-z0-9_]+$/;
 const fieldsOf = (decl: Json): Json[] => (decl.sections as Json[]).flatMap((s) => s.fields as Json[]);
 
 /** The field-table check: every problem of the shell parts of a page table, one line each. */
@@ -100,7 +101,9 @@ describe('S1 the field-table check on the committed shell', () => {
     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);
     expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot',
       // task-489 (MF-106; RR-0738 "yes to both", RR-0742 item 1 "1 y"), dated 2026-12-04, prior pin: the list up to is_corner_lot. task-128's rows F9 to F15.
-      'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road']);
+      'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road',
+      // task-518 (MF-121 commit 1b; RR-0866), dated 2026-12-07, prior pin: the list up to on_policy_road. F16 binds the stored neighbourhood name.
+      'neighbourhood_name']);
     expect(sec('lot').filter((p) => p.brief === 'F8' && p.role === 'row.value').map((p) => p.pending)).toEqual(['available']);
     // task-491 (MF-108; RR-0706, operator verbatim "They all get the same treatment even the About the Lot"; MCBYLAWS-QUEUE.md:107), dated 2026-12-03, prior pin
     // ['len2', 'len2'] (RR-0661 Q7): frontage and depth take the one length rule of the report, feet first with metres in brackets; len2 is retired.
@@ -139,13 +142,15 @@ describe('task-489 the parcels read of the About this lot rows', () => {
       expect(lotReadProblems(planted), col).toEqual([`missing read: ${r as string}`]);
     }
   });
-  it('F13 and F15 are field parts (text; yes_no); F16 alone is pending available, its why naming RR-0742 item 2', () => {
+  // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): F16 is bound to the stored neighbourhood name (rule text), so F8 (the laneway row, RR-0661 Q3)
+  // is the one pending lot part; prior pin: F8 and F16 pending, F16's why naming RR-0742 item 2.
+  it('F13, F15 and F16 are field parts (text; yes_no; text); F8 alone is pending available', () => {
     const lot = (T().sections as Json[]).find((s) => s.id === 'lot')!.parts as Json[];
     const v = (b: string): Json => lot.find((p) => p.brief === b && p.role === 'row.value')!;
     expect([v('F13').field, v('F13').rule]).toEqual(['exception_number', 'text']);
     expect([v('F15').field, v('F15').rule, v('F15').key]).toEqual(['on_policy_road', 'yes_no', 'lot.major_street.value']);
-    expect(lot.filter((p) => p.pending !== undefined).map((p) => p.brief)).toEqual(['F8', 'F16']);
-    expect(String(v('F16').why)).toContain('RR-0742 item 2');
+    expect([v('F16').field, v('F16').rule, v('F16').key]).toEqual(['neighbourhood_name', 'text', 'lot.neighbourhood.value']);
+    expect(lot.filter((p) => p.pending !== undefined).map((p) => p.brief)).toEqual(['F8']);
   });
 });
 

@@ -65,6 +65,7 @@
       "o3.row.storeys": "3",
       "o3.row.units_flat": "6",
       "lot.size": "3,057 sq ft · 284 m²",
+      "lot.neighbourhood.value": "Annex (95)",
       "lot.through.value": "No",
       "lot.irregular.value": "No",
       "lot.sixplex.value": "Yes",
@@ -3186,6 +3187,13 @@
             "text": "3,057 sq ft · 284 m²"
           },
           {
+            "role": "row.source",
+            "brief": "F2.1",
+            "kind": "content",
+            "content": "sheet.now",
+            "text": "City lot record"
+          },
+          {
             "role": "row.label",
             "brief": "F3",
             "kind": "content",
@@ -3417,9 +3425,11 @@
           {
             "role": "row.value",
             "brief": "F16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "neighbourhood_name",
+            "key": "lot.neighbourhood.value",
+            "rule": "text",
+            "text": "Annex (95)"
           }
         ]
       },
@@ -3459,9 +3469,9 @@
           {
             "role": "copyright",
             "brief": "G4",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "content",
+            "content": "footer.copyright",
+            "text": "© MaxBLD"
           }
         ]
       },
@@ -3581,14 +3591,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "d735eaef6dee11e3",
+    "response_fixture": "f799cdaf28f8333a",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "dc3ca16123f25f79",
+      "scripts/surfaces/_schema/report-presentation.json": "948f59d434cf14ca",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "fe7585ed93752c53",
-      "scripts/surfaces/_schema/report-page.json": "cb434d71f6d4353a",
+      "scripts/surfaces/_schema/report-v2.decl.json": "c7314fa3bdb75a27",
+      "scripts/surfaces/_schema/report-page.json": "cb958da96e840911",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

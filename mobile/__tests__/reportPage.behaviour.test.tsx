@@ -11,7 +11,7 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BackHandler } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,6 +19,7 @@ import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type HeartState, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
+import { ReportPageViewSchema } from '@/lib/schemas';
 
 // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
@@ -372,5 +373,52 @@ describe('T9 the favourite heart (MF-106)', () => {
       expect(mockFetch).toHaveBeenCalledTimes(2);
       expect(r.result.current?.state.failed).toBeNull();
     });
+  });
+});
+
+// task-518 (MF-121 commit 1b; RR-0866, RR-0867 item 1): About this lot and the footer on the phone. "City lot record" (F2.1, the page text sheet.now) is drawn
+// after the Lot size value inside its row; the Neighbourhood row with no stored name shows the dash; the footer copyright is the content "© MaxBLD"
+// (G4), no longer the pending "Not yet available" (mobile-90#1, mobile-99-p1#3).
+describe('task-518 About this lot and the footer on the phone', () => {
+  const PAGE_TEXT = (rj('scripts/surfaces/_schema/report-presentation.json').page as Record<string, string>);
+  const lotTexts = (): string[] => within(screen.getByTestId('report-lot')).getAllByText(/.+/).map((n) => String(n.props.children));
+  const partText = (state: string, brief: string, role: string): string => {
+    const lot = view(state).sections.find((s) => s.id === 'lot');
+    return String(lot?.parts.find((p) => p.brief === brief && p.role === role)?.text);
+  };
+  it('page_v21: "City lot record" is drawn right after the Lot size value', () => {
+    show('page_v21');
+    const texts = lotTexts();
+    const at = texts.indexOf(PAGE_TEXT['lot.size'] as string);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(texts.slice(at, at + 3)).toEqual([PAGE_TEXT['lot.size'], partText('page_v21', 'F2', 'row.value'), 'City lot record']);
+  });
+  it('page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash', () => {
+    show('page_v21');
+    let texts = lotTexts();
+    expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe(partText('page_v21', 'F16', 'row.value'));
+    expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet available');
+    screen.unmount();
+    show('page_all_null');
+    texts = lotTexts();
+    expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe('—');
+  });
+  it('the footer reads "© MaxBLD", with no pending text', () => {
+    show('page_v21');
+    const footer = within(screen.getByTestId('report-footer')).getAllByText(/.+/).map((n) => String(n.props.children));
+    expect(footer).toContain('© MaxBLD');
+    expect(footer).not.toContain('Not yet available');
+  });
+  it('375 px: the lot row holds "City lot record" inside the About this lot section', () => {
+    render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+    let n = screen.getByText('City lot record').parent;
+    let inLot = false;
+    while (n) { if (n.props.testID === 'report-lot') { inLot = true; break; } n = n.parent; }
+    expect(inLot).toBe(true);
+  });
+  it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
+    const parsed = ReportPageViewSchema.parse(view('page_v21'));
+    const lot = parsed.sections.find((s) => s.id === 'lot');
+    expect(lot?.parts.filter((p) => p.brief === 'F2.1').map((p) => [p.role, p.kind, p.text])).toEqual([['row.source', 'content', 'City lot record']]);
   });
 });

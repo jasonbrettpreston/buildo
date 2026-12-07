@@ -93,7 +93,8 @@ const REF = 'P-123';
 interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null; neighbours?: NeighboursWorld | 'throws' }
 // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
 // prior row: the factory defaults only (they are null, so a lot without them sends no key).
-const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true });
+// task-518 (MF-121 commit 1b, dated 2026-12-07): + neighbourhood_name, the stored name with its City number kept as stored; prior row without it.
+const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true, neighbourhood_name: 'Annex (95)' });
 const STAMP = makeLotStamp();
 /** One stored scenario row, current by default (the shas the page core is checked against). */
 const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
@@ -181,6 +182,7 @@ const EXPECTED_CURRENT = {
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
     'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
+    'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
   },
   hidden: [],
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
@@ -194,6 +196,7 @@ const EXPECTED_GATED = {
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
     'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
+    'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
   },
   hidden: [],
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
@@ -617,6 +620,19 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
   });
 });
 
+// task-518 (MF-121 commit 1b; FE-05 no maths in the UI; reality-check#8): the lot rows show each stored value as it is; frontage × depth is never
+// compared with the City's lot size on screen.
+describe('task-518 the lot rows as stored', () => {
+  beforeEach(() => { live.on = true; });
+  it('a row whose frontage × depth (10 m × 30 m = 300 m²) differs from lot_size_sqm (395.6 m²) shows each value as stored', async () => {
+    use({ ...CURRENT_LOT, parcel: makeStoredParcelRow({ ...PARCEL_ROW, frontage_m: '10', depth_m: '30' }) });
+    const r = (await readCustomerPageResponse(REF))?.values as Record<string, string> | undefined;
+    expect(r?.['lot.size']).toBe('4,258 sq ft · 396 m²');
+    expect([r?.['lot.frontage'], r?.['lot.depth']]).toEqual(['32.8 ft (10.00 m)', '98.4 ft (30.00 m)']);
+    expect(r?.['lot.neighbourhood.value']).toBe('Annex (95)');
+  });
+});
+
 // T11 stays the LAST describe of this file: case (a) resets the module registry and plants a mock of the projection module; its finally undoes
 // both, and every describe above uses static imports bound at load (the doMock form of src/tests/maxbld-web-pages.logic.test.ts:113-119).
 // Gates 4 and 5 of the task-442 plan section 0 (the src SQL ledger catalog membership, consumer-registry declared writers) are not repeated here.
@@ -647,6 +663,9 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
     // date, read inside the same parcels statement); prior pin: the parcels columns only.
     const resolutionColumns = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
     expect(resolutionColumns).toEqual(['resolved_at']);
-    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns].sort());
+    // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): + neighbourhoods.name, the lot's neighbourhood name read inside the same statement and keyed
+    // with its table prefix; prior pin: the parcels and by-law results columns only.
+    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name'].sort());
+    expect(lot?.columns['neighbourhoods.name']).toBe('Annex (95)');
   });
 });

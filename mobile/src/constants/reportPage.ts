@@ -182,6 +182,10 @@ export const REPORT_PAGE_LAYOUT = {
   factLabel: 'flex-1 text-[16px] leading-[24px] font-normal text-report-muted',
   factRowFirst: 'flex-row justify-between gap-[12px] py-[12px]',
   factValue: 'text-right text-[16px] leading-[24px] font-semibold text-report-ink tabular-nums',
+  // task-518 (MF-121): a row value with its source words under it (F2.1 City lot record, the approved report's .src line: 13/18, soft); the column
+  // shrinks so a long value wraps inside the row at 375 px.
+  factValueCol: 'shrink items-end',
+  factSource: 'text-right text-[13px] leading-[18px] font-normal text-report-soft',
   legal: 'text-[14px] leading-[20px] font-normal text-report-muted',
   footer: 'gap-[8px] border-t border-report-line pt-[16px]',
   footerText: 'text-[14px] leading-[20px] font-normal text-report-soft',
