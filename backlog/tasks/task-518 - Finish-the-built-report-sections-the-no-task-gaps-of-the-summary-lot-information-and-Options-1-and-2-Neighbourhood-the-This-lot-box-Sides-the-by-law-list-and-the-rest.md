@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport518'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T21:35:00Z'
+updated_date: '2026-12-07T21:39:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -404,4 +404,6 @@ Correction to the line above (same day, prior text kept): the §11b.3 row mobile
 2026-12-07 commit 1b red attempt 2 (after the registry follow-up 58eec764d): the same tests staged with this card file alone.
 
 2026-12-07 commit 1b as built: report-page.json F16 bound (neighbourhood_name, text, lot.neighbourhood.value), F2.1 a new lot_facts content part (row.source, sheet.now) after the F2 value with kinds.lot_facts gaining row.source, G4 bound to content footer.copyright, the F2.1 owed entry and the F16 and G4 tags removed, and 22 tags retagged (B9.16 and B9.22 of o1 and o2 to task-520; RR.2 and OS.1 to task-521; R+15, B9.21, B9.14.1, B9 owed and the B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts of o1 and o2 to task-522), one dated note in its $comment; page-text.json footer.copyright '© MaxBLD' with a dated note; ReportPage.tsx draws row.source on its own line under the row value (block, 13/18, report-soft, the approved report's .src line, B-current.html:215); ReportBinding.tsx groupRows takes an optional source role and draws the value and its source in one column (classes factValueCol and factSource in mobile/src/constants/reportPage.ts); mobile/src/lib/schemas.ts checked and unchanged (ReportPagePartSchema keeps role, brief, kind and text). The 32 page golden response fixtures and the 5 props page files gain lot.neighbourhood.value 'Annex (95)' by hand (lot.size position); the landing illustrative footer copyright is deleted (F16's 'Sample Park' stays); the props member is set by the scratch run (the task-503 tools/props.ts, copied to the lane folder; check REPRODUCED x5 at HEAD before, then write). Regenerated with --check: seed-report-v2, report-schema (168 rows: 139 / 90 / 49 / 6 / 23), report-capture (72), report-page-capture (45 and the landing), system map, rule-lists page; checked current: src-sql-ledger, surface handbook, consumer registry, emit-mobile-surfaces.
+
+2026-12-07 station run 1 on 09eef454e: STATION FAIL at mobile-tests, one case (the 375 px case of the task-518 phone block: getByText found two 'City lot record' texts, the About this lot line and the Add lot size sheet's own sheet.now line). Test-only fix: the case finds the text inside report-lot and walks up to its value column (items-end), which also holds the Lot size value.
 <!-- SECTION:NOTES:END -->

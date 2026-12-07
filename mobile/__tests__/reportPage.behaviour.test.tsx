@@ -411,10 +411,13 @@ describe('task-518 About this lot and the footer on the phone', () => {
   });
   it('375 px: the lot row holds "City lot record" inside the About this lot section', () => {
     render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
-    let n = screen.getByText('City lot record').parent;
-    let inLot = false;
-    while (n) { if (n.props.testID === 'report-lot') { inLot = true; break; } n = n.parent; }
-    expect(inLot).toBe(true);
+    // The Add lot size sheet also shows its own "City lot record" line (sheet.now, H0), so the About this lot one is found inside the lot section and
+    // its row: the Text sits in the value column View, which sits in the row View, whose parent is the lot box.
+    const src = within(screen.getByTestId('report-lot')).getByText('City lot record');
+    let column = src.parent;
+    while (column && !String(column.props.className ?? '').includes('items-end')) column = column.parent;
+    expect(column).toBeTruthy();
+    expect(within(column as never).getByText(partText('page_v21', 'F2', 'row.value'))).toBeTruthy();
   });
   it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
     const parsed = ReportPageViewSchema.parse(view('page_v21'));
