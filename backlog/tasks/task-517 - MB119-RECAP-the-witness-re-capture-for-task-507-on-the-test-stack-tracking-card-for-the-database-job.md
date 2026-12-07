@@ -7,6 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-07T02:09:00Z'
+updated_date: '2026-12-07T02:31:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -55,3 +56,9 @@ Rulings: RR-0855 (start the capture), RR-0843, RR-0844, RR-0845, RR-0786, RR-077
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06: steps 1 to 6 done. Job folder built by lane mcdb517 (REPORT.md STATUS: DONE; blocks pin 8da89c81c6e16aab); patch pin a8f09c151cba on a8e422cdb, 25 files, equal to the lane index at the start; PREFLIGHT.out all wanted values met (797215|1921|415, fingerprint 9ef9b208, 313 migrations, neither 339 nor 340, no sessions, 40 GiB free); the re-run-safety seat read the pinned blocks (IDEMPOTENCY-LENS.md: 0 CRITICAL, 0 HIGH, 1 MED, 2 LOW, 2 NIT; verdict SAFE TO START on this pin; the MED is a wasteful-not-unsafe case the preflight q15 shows does not arise). Started detached by start.zsh (RR-0855, RR-0856), driver pid 32430, log ~/Buildo-scratch/dbjobs/MB119-RECAP/teststack/job.log. Lanes hold station runs; no push until it ends.
+<!-- SECTION:NOTES:END -->
