@@ -57,17 +57,30 @@ const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string
   );
 };
 
-const Rows = ({ s, label, value }: { s: PageSection; label: string; value: string }): ReactElement => {
+// task-522 (MF-127): `sub` names a role whose parts (B9.14.1 "(estimated)") are drawn under the row's value, joined to the row by brief only (ofRow);
+// the k-th label keeps the k-th value, so a sub part never shifts the pairing of later rows.
+const Rows = ({ s, label, value, sub }: { s: PageSection; label: string; value: string; sub?: string }): ReactElement => {
   const ls = all(s, label);
   const vs = all(s, value);
+  const ss = sub ? all(s, sub) : [];
   return (
     <dl className="m-0 grid">
-      {ls.map((l, i) => (
-        <div key={`${l.brief}-${l.role}-${l.text}`} className="flex justify-between gap-3 border-b border-report-line py-2">
-          <T p={l} as="dt" className="text-[14px]/[20px] text-report-muted" />
-          <T p={vs[i]} as="dd" className="m-0 text-right text-[14px]/[20px] font-semibold tabular-nums" />
-        </div>
-      ))}
+      {ls.map((l, i) => {
+        const mine = ss.filter(ofRow(l));
+        return (
+          <div key={`${l.brief}-${l.role}-${l.text}`} className="flex justify-between gap-3 border-b border-report-line py-2">
+            <T p={l} as="dt" className="text-[14px]/[20px] text-report-muted" />
+            {mine.length === 0 ? (
+              <T p={vs[i]} as="dd" className="m-0 text-right text-[14px]/[20px] font-semibold tabular-nums" />
+            ) : (
+              <dd className="m-0 text-right">
+                <T p={vs[i]} className="block text-[14px]/[20px] font-semibold tabular-nums" />
+                {mine.map((x, j) => <T key={`${x.brief}-${j}`} p={x} className="block text-[12px]/[16px] font-normal text-report-quiet" />)}
+              </dd>
+            )}
+          </div>
+        );
+      })}
     </dl>
   );
 };
@@ -143,7 +156,7 @@ const SizePanel = ({ s, id, open }: { s: PageSection; id: string; open: boolean 
     <H5 p={one(s, 'size.panel.notes_h')} />
     <T p={one(s, 'size.panel.notes')} as="p" className="m-0 text-[14px]/[20px] text-report-ink" />
     <H5 p={one(s, 'size.panel.all')} />
-    <Rows s={s} label="size.row.label" value="size.row.value" />
+    <Rows s={s} label="size.row.label" value="size.row.value" sub="size.row.sub" />
     <T p={one(s, 'size.panel.ver')} as="p" className="mb-0 mt-[10px] text-[13px]/[18px] text-report-soft" />
     <HideButton p={one(s, 'size.panel.hide')} open={open} />
   </div>

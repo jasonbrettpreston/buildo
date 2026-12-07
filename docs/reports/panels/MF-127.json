@@ -1,0 +1,31 @@
+{
+  "task": "MF-127",
+  "item": "task-522 (card S, cut by section under RR-0864 from task-518): the Options 1 and 2 size sheet. The three lot rows first in the sheet (Heritage, Ravine protection area, Corner lot; the Corner lot read guarded by the centreline lineage, so F7 moves with it), Buildable width after Footprint, Front yard with (estimated), the version line on the FE-64 source (its second member table_version, rule version_line), the tile cost sub-line, the fixed notes, the exception note and the counts; dead task-127 (version line, disclosure_count) joins it.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-07",
+  "head": "prereg-MF-127-1 (round 258) in commit 0 (5da6ba92c, records only); the rows, words, version line and Corner lot guard in commit 1 (review part 1); the notes and counts in commit 2 (review part 2)",
+  "cards": [
+    "Operator, verbatim (RR-0882, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4631): \"one card\" (the size ruling: two review parts at the commit lines, stop 200,000).",
+    "Operator, verbatim (RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): \"3. scope - yes\".",
+    "Operator, verbatim (RR-0794, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4170): \"obviously the current one\" (the approved design is draft v3)."
+  ],
+  "plan": "The task-522 Implementation Plan (PLAN-522-v2, the fold of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-522/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-522/GROUNDER-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff in two parts at the commit lines (RR-0882), filed in docs/reports/lanes/2026-12-07/mcreport522/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-520: Sides (B9.16) and the By-laws that apply list; its expansion rows must not use the roles size.row.label or size.panel.notes",
+    "task-132: reuses row.buildable_width, row.front_yard, row.estimated, the role size.row.sub, the B9.14.1 join and the widened brief pattern",
+    "task-519 and task-521: the gap-table baselines are the task-522 end state"
+  ],
+  "notes": [
+    "Dated note 2026-12-07 (task-522 commit 1; Spec 126:782 \"Adding a source or a member needs a register row and a panel.\"; register row FE-64 by dated note, no new id): the panel record of the second member of the source kind bylaw_resolution_lots. The column table_version of the lot's one by-law results row (keyed by parcels.id, migration 282; bytea since migration 295) is read as hex inside the producer's one static parcels statement beside resolved_at, and bound by the declared field bylaw_version with the rule version_line only; the guard in project.ts pageBindings is dispatched on rule (data_date binds resolved_at only, version_line binds table_version only). binding-sources.json is unchanged (its member text already names any column of that table)."
+  ]
+}

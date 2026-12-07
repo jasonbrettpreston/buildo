@@ -3164,10 +3164,10 @@
         "39b91759afd4bb88",
         "468788336305f8a3",
         "69f9cf13615dc89b",
+        "7029821b7173133a",
         "7bbcde9cfab6c79c",
         "83cc21ad31fee961",
         "a46081a556fda027",
-        "afd50dd8c516bc24",
         "b16b431979fc3e05",
         "b1b705ee13f829a0",
         "dce09c98d406bb8b",
@@ -3182,7 +3182,8 @@
         ],
         "bylaw_resolution_lots": [
           "parcel_id",
-          "resolved_at"
+          "resolved_at",
+          "table_version"
         ],
         "coa_applications": [
           "address",

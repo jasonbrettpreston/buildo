@@ -99,3 +99,18 @@ export function formatDataDate(v: unknown, dmy: (d: Date) => string): string | n
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? null : dmy(d);
 }
+
+/** task-522 (MF-127, FE-64 second member by dated note; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1812 draws the line): the page rule of
+ *  the size sheet's version line. It binds the bylaw_resolution_lots column table_version only (project.ts pageBindings); the producer fills the page
+ *  text panel.size.ver with the lot's by-law results date and the first 8 hex of its table_version. */
+export const VERSION_RULE = 'version_line';
+/** The hex characters of the version the line shows (the v3 form, "by-law data version 4e7ea5d1"): a slice length, not maths. */
+const VERSION_HEX = 8;
+/** task-522 (pure): the version line from the lot's by-law results date and its table_version (hex text), or null when either is absent or unreadable
+ *  (no value is sent: the page shows the dash). {date} is the D Mon YYYY Toronto day (dmy, PASSED IN as for the footer date); {version} the first 8 hex. */
+export function versionLine(resolvedAt: unknown, hex: unknown, text: string, dmy: (d: Date) => string): string | null {
+  const date = formatDataDate(resolvedAt, dmy);
+  if (date === null || typeof hex !== 'string' || !/^[0-9a-f]+$/.test(hex) || hex.length < VERSION_HEX) return null;
+  const version = hex.slice(0, VERSION_HEX);
+  return text.replace('{date}', () => date).replace('{version}', () => version);
+}

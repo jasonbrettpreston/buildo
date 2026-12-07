@@ -1,0 +1,9 @@
+task-522 commit 1 RED: a commit attempt with only the nine test files and the card staged, at parent 5da6ba92c, the code set aside; the pre-commit refused it (exit 1). The lines of the hook output that refused it:
+src/tests/admin-report-preview-live.logic.test.ts(24,105): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'VERSION_RULE'.
+src/tests/surfaces/report-footer-date.logic.test.ts(22,26): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'versionLine'.
+Last lines:
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+
+src/tests/admin-report-preview-live.logic.test.ts(24,105): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'VERSION_RULE'.
+src/tests/surfaces/report-footer-date.logic.test.ts(22,26): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'versionLine'.

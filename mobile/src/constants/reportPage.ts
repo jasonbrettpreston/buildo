@@ -150,6 +150,8 @@ export const REPORT_PAGE_LAYOUT = {
   row: 'flex-row justify-between gap-[12px] border-b border-report-line py-[8px]',
   rowLabel: 'flex-1 text-[14px] leading-[20px] font-normal text-report-muted',
   rowValue: 'text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
+  // task-522 (MF-127): the sub text under a size-sheet row value (Front yard "(estimated)"), wrapping under the number at 375 px.
+  rowSub: 'text-right text-[12px] leading-[16px] font-normal text-report-quiet',
   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // the variables box

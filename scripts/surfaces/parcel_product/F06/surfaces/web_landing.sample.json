@@ -48,7 +48,7 @@
       "size.count": "5 notes",
       "size.panel.notes_h": "5 notes",
       "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof.",
-      "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
+      "size.panel.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1",
       "size.row.value#B9.6": "Yes",
       "size.row.value#B9.8": "Flat",
       "size.row.value#B9.14": "19.7 ft (6.00 m)",
@@ -59,7 +59,6 @@
       "above.row.value#B9.16": "3.0 ft (0.90 m)",
       "above.row.value#B17": "26.9 ft (8.20 m)",
       "cost.badge": "Medium",
-      "cost.sub": "(estimate)",
       "cost.row.value#B10.4": "Max build size",
       "cost.row.value#B10.5": "Medium",
       "cost.row.value#B10.6": "Land, permits, design fees and HST",
@@ -69,7 +68,9 @@
       "nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
       "nbr.swipe": "Swipe ›",
       "nbr.projects": "12 Sample Ave: approved, 2025",
-      "nbr.pointer": "See the nearby approvals"
+      "nbr.pointer": "See the nearby approvals",
+      "size.row.value#R+15": "No",
+      "size.row.value#B9.21": "19.1 ft (5.81 m)"
     },
     "options": [
       {
@@ -144,7 +145,9 @@
           "cost.row.value#B10.1": "$2,068,500",
           "cost.row.value#B10.2": "$500 / sq ft",
           "cost.row.value#B10.3": "4,137 sq ft",
-          "bigger.answer": "Up to 4,560 sq ft with a minor variance."
+          "bigger.answer": "Up to 4,560 sq ft with a minor variance.",
+          "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
+          "cost.sub": "(estimate)"
         }
       },
       {
@@ -295,7 +298,9 @@
           "cost.row.value#B10.1": "$2,710,000",
           "cost.row.value#B10.2": "$500 / sq ft",
           "cost.row.value#B10.3": "5,420 sq ft",
-          "bigger.answer": "Up to 5,900 sq ft with a minor variance."
+          "bigger.answer": "Up to 5,900 sq ft with a minor variance.",
+          "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
+          "cost.sub": "(estimate)"
         }
       }
     ],
@@ -353,7 +358,8 @@
       "o3.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
       "o4.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
       "o5.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
-      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+      "o2.row.buildable_width": "19.1 ft (5.81 m)"
     },
     "not_evaluated": [
       "o1"
@@ -371,7 +377,9 @@
       "nbr_read_o5": true,
       "nbr_unread_o5": false,
       "nbr_read_o7": true,
-      "nbr_unread_o7": false
+      "nbr_unread_o7": false,
+      "yard_o1": false,
+      "yard_o2": true
     }
   },
   "rendered_tree": {
@@ -983,6 +991,7 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
+            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -1036,6 +1045,45 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -1104,6 +1152,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "content",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -1132,8 +1193,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -1210,7 +1271,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Checked against Zoning By-law 569-2013, November 2026."
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -1640,6 +1701,7 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
+            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -1693,6 +1755,45 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -1773,6 +1874,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "content",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -1801,14 +1915,21 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
             "brief": "B9.14",
             "kind": "content",
             "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "size.row.sub",
+            "brief": "B9.14.1",
+            "kind": "content",
+            "content": "row.estimated",
+            "text": "(estimated)"
           },
           {
             "role": "size.row.label",
@@ -1882,7 +2003,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Checked against Zoning By-law 569-2013, November 2026."
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -2764,6 +2885,7 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
+            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -2817,6 +2939,45 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -2885,6 +3046,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "content",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -2913,8 +3087,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -2991,7 +3165,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Checked against Zoning By-law 569-2013, November 2026."
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -3400,6 +3574,7 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
+            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -3453,6 +3628,45 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -3521,6 +3735,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "content",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -3549,8 +3776,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -3627,7 +3854,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Checked against Zoning By-law 569-2013, November 2026."
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -4036,6 +4263,7 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
+            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -4089,6 +4317,45 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -4157,6 +4424,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "content",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -4185,8 +4465,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -4263,7 +4543,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Checked against Zoning By-law 569-2013, November 2026."
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -4672,6 +4952,7 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
+            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -4725,6 +5006,45 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -4793,6 +5113,19 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "content",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -4821,8 +5154,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -4899,7 +5232,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Checked against Zoning By-law 569-2013, November 2026."
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -5820,15 +6153,15 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "5627fa50e65c58aa",
+    "response_fixture": "4037581d0b4582c9",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "948f59d434cf14ca",
+      "scripts/surfaces/_schema/report-presentation.json": "f212e532163f3b1d",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "c7314fa3bdb75a27",
-      "scripts/surfaces/_schema/report-page.json": "cb958da96e840911",
-      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+      "scripts/surfaces/_schema/report-v2.decl.json": "60990d02c219d7bf",
+      "scripts/surfaces/_schema/report-page.json": "abe787390360fb27",
+      "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
     }
   }
 }

@@ -88,15 +88,24 @@ function picker(s: PageSection) {
       used.add(i);
       return node('Text', { key: `${key}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
     });
-  /** Label/value rows: the k-th label with the k-th value. */
-  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
+  /** The parts whose brief is the brief b or a sub-id of it (F3 -> F3.1; B9.14 -> B9.14.1): the one join by brief of groupRows and rows. */
+  const ofBrief = (b: string) => (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
+  /** Label/value rows: the k-th label with the k-th value. task-522 (MF-127): `source` names a role whose parts (B9.14.1 "(estimated)") sit under the
+   *  row's value, joined to the row by brief only (the groupRows source form); the k-th pairing of label and value is kept, so a sub part never shifts it. */
+  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
     const vs = at(value);
+    const ss = source ? at(source.role) : [];
     return at(label).map((li, k) => {
       used.add(li);
       const vi = vs[k];
       if (vi !== undefined) used.add(vi);
       const cell = (i: number, cls: string, tag: string): PropsNode => node('Text', { key: `${key}-${tag}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
-      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
+      const vcells = vi === undefined ? [] : [cell(vi, vc, 'v')];
+      const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));
+      const right = source && mineSrc.length > 0
+        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
+        : vcells;
+      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...right]);
     });
   };
   /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
@@ -117,7 +126,7 @@ function picker(s: PageSection) {
       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
       const b = String(s.parts[li]!.brief);
       // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
-      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
+      const ofRow = ofBrief(b);
       const mine = vs.filter(ofRow);
       const mineSrc = ss.filter(ofRow);
       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
@@ -242,7 +251,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
     ...P.text('size.panel.notes', `${id}-size-notes`, L.panelNotes),
     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
-    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue),
+    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
     ...hide('size'),
   ]));
@@ -255,7 +264,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   ]));
   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
   if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.all', 'size.panel.ver']) P.mark(r);
-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value') P.used.add(i); });
+  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub') P.used.add(i); });
   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
 

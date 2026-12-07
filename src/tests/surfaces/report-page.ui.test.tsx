@@ -405,3 +405,47 @@ describe('T8 task-518: City lot record and the neighbourhood name in About this 
     });
   }
 });
+
+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the web. The sub part
+// B9.14.1 "(estimated)" is drawn under the Front yard value, in the same row (joined by brief only); the version line is the last text of the sheet before
+// the hide button; a dash value draws no "(estimated)" (the flag yard_<o> false leaves the part out).
+describe('task-522 the Options 1 and 2 size sheet rows', () => {
+  for (const target of TARGETS as string[]) {
+    it(`${target}: Front yard shows the value then (estimated) in one row, and the version line is the sheet's last text`, () => {
+      const { container } = mount(target);
+      const rows = ([...container.querySelectorAll('[data-panel] dl > div')] as HTMLElement[]).filter((d) => d.querySelector('dt')?.textContent === 'Front yard');
+      expect(rows.length).toBeGreaterThanOrEqual(2);
+      for (const r of rows.slice(0, 2)) {
+        const parts = [...r.querySelectorAll('dd [data-part]')].map((e) => [(e as HTMLElement).dataset.part, e.textContent]);
+        expect(parts).toEqual([['size.row.value', expect.any(String)], ['size.row.sub', '(estimated)']]);
+      }
+      expect(container.textContent).not.toContain('Front setback');
+      const vers = [...container.querySelectorAll('[data-part="size.panel.ver"]')].map((e) => e.textContent);
+      expect(vers.slice(0, 2)).toEqual(['Calculated 11 Nov 2026 · by-law data version 4e7ea5d1', 'Calculated 11 Nov 2026 · by-law data version 4e7ea5d1']);
+      for (const v of [...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2)) {
+        const next = v.nextElementSibling;
+        expect(next === null || next.tagName === 'BUTTON').toBe(true);
+      }
+    });
+  }
+  it('375 px: the sub text is a block under the number (it wraps), and the version line is a plain paragraph that wraps', () => {
+    const { container } = mount('mobile');
+    const sub = container.querySelector('[data-part="size.row.sub"]') as HTMLElement;
+    expect(sub.className).toContain('block');
+    expect(sub.className).not.toContain('whitespace-nowrap');
+    const ver = container.querySelector('[data-part="size.panel.ver"]') as HTMLElement;
+    expect(ver.tagName).toBe('P');
+    expect(ver.className).not.toContain('whitespace-nowrap');
+  });
+  it('a lot with no Front yard value and no version shows the dash alone: no (estimated), the dash on the version line', () => {
+    const t = structuredClone(tree('web'));
+    for (const s of t.sections as Json[]) {
+      if (s.id !== 'o1' && s.id !== 'o2') continue;
+      s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.row.sub');
+      for (const p of s.parts as Json[]) if (p.key === `${s.id}.row.front` || p.key === `${s.id}.size.ver`) p.text = '—';
+    }
+    const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
+    expect(container.querySelector('[data-part="size.row.sub"]')).toBeNull();
+    expect([...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2).map((e) => e.textContent)).toEqual(['—', '—']);
+  });
+});

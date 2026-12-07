@@ -432,3 +432,41 @@ describe('task-518 About this lot and the footer on the phone', () => {
     expect(lot?.parts.filter((p) => p.brief === 'F2.1').map((p) => [p.role, p.kind, p.text])).toEqual([['row.source', 'content', 'City lot record']]);
   });
 });
+
+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the phone. The
+// "(estimated)" sub part sits under the Front yard value in the same row (joined by brief only); the k-th label keeps the k-th value; the tiles read
+// "Cost to Build" and "(estimate)"; a closed panel with a sub part builds without throwing (the totality walk).
+describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
+  const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
+  it('the tiles read Cost to Build and (estimate)', () => {
+    show('page_v21');
+    for (const o of ['o1', 'o2']) expect(texts(`report-${o}-cost-tile`).slice(0, 2)).toEqual(['Cost to Build', '(estimate)']);
+  });
+  it('the open sheet: the three lot rows first, Front yard then (estimated), Buildable width after Footprint, no Front setback, the version line', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const t = texts('report-o1-size-panel');
+    const at = (s: string): number => t.indexOf(s);
+    expect(at('Heritage')).toBeLessThan(at('Max build size'));
+    expect([at('Heritage') < at('Ravine protection area'), at('Ravine protection area') < at('Corner lot')]).toEqual([true, true]);
+    expect(t[at('Front yard') + 2]).toBe('(estimated)');
+    expect(t[at('Footprint') + 2]).toBe('Buildable width');
+    expect(t).not.toContain('Front setback');
+    expect(t).toContain('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
+  });
+  it('a sub part never shifts the k-th label and k-th value pairing of later rows', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const t = texts('report-o1-size-panel');
+    // the row after Front yard (value, "(estimated)") is Rear setback with its own value, not "(estimated)"
+    expect(t[at(t, 'Front yard') + 3]).toBe('Rear setback');
+    expect(t[at(t, 'Rear setback') + 1]).not.toBe('(estimated)');
+  });
+  it('the closed panel with a sub part builds without throwing; the view schema keeps role and brief of the new parts', () => {
+    expect(() => show('page_v21')).not.toThrow();
+    const v = ReportPageViewSchema.parse(view('page_v21'));
+    const o1 = (v.sections as Array<{ id: string; parts: Array<{ role: string; brief: string }> }>).find((s) => s.id === 'o1');
+    expect(o1?.parts.filter((p) => p.role === 'size.row.sub').map((p) => p.brief)).toEqual(['B9.14.1']);
+  });
+});
+const at = (t: string[], s: string): number => t.indexOf(s);

@@ -155,11 +155,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
 
 // task-518 (MF-121 commit 1b, dated 2026-12-07): the F2.1 owed entry is closed (City lot record is a content part), so 75 -> 74 and lot 1 -> 0;
 // prior pin: { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 75 entries.
-describe('TG4 task-345: the 74 owed entries by section', () => {
-  const PINNED = { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-  it('the owed list holds 74 entries, pinned by section', () => {
+// task-522 (MF-127 commit 1, dated 2026-12-07): the owed entries R+15, B9.21 and B9.14.1 of Options 1 and 2 are closed (bound rows), so 74 -> 68, o1 10 -> 7,
+// o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
+describe('TG4 task-345: the 68 owed entries by section', () => {
+  const PINNED = { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 68 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(74);
+    expect((table().owed as Json[]).length).toBe(68);
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -633,12 +635,18 @@ describe('P5 MF-19 plan v3: the sheet takes width and depth and the closed role 
 // pitched fitted row (task-495 builds it) so its fitted rows read Not yet available, except the front setback actually used (no roof form). Lengths use the one
 // length rule len_ft_m_paren (feet first, metres in brackets). B9.16 (side setbacks) and the version line have no source kind (RR-0661 A2).
 type SizeRow = [brief: string, field: string | null, rule: string | null, key: string | null];
+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading, draft v3 B-current.html:1806): the three lot rows first (R+15) and
+// Buildable width (B9.21) after Footprint, on both options; prior tables: from B9.1 to B9.19 without them (13 rows each).
 const O2_SIZE: SizeRow[] = [
+  ['R+15', 'is_heritage_designated', 'yes_no', 'o2.row.heritage'],
+  ['R+15', 'is_in_ravine_protection_area', 'yes_no', 'o2.row.ravine'],
+  ['R+15', 'is_corner_lot', 'yes_no', 'o2.row.corner'],
   ['B9.1', 'gfa_flat_m2', 'area_sqft_m2_paren', 'o2.row.max'],
   ['B9.2', 'storeys_fit', 'int', 'o2.row.storeys'],
   ['B9.2', 'wall_storeys_fit', 'int', 'o2.row.wall_storeys'],
   ['B9.3', 'height_fit_m', 'len_ft_m_paren', 'o2.row.height'],
   ['B9.11', 'footprint_fit_m2', 'area_sqft_m2_paren', 'o2.row.footprint'],
+  ['B9.21', 'front_rear_wall_width_m', 'len_ft_m_paren', 'o2.row.buildable_width'],
   ['B9.12', null, null, null], ['B9.13', null, null, null],
   ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o2.row.front'],
   ['B9.15', 'rear_yard_fit_m', 'len_ft_m_paren', 'o2.row.rear'],
@@ -650,11 +658,15 @@ const O2_SIZE: SizeRow[] = [
 // task-503 (MF-113; RR-0777 b "it should show them all amoung other numbers"), dated 2026-12-06, prior form: Option 1 rows B9.2, B9.3, B9.11, B9.15,
 // B9.17 and B9.18 pending (no pitched fitted row). Option 1 now reads the pitched fitted rows task-495 stores, in the Option 2 forms (T2).
 const O1_SIZE: SizeRow[] = [
+  ['R+15', 'is_heritage_designated', 'yes_no', 'o1.row.heritage'],
+  ['R+15', 'is_in_ravine_protection_area', 'yes_no', 'o1.row.ravine'],
+  ['R+15', 'is_corner_lot', 'yes_no', 'o1.row.corner'],
   ['B9.1', 'gfa_pitched_m2', 'area_sqft_m2_paren', 'o1.row.max'],
   ['B9.2', 'storeys_fit_pitched', 'int', 'o1.row.storeys'],
   ['B9.2', 'wall_storeys_fit_pitched', 'int', 'o1.row.wall_storeys'],
   ['B9.3', 'height_fit_pitched_m', 'len_ft_m_paren', 'o1.row.height'],
   ['B9.11', 'footprint_fit_pitched_m2', 'area_sqft_m2_paren', 'o1.row.footprint'],
+  ['B9.21', 'front_rear_wall_width_m', 'len_ft_m_paren', 'o1.row.buildable_width'],
   ['B9.12', null, null, null], ['B9.13', null, null, null],
   ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o1.row.front'],
   ['B9.15', 'rear_yard_fit_pitched_m', 'len_ft_m_paren', 'o1.row.rear'],
@@ -679,11 +691,15 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
   it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 rows bind the pitched fitted fields, Front bound', () => {
     expect(sizeSheetProblems(table())).toEqual([]);
+    // task-522 (dated 2026-12-07): re-pinned by label name, not by index (three lot rows now come first); prior pin labels.slice(1, 4).
     const labels = sec(table(), 'o2').filter((p) => p.role === 'size.row.label').map((p) => p.content);
-    expect(labels.slice(1, 4)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
+    const at = labels.indexOf('row.storeys');
+    expect(labels.slice(at, at + 3)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
+    expect(labels.slice(0, 3)).toEqual(['lot.heritage', 'lot.ravine', 'lot.corner']);
   });
   // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 fitted row waited with available, naming MF-108, RR-0703 and task-495.
-  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly five wait, and none names task-495', () => {
+  // task-522 (dated 2026-12-07): the version line is bound (FE-64 second member), so four wait; prior pin: five, the fifth size.panel.ver available.
+  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly four wait, and none names task-495', () => {
     const roles = ['above.row.value', 'side.row.value', 'size.row.value', 'size.panel.ver'];
     const pend = sec(table(), 'o1').filter((p) => roles.includes(p.role) && p.pending !== undefined);
     expect(pend.map((p) => [p.role, p.brief, p.pending])).toEqual([
@@ -691,28 +707,115 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
       ['size.row.value', 'B9.12', 'estimated'],
       ['size.row.value', 'B9.13', 'estimated'],
       ['size.row.value', 'B9.16', 'available'],
-      ['size.panel.ver', 'B9', 'available'],
     ]);
     for (const p of sec(table(), 'o1')) expect(String(p.why ?? ''), JSON.stringify(p)).not.toContain('task-495');
   });
-  it('(c) B9.16 and the version line read Not yet available on both options (no source kind; RR-0661 A2)', () => {
+  // task-522 (dated 2026-12-07): the version line is bound (bylaw_version, rule version_line) and is the last part of the sheet; B9.16 stays pending until
+  // task-520. Prior test: B9.16 and the version line both read Not yet available.
+  it('(c) B9.16 reads Not yet available on both options (task-520); the version line is bound', () => {
     for (const id of ['o1', 'o2']) {
-      const ps = sec(table(), id).filter((p) => (p.role === 'size.row.value' && p.brief === 'B9.16') || p.role === 'size.panel.ver');
-      expect(ps.map((p) => p.pending), id).toEqual(['available', 'available']);
+      const ps = sec(table(), id).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.16');
+      expect(ps.map((p) => p.pending), id).toEqual(['available']);
+      const ver = sec(table(), id).find((p) => p.role === 'size.panel.ver') as Json;
+      expect([ver.field, ver.rule, ver.key, ver.pending], id).toEqual(['bylaw_version', 'version_line', `${id}.size.ver`, undefined]);
     }
     expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet available');
   });
   it('(d) RED (planted): a copy binding Option 1 Storeys to storeys_fit, or Option 2 Storeys to storeys_max, is refused', () => {
     const a = clone(table());
     Object.assign(sec(a, 'o1').filter((p) => p.role === 'size.row.value' && p.brief === 'B9.2')[0] as Json, { field: 'storeys_fit', rule: 'int', key: 'o1.row.storeys', pending: undefined });
-    expect(sizeSheetProblems(a).some((x) => x.startsWith('o1 row 1:'))).toBe(true);
+    // task-522 (dated 2026-12-07): re-indexed, Storeys is size row 4 after the three lot rows and Max build size; prior index 1.
+    expect(sizeSheetProblems(a).some((x) => x.startsWith('o1 row 4:'))).toBe(true);
     const b = clone(table());
     (sec(b, 'o2').find((p) => p.key === 'o2.row.storeys') as Json).field = 'storeys_max';
-    expect(sizeSheetProblems(b)).toEqual([expect.stringMatching(/^o2 row 1:/)]);
+    expect(sizeSheetProblems(b)).toEqual([expect.stringMatching(/^o2 row 4:/)]);
   });
   it('the About this lot frontage and depth take the same length rule (RR-0706); no page part binds len2', () => {
     expect(sec(table(), 'lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
     expect(parts(table()).some((p) => p.rule === 'len2')).toBe(false);
+  });
+});
+
+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 "scope - yes" and RR-0794 "obviously the current one" as a Reading of draft v3): the Options 1
+// and 2 size-sheet rows and words. Front setback reads Front yard with "(estimated)" after the value (B9.14.1, role size.row.sub, shown when yard_<o>);
+// the tile sub-line is "(estimate)" (open-questions.md:1087); the brief pattern takes B9.14.1 and R+15.
+describe('task-522 the Options 1 and 2 size sheet rows and words', () => {
+  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+  const briefOk = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
+  it('B9.14 reads Front yard; the sub part (estimated) follows its value, when yard_<o>; size.row.sub is an option role', () => {
+    for (const id of ['o1', 'o2']) {
+      const ps = sec(table(), id);
+      const v = ps.findIndex((p) => p.key === `${id}.row.front`);
+      expect(ps[v - 1]).toEqual({ role: 'size.row.label', brief: 'B9.14', content: 'row.front_yard' });
+      expect(ps[v + 1]).toEqual({ role: 'size.row.sub', brief: 'B9.14.1', content: 'row.estimated', when: `yard_${id}` });
+    }
+    expect((table().kinds as Json).option).toContain('size.row.sub');
+    expect([pageTexts()['row.front_yard'], pageTexts()['row.estimated'], pageTexts()['row.buildable_width']]).toEqual(['Front yard', '(estimated)', 'Buildable width']);
+  });
+  it('RED (planted): a page-text key row.front_setback that comes back, or a part that names it, is refused', () => {
+    expect(Object.hasOwn(pageTexts(), 'row.front_setback')).toBe(false);
+    expect(parts(table()).some((p) => p.content === 'row.front_setback')).toBe(false);
+    const t = clone(table());
+    (sec(t, 'o1').find((p) => p.content === 'row.front_yard') as Json).content = 'row.front_setback';
+    expect(contentProblems(t, pageTexts())).toEqual(['B9.14 size.row.label: no page text row.front_setback']);
+  });
+  it('the brief pattern both ways: R+15 and B9.14.1 pass; B9.14.1.2, R15, R+ and I1 fail', () => {
+    expect(['R+15', 'B9.14.1', 'B9.21', 'B9'].map(briefOk)).toEqual([true, true, true, true]);
+    expect(['B9.14.1.2', 'R15', 'R+', 'I1'].map(briefOk)).toEqual([false, false, false, false]);
+    const tree = buildPage(clone(response()), reportCtx);
+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
+    for (const bad of ['B9.14.1.2', 'R15', 'R+', 'I1']) {
+      const planted = clone(tree);
+      ((planted.sections as Json[]).find((s) => s.id === 'o1') as Json).parts[0].brief = bad;
+      expect(() => assertPage(planted, reportCtx), bad).toThrow(/RR-SCHEMA/);
+    }
+  });
+  it('the o1 and o2 tiles read Cost to Build and (estimate)', () => {
+    for (const id of ['o1', 'o2']) {
+      const ps = sec(table(), id);
+      expect([ps.find((p) => p.role === 'cost.label')?.content, ps.find((p) => p.role === 'cost.sub')?.content]).toEqual(['tile.cost.label', 'tile.cost.sub']);
+    }
+    expect([pageTexts()['tile.cost.label'], pageTexts()['tile.cost.sub']]).toEqual(['Cost to Build', '(estimate)']);
+  });
+  it('the version line reads the exact string on a built tree, and is the last part of the o1 and o2 sheets before the hide button', () => {
+    const tree = buildPage(clone(response()), reportCtx);
+    for (const id of ['o1', 'o2']) {
+      const ps = ((tree.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+      expect(ps.find((p) => p.role === 'size.panel.ver')?.text, id).toBe('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
+      const sizeParts = ps.filter((p) => String(p.role).startsWith('size.row.') || p.role === 'size.panel.ver');
+      expect(sizeParts.at(-1)?.role, id).toBe('size.panel.ver');
+    }
+  });
+  const stored = (o: Record<string, number | null>): StoredRow[] => [
+    makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }),
+    ...Object.entries(o).map(([field_id, v]) => makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, field_id, status: v === null ? 'not_evaluated' : 'computed', value: v === null ? null : String(v), reason: v === null ? 'planted' : null })),
+  ];
+  const project = (o: Record<string, number | null>, cols: Record<string, unknown> = {}) =>
+    projectStoredPage({ lot: { id: 522, parcel_id: 'T522', address: null, zoning: null, columns: { lot_size_sqm: '300', ...cols } }, stamp: makeLotStamp(), rows: stored(o), current: CURRENT_SEED_SHAS }).response;
+  it('RED: no stored front_setback_used_m row shows the dash alone (yard false); a stored value sets yard true', () => {
+    const none = project({ front_setback_used_m: null });
+    expect([Object.hasOwn(none.values, 'o1.row.front'), none.flags.yard_o1, none.flags.yard_o2]).toEqual([false, false, false]);
+    const some = project({ front_setback_used_m: 4.37 });
+    expect([some.values['o2.row.front'], some.flags.yard_o2]).toEqual(['14.3 ft (4.37 m)', true]);
+  });
+  it('RED: no stored front_rear_wall_width_m row shows the dash on Buildable width for both options; a stored 0 shows 0.0 ft (0.00 m), unclamped', () => {
+    const none = project({ front_rear_wall_width_m: null });
+    expect(['o1.row.buildable_width', 'o2.row.buildable_width'].some((k) => Object.hasOwn(none.values, k))).toBe(false);
+    const zero = project({ front_rear_wall_width_m: 0 });
+    expect(zero.values['o2.row.buildable_width']).toBe('0.0 ft (0.00 m)');
+  });
+  it('RED: Corner lot with null lineage (the read nulls it) shows the dash on F7 and on the o1 and o2 Corner lot rows; a checked lot reads Yes or No', () => {
+    const nul = project({}, { is_corner_lot: null });
+    const f7 = pageBindings().find((b) => b.section === 'lot' && b.field === 'is_corner_lot')?.key as string;
+    expect([f7, 'o1.row.corner', 'o2.row.corner'].some((k) => Object.hasOwn(nul.values, k))).toBe(false);
+    const yes = project({}, { is_corner_lot: true });
+    expect([yes.values[f7], yes.values['o1.row.corner'], yes.values['o2.row.corner']]).toEqual(['Yes', 'Yes', 'Yes']);
+  });
+  it('RED: a lot with no by-law results row sends no size.ver value, so the built o1 and o2 sheets show the dash alone', () => {
+    const r = clone(response());
+    delete r.values['o1.size.ver']; delete r.values['o2.size.ver'];
+    const tree = buildPage(r, reportCtx);
+    for (const id of ['o1', 'o2']) expect((((tree.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[]).find((p) => p.role === 'size.panel.ver')?.text).toBe('—');
   });
 });
 

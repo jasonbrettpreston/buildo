@@ -8,12 +8,12 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-240 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+241 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
-| `bylaw_resolution_lots` | 1 |
+| `bylaw_resolution_lots` | 2 |
 | `catalogue` | 154 |
 | `coa_neighbours` | 1 |
 | `content` | 35 |
@@ -41,7 +41,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-139 gaps, 90 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 168 rows.
+129 gaps, 80 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 158 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -52,14 +52,12 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
 | o1 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-522 |
 | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
-| o1 | Cost to Build | open item 19 ("(estimate)", W9) | task-522 |
 | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
 | o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-522 |
 | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
-| o1 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-522 |
 | o1 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
 | o1 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
 | o1 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
@@ -76,9 +74,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
 | o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
 | o1 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
-| o1 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-522 |
-| o1 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-522 |
-| o1 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-522 |
 | o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
 | o1 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-522 |
 | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
@@ -86,14 +81,12 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
 | o2 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-522 |
 | o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
-| o2 | Cost to Build | open item 19 ("(estimate)", W9) | task-522 |
 | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
 | o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-522 |
 | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
-| o2 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-522 |
 | o2 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
 | o2 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
 | o2 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
@@ -109,9 +102,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
 | o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
 | o2 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
-| o2 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-522 |
-| o2 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-522 |
-| o2 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-522 |
 | o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
 | o2 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-522 |
 | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
@@ -243,6 +233,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Street number | `parcel.address.address_number` | text |  | live | rendered | `parcels:address_number` | MF-106: the report address, number and street drawn as two parts; the city is content |
 | Street name | `parcel.address.linear_name_full` | text |  | live | rendered | `parcels:linear_name_full` | MF-106: the report address, number and street drawn as two parts; the city is content |
 | Data as of | `parcel.bylaw_results.resolved_at` | text |  | live | rendered | `bylaw_resolution_lots:resolved_at` | MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value |
+| By-law data version | `parcel.bylaw_results.bylaw_version` | text |  | live | rendered | `bylaw_resolution_lots:table_version` | MF-127: the Options 1 and 2 size sheet version line (Calculated <date> · by-law data version <first 8 hex>), formatted by the producer (rule version_line) with resolved_at of the same row; no by-law results row sends no value |
 
 ## Headline (one per lot) (`headline`)
 
