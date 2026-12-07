@@ -121,7 +121,7 @@ describe('P2 the pending record (pure)', () => {
 });
 
 describe('P3 the stored set is the page table\'s own', () => {
-  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (nineteen of them)', () => {
+  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (twenty-six of them)', () => {
     expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
     expect(RECORD_FIELDS).toContain('permitted');
     // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
@@ -129,7 +129,10 @@ describe('P3 the stored set is the page table\'s own', () => {
     // front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); RECORD_SHAPE_SHA moves, so a narrower record is recomputed, never served.
     // task-497 (MF-113; card scope item 3, the record gains front_rear_wall_width_m, 18 to 19; RR-0652 (f) "Just to confirm From above and From the side viws
     // are for the fitted house and not bylaw maximums"), dated 2026-12-03, prior pin 18: the 19th field first binds through the face Width (o2.above.width).
-    expect(RECORD_FIELDS.length).toBe(19);
+    // task-503 (MF-113; RR-0777 b "it should show them all amoung other numbers"), dated 2026-12-06, prior pin 19: the seven pitched fitted fields Option 1
+    // binds join (task-503 folds before task-132, so the pin is 26; task-132 round 2 integration#7); RECORD_SHAPE_SHA moves, so every stored report is recomputed.
+    expect(RECORD_FIELDS.length).toBe(26);
+    for (const f of ['storeys_fit_pitched', 'wall_storeys_fit_pitched', 'footprint_fit_pitched_m2', 'depth_fit_pitched_m', 'height_fit_pitched_m', 'rear_yard_fit_pitched_m', 'main_wall_height_fit_pitched_m']) expect(RECORD_FIELDS).toContain(f);
     expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
     for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m', 'front_rear_wall_width_m']) expect(RECORD_FIELDS).toContain(f);
     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());

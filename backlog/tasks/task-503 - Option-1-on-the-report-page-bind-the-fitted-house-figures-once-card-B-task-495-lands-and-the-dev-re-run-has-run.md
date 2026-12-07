@@ -3,7 +3,7 @@ id: TASK-503
 title: >-
   Option 1 on the report page: bind the fitted house figures once card B
   (task-495) lands and the dev re-run has run
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport503'
 created_date: '2026-12-03T21:21:00Z'
@@ -34,6 +34,8 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-06/mcreport503/REPORT.md
+  - docs/reports/lanes/2026-12-06/mcreport503/GROUNDER.md
 priority: high
 type: build
 ordinal: 1005
@@ -101,16 +103,16 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -501,4 +503,24 @@ Dated note 2026-12-06 (M-246, prior text kept; MF-113 · McFrontend · lane mcre
 2026-12-06 taken on the board at lane launch (lane mcreport503, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport503, branch wf2/mcreport503), RR-0240
 
 Dated note 2026-12-06 (lane mcreport503, session 1; launch cite re-read, the plan's own launch duty, accepted by the orchestrator 2026-12-06). Head b47ab56b1. Re-read cites: report-page.json o1 face pending parts :580-687 and sheet rows :818-932 (as the plan); the o2 twins span :1257-1625 (face :1257-1373 and sheet :1504-1625), wider than the plan's :1253-1350, which named the face only; page-text.json :107 side.walls Walls, :122 option.o5.title, :124 option.o6.title; F17 content :18-19; F02 content :43 and :45; trackedScreens.golden.test.ts:143; customer-report-read.logic.test.ts ROWS :112 and EXPECTED_CURRENT :154 (the card's :111-121 and :144-172 are stale); report-record.logic.test.ts RECORD_FIELDS assertions from :126. Owed pins, task-132 not folded, task-503 folds first: T9 RECORD_FIELDS = 26; report-page.logic.test.ts :775 and :129 unchanged by this card. Prereg round 247 (ids/round-247, owner written by the orchestrator 2026-12-06).
+
+2026-12-06 C1 (the binding): tests T1 to T9 written first in report-page.logic.test.ts, report-page.ui.test.tsx, admin-report-preview-live.logic.test.ts, customer-report-read.logic.test.ts and report-record.logic.test.ts; red proven by a refused commit attempt with only those test files and the task file staged (lane folder c1-red.out).
+
+2026-12-06 C1 built: the 16 Option 1 value parts of report-page.json bound in the o2 twin form (9 face, 7 All the numbers rows) and one dated note added to its $comment (prior text kept). Fixtures: the 16 o1 keys hand-set from A0175's pitched set in the 32 page goldens and 5 props page files (null on page_all_null); deviation recorded: o1.row.front ('14.3 ft (4.37 m)', A0175's front_setback_used_m) is also hand-set, because the fixtures carried no o1.row.front and T5 checks o1.above.front against its twin o1.row.front; 17 keys per fixture, not 16. The page capture rewrote the 37 goldens and the landing fingerprint; the props member of the 5 page props was set by a scratch tsx run of reportProps under mobile/tsconfig.json, first proved to reproduce all five committed props at HEAD (REPRODUCED x5), then written; deviation recorded: the props run is made in C1 as well as C2 so each commit's props equal its views (the plan said once, last). Checks current: report-page-capture --check, report-capture --check (72, 0 stale), report-schema --check, report-fields --check (RF-4, RF-7, RF-9 report-only, as at C0), rule-lists page --check, generate-surface-registry --check.
+
+2026-12-06 C2 (the names and the side label): tests N1, N4 (report-page.logic.test.ts; report-page.ui.test.tsx side row 'Main wall height') and N2 (trackedScreens.golden.test.ts:143 area) written first; red proven by a refused commit attempt with only those test files and the task file staged (lane folder c2-red.out). N3 is task-499's BC5, unchanged.
+
+2026-12-06 C2 built: page-text.json option.o5.title, option.o6.title and side.walls changed with one dated note in its $comment (prior text kept); F17 and F02 content names; regenerated in the plan order: seed-report-v2 --write (presentation, decl provenance), report-schema and report-fields --check (unchanged), report-capture (72), tracked-golden-capture --write (8), emit-mobile-surfaces --write (F17, F02, tracked goldens phone copy), report-page-capture (goldens and landing: fingerprint and the side.walls text only; landing names unchanged); the props scratch run again (REPRODUCED x5 at HEAD, then written). Spec 126 gains one dated note after the MF-106 note. Checks current: report-page-capture, report-capture, seed-report-v2, emit-mobile-surfaces, rule-lists page, generate-surface-registry --check. N2 and N3 are phone (jest) tests the pre-commit related run does not run; their red-green evidence is the station's mobile-tests step (N2 red at the parent is by inspection: line 143 pinned the old names; UNVERIFIED by a run).
+
+Dated note 2026-12-06 (correction, prior text kept): the C2 note above says N2 was proven red by the refused commit attempt. That is not so: the pre-commit related run does not run phone (jest) tests. N2's red is by reading (the old pin at mobile/__tests__/trackedScreens.golden.test.ts:143 named 'Garden Suite + Detached house' and 'Laneway Suite'); its green is the station's mobile-tests step (STATION PASS 879ad714b). N1 and N4 were proven red by the refused attempt (c2-red.out).
+
+Dated note 2026-12-06 (close note, lane mcreport503). (1) The output review ran in ONE part at 84,291 characters (lens-input at its default bound fitted it, 85,707 bytes with the context sections) where plan section 6 says two parts past 80,000; Spec 137 section 7.1 says about 80,000 per part; the grounder called it within the rules. (2) The props scratch run was made in both C1 and C2 (plan section 4 lists it among the C1 paths, section 5 says once, last; the two sections disagree). (3) The red and green hook outputs c1-red.out, c1-green.out, c2-red.out and c2-green.out are copied unchanged into docs/reports/lanes/2026-12-06/mcreport503. (4) Not in this close: the MF-113 queue row status line and dated note (.cursor/MCFRONTEND-QUEUE.md) and docs/reports/panels/MF-113.json (plan C3, DoD #6). Both are paths outside the reviewed range and outside the close check's exempt list, so the closing commit (records only) cannot carry them; left to the orchestrator on the board. (5) The fold is not run: it waits for the orchestrator's read of lot 173273's seven pitched rows on dev after task-496's GO-2 pass (RR-0786).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Work commits on wf2/mcreport503: 968fdeed1 (C0, prereg-MF-113-2, round 247), 71ea15b22 (C1, Option 1 bound to the pitched fitted rows: 16 value parts, T1 to T9 red then green through the hook, c1-red.out 20 failed, c1-green.out 308 passed), 879ad714b (C2, Option 5 Garden Suite + Detached House, Option 6 Laneway Suite + Detached House, side label Main wall height, phone copies, regenerations, Spec 126 note; N1 and N4 red then green, c2-red.out and c2-green.out; N2 and N3 green by the station's mobile-tests step). Hooks green on every commit; STATION PASS on 879ad714b (every step rc=0). Output review round 1 (records 7a16d5657): the code-review lens on the whole range in one part, 2 MED findings, both REJECTED by grounder Avocet-Rule-O503; no fix, no round 2. Principles served: standardization (the Option 2 twin form and one length rule), accuracy (every value read from its stored field, the null dash when absent), understandability (the ruled names and draft v3 label). DoD #6 (queue row) is left to the orchestrator on the board; the fold waits for the dev read of lot 173273 (RR-0786).
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-06/mcreport503/GROUNDER.md; triage none (both findings REJECTED, no CONFIRMED or CONFLICT id)
+<!-- SECTION:FINAL_SUMMARY:END -->

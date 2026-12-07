@@ -13,6 +13,23 @@
       "o1.size.m2": "248 m²",
       "o1.row.max": "2,670 sq ft (248 m²)",
       "o1.row.homes": "1",
+      "o1.row.storeys": "2",
+      "o1.row.wall_storeys": "1",
+      "o1.row.height": "19.6 ft (5.98 m)",
+      "o1.row.footprint": "872 sq ft (81 m²)",
+      "o1.row.front": "14.3 ft (4.37 m)",
+      "o1.row.rear": "50.0 ft (15.25 m)",
+      "o1.row.depth": "45.8 ft (13.95 m)",
+      "o1.row.main_wall": "11.4 ft (3.48 m)",
+      "o1.above.footprint": "872 sq ft · 81 m²",
+      "o1.above.depth": "45.8 ft (13.95 m)",
+      "o1.above.width": "19.1 ft (5.81 m)",
+      "o1.above.front": "14.3 ft (4.37 m)",
+      "o1.above.rear": "50.0 ft (15.25 m)",
+      "o1.side.storeys": "2",
+      "o1.side.wall_storeys": "1",
+      "o1.side.height": "19.6 ft (5.98 m)",
+      "o1.side.walls": "11.4 ft (3.48 m)",
       "o2.size.value": "2,885",
       "o2.size.unit": "sq ft",
       "o2.size.m2": "268 m²",
@@ -390,7 +407,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -422,7 +439,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -638,9 +655,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.11",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "footprint_fit_pitched_m2",
+            "key": "o1.above.footprint",
+            "rule": "area_sqft_m2_dot",
+            "text": "872 sq ft · 81 m²"
           },
           {
             "role": "above.row.label",
@@ -652,9 +671,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "depth_fit_pitched_m",
+            "key": "o1.above.depth",
+            "rule": "len_ft_m_paren",
+            "text": "45.8 ft (13.95 m)"
           },
           {
             "role": "above.row.label",
@@ -666,9 +687,11 @@
           {
             "role": "above.row.value",
             "brief": "B17",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o1.above.width",
+            "rule": "len_ft_m_paren",
+            "text": "19.1 ft (5.81 m)"
           },
           {
             "role": "above.row.label",
@@ -680,9 +703,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o1.above.front",
+            "rule": "len_ft_m_paren",
+            "text": "14.3 ft (4.37 m)"
           },
           {
             "role": "above.row.label",
@@ -708,9 +733,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "rear_yard_fit_pitched_m",
+            "key": "o1.above.rear",
+            "rule": "len_ft_m_paren",
+            "text": "50.0 ft (15.25 m)"
           },
           {
             "role": "side.label",
@@ -729,9 +756,11 @@
           {
             "role": "side.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "storeys_fit_pitched",
+            "key": "o1.side.storeys",
+            "rule": "int",
+            "text": "2"
           },
           {
             "role": "side.row.label",
@@ -743,9 +772,11 @@
           {
             "role": "side.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "wall_storeys_fit_pitched",
+            "key": "o1.side.wall_storeys",
+            "rule": "int",
+            "text": "1"
           },
           {
             "role": "side.row.label",
@@ -757,23 +788,27 @@
           {
             "role": "side.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "height_fit_pitched_m",
+            "key": "o1.side.height",
+            "rule": "len_ft_m_paren",
+            "text": "19.6 ft (5.98 m)"
           },
           {
             "role": "side.row.label",
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "main_wall_height_fit_pitched_m",
+            "key": "o1.side.walls",
+            "rule": "len_ft_m_paren",
+            "text": "11.4 ft (3.48 m)"
           },
           {
             "role": "spec_label",
@@ -944,9 +979,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "storeys_fit_pitched",
+            "key": "o1.row.storeys",
+            "rule": "int",
+            "text": "2"
           },
           {
             "role": "size.row.label",
@@ -958,9 +995,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "wall_storeys_fit_pitched",
+            "key": "o1.row.wall_storeys",
+            "rule": "int",
+            "text": "1"
           },
           {
             "role": "size.row.label",
@@ -972,9 +1011,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "height_fit_pitched_m",
+            "key": "o1.row.height",
+            "rule": "len_ft_m_paren",
+            "text": "19.6 ft (5.98 m)"
           },
           {
             "role": "size.row.label",
@@ -986,9 +1027,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.11",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "footprint_fit_pitched_m2",
+            "key": "o1.row.footprint",
+            "rule": "area_sqft_m2_paren",
+            "text": "872 sq ft (81 m²)"
           },
           {
             "role": "size.row.label",
@@ -1032,7 +1075,7 @@
             "field": "front_setback_used_m",
             "key": "o1.row.front",
             "rule": "len_ft_m_paren",
-            "text": "—"
+            "text": "14.3 ft (4.37 m)"
           },
           {
             "role": "size.row.label",
@@ -1044,9 +1087,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "rear_yard_fit_pitched_m",
+            "key": "o1.row.rear",
+            "rule": "len_ft_m_paren",
+            "text": "50.0 ft (15.25 m)"
           },
           {
             "role": "size.row.label",
@@ -1072,9 +1117,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "depth_fit_pitched_m",
+            "key": "o1.row.depth",
+            "rule": "len_ft_m_paren",
+            "text": "45.8 ft (13.95 m)"
           },
           {
             "role": "size.row.label",
@@ -1086,9 +1133,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "main_wall_height_fit_pitched_m",
+            "key": "o1.row.main_wall",
+            "rule": "len_ft_m_paren",
+            "text": "11.4 ft (3.48 m)"
           },
           {
             "role": "size.row.label",
@@ -1511,7 +1560,7 @@
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
@@ -2736,7 +2785,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o5.title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "size.badge",
@@ -2826,7 +2875,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o6.title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "size.badge",
@@ -3503,14 +3552,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "8c6bf2a85108e5b3",
+    "response_fixture": "4c5810f35ed44b6a",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
-      "scripts/surfaces/_schema/report-presentation.json": "f862e40608790c08",
+      "scripts/surfaces/_schema/report-presentation.json": "dc3ca16123f25f79",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "e4fc96a8eb134083",
-      "scripts/surfaces/_schema/report-page.json": "7bbbb033b798e22a",
+      "scripts/surfaces/_schema/report-v2.decl.json": "594fe34bd164fd3f",
+      "scripts/surfaces/_schema/report-page.json": "00b692c594eafbf3",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }

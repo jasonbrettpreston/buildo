@@ -118,6 +118,10 @@ const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
   row('depth_fit_m', 'computed', '17', extra), row('main_wall_height_fit_m', 'computed', '7', extra),
   // task-497 (MF-113; RR-0652 (f), RR-0663), dated 2026-12-03: + the width of the fitted house the face Width reads (depth_fit_m = footprint_fit_m2 ÷ this row)
   row('front_rear_wall_width_m', 'computed', '8', extra),
+  // task-503 (MF-113; RR-0777 b), dated 2026-12-06, prior pin: the set above without these rows. The pitched fitted rows Option 1 reads (task-495).
+  row('storeys_fit_pitched', 'computed', '2', extra), row('wall_storeys_fit_pitched', 'computed', '1', extra), row('height_fit_pitched_m', 'computed', '6.5', extra),
+  row('footprint_fit_pitched_m2', 'computed', '90', extra), row('rear_yard_fit_pitched_m', 'computed', '9', extra), row('depth_fit_pitched_m', 'computed', '15', extra),
+  row('main_wall_height_fit_pitched_m', 'computed', '3.5', extra),
 ];
 const CURRENT_LOT: Lot = { parcel: PARCEL_ROW, stamp: STAMP, present: true, rows: ROWS() };
 const GATED_LOT: Lot = { ...CURRENT_LOT, stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] };
@@ -167,6 +171,12 @@ const EXPECTED_CURRENT = {
     // the face Footprint takes the dot form (100 m2 = 1,076 sq ft); 8 m = 26.2 ft (the width row added above).
     'o2.above.footprint': '1,076 sq ft · 100 m²', 'o2.above.depth': '55.8 ft (17.00 m)', 'o2.above.width': '26.2 ft (8.00 m)', 'o2.above.front': '19.7 ft (6.00 m)',
     'o2.above.rear': '24.6 ft (7.50 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '24.6 ft (7.50 m)', 'o2.side.walls': '23.0 ft (7.00 m)',
+    // task-503 (MF-113; RR-0777 b), dated 2026-12-06, prior pin: the set above without these keys (Option 1 sent only its front setback). Option 1 reads the
+    // pitched fitted rows; Width and Front the base rows: 90 m2 = 969 sq ft, 6.5 m = 21.3 ft, 9 m = 29.5 ft, 15 m = 49.2 ft, 3.5 m = 11.5 ft, 8 m = 26.2 ft, 6 m = 19.7 ft.
+    'o1.row.storeys': '2', 'o1.row.wall_storeys': '1', 'o1.row.height': '21.3 ft (6.50 m)', 'o1.row.footprint': '969 sq ft (90 m²)',
+    'o1.row.rear': '29.5 ft (9.00 m)', 'o1.row.depth': '49.2 ft (15.00 m)', 'o1.row.main_wall': '11.5 ft (3.50 m)',
+    'o1.above.footprint': '969 sq ft · 90 m²', 'o1.above.depth': '49.2 ft (15.00 m)', 'o1.above.width': '26.2 ft (8.00 m)', 'o1.above.front': '19.7 ft (6.00 m)',
+    'o1.above.rear': '29.5 ft (9.00 m)', 'o1.side.storeys': '2', 'o1.side.wall_storeys': '1', 'o1.side.height': '21.3 ft (6.50 m)', 'o1.side.walls': '11.5 ft (3.50 m)',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234

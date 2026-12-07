@@ -13,6 +13,23 @@
       "o1.size.m2": null,
       "o1.row.max": null,
       "o1.row.homes": null,
+      "o1.row.storeys": null,
+      "o1.row.wall_storeys": null,
+      "o1.row.height": null,
+      "o1.row.footprint": null,
+      "o1.row.front": null,
+      "o1.row.rear": null,
+      "o1.row.depth": null,
+      "o1.row.main_wall": null,
+      "o1.above.footprint": null,
+      "o1.above.depth": null,
+      "o1.above.width": null,
+      "o1.above.front": null,
+      "o1.above.rear": null,
+      "o1.side.storeys": null,
+      "o1.side.wall_storeys": null,
+      "o1.side.height": null,
+      "o1.side.walls": null,
       "o2.size.value": null,
       "o2.size.unit": null,
       "o2.size.m2": null,
@@ -326,7 +343,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -358,7 +375,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -478,9 +495,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.11",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "footprint_fit_pitched_m2",
+            "key": "o1.above.footprint",
+            "rule": "area_sqft_m2_dot",
+            "text": "—"
           },
           {
             "role": "above.row.label",
@@ -492,9 +511,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "depth_fit_pitched_m",
+            "key": "o1.above.depth",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "above.row.label",
@@ -506,9 +527,11 @@
           {
             "role": "above.row.value",
             "brief": "B17",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o1.above.width",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "above.row.label",
@@ -520,9 +543,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o1.above.front",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "above.row.label",
@@ -548,9 +573,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "rear_yard_fit_pitched_m",
+            "key": "o1.above.rear",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "side.label",
@@ -569,9 +596,11 @@
           {
             "role": "side.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "storeys_fit_pitched",
+            "key": "o1.side.storeys",
+            "rule": "int",
+            "text": "—"
           },
           {
             "role": "side.row.label",
@@ -583,9 +612,11 @@
           {
             "role": "side.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "wall_storeys_fit_pitched",
+            "key": "o1.side.wall_storeys",
+            "rule": "int",
+            "text": "—"
           },
           {
             "role": "side.row.label",
@@ -597,23 +628,27 @@
           {
             "role": "side.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "height_fit_pitched_m",
+            "key": "o1.side.height",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "side.row.label",
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "main_wall_height_fit_pitched_m",
+            "key": "o1.side.walls",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "spec_label",
@@ -784,9 +819,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "storeys_fit_pitched",
+            "key": "o1.row.storeys",
+            "rule": "int",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -798,9 +835,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "wall_storeys_fit_pitched",
+            "key": "o1.row.wall_storeys",
+            "rule": "int",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -812,9 +851,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "height_fit_pitched_m",
+            "key": "o1.row.height",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -826,9 +867,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.11",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "footprint_fit_pitched_m2",
+            "key": "o1.row.footprint",
+            "rule": "area_sqft_m2_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -884,9 +927,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "rear_yard_fit_pitched_m",
+            "key": "o1.row.rear",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -912,9 +957,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "depth_fit_pitched_m",
+            "key": "o1.row.depth",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -926,9 +973,11 @@
           {
             "role": "size.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "main_wall_height_fit_pitched_m",
+            "key": "o1.row.main_wall",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -1353,7 +1402,7 @@
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
@@ -2569,7 +2618,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o5.title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "size.badge",
@@ -2661,7 +2710,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o6.title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "size.badge",
@@ -4121,7 +4170,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-4",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4154,7 +4203,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-6",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4187,7 +4236,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-8",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4220,7 +4269,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-10",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4286,7 +4335,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-14",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4341,7 +4390,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-side-row-v-17",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4374,7 +4423,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-side-row-v-19",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4407,7 +4456,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-side-row-v-21",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -4440,7 +4489,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-side-row-v-23",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {

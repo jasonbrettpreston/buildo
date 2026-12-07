@@ -1,0 +1,941 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3d799f5690618cbe76a85767e9cd09de5200e02fdc4983008b3ff60b96c6e5b5 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/126_maxbld_surface_standard.md","mobile/__tests__/trackedScreens.golden.test.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_tracked_lots.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-2.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/report-record.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index 8e1c0ff71cc43e471eb1c59b988004463ba6f976..d194878e0ac4d8be14571b2724c4b76b2f3b74f2 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -1183,6 +1183,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ >
+ > Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0653, operator, verbatim: "Build the shell of the report and then move along option to option to make it operational" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3340); RR-0654, operator, verbatim: "Recommendation adopted for Option 5 and 6 ... Then the title needs to say Garden Suite + Detached house" (:3344); RR-0613, operator, verbatim: "we just built the garden suite - I believe the numbers would be the lane" (:3145); RR-0614, operator, verbatim: "Also for Option 5 and option 6 - the house is also a MaxBLD but fitted with the garden or laneway suite" (:3150); RR-0652, operator, verbatim: "Is it possible, we can apply the rear suite to the garden suite option when it is relevant or the laneway suite when it is relevent" (:3336); RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): items 1 and 2 above are superseded by the later rulings (the later operator ruling governs, :1120). The report draws the eight options of the round 4 mock (RR-0634), each its own card in fixed order with a fixed position label (RR-0661 Q4): Option 5 (Garden Suite + Detached house) and Option 6 (Laneway Suite) are cards; the rear-suite idea survives as the suite applied to the garden suite or laneway suite option when relevant, not as an add-on row in every card. Options whose stored field does not exist yet show "Not yet available" (Option 6 stays on the page marked so, RR-0654 reading). The `soon` section is retired (RR-0604 item 4, "no coming soo section", :3106; RR-0605 item 7, :3110).
+ >
++> Dated note 2026-12-06 (M-246, prior text kept, the note above unchanged; MF-113 · McFrontend queue · lane mcreport503, task-503; RR-0777, operator, verbatim: "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4068); RR-0772, operator, verbatim: "yes Question: shall Option 6 become" (:4038); RR-0794, operator, verbatim: "obviously the current one" (:4171), and RR-0797 "Go" (:4188), the approved report draft v3 `~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html`). (a) The report names: Option 5 reads "Garden Suite + Detached House" (capital H; prior "Garden Suite + Detached house") and Option 6 reads "Laneway Suite + Detached House" (prior "Laneway Suite"), on web, phone, the admin preview and PDF and in options at a glance; the phone keeps its own copies (saved lots F17, the animation F02; RR-0773 item 1) and the landing sample keeps its own names (RR-0777 c). (b) Option 1 binds the pitched fitted rows task-495 stores on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m); its face Width and Front read front_rear_wall_width_m and front_setback_used_m; a row not computed draws the null dash (RR-0730 Q3); Sides, Coverage, FSI and the version line stay pending (RR-0661 A2). (c) The From the side label of the walls row reads "Main wall height" (prior "Walls"), as draft v3 draws it (B-current.html:1105, :1176), on Options 1 and 2.
++>
+ > Dated note 2026-11-10 (MF-53, prior text kept, items 1-5 unchanged). Operator, verbatim: "they need the address but not a map - they already know where it is..".
+ >
+ > 6. **Lot card location.** The lot card shows the address and no map. This amends REPORT-LAYOUT-v2 §B row 2 "Address / map pin": the lot-card location fields (`parcel.lot.centroid_lat`, `parcel.lot.centroid_lng`, `parcel.lot.outline_geojson`) and the map embed (the FE-21 `external_embed` map tiles) are dropped from the lot card.
+diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
+index f0494d1b9e3624ab42e20026f14bf38ada2d2c79..605a4939d11f425110b6bf50e0b5c92f54b4eb04 100644
+--- a/mobile/__tests__/trackedScreens.golden.test.ts
++++ b/mobile/__tests__/trackedScreens.golden.test.ts
+@@ -140,7 +140,9 @@ describe('the Tracked Lots rows (T5)', () => {
+     expect(rowLines(t, 3, s)).toEqual(['21 Brindle Court', 'Max build 4,306 sq ft · 400 m²', ...tail, 'Largest option: House with a Secondary Suite', 'None on record', 'View report']);
+     expect(rowLines(t, 4, s)).toEqual(['22 Brindle Court', 'Max build 1,292 sq ft · 120 m²', ...tail, 'Your favourite: Detached House (Flat Roof)', 'None on record', 'View report']);
+     // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's name is the ruled name, no longer "Houseplex".
+-    const names = ['Garden Suite + Detached house', 'Laneway Suite', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
++    // Dated 2026-12-06 (task-503, MF-113; RR-0777 a "task 503 a) yes", RR-0772 "yes Question: shall Option 6 become"; RR-0773 item 1 the phone keeps its own
++    // copy, guarded here): prior pins 'Garden Suite + Detached house' and 'Laneway Suite'.
++    const names = ['Garden Suite + Detached House', 'Laneway Suite + Detached House', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
+     names.forEach((n, k) => expect(rowLines(t, 5 + k, s)).toEqual([`${23 + k} Brindle Court`, 'Max build Not yet evaluated', ...tail, `Your favourite: ${n}`, 'None on record', 'View report']));
+   });
+   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 2145bdcead49336dc7de5d43b180dab29e85ba13..8e54e23855b7f64b70cc281e5149e7f82f388a7c 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha b740d40434fa67e0)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 10f703071ca67dd8)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -47,9 +47,9 @@
+     "build.option.secondary_suite.label": "Option 4",
+     "build.option.secondary_suite.title": "House with a Secondary Suite",
+     "build.option.garden_suite.label": "Option 5",
+-    "build.option.garden_suite.title": "Garden Suite + Detached house",
++    "build.option.garden_suite.title": "Garden Suite + Detached House",
+     "build.option.laneway_suite.label": "Option 6",
+-    "build.option.laneway_suite.title": "Laneway Suite",
++    "build.option.laneway_suite.title": "Laneway Suite + Detached House",
+     "build.option.renovation.label": "Option 7",
+     "build.option.renovation.title": "Renovation (Expand Envelope)",
+     "build.option.houseplex_6.label": "Option 8",
+diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+index 83e4a2d6c9db8f161fa323740ff802bb9b7fe1c0..1282b49b45155111ced238252eb5233ac2fe354f 100644
+--- a/mobile/src/generated/surfaces/mobile_tracked_lots.json
++++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 4ce580b2b976657f)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 72f8261d56af1f08)",
+   "surface": "mobile_tracked_lots",
+   "config": {},
+   "content": {
+@@ -19,8 +19,8 @@
+     "tracked.option_name_o2": "Detached House (Flat Roof)",
+     "tracked.option_name_o3": "Houseplex ({n} Units)",
+     "tracked.option_name_o4": "House with a Secondary Suite",
+-    "tracked.option_name_o5": "Garden Suite + Detached house",
+-    "tracked.option_name_o6": "Laneway Suite",
++    "tracked.option_name_o5": "Garden Suite + Detached House",
++    "tracked.option_name_o6": "Laneway Suite + Detached House",
+     "tracked.option_name_o7": "Renovation (Expand Envelope)",
+     "tracked.option_name_o8": "Houseplex (6 Units)",
+     "tracked.nearby_label": "Latest nearby CoA approval",
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3c2ce5924348c7e0c90b36d3048e6e482571e4d
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-113-2.json
+@@ -0,0 +1,114 @@
++{
++ "$comment": "Pre-registration, task MF-113 (task-503, Option 1 on the report page: the From above, From the side and All the numbers values bound to the pitched fitted rows task-495 stores, and the Option 5 and Option 6 report names; lane mcreport503), prereg 2, round 247 (claimed in ~/Buildo-scratch/ids/round-247, owner written by the orchestrator 2026-12-06), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-503 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-113-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, server, SQL or contract path is touched (task-495 is BUILT; the dev recompute is task-496), so every CoA total below is copied by script from prereg-MB-118-2.json (round 248, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement), the RULED set of prereg-MF-113-1: FE-05 (no maths in the UI), FE-06 (honest display; the null dash where a pitched row is absent), FE-07 (every target renders the same declaration), FE-18 (every displayed field binds to a source in the closed set), FE-24 (the renderer throws on an unknown field), FE-30 (report fields are generated from the catalogue), FE-34 (the page contract), FE-42 (lot-view labels wait for parts that carry a field; fail closed). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 247,
++ "task": "MF-113",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-07",
++  "FE-18",
++  "FE-24",
++  "FE-30",
++  "FE-34",
++  "FE-42"
++ ],
++ "rulings": [
++  "RR-0777 (MD:4068, \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"): Option 5 reads Garden Suite + Detached House; the seven pitched rows show in All the numbers; the landing sample keeps its names",
++  "RR-0772 (MD:4038, \"yes Question: shall Option 6 become\"): Option 6 reads Laneway Suite + Detached House in the report",
++  "RR-0730 (MD:3761-3764, \"yes to all\"; recorded Q1 both storeys rows stay): the face keeps Storeys below the main walls; Q3 the null dash where a row is absent",
++  "RR-0794 (MD:4171, \"obviously the current one\") and RR-0797 (MD:4188, \"Go\"): the approved report is draft v3; the side label side.walls reads Main wall height (B-current.html:1105, :1176)",
++  "RR-0705 (MD:3635) and RR-0706 (MD:3639, \"They all get the same treatment even the About the Lot\"): every face length shows both units, feet first (len_ft_m_paren)",
++  "RR-0661 A2 (MD:3376): Sides and the version line keep Not yet available (no stored source)",
++  "RR-0786 b (MD:4122-4126, \"This is approved as well.\"): task-496 one dev recompute pass stores the pitched rows; the fold of this card waits for it",
++  "RR-0773 (MD:4044, \"1. recommendation 2. recommendation\"): the phone keeps its own copy of the names, guarded by a test"
++ ],
++ "plan_ref": "backlog task-503 Implementation Plan (PLAN-503-v4, plan review rounds 1 and 2); docs/reports/reviews/task-503/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: report-page.logic.test.ts T1 (o1 face table on the pitched fields, planted refusals), T2 (o1 sheet rows), T3 (the ONE pending set of five), T4 (the producer on A0175, the refused-row dash, the Width and Front only case), T5 (fixture presence and twins, null on page_all_null); report-page.ui.test.tsx T6; admin-report-preview-live T7 (o1 row keys counted in the G25f loop); customer-report-read T8; report-record T9 (RECORD_FIELDS 19 to 26); red first (FE-05, FE-06, FE-07, FE-18, FE-34, FE-42)",
++  "commit 2: report-page.logic.test.ts N1 (the Option 5 and Option 6 titles) and N4 (side.walls Main wall height); trackedScreens.golden.test.ts N2; task-499 BC5 N3 unchanged; report-page.ui.test.tsx N4 on every target; red first"
++ ],
++ "expected_other_moves": [
++  "section o1 of report-page.json: 16 value parts bound (9 face, 7 All the numbers rows) to storeys_fit_pitched, wall_storeys_fit_pitched, footprint_fit_pitched_m2, depth_fit_pitched_m, height_fit_pitched_m, rear_yard_fit_pitched_m, main_wall_height_fit_pitched_m, front_rear_wall_width_m and front_setback_used_m; Sides, Coverage, FSI and the version line stay pending",
++  "the record gains the seven pitched fields (RECORD_FIELDS 19 to 26; RECORD_SHAPE_SHA moves)",
++  "page-text.json: option.o5.title Garden Suite + Detached House, option.o6.title Laneway Suite + Detached House, side.walls Main wall height; the generated presentation and declaration provenance follow",
++  "F17 and F02 phone copies of the names and their generated copies; the tracked goldens and their phone copy follow",
++  "the report and page goldens and the landing sample fingerprint follow their generators; Spec 126 gains one dated note"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every oracle file; every engine, server, SQL and contract file; the landing sample names (RR-0777 c)"
++}
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index c3850b1a6837694ad343498bcfe8b62a125122ad..e0e95ffe540ad3098b9112e1b5354d8e1430e5ad 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2).",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending.",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+@@ -579,8 +579,9 @@
+         {
+           "role": "above.row.value",
+           "brief": "B9.11",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "footprint_fit_pitched_m2",
++          "rule": "area_sqft_m2_dot",
++          "key": "o1.above.footprint"
+         },
+         {
+           "role": "above.row.label",
+@@ -590,8 +591,9 @@
+         {
+           "role": "above.row.value",
+           "brief": "B9.17",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "depth_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.above.depth"
+         },
+         {
+           "role": "above.row.label",
+@@ -601,8 +603,9 @@
+         {
+           "role": "above.row.value",
+           "brief": "B17",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "front_rear_wall_width_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.above.width"
+         },
+         {
+           "role": "above.row.label",
+@@ -612,8 +615,9 @@
+         {
+           "role": "above.row.value",
+           "brief": "B9.14",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "front_setback_used_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.above.front"
+         },
+         {
+           "role": "above.row.label",
+@@ -634,8 +638,9 @@
+         {
+           "role": "above.row.value",
+           "brief": "B9.15",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "rear_yard_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.above.rear"
+         },
+         {
+           "role": "side.label",
+@@ -650,8 +655,9 @@
+         {
+           "role": "side.row.value",
+           "brief": "B9.2",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "storeys_fit_pitched",
++          "rule": "int",
++          "key": "o1.side.storeys"
+         },
+         {
+           "role": "side.row.label",
+@@ -661,8 +667,9 @@
+         {
+           "role": "side.row.value",
+           "brief": "B9.2",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "wall_storeys_fit_pitched",
++          "rule": "int",
++          "key": "o1.side.wall_storeys"
+         },
+         {
+           "role": "side.row.label",
+@@ -672,8 +679,9 @@
+         {
+           "role": "side.row.value",
+           "brief": "B9.3",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "height_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.side.height"
+         },
+         {
+           "role": "side.row.label",
+@@ -683,8 +691,9 @@
+         {
+           "role": "side.row.value",
+           "brief": "B9.18",
+-          "pending": "available",
+-          "why": "Option 1 views wait for the pitched fitted house: task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-113"
++          "field": "main_wall_height_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.side.walls"
+         },
+         {
+           "role": "spec_label",
+@@ -817,8 +826,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.2",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "storeys_fit_pitched",
++          "rule": "int",
++          "key": "o1.row.storeys"
+         },
+         {
+           "role": "size.row.label",
+@@ -828,8 +838,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.2",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "wall_storeys_fit_pitched",
++          "rule": "int",
++          "key": "o1.row.wall_storeys"
+         },
+         {
+           "role": "size.row.label",
+@@ -839,8 +850,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.3",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "height_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.height"
+         },
+         {
+           "role": "size.row.label",
+@@ -850,8 +862,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.11",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "footprint_fit_pitched_m2",
++          "rule": "area_sqft_m2_paren",
++          "key": "o1.row.footprint"
+         },
+         {
+           "role": "size.row.label",
+@@ -895,8 +908,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.15",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "rear_yard_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.rear"
+         },
+         {
+           "role": "size.row.label",
+@@ -917,8 +931,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.17",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "depth_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.depth"
+         },
+         {
+           "role": "size.row.label",
+@@ -928,8 +943,9 @@
+         {
+           "role": "size.row.value",
+           "brief": "B9.18",
+-          "pending": "available",
+-          "why": "no pitched fitted row: Spec 78 FD-2, C7; task-495 (MB-116) builds it and a page card binds Option 1 after its dev re-run; RR-0662, RR-0703 item 2; MF-108"
++          "field": "main_wall_height_fit_pitched_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.main_wall"
+         },
+         {
+           "role": "size.row.label",
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index f8359d332b2f05fbe86aebc2a7e3a105d6757a91..07788dcbe21b029cef08d9990856d7c9a63af735 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -384,7 +384,7 @@
+     "above.front": "Front",
+     "above.sides": "Sides",
+     "above.rear": "Rear",
+-    "side.walls": "Walls",
++    "side.walls": "Main wall height",
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+@@ -399,9 +399,9 @@
+     "option.o4.label": "Option 4",
+     "option.o4.title": "House with a Secondary Suite",
+     "option.o5.label": "Option 5",
+-    "option.o5.title": "Garden Suite + Detached house",
++    "option.o5.title": "Garden Suite + Detached House",
+     "option.o6.label": "Option 6",
+-    "option.o6.title": "Laneway Suite",
++    "option.o6.title": "Laneway Suite + Detached House",
+     "option.o7.label": "Option 7",
+     "option.o7.title": "Renovation (Expand Envelope)",
+     "option.o8.label": "Option 8",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 29cddead46a575e37594f2796bb4fa54db41d892..d2059c960a8b4de1cf41ec384fb3605e59f073e9 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c).",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -104,7 +104,7 @@
+     "above.front": "Front",
+     "above.sides": "Sides",
+     "above.rear": "Rear",
+-    "side.walls": "Walls",
++    "side.walls": "Main wall height",
+     "lotview.caption": "Not from a survey. Illustrative.",
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+@@ -119,9 +119,9 @@
+     "option.o4.label": "Option 4",
+     "option.o4.title": "House with a Secondary Suite",
+     "option.o5.label": "Option 5",
+-    "option.o5.title": "Garden Suite + Detached house",
++    "option.o5.title": "Garden Suite + Detached House",
+     "option.o6.label": "Option 6",
+-    "option.o6.title": "Laneway Suite",
++    "option.o6.title": "Laneway Suite + Detached House",
+     "option.o7.label": "Option 7",
+     "option.o7.title": "Renovation (Expand Envelope)",
+     "option.o8.label": "Option 8",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index afeb59da4956b60b1b155fdd3b4c398a904d818e..d8e23144173dbbd902bc0437c2d91c23318db6c6 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "c8056116609e967d"
++    "inputs_sha256_16": "c2acdc21e2e0697d"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 2a197679a826dce1c7471fe4c567e7800eba833d..62bf7f886f1b35f889f711553a9f5e2cfcc3053c 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -40,9 +40,9 @@
+   "build.option.secondary_suite.label": "Option 4",
+   "build.option.secondary_suite.title": "House with a Secondary Suite",
+   "build.option.garden_suite.label": "Option 5",
+-  "build.option.garden_suite.title": "Garden Suite + Detached house",
++  "build.option.garden_suite.title": "Garden Suite + Detached House",
+   "build.option.laneway_suite.label": "Option 6",
+-  "build.option.laneway_suite.title": "Laneway Suite",
++  "build.option.laneway_suite.title": "Laneway Suite + Detached House",
+   "build.option.renovation.label": "Option 7",
+   "build.option.renovation.title": "Renovation (Expand Envelope)",
+   "build.option.houseplex_6.label": "Option 8",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index d385a8315501784e0c8c1e9a3f7399998cd48b3a..6b05b6937fe8f012c3654654850ec635756034d7 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -907,7 +907,7 @@
+             "brief": "B9.18",
+             "kind": "content",
+             "content": "side.walls",
+-            "text": "Walls"
++            "text": "Main wall height"
+           },
+           {
+             "role": "side.row.value",
+@@ -1558,7 +1558,7 @@
+             "brief": "B9.18",
+             "kind": "content",
+             "content": "side.walls",
+-            "text": "Walls"
++            "text": "Main wall height"
+           },
+           {
+             "role": "side.row.value",
+@@ -2688,7 +2688,7 @@
+             "brief": "B9.18",
+             "kind": "content",
+             "content": "side.walls",
+-            "text": "Walls"
++            "text": "Main wall height"
+           },
+           {
+             "role": "side.row.value",
+@@ -3324,7 +3324,7 @@
+             "brief": "B9.18",
+             "kind": "content",
+             "content": "side.walls",
+-            "text": "Walls"
++            "text": "Main wall height"
+           },
+           {
+             "role": "side.row.value",
+@@ -3960,7 +3960,7 @@
+             "brief": "B9.18",
+             "kind": "content",
+             "content": "side.walls",
+-            "text": "Walls"
++            "text": "Main wall height"
+           },
+           {
+             "role": "side.row.value",
+@@ -4596,7 +4596,7 @@
+             "brief": "B9.18",
+             "kind": "content",
+             "content": "side.walls",
+-            "text": "Walls"
++            "text": "Main wall height"
+           },
+           {
+             "role": "side.row.value",
+@@ -5817,10 +5817,10 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "d56277e19d209df3",
+-      "scripts/surfaces/_schema/report-presentation.json": "f862e40608790c08",
++      "scripts/surfaces/_schema/report-presentation.json": "dc3ca16123f25f79",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "c467f72fb2e87a18",
+-      "scripts/surfaces/_schema/report-page.json": "7bbbb033b798e22a",
++      "scripts/surfaces/_schema/report-v2.decl.json": "5e3d297d54350d7a",
++      "scripts/surfaces/_schema/report-page.json": "00b692c594eafbf3",
+       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+     }
+   }
+diff --git a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+index 0fb25db4385199d27977e3cf1ef1eef2b2580ff4..a46a36d5d8df7a95ec0155a9c2259ee080e8f897 100644
+--- a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
++++ b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+@@ -15,8 +15,8 @@
+   "tracked.option_name_o2": "Detached House (Flat Roof)",
+   "tracked.option_name_o3": "Houseplex ({n} Units)",
+   "tracked.option_name_o4": "House with a Secondary Suite",
+-  "tracked.option_name_o5": "Garden Suite + Detached house",
+-  "tracked.option_name_o6": "Laneway Suite",
++  "tracked.option_name_o5": "Garden Suite + Detached House",
++  "tracked.option_name_o6": "Laneway Suite + Detached House",
+   "tracked.option_name_o7": "Renovation (Expand Envelope)",
+   "tracked.option_name_o8": "Houseplex (6 Units)",
+   "tracked.nearby_label": "Latest nearby CoA approval",
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index e4b9ad001744f7756e83230cb12f66882067d8d1..fe5e5606a2d3d7d405cc1ada19207677d067de32 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -297,6 +297,7 @@ describe('the current seed hashes equal the step\'s own (twin parity)', () => {
+ 
+ describe('G25: the golden-25 key equals the producer payload wherever the key states a bound Layer 3 value', () => {
+   let compared = 0;
++  const o1Sent: Record<string, number> = {}; // task-503 T7: how many of the 25 send each bound Option 1 key
+   for (const k of KEY) {
+     it(`case ${k.case}`, () => {
+       const { response, lineage } = projectStoredPage({ lot: lotOf(k), stamp: STAMP, rows: storedRowsOf(k), current: CURRENT_SEED_SHAS });
+@@ -318,15 +319,18 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
+         expectKey(`${o}.row.homes`, k.units.s === 'number' ? fmt('int', k.units.v) : undefined);
+       }
+       // G25f (task-491, plan fold F6): every bound Option 2 fitted key equals its stored row of the step's own compute, formatted by its rule, or is absent
+-      // when the row is not computed; Option 1 sends only the front setback actually used. The key file expected.jsonl is the operator's and is not edited.
++      // when the row is not computed; task-503 (2026-12-06): Option 1's bound keys are compared the same way (prior: Option 1 sent only the front setback
++      // actually used). The key file expected.jsonl is the operator's and is not edited.
+       const rows = storedRowsOf(k);
+       for (const b of pageBindings().filter((x) => (x.section === 'o1' || x.section === 'o2') && x.source.kind === 'catalogue' && /^o[12]\.(row|above|side)\./.test(x.key) && x.key !== `${x.section}.row.max` && x.key !== `${x.section}.row.homes`)) {
+         const r = rows.find((x) => x.building_type === 'detached_house' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
+         const n = r && r.status === 'computed' ? Number(r.value) : null;
+         const f = n === null ? null : formatPageRuleLen(b.rule, n);
+         expectKey(b.key, f === null ? undefined : f.value);
++        if (b.section === 'o1' && typeof v[b.key] === 'string') o1Sent[b.key] = (o1Sent[b.key] ?? 0) + 1;
+       }
+-      for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expectKey(`o1.row.${key}`, undefined);
++      // task-503 T7 (MF-113; RR-0777 b), dated 2026-12-06, prior line: the seven Option 1 row keys were expected absent (no pitched fitted row). Option 1 now
++      // binds the pitched fitted rows task-495 stores, so the loop above compares them with the step's own rows; their sends are counted below.
+       const head = ((k.gfa.flags ?? []) as string[]).find((f) => f.startsWith('headline:'));
+       const o = head === 'headline:gfa_flat_m2' ? 'o2' : head === 'headline:gfa_pitched_m2' ? 'o1' : null;
+       if (o && k.gfa.s === 'number') {
+@@ -359,6 +363,11 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
+   it('compared cells were counted (non-vacuous)', () => {
+     expect(compared).toBeGreaterThan(25 * 10);
+   });
++  // task-503 T7 (MF-113; plan-error-paths#4, regression#5): each of the seven Option 1 size-sheet keys is sent on at least one of the 25 (the step's own rows),
++  // so the G25f comparison of the pitched binding is not vacuous.
++  it('task-503: every Option 1 size-sheet key bound to a pitched fitted row is sent on at least one case', () => {
++    for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(o1Sent[`o1.row.${key}`] ?? 0, key).toBeGreaterThan(0);
++  });
+ });
+ 
+ describe('INV: cross-field invariants of the stored values on the 25 (fold 7)', () => {
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index b952d4dfac2e6c3913435949c1fc00ad9ff1e0bd..df5d4b4c7368fa3b6f791c8b0dcd982c383a893b 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -118,6 +118,10 @@ const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
+   row('depth_fit_m', 'computed', '17', extra), row('main_wall_height_fit_m', 'computed', '7', extra),
+   // task-497 (MF-113; RR-0652 (f), RR-0663), dated 2026-12-03: + the width of the fitted house the face Width reads (depth_fit_m = footprint_fit_m2 ÷ this row)
+   row('front_rear_wall_width_m', 'computed', '8', extra),
++  // task-503 (MF-113; RR-0777 b), dated 2026-12-06, prior pin: the set above without these rows. The pitched fitted rows Option 1 reads (task-495).
++  row('storeys_fit_pitched', 'computed', '2', extra), row('wall_storeys_fit_pitched', 'computed', '1', extra), row('height_fit_pitched_m', 'computed', '6.5', extra),
++  row('footprint_fit_pitched_m2', 'computed', '90', extra), row('rear_yard_fit_pitched_m', 'computed', '9', extra), row('depth_fit_pitched_m', 'computed', '15', extra),
++  row('main_wall_height_fit_pitched_m', 'computed', '3.5', extra),
+ ];
+ const CURRENT_LOT: Lot = { parcel: PARCEL_ROW, stamp: STAMP, present: true, rows: ROWS() };
+ const GATED_LOT: Lot = { ...CURRENT_LOT, stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] };
+@@ -167,6 +171,12 @@ const EXPECTED_CURRENT = {
+     // the face Footprint takes the dot form (100 m2 = 1,076 sq ft); 8 m = 26.2 ft (the width row added above).
+     'o2.above.footprint': '1,076 sq ft · 100 m²', 'o2.above.depth': '55.8 ft (17.00 m)', 'o2.above.width': '26.2 ft (8.00 m)', 'o2.above.front': '19.7 ft (6.00 m)',
+     'o2.above.rear': '24.6 ft (7.50 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '24.6 ft (7.50 m)', 'o2.side.walls': '23.0 ft (7.00 m)',
++    // task-503 (MF-113; RR-0777 b), dated 2026-12-06, prior pin: the set above without these keys (Option 1 sent only its front setback). Option 1 reads the
++    // pitched fitted rows; Width and Front the base rows: 90 m2 = 969 sq ft, 6.5 m = 21.3 ft, 9 m = 29.5 ft, 15 m = 49.2 ft, 3.5 m = 11.5 ft, 8 m = 26.2 ft, 6 m = 19.7 ft.
++    'o1.row.storeys': '2', 'o1.row.wall_storeys': '1', 'o1.row.height': '21.3 ft (6.50 m)', 'o1.row.footprint': '969 sq ft (90 m²)',
++    'o1.row.rear': '29.5 ft (9.00 m)', 'o1.row.depth': '49.2 ft (15.00 m)', 'o1.row.main_wall': '11.5 ft (3.50 m)',
++    'o1.above.footprint': '969 sq ft · 90 m²', 'o1.above.depth': '49.2 ft (15.00 m)', 'o1.above.width': '26.2 ft (8.00 m)', 'o1.above.front': '19.7 ft (6.00 m)',
++    'o1.above.rear': '29.5 ft (9.00 m)', 'o1.side.storeys': '2', 'o1.side.wall_storeys': '1', 'o1.side.height': '21.3 ft (6.50 m)', 'o1.side.walls': '11.5 ft (3.50 m)',
+     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
+     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
+     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
+diff --git a/src/tests/report-record.logic.test.ts b/src/tests/report-record.logic.test.ts
+index d1b9b61f993ce070f3bd80ed2c84baeed32564f6..06f30fc06939539fb53d3adb92d0e896c95cc66a 100644
+--- a/src/tests/report-record.logic.test.ts
++++ b/src/tests/report-record.logic.test.ts
+@@ -121,7 +121,7 @@ describe('P2 the pending record (pure)', () => {
+ });
+ 
+ describe('P3 the stored set is the page table\'s own', () => {
+-  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (nineteen of them)', () => {
++  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (twenty-six of them)', () => {
+     expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
+     expect(RECORD_FIELDS).toContain('permitted');
+     // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
+@@ -129,7 +129,10 @@ describe('P3 the stored set is the page table\'s own', () => {
+     // front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); RECORD_SHAPE_SHA moves, so a narrower record is recomputed, never served.
+     // task-497 (MF-113; card scope item 3, the record gains front_rear_wall_width_m, 18 to 19; RR-0652 (f) "Just to confirm From above and From the side viws
+     // are for the fitted house and not bylaw maximums"), dated 2026-12-03, prior pin 18: the 19th field first binds through the face Width (o2.above.width).
+-    expect(RECORD_FIELDS.length).toBe(19);
++    // task-503 (MF-113; RR-0777 b "it should show them all amoung other numbers"), dated 2026-12-06, prior pin 19: the seven pitched fitted fields Option 1
++    // binds join (task-503 folds before task-132, so the pin is 26; task-132 round 2 integration#7); RECORD_SHAPE_SHA moves, so every stored report is recomputed.
++    expect(RECORD_FIELDS.length).toBe(26);
++    for (const f of ['storeys_fit_pitched', 'wall_storeys_fit_pitched', 'footprint_fit_pitched_m2', 'depth_fit_pitched_m', 'height_fit_pitched_m', 'rear_yard_fit_pitched_m', 'main_wall_height_fit_pitched_m']) expect(RECORD_FIELDS).toContain(f);
+     expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
+     for (const f of ['storeys_max', 'storeys_fit', 'wall_storeys_fit', 'height_fit_m', 'footprint_fit_m2', 'front_setback_used_m', 'rear_yard_fit_m', 'depth_fit_m', 'main_wall_height_fit_m', 'front_rear_wall_width_m']) expect(RECORD_FIELDS).toContain(f);
+     expect([...RECORD_FIELDS]).toEqual([...RECORD_FIELDS].sort());
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 6c0f5e1156503626a9b59edc7236547ff3b2c066..90f289d8856e07abf09ef24ee5132d2080a49ed4 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -517,12 +517,20 @@ const O2_SIZE: SizeRow[] = [
+   ['B9.18', 'main_wall_height_fit_m', 'len_ft_m_paren', 'o2.row.main_wall'],
+   ['B9.19', 'units_max', 'int', 'o2.row.homes'],
+ ];
++// task-503 (MF-113; RR-0777 b "it should show them all amoung other numbers"), dated 2026-12-06, prior form: Option 1 rows B9.2, B9.3, B9.11, B9.15,
++// B9.17 and B9.18 pending (no pitched fitted row). Option 1 now reads the pitched fitted rows task-495 stores, in the Option 2 forms (T2).
+ const O1_SIZE: SizeRow[] = [
+   ['B9.1', 'gfa_pitched_m2', 'area_sqft_m2_paren', 'o1.row.max'],
+-  ['B9.2', null, null, null], ['B9.2', null, null, null], ['B9.3', null, null, null], ['B9.11', null, null, null],
++  ['B9.2', 'storeys_fit_pitched', 'int', 'o1.row.storeys'],
++  ['B9.2', 'wall_storeys_fit_pitched', 'int', 'o1.row.wall_storeys'],
++  ['B9.3', 'height_fit_pitched_m', 'len_ft_m_paren', 'o1.row.height'],
++  ['B9.11', 'footprint_fit_pitched_m2', 'area_sqft_m2_paren', 'o1.row.footprint'],
+   ['B9.12', null, null, null], ['B9.13', null, null, null],
+   ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o1.row.front'],
+-  ['B9.15', null, null, null], ['B9.16', null, null, null], ['B9.17', null, null, null], ['B9.18', null, null, null],
++  ['B9.15', 'rear_yard_fit_pitched_m', 'len_ft_m_paren', 'o1.row.rear'],
++  ['B9.16', null, null, null],
++  ['B9.17', 'depth_fit_pitched_m', 'len_ft_m_paren', 'o1.row.depth'],
++  ['B9.18', 'main_wall_height_fit_pitched_m', 'len_ft_m_paren', 'o1.row.main_wall'],
+   ['B9.19', 'units_max', 'int', 'o1.row.homes'],
+ ];
+ const sizeRowsOf = (t: Json, id: string): SizeRow[] => (((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[])
+@@ -539,18 +547,23 @@ const sizeSheetProblems = (t: Json): string[] => {
+ };
+ describe('task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1)', () => {
+   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+-  it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 fitted rows are pending, Front bound', () => {
++  it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 rows bind the pitched fitted fields, Front bound', () => {
+     expect(sizeSheetProblems(table())).toEqual([]);
+     const labels = sec(table(), 'o2').filter((p) => p.role === 'size.row.label').map((p) => p.content);
+     expect(labels.slice(1, 4)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
+   });
+-  it('(b) every Option 1 fitted row waits with the pending text available, naming MF-108 and the missing pitched fitted row', () => {
+-    const pend = sec(table(), 'o1').filter((p) => p.role === 'size.row.value' && ['B9.2', 'B9.3', 'B9.11', 'B9.15', 'B9.17', 'B9.18'].includes(p.brief));
+-    expect(pend).toHaveLength(7);
+-    for (const p of pend) {
+-      expect(p.pending, JSON.stringify(p)).toBe('available');
+-      for (const w of ['MF-108', 'RR-0703', 'task-495']) expect(String(p.why), JSON.stringify(p)).toContain(w);
+-    }
++  // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 fitted row waited with available, naming MF-108, RR-0703 and task-495.
++  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly five wait, and none names task-495', () => {
++    const roles = ['above.row.value', 'side.row.value', 'size.row.value', 'size.panel.ver'];
++    const pend = sec(table(), 'o1').filter((p) => roles.includes(p.role) && p.pending !== undefined);
++    expect(pend.map((p) => [p.role, p.brief, p.pending])).toEqual([
++      ['above.row.value', 'B9.16', 'available'],
++      ['size.row.value', 'B9.12', 'estimated'],
++      ['size.row.value', 'B9.13', 'estimated'],
++      ['size.row.value', 'B9.16', 'available'],
++      ['size.panel.ver', 'B9', 'available'],
++    ]);
++    for (const p of sec(table(), 'o1')) expect(String(p.why ?? ''), JSON.stringify(p)).not.toContain('task-495');
+   });
+   it('(c) B9.16 and the version line read Not yet available on both options (no source kind; RR-0661 A2)', () => {
+     for (const id of ['o1', 'o2']) {
+@@ -590,10 +603,42 @@ describe('task-491 the producer sends the stored fitted values in the ruled form
+       .toEqual(['2', '2', '52.5 ft (16.01 m)', '17.2 ft (5.24 m)', '18.2 ft (5.54 m)', '43.3 ft (13.19 m)', '14.3 ft (4.37 m)', '825 sq ft (77 m²)']);
+     expect([v['lot.frontage'], v['lot.depth']]).toEqual(['25.0 ft (7.61 m)', '110.1 ft (33.57 m)']);
+   });
+-  it('Option 1 reads only the front setback actually used; no other Option 1 fitted key is sent', () => {
++  // task-503 T4 (MF-113; RR-0777 b; RR-0730 Q3), dated 2026-12-06, prior test: Option 1 read only the front setback actually used and sent no other
++  // fitted key. A0175's pitched fitted set as task-495 stores it (task-495 section 15; increment5-fitted-pitched.logic.test.ts).
++  const A0175_PITCHED = { storeys_fit_pitched: 2, wall_storeys_fit_pitched: 1, footprint_fit_pitched_m2: 81.051, depth_fit_pitched_m: 13.95, height_fit_pitched_m: 5.976,
++    rear_yard_fit_pitched_m: 15.25, main_wall_height_fit_pitched_m: 3.476 };
++  const O1_FACE_KEYS = ['o1.above.footprint', 'o1.above.depth', 'o1.above.width', 'o1.above.front', 'o1.above.rear', 'o1.side.storeys', 'o1.side.wall_storeys', 'o1.side.height', 'o1.side.walls'];
++  const O1_ROW_KEYS = ['o1.row.storeys', 'o1.row.wall_storeys', 'o1.row.height', 'o1.row.footprint', 'o1.row.rear', 'o1.row.depth', 'o1.row.main_wall'];
++  const O1_TWIN: Record<string, string> = { 'o1.above.depth': 'o1.row.depth', 'o1.above.front': 'o1.row.front', 'o1.above.rear': 'o1.row.rear', 'o1.side.storeys': 'o1.row.storeys',
++    'o1.side.wall_storeys': 'o1.row.wall_storeys', 'o1.side.height': 'o1.row.height', 'o1.side.walls': 'o1.row.main_wall' };
++  it('T4: Option 1 reads the pitched fitted rows on A0175 in the ruled forms; each face equals its size-sheet twin; width times depth is the footprint', () => {
++    const v = run(fitted({ ...A0175, ...A0175_PITCHED }));
++    expect(Object.fromEntries(O1_FACE_KEYS.map((k) => [k, v[k]]))).toEqual({
++      'o1.above.footprint': '872 sq ft · 81 m²', 'o1.above.depth': '45.8 ft (13.95 m)', 'o1.above.width': '19.1 ft (5.81 m)', 'o1.above.front': '14.3 ft (4.37 m)',
++      'o1.above.rear': '50.0 ft (15.25 m)', 'o1.side.storeys': '2', 'o1.side.wall_storeys': '1', 'o1.side.height': '19.6 ft (5.98 m)', 'o1.side.walls': '11.4 ft (3.48 m)',
++    });
++    expect(Object.fromEntries(O1_ROW_KEYS.map((k) => [k, v[k]]))).toEqual({
++      'o1.row.storeys': '2', 'o1.row.wall_storeys': '1', 'o1.row.height': '19.6 ft (5.98 m)', 'o1.row.footprint': '872 sq ft (81 m²)',
++      'o1.row.rear': '50.0 ft (15.25 m)', 'o1.row.depth': '45.8 ft (13.95 m)', 'o1.row.main_wall': '11.4 ft (3.48 m)',
++    });
++    for (const [face, row] of Object.entries(O1_TWIN)) expect(v[face], face).toBe(v[row]);
++    expect(A0175.front_rear_wall_width_m * A0175_PITCHED.depth_fit_pitched_m).toBeCloseTo(A0175_PITCHED.footprint_fit_pitched_m2, 2); // 5.81 x 13.95 = 81.0495
++  });
++  it('T4: a refused pitched row sends no key and the page draws the null dash', () => {
++    const v = run(fitted({ ...A0175, ...A0175_PITCHED, rear_yard_fit_pitched_m: null }));
++    expect([v['o1.above.rear'], v['o1.row.rear']]).toEqual([undefined, undefined]);
++    const page = parts(buildPage({ page: 'v21', values: v, hidden: [], not_evaluated: [], flags: {} }, reportCtx));
++    for (const k of ['o1.above.rear', 'o1.row.rear']) expect((page.find((p) => p.key === k) as Json).text, k).toBe(reportCtx.content.states.null_value);
++  });
++  it('T4: with the base rows stored and no pitched row, Option 1 sends only Width and Front among its face keys; the rest draw the dash', () => {
+     const v = run(fitted(A0175));
+-    expect(v['o1.row.front']).toBe('14.3 ft (4.37 m)');
+-    for (const k of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(v[`o1.row.${k}`], k).toBeUndefined();
++    expect(Object.keys(v).filter((k) => O1_FACE_KEYS.includes(k)).sort()).toEqual(['o1.above.front', 'o1.above.width']);
++    expect([v['o1.above.width'], v['o1.above.front'], v['o1.row.front']]).toEqual(['19.1 ft (5.81 m)', '14.3 ft (4.37 m)', '14.3 ft (4.37 m)']);
++    for (const k of O1_ROW_KEYS) expect(v[k], k).toBeUndefined();
++    const page = parts(buildPage({ page: 'v21', values: v, hidden: [], not_evaluated: [], flags: {} }, reportCtx));
++    for (const k of [...O1_FACE_KEYS.filter((x) => x !== 'o1.above.width' && x !== 'o1.above.front'), ...O1_ROW_KEYS]) {
++      expect((page.find((p) => p.key === k) as Json).text, k).toBe(reportCtx.content.states.null_value);
++    }
+   });
+   it('a fitted row that is not computed (before the dev re-run, or not_evaluated) sends no key: the page draws the ruled null dash', () => {
+     const v = run(fitted({ ...A0175, rear_yard_fit_m: null }));
+@@ -622,13 +667,14 @@ describe('task-491 the producer sends the stored fitted values in the ruled form
+       (parts(planted).find((p) => p.key === 'o2.side.storeys') as Json).field = 'storeys_max';
+       expect(fieldOf(planted, 'o2.side.storeys')).not.toBe(fieldOf(planted, 'o2.row.storeys'));
+     });
+-    it('T6c: the Option 2 face values on A0175 in the ruled forms; no Option 1 face key; the width times the depth is the fitted footprint', () => {
++    // task-503 T4 (MF-113), dated 2026-12-06, prior pin: no Option 1 face key; with no pitched row Option 1 now sends Width and Front (base rows) only.
++    it('T6c: the Option 2 face values on A0175 in the ruled forms; Option 1 sends only Width and Front with no pitched row; the width times the depth is the fitted footprint', () => {
+       const v = run(fitted(A0175));
+       expect(Object.fromEntries(Object.entries(v).filter(([k]) => /^o2\.(above|side)\./.test(k)))).toEqual({
+         'o2.above.footprint': '825 sq ft · 77 m²', 'o2.above.depth': '43.3 ft (13.19 m)', 'o2.above.width': '19.1 ft (5.81 m)', 'o2.above.front': '14.3 ft (4.37 m)',
+         'o2.above.rear': '52.5 ft (16.01 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '18.2 ft (5.54 m)', 'o2.side.walls': '17.2 ft (5.24 m)',
+       });
+-      expect(Object.keys(v).filter((k) => /^o1\.(above|side)\./.test(k))).toEqual([]);
++      expect(Object.keys(v).filter((k) => /^o1\.(above|side)\./.test(k)).sort()).toEqual(['o1.above.front', 'o1.above.width']);
+       expect(A0175.front_rear_wall_width_m * A0175.depth_fit_m).toBeCloseTo(A0175.footprint_fit_m2, 3); // 5.81 x 13.18864 = 76.626 (the fitted house is that wide)
+       const r = run(fitted({ ...A0175, rear_yard_fit_m: null }));
+       expect(r['o2.above.rear']).toBeUndefined();
+@@ -655,7 +701,11 @@ const FACE: Array<[view: string, label: string, brief: string, field: string | n
+   ['side', 'side.walls', 'B9.18', 'main_wall_height_fit_m', 'len_ft_m_paren', 'walls'],
+ ];
+ const O2_FACE: FaceRow[] = FACE.map(([v, l, b, f, r, n]) => [v, l, b, f, r, n === null ? null : `o2.${v}.${n}`]);
+-const O1_FACE: FaceRow[] = FACE.map(([v, l, b]) => [v, l, b, null, null, null]); // Option 1 waits for the pitched fitted house (task-495)
++// task-503 T1 (MF-113; RR-0777 b), dated 2026-12-06, prior form: every Option 1 face value waited for the pitched fitted house (task-495). Option 1 now
++// reads the pitched fitted rows; Width and Front read the base rows Option 2 reads (one row per type, no roof form); Sides still waits (RR-0661 A2).
++const PITCHED: Record<string, string> = { footprint_fit_m2: 'footprint_fit_pitched_m2', depth_fit_m: 'depth_fit_pitched_m', rear_yard_fit_m: 'rear_yard_fit_pitched_m',
++  storeys_fit: 'storeys_fit_pitched', wall_storeys_fit: 'wall_storeys_fit_pitched', height_fit_m: 'height_fit_pitched_m', main_wall_height_fit_m: 'main_wall_height_fit_pitched_m' };
++const O1_FACE: FaceRow[] = FACE.map(([v, l, b, f, r, n]) => [v, l, b, f === null ? null : (PITCHED[f] ?? f), r, n === null ? null : `o1.${v}.${n}`]);
+ const faceRowsOf = (t: Json, id: string): FaceRow[] => {
+   const ps = ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+   return ['above', 'side'].flatMap((view) => {
+@@ -675,7 +725,7 @@ const faceProblems = (t: Json): string[] => {
+ };
+ describe('task-497 the From above and From the side faces (T6)', () => {
+   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+-  it('(a) the face table holds: Option 2 binds the fitted fields, Option 1 waits; each face opens with its own label', () => {
++  it('(a) the face table holds: Option 2 binds the fitted fields, Option 1 the pitched fitted fields; each face opens with its own label', () => {
+     expect(faceProblems(table())).toEqual([]);
+     for (const id of ['o1', 'o2']) {
+       const labels = sec(table(), id).filter((p) => p.role === 'above.label' || p.role === 'side.label').map((p) => [p.role, p.content]);
+@@ -683,21 +733,23 @@ describe('task-497 the From above and From the side faces (T6)', () => {
+     }
+     expect([reportCtx.content.page['lotview.above.label'], reportCtx.content.page['lotview.side.label']]).toEqual(['From above', 'From the side']);
+   });
+-  it('(a) every Option 1 face value and both Sides read Not yet available, each naming MF-113 and why', () => {
+-    for (const p of sec(table(), 'o1').filter((x) => x.role === 'above.row.value' || x.role === 'side.row.value')) {
+-      expect(p.pending, JSON.stringify(p)).toBe('available');
+-      for (const w of ['MF-113', ...(p.brief === 'B9.16' ? ['RR-0661 A2'] : ['task-495', 'RR-0703'])]) expect(String(p.why), JSON.stringify(p)).toContain(w);
++  // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 face value and both Sides read Not yet available, naming MF-113, task-495 and RR-0703.
++  it('(a) both Sides read Not yet available (RR-0661 A2); no other Option 1 face value waits', () => {
++    for (const id of ['o1', 'o2']) {
++      const pend = sec(table(), id).filter((x) => (x.role === 'above.row.value' || x.role === 'side.row.value') && x.pending !== undefined);
++      expect(pend.map((p) => [p.brief, p.pending, String(p.why).includes('RR-0661 A2')]), id).toEqual([['B9.16', 'available', true]]);
+     }
+-    const sides = sec(table(), 'o2').find((p) => p.role === 'above.row.value' && p.brief === 'B9.16') as Json;
+-    expect([sides.pending, String(sides.why).includes('RR-0661 A2')]).toEqual(['available', true]);
+   });
+-  it('(a) RED (planted): Option 2 side Storeys on storeys_max, Option 1 Width on front_rear_wall_width_m, Option 2 Width on the by-law buildable_width_m are refused', () => {
++  // task-503 T1 (MF-113), dated 2026-12-06, prior plant: Option 1 Width bound to front_rear_wall_width_m (refused while Option 1 waited); now three plants on Option 1.
++  it('(a) RED (planted): Option 2 side Storeys on storeys_max, Option 1 Storeys on storeys_fit, Option 1 Footprint on footprint_fit_m2, Option 1 Width and Option 2 Width on the by-law buildable_width_m are refused', () => {
+     const a = clone(table());
+     (sec(a, 'o2').find((p) => p.key === 'o2.side.storeys') as Json).field = 'storeys_max';
+     expect(faceProblems(a)).toEqual([expect.stringMatching(/^o2 face row 6:/)]);
+-    const b = clone(table());
+-    Object.assign(sec(b, 'o1').filter((p) => p.role === 'above.row.value')[2] as Json, { field: 'front_rear_wall_width_m', rule: 'len_ft_m_paren', key: 'o1.above.width', pending: undefined });
+-    expect(faceProblems(b)).toEqual([expect.stringMatching(/^o1 face row 2:/)]);
++    for (const [key, field, row] of [['o1.side.storeys', 'storeys_fit', 6], ['o1.above.footprint', 'footprint_fit_m2', 0], ['o1.above.width', 'buildable_width_m', 2]] as Array<[string, string, number]>) {
++      const b = clone(table());
++      (sec(b, 'o1').find((p) => p.key === key) as Json).field = field;
++      expect(faceProblems(b), key).toEqual([expect.stringMatching(new RegExp(`^o1 face row ${row}:`))]);
++    }
+     const c = clone(table());
+     (sec(c, 'o2').find((p) => p.key === 'o2.above.width') as Json).field = 'buildable_width_m';
+     expect(faceProblems(c)).toEqual([expect.stringMatching(/^o2 face row 2:/)]);
+@@ -707,13 +759,18 @@ describe('task-497 the From above and From the side faces (T6)', () => {
+     expect(KEYS).toHaveLength(9);
+     const TWIN: Record<string, string> = { 'o2.above.depth': 'o2.row.depth', 'o2.above.front': 'o2.row.front', 'o2.above.rear': 'o2.row.rear', 'o2.side.storeys': 'o2.row.storeys',
+       'o2.side.wall_storeys': 'o2.row.wall_storeys', 'o2.side.height': 'o2.row.height', 'o2.side.walls': 'o2.row.main_wall' };
++    // task-503 T5 (MF-113), dated 2026-12-06: the nine Option 1 face keys (each equal to its twin) and the seven Option 1 size-sheet keys join the set.
++    const O1_KEYS = O1_FACE.flatMap((r) => (r[5] === null ? [] : [r[5]]));
++    const O1_ROWS = ['o1.row.storeys', 'o1.row.wall_storeys', 'o1.row.height', 'o1.row.footprint', 'o1.row.rear', 'o1.row.depth', 'o1.row.main_wall'];
++    expect(O1_KEYS).toHaveLength(9);
++    for (const [k, t] of Object.entries(TWIN)) TWIN[k.replace(/^o2\./, 'o1.')] = t.replace(/^o2\./, 'o1.');
+     const files = [...fs.readdirSync(GOLD).filter((f) => f.endsWith('.json')).map((f) => path.join(GOLD, f)),
+       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];
+     expect(files).toHaveLength(37);
+     for (const f of files) {
+       const v = (JSON.parse(fs.readFileSync(f, 'utf8')) as Json).response_fixture.values as Json;
+       const allNull = path.basename(f).startsWith('page_all_null');
+-      for (const k of KEYS) {
++      for (const k of [...KEYS, ...O1_KEYS, ...O1_ROWS]) {
+         if (allNull) { expect(v[k], `${f} ${k}`).toBeNull(); continue; }
+         expect(typeof v[k] === 'string' && v[k] !== '', `${f} ${k}`).toBe(true);
+         if (TWIN[k]) expect(v[k], `${f} ${k}`).toBe(v[TWIN[k] as string]);
+@@ -787,3 +844,27 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+     expect(v['o5.nbr.answer']).toMatch(/within 2,460\.6 ft \(750\.00 m\)/);
+   });
+ });
++
++// task-503 C2 (MF-113; RR-0777 a "task 503 a) yes"; RR-0772 "yes Question: shall Option 6 become"; RR-0732, RR-0654, RR-0655; RR-0794 "obviously the current one",
++// RR-0797 the approved draft v3 side label, B-current.html:1105, :1176): the Option 5 and Option 6 report names and the From the side label of the walls row.
++describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height', () => {
++  const NAMES = { 'option.o5.title': 'Garden Suite + Detached House', 'option.o6.title': 'Laneway Suite + Detached House' };
++  /** Every way the page texts differ from the ruled names and side label (empty = they hold). */
++  const nameProblems = (page: Record<string, string>): string[] => [
++    ...Object.entries(NAMES).filter(([k, want]) => page[k] !== want).map(([k]) => `${k}: ${JSON.stringify(page[k])}`),
++    ...(page['side.walls'] === 'Main wall height' ? [] : [`side.walls: ${JSON.stringify(page['side.walls'])}`]),
++  ];
++  it('N1 and N4: option.o5.title, option.o6.title and side.walls read the ruled texts', () => {
++    expect(nameProblems(reportCtx.content.page)).toEqual([]);
++  });
++  it('N1 and N4 RED (planted): the old names and the old side label are refused', () => {
++    const planted = { ...reportCtx.content.page, 'option.o5.title': 'Garden Suite + Detached house', 'option.o6.title': 'Laneway Suite', 'side.walls': 'Walls' };
++    expect(nameProblems(planted)).toHaveLength(3);
++  });
++  it('N4: the o1 and o2 walls rows keep the content side.walls (no part or key moves)', () => {
++    for (const id of ['o1', 'o2']) {
++      const ps = ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
++      expect(ps.filter((p) => p.role === 'side.row.label' && p.brief === 'B9.18').map((p) => p.content), id).toEqual(['side.walls']);
++    }
++  });
++});
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 02166f857873f57f279fa795315766d4cc6859c2..93c55b90e8584e501dd80a9110f3467fc4da4675 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -312,10 +312,12 @@ describe('MF-106 the favourite heart on the web page', () => {
+ // form): the From above and From the side faces of Options 1 and 2, drawn with no drawing, on every target. F20: the 430 px page column is the layout contract, so
+ // a face carries no fixed or minimum width and no breakpoint class (mobile-first; engineering standards 375 px case, precedent search-web-binding.ui.test.tsx).
+ describe('task-497 the two faces (T7)', () => {
+-  const ROWS: Record<string, string[]> = { above: ['Footprint', 'Depth', 'Width', 'Front', 'Sides', 'Rear'], side: ['Storeys', 'Storeys below the main walls', 'Height', 'Walls'] };
++  // task-503 N4 (MF-113; RR-0794, RR-0797, draft v3 B-current.html:1105, :1176), dated 2026-12-06, prior pin: the side label 'Walls'.
++  const ROWS: Record<string, string[]> = { above: ['Footprint', 'Depth', 'Width', 'Front', 'Sides', 'Rear'], side: ['Storeys', 'Storeys below the main walls', 'Height', 'Main wall height'] };
+   const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
+   for (const target of TARGETS as string[]) {
+-    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) every Option 1 value is pending; (c) no drawing; (g) no fixed width`, () => {
++    // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.
++    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width`, () => {
+       const { container } = mount(target);
+       expect(container.querySelector('[data-lotview]')).toBeNull();
+       for (const id of ['o1', 'o2']) {
+@@ -327,12 +329,19 @@ describe('task-497 the two faces (T7)', () => {
+           expect([...f.querySelectorAll('dt')].map((d) => d.textContent), `${target} ${id} ${view}`).toEqual(ROWS[view]);
+           const dds = [...f.querySelectorAll('dd')] as HTMLElement[];
+           expect(dds).toHaveLength((ROWS[view] as string[]).length);
+-          if (id === 'o1') for (const d of dds) expect([d.dataset.pending, d.textContent]).toEqual(['true', 'Not yet available']);
++          dds.forEach((d, i) => {
++            const sides = view === 'above' && i === 4;
++            expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(sides);
++            if (sides) expect(d.textContent).toBe('Not yet available');
++            else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(/^(Not yet available|—|-)?$/);
++          });
+           for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
+         }
+       }
+-      const o2 = [...container.querySelectorAll('#o2 [data-view="above"] dd')].map((d) => d.textContent);
+-      expect(o2[4]).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
++      for (const id of ['o1', 'o2']) {
++        const above = [...container.querySelectorAll(`#${id} [data-view="above"] dd`)].map((d) => d.textContent);
++        expect(above[4], id).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
++      }
+     });
+   }
+ });
+

@@ -297,6 +297,7 @@ describe('the current seed hashes equal the step\'s own (twin parity)', () => {
 
 describe('G25: the golden-25 key equals the producer payload wherever the key states a bound Layer 3 value', () => {
   let compared = 0;
+  const o1Sent: Record<string, number> = {}; // task-503 T7: how many of the 25 send each bound Option 1 key
   for (const k of KEY) {
     it(`case ${k.case}`, () => {
       const { response, lineage } = projectStoredPage({ lot: lotOf(k), stamp: STAMP, rows: storedRowsOf(k), current: CURRENT_SEED_SHAS });
@@ -318,15 +319,18 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
         expectKey(`${o}.row.homes`, k.units.s === 'number' ? fmt('int', k.units.v) : undefined);
       }
       // G25f (task-491, plan fold F6): every bound Option 2 fitted key equals its stored row of the step's own compute, formatted by its rule, or is absent
-      // when the row is not computed; Option 1 sends only the front setback actually used. The key file expected.jsonl is the operator's and is not edited.
+      // when the row is not computed; task-503 (2026-12-06): Option 1's bound keys are compared the same way (prior: Option 1 sent only the front setback
+      // actually used). The key file expected.jsonl is the operator's and is not edited.
       const rows = storedRowsOf(k);
       for (const b of pageBindings().filter((x) => (x.section === 'o1' || x.section === 'o2') && x.source.kind === 'catalogue' && /^o[12]\.(row|above|side)\./.test(x.key) && x.key !== `${x.section}.row.max` && x.key !== `${x.section}.row.homes`)) {
         const r = rows.find((x) => x.building_type === 'detached_house' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
         const n = r && r.status === 'computed' ? Number(r.value) : null;
         const f = n === null ? null : formatPageRuleLen(b.rule, n);
         expectKey(b.key, f === null ? undefined : f.value);
+        if (b.section === 'o1' && typeof v[b.key] === 'string') o1Sent[b.key] = (o1Sent[b.key] ?? 0) + 1;
       }
-      for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expectKey(`o1.row.${key}`, undefined);
+      // task-503 T7 (MF-113; RR-0777 b), dated 2026-12-06, prior line: the seven Option 1 row keys were expected absent (no pitched fitted row). Option 1 now
+      // binds the pitched fitted rows task-495 stores, so the loop above compares them with the step's own rows; their sends are counted below.
       const head = ((k.gfa.flags ?? []) as string[]).find((f) => f.startsWith('headline:'));
       const o = head === 'headline:gfa_flat_m2' ? 'o2' : head === 'headline:gfa_pitched_m2' ? 'o1' : null;
       if (o && k.gfa.s === 'number') {
@@ -358,6 +362,11 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
   // and seven Option 1 absences per case in commit 1), so the floor 25 x 10 stands with a wider margin.
   it('compared cells were counted (non-vacuous)', () => {
     expect(compared).toBeGreaterThan(25 * 10);
+  });
+  // task-503 T7 (MF-113; plan-error-paths#4, regression#5): each of the seven Option 1 size-sheet keys is sent on at least one of the 25 (the step's own rows),
+  // so the G25f comparison of the pitched binding is not vacuous.
+  it('task-503: every Option 1 size-sheet key bound to a pitched fitted row is sent on at least one case', () => {
+    for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(o1Sent[`o1.row.${key}`] ?? 0, key).toBeGreaterThan(0);
   });
 });
 

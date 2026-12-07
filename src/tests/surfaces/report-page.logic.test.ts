@@ -517,12 +517,20 @@ const O2_SIZE: SizeRow[] = [
   ['B9.18', 'main_wall_height_fit_m', 'len_ft_m_paren', 'o2.row.main_wall'],
   ['B9.19', 'units_max', 'int', 'o2.row.homes'],
 ];
+// task-503 (MF-113; RR-0777 b "it should show them all amoung other numbers"), dated 2026-12-06, prior form: Option 1 rows B9.2, B9.3, B9.11, B9.15,
+// B9.17 and B9.18 pending (no pitched fitted row). Option 1 now reads the pitched fitted rows task-495 stores, in the Option 2 forms (T2).
 const O1_SIZE: SizeRow[] = [
   ['B9.1', 'gfa_pitched_m2', 'area_sqft_m2_paren', 'o1.row.max'],
-  ['B9.2', null, null, null], ['B9.2', null, null, null], ['B9.3', null, null, null], ['B9.11', null, null, null],
+  ['B9.2', 'storeys_fit_pitched', 'int', 'o1.row.storeys'],
+  ['B9.2', 'wall_storeys_fit_pitched', 'int', 'o1.row.wall_storeys'],
+  ['B9.3', 'height_fit_pitched_m', 'len_ft_m_paren', 'o1.row.height'],
+  ['B9.11', 'footprint_fit_pitched_m2', 'area_sqft_m2_paren', 'o1.row.footprint'],
   ['B9.12', null, null, null], ['B9.13', null, null, null],
   ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o1.row.front'],
-  ['B9.15', null, null, null], ['B9.16', null, null, null], ['B9.17', null, null, null], ['B9.18', null, null, null],
+  ['B9.15', 'rear_yard_fit_pitched_m', 'len_ft_m_paren', 'o1.row.rear'],
+  ['B9.16', null, null, null],
+  ['B9.17', 'depth_fit_pitched_m', 'len_ft_m_paren', 'o1.row.depth'],
+  ['B9.18', 'main_wall_height_fit_pitched_m', 'len_ft_m_paren', 'o1.row.main_wall'],
   ['B9.19', 'units_max', 'int', 'o1.row.homes'],
 ];
 const sizeRowsOf = (t: Json, id: string): SizeRow[] => (((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[])
@@ -539,18 +547,23 @@ const sizeSheetProblems = (t: Json): string[] => {
 };
 describe('task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1)', () => {
   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
-  it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 fitted rows are pending, Front bound', () => {
+  it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 rows bind the pitched fitted fields, Front bound', () => {
     expect(sizeSheetProblems(table())).toEqual([]);
     const labels = sec(table(), 'o2').filter((p) => p.role === 'size.row.label').map((p) => p.content);
     expect(labels.slice(1, 4)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
   });
-  it('(b) every Option 1 fitted row waits with the pending text available, naming MF-108 and the missing pitched fitted row', () => {
-    const pend = sec(table(), 'o1').filter((p) => p.role === 'size.row.value' && ['B9.2', 'B9.3', 'B9.11', 'B9.15', 'B9.17', 'B9.18'].includes(p.brief));
-    expect(pend).toHaveLength(7);
-    for (const p of pend) {
-      expect(p.pending, JSON.stringify(p)).toBe('available');
-      for (const w of ['MF-108', 'RR-0703', 'task-495']) expect(String(p.why), JSON.stringify(p)).toContain(w);
-    }
+  // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 fitted row waited with available, naming MF-108, RR-0703 and task-495.
+  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly five wait, and none names task-495', () => {
+    const roles = ['above.row.value', 'side.row.value', 'size.row.value', 'size.panel.ver'];
+    const pend = sec(table(), 'o1').filter((p) => roles.includes(p.role) && p.pending !== undefined);
+    expect(pend.map((p) => [p.role, p.brief, p.pending])).toEqual([
+      ['above.row.value', 'B9.16', 'available'],
+      ['size.row.value', 'B9.12', 'estimated'],
+      ['size.row.value', 'B9.13', 'estimated'],
+      ['size.row.value', 'B9.16', 'available'],
+      ['size.panel.ver', 'B9', 'available'],
+    ]);
+    for (const p of sec(table(), 'o1')) expect(String(p.why ?? ''), JSON.stringify(p)).not.toContain('task-495');
   });
   it('(c) B9.16 and the version line read Not yet available on both options (no source kind; RR-0661 A2)', () => {
     for (const id of ['o1', 'o2']) {
@@ -590,10 +603,42 @@ describe('task-491 the producer sends the stored fitted values in the ruled form
       .toEqual(['2', '2', '52.5 ft (16.01 m)', '17.2 ft (5.24 m)', '18.2 ft (5.54 m)', '43.3 ft (13.19 m)', '14.3 ft (4.37 m)', '825 sq ft (77 m²)']);
     expect([v['lot.frontage'], v['lot.depth']]).toEqual(['25.0 ft (7.61 m)', '110.1 ft (33.57 m)']);
   });
-  it('Option 1 reads only the front setback actually used; no other Option 1 fitted key is sent', () => {
+  // task-503 T4 (MF-113; RR-0777 b; RR-0730 Q3), dated 2026-12-06, prior test: Option 1 read only the front setback actually used and sent no other
+  // fitted key. A0175's pitched fitted set as task-495 stores it (task-495 section 15; increment5-fitted-pitched.logic.test.ts).
+  const A0175_PITCHED = { storeys_fit_pitched: 2, wall_storeys_fit_pitched: 1, footprint_fit_pitched_m2: 81.051, depth_fit_pitched_m: 13.95, height_fit_pitched_m: 5.976,
+    rear_yard_fit_pitched_m: 15.25, main_wall_height_fit_pitched_m: 3.476 };
+  const O1_FACE_KEYS = ['o1.above.footprint', 'o1.above.depth', 'o1.above.width', 'o1.above.front', 'o1.above.rear', 'o1.side.storeys', 'o1.side.wall_storeys', 'o1.side.height', 'o1.side.walls'];
+  const O1_ROW_KEYS = ['o1.row.storeys', 'o1.row.wall_storeys', 'o1.row.height', 'o1.row.footprint', 'o1.row.rear', 'o1.row.depth', 'o1.row.main_wall'];
+  const O1_TWIN: Record<string, string> = { 'o1.above.depth': 'o1.row.depth', 'o1.above.front': 'o1.row.front', 'o1.above.rear': 'o1.row.rear', 'o1.side.storeys': 'o1.row.storeys',
+    'o1.side.wall_storeys': 'o1.row.wall_storeys', 'o1.side.height': 'o1.row.height', 'o1.side.walls': 'o1.row.main_wall' };
+  it('T4: Option 1 reads the pitched fitted rows on A0175 in the ruled forms; each face equals its size-sheet twin; width times depth is the footprint', () => {
+    const v = run(fitted({ ...A0175, ...A0175_PITCHED }));
+    expect(Object.fromEntries(O1_FACE_KEYS.map((k) => [k, v[k]]))).toEqual({
+      'o1.above.footprint': '872 sq ft · 81 m²', 'o1.above.depth': '45.8 ft (13.95 m)', 'o1.above.width': '19.1 ft (5.81 m)', 'o1.above.front': '14.3 ft (4.37 m)',
+      'o1.above.rear': '50.0 ft (15.25 m)', 'o1.side.storeys': '2', 'o1.side.wall_storeys': '1', 'o1.side.height': '19.6 ft (5.98 m)', 'o1.side.walls': '11.4 ft (3.48 m)',
+    });
+    expect(Object.fromEntries(O1_ROW_KEYS.map((k) => [k, v[k]]))).toEqual({
+      'o1.row.storeys': '2', 'o1.row.wall_storeys': '1', 'o1.row.height': '19.6 ft (5.98 m)', 'o1.row.footprint': '872 sq ft (81 m²)',
+      'o1.row.rear': '50.0 ft (15.25 m)', 'o1.row.depth': '45.8 ft (13.95 m)', 'o1.row.main_wall': '11.4 ft (3.48 m)',
+    });
+    for (const [face, row] of Object.entries(O1_TWIN)) expect(v[face], face).toBe(v[row]);
+    expect(A0175.front_rear_wall_width_m * A0175_PITCHED.depth_fit_pitched_m).toBeCloseTo(A0175_PITCHED.footprint_fit_pitched_m2, 2); // 5.81 x 13.95 = 81.0495
+  });
+  it('T4: a refused pitched row sends no key and the page draws the null dash', () => {
+    const v = run(fitted({ ...A0175, ...A0175_PITCHED, rear_yard_fit_pitched_m: null }));
+    expect([v['o1.above.rear'], v['o1.row.rear']]).toEqual([undefined, undefined]);
+    const page = parts(buildPage({ page: 'v21', values: v, hidden: [], not_evaluated: [], flags: {} }, reportCtx));
+    for (const k of ['o1.above.rear', 'o1.row.rear']) expect((page.find((p) => p.key === k) as Json).text, k).toBe(reportCtx.content.states.null_value);
+  });
+  it('T4: with the base rows stored and no pitched row, Option 1 sends only Width and Front among its face keys; the rest draw the dash', () => {
     const v = run(fitted(A0175));
-    expect(v['o1.row.front']).toBe('14.3 ft (4.37 m)');
-    for (const k of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(v[`o1.row.${k}`], k).toBeUndefined();
+    expect(Object.keys(v).filter((k) => O1_FACE_KEYS.includes(k)).sort()).toEqual(['o1.above.front', 'o1.above.width']);
+    expect([v['o1.above.width'], v['o1.above.front'], v['o1.row.front']]).toEqual(['19.1 ft (5.81 m)', '14.3 ft (4.37 m)', '14.3 ft (4.37 m)']);
+    for (const k of O1_ROW_KEYS) expect(v[k], k).toBeUndefined();
+    const page = parts(buildPage({ page: 'v21', values: v, hidden: [], not_evaluated: [], flags: {} }, reportCtx));
+    for (const k of [...O1_FACE_KEYS.filter((x) => x !== 'o1.above.width' && x !== 'o1.above.front'), ...O1_ROW_KEYS]) {
+      expect((page.find((p) => p.key === k) as Json).text, k).toBe(reportCtx.content.states.null_value);
+    }
   });
   it('a fitted row that is not computed (before the dev re-run, or not_evaluated) sends no key: the page draws the ruled null dash', () => {
     const v = run(fitted({ ...A0175, rear_yard_fit_m: null }));
@@ -622,13 +667,14 @@ describe('task-491 the producer sends the stored fitted values in the ruled form
       (parts(planted).find((p) => p.key === 'o2.side.storeys') as Json).field = 'storeys_max';
       expect(fieldOf(planted, 'o2.side.storeys')).not.toBe(fieldOf(planted, 'o2.row.storeys'));
     });
-    it('T6c: the Option 2 face values on A0175 in the ruled forms; no Option 1 face key; the width times the depth is the fitted footprint', () => {
+    // task-503 T4 (MF-113), dated 2026-12-06, prior pin: no Option 1 face key; with no pitched row Option 1 now sends Width and Front (base rows) only.
+    it('T6c: the Option 2 face values on A0175 in the ruled forms; Option 1 sends only Width and Front with no pitched row; the width times the depth is the fitted footprint', () => {
       const v = run(fitted(A0175));
       expect(Object.fromEntries(Object.entries(v).filter(([k]) => /^o2\.(above|side)\./.test(k)))).toEqual({
         'o2.above.footprint': '825 sq ft · 77 m²', 'o2.above.depth': '43.3 ft (13.19 m)', 'o2.above.width': '19.1 ft (5.81 m)', 'o2.above.front': '14.3 ft (4.37 m)',
         'o2.above.rear': '52.5 ft (16.01 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '18.2 ft (5.54 m)', 'o2.side.walls': '17.2 ft (5.24 m)',
       });
-      expect(Object.keys(v).filter((k) => /^o1\.(above|side)\./.test(k))).toEqual([]);
+      expect(Object.keys(v).filter((k) => /^o1\.(above|side)\./.test(k)).sort()).toEqual(['o1.above.front', 'o1.above.width']);
       expect(A0175.front_rear_wall_width_m * A0175.depth_fit_m).toBeCloseTo(A0175.footprint_fit_m2, 3); // 5.81 x 13.18864 = 76.626 (the fitted house is that wide)
       const r = run(fitted({ ...A0175, rear_yard_fit_m: null }));
       expect(r['o2.above.rear']).toBeUndefined();
@@ -655,7 +701,11 @@ const FACE: Array<[view: string, label: string, brief: string, field: string | n
   ['side', 'side.walls', 'B9.18', 'main_wall_height_fit_m', 'len_ft_m_paren', 'walls'],
 ];
 const O2_FACE: FaceRow[] = FACE.map(([v, l, b, f, r, n]) => [v, l, b, f, r, n === null ? null : `o2.${v}.${n}`]);
-const O1_FACE: FaceRow[] = FACE.map(([v, l, b]) => [v, l, b, null, null, null]); // Option 1 waits for the pitched fitted house (task-495)
+// task-503 T1 (MF-113; RR-0777 b), dated 2026-12-06, prior form: every Option 1 face value waited for the pitched fitted house (task-495). Option 1 now
+// reads the pitched fitted rows; Width and Front read the base rows Option 2 reads (one row per type, no roof form); Sides still waits (RR-0661 A2).
+const PITCHED: Record<string, string> = { footprint_fit_m2: 'footprint_fit_pitched_m2', depth_fit_m: 'depth_fit_pitched_m', rear_yard_fit_m: 'rear_yard_fit_pitched_m',
+  storeys_fit: 'storeys_fit_pitched', wall_storeys_fit: 'wall_storeys_fit_pitched', height_fit_m: 'height_fit_pitched_m', main_wall_height_fit_m: 'main_wall_height_fit_pitched_m' };
+const O1_FACE: FaceRow[] = FACE.map(([v, l, b, f, r, n]) => [v, l, b, f === null ? null : (PITCHED[f] ?? f), r, n === null ? null : `o1.${v}.${n}`]);
 const faceRowsOf = (t: Json, id: string): FaceRow[] => {
   const ps = ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
   return ['above', 'side'].flatMap((view) => {
@@ -675,7 +725,7 @@ const faceProblems = (t: Json): string[] => {
 };
 describe('task-497 the From above and From the side faces (T6)', () => {
   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
-  it('(a) the face table holds: Option 2 binds the fitted fields, Option 1 waits; each face opens with its own label', () => {
+  it('(a) the face table holds: Option 2 binds the fitted fields, Option 1 the pitched fitted fields; each face opens with its own label', () => {
     expect(faceProblems(table())).toEqual([]);
     for (const id of ['o1', 'o2']) {
       const labels = sec(table(), id).filter((p) => p.role === 'above.label' || p.role === 'side.label').map((p) => [p.role, p.content]);
@@ -683,21 +733,23 @@ describe('task-497 the From above and From the side faces (T6)', () => {
     }
     expect([reportCtx.content.page['lotview.above.label'], reportCtx.content.page['lotview.side.label']]).toEqual(['From above', 'From the side']);
   });
-  it('(a) every Option 1 face value and both Sides read Not yet available, each naming MF-113 and why', () => {
-    for (const p of sec(table(), 'o1').filter((x) => x.role === 'above.row.value' || x.role === 'side.row.value')) {
-      expect(p.pending, JSON.stringify(p)).toBe('available');
-      for (const w of ['MF-113', ...(p.brief === 'B9.16' ? ['RR-0661 A2'] : ['task-495', 'RR-0703'])]) expect(String(p.why), JSON.stringify(p)).toContain(w);
+  // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 face value and both Sides read Not yet available, naming MF-113, task-495 and RR-0703.
+  it('(a) both Sides read Not yet available (RR-0661 A2); no other Option 1 face value waits', () => {
+    for (const id of ['o1', 'o2']) {
+      const pend = sec(table(), id).filter((x) => (x.role === 'above.row.value' || x.role === 'side.row.value') && x.pending !== undefined);
+      expect(pend.map((p) => [p.brief, p.pending, String(p.why).includes('RR-0661 A2')]), id).toEqual([['B9.16', 'available', true]]);
     }
-    const sides = sec(table(), 'o2').find((p) => p.role === 'above.row.value' && p.brief === 'B9.16') as Json;
-    expect([sides.pending, String(sides.why).includes('RR-0661 A2')]).toEqual(['available', true]);
   });
-  it('(a) RED (planted): Option 2 side Storeys on storeys_max, Option 1 Width on front_rear_wall_width_m, Option 2 Width on the by-law buildable_width_m are refused', () => {
+  // task-503 T1 (MF-113), dated 2026-12-06, prior plant: Option 1 Width bound to front_rear_wall_width_m (refused while Option 1 waited); now three plants on Option 1.
+  it('(a) RED (planted): Option 2 side Storeys on storeys_max, Option 1 Storeys on storeys_fit, Option 1 Footprint on footprint_fit_m2, Option 1 Width and Option 2 Width on the by-law buildable_width_m are refused', () => {
     const a = clone(table());
     (sec(a, 'o2').find((p) => p.key === 'o2.side.storeys') as Json).field = 'storeys_max';
     expect(faceProblems(a)).toEqual([expect.stringMatching(/^o2 face row 6:/)]);
-    const b = clone(table());
-    Object.assign(sec(b, 'o1').filter((p) => p.role === 'above.row.value')[2] as Json, { field: 'front_rear_wall_width_m', rule: 'len_ft_m_paren', key: 'o1.above.width', pending: undefined });
-    expect(faceProblems(b)).toEqual([expect.stringMatching(/^o1 face row 2:/)]);
+    for (const [key, field, row] of [['o1.side.storeys', 'storeys_fit', 6], ['o1.above.footprint', 'footprint_fit_m2', 0], ['o1.above.width', 'buildable_width_m', 2]] as Array<[string, string, number]>) {
+      const b = clone(table());
+      (sec(b, 'o1').find((p) => p.key === key) as Json).field = field;
+      expect(faceProblems(b), key).toEqual([expect.stringMatching(new RegExp(`^o1 face row ${row}:`))]);
+    }
     const c = clone(table());
     (sec(c, 'o2').find((p) => p.key === 'o2.above.width') as Json).field = 'buildable_width_m';
     expect(faceProblems(c)).toEqual([expect.stringMatching(/^o2 face row 2:/)]);
@@ -707,13 +759,18 @@ describe('task-497 the From above and From the side faces (T6)', () => {
     expect(KEYS).toHaveLength(9);
     const TWIN: Record<string, string> = { 'o2.above.depth': 'o2.row.depth', 'o2.above.front': 'o2.row.front', 'o2.above.rear': 'o2.row.rear', 'o2.side.storeys': 'o2.row.storeys',
       'o2.side.wall_storeys': 'o2.row.wall_storeys', 'o2.side.height': 'o2.row.height', 'o2.side.walls': 'o2.row.main_wall' };
+    // task-503 T5 (MF-113), dated 2026-12-06: the nine Option 1 face keys (each equal to its twin) and the seven Option 1 size-sheet keys join the set.
+    const O1_KEYS = O1_FACE.flatMap((r) => (r[5] === null ? [] : [r[5]]));
+    const O1_ROWS = ['o1.row.storeys', 'o1.row.wall_storeys', 'o1.row.height', 'o1.row.footprint', 'o1.row.rear', 'o1.row.depth', 'o1.row.main_wall'];
+    expect(O1_KEYS).toHaveLength(9);
+    for (const [k, t] of Object.entries(TWIN)) TWIN[k.replace(/^o2\./, 'o1.')] = t.replace(/^o2\./, 'o1.');
     const files = [...fs.readdirSync(GOLD).filter((f) => f.endsWith('.json')).map((f) => path.join(GOLD, f)),
       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];
     expect(files).toHaveLength(37);
     for (const f of files) {
       const v = (JSON.parse(fs.readFileSync(f, 'utf8')) as Json).response_fixture.values as Json;
       const allNull = path.basename(f).startsWith('page_all_null');
-      for (const k of KEYS) {
+      for (const k of [...KEYS, ...O1_KEYS, ...O1_ROWS]) {
         if (allNull) { expect(v[k], `${f} ${k}`).toBeNull(); continue; }
         expect(typeof v[k] === 'string' && v[k] !== '', `${f} ${k}`).toBe(true);
         if (TWIN[k]) expect(v[k], `${f} ${k}`).toBe(v[TWIN[k] as string]);
@@ -785,5 +842,29 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
     expect(v['o1.nbr.answer']).toBe('At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.');
     expect(v['o3.nbr.answer']).toMatch(/within 3,280\.8 ft \(1,000\.00 m\)/);
     expect(v['o5.nbr.answer']).toMatch(/within 2,460\.6 ft \(750\.00 m\)/);
+  });
+});
+
+// task-503 C2 (MF-113; RR-0777 a "task 503 a) yes"; RR-0772 "yes Question: shall Option 6 become"; RR-0732, RR-0654, RR-0655; RR-0794 "obviously the current one",
+// RR-0797 the approved draft v3 side label, B-current.html:1105, :1176): the Option 5 and Option 6 report names and the From the side label of the walls row.
+describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height', () => {
+  const NAMES = { 'option.o5.title': 'Garden Suite + Detached House', 'option.o6.title': 'Laneway Suite + Detached House' };
+  /** Every way the page texts differ from the ruled names and side label (empty = they hold). */
+  const nameProblems = (page: Record<string, string>): string[] => [
+    ...Object.entries(NAMES).filter(([k, want]) => page[k] !== want).map(([k]) => `${k}: ${JSON.stringify(page[k])}`),
+    ...(page['side.walls'] === 'Main wall height' ? [] : [`side.walls: ${JSON.stringify(page['side.walls'])}`]),
+  ];
+  it('N1 and N4: option.o5.title, option.o6.title and side.walls read the ruled texts', () => {
+    expect(nameProblems(reportCtx.content.page)).toEqual([]);
+  });
+  it('N1 and N4 RED (planted): the old names and the old side label are refused', () => {
+    const planted = { ...reportCtx.content.page, 'option.o5.title': 'Garden Suite + Detached house', 'option.o6.title': 'Laneway Suite', 'side.walls': 'Walls' };
+    expect(nameProblems(planted)).toHaveLength(3);
+  });
+  it('N4: the o1 and o2 walls rows keep the content side.walls (no part or key moves)', () => {
+    for (const id of ['o1', 'o2']) {
+      const ps = ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+      expect(ps.filter((p) => p.role === 'side.row.label' && p.brief === 'B9.18').map((p) => p.content), id).toEqual(['side.walls']);
+    }
   });
 });

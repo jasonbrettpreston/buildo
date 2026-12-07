@@ -13,6 +13,23 @@
       "o1.size.m2": "248 m²",
       "o1.row.max": "2,670 sq ft (248 m²)",
       "o1.row.homes": "1",
+      "o1.row.storeys": "2",
+      "o1.row.wall_storeys": "1",
+      "o1.row.height": "19.6 ft (5.98 m)",
+      "o1.row.footprint": "872 sq ft (81 m²)",
+      "o1.row.front": "14.3 ft (4.37 m)",
+      "o1.row.rear": "50.0 ft (15.25 m)",
+      "o1.row.depth": "45.8 ft (13.95 m)",
+      "o1.row.main_wall": "11.4 ft (3.48 m)",
+      "o1.above.footprint": "872 sq ft · 81 m²",
+      "o1.above.depth": "45.8 ft (13.95 m)",
+      "o1.above.width": "19.1 ft (5.81 m)",
+      "o1.above.front": "14.3 ft (4.37 m)",
+      "o1.above.rear": "50.0 ft (15.25 m)",
+      "o1.side.storeys": "2",
+      "o1.side.wall_storeys": "1",
+      "o1.side.height": "19.6 ft (5.98 m)",
+      "o1.side.walls": "11.4 ft (3.48 m)",
       "o2.size.value": "2,885",
       "o2.size.unit": "sq ft",
       "o2.size.m2": "268 m²",
@@ -289,7 +306,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -321,7 +338,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "item.max",
@@ -585,7 +602,7 @@
             "brief": "B9.18",
             "kind": "content",
             "content": "side.walls",
-            "text": "Walls"
+            "text": "Main wall height"
           },
           {
             "role": "side.row.value",
@@ -1843,7 +1860,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o5.title",
-            "text": "Garden Suite + Detached house"
+            "text": "Garden Suite + Detached House"
           },
           {
             "role": "size.badge",
@@ -1935,7 +1952,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o6.title",
-            "text": "Laneway Suite"
+            "text": "Laneway Suite + Detached House"
           },
           {
             "role": "size.badge",
