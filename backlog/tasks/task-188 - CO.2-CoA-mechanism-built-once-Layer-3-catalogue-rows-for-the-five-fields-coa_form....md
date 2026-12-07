@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T20:45:00Z'
+updated_date: '2026-12-07T20:52:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -30,7 +30,6 @@ milestone: m-3
 dependencies:
   - TASK-62
   - TASK-94
-  - TASK-187
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#1/CO.2
   - >-
@@ -43,6 +42,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/coa/BUILD-PASS.md#L1
     sha256=d135bbb42913
+  - docs/reports/reviews/task-188/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-188/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-188/seat-integration-1.md
+  - docs/reports/reviews/task-188/seat-reality-check-1.md
+  - docs/reports/reviews/task-188/seat-regression-1.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -482,6 +486,50 @@ Acceptance:
 - Nothing on the report page changes: each golden and the landing sample moves by the decl-fingerprint line only.
 
 Questions: none (grounder ruling Dunlin-Rule-P188, note (i): the 30 s figure and the gate under MD:820 and RR-0839; Q-4 answered at 131:78; the rounding by the header form; Spec 133 choice (a); word-row typing by 78:1198 and :1202).
+
+Plan review round 1: 73 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-188/GROUNDER-PLAN.md; triage docs/reports/reviews/task-188/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded Any other changed li
+plan-compliance-agents-s5-1to3#2 MED folded Re-read each cited r
+plan-compliance-agents-s5-1to3#4 MED folded Task-496's recompute
+plan-compliance-bylaw-133-p1#2 MED folded The propagated statu
+plan-compliance-bylaw-133-p1#3 MED folded Each golden and the
+plan-compliance-bylaw-133-p1#5 MED folded no_suite stays data
+plan-compliance-bylaw-133-p2#2 HIGH folded Spec 69a is not edit
+plan-compliance-bylaw-133-p2#5 MED folded 397 × 5 = 1,985, 1,9
+plan-compliance-bylaw-133-p3#1 HIGH folded the suite rows on th
+plan-compliance-bylaw-133-p3#2 MED folded Where it is computed
+plan-compliance-inc-1#1 HIGH folded Golden gate (the two
+plan-compliance-inc-1#2 HIGH folded the suite AOR read a
+plan-compliance-inc-1#3 MED folded The recompute owner
+plan-compliance-ms-1#1 HIGH folded This is the single s
+plan-compliance-ms-1#4 MED folded Quote the header at
+plan-compliance-ms-1#5 MED folded - [ ] #8 Nothing on
+plan-compliance-plan-protocol#3 MED folded At C, red.out keeps
+plan-compliance-step-132#1 HIGH folded The generator reads
+plan-compliance-step-132#3 HIGH folded (the line that moved
+plan-compliance-step-132#4 MED folded The dev recompute. I
+plan-compliance-step-132#5 MED folded - [ ] #3 coa_gfa_max
+plan-compliance-surface-136#1 MED folded The eight rows are s
+plan-engineering-eng-all#2 MED folded K2 runs runAllRows o
+plan-error-paths#1 MED folded For both coa_gfa_max
+plan-error-paths#2 MED folded It asserts status no
+plan-error-paths#3 MED folded an unmapped type rea
+plan-error-paths#5 MED folded If the record is abs
+integration#1 HIGH folded It is unchanged, 0 b
+integration#2 MED folded arm L counts each re
+integration#3 MED folded hand-edit of inputs.
+integration#4 MED folded arith ranks not_buil
+integration#5 MED folded So the ratio rows co
+reality-check#1 HIGH folded T1, the generated-ty
+reality-check#2 HIGH folded coa_form, coa_factor
+reality-check#3 MED folded The stored columns a
+reality-check#4 MED folded A non-positive gfa b
+reality-check#5 MED folded That is a miss and i
+regression#1 HIGH folded The room is written
+regression#2 HIGH folded It includes at least
+regression#3 MED folded Spread order lets th
+regression#4 MED folded keep the i ≥ 150 ban
+regression#5 MED folded M-341 stays build OW
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -498,4 +546,6 @@ DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-188-v2 posted. The operator asked for planning of the next queued cards (2026-12-07: "let's start planning for the next queued tasks in addition to TASK 345 ... We can only plan these tasks"). The planner's first hand-back was checked by a read-only grounder before anything went to the operator (RR-0359): it ruled all four of the planner's questions answered or dropped (RR-0694, RR-0864, RR-0867; Spec 137 rule 9 and RR-0696 item 4; LC-60; RR-0839) and found nine plan defects, all folded in v2; the module retirement and the grammar route are out (~/Buildo-scratch/lanes-20261207/mcengine188/grounder-planner-check.txt, grounder-work-guard.txt and planner-handback-v2.txt). Planning only: this card launches after task-345 folds (RR-0863).
 
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-188-v3 posted, the fold of plan review round 1 (docs/reports/reviews/task-188/GROUNDER-PLAN.md). The plan grounder's fold check step 1 passed on conditions B1 to B8, all applied by the planner; no question for the operator. Posted on the operator's word of 2026-12-07 (RR-0894 list, 'Do all these tasks'). Next: the grounder's triage, the round record, the fold check on the posted text. Launch order unchanged: after task-345 folds unless the operator rules otherwise; the 100-lot timing check on dev with the operator present comes before the build.
+
+DATED NOTE 2026-12-07 (board record by the orchestrator): the dependency edge to task-187 is removed; task-187 carries the dead label (RR-0852) and the plan's Dependencies text already says it is dropped. Flagged by the plan grounder Dunlin-Rule-P188 at the triage step as the orchestrator's edit.
 <!-- SECTION:NOTES:END -->

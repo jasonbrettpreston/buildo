@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T20:45:00Z'
+updated_date: '2026-12-07T20:52:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -15,6 +15,12 @@ milestone: m-3
 dependencies:
   - TASK-345
   - TASK-503
+references:
+  - docs/reports/reviews/task-518/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-518/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-518/seat-integration-1.md
+  - docs/reports/reviews/task-518/seat-reality-check-1.md
+  - docs/reports/reviews/task-518/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1007
@@ -327,6 +333,39 @@ Acceptance:
 - Every named test went red at the parent, then green, and the station suite passed.
 
 Questions: None for the operator (RR-0839). The C1a/C1b cut at the commit line is confirmed by the grounder.
+
+Plan review round 1: 71 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-518/GROUNDER-PLAN.md; triage docs/reports/reviews/task-518/TRIAGE-PLAN.md
+plan-compliance-mobile-90#3 HIGH folded The split is the ans
+plan-compliance-mobile-98#2 MED folded The C2 and C3 text m
+plan-compliance-mobile-98#4 MED folded the fixed notes, the
+plan-compliance-mobile-99-p1#1 HIGH folded the Options 1 and 2
+plan-compliance-mobile-99-p1#2 MED folded The C2 and C3 text m
+plan-compliance-ms-1#1 HIGH folded The Options 1 and 2
+plan-compliance-ms-1#2 HIGH folded Review parts: part 1
+plan-compliance-ms-1#3 MED folded 375 px (the T8 form,
+plan-compliance-step-132#3 MED folded every bound content
+plan-compliance-surface-136#1 MED folded It owns the page sch
+plan-compliance-surface-136#6 MED folded the fixed notes, the
+plan-ux#1 MED folded the fixed notes, the
+plan-ux#2 MED folded The Options 1 and 2
+integration#1 HIGH folded It owns the page sch
+integration#2 HIGH folded Landing sample, the
+integration#3 HIGH folded is in the lot sectio
+integration#4 HIGH folded task-522 (MF-127): t
+integration#5 HIGH folded the retag, unconditi
+integration#6 MED folded the first panel, in
+integration#7 MED folded a page-text footer.c
+integration#8 MED folded Exempt globs (script
+integration#9 MED folded checked against the
+reality-check#1 HIGH folded The Options 1 and 2
+reality-check#2 MED folded The Options 1 and 2
+reality-check#3 MED folded The Options 1 and 2
+reality-check#5 MED folded the fixed notes, the
+regression#1 MED folded the fixed notes, the
+regression#2 MED folded the fixed notes, the
+regression#3 MED folded The Options 1 and 2
+regression#4 MED folded a guard: kind neighb
+regression#5 MED folded It owns the page sch
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
