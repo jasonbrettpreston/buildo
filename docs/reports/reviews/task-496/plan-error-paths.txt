@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T13:19:06.304Z file_sha256=4573f76dc8c2e3634baeb1b03e01fce6e46dc822b7fb6e917c08095b809232dd prompt_sha256=fc32d083fb5828177f251e643c4b26f0edece0b6921bdd3eed4ce14a3b5d5ba0
+🔍 Lens review of docs/reports/reviews/task-496/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-496-v2 §3 c2/Failure "A failed c2, or a failed c3 data check, becomes r-restore" — the step is "started detached from the job tree under CLEAN_DB and caffeinate -i" and polled by pid, so a poll expiry or driver error triggers the DELETE plus \copy restore while the step may still be writing, the restore verify then fails and dev is left holding a mixed table with 340 possibly undone — before restoring, kill the step's process group and wait for exit, and re-apply the c1 "no capture or step process" check inside r-restore.
+
+DEFER severity=MED — PLAN-496-v2 §3 Pins "POLL_MAX: keep MB119's value." — the bound is not stated in the plan and its expiry action is unnamed; MB119's value was sized for a two-run capture (c2 7,416 s at job.log:669) while this one pass is 4,200 s estimated, so a slow dev run that crosses it stalls the job with the dev dblock and the suite lock held — state the numeric bound and make expiry kill the step then go to r-restore, not to a hang.
+
+DEFER severity=MED — PLAN-496-v2 §3 Failure "That is one transaction: undo 340, delete the job's runs, then DELETE plus \copy of the c1 copy" — the restore names pipeline_runs and parcel_maxbld_scenarios only; the step's audit/check rows (c3 requires "exactly one audit row scenario_census") are not named, so a retry after a failed c3 can see a stale row and fail the retry on its own check (cannot see whether those rows cascade from pipeline_runs) — delete the step's audit rows by id > PR0 in the same transaction, or key the census check per run.
+
+DEFER severity=MED — PLAN-496-v2 §3 p0 "Then, in one transaction: DELETE, then \copy from the chosen start copy after checking its sha." — the plan lists the fingerprint verify after the transaction ("Verifies 624,325 rows and the fingerprint 419a9d75, then releases both locks") and does not say it runs before COMMIT; if it commits first, a copy with an unchecked column order or a short copy wipes the test stack and no restore of its pre-p0 rows is named — load into a staging table, verify there, then swap, or make the verify a ROLLBACK trigger inside the same transaction.
+
+DEFER severity=MED — PLAN-496-v2 §3 start.zsh "It refuses without the token, the target, or while HOLD.txt exists." — after a HOLD (including RESTORE NOT CONFIRMED) nothing names who or what clears HOLD.txt, and §7 says "Nothing is removed by hand", so the second attempt on dev has no named trigger and start refuses indefinitely — name the clearing step (or the orchestrator-read marker that lets start proceed).
+
+DEFER severity=MED — PLAN-496-v2 §3 Locks "The suite lock is held from c1 to c4, r-release or r-restore." — no on-exit trap or stale-pid takeover is named; a kill, container restart or power loss during the 65 to 72 min run leaves the suite lock and the dev dblock behind, refusing every lane suite and every later start, with no hand removal allowed — state the stale-lock detection (pid liveness) or the named owner who clears a dead lock.
+
+DEFER severity=MED — PLAN-496-v2 §3 rehearse.zsh "R0, the red check on the real stack: c1 against today's test stack must refuse with nothing written, because START_FP 419a9d75 ≠ 228fcf9d." — after one rehearsal the stack holds "dev's start state with 339 applied" (419a9d75), so a second rehearsal, needed after any re-pin ("A CRITICAL or HIGH finding is fixed and re-pinned before any start"), cannot produce the red and the plan names no handling — have rehearse.zsh skip R0 when the stack is already at START_FP, or reset the stack before R0.
+
+REJECT — PLAN-496-v2 §3 c1 "Migrations: 339 must be 1|1 with the pinned checksum, value and md5 (APPLY_339=0). 340 must be 0|0 (APPLY_340=1). Anything else refuses." — a re-typed GO or a second start after PASS looks like a double recompute and a double 340 — handled: the start-state check refuses 340 already 1|1 before any write, and idem#2 requires APPLIED=0 at c1-done (dies to r-release).
+
+VERDICT: FAIL on error-path safety
+Paths walked: error (step crash mid-pass, 340 apply fail, VACUUM FULL fail, c3 data-check fail, p0 copy fail), empty (empty c3 census groups, missing lot 173273, no matching start copy, rows_back 0), retry/time-out (POLL_MAX, second rehearsal, retry after HOLD, re-pin after a lens finding), double-submit (second start.zsh, re-typed GO, re-run step, second p0), degrade-safe (r-release vs r-restore, RESTORE NOT CONFIRMED, rehearsal gate refusal), idempotency/dedup (PR0 key, id > PR0 run rows, 340 once, 339-absent guard)   Unguarded: 6
+
+---
+⏱  78196ms (78.2s)
+📊 Tokens — total: 47990, input: 32155, output: 15835, reasoning: 14631
