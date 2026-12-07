@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport345'
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T20:17:00Z'
+updated_date: '2026-12-07T20:21:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -499,4 +499,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v3 replaces v
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v4 replaces v3 after plan review round 2 (nine lens outputs, 46 findings; three seats, 24 findings; grounder Wren-Rule-P345R2 ruled all 70, fold required). The operator approved the grounder's three recommendations (RR-0868, verbatim "TASK 345 recommendations approved."): the rows draft v3 does not draw are kept and marked not a gap, nothing is retired by this card; the size-sheet Confidence line stays NO TASK; no repo check against the v3 mock; task-132 runs behind this card. The round 2 grounder file was placed by the orchestrator byte for byte on his yes (RR-0869; the RR-0826 route) and confirmed by the grounder by sha256 29c59806e631.
 
 2026-12-07 taken on the board at lane launch (lane mcreport345, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport345, branch wf2/mcreport345), RR-0240
+
+2026-12-07 lane mcreport345, commit 0: prereg-MF-120-1.json (round 253, claimed by the lane in ~/Buildo-scratch/ids/round-253 by mkdir) lands alone with this card before any frontend path moves. Launch check: task-503 is folded on the board (43b61c2ab); its 16 Option 1 parts are bound, and the page table holds 96 waiting parts and 2 owed entries, as plan section 2 counts.
 <!-- SECTION:NOTES:END -->
