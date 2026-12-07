@@ -1,0 +1,867 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:8ebad57bc08682e8fcf5b2db628d203417e61b5a22480eeab5bbae5b7178d921 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/logic-variables-registry.md","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/reports/panels/MF-124.json","docs/specs/02-web-admin/126_maxbld_surface_standard.md","migrations/341_media_assets_picture_role_blueprint.sql"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/logic-variables-registry.md b/docs/reference/logic-variables-registry.md
+index 81407a443169c29929524a92e417d29baf39f3d7..34e5e696bf0f5e0262c69a9f8338ba53baea2e22 100644
+--- a/docs/reference/logic-variables-registry.md
++++ b/docs/reference/logic-variables-registry.md
+@@ -7,14 +7,14 @@ bounds, numeric-vs-JSONB, description, and the pipeline scripts that consume it.
+ Values are operator-tunable at runtime via the Spec 86 Control Panel; the
+ defaults below are the seed / migration baselines.
+ 
+-- **Numeric vars** (1131) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
++- **Numeric vars** (1136) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
+ - **JSONB vars** (13) carry non-numeric values in `logic_variables.variable_value_json`; they are migration-seeded (never in the seed JSON — a JSONB value cannot live in the numeric `variable_value` column) and read directly (config-loader passes object JSON through untouched).
+ - **Consuming scripts** are derived from each script's local `LOGIC_VARS_SCHEMA = z.object({...})` Zod union. A blank cell means no static consumer was found; some consumers read **computed keys** (e.g. `assert-lifecycle-phase-distribution.js` builds `lifecycle_band_${…}` at runtime) invisible to a static scan — those are named in the seed JSON's `CONSUMED by …` annotation, surfaced in the Description.
+ - **Admin** is the declared `admin` field on each seed key (WF2 "Admin Tunable Coverage" / "ADMIN-1 ratchet to zero"): `group: <label>` means the key renders in `GlobalConfigCard`'s GROUPS under that label; `hidden: <reason>` means it does not render there, with `reason` ∈ `derived | internal | deprecated | migration-only` — the closed enum's transitional `unclassified` marker was RETIRED once programme-backlog item `ADMIN-1` reached 0 (every key now carries a real group or a reviewed hidden reason; declaring `unclassified` is now a structural error, not merely ratcheted). Migration-only / JSONB vars are absent from the seed file, so this column reads "— (governed by GROUPS only)" for them — their admin visibility is unchanged and ungoverned by this declaration.
+ 
+ **Cross-refs:** Spec 40 (`docs/specs/01-pipeline/40_pipeline_system.md`, config-loader / logicVars contract) · Spec 86 (`docs/specs/02-web-admin/86_control_panel.md`, the Control Panel that edits these).
+ 
+-Total: **1149** logic variables (1131 numeric, 13 JSONB, 5 string).
++Total: **1154** logic variables (1136 numeric, 13 JSONB, 5 string).
+ 
+ ---
+ 
+@@ -1078,6 +1078,11 @@ Total: **1149** logic variables (1131 numeric, 13 JSONB, 5 string).
+ | `report_check_min_ms` | numeric | 23000 | 1000 – 30000 | — | seed | group: MaxBLD Report | MF-62 (Spec 126 section 11a.7 dated notes 2026-11-11; Spec 135 FE-35; operator 2026-11-11, the processing sequence ("after the each fact runs - we need to paude and then have somet the possibilities report for the address is ready and then transisiton.  Let's slow it down")): the total time in milliseconds of the report processing screen: the facts, a pause, the ready line, then the report opens by itself (never under a screen reader or reduce motion; never on the web). About 23 s (operator 2026-11-11, verbatim: "1 acutally think it needs longer"). Bounds 1000-30000. Edited in the Admin Control Panel. Migration 306 inserted it (6000), migration 312 set it. Read by the report producer through readReportCheckPace (src/lib/parcels/report-check-pace.ts: a missing or out-of-bounds value, one below report_check_skip_after_ms or not above report_check_ready_hold_ms, skips the screen and the report still opens). |
+ | `report_check_ready_hold_ms` | numeric | 1500 | 500 – 5000 | — | seed | group: MaxBLD Report | MF-62 follow-up (Spec 126 section 11a.7 dated note 2026-11-11; Spec 135 FE-35; operator 2026-11-11, the processing sequence ("after the each fact runs - we need to paude and then have somet the possibilities report for the address is ready and then transisiton.  Let's slow it down")): how long in milliseconds the line "The Building Possibilities Report for {address} is ready." holds before the report opens by itself; the facts and the pause share the rest of report_check_min_ms. Below report_check_min_ms. Edited in the Admin Control Panel. Inserted by migration 312. Read by the report producer through readReportCheckPace (src/lib/parcels/report-check-pace.ts). |
+ | `report_check_skip_after_ms` | numeric | 0 | 0 – 10000 | — | seed | group: MaxBLD Report | MF-62 (Spec 126 section 11a.7 dated notes 2026-11-11; Spec 135 FE-35; operator 2026-11-11, the processing sequence ("after the each fact runs - we need to paude and then have somet the possibilities report for the address is ready and then transisiton.  Let's slow it down")): the delay in milliseconds before the quiet "Skip" link shows on the report processing screen; 0 = from the start (WCAG 2.2.2: the user can always leave). Never above report_check_min_ms. Edited in the Admin Control Panel. Migration 306 inserted it (2000), migration 312 set it. Read by the report producer through readReportCheckPace (src/lib/parcels/report-check-pace.ts). |
++| `report_image_lot_size_edge1_m2` | numeric | 92.9 | 1 – 100000 | — | seed | group: MaxBLD Report | 1,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the under 1,000 sq ft band; a lot at or above it is in the 1,000-2,000 sq ft band or higher (an exact edge goes up). Starting value 92.90 (1,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it. |
++| `report_image_lot_size_edge2_m2` | numeric | 185.81 | 1 – 100000 | — | seed | group: MaxBLD Report | 2,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 1,000-2,000 sq ft band; a lot at or above it is in the 2,000-3,000 sq ft band or higher (an exact edge goes up). Starting value 185.81 (2,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it. |
++| `report_image_lot_size_edge3_m2` | numeric | 278.71 | 1 – 100000 | — | seed | group: MaxBLD Report | 3,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 2,000-3,000 sq ft band; a lot at or above it is in the 3,000-4,000 sq ft band or higher (an exact edge goes up). Starting value 278.71 (3,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it. |
++| `report_image_lot_size_edge4_m2` | numeric | 371.61 | 1 – 100000 | — | seed | group: MaxBLD Report | 4,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 3,000-4,000 sq ft band; a lot at or above it is in the 4,000-5,000 sq ft band or higher (an exact edge goes up). Starting value 371.61 (4,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it. |
++| `report_image_lot_size_edge5_m2` | numeric | 464.52 | 1 – 100000 | — | seed | group: MaxBLD Report | 5,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 4,000-5,000 sq ft band; a lot at or above it is in the 5,000+ sq ft band or higher (an exact edge goes up). Starting value 464.52 (5,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it. |
+ | `resolve_bylaws_batch_size` | numeric | 250 | 1 – 1000 | — | seed | group: Layer 2 By-law Resolution | Source rows (lots) per batch transaction. The dictionary rows and the lot rows of a batch are written together; 250 lots keep the widest upsert (14 columns per lot row) far under the 65,535-parameter bound. Migration 282. CONSUMED by scripts/lib/compute/resolve-bylaws.js. |
+ | `resolve_bylaws_class_cap` | numeric | 8 | 1 – 16 | — | seed | group: Layer 2 By-law Resolution | Spec 134 I13: the most classes one lot row may carry (the representative plus its class_results overrides; FAIL above); the v1 catalogue has 5. Migration 282. CONSUMED by scripts/lib/compute/resolve-bylaws.js. |
+ | `resolve_bylaws_conflict_max` | numeric | 0 | 0 – 1000 | — | seed | group: Layer 2 By-law Resolution | Spec 134 I3: the number of not_evaluated:conflict results above which the run FAILs. A conflict is a defect, never an answer; the default is 0. Migration 282. CONSUMED by scripts/lib/compute/resolve-bylaws.js. |
+@@ -1172,4 +1177,4 @@ Total: **1149** logic variables (1131 numeric, 13 JSONB, 5 string).
+ 
+ ---
+ 
+-*Generated from 1106 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
++*Generated from 1111 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index c2af7c62c26bb8b90d1a900d2f4ea159696d7c8a..be0aaf9479daa69b3cb6f989b302ebe45ddaa214 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -186,7 +186,7 @@
+     },
+     {
+       "path": "scripts/seeds/logic_variables.json",
+-      "sha256": "0633fc6586b8804b"
++      "sha256": "724a5dd11cb6e7da"
+     },
+     {
+       "path": "scripts/surfaces/_schema/report-fields.decl.json",
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index 1ca81b2f5b5170bde966ac1d66d7dda5c0a9b953..b990a4d934d5e08b73100999b5f3128e22cf0526 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -105,6 +105,6 @@ none
+ - `scripts/lib/zoning-precedence.js` sha256 `e16e85624e597d70`
+ - `scripts/seeds/bylaw/vocab.json` sha256 `4963665b3644145a`
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+-- `scripts/seeds/logic_variables.json` sha256 `0633fc6586b8804b`
++- `scripts/seeds/logic_variables.json` sha256 `724a5dd11cb6e7da`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+ - `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`
+diff --git a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+index 6abc7e899785c1477897ae746c587f97a3939769..9c4eb51a25ea3faff07d7901d65d6cd3ef864fbe 100644
+--- a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
++++ b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+@@ -474,7 +474,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_schema | PASS | min_migration=41 <= migrations count=322 |
++| 1 | assert_schema | PASS | min_migration=41 <= migrations count=323 |
+ | 2 | assert_schema | PASS | 3 declared, missing from seeds: none |
+ | 3 | assert_schema | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_schema | PASS | SPEC LINK header present=true |
+@@ -512,7 +512,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+index 85ce7521b55aeae0d7f8fdcb3cb79fd2a8c87288..c8a3ebcf01d12c4c14c393b4defdd742dc985ffc 100644
+--- a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
++++ b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+@@ -493,7 +493,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_ravines | PASS | min_migration=167 <= migrations count=322 |
++| 1 | load_ravines | PASS | min_migration=167 <= migrations count=323 |
+ | 2 | load_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | load_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_ravines | PASS | SPEC LINK header present=true |
+@@ -531,7 +531,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+index f22e6d42ce04315c76f0e586c6fa611d1f2a3b41..c6252456cac74373fbf095e8fe63b3b03a1126c5 100644
+--- a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
++++ b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+@@ -544,7 +544,7 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_massing | PASS | min_migration=81 <= migrations count=322 |
++| 1 | link_massing | PASS | min_migration=81 <= migrations count=323 |
+ | 2 | link_massing | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_massing | PASS | retired=1 overlap-with-declared=none |
+ | 7 | link_massing | PASS | SPEC LINK header present=true |
+@@ -582,7 +582,7 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+index 79997087d1030c38ae6777e405c9fb2d7a96cf39..7eea5050c6293f122332c6e9fb44d532ccfd18cd 100644
+--- a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
++++ b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+@@ -748,7 +748,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_wsib | PASS | min_migration=240 <= migrations count=322 |
++| 1 | link_wsib | PASS | min_migration=240 <= migrations count=323 |
+ | 2 | link_wsib | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_wsib | PASS | SPEC LINK header present=true |
+@@ -786,7 +786,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+index b6ccc59f584f6991dc882af111da1eeb961aef2d..4790cd091de4216a9e1206b1c5bdcf84517e06eb 100644
+--- a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
++++ b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+@@ -746,7 +746,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=322 |
++| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=323 |
+ | 2 | link_parcel_addresses | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_addresses | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_addresses | PASS | SPEC LINK header present=true |
+@@ -784,7 +784,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+index 7422f534401f79421221efe70839ecc5ba1ab1a0..8fabe3253dc8dba35bb7950f4e1fe86704d5cbe0 100644
+--- a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
++++ b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+@@ -1394,7 +1394,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=322 |
++| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=323 |
+ | 2 | compute_centroids | PASS | 3 declared, missing from seeds: none |
+ | 3 | compute_centroids | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_centroids | PASS | SPEC LINK header present=true |
+@@ -1432,7 +1432,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+index 5a99cbf346382d3bec52cb006cb3f88809de3c86..6c5e2dfb3ddd089dc8a4719b032a20e7bd59d6b6 100644
+--- a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
++++ b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+@@ -2333,7 +2333,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcels | PASS | min_migration=12 <= migrations count=322 |
++| 1 | link_parcels | PASS | min_migration=12 <= migrations count=323 |
+ | 2 | link_parcels | PASS | 8 declared, missing from seeds: none |
+ | 3 | link_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcels | PASS | SPEC LINK header present=true |
+@@ -2371,7 +2371,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+index 3fbbad0a86b125066423ed6b0b6be6ef1e27e142..e11fc0b07880e8ece883cfbbafce7701fc1f6c50 100644
+--- a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
++++ b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+@@ -788,7 +788,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=322 |
++| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=323 |
+ | 2 | refresh_snapshot | PASS | 10 declared, missing from seeds: none |
+ | 3 | refresh_snapshot | PASS | retired=0 overlap-with-declared=none |
+ | 7 | refresh_snapshot | PASS | SPEC LINK header present=true |
+@@ -826,7 +826,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+index f1284b268126a587dee438b4e2eaf04256eec2aa..476741218c3fa94aedb9e3f8cab2f28cdc954300 100644
+--- a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
++++ b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+@@ -1001,7 +1001,7 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=322 |
++| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=323 |
+ | 2 | enrich_parcels | PASS | 52 declared, missing from seeds: none |
+ | 3 | enrich_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_parcels | PASS | SPEC LINK header present=true |
+@@ -1039,7 +1039,7 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+index badb5958bddd0dca72b8b14f2546739d29e50372..8040b3acba2525d0388cf6d6bda92aec51e3f23f 100644
+--- a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
++++ b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+@@ -836,7 +836,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=322 |
++| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=323 |
+ | 2 | assert_global_coverage | PASS | 25 declared, missing from seeds: none |
+ | 3 | assert_global_coverage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_global_coverage | PASS | SPEC LINK header present=true |
+@@ -874,7 +874,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+index 83ea807417b568098982574d21aa8e6ce46e57c6..0e7e11168d4600fc9b799783ccbb75a7f9f91f7a 100644
+--- a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
++++ b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+@@ -758,7 +758,7 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=322 |
++| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=323 |
+ | 2 | assert_data_bounds | PASS | 33 declared, missing from seeds: none |
+ | 3 | assert_data_bounds | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_data_bounds | PASS | SPEC LINK header present=true |
+@@ -796,7 +796,7 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+index e42611fc954434d17f31550b9ace11ea08413ee4..85b9a14d4d18600a4148f84470fd45e061237445 100644
+--- a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
++++ b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+@@ -341,7 +341,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=322 |
++| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=323 |
+ | 2 | assert_engine_health | PASS | 8 declared, missing from seeds: none |
+ | 3 | assert_engine_health | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_engine_health | PASS | SPEC LINK header present=true |
+@@ -379,7 +379,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+index b7c198a9d31e6b5e0b3204ae47ed7997efd810a5..5721370aaec22497341a15b18b1c9c5eddcd578e 100644
+--- a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+@@ -492,7 +492,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=322 |
++| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=323 |
+ | 2 | link_neighbourhoods | PASS | 5 declared, missing from seeds: none |
+ | 3 | link_neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_neighbourhoods | PASS | SPEC LINK header present=true |
+@@ -530,7 +530,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+index fa7c309ec05fc3f656d4079145bbc32f44f3de1b..6e51a84240479bdc30ad5245ffef1c5fc7afbb9a 100644
+--- a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+@@ -800,7 +800,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=322 |
++| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=323 |
+ | 2 | geocode_permits | PASS | 3 declared, missing from seeds: none |
+ | 3 | geocode_permits | PASS | retired=0 overlap-with-declared=none |
+ | 7 | geocode_permits | PASS | SPEC LINK header present=true |
+@@ -838,7 +838,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+index 0613fa1a8c59958adb453402db27ef7f03ba6fd3..5e9d004ec1be7e9934c1943a03b8cdf19478811f 100644
+--- a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+@@ -190,7 +190,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=322 |
++| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=323 |
+ | 2 | assert_parcel_sanity | PASS | 38 declared, missing from seeds: none |
+ | 3 | assert_parcel_sanity | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_parcel_sanity | PASS | SPEC LINK header present=true |
+@@ -228,7 +228,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+index 9459325843d560cf59e4937dcd13f8ce9062e96d..5367d83a4332a2ec34079a2f3fdd8968721dee39 100644
+--- a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+@@ -578,7 +578,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=322 |
++| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=323 |
+ | 2 | enrich_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | enrich_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_ravines | PASS | SPEC LINK header present=true |
+@@ -616,7 +616,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+index e2a2c7b2b95c8e8ad8a4f696a052dc7c1867a277..fe65e05e88a509bb350a566953faa8e00bcf65d9 100644
+--- a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
++++ b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+@@ -379,7 +379,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=322 |
++| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=323 |
+ | 2 | enrich_heritage | PASS | 10 declared, missing from seeds: none |
+ | 3 | enrich_heritage | PASS | retired=1 overlap-with-declared=none |
+ | 7 | enrich_heritage | PASS | SPEC LINK header present=true |
+@@ -417,7 +417,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+index 21d25e6f0aef98b3bc7208d7c5cf5f55fc0b394f..b4ea1f35c9e8e45eb959195a744fa8ece85038de 100644
+--- a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
++++ b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+@@ -606,7 +606,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=322 |
++| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=323 |
+ | 2 | compute_parcel_cost_estimates | PASS | 20 declared, missing from seeds: none |
+ | 3 | compute_parcel_cost_estimates | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_parcel_cost_estimates | PASS | SPEC LINK header present=true |
+@@ -644,7 +644,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+index 225a989cbe45195279eb533545fe9be7251eb11e..86c707b0a93895462074806c5d359f0d732580da 100644
+--- a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
++++ b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+@@ -718,7 +718,7 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | address_points | PASS | min_migration=18 <= migrations count=322 |
++| 1 | address_points | PASS | min_migration=18 <= migrations count=323 |
+ | 2 | address_points | PASS | 6 declared, missing from seeds: none |
+ | 3 | address_points | PASS | retired=0 overlap-with-declared=none |
+ | 7 | address_points | PASS | SPEC LINK header present=true |
+@@ -756,7 +756,7 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+index b71b32d827689d55f7e23966c9d937bce49646ba..bb249416b1843a5da9dbd73d646aeeb1d430ec3c 100644
+--- a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+@@ -628,7 +628,7 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_centreline | PASS | min_migration=175 <= migrations count=322 |
++| 1 | load_centreline | PASS | min_migration=175 <= migrations count=323 |
+ | 2 | load_centreline | PASS | 8 declared, missing from seeds: none |
+ | 3 | load_centreline | PASS | retired=1 overlap-with-declared=none |
+ | 7 | load_centreline | PASS | SPEC LINK header present=true |
+@@ -666,7 +666,7 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+index 483e59aafc9d0b3e1aae7e86cc7bff428d105fb5..d2946f048754e99b7f271adf42384b9cba8db377 100644
+--- a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+@@ -736,7 +736,7 @@ seat re-runs **before ②** and **before ③**.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | massing | PASS | min_migration=227 <= migrations count=322 |
++| 1 | massing | PASS | min_migration=227 <= migrations count=323 |
+ | 2 | massing | PASS | 7 declared, missing from seeds: none |
+ | 3 | massing | PASS | retired=0 overlap-with-declared=none |
+ | 7 | massing | PASS | SPEC LINK header present=true |
+@@ -774,7 +774,7 @@ seat re-runs **before ②** and **before ③**.
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+index aeddab8136838fc4dd5f166542cfcde62df5bb93..e9572f2ca66228335cf915c2040b40a8be238a6c 100644
+--- a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+@@ -691,7 +691,7 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | parcels | PASS | min_migration=11 <= migrations count=322 |
++| 1 | parcels | PASS | min_migration=11 <= migrations count=323 |
+ | 2 | parcels | PASS | 9 declared, missing from seeds: none |
+ | 3 | parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | parcels | PASS | SPEC LINK header present=true |
+@@ -729,7 +729,7 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+index d842be930fd29268bc322bf76d6fb3d909a9d27c..32fed4eea8adc271bdfa036950570545a7c7397a 100644
+--- a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+@@ -998,7 +998,7 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=322 |
++| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=323 |
+ | 2 | neighbourhoods | PASS | 4 declared, missing from seeds: none |
+ | 3 | neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | neighbourhoods | PASS | SPEC LINK header present=true |
+@@ -1036,7 +1036,7 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+index 782f82450910213bd3f5c034eba4fbfb89a96b17..5a6e696703747c60425618ad8dfc166c3c2b27cd 100644
+--- a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
++++ b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+@@ -680,7 +680,7 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_wsib | PASS | min_migration=66 <= migrations count=322 |
++| 1 | load_wsib | PASS | min_migration=66 <= migrations count=323 |
+ | 2 | load_wsib | PASS | 2 declared, missing from seeds: none |
+ | 3 | load_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_wsib | PASS | SPEC LINK header present=true |
+@@ -718,7 +718,7 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+index 71817890f641f3039f58630e9acfa89f52726db3..dedefbd50fcb789eb321f0780ec30803d7115951 100644
+--- a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+@@ -533,7 +533,7 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=322 |
++| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=323 |
+ | 2 | enrich_centreline | PASS | 19 declared, missing from seeds: none |
+ | 3 | enrich_centreline | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_centreline | PASS | SPEC LINK header present=true |
+@@ -571,7 +571,7 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+index 847bc8706b61a5315081f3d3c4fae6e15fb1a9e1..5ba5820224cbc83298cd47134406a8cb18a5c78a 100644
+--- a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+@@ -781,7 +781,7 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_heritage | PASS | min_migration=227 <= migrations count=322 |
++| 1 | load_heritage | PASS | min_migration=227 <= migrations count=323 |
+ | 2 | load_heritage | PASS | 7 declared, missing from seeds: none |
+ | 3 | load_heritage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_heritage | PASS | SPEC LINK header present=true |
+@@ -819,7 +819,7 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+index 7ae52dcbe4e10abc54e318216f60912fc85412ee..19491384b4241279fdc494d8567747c54b9c0b74 100644
+--- a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
++++ b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+@@ -810,7 +810,7 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_zoning | PASS | min_migration=227 <= migrations count=322 |
++| 1 | load_zoning | PASS | min_migration=227 <= migrations count=323 |
+ | 2 | load_zoning | PASS | 15 declared, missing from seeds: none |
+ | 3 | load_zoning | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_zoning | PASS | SPEC LINK header present=true |
+@@ -848,7 +848,7 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+index 2026bb9c2c83d20287a572d90806ec31ca73fbca..26a47564f695c1101f9ad6f7bdcd148284648ebf 100644
+--- a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+@@ -147,7 +147,7 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=322 |
++| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=323 |
+ | 2 | load_bylaw_map_areas | PASS | 0 declared, missing from seeds: none |
+ | 3 | load_bylaw_map_areas | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_bylaw_map_areas | PASS | SPEC LINK header present=true |
+@@ -185,7 +185,7 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+index 43cf61eb5ed2e0294cb2c96ad1a3b01e376cf5b0..3ad9609f0873812ebb03705433e97e67f773ee34 100644
+--- a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+@@ -136,7 +136,7 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=322 |
++| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=323 |
+ | 2 | link_parcel_abutments | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_abutments | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_abutments | PASS | SPEC LINK header present=true |
+@@ -174,7 +174,7 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/panels/MF-124.json b/docs/reports/panels/MF-124.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d1274906c3cb04861344efd6392d7182e00d8a8
+--- /dev/null
++++ b/docs/reports/panels/MF-124.json
+@@ -0,0 +1,29 @@
++{
++  "task": "MF-124",
++  "item": "The pictures migration and selector of task-502 (split from task-485): media_assets gains role (main, concept, blueprint) and concept_asset_id (a blueprint link to its concept, at most five, positions 1 to 5) in migration 341; five lot-size band edges are stored as settings; the pure chooser picks main pictures by corner lot, then fitted storeys, then frontage band, and concepts by corner lot, then storeys, then lot-size band. No page part is bound or drawn; task-485 draws the pictures.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-07",
++  "head": "prereg 1 (round 254) and this record in commit 0 (records only); the tests land red first, then the code; the migration is applied only by the job MF124-341 on the operator typed GO",
++  "cards": [
++    "Operator, verbatim (RR-0874): \"The three images are the main image (generated from the picture tuner - creating now), 3D concepts - which will be professional photos and then the blueprints which may go with some of these 3D concepts. May have more than one blueprint with a #D concept photo or none. Maximum five\"",
++    "Operator, verbatim (RR-0877): \"between size and corner lot.  Corner lot would come first. ... With the 3D concept - images it would be corner lot, X stories, this size and then styling (here we want to vary - to give the user different options)\"",
++    "Operator, verbatim (IMG-1 b): \"Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+\""
++  ],
++  "plan": "The task-502 Implementation Plan (PLAN-502-v3: the folds of plan review round 1 and RR-0877), reviewed by the repo review tool on the task-502 context file (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-502/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 4.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-07/mcrecords502/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "task-485: the page draws the main image, the concept carousel and the blueprint link; the upload route, list, contract kinds and descriptors learn role and blueprint before the first blueprint row; the delete route removes blueprints before their concept (ON DELETE RESTRICT)",
++    "job MF124-341: rehearsed on the test stack with the real hooks, then applied on dev on the operator typed GO (RR-0709)"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-07/mcrecords502/",
++  "notes": []
++}
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index d194878e0ac4d8be14571b2724c4b76b2f3b74f2..2150740f201c6408bd9a41f44262c25d6d974c59 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -882,6 +882,8 @@ Render states (minimum): permitted, not_permitted, not_buildable, not_evaluated,
+ 
+ > Dated note 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4 · MF-99 · lane BL-MCFIX267; operator, verbatim, RR-0491: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2563); RR-0492: "3. If there is a report - the animation needs to complete but if the it fails then the user should know right away" (:2567); RR-0493: "approved" (:2571); RR-0494: "A" (:2575); RR-0497: "As per the 3 questions 2. A - whatever the existing animation does - I assume this is the checklines 3. a 1 a" (:2588)): **the app render of What we checked** (MF-62 follow-up, MF-99). The phone draws the checked view the fast read sends (Spec 100 §3.2 and §4 notes of the same date) with existing kinds only (View, Text, Button, ActivityIndicator; checkedProps in mobile/src/components/surfaces/ReportBinding.tsx), every text a ref into the server's view or an approved content key. RR-0491 and RR-0493 bound RR-0176 at 60 s from the pick (a failure bound, not the 35 s cap coming back). Skip is not drawn (no href is passed; RR-0176 "always runs to completion"). RR-0493 replaces :869 ("it doesnt need a title") for the one visible label Checks for this lot (content key checks.label); RR-0486 asked for it as the clarifying note. The G.3 auto-open is superseded by the View report button (RR-0176, the approved mock). The check lines stay on the failure and no-report screens (RR-0492 item 2), drawn from the earlier fast read; the miss and error trees still carry no checked object (fe.35).
+ 
++> Dated note 2026-12-07 (M-246, prior text kept; MF-124 · task-502; RR-0874, RR-0877, IMG-1 b): media_assets rows carry a role, main, concept or blueprint (migration 341); a blueprint links to one concept, at most five. The main image list is corner, storeys, frontage band; concepts are corner, storeys, lot-size band, six bands with five edges as settings. selectConcepts returns every picture of the chosen set in position order. Lock: src/tests/surfaces/report-image-select.logic.test.ts.
++
+ ### 11a.8 Performance budget (REPORT only; other archetypes on conversion)
+ 
+ Operator verbatim, Q-MF5: "QMf5 a". Card answer: measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Spec 135 FE-04's lock stays OWED until the numbers are ruled.
+diff --git a/migrations/341_media_assets_picture_role_blueprint.sql b/migrations/341_media_assets_picture_role_blueprint.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ce5d362e62583363493d015c978d3f72056f529
+--- /dev/null
++++ b/migrations/341_media_assets_picture_role_blueprint.sql
+@@ -0,0 +1,105 @@
++-- 341: media_assets gains the picture role and the blueprint link; five lot-size band edges (MF-124, task-502; ledger claim ~/Buildo-scratch/ids/mig-341).
++-- RR-0874: three kinds of picture: the main image of each section (role 'main', from the picture tuner), 3D concepts (role 'concept',
++--   professional photos, kind 'report_image') and blueprints (kind and role 'blueprint') that go with some concepts: none, one or several, at most five.
++-- RR-0632: blueprints belong to concept pictures only. RR-0873: concepts are stored apart from the main image (their own role), with the blueprint
++--   link field. Each blueprint is its own row: concept_asset_id names its concept and position (1 to 5) is its place; scenario_key and rule are NULL.
++--   It uses the existing path, alt, mime and bytes columns: no link table, no new RLS policy (the one admin-select policy of 300 stands).
++-- The link is ON DELETE RESTRICT: nothing clears a link silently; task-485's delete route deletes a concept's blueprints before the concept.
++-- The trigger refuses a link whose target is not a row of role 'concept' (a self-link too), and a linked concept leaving the role 'concept'.
++-- media_assets_blueprint_order (concept_asset_id, position) enforces the maximum of five: a sixth blueprint has no free position.
++-- media_assets_report_order is remade under the same name with role in its key, so a main picture and a concept may share a position.
++-- Every existing row and every insert by today's upload route (route.ts names no role) reads role 'main'; no route can write kind 'blueprint'
++--   (the request schema and KindSchema refuse it) until task-485.
++-- IMG-1 b ("Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+"): six bands, five edges in m², each sq ft x 0.09290304 rounded
++--   half-up to the cent (the numeric(12,2) scale of parcels.lot_size_sqm), a one-time derivation; no code reads the factor. Mirrors
++--   scripts/seeds/logic_variables.json entry for entry (the seed is the test truth, src/tests/migration-341-media-assets-picture-role.infra.test.ts).
++--   Idempotent: ON CONFLICT (variable_key) DO NOTHING keeps any operator-set value.
++-- WRITTEN, NOT APPLIED here: the job MF124-341 rehearses it on the test stack with the real hooks; the operator's typed GO applies it on dev (RR-0709).
++--
++-- SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-12-07) and sections 6.1, 6.2, 6.5
++-- SPEC LINK: docs/specs/00-architecture/114_rls_policy_catalog.md section 2
++-- SPEC LINK: docs/specs/02-web-admin/86_control_panel.md section 5
++
++-- UP
++BEGIN;
++
++ALTER TABLE media_assets ADD COLUMN role text NOT NULL DEFAULT 'main'
++  CONSTRAINT media_assets_role_known CHECK (role IN ('main', 'concept', 'blueprint'));
++ALTER TABLE media_assets ADD COLUMN concept_asset_id uuid NULL
++  CONSTRAINT media_assets_concept_asset_fk REFERENCES media_assets(asset_id) ON DELETE RESTRICT;
++
++-- The 300 kind CHECK is an inline column constraint: its name is read from pg_constraint, then it is replaced by the named one with 'blueprint'.
++DO $kind$
++DECLARE cname text;
++BEGIN
++  SELECT conname INTO cname FROM pg_constraint
++   WHERE conrelid = 'public.media_assets'::regclass AND contype = 'c'
++     AND pg_get_constraintdef(oid) LIKE '%kind%' AND pg_get_constraintdef(oid) LIKE '%ad_creative%';
++  IF cname IS NULL THEN
++    RAISE EXCEPTION '341: the 300 kind CHECK of media_assets was not found';
++  END IF;
++  EXECUTE format('ALTER TABLE media_assets DROP CONSTRAINT %I', cname);
++END
++$kind$;
++ALTER TABLE media_assets ADD CONSTRAINT media_assets_kind_check CHECK (kind IN ('report_image', 'ad_creative', 'blueprint'));
++
++ALTER TABLE media_assets ADD CONSTRAINT media_assets_role_kind_pair
++  CHECK ((kind = 'blueprint') = (role = 'blueprint') AND (role <> 'concept' OR kind = 'report_image'));
++ALTER TABLE media_assets ADD CONSTRAINT media_assets_blueprint_shape
++  CHECK (kind <> 'blueprint' OR (concept_asset_id IS NOT NULL AND scenario_key IS NULL AND rule IS NULL AND position IS NOT NULL AND position BETWEEN 1 AND 5));
++ALTER TABLE media_assets ADD CONSTRAINT media_assets_link_blueprint_only
++  CHECK (kind = 'blueprint' OR concept_asset_id IS NULL);
++
++CREATE OR REPLACE FUNCTION media_assets_blueprint_target_guard() RETURNS trigger
++LANGUAGE plpgsql AS $guard$
++BEGIN
++  IF NEW.concept_asset_id IS NOT NULL AND NOT EXISTS (
++       SELECT 1 FROM media_assets t
++        WHERE t.asset_id = NEW.concept_asset_id AND t.asset_id <> NEW.asset_id AND t.role = 'concept') THEN
++    RAISE EXCEPTION '341: a blueprint links only to a concept picture (asset %)', NEW.concept_asset_id USING ERRCODE = 'check_violation';
++  END IF;
++  IF TG_OP = 'UPDATE' AND OLD.role = 'concept' AND NEW.role <> 'concept'
++     AND EXISTS (SELECT 1 FROM media_assets b WHERE b.concept_asset_id = OLD.asset_id) THEN
++    RAISE EXCEPTION '341: concept % has blueprints and cannot leave the role concept', OLD.asset_id USING ERRCODE = 'check_violation';
++  END IF;
++  RETURN NEW;
++END
++$guard$;
++
++CREATE TRIGGER media_assets_blueprint_target BEFORE INSERT OR UPDATE ON media_assets FOR EACH ROW EXECUTE FUNCTION media_assets_blueprint_target_guard();
++
++-- At most five blueprints per concept: the shape CHECK keeps position 1 to 5 and this index keeps one blueprint per position.
++CREATE UNIQUE INDEX media_assets_blueprint_order ON media_assets (concept_asset_id, position) WHERE kind = 'blueprint';
++
++-- Justified read: MF-38's ordered fetch of one scenario key's pictures for one rule set and role (Spec 126 section 6.6).
++DROP INDEX media_assets_report_order;
++CREATE UNIQUE INDEX media_assets_report_order ON media_assets (scenario_key, rule, role, position) NULLS NOT DISTINCT WHERE kind = 'report_image';
++
++INSERT INTO logic_variables (variable_key, variable_value, variable_value_json, description) VALUES
++  ('report_image_lot_size_edge1_m2', 92.90, NULL, '1,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the under 1,000 sq ft band; a lot at or above it is in the 1,000-2,000 sq ft band or higher (an exact edge goes up). Starting value 92.90 (1,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.'),
++  ('report_image_lot_size_edge2_m2', 185.81, NULL, '2,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 1,000-2,000 sq ft band; a lot at or above it is in the 2,000-3,000 sq ft band or higher (an exact edge goes up). Starting value 185.81 (2,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.'),
++  ('report_image_lot_size_edge3_m2', 278.71, NULL, '3,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 2,000-3,000 sq ft band; a lot at or above it is in the 3,000-4,000 sq ft band or higher (an exact edge goes up). Starting value 278.71 (3,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.'),
++  ('report_image_lot_size_edge4_m2', 371.61, NULL, '4,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 3,000-4,000 sq ft band; a lot at or above it is in the 4,000-5,000 sq ft band or higher (an exact edge goes up). Starting value 371.61 (4,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.'),
++  ('report_image_lot_size_edge5_m2', 464.52, NULL, '5,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 4,000-5,000 sq ft band; a lot at or above it is in the 5,000+ sq ft band or higher (an exact edge goes up). Starting value 464.52 (5,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.')
++ON CONFLICT (variable_key) DO NOTHING;
++
++COMMIT;
++
++-- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path. The job's r-restore block refuses
++-- while any row has role 'concept' or 'blueprint', kind 'blueprint' or a link. Deleting the five settings rows also removes any value the operator edited.
++-- BEGIN;
++--   DROP TRIGGER IF EXISTS media_assets_blueprint_target ON media_assets;
++--   DROP FUNCTION IF EXISTS media_assets_blueprint_target_guard();
++--   DROP INDEX IF EXISTS media_assets_blueprint_order;
++--   ALTER TABLE media_assets DROP CONSTRAINT IF EXISTS media_assets_role_kind_pair;
++--   ALTER TABLE media_assets DROP CONSTRAINT IF EXISTS media_assets_blueprint_shape;
++--   ALTER TABLE media_assets DROP CONSTRAINT IF EXISTS media_assets_link_blueprint_only;
++--   ALTER TABLE media_assets DROP CONSTRAINT IF EXISTS media_assets_kind_check;
++--   ALTER TABLE media_assets ADD CONSTRAINT media_assets_kind_check CHECK (kind IN ('report_image', 'ad_creative'));
++--   DROP INDEX IF EXISTS media_assets_report_order;
++--   CREATE UNIQUE INDEX media_assets_report_order ON media_assets (scenario_key, rule, position) NULLS NOT DISTINCT WHERE kind = 'report_image';
++--   ALTER TABLE media_assets DROP COLUMN IF EXISTS concept_asset_id;
++--   ALTER TABLE media_assets DROP COLUMN IF EXISTS role;
++--   DELETE FROM logic_variables WHERE variable_key IN ('report_image_lot_size_edge1_m2', 'report_image_lot_size_edge2_m2', 'report_image_lot_size_edge3_m2', 'report_image_lot_size_edge4_m2', 'report_image_lot_size_edge5_m2');
++--   DELETE FROM schema_migrations WHERE filename = '341_media_assets_picture_role_blueprint.sql';
++-- COMMIT;
+
