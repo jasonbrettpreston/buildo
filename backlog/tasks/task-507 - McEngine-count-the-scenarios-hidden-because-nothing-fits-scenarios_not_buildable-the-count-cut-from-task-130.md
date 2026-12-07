@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T05:29:00Z'
+updated_date: '2026-12-07T12:08:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -511,4 +511,6 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-07 lane mcengine507, Rule 13 scorecard refresh (D-91, pre-approved, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:509-512; precedents 354274f68, 5ff4923c5, 3b60c8470, and b1bdee676 for a registry row riding along). The station on 320576a6b failed: src/tests/step-conformance.infra.test.ts, 29 failed (R-R / Rule 13, the generated scorecard block is not stale), each committed block row 1 "migrations count=321" against a fresh 322 (migration 340). Each of the 29 reports was run alone with step-validate.mjs --step=<slug> --fast --write (no --all, no database); every report moved two lines and no other: row 1 (migrations count 321 to 322) and the registry row 53 (VARIABLE-EFFECT 222 to 223 take effect at cutover: this card adds one badge, compute_maxbld_scenarios_max_detail_keys, in logic-variable-effect.json). 17 runs exited 2 after writing (the data-validator step that refuses with no explicit database target, as 354274f68 records); no sidecar file moved. No report hand-edited. Grounder ruling of 2026-12-07 (~/Buildo-scratch/lanes-20261206/mcengine507/GROUNDER-SCORECARD.txt): compliant with both rows moved. The one Files line gains the 29 report paths.
 
 2026-12-07 lane mcengine507, records: the Rule 13 refresh landed as dbb72f266; the review context files context-r12.md and context-r13.md written by the ticket generator are committed in a separate records commit so the worktree is clean for the station.
+
+2026-12-07 Operator ruling RR-0857 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0857), verbatim: "1". Ruled: option 1, the output review of task-507 only in three parts, stop 340,000 characters, bound 140,000 for the part that holds explained-diffs.json alone and 110,000 for the other two. Lane measure on 8eb5115bd (node scripts/hooks/check-lane-close.mjs --review-diff task-507, exit 0): total 386,488 characters, over the 340,000 stop; 59 files; explained-diffs.json 139,609 (under 140,000); the 29 Rule 13 scorecard reports of dbb72f266 add 54,799 (counted by the tool: their paths are on the Files line); the board-merge paths are not counted. Review not started; the size returns to the operator under RR-0857.
 <!-- SECTION:NOTES:END -->
