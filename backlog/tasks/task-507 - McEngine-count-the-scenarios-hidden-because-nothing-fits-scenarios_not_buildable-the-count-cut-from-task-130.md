@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T12:08:00Z'
+updated_date: '2026-12-07T12:12:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -513,4 +513,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-07 lane mcengine507, records: the Rule 13 refresh landed as dbb72f266; the review context files context-r12.md and context-r13.md written by the ticket generator are committed in a separate records commit so the worktree is clean for the station.
 
 2026-12-07 Operator ruling RR-0857 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0857), verbatim: "1". Ruled: option 1, the output review of task-507 only in three parts, stop 340,000 characters, bound 140,000 for the part that holds explained-diffs.json alone and 110,000 for the other two. Lane measure on 8eb5115bd (node scripts/hooks/check-lane-close.mjs --review-diff task-507, exit 0): total 386,488 characters, over the 340,000 stop; 59 files; explained-diffs.json 139,609 (under 140,000); the 29 Rule 13 scorecard reports of dbb72f266 add 54,799 (counted by the tool: their paths are on the Files line); the board-merge paths are not counted. Review not started; the size returns to the operator under RR-0857.
+
+2026-12-07 Operator ruling RR-0858 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0858), verbatim: "option 1". Ruled: the output review of task-507 only in four parts, stop 400,000 characters, bound 140,000 for the part that holds explained-diffs.json alone and 110,000 for the other three, the 29 Rule 13 scorecard reports as their own part; amends RR-0857 part count and stop.
+
+2026-12-07 lane mcengine507: re-measured on b96645269 (check-lane-close.mjs --review-diff task-507, exit 0): 386,488 characters, under the RR-0858 stop of 400,000. The review was not started: lens-input packs the diff at file boundaries in diff order under one room per run (--max n; rule-lists.mjs buildLensInputs), so it can neither form the four ruled parts (A code and records, B captures, C explained-diffs.json alone, D the 29 reports) nor hold two bounds. Dry runs into a scratch folder only: at --max 173400 (room 140,000) it makes four chunks of 64,776 / 139,609 / 138,379 / 43,588 characters of diff, the third over the 110,000 bound and mixing captures with code; at the default bound it refuses explained-diffs.json (86,603 fit). Handed back; no tool changed.
 <!-- SECTION:NOTES:END -->
